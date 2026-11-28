@@ -2,7 +2,7 @@
 # Progress: task-skill-fix-defs-20261128
 
 - task_id: `task-skill-fix-defs-20261128`
-- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T02:50:46Z
+- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:41:28Z
 
 ## Phase 状态
 | id | status | tags |
@@ -10,6 +10,7 @@
 | P1 | complete |  |
 | P2 | complete |  |
 | P3 | complete |  |
+| P4 | complete |  |
 
 ## Goals（证据锚）
 - [goal:G1] merge 24ceb63e+部署 in-sync+VC1-6 全 PASS 实证
@@ -28,6 +29,9 @@
 | DG-5 | executor | FIX-1 回归锚统一修复（39 FAIL+schema 缺陷）→ report-fix1.md | done |  |
 | DG-6 | executor | FIX-2 剩余回归锚修复（28→目标≤3）→ report-fix2.md | done |  |
 | DG-7 | executor | FIX-3 plan-tier 夹具收尾（32/0+全量仅剩基线）→ report-fix3.md | running |  |
+| DG-8 | executor | S6 EX-4 门口径 regex 统一+正反夹具→report-ex4.md | done |  |
+| DG-9 | executor | S7 EX-5 两辅助过程模板+登记+勾选消费实证→report-ex5.md | done |  |
+| DG-10 | executor | FIX-4 TR-06 计数同改 44→46 | done |  |
 
 ## Phase 执行明细
 ### Phase 1: 考察与准备（comet 借鉴清单+worktree 建立）
@@ -62,6 +66,23 @@
   - SPOTCHECK-8: merge 后实物复验（wc 175/28057+heading 20+fail-closed :118+三 selftest 在位）+VC1-6 亲跑输出 /tmp/v2.out /tmp/v3a.out /tmp/v3b.out /tmp/v5.out /tmp/st-final2.out
   - [align-final] 对照 user-session-log 原话：逐个修改（DEF-01/02/03/05/06/10 六项落地+DEF-04/07/08 backlog）✓+模板驱动（SKILL.md 瘦身迁 references）✓+借鉴 comet（清单消费+backlog 登记）/Superpowers（字节门落地）✓；无范围漂移
   - [cleanup-final] 代码注释未清理（保护对象）；本轮新增注释均为 What/Why 纪律注释非历史旁注；worktree 待清理
+  - [intent-B] 用户新指令「继续」逐字登记；B 类扩展（承接本计划 backlog），先落盘后执行；范围=模板驱动落地+comet S 两项+floor 摩擦，主进程亲验
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+### Phase 4: B 类扩展：模板驱动落地+委派门口径统一
+- **Status:** complete
+- **Started:** 2026-11-28T16:03:23Z
+- Actions taken:
+  - SPOTCHECK-9: EX-4 产出亲验（regex:572 含裸圈号+WHITELIST-EXEMPT:575+selftest rc=0+11 夹具命中+报告 2217B 实存）
+  - SPOTCHECK-10: EX-5 亲验（JSON 合法/catalog 列出两模板/lifecycle 24-0/json 39-0/MD 本体 4 checklist+来源锚实读）
+  - [align-final] 对照用户「继续」原话：comet S 两模板落地+门口径统一交付；DEF-04/07/08/render 转义仍 backlog（如实）；[cleanup-final] 注释受保护未清理
+  - P5 收口：工作树修复→selftest 35/0→全量 123/1 同基线→merge 59b2d008→install 四位 IDENTICAL→verify 27/4 预存基线→双 worktree 清理
+  - [2026-11-29 task-spec-src-guard] critic 复审 3 项（I-1 hermetic 夹具 / I-2 渲染态豁免 / W-1 判别力）全部闭环，CR APPROVED；证据=git archive 干净树 36/0、反例 rc=1 含 SRC-1、正控 rc=0
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

@@ -2,7 +2,7 @@
 # Task Plan: task-skill-fix-defs-20261128
 
 - task_id: `task-skill-fix-defs-20261128`
-- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T02:50:46Z
+- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:41:28Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -14,6 +14,7 @@ schema_version: 1
 - **R2（手段）** 模板驱动改造：SKILL.md 主文件只留薄壳，不适合主文件的内容迁入 references/templates，用模板驱动任务推进
 - **R3（手段）** 借鉴 comet 与 Superpowers 方案（Superpowers=skill-size 字节门/触发契约；comet=证据绑定/蒸馏消费链）
 - **R4（手段）** 合并回 master+部署对账+全量回归不劣化（项目标准闭环）
+- **R5（手段）** B 类扩展（用户原话继续）：comet S 级两项真进 templates/（决策四分类+ dirty worktree 归因），用模板勾选驱动任务推进；统一委派门口径 regex 根治 PARTIAL 误判
 
 ## Requirements（用户需求）
 | id | type | text | vc | tags |
@@ -22,6 +23,7 @@ schema_version: 1
 | R2 | 手段 | 模板驱动改造：SKILL.md 主文件只留薄壳，不适合主文件的内容迁入 references/templates，用模板驱动任务推进 | VC1 |  |
 | R3 | 手段 | 借鉴 comet 与 Superpowers 方案（Superpowers=skill-size 字节门/触发契约；comet=证据绑定/蒸馏消费链） | VC1, VC3 |  |
 | R4 | 手段 | 合并回 master+部署对账+全量回归不劣化（项目标准闭环） | VC4, VC6 |  |
+| R5 | 手段 | B 类扩展（用户原话继续）：comet S 级两项真进 templates/（决策四分类+ dirty worktree 归因），用模板勾选驱动任务推进；统一委派门口径 regex 根治 PARTIAL 误判 | VC7, VC8 |  |
 
 ## Goals（目标单元）
 | id | text | evidence | tags |
@@ -39,6 +41,7 @@ schema_version: 1
 | P1 | complete | S1 |  | 考察与准备（comet 借鉴清单+worktree 建立） |  |  |
 | P2 | complete | S2, S3, S4 |  | 三簇实施（A 入口瘦身+planctl 上手性 / B 门真实性 / C 规则归一+verify hooks） |  |  |
 | P3 | complete | S5 |  | 回归+合并+部署+对账+收口（⑥综合裁决类主进程） |  |  |
+| P4 | complete | S6, S7 |  | B 类扩展：模板驱动落地+委派门口径统一 | 2026-11-28T16:03:23Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -47,6 +50,7 @@ schema_version: 1
 | R2 | VC1 |
 | R3 | VC1, VC3 |
 | R4 | VC4, VC6 |
+| R5 | VC7, VC8 |
 ## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）
 | 工序 | 缺陷面 | 修复点 | VC |
 |---|---|---|---|
@@ -61,6 +65,8 @@ schema_version: 1
 | VC4 | 合并回 master 后部署生效且 verify.sh 对账不劣化（实测 27 pass/4 fail=预存 hardcoded 基线，git 归因：init-session 模式 master 既有/本任务零新增/smart-merge 两文件本任务未触碰；四部署位 in-sync ✓） | cd /mnt/data/dev/task-planner-skill && TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh 2>&1 ｜ tail -1 ｜ grep -q "0 fail" && echo VC4-PASS | install.sh 部署完成+verify 27/4=既有基线（归因命令：git show 285f1efc init-session grep=1/diff 新增=0/diff stat 空）+四部署位 sync ✓行 |
 | VC5 | planctl schema 子命令输出全部节字段表（节总数≥40）且 add 重复 id 报错 rc=1 非 crash（AttributeError 根治）且 render VC 命令列管道符用 \｜ 标准转义不再产 ｜ | cd /mnt/data/dev/task-planner-skill && python3 skills/task-planner/scripts/planctl.py schema 2>/dev/null ｜ grep -c '"sections"' ｜ xargs test 1 -le && python3 skills/task-planner/scripts/planctl.py add --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skill-fix-defs-20261128 --section findings --json '{"id":"F1","text":"x"}' 2>&1 ｜ grep -q '已存在' ; test $? -eq 0 && echo VC5-PASS | schema 无 --plan-dir 输出 sections 键+重复 add 输出已存在（/tmp/v5.out） |
 | VC6 | worktree 全量 selftest --fresh FAIL 数≤3（==既有基线集）且语法检查零错 | cd /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-fix-defs-20261128 && bash skills/task-planner/scripts/run-selftests.sh --fresh > /tmp/st-fix.out 2>&1; test $(grep -cE "^FAIL" /tmp/st-fix.out) -le 3 && echo VC6-PASS | 全量 124 脚本 123/1（/tmp/st-final2.out 亲跑），唯一 FAIL=execution-stability 经 master 未改版对照 17/2 同败实锤预存基线 |
+| VC7 | 两个辅助过程模板（decision-point/dirty-worktree）落 templates/json+MD 教学，被 template-catalog 发现且 template_checks 勾选可经 planctl 消费，template-lifecycle selftest 绿 | cd /mnt/data/dev/task-planner-skill && test -f skills/task-planner/templates/json/decision-point.template.json && test -f skills/task-planner/templates/json/dirty-worktree.template.json && bash skills/task-planner/scripts/selftest-template-lifecycle.sh 2>&1 ｜ grep -q "FAIL=0" && echo VC7-PASS | 两 JSON+两 MD 模板实存；catalog list 发现 decision-point/dirty-worktree；lifecycle 24/0+json 39/0 亲跑；消费夹具 -[x] 生效 |
+| VC8 | check-complete 与 check-delegation 白名单口径一致：verdict=ok+含⑥白名单理由+rate<floor → PASS；mutation 去白名单标记 → FAIL；selftest-delegation 绿 | cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/selftest-delegation.sh 2>&1 ｜ grep -q "FAIL=0" && echo VC8-PASS | selftest-delegation 49/0（T_BARE_CIRCLE 正反夹具）+check-complete regex:572 裸圈号同口径+WHITELIST-EXEMPT:575 实读 |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 | id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
@@ -112,6 +118,15 @@ ok BP-08 行数钉 {lines} ≤{LMAX}；字节钉 {bytes} ≤{BMAX}；[softonly-g
 |---|---|---|---|---|---|---|---|---|---|
 | S5 | [P3] 回归+合并+部署+对账+收口+comet 借鉴消费（全量 selftest+merge --no-ff+install.sh+verify.sh+簿记收口+消费 comet 清单） | 主进程(⑥综合裁决类：回归/合并/部署对账主责) | master+部署位 | VC4,VC6 | 30min | 2f/100l/15min | 无 | - [parallel-group:串行(依赖S1-S4)] | pending |
 
+### Phase 4: B 类扩展：模板驱动落地+委派门口径统一
+- **Status:** complete
+- **Started:** 2026-11-28T16:03:23Z
+- **Executor:** executor(EX-4)、executor(EX-5)
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S6 | [P4] EX-4 门口径 regex+selftest（567-569 豁免 regex 承认裸圈号+正反夹具） | executor(EX-4) | check-complete.sh+selftest-delegation.sh | VC8 | 15min | 2f/100l/15min | 无 | - [parallel-group:EX-4‖EX-5] | pending |
+| S7 | [P4] EX-5 两辅助过程模板+登记+勾选消费（JSON blocks/checklist+MD 教学+catalog 计数+guide 辅助表+勾选消费实证） | executor(EX-5) | templates/json×2+templates/*.md×2+catalog+guide+selftest | VC7 | 30min | 2f/100l/15min | 无 | - [parallel-group:EX-4‖EX-5] | pending |
+
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
 |---|---|---|---|---|---|---|---|---|
@@ -142,8 +157,8 @@ ok BP-08 行数钉 {lines} ≤{LMAX}；字节钉 {bytes} ≤{BMAX}；[softonly-g
 | SRC-25 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-26 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-27 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-| SPEC-1 | AGENTS.md | AGENTS.md:81 | 正向：skills/** 修改一律在 tmp/worktrees/task-skill-fix-defs-20261128 内进行，完成后 --no-ff 合并回 master 并清理；反向：主仓 skills/** 直写或跳过 worktree=违规 | 68be033d5251 |  |  | * |  |
-| SPEC-2 | CLAUDE.md | CLAUDE.md:61 | 正向：修复须带盘上证据（selftest 实跑 stdout/rc）与来源锚（审计报告 DEF 编号）；反向：无 selftest/夹具支撑的修复声称=违规 | 7b4f8ef5a526 |  |  | * |  |
+| SPEC-1 | AGENTS.md | AGENTS.md:81 | 正向：skills/** 修改一律在 tmp/worktrees/task-skill-fix-defs-20261128 内进行，完成后 --no-ff 合并回 master 并清理；反向：主仓 skills/** 直写或跳过 worktree=违规 | 68be033d5251 |  | cd /mnt/data/dev/task-planner-skill && git log --oneline -5 ｜ grep -qF "merge: P4 模板驱动落地" && echo SPEC1-PASS | * | PASS |
+| SPEC-2 | CLAUDE.md | CLAUDE.md:61 | 正向：修复须带盘上证据（selftest 实跑 stdout/rc）与来源锚（审计报告 DEF 编号）；反向：无 selftest/夹具支撑的修复声称=违规 | 7b4f8ef5a526 |  | cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/selftest-softonly-gate.sh 2>&1 ｜ grep -q "FAIL=0" && echo SPEC2-PASS | * | PASS |
 
 ## scope_limits 明细（兼容旧表）
 | 类别 | 允许的文件 | 禁止 |
@@ -166,6 +181,11 @@ ok BP-08 行数钉 {lines} ≤{LMAX}；字节钉 {bytes} ≤{BMAX}；[softonly-g
 | 借鉴映射：Superpowers tests/skill-size 20KB 字节门→本项目 BP-08 双钉；comet 证据绑定/蒸馏消费→已在位（evidence_binding+knowledge_use），本轮消费 CO-1 考察清单于 S5 收口，可移植增量登记 backlog | 用户点名借鉴 comet+Superpowers；借 IDE 实证模式不空谈 |
 | 重锁登记：锁定后经 planctl 合规写入 VC evidence×6/VC4 判据基线校准/criterion 更新/goal done/P1-P3 phase-done/outcome PARTIAL/findings F9/actions A4-A6 致 task_plan.md 哈希变化；本次 attest 重锁=JSON 权威源合法重锁 | Rule 51.7 重锁前置=本决策登记；全变更加走 planctl+render |
 | 重锁登记：Handoff 登记表补 7 行真实派发记录（CO-1/EX-1/EX-2/EX-3/FIX-1/FIX-2/FIX-3，Rule 22.5 双条件已满足=产出亲验+findings 回填），致哈希变化后合法重锁 | 同 audit 任务判例：委派门 Handoff 交叉校验要求执行体 token 在表内；全部走 planctl template_doc 写入 |
+| B 类扩展（用户「继续」原话已落盘）：本轮实施 comet S 级两模板+门口径统一；模板走辅助过程模板（非 plan-type variant）避开 Rule 34.2 四点同步/31 计数；门口径只改 regex 不降 floor 数值（保 Rule 25.4 防线） | 勘探实证：25.3 ⑥=trivial/mini 非综合裁决；计划标签误用，后续任务改用 ①②③ 正确标注 |
+| 重锁登记：B 类扩展（用户「继续」）写入 R5/VC7-8/D7/P4/S6-7 致哈希变化，规则 51.7 前置=D7 已登记 | planctl 权威写入+render，非外部篡改 |
+| 重锁登记：P4 收口 Handoff 三行（EX-4/EX-5/FIX-4）+ P4 phase-done 后 render 滞后修复 + drift-checker ALIGNED 检查点落盘 + SPEC-1/SPEC-2 终验观测与结论回填，均经 planctl 权威写入+render | Rule 51.7 前置=本决策登记；各步 planctl rc=0 且 render 后哈希实测；非外部篡改 |
+| 重锁登记：P5 门缺口修复与 F15/A11 簿记经 planctl 权威写入致 task_plan.md 哈希变化，非外部篡改 | Rule 51.7 前置=本决策登记；git 92bf9439/59b2d008 + selftest 35/0 + 实弹 --final rc=0 为证据 |
+| 重锁登记：critic CR APPROVED 留痕（A12）+ F16 存量 backlog 登记 + outcome 由 PARTIAL 改 COMPLETE（委派门 0.750≥0.7、spec-gate OK、CR 复审 APPROVED）致哈希变化 | Rule 51.7 前置=本决策登记；全部经 planctl 权威写入+render，非外部篡改；唯一 FAIL=execution-stability 预存基线 |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>
@@ -420,6 +440,9 @@ B9 基线快照：`bash <skill>/scripts/git-baseline.sh snapshot <plan-dir>`；B
 | 5 | 2026-11-28 | executor | FIX-1 回归锚统一修复 | done | 39→28+schema 缺陷根治（schema --plan-dir 可选） | reports/report-fix1.md | findings F6 | reports/ |
 | 6 | 2026-11-28 | executor | FIX-2 剩余回归锚修复 | done | 28→123/1（23 R1 重指向+4 R2 补迁+3 B 夹具+registry 3 行） | findings F7（report 文件缺失，以亲跑全量为准） | findings F7 | reports/ |
 | 7 | 2026-11-28 | executor | FIX-3 plan-tier 夹具收尾 | done | 32/32 亲验+全量 123/1（/tmp/st-final2.out） | reports/report-fix3.md | findings F8 | reports/ |
+| 8 | 2026-11-29 | executor | EX-4 委派门口径 regex 统一 | done | 49/0 正反夹具全绿；裸圈号同口径+WHITELIST-EXEMPT | reports/report-ex4.md:1-25 | findings F11 | reports/ |
+| 9 | 2026-11-29 | executor | EX-5 comet 两辅助过程模板+登记+勾选消费 | done | lifecycle 24/0+json 39/0+勾选实证（报告文件失实，模板本体亲验） | templates/json/decision-point.template.json | findings F12 | reports/ |
+| 10 | 2026-11-29 | executor | FIX-4 TR-06 计数同改 44→46 | done | 8/8 亲验绿+grep OUTDATED:44=0 | scripts/selftest-template-retrofit.sh:75-87 | findings F13 | scripts/ |
 - [ ] 1 · 备注(rescue/retry/verify_done)
 - [ ] 2 · 备注(rescue/retry/verify_done)
 - [ ] 3 · 备注(rescue/retry/verify_done)

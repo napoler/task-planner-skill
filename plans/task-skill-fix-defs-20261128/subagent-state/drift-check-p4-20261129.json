@@ -1,0 +1,16 @@
+{
+  "time": "2026-11-29T00:00:00Z",
+  "plan": "/mnt/data/dev/task-planner-skill/plans/task-skill-fix-defs-20261128",
+  "trigger": "P4簿记/attest/worktree清理/提交阶段偏移检查",
+  "verdict": "ALIGNED",
+  "evidence": [
+    "user-session-log.md: 全读3条原话(#1审计调研,#2 /goal逐个修改+模板驱动+借鉴comet/Superpowers,#3继续) — 与R1-R5/D1-D3/D7一致",
+    "plan-state.json: G1 done=DEF-01/02/03/05/06/10落地+DEF-04/07/08 backlog; VC1-8 pass; P1-P4 complete; outcome PARTIAL(委派率floor摩擦已登记)",
+    "git log: af9d9e7f merge P4+2ce88b90 feat(两模板+check-complete regex统一)+24ceb63e merge VC1-6; git diff --stat skills/task-planner/ 无未提交源码改动",
+    "实测: wc -l SKILL.md=175, wc -c=28057 (VC1); check-complete.sh:572 裸圈号regex+575 WHITELIST-EXEMPT; templates/json/{decision-point,dirty-worktree}.template.json 存在且含通用checklist+comet来源锚",
+    "通用性: decision-point/dirty-worktree 为通用辅助过程模板(四分类判定/dirty归因), 无单任务特化内容; regex修复为通用口径统一",
+    "backlog诚实: D1/F9 明确 DEF-04/07/08+render转义登记backlog不在本轮, G1文案含‘登记 backlog’非声称完成; grep命中为文案匹配伪影",
+    "轻微簿记不一致(非漂移): progress.md 渲染显示 P4 in_progress/DG-7,DG-10 running，但 plan-state.json 权威源 P4=complete; report-fix2/ex5 盘上缺失已在F7/F12如实记录"
+  ],
+  "recommendation": "继续最终簿记/attest/worktree清理/提交；收口前将 progress.md 渲染与 plan-state 对齐，避免权威源/派生视图短暂不一致。"
+}

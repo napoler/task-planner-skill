@@ -42,3 +42,7 @@
 ## 2026-11-28 用户原话登记（Rule 80.1）+ [intent-switch]
 - 原话: /goal 基于以上分析的内容进行逐个修改  优化确保skill的可用性 还有就是  是否没有有效的使用模板文件  也就是正确的不是所有的内容以及条目都适合放入到skill主文件 应该放入到模板文件 来使用模板文件驱动任务的推进 当然 从上面几个其他相关产品参考的方案可以借鉴  我希望可以借鉴 comet Superpowers
 - [intent-switch] 前置计划 task-skill-defect-audit-20261128 COMPLETE（outcome=PARTIAL 如实登记）；本指令=实施计划 task-skill-fix-defs-20261128（worktree wt/task-skill-fix-defs-20261128）。
+
+## 2026-11-28 用户原话登记（Rule 80.1）— B 类扩展
+- 原话: 继续
+- 理解镜像: 承接上一轮 /goal 已交付内容继续推进未完项；优先=模板驱动落地（用户原话「应该放入到模板文件 来使用模板文件驱动任务的推进」）+ comet 借鉴 S 级两项 + 委派率 floor 摩擦根治。DEF-04/07/08/render 转义如仍需大工程则继续登记 backlog，禁声称完成。

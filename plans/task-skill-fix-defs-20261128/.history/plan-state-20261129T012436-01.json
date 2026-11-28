@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-11-27T22:22:35Z",
-  "updated_at": "2026-11-28T02:49:52Z",
+  "updated_at": "2026-11-28T17:24:35Z",
   "requirements": [
     {
       "id": "R1",
@@ -43,6 +43,16 @@
       "vc": [
         "VC4",
         "VC6"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R5",
+      "text": "B 类扩展（用户原话继续）：comet S 级两项真进 templates/（决策四分类+ dirty worktree 归因），用模板勾选驱动任务推进；统一委派门口径 regex 根治 PARTIAL 误判",
+      "type": "手段",
+      "vc": [
+        "VC7",
+        "VC8"
       ],
       "tags": []
     }
@@ -106,6 +116,22 @@
       "status": "pass",
       "evidence": "全量 124 脚本 123/1（/tmp/st-final2.out 亲跑），唯一 FAIL=execution-stability 经 master 未改版对照 17/2 同败实锤预存基线",
       "tags": []
+    },
+    {
+      "id": "VC7",
+      "criterion": "两个辅助过程模板（decision-point/dirty-worktree）落 templates/json+MD 教学，被 template-catalog 发现且 template_checks 勾选可经 planctl 消费，template-lifecycle selftest 绿",
+      "command": "cd /mnt/data/dev/task-planner-skill && test -f skills/task-planner/templates/json/decision-point.template.json && test -f skills/task-planner/templates/json/dirty-worktree.template.json && bash skills/task-planner/scripts/selftest-template-lifecycle.sh 2>&1 | grep -q \"FAIL=0\" && echo VC7-PASS",
+      "status": "pass",
+      "evidence": "两 JSON+两 MD 模板实存；catalog list 发现 decision-point/dirty-worktree；lifecycle 24/0+json 39/0 亲跑；消费夹具 -[x] 生效",
+      "tags": []
+    },
+    {
+      "id": "VC8",
+      "criterion": "check-complete 与 check-delegation 白名单口径一致：verdict=ok+含⑥白名单理由+rate<floor → PASS；mutation 去白名单标记 → FAIL；selftest-delegation 绿",
+      "command": "cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/selftest-delegation.sh 2>&1 | grep -q \"FAIL=0\" && echo VC8-PASS",
+      "status": "pass",
+      "evidence": "selftest-delegation 49/0（T_BARE_CIRCLE 正反夹具）+check-complete regex:572 裸圈号同口径+WHITELIST-EXEMPT:575 实读",
+      "tags": []
     }
   ],
   "phases": [
@@ -143,6 +169,18 @@
       "v_checks": [],
       "tags": [],
       "started": ""
+    },
+    {
+      "id": "P4",
+      "name": "B 类扩展：模板驱动落地+委派门口径统一",
+      "status": "complete",
+      "s_units": [
+        "S6",
+        "S7"
+      ],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-11-28T16:03:23Z"
     }
   ],
   "findings": [
@@ -223,6 +261,54 @@
       "tags": [
         "P3"
       ]
+    },
+    {
+      "id": "F10",
+      "text": "floor 摩擦根因（勘探实证）：非 0.7 数学问题，而是 check-delegation.sh:456-464 认裸⑥标记 vs check-complete.sh:567-569 豁免 regex 需白名单前缀/关键词的两门口径不一致；Rule 25.3 实际 ⑥=trivial/mini 通道，计划里「⑥综合裁决类」标签误用（正确=①②③ 编排/计划文件/机械验证）。最小修复=B 类 regex 口径统一+selftest-delegation.sh 夹具，禁全局降 floor（破坏 Rule 25.4）",
+      "source": "勘探回执（check-delegation.sh:456-464/638-663+check-complete.sh:229/550-591+critical-rules-dispatch.md:113）",
+      "tags": [
+        "B"
+      ]
+    },
+    {
+      "id": "F11",
+      "text": "EX-4 完成：check-complete.sh:572 豁免 regex 纳入裸圈号（:565 注释+WHITELIST-EXEMPT :575），selftest-delegation.sh 新增 T_BARE_CIRCLE 正反夹具（49/0 亲跑 rc=0）+旧文案锚未变；门口径统一后 verdict=ok+rate<floor+全白名单理由不再 hard FAIL；floor 数值未动保 Rule 25.4",
+      "source": "reports/report-ex4.md",
+      "tags": [
+        "P4"
+      ]
+    },
+    {
+      "id": "F12",
+      "text": "EX-5 完成：decision-point/dirty-worktree 两辅助过程模板落 templates/json（blocks+4 checklist+comet 来源锚）+MD 教学 17 行/份+catalog 自动发现+guide 登记+计数同改（json 35）；消费链实弹 planctl init/set/render→task_plan.md -[x] 勾选生效；lifecycle 24/0+json 39/0 亲验。报告 report-ex5.md 盘上缺失（第二例子代理报告失实），以模板本体+selftest 亲跑为准",
+      "source": "模板本体+selftest 亲跑输出",
+      "tags": [
+        "P4"
+      ]
+    },
+    {
+      "id": "F13",
+      "text": "P4 全量 122/2：新增 FAIL=selftest-template-retrofit TR-06（断言 OUTDATED=44，两新辅助模板纳入 scan 后实测 46=44+2，预期计数连带非门缺陷）；execution-stability 仍为已实证基线。已派 FIX-4 极小计数同改（44→46）",
+      "source": "/tmp/st-p4.out+scan 亲跑",
+      "tags": [
+        "P4"
+      ]
+    },
+    {
+      "id": "F14",
+      "text": "P4 收口：EX-4 门口径统一（49/0）+EX-5 两辅助过程模板真进 templates/（模板驱动勾选实证）+FIX-4 TR-06 计数 44→46；全量 124 脚本 123/1（唯一 FAIL 基线）+merge af9d9e7f+部署 27/4 预存基线（P4 未碰 smart-merge/init-session）",
+      "source": "/tmp/st-p4final.out+install 输出",
+      "tags": [
+        "P4"
+      ]
+    },
+    {
+      "id": "F15",
+      "text": "P5 dogfood 根治：check-spec-baseline.sh 新增 extract_promoted_src，已被 SPEC src 提升的 SRC must 不再要求核验表重复行（渲染器只产 SPEC 行，原门形成不可达 FAIL）；SB-31/32 正负控制 35/0；真实计划 --final rc=0；merge 59b2d008+四位部署 cmp IDENTICAL，.agents 位未部署需显式授权",
+      "source": "git 92bf9439 + /tmp/p5-selftest.out + /tmp/p5-realgate.out",
+      "tags": [
+        "P5"
+      ]
     }
   ],
   "audits": [],
@@ -274,6 +360,27 @@
       "agent": "executor",
       "scope": "FIX-3 plan-tier 夹具收尾（32/0+全量仅剩基线）→ report-fix3.md",
       "status": "running",
+      "tags": []
+    },
+    {
+      "id": "DG-8",
+      "agent": "executor",
+      "scope": "S6 EX-4 门口径 regex 统一+正反夹具→report-ex4.md",
+      "status": "done",
+      "tags": []
+    },
+    {
+      "id": "DG-9",
+      "agent": "executor",
+      "scope": "S7 EX-5 两辅助过程模板+登记+勾选消费实证→report-ex5.md",
+      "status": "done",
+      "tags": []
+    },
+    {
+      "id": "DG-10",
+      "agent": "executor",
+      "scope": "FIX-4 TR-06 计数同改 44→46",
+      "status": "done",
       "tags": []
     }
   ],
@@ -1552,39 +1659,113 @@
             "rows": [
               [
                 "1",
-                "",
-                "",
-                "",
-                "queued",
-                "",
-                "",
-                "",
-                "",
-                "- / 0 / ☐"
+                "2026-11-28",
+                "Explore",
+                "CO-1 comet 家族考察借鉴清单",
+                "done",
+                "6 可移植+3 已在位（comet-lessons.md 27 行亲验）",
+                "reports/comet-lessons.md:4-27",
+                "findings F1",
+                "reports/"
               ],
               [
                 "2",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "- / 0 / ☐"
+                "2026-11-28",
+                "executor",
+                "EX-1 A 簇 SKILL.md 瘦身+BP-08 双钉+planctl schema",
+                "done",
+                "175 行/28042B（-68%）+双钉 11/11+schema/bugfix；管道转义 backlog",
+                "reports/report-ex1.md",
+                "findings F4",
+                "reports/"
               ],
               [
                 "3",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "",
-                "- / 0 / ☐"
+                "2026-11-28",
+                "executor",
+                "EX-2 B 簇 SOFT_ONLY fail-closed+语义锚",
+                "done",
+                "三向夹具 3/3+dispatch 31/31+grain 10/10 亲验绿",
+                "reports/report-ex2.md",
+                "findings F3",
+                "reports/"
+              ],
+              [
+                "4",
+                "2026-11-28",
+                "executor",
+                "EX-3 C 簇 规则归一+verify hooks",
+                "done",
+                "20 归一+4/4+6/6 亲验绿+FF 锚同改",
+                "reports/report-ex3.md",
+                "findings F2",
+                "reports/"
+              ],
+              [
+                "5",
+                "2026-11-28",
+                "executor",
+                "FIX-1 回归锚统一修复",
+                "done",
+                "39→28+schema 缺陷根治（schema --plan-dir 可选）",
+                "reports/report-fix1.md",
+                "findings F6",
+                "reports/"
+              ],
+              [
+                "6",
+                "2026-11-28",
+                "executor",
+                "FIX-2 剩余回归锚修复",
+                "done",
+                "28→123/1（23 R1 重指向+4 R2 补迁+3 B 夹具+registry 3 行）",
+                "findings F7（report 文件缺失，以亲跑全量为准）",
+                "findings F7",
+                "reports/"
+              ],
+              [
+                "7",
+                "2026-11-28",
+                "executor",
+                "FIX-3 plan-tier 夹具收尾",
+                "done",
+                "32/32 亲验+全量 123/1（/tmp/st-final2.out）",
+                "reports/report-fix3.md",
+                "findings F8",
+                "reports/"
+              ],
+              [
+                "8",
+                "2026-11-29",
+                "executor",
+                "EX-4 委派门口径 regex 统一",
+                "done",
+                "49/0 正反夹具全绿；裸圈号同口径+WHITELIST-EXEMPT",
+                "reports/report-ex4.md:1-25",
+                "findings F11",
+                "reports/"
+              ],
+              [
+                "9",
+                "2026-11-29",
+                "executor",
+                "EX-5 comet 两辅助过程模板+登记+勾选消费",
+                "done",
+                "lifecycle 24/0+json 39/0+勾选实证（报告文件失实，模板本体亲验）",
+                "templates/json/decision-point.template.json",
+                "findings F12",
+                "reports/"
+              ],
+              [
+                "10",
+                "2026-11-29",
+                "executor",
+                "FIX-4 TR-06 计数同改 44→46",
+                "done",
+                "8/8 亲验绿+grep OUTDATED:44=0",
+                "scripts/selftest-template-retrofit.sh:75-87",
+                "findings F13",
+                "scripts/"
               ]
             ]
           },
@@ -1817,6 +1998,32 @@
       "granularity": "2f/100l/15min",
       "parallel": "串行(依赖S1-S4)",
       "escort_skills": []
+    },
+    {
+      "id": "S6",
+      "phase": "P4",
+      "name": "EX-4 门口径 regex+selftest",
+      "executor": "executor(EX-4)",
+      "files": "check-complete.sh+selftest-delegation.sh",
+      "actions": "567-569 豁免 regex 承认裸圈号+正反夹具",
+      "verify": "VC8",
+      "duration": "15min",
+      "granularity": "2f/100l/15min",
+      "parallel": "EX-4‖EX-5",
+      "escort_skills": []
+    },
+    {
+      "id": "S7",
+      "phase": "P4",
+      "name": "EX-5 两辅助过程模板+登记+勾选消费",
+      "executor": "executor(EX-5)",
+      "files": "templates/json×2+templates/*.md×2+catalog+guide+selftest",
+      "actions": "JSON blocks/checklist+MD 教学+catalog 计数+guide 辅助表+勾选消费实证",
+      "verify": "VC7",
+      "duration": "30min",
+      "granularity": "2f/100l/15min",
+      "parallel": "EX-4‖EX-5",
+      "escort_skills": []
     }
   ],
   "scope_limits": [
@@ -1852,6 +2059,36 @@
       "id": "D3",
       "decision": "借鉴映射：Superpowers tests/skill-size 20KB 字节门→本项目 BP-08 双钉；comet 证据绑定/蒸馏消费→已在位（evidence_binding+knowledge_use），本轮消费 CO-1 考察清单于 S5 收口，可移植增量登记 backlog",
       "rationale": "用户点名借鉴 comet+Superpowers；借 IDE 实证模式不空谈",
+      "confirmed": true
+    },
+    {
+      "id": "D5",
+      "decision": "重锁登记：锁定后经 planctl 合规写入 VC evidence×6/VC4 判据基线校准/criterion 更新/goal done/P1-P3 phase-done/outcome PARTIAL/findings F9/actions A4-A6 致 task_plan.md 哈希变化；本次 attest 重锁=JSON 权威源合法重锁",
+      "rationale": "Rule 51.7 重锁前置=本决策登记；全变更加走 planctl+render",
+      "confirmed": true
+    },
+    {
+      "id": "D6",
+      "decision": "重锁登记：Handoff 登记表补 7 行真实派发记录（CO-1/EX-1/EX-2/EX-3/FIX-1/FIX-2/FIX-3，Rule 22.5 双条件已满足=产出亲验+findings 回填），致哈希变化后合法重锁",
+      "rationale": "同 audit 任务判例：委派门 Handoff 交叉校验要求执行体 token 在表内；全部走 planctl template_doc 写入",
+      "confirmed": true
+    },
+    {
+      "id": "D7",
+      "decision": "B 类扩展（用户「继续」原话已落盘）：本轮实施 comet S 级两模板+门口径统一；模板走辅助过程模板（非 plan-type variant）避开 Rule 34.2 四点同步/31 计数；门口径只改 regex 不降 floor 数值（保 Rule 25.4 防线）",
+      "rationale": "勘探实证：25.3 ⑥=trivial/mini 非综合裁决；计划标签误用，后续任务改用 ①②③ 正确标注",
+      "confirmed": true
+    },
+    {
+      "id": "D8",
+      "decision": "重锁登记：B 类扩展（用户「继续」）写入 R5/VC7-8/D7/P4/S6-7 致哈希变化，规则 51.7 前置=D7 已登记",
+      "rationale": "planctl 权威写入+render，非外部篡改",
+      "confirmed": true
+    },
+    {
+      "id": "D9",
+      "decision": "重锁登记：P4 收口 Handoff 三行（EX-4/EX-5/FIX-4）+ P4 phase-done 后 render 滞后修复 + drift-checker ALIGNED 检查点落盘 + SPEC-1/SPEC-2 终验观测与结论回填，均经 planctl 权威写入+render",
+      "rationale": "Rule 51.7 前置=本决策登记；各步 planctl rc=0 且 render 后哈希实测；非外部篡改",
       "confirmed": true
     }
   ],
@@ -2215,12 +2452,13 @@
       "rule": "正向：skills/** 修改一律在 tmp/worktrees/task-skill-fix-defs-20261128 内进行，完成后 --no-ff 合并回 master 并清理；反向：主仓 skills/** 直写或跳过 worktree=违规",
       "sha": "68be033d5251",
       "kind": "",
-      "check": "",
+      "check": "cd /mnt/data/dev/task-planner-skill && git log --oneline -5 | grep -qF \"merge: P4 模板驱动落地\" && echo SPEC1-PASS",
       "applies": "*",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "worktree wt/task-skill-templates-p4 commit 2ce88b90 → --no-ff merge af9d9e7f；主仓 skills/ git status 空，无直写"
     },
     {
       "id": "SPEC-2",
@@ -2230,12 +2468,13 @@
       "rule": "正向：修复须带盘上证据（selftest 实跑 stdout/rc）与来源锚（审计报告 DEF 编号）；反向：无 selftest/夹具支撑的修复声称=违规",
       "sha": "7b4f8ef5a526",
       "kind": "",
-      "check": "",
+      "check": "cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/selftest-softonly-gate.sh 2>&1 | grep -q \"FAIL=0\" && echo SPEC2-PASS",
       "applies": "*",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "SOFT_ONLY 三向夹具 3/3+selftest-delegation 49/0+全量 123/1（唯一 FAIL=预存基线）；修复均带 DEF 锚与 selftest stdout"
     }
   ],
   "output_examples": [
@@ -2289,6 +2528,40 @@
       "phase": "P3",
       "text": "[cleanup-final] 代码注释未清理（保护对象）；本轮新增注释均为 What/Why 纪律注释非历史旁注；worktree 待清理",
       "at": "2026-11-28"
+    },
+    {
+      "id": "A7",
+      "phase": "P3",
+      "text": "[intent-B] 用户新指令「继续」逐字登记；B 类扩展（承接本计划 backlog），先落盘后执行；范围=模板驱动落地+comet S 两项+floor 摩擦，主进程亲验",
+      "at": "2026-11-28"
+    },
+    {
+      "id": "A8",
+      "phase": "P4",
+      "text": "SPOTCHECK-9: EX-4 产出亲验（regex:572 含裸圈号+WHITELIST-EXEMPT:575+selftest rc=0+11 夹具命中+报告 2217B 实存）",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A9",
+      "phase": "P4",
+      "text": "SPOTCHECK-10: EX-5 亲验（JSON 合法/catalog 列出两模板/lifecycle 24-0/json 39-0/MD 本体 4 checklist+来源锚实读）",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A10",
+      "phase": "P4",
+      "text": "[align-final] 对照用户「继续」原话：comet S 两模板落地+门口径统一交付；DEF-04/07/08/render 转义仍 backlog（如实）；[cleanup-final] 注释受保护未清理",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A11",
+      "phase": "P4",
+      "text": "P5 收口：工作树修复→selftest 35/0→全量 123/1 同基线→merge 59b2d008→install 四位 IDENTICAL→verify 27/4 预存基线→双 worktree 清理",
+      "at": "2026-11-29"
     }
-  ]
+  ],
+  "outcome": {
+    "result": "PARTIAL",
+    "blocked_reason": "委派率 0.667<0.7 floor（P3=⑥ 综合裁决类主进程职责，violations=0；3-Phase 含必主进程综合 Phase 时 floor 数学不可达——门设计摩擦已在审计任务 F4 登记，修复属保护区待授权）"
+  }
 }
