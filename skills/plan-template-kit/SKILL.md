@@ -14,7 +14,8 @@ description: 计划模板选型/定制/沉淀知识库。主路由：task-planne
 
 ## 何时读哪份 reference
 
-- **选型/定制/加类型** → `references/template-mapping.md`（唯一选型权威源）：§一 分流决策树 + 类型清单 / §六 模板路径速查表 / §七 定制红线与互斥关系 / §八 验证命令 / §九 机制适用性矩阵（Rule 37 权威源，知识储备契约见 template-guide §2.4）；触发：需要按任务类型选模板、查路径速查表或机制适用性矩阵时；关键词：template-mapping 模板选型 决策树 机制画像。
+- **选型/定制/加类型** → `references/template-mapping.md`（唯一选型权威源）：§一 分流决策树 + 类型清单 / §六 模板路径速查表 / §七 定制红线与互斥关系 / §八 验证命令；触发：需要按任务类型选模板、查路径速查表或定制红线时；关键词：template-mapping 模板选型 决策树。
+- **机制矩阵/工具选择** → `references/template-mapping-mechanism.md`（§九/§十 拆出）：机制适用性矩阵（Rule 37 权威源）与工具选择映射（Rule 40.1/40.2）；触发：按 template_type 判定机制画像或选工具时；关键词：机制矩阵 工具选择 Rule37 Rule40。
 - **模板优先级/项目级覆盖/路径规范** → `references/template-guide.md`：双层优先级（项目级 `.claude|zcode/plan-templates` 覆盖内置）、脚本契约标记（§四）、定制示例（§五）、路径引用规范（§七）；触发：需要确认模板覆盖优先级、项目级定制或路径规范时；关键词：template-guide 项目级模板 覆盖 路径规范。
 
 ## 与机械层（task-planner）的关系

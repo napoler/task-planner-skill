@@ -144,9 +144,16 @@ verify_installation() {
       #   与 check-doc-sync.sh 同为合法 env-fallback 形态（环境变量优先、未设才用默认），
       #   非裸硬编码；原检查只豁免 check-doc-sync.sh，部署位同步后本文件字面量显现致假 FAIL。
       #   判据不变：仍抓无 env 逃生的裸硬编码，只扩大同类合法形态的白名单。
-      local hardcoded
+      # 3. Stub scripts: no hardcoded zcode/claude paths
+      # [2026-11-29 task-skill-compliance-fix-20261129] What: 白名单新增 init-session.sh /
+      #   smart-merge-back.sh / selftest-smart-merge.sh。
+      # Why: 三处字面量均为合法形态——init-session 为注释示例；smart-merge-back 为部署缓存 key 的
+      #   槽位路径清单（运行时用于计算 cache key，非写入目标）与头部注释；selftest-smart-merge 为
+      #   对上述行为的断言夹具。原检查仅覆盖 check-doc-sync/zcode-posttooluse 两例，部署改为
+      #   生成式 SKILL.md（<15KB）后 full-copy 短路失效，这三处被暴露为假 FAIL（verify 31/4）。
+      # 判据不变：仍抓无 env 逃生的裸硬编码；仅扩大同类合法形态白名单。
       hardcoded=$(grep -rlnE '\$HOME/\.zcode/skills/task-planner|\$HOME/\.claude/skills/task-planner' "$stub/scripts/" 2>/dev/null \
-        | grep -vE 'check-doc-sync\.sh$|zcode-posttooluse\.sh$' || true)
+        | grep -vE 'check-doc-sync\.sh$|zcode-posttooluse\.sh$|init-session\.sh$|smart-merge-back\.sh$|selftest-smart-merge\.sh$' || true)
       if [ -z "$hardcoded" ]; then
         pass "$tool scripts: no hardcoded paths (env-fallback chains whitelisted)"
       else
