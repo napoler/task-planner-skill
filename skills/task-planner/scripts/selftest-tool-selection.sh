@@ -81,9 +81,10 @@ if [ "$n" -ge 1 ] && [ "$m" -eq 1 ]; then ok 04 "SKILL.md 路由表 collab 行�
 # [2026-10-12 task-v171 分层口径切换] SKILL.md 瘦身后全集声明演进为「Rules 1-80 全集索引」，旧主锚
 #   'Critical Rules 1-[7-8][0-9]' 零命中；随动演进为 '1-8[0134]' 全集口径锚（SR-07/TS-05/LA-12/RC-11 同批切换），1-39=0 负断言保留。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（1-39 负断言不动）
-a="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])' "$SKILLMD" || true)"
+# [task-skill-step-baseline-20261129] 纪元/键数级联：规则纪元 1-117→1-120，上界扩 12[0-9]
+a="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" || true)"
 b="$(grep -c '1-39' "$SKILLMD" || true)"
-if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 05 "SKILL.md 字面锚 '1-(8x|9x|10x)' 全集口径≥1（1-80..101 宽窗）且 1-39=0"; else bad 05 "SKILL.md 字面锚漂移（'1-101'全集锚=$a 应 ≥1 / 1-39=$b 应 0）"; fi
+if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 05 "SKILL.md 字面锚 '1-(8x|9x|10x|12x)' 全集口径≥1（1-80..120 宽窗）且 1-39=0"; else bad 05 "SKILL.md 字面锚漂移（'1-120'全集锚=$a 应 ≥1 / 1-39=$b 应 0）"; fi
 # [2026-10-10 task-v160 合并并集: 取 v160 宽容锚，Rule 72 落地 1-72 纪元]
 # [2026-10-10 task-v163 级联: SKILL 计数演进 1-72→1-75（Rule 75 落地）, 主锚宽容正则扩 7[0-5] 纪元，判据 ≥1 不减]
 # [2026-10-10 task-v162 合并并集演进] '1-71'→'1-74'：task-v162 Rule 74（变更吸收三判）合流落地，字面锚同步（A 类机械替换）——v163 主断言演进为宽容正则后保留本注释（AD-12 _pin_lit 'Critical Rules 1-74' 历史字面在位）
@@ -132,9 +133,10 @@ else
   bad 11 "卫星 template-mapping/template-guide 或 plan-writer 契约锚缺失"
 fi
 # TS-12 零新 config 键——properties 键数 = 42（与 WF-12 同口径；jq 缺失打 SKIPPED 不 FAIL）[2026-10-08 task-v144 合并级联: v145 已合法加 2 键,FF 守护断言 42 为准]
+# [task-skill-step-baseline-20261129] 纪元/键数级联：合法新增 step_baseline_enforce 1 键 54→55
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq -r '.properties|keys|length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "54" ]; then ok 12 "config.json properties 键数 54（v145 2 键 + task-v172 合法新增 2 键；P-01 合法新增 evidence_anchor_enforce 1 键 46→47）"; else bad 12 "config.json properties 键数=$keys（应 54）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
+  if [ "$keys" = "55" ]; then ok 12 "config.json properties 键数 55（task-skill-step-baseline-20261129 合法新增 step_baseline_enforce 1 键 54→55）"; else bad 12 "config.json properties 键数=$keys（应 55）"; fi
 else
   printf 'TS-12 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi
