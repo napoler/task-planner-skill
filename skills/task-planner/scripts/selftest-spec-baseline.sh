@@ -466,6 +466,32 @@ else
     bad 30 "归纳腿 rc(无扫描=$RC_NOSCAN 有扫描=$RC) / stderr=$(printf '%s' "$ERR" | head -n 2)"
 fi
 
+
+# ── SB-31/32 [2026-11-29 task-spec-src-verify-20261129] 已提升源条目重复索行正/负控制 ──────────
+# What: SPEC 条目 src=SRC-1 时，SRC-1 must 不再要求核验表重复成行；去掉 src 后恢复要求。
+# Why: dogfood 实证 planctl 渲染器只输出 SPEC-* 行，SRC-must 分支对已提升源形成不可达 FAIL；
+#   正负控制确保修复只豁免「已提升」源，未提升 SRC must 仍被拦截。
+PROMO="$TMPBASE/fixture-promoted-src"
+clone_fixture "$PROMO"
+sed -i 's/"src": "SCAN-1"/"src": "SRC-1"/' "$PROMO/plan-state.json"
+awk 'BEGIN{done=0} !done && /^  \],$/ { while ((getline line < "/tmp/p5_src_entry.txt") > 0) print line; done=1 } {print}' \
+    "$PROMO/plan-state.json" > "$PROMO/plan-state.tmp" && mv "$PROMO/plan-state.tmp" "$PROMO/plan-state.json"
+rm -f "$PROMO/.spec-final.json" "$PROMO/.spec-baseline.json"
+run_check "$PROMO" --final
+if [ "$RC" = '0' ]; then
+    ok 31 '已提升 SRC must 不重复索行 rc=0'
+else
+    bad 31 "已提升 SRC must 正例 rc=$RC stderr=$(printf '%s' "$ERR" | head -n 2)"
+fi
+
+sed -i 's/"src": "SRC-1"/"src": "SCAN-1"/' "$PROMO/plan-state.json"
+rm -f "$PROMO/.spec-final.json" "$PROMO/.spec-baseline.json"
+run_check "$PROMO" --final
+if [ "$RC" = '1' ] && printf '%s\n' "$ERR" | grep -qF 'SRC-1'; then
+    ok 32 '未提升 SRC must 仍要求核验行 rc=1 且 stderr 含 SRC-1'
+else
+    bad 32 "未提升 SRC must 负例 rc=$RC stderr=$(printf '%s' "$ERR" | head -n 2)"
+fi
 echo "----------------------------------------"
 printf 'Total: %d  PASS=%d  FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
 if [ "$FAIL" -gt 0 ]; then exit 1; fi
