@@ -298,7 +298,7 @@ extract_promoted_src() {
         buf = buf $0 "\n"
         if ($0 ~ /^[[:space:]]*}/) {
             id = field(buf, "id"); src = field(buf, "src")
-            if (id ~ /^SPEC-/ && src != "") print src
+            if (id ~ /^SPEC-/ && src != "") print src "\t" id
             buf = ""
         }
     }
@@ -470,7 +470,16 @@ if [ "$MODE" = 'final' ]; then
                 [ "$_disp" = "must" ] || continue
                 case "$_sid" in SPEC-*) continue ;; esac
                 # 已提升源：src 出现在 SPEC 条目上 → 由该 SPEC 行核验，跳过重复行要求。
-                awk -F'\t' -v s="$_sid" '$1 == s {f=1} END{exit(f?0:1)}' "$TMP/promoted_src.tsv" && continue
+                # 已提升源：须同时满足 JSON src 指向 + 对应 SPEC id 已渲染进 task_plan.md 基线表，
+                # 才由该 SPEC 行核验；render 滞后或仅 JSON 条目不得豁免（critic I-2 修复，覆盖不降）。
+                _promoted=0
+                while IFS=$'\t' read -r _prom_src _prom_spec; do
+                    [ "$_prom_src" = "$_sid" ] || continue
+                    awk -F'\t' -v s="$_prom_spec" '$1 == s {f=1} END{exit(f?0:1)}' "$TMP/baseline.tsv" || continue
+                    _promoted=1
+                    break
+                done < "$TMP/promoted_src.tsv"
+                [ "$_promoted" = "1" ] && continue
                 if ! grep -qF -- "$_sid" "$TMP/final.tsv"; then
                     fail 'F2' '②' "$_sid 核验表缺行"
                 else
