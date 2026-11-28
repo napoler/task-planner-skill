@@ -172,6 +172,8 @@ if [ "$sb06_ok" -eq 1 ]; then
 fi
 
 echo "SUMMARY: $PASS passed / $FAIL failed"
+# [2026-11-29 task-skill-step-baseline-20261129] 断言守卫要求机器可读计数锚（原仅 SUMMARY 行被判零断言假绿），补 Total 行不改判定逻辑。
+echo "Total: $((PASS + FAIL)) PASS=$PASS FAIL=$FAIL"
 if [ "$FAIL" -gt 0 ]; then
   exit 1
 fi
