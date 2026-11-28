@@ -1,0 +1,3 @@
+# 列: skill  kind  verify_hint  src_path(可选；仅仓库权威源，运行时加载恒为 <name>/SKILL.md)
+alignment-review	review	-	task-planner/review-library/alignment-review/SKILL.md
+# 部署模式解析：<skills_root>/<name>/SKILL.md（缺失=fail）；仓库模式：缺失时回退 src_path 并 WARN

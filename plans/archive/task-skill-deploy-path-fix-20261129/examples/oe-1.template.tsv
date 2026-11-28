@@ -1,0 +1,2 @@
+# 列: skill  kind  verify_hint  src_path(可选；仅仓库权威源，运行时加载恒为 <name>/SKILL.md)
+<skill-name>	<exec|rule|sat|review>	<验证命令 或 ->	<src_path 或 ->

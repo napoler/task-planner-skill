@@ -1,0 +1,11 @@
+{
+  "id": "OE-1",
+  "deliverable": "注册表行与门解析口径（加载路径优先）",
+  "format": "TSV",
+  "example": "# 列: skill  kind  verify_hint  src_path(可选；仅仓库权威源，运行时加载恒为 <name>/SKILL.md)\nalignment-review\treview\t-\ttask-planner/review-library/alignment-review/SKILL.md\n# 部署模式解析：<skills_root>/<name>/SKILL.md（缺失=fail）；仓库模式：缺失时回退 src_path 并 WARN\n",
+  "template": "# 列: skill  kind  verify_hint  src_path(可选；仅仓库权威源，运行时加载恒为 <name>/SKILL.md)\n<skill-name>\t<exec|rule|sat|review>\t<验证命令 或 ->\t<src_path 或 ->\n",
+  "vc_refs": [
+    "VC-3"
+  ],
+  "tags": []
+}
