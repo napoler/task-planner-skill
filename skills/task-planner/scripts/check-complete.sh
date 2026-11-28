@@ -560,13 +560,16 @@ if [ "$python_rc" -eq 0 ]; then
             # 白名单关键词(①git 编排/②计划系统文件/③机械验证/④用户显式/⑤兜底接管/⑥trivial)→ 放行。
             # 依据 critical-rules 25.4:「全部直做理由均在白名单内 → 不降级(编排/簿记型任务属正常形态)」。
             # 防过度放行:任一 reason 未命中白名单 → 保持 rate_ok=0 (FAILED 不变);jq 缺失 → fail-closed 不放行。
+            # [2026-11-29 task-skill-templates-p4] 根因=check-delegation(:456-464)已认裸圈号①-⑥/self_declared=0，
+            #   但本门豁免 regex 仅认 `白名单[①②③④⑤⑥]` 前缀+关键词，裸 `⑥综合裁决类...` 漏匹配→rate<floor 仍 hard FAIL（两门口径不一致）。
+            #   原行为=裸圈号在 complete 侧不豁免；现=扩 `白名单[①②③④⑤⑥]` 为 `白名单[①②③④⑤⑥]|[①②③④⑤⑥]` 同口径承认裸圈号标记，关键词分支不变。
             whitelist_exempt=0
             if [ "$rate_ok" -eq 0 ]; then
                 if [ "$main_direct_count" -eq 0 ]; then
                     whitelist_exempt=1
                 elif command -v jq >/dev/null 2>&1; then
                     wl_match="$(printf '%s' "$stats_output" | jq -r '.main_direct[]? | .reason // empty' 2>/dev/null \
-                        | grep -cE '白名单[①②③④⑤⑥]|git 编排|worktree|计划系统文件|三件套|机械验证|用户显式|兜底接管|trivial' || true)"
+                        | grep -cE '白名单[①②③④⑤⑥]|[①②③④⑤⑥]|git 编排|worktree|计划系统文件|三件套|机械验证|用户显式|兜底接管|trivial' || true)"
                     [ "${wl_match:-0}" -ge "$main_direct_count" ] && whitelist_exempt=1
                 fi
                 [ "$whitelist_exempt" -eq 1 ] && { rate_ok=1; printf '[plan] DELEGATION RATE WHITELIST-EXEMPT (rate=%s < floor=%s, main_direct=%s 条理由全白名单内, Rule 25.4 不降级)\n' "$delegation_rate" "$DELEGATION_RATE_FLOOR" "$main_direct_count" >&2; }

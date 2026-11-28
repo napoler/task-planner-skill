@@ -515,6 +515,125 @@ assert_exit "T_RATE_OK rate>=floor exit0 且比较式 1 处" "0" "$?"
 awk -v r=0.5 -v f=0.7 'BEGIN{exit (r+0 < f+0)}'
 assert_exit "T_RATE_LOW rate<floor exit1" "1" "$?"
 
+# ── T_BARE_CIRCLE_OK / T_BARE_CIRCLE_NEG 裸圈号⑥豁免口径一致性 ──────────────
+# [2026-11-29 task-skill-templates-p4] 根因=check-delegation 已认裸圈号①-⑥(self_declared=0)，
+#   check-complete 豁免 regex 原只认 `白名单[①②③④⑤⑥]`+关键词，裸 `⑥综合裁决类...` 漏匹配→
+#   rate=0.667<floor 且 violations=0 仍 hard FAIL。修法=complete 侧 regex 扩为同口径。
+#   原行为=裸圈号在 complete 侧不豁免；现=两门同口径承认裸圈号标记。
+TBC_DIR="$TMPBASE/plans/task-tbc-bare-circle"
+mkdir -p "$TBC_DIR/subagent-state"
+cat > "$TBC_DIR/task_plan.md" <<'EOF'
+# Task Plan: T_BARE_CIRCLE
+
+## Phases
+
+### Phase 1: 子代理实施A
+- [x] done
+- **Status:** complete
+- **Executor:** executor（sonnet-1）
+
+### Phase 2: 子代理实施B
+- [x] done
+- **Status:** complete
+- **Executor:** executor（sonnet-1）
+
+### Phase 3: 主进程综合裁决
+- [x] done
+- **Status:** complete
+- **Executor:** 主进程（⑥综合裁决类：汇总子代理产出并裁决）
+
+## 🔗 Subagent Handoff 登记表
+
+| # | 时间 | subagent_type | 任务目标 | 状态 | 结论 | 证据 | 落点 | checkpoint | verify_done |
+|---|------|--------------|----------|------|------|------|------|------------|-------------|
+| 1 | 2026-11-29 | executor | A | done | ok | x | x | x | x |
+| 2 | 2026-11-29 | executor | B | done | ok | x | x | x | x |
+EOF
+# 3-File Gate 最小非 stub 内容（substantive>=3）
+cat > "$TBC_DIR/findings.md" <<'EOF'
+# Findings
+- finding 1: delegated work completed
+- finding 2: main process did synthesis
+- finding 3: bare circle reason accepted
+EOF
+cat > "$TBC_DIR/progress.md" <<'EOF'
+# Progress
+- phase 1 complete
+- phase 2 complete
+- phase 3 complete
+EOF
+# 最小 git repo 让 porcelain/基线门不因非 git 环境产生噪声
+(
+  cd "$TBC_DIR" || exit 99
+  git init -q
+  git config user.email t@t
+  git config user.name t
+  git add -A
+  git commit -qm init >/dev/null 2>&1 || true
+)
+# 正例：裸⑥ reason → delegation stats 应 verdict=ok, violations=0, self_declared=0, rate=0.667
+tbc_stats="$(bash "$CHECK" stats "$TBC_DIR" 2>/dev/null)"
+tbc_rc=$?
+assert_exit "T_BARE_CIRCLE_OK stats rc=0" "0" "$tbc_rc"
+assert_grep "T_BARE_CIRCLE_OK verdict ok" '"verdict":"ok"' "$tbc_stats"
+assert_grep "T_BARE_CIRCLE_OK violations empty" '"violations":\[\]' "$tbc_stats"
+assert_grep "T_BARE_CIRCLE_OK self_declared=0" '"self_declared":0' "$tbc_stats"
+assert_grep "T_BARE_CIRCLE_OK rate=0.667" '"delegation_rate":0.667' "$tbc_stats"
+# 正例：check-complete 应因裸⑥白名单豁免而不被 delegation gate 拦截（rc=0 或仅非 delegation 原因失败）
+# 通过 env 降低其他门干扰：使用独立 plan 目录并直接看 delegation gate 输出。
+tbc_cc_out="$(cd "$TBC_DIR" && bash "$SCRIPT_DIR/check-complete.sh" "$TBC_DIR/task_plan.md" 2>&1)"
+tbc_cc_rc=$?
+if printf '%s' "$tbc_cc_out" | grep -q 'DELEGATION GATE FAILED'; then
+    FAIL=$(( FAIL + 1 ))
+    RESULTS+=("FAIL  T_BARE_CIRCLE_OK complete 不应因裸⑥触发 DELEGATION GATE FAILED (rc=$tbc_cc_rc)")
+else
+    PASS=$(( PASS + 1 ))
+    RESULTS+=("PASS  T_BARE_CIRCLE_OK complete 未因裸⑥触发 DELEGATION GATE FAILED (rc=$tbc_cc_rc)")
+fi
+if printf '%s' "$tbc_cc_out" | grep -q 'DELEGATION RATE WHITELIST-EXEMPT'; then
+    PASS=$(( PASS + 1 ))
+    RESULTS+=("PASS  T_BARE_CIRCLE_OK complete 报告 WHITELIST-EXEMPT")
+else
+    FAIL=$(( FAIL + 1 ))
+    RESULTS+=("FAIL  T_BARE_CIRCLE_OK complete 未报告 WHITELIST-EXEMPT (rc=$tbc_cc_rc)")
+fi
+
+# 负例 mutation：同样 plan 但 reason 无任何圈号/关键词 → 仍应 FAIL（证明未 blanket 放行）
+TBC_NEG="$TMPBASE/plans/task-tbc-bare-circle-neg"
+mkdir -p "$TBC_NEG/subagent-state"
+cp "$TBC_DIR/findings.md" "$TBC_NEG/findings.md"
+cp "$TBC_DIR/progress.md" "$TBC_NEG/progress.md"
+# [2026-11-29 task-skill-templates-p4] 负例：去掉裸圈号与白名单关键词，保留普通中文理由
+sed 's/主进程（⑥综合裁决类：汇总子代理产出并裁决）/主进程（我自己汇总一下）/' "$TBC_DIR/task_plan.md" > "$TBC_NEG/task_plan.md"
+(
+  cd "$TBC_NEG" || exit 99
+  git init -q
+  git config user.email t@t
+  git config user.name t
+  git add -A
+  git commit -qm init >/dev/null 2>&1 || true
+)
+tbc_neg_stats="$(bash "$CHECK" stats "$TBC_NEG" 2>/dev/null)"
+tbc_neg_rc=$?
+assert_exit "T_BARE_CIRCLE_NEG stats rc=1(violation)" "1" "$tbc_neg_rc"
+assert_grep "T_BARE_CIRCLE_NEG self_declared_reason" '"type":"self_declared_reason"' "$tbc_neg_stats"
+tbc_neg_cc_out="$(cd "$TBC_NEG" && bash "$SCRIPT_DIR/check-complete.sh" "$TBC_NEG/task_plan.md" 2>&1)"
+tbc_neg_cc_rc=$?
+if printf '%s' "$tbc_neg_cc_out" | grep -q 'DELEGATION GATE FAILED'; then
+    PASS=$(( PASS + 1 ))
+    RESULTS+=("PASS  T_BARE_CIRCLE_NEG complete 仍 DELEGATION GATE FAILED (rc=$tbc_neg_cc_rc)")
+else
+    FAIL=$(( FAIL + 1 ))
+    RESULTS+=("FAIL  T_BARE_CIRCLE_NEG complete 应仍 FAIL 但未见 DELEGATION GATE FAILED (rc=$tbc_neg_cc_rc)")
+fi
+if [ "$tbc_neg_cc_rc" -ne 0 ]; then
+    PASS=$(( PASS + 1 ))
+    RESULTS+=("PASS  T_BARE_CIRCLE_NEG complete rc!=0 (rc=$tbc_neg_cc_rc)")
+else
+    FAIL=$(( FAIL + 1 ))
+    RESULTS+=("FAIL  T_BARE_CIRCLE_NEG complete rc 应非0")
+fi
+
 # ── 输出 ─────────────────────────────────────────────────────────────────────
 echo ""
 echo "========================================"

@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "template_type": "decision-point",
+    "name": "决策点四分类协议",
+    "summary": "辅助过程模板：到达决策点时按四分类判定（用户决策/自动处理/停止条件/手动衔接），未确认不写状态不推进。",
+    "scenarios": ["决策门阻塞", "用户确认", "自动处理判定", "阻塞恢复"],
+    "features": ["四分类判定", "阻塞点暂停", "自动处理不伪造确认", "手动衔接HINT"],
+    "lineage": {
+      "level": "derived",
+      "parent": "",
+      "base": "",
+      "spec_version": 1,
+      "pruned": [],
+      "pruned_reason": ""
+    }
+  },
+  "sections": [
+    {
+      "id": "sec-decision-classify",
+      "anchor": "## 决策四分类判定",
+      "level": 2,
+      "kind": "blocks",
+      "required": true,
+      "blocks": [
+        {
+          "id": "dp-checks",
+          "kind": "checklist",
+          "items": [
+            {
+              "id": "DP-01",
+              "text": "决策点识别：区分本步骤属于用户决策点、自动处理、停止条件还是手动衔接；相邻可同时回答的选择合并，已持久化且有效的选择不重复询问。",
+              "checked": false,
+              "note": ""
+            },
+            {
+              "id": "DP-02",
+              "text": "四分类处置：用户决策=≥2合法选项阻塞等待；自动处理=唯一安全下一步直接执行并报告，不制造确认；停止条件=报告阻塞原因与恢复条件，不伪造选项；手动衔接(NEXT:manual)=输出HINT后结束，不问“是否继续”。",
+              "checked": false,
+              "note": ""
+            },
+            {
+              "id": "DP-03",
+              "text": "用户门约束：仅当存在≥2个均合法且会改变范围/行为/风险承担/不可逆结果的选项时才建用户门；推荐值只能作为说明，不得替代用户确认。",
+              "checked": false,
+              "note": ""
+            },
+            {
+              "id": "DP-04",
+              "text": "未确认禁推进：用户明确选择前，不得写入对应状态字段、执行对应分支操作或自动继续下一阶段。",
+              "checked": false,
+              "note": ""
+            }
+          ]
+        },
+        {
+          "id": "dp-source",
+          "kind": "markdown",
+          "text": "来源锚：`comet-classic/reference/decision-point.md:9-44`（决策四分类、AskUserQuestion优先策略、最低呈现要求、未确认不写状态）。本模板为辅助过程模板，不改变 plan-type variant 计数。"
+        }
+      ]
+    }
+  ]
+}
