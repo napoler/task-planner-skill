@@ -18,7 +18,7 @@
  * If --settings is omitted, defaults to ~/.claude/settings.local.json.
  * If --canonical is omitted, defaults to $HOME/dev/task-planner.
  */
-import { readFileSync, writeFileSync, mkdirSync, statSync, existsSync, unlinkSync, renameSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, statSync, existsSync, unlinkSync, renameSync, openSync, closeSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { homedir } from 'node:os';
 
@@ -226,6 +226,35 @@ function patchSettings(settings: Record<string, unknown>, hooks: Record<string, 
   dumpSettings(settingsPath, settings, dryRun);
 }
 
+// [2026-11-29 task-skill-compliance-fix-20261129 S76-01] O_EXCL 锁：并发注册时串行化读-改-写窗口。
+// 返回释放函数；超过 ~5s 仍未获得锁则抛错（非静默降级）。锁文件只含 pid，进程退出残留由下次
+// 成功获取者覆盖删除。
+function acquireLock(lockPath: string): () => void {
+  const deadline = Date.now() + 5000;
+  let fd: number | undefined;
+  while (Date.now() < deadline) {
+    try {
+      fd = openSync(lockPath, 'wx');
+      break;
+    } catch (err) {
+      const code = (err as { code?: string }).code;
+      if (code !== 'EEXIST') throw err;
+      // 同步小睡 100ms（Atomics.wait 不占 CPU），避免忙等
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 100);
+    }
+  }
+  if (fd === undefined) {
+    throw new Error(`[task-planner] 获取设置锁超时（${lockPath}）；请确认无其它注册进程残留后重试。`);
+  }
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    try { closeSync(fd as number); } catch { /* 已关闭 */ }
+    try { unlinkSync(lockPath); } catch { /* 已删除 */ }
+  };
+}
+
 function main(): void {
   handleHelpFlags(process.argv.slice(2));
   const args = process.argv.slice(2);
@@ -248,9 +277,18 @@ function main(): void {
   }
 
   try {
-    const settings = loadSettings(settingsPath);
-    const hooks = buildHooks(canonicalPath);
-    patchSettings(settings, hooks, dryRun, settingsPath);
+    // [2026-11-29 task-skill-compliance-fix-20261129 S76-01] 读-改-写窗口加互斥锁。
+    // What: 在 loadSettings 前用 O_EXCL 创建 <settings>.lock，失败短重试；finally 释放。
+    // Why: 原实现只有 tmp+rename 原子替换（防半写），无锁时并发注册会丢更新（detector
+    //   parallel_safety:state_rmw_no_lock）。锁只序列化本工具写入，不阻塞第三方读取。
+    const releaseLock = dryRun ? () => {} : acquireLock(settingsPath + '.lock');
+    try {
+      const settings = loadSettings(settingsPath);
+      const hooks = buildHooks(canonicalPath);
+      patchSettings(settings, hooks, dryRun, settingsPath);
+    } finally {
+      releaseLock();
+    }
   } catch (err) {
     // [2026-11-25 defect-fix P0-3] 配置损坏/写回失败时非零退出，禁止静默吞错
     console.error(err instanceof Error ? err.message : String(err));

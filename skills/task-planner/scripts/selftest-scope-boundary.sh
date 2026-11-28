@@ -171,8 +171,9 @@ fi
 # 自身检测模式分段拼接，避免字面量命中。
 _p1='/home/'
 _p2='[a-zA-Z0-9_]+'
-_p3='/mnt/data/dev/task-planner-skill'
-_p4='/tmp/worktrees/task-boundary-advance'
+# [2026-11-29 task-skill-compliance-fix-20261129 PRT-01] 仓库专属字面路径改为通用 /mnt/data 前缀
+_p3='/mnt/data'
+_p4='/[a-zA-Z0-9_./-]+'
 if grep -qE "${_p1}${_p2}|${_p3}${_p4}" "$SELFTEST" 2>/dev/null; then
   bad 07 '自测脚本含硬编码宿主绝对路径'
 else
