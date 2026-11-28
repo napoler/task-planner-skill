@@ -127,7 +127,8 @@ fi
 #   修法：主锚改 '1-8[0134]'（≥1；task-v170 并集 max 口径）；'1-39'/'1-40' 负断言保持不动（旧主 label 变体仍须零残留）。
 # [2026-10-10 task-v160-v169 纪元演进史] 保留如上（1-65→1-72→宽容 7[4-9]→1-80 各阶段）；本轮为主 label 口径切换。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 主锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（负断言 1-39/1-40 不动）
-n="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])' "$SKILLMD" || true)"
+# [2026-11-29 task-skill-step-baseline-20261129] 纪元 1-120（Rule 120 落地），主锚窗口追加 12[0-9]；负断言 1-39 不动。
+n="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" || true)"
 m="$(grep -c '1-39' "$SKILLMD" || true)"
 if [ "$n" -ge 1 ] && [ "$m" -eq 0 ]; then ok 12 "SKILL.md 主锚 '1-(8x|9x|10x)' 全集口径 ≥1（1-80..101 宽窗）且 '1-39' 变体 0（SR-07 同步演进）"; else bad 12 "SKILL.md 主锚漂移（'1-101'全集锚=$n 应 ≥1 / 1-39=$m 应 0）"; fi
 # [2026-10-10 task-v160 合并并集: 取 v160 宽容锚，Rule 72 落地 1-72 纪元]
@@ -146,7 +147,7 @@ if [ "$n" -eq 0 ]; then ok 13 "SKILL.md '1-40' 变体命中 0（负断言成立�
 #      jq 缺失 fail-open 打 SKIPPED（沿用 MD-08/R-12 先例：无 jq 属环境降级非内容漂移，不误报 FAIL；打印提示行非静默）。
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq '.properties | length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "54" ]; then ok 14 "config.json properties 键数 54（基线含 v145 2 键 + task-perf-opt 2 键 + task-v172 合法新增 2 键；P-01 合法新增 evidence_anchor_enforce 1 键 46→47）"; else bad 14 "config.json properties 键数=$keys（应 54，未授权新键）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
+  if [ "$keys" = "55" ]; then ok 14 "config.json properties 键数 55（基线含 v145 2 键 + task-perf-opt 2 键 + task-v172 合法新增 2 键；P-01 evidence_anchor_enforce 46→47；align_anchor_enforce 53→54；step_baseline_enforce 54→55）"; else bad 14 "config.json properties 键数=$keys（应 55，未授权新键）"; fi # [task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55（Rule 120）
 else
   printf 'LA-14 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi
