@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "template_type": "dirty-worktree",
+    "name": "Dirty Worktree 归因闸门",
+    "summary": "辅助过程模板：恢复/执行前对 dirty worktree 做归因分类，不确定即停，dirty 不自动推进 phase。",
+    "scenarios": ["会话恢复", "dirty worktree", "归因不确定", "执行前检查"],
+    "features": ["dirty diff 枚举", "三分类归因", "不确定即停", "不自动推进phase"],
+    "lineage": {
+      "level": "derived",
+      "parent": "",
+      "base": "",
+      "spec_version": 1,
+      "pruned": [],
+      "pruned_reason": ""
+    }
+  },
+  "sections": [
+    {
+      "id": "sec-dirty-attribution",
+      "anchor": "## Dirty Worktree 归因闸门",
+      "level": 2,
+      "kind": "blocks",
+      "required": true,
+      "blocks": [
+        {
+          "id": "dw-checks",
+          "kind": "checklist",
+          "items": [
+            {
+              "id": "DW-01",
+              "text": "dirty diff 枚举：执行 git status --short / git diff --stat / git diff --cached --stat / git ls-files --others --exclude-standard，必要时查看 diff 与新建文件内容；?? 构建产物按 .gitignore 跳过归因。",
+              "checked": false,
+              "note": ""
+            },
+            {
+              "id": "DW-02",
+              "text": "三分类归因：将 dirty diff 分为“属于当前/不属于当前/不确定”三类；属于当前则纳入并验证，不属于当前则暂停询问并入/拆分/保留/明确授权丢弃。",
+              "checked": false,
+              "note": ""
+            },
+            {
+              "id": "DW-03",
+              "text": "不确定即停：来源不确定时暂停并汇报文件列表与判断依据，记录归因证据，不继续推进阶段。",
+              "checked": false,
+              "note": ""
+            },
+            {
+              "id": "DW-04",
+              "text": "dirty 不自动推进 phase：完成归因、验证、同步必要文档并通过对应阶段 guard 前，禁止推进 Comet/计划 phase 或勾选完成态；禁止未理解来源即覆盖/回滚/格式化重写/忽略改动。",
+              "checked": false,
+              "note": ""
+            }
+          ]
+        },
+        {
+          "id": "dw-source",
+          "kind": "markdown",
+          "text": "来源锚：`comet-classic/reference/dirty-worktree.md:19-45`（归因分类、常见处理模式、禁令）。本模板为辅助过程模板，不改变 plan-type variant 计数。"
+        }
+      ]
+    }
+  ]
+}

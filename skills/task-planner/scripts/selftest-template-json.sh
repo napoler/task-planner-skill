@@ -41,13 +41,14 @@ report() {
     done <<< "$1"
 }
 
-# ── TJ-01 33 份模板在位 + json.tool 可解析 ──────────────────────────────────────────────
+# ── TJ-01 35 份模板在位 + json.tool 可解析 ──────────────────────────────────────────────
+# 2026-11-29 task-skill-templates-p4: +2 辅助过程模板(decision-point/dirty-worktree)，33 骨架+2 辅助=35。
 TJ01_FILES="$(find "$TPL_DIR" -maxdepth 1 -type f -name '*.template.json' -print | sort)"
 TJ01_N="$(printf '%s\n' "$TJ01_FILES" | grep -c . || true)"
-if [ "$TJ01_N" -eq 33 ]; then
-    ok 01a "templates/json 共 33 份 *.template.json"
+if [ "$TJ01_N" -eq 35 ]; then
+    ok 01a "templates/json 共 35 份 *.template.json（含2辅助过程模板）"
 else
-    bad 01a "模板数应为 33，实际 $TJ01_N"
+    bad 01a "模板数应为 35，实际 $TJ01_N"
 fi
 TJ01_BAD=0
 while IFS= read -r f; do
@@ -56,7 +57,7 @@ while IFS= read -r f; do
         TJ01_BAD=$((TJ01_BAD+1)); diag "python3 -m json.tool 失败: $f"
     fi
 done <<< "$TJ01_FILES"
-if [ "$TJ01_BAD" -eq 0 ]; then ok 01b "33 份模板全部通过 python3 -m json.tool"; else bad 01b "JSON 解析失败 $TJ01_BAD 份"; fi
+if [ "$TJ01_BAD" -eq 0 ]; then ok 01b "35 份模板全部通过 python3 -m json.tool"; else bad 01b "JSON 解析失败 $TJ01_BAD 份"; fi
 
 # ── TJ-02 结构：顶层键白名单 / section kind / 唯一 id / 无整份 MD 原文 ──────────────────
 # 合并到一次 Python 调用（慢盘上 33 文件只读一遍）；错误以 TSV 报告回传 shell。

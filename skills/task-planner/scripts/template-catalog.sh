@@ -11,7 +11,7 @@
 #   template-catalog.sh add <name> [--from <type|path>] [--scope project|user-global] [--dry-run] [--force]
 #   template-catalog.sh clone --from <type|path> --to <name> [--scope project|user-global] [--dry-run] [--force]
 #   template-catalog.sh derive --from <type|path> --to <name> [--prune <段名,段名>] [--scope project|user-global] [--dry-run] [--force]
-#   template-catalog.sh to-json [--dry-run|--write]  # 33 个骨架模板 → templates/json/*.template.json（默认 dry-run）
+#   template-catalog.sh to-json [--dry-run|--write]  # 33 个骨架模板 → templates/json/*.template.json（默认 dry-run；另有 2 个 JSON 辅助过程模板不入 to-json 源）
 #   template-catalog.sh --help | -h
 # [2026-11-25 task-json-template P5] JSON 原生模板治理:
 #   What: list --json 同时列出 templates/json/*.template.json（source=json）与旧 MD（source=legacy）；add/clone/derive 可用 JSON 模板为源；保留 P2 的 to-json。
@@ -441,6 +441,8 @@ def cmd_write(args, action):
 #       blocks（领域段的说明文字/勾选条目/表格）；meta 逐字段来自 template_meta/template-lineage/template_type 注释。
 # WHY:  用户明确否决「把整份 MD 原文读进 JSON」；JSON 只保留机器可消费结构与领域段的结构化内容，
 #       lineage.pruned 声明的段是有意裁剪，禁止再生成 blocks。
+# NOTE: 2026-11-29 task-skill-templates-p4 新增 decision-point/dirty-worktree 两个 JSON 辅助过程模板；
+#       它们是 template_checks 驱动的过程清单，不入 plan-type variant/to-json 源清单，避免破坏 33 源骨架契约。
 REF_SECTIONS = {
     # norm(标题) -> (plan-state.json 路径, 渲染器名)
     "用户需求原文": ("requirements", "requirements_lines"),
@@ -668,7 +670,9 @@ def parse_blocks(lines, title):
 
 
 def json_sources():
-    """33 个源固定顺序：主模板 1 + variant 31 + 项目级 rule-clause-cascade 1。"""
+    """33 个源固定顺序：主模板 1 + variant 31 + 项目级 rule-clause-cascade 1。
+    2026-11-29 task-skill-templates-p4: decision-point/dirty-worktree 是 JSON 辅助过程模板，
+    不入 to-json 骨架源清单（非 plan-type variant，不改 33 源契约）。"""
     out = [(os.path.join(BUILTIN_DIR, "task_plan.md"), "task_plan")]
     for f in sorted(glob.glob(os.path.join(BUILTIN_VARIANT, "*-type.md"))):
         out.append((f, re.sub(r'-type\.md$', '', os.path.basename(f))))
@@ -811,12 +815,13 @@ def build_parser():
     lp.add_argument("--recommend", help="按任务描述关键词排序推荐")
     lp.add_argument("--include-installs", action="store_true", help="含 ~/.zcode|agents|claude|cursor 安装位模板")
     # [2026-11-25 task-json-template-20261125] to-json：默认 dry-run，--write 才落盘（防误写模板目录）
+    # 2026-11-29: 骨架源仍 33 个；decision-point/dirty-worktree 为 JSON 辅助过程模板不入 to-json 源。
     jp = sub.add_parser(
         "to-json",
-        help="33 个骨架模板 → templates/json/*.template.json（结构化，非原文复制）",
+        help="33 个骨架模板 → templates/json/*.template.json（结构化，非原文复制；辅助过程模板不入源）",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""示例（可照抄）：
-  template-catalog.sh to-json --dry-run   # 只列 33 条源→目标与字段计数
+  template-catalog.sh to-json --dry-run   # 只列 33 条骨架源→目标与字段计数
   template-catalog.sh to-json --write     # 真正生成 templates/json/""",
     )
     jp.add_argument("--dry-run", action="store_true", help="只输出清单与计数（默认）")

@@ -102,10 +102,12 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 |--------|------|
 | `batch_report.md` | 批量处理质量门控八字段报告（Rule 18.6 配套） |
 | `subagent_dispatch.md` | 子代理派发 prompt 九字段模板(含计划三文件必传 + 8 字段严格返回)(Rule 22.4 配套) |
+| `decision-point.md` + `json/decision-point.template.json` | 辅助过程模板：决策四分类（用户决策/自动/停止/手动衔接），template_checks 驱动（DP-01..04）；非 plan-type variant |
+| `dirty-worktree.md` + `json/dirty-worktree.template.json` | 辅助过程模板：dirty worktree 三分类归因闸门，template_checks 驱动（DW-01..04）；非 plan-type variant |
 
-> 注：`cost_log.md`（原 v2.1 入清单第 3 辅助，Rule 17 配套）已随后续版本移除——templates/ 现存 `ls` 无此文件（2026-10-13 同步员核销），入清单辅助计数由 3 减为 2。
+> 注：`cost_log.md`（原 v2.1 入清单第 3 辅助，Rule 17 配套）已随后续版本移除——templates/ 现存 `ls` 无此文件（2026-10-13 同步员核销），入清单辅助计数由 3 减为 2。2026-11-29 task-skill-templates-p4：新增 2 个 JSON 辅助过程模板（decision-point/dirty-worktree，template_checks 驱动，非 plan-type variant），辅助计数 2→4。
 
-**总文件数**:5 核心 + 2 辅助 + 29 variant = **36 个入清单模板**；另有 6 个现存顶层文件不入此口径——knowledge-brief.md（第 6 计划文件）/user-session-log.md（第 7 计划文件）/shared-tracker.md（Rule 30 区块模板）/delivery-summary.md（交付总结模板）/deprecated.md（Rule 73.5 废弃内容隔离区）/session-handoff.md（Rule 67.4 会话交接文档）。templates/ 实际 **43 个 .md**（2026-11-03 task-l0lite-exempt +l0-lite-type 极简豁免档（l0-lite 无知识储备锚）；2026-10-13 同步员 `ls` 实测;历史漂移=v086/v085 两批新增+video-fix 收录未回写——mini-lite-type d6a0f76、video-type 51ca883、video-fix task-v093；+image task-videop1-planimage-001；+视频工序 11 类 task-videop1-videotpl-001；+deprecated/session-handoff/user-session-log 三文件在途新增未回写口径——本行 2026-10-13 同步员补登记）。
+**总文件数**:5 核心 + 4 辅助 + 29 variant = **38 个入清单模板**；另有 6 个现存顶层文件不入此口径——knowledge-brief.md（第 6 计划文件）/user-session-log.md（第 7 计划文件）/shared-tracker.md（Rule 30 区块模板）/delivery-summary.md（交付总结模板）/deprecated.md（Rule 73.5 废弃内容隔离区）/session-handoff.md（Rule 67.4 会话交接文档）。templates/ 实际 **45 个 .md**（2026-11-29 +decision-point.md/+dirty-worktree.md；2026-11-03 task-l0lite-exempt +l0-lite-type 极简豁免档；历史实测口径沿用并补登记）。
 
 ### 2.4 标准章节：「📚 必要知识储备」（35/43 个模板文件统一含 — 8 个例外：variant/mini-lite-type、variant/l0-lite-type、knowledge-brief、shared-tracker、delivery-summary、deprecated、session-handoff、user-session-log；v2.3 新增，v093 +video-fix，planimage +image，videotpl +11，task-l0lite-exempt +l0-lite-type）
 

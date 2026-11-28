@@ -72,14 +72,16 @@ else
   bad "TR-05: 无法执行 scan --target-spec 1"
 fi
 
-# TR-06: scan --target-spec 2 => OUTDATED: 44 且 rc=1（清单功能/升级模拟）
+# TR-06: scan --target-spec 2 => OUTDATED: 46 且 rc=1（清单功能/升级模拟）  # 2026-11-29 FIX-4 计数同改（两新辅助模板纳入 scan 清单，44→46）
 if [ -x "$SCAN" ]; then
   set +e
   out2="$(bash "$SCAN" --target-spec 2 2>&1)"
   rc2=$?
   set -e
-  if [ $rc2 -eq 1 ] && printf '%s\n' "$out2" | grep -Fq 'OUTDATED: 44' && printf '%s\n' "$out2" | grep -Fq 'spec_version'; then
-    ok "TR-06: scan --target-spec 2 rc=1 且 OUTDATED: 44（升级模拟清单）"
+  # 2026-11-29 FIX-4 计数同改（两新辅助模板纳入 scan 清单，44→46）
+  if [ $rc2 -eq 1 ] && printf '%s\n' "$out2" | grep -Fq 'OUTDATED: 46' && printf '%s\n' "$out2" | grep -Fq 'spec_version'; then
+    # 2026-11-29 FIX-4 计数同改（两新辅助模板纳入 scan 清单，44→46）
+    ok "TR-06: scan --target-spec 2 rc=1 且 OUTDATED: 46（升级模拟清单）"
   else
     bad "TR-06: scan --target-spec 2 异常 rc=$rc2 或 OUTDATED!=44"
     printf '%s\n' "$out2" | tail -n 10 >&2 || true
