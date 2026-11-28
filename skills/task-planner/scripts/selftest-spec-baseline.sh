@@ -467,21 +467,37 @@ else
 fi
 
 
-# ── SB-31/32 [2026-11-29 task-spec-src-verify-20261129] 已提升源条目重复索行正/负控制 ──────────
-# What: SPEC 条目 src=SRC-1 时，SRC-1 must 不再要求核验表重复成行；去掉 src 后恢复要求。
-# Why: dogfood 实证 planctl 渲染器只输出 SPEC-* 行，SRC-must 分支对已提升源形成不可达 FAIL；
-#   正负控制确保修复只豁免「已提升」源，未提升 SRC must 仍被拦截。
+# ── SB-31/33 [2026-11-29 task-spec-src-guard] 已提升源条目豁免的三向控制 ──────────────────────
+# What: ①已渲染 SPEC src 提升 → SRC must 免重复行；②去掉 src → 仍索行；③仅 JSON 有 SPEC src 但
+#   未渲染进 task_plan.md → 不得豁免。夹具对象在脚本内 heredoc 生成，不依赖仓库外临时文件（critic I-1）。
+# Why: 首轮实现凭 /tmp 遗留文件假绿、且只看 JSON 放过 render 滞后（critic I-2），正负控制封堵两类漏检。
+inject_json_object() {
+    awk -v obj="$2" 'BEGIN{done=0} !done && /^  \],$/ { while ((getline line < obj) > 0) print line; done=1 } {print}' \
+        "$1" > "$1.tmp" && mv "$1.tmp" "$1"
+}
+
 PROMO="$TMPBASE/fixture-promoted-src"
 clone_fixture "$PROMO"
+cat > "$PROMO/.src-entry.tmp" <<'JSON'
+    {
+      "id": "SRC-1",
+      "verbatim": "源条目：命名规范",
+      "anchor": "source.md:12",
+      "dimension": "naming",
+      "disposition": "must",
+      "fallback_reason": "",
+      "kind": "naming",
+      "src": ""
+    },
+JSON
 sed -i 's/"src": "SCAN-1"/"src": "SRC-1"/' "$PROMO/plan-state.json"
-awk 'BEGIN{done=0} !done && /^  \],$/ { while ((getline line < "/tmp/p5_src_entry.txt") > 0) print line; done=1 } {print}' \
-    "$PROMO/plan-state.json" > "$PROMO/plan-state.tmp" && mv "$PROMO/plan-state.tmp" "$PROMO/plan-state.json"
+inject_json_object "$PROMO/plan-state.json" "$PROMO/.src-entry.tmp"
 rm -f "$PROMO/.spec-final.json" "$PROMO/.spec-baseline.json"
 run_check "$PROMO" --final
-if [ "$RC" = '0' ]; then
-    ok 31 '已提升 SRC must 不重复索行 rc=0'
+if [ "$RC" = '0' ] && grep -qF '"id": "SRC-1"' "$PROMO/plan-state.json"; then
+    ok 31 '已提升 SRC must 不重复索行 rc=0 且夹具条目实存'
 else
-    bad 31 "已提升 SRC must 正例 rc=$RC stderr=$(printf '%s' "$ERR" | head -n 2)"
+    bad 31 "已提升 SRC must 正例 rc=$RC 条目=$(grep -cF '"id": "SRC-1"' "$PROMO/plan-state.json") stderr=$(printf '%s' "$ERR" | head -n 2)"
 fi
 
 sed -i 's/"src": "SRC-1"/"src": "SCAN-1"/' "$PROMO/plan-state.json"
@@ -491,6 +507,30 @@ if [ "$RC" = '1' ] && printf '%s\n' "$ERR" | grep -qF 'SRC-1'; then
     ok 32 '未提升 SRC must 仍要求核验行 rc=1 且 stderr 含 SRC-1'
 else
     bad 32 "未提升 SRC must 负例 rc=$RC stderr=$(printf '%s' "$ERR" | head -n 2)"
+fi
+
+# SB-33: SPEC 只在 JSON 中提升 SRC-1，task_plan.md 基线表未渲染该 SPEC → 不得豁免。
+UNREND="$TMPBASE/fixture-unrendered-promoter"
+clone_fixture "$UNREND"
+cp "$PROMO/.src-entry.tmp" "$UNREND/.src-entry.tmp"
+inject_json_object "$UNREND/plan-state.json" "$UNREND/.src-entry.tmp"
+cat > "$UNREND/.spec99.tmp" <<'JSON'
+    {
+      "id": "SPEC-99",
+      "verbatim": "未渲染约束",
+      "anchor": "source.md:99",
+      "rule": "dummy-check",
+      "sha": "deadbeef",
+      "src": "SRC-1"
+    },
+JSON
+inject_json_object "$UNREND/plan-state.json" "$UNREND/.spec99.tmp"
+rm -f "$UNREND/.spec-final.json" "$UNREND/.spec-baseline.json"
+run_check "$UNREND" --final
+if [ "$RC" = '1' ] && printf '%s\n' "$ERR" | grep -qF 'SRC-1'; then
+    ok 33 '仅 JSON 提升未渲染 SPEC 不得豁免 rc=1 且 stderr 含 SRC-1'
+else
+    bad 33 "未渲染 SPEC 负例 rc=$RC stderr=$(printf '%s' "$ERR" | head -n 2)"
 fi
 echo "----------------------------------------"
 printf 'Total: %d  PASS=%d  FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
