@@ -165,8 +165,9 @@ if [ "$n" -ge 1 ]; then ok 11 "plan-workflow-details.md G6 合规行（progress 
 #      [2026-10-12 task-v171 分层口径切换] SKILL.md 重写瘦身后全集声明演进为「Rules 1-80 全集索引」（核心 12 条+10 卫星），
 #      `40-[5-8][0-9]` 不再命中（级联漏改）；随动演进为 `1-8[0134]` 全集口径锚（task-v170 并集 max 口径覆盖 1-81）（覆盖 1-80 全集，宽容正则优先范式保持，≥1 计数语义不变）。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])
-n="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])' "$SKILLMD" || true)"
-if [ "$n" -ge 1 ]; then ok 12 "SKILL.md 全集声明「1-(8x|9x|10x)」口径锚 ≥1（$n，v171 分层架构口径，1-80..101 宽窗）"; else bad 12 "SKILL.md 全集声明「1-101」=$n（应 ≥1，级联漏改）"; fi
+# [task-skill-step-baseline-20261129] 纪元/键数级联：扩 12[0-9] 窗口覆盖 1-120，保留旧窗口只扩上界
+n="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" || true)"
+if [ "$n" -ge 1 ]; then ok 12 "SKILL.md 全集声明「1-(8x|9x|10x|12x)」口径锚 ≥1（$n，v171 分层架构口径，1-80..120 宽窗）"; else bad 12 "SKILL.md 全集声明「1-120」=$n（应 ≥1，级联漏改）"; fi
 
 # IP-13 templates/progress.md 在位且含「Test Results」段（落盘载体出口）
 # What：断言 progress.md 模板存在且含 `Test Results` 段（迭代轮次结果的落盘载体）。
@@ -206,12 +207,13 @@ fi
 #      突破既定零新键范式（机制漂移，需走 Rule 36 流程）。沿用 tsv 末列既有口径 `config properties=42`。
 #      [2026-10-08 task-v144 合并级联] 键数锚值 40→42：task-v145（Rule 62 四文件罗盘）合法新增 2 键（FF 守护口径 42 为准，
 #      见 selftest-four-file-dataflow.sh），Rule 57 自身仍零新键（IP-16 负断言锁），本条仅随全局基线演进，非 57 扩键。
+# [task-skill-step-baseline-20261129] 纪元/键数级联：54→55（合法新增 step_baseline_enforce 1 键）
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq -r '.properties|keys|length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "54" ]; then ok 15 "config.json properties 键数 54（v145 基线演进 + task-v172 合法新增 2 键；P-01 合法新增 evidence_anchor_enforce 1 键 46→47）"; else bad 15 "config.json properties 键数=$keys（应 54，未授权新键）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
+  if [ "$keys" = "55" ]; then ok 15 "config.json properties 键数 55（v145 基线演进 + task-v172 合法新增 2 键；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；[task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55）"; else bad 15 "config.json properties 键数=$keys（应 55，未授权新键）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
 elif command -v python3 >/dev/null 2>&1; then
   keys="$(python3 -c "import json;print(len(json.load(open('$CONFIG'))['properties']))" 2>/dev/null || true)"
-  if [ "$keys" = "54" ]; then ok 15 "config.json properties 键数 54（python3 校验; task-v172 合法新增 2 键 + P-01 1 键）"; else bad 15 "config.json properties 键数=$keys（应 54）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
+  if [ "$keys" = "55" ]; then ok 15 "config.json properties 键数 55（python3 校验; task-v172 合法新增 2 键 + P-01 1 键 + [task-skill-step-baseline-20261129] 1 键）"; else bad 15 "config.json properties 键数=$keys（应 55）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
 else
   printf 'IP-15 SKIPPED jq/python3 均缺失，无法校验 config.json 键数（安装任一后重跑）\n'
 fi

@@ -81,9 +81,10 @@ b="$(grep -oE '1-4[0-9]' "$SKILLMD" | grep -vE '^1-4[5-9]$' | wc -l)"
 if [ "$a" -eq 0 ] && [ "$b" -eq 0 ]; then ok 08 "越界 1-4x 字面零命中（CRIT 44 节=$a / SKILL.md=$b，1-4[5-9] 已加白 task-v117+task-v118+task-v121）"; else bad 08 "越界 1-4x 字面命中（CRIT 44 节=$a / SKILL.md=$b，除 1-4[5-9] 外均应 0）"; fi
 # RT-09 零新 config 键——properties 键数 = 42（同 R-12/WF-12 口径；jq 缺失打 SKIPPED 不 FAIL）
 # [2026-10-08 task-v144 合并级联: v145 新增 2 键(config=42),FF 守护 42 为准,旧定数 40→42]
+# [task-skill-step-baseline-20261129] 纪元/键数级联：54→55（合法新增 step_baseline_enforce 1 键）
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq -r '.properties|keys|length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "54" ]; then ok 09 "config.json properties 键数 54（task-v172 合法新增 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47）"; else bad 09 "config.json properties 键数=$keys（应 54）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
+  if [ "$keys" = "55" ]; then ok 09 "config.json properties 键数 55（task-v172 合法新增 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；[task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55）"; else bad 09 "config.json properties 键数=$keys（应 55）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
 else
   printf 'RT-09 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi

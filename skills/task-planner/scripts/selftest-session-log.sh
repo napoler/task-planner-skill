@@ -68,10 +68,11 @@ t "SL-04 critical-rules.md '^80.[1-6] ' = 6" bash -c "
 #  扩围正则 1-8[0134]([^0-9]|$)（尾边界写法参照 selftest-veto.sh VT-10 task-v070 S10o 范式）:
 #  覆盖现值 '1-81'（grep -c ≥3）且兼容 '1-80' 历史态；负样本 '1-82'/'1-89' 不得命中——禁越界放开]
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 主锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]) 尾边界同步 ([^0-9]|$)；负样本探针随窗更新为 1-79（下界外）/1-110（上界外）不得命中 [R8: 11x 窗上界外探针 1-110→1-120]
-t "SL-05 SKILL.md 纪元锚 '1-(8x|9x|10x)' ≥3（覆盖 1-80..101 宽窗, 尾边界 79/110 负样本不命中）" bash -c "
-    [ \"\$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])([^0-9]|$)' '$SKILL')\" -ge 3 ] &&
-    [ \"\$(echo '1-79' | grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])([^0-9]|$)')\" -eq 0 ] &&
-    [ \"\$(echo '1-120' | grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])([^0-9]|$)')\" -eq 0 ]"
+# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120，负样本上界外 1-120→1-130
+t "SL-05 SKILL.md 纪元锚 '1-(8x|9x|10x|12x)' ≥3（覆盖 1-80..120 宽窗, 尾边界 79/130 负样本不命中）" bash -c "
+    [ \"\$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])([^0-9]|$)' '$SKILL')\" -ge 3 ] &&
+    [ \"\$(echo '1-79' | grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])([^0-9]|$)')\" -eq 0 ] &&
+    [ \"\$(echo '1-130' | grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])([^0-9]|$)')\" -eq 0 ]"
 
 # SL-06: check-complete.sh SESSION-LOG GATE 三件套（[session-log-gate] 前缀 + env 开关名 + 零新 config 键/env-only 注释）
 t "SL-06 check-complete.sh SESSION-LOG GATE('[session-log-gate]'∧TASK_PLANNER_SESSION_LOG_ENFORCE∧零新 config 键|env-only)" bash -c "
@@ -96,9 +97,10 @@ t "SL-08 task_plan.md 指针区块无可变计数('当前条目数|最近一条'
     [ \"\$(grep -cE '当前条目数|最近一条' '$TPL')\" -eq 0 ]"
 
 # SL-09: 零新 config 键（properties 键数恒 53; task-perf-opt 42→44, task-v172 合法新增 2 键 44→46, P-01 新增 evidence_anchor_enforce 46→47, task-v172/v174/v184 合法新增至 53；[task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐））；jq 缺失 = SKIP 计 PASS（对齐 DD-20 先例）
+# [task-skill-step-baseline-20261129] 纪元/键数级联：合法新增 step_baseline_enforce 1 键 54→55
 if command -v jq >/dev/null 2>&1; then
-    t "SL-09 config.json properties 键数 = 54（零新 config 键, jq; task-perf-opt 42→44, task-v172 合法新增 2 键 44→46, P-01 1 键 46→47, [task-v184-S2b] 47→53）" bash -c "
-        [ \"\$(jq '.properties|keys|length' '$CONFIG')\" -eq 54 ]"  # [task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐）; [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
+    t "SL-09 config.json properties 键数 = 55（零新 config 键, jq; task-perf-opt 42→44, task-v172 合法新增 2 键 44→46, P-01 1 键 46→47, [task-v184-S2b] 47→53, step_baseline 54→55）" bash -c "
+        [ \"\$(jq '.properties|keys|length' '$CONFIG')\" -eq 55 ]"  # [task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐）; [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] step_baseline_enforce 54→55
 else
     echo "[SKIP] SL-09 jq 不可用, 降级 SKIP 计 PASS（对齐 DD-20 先例）"
     PASS=$((PASS+1))
