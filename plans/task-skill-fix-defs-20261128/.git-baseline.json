@@ -4,8 +4,8 @@
   "repo_root": "/mnt/data/dev/task-planner-skill",
   "mode": "direct",
   "baseline_ref": "refs/task-baseline/task-skill-fix-defs-20261128",
-  "baseline_sha": "93dfb760c5e1d853b032d0ccc67311692af9a4e6",
-  "baseline_tree": "52ea2b750636f3ff45b37da2e6dd7bd7a86eae9c",
+  "baseline_sha": "58802a0da6be83ff31a7ca6212e756ff0a026b13",
+  "baseline_tree": "8c3b8f04fd90379877bf6210ab436e07160bcbcd",
   "created_at": "2026-11-28T17:19:25Z",
   "file_count": 5848,
   "seed": "real-index-copy",
@@ -27,7 +27,7 @@
   ],
   "files": [],
   "last_diff": {
-    "at": "2026-11-28T17:48:38Z",
+    "at": "2026-11-28T17:53:48Z",
     "from_ref": "baseline",
     "report": "/mnt/data/dev/task-planner-skill/plans/task-skill-fix-defs-20261128/.git-baseline-report.md",
     "added": 0,
@@ -41,7 +41,7 @@
   },
   "disposal": [],
   "auth_anchor": {
-    "at": "2026-11-28T17:47:35Z",
+    "at": "2026-11-28T17:53:25Z",
     "decisions": [
       {
         "id": "D1",
@@ -86,6 +86,10 @@
       {
         "id": "D12",
         "text": "重锁登记：Error Log E1 按 Rule 31.5 归因回填致哈希变化，非外部篡改 根因=门消费 JSON 不消费渲染态+夹具非 hermetic；P6 已修并 CR APPROVED"
+      },
+      {
+        "id": "D13",
+        "text": "重锁登记：R 锚定四行+F17 终验缺口登记经 planctl 权威写入致哈希变化，非外部篡改 Rule 51.7 前置=本决策登记；门链实测缺项逐条补齐，未放宽门阈值"
       }
     ],
     "userlog": [
