@@ -80,7 +80,7 @@ verify_installation() {
 
   # 2. Each detected tool has stub (三态判定)
   if [ ${#TOOLS_DETECTED[@]} -eq 0 ]; then
-    fail "no agent tools detected (checked: claude-code, zcode, opencode, cursor, continue)"
+    fail "no agent tools detected (checked: claude-code, zcode, opencode, cursor, continue, agents)"
   else
     for tool in "${TOOLS_DETECTED[@]}"; do
       local stub="${TOOL_STUB_ROOT[$tool]}"

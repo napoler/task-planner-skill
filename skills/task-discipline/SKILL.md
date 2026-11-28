@@ -100,6 +100,13 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 - `references/capability-registry.md` — 能力沉淀登记台账（随 S21 资产迁入）；触发：需要查阅或更新能力沉淀登记台账时；关键词：capability-registry 能力沉淀 登记台账
 - `references/execution-recall-card.md` — 执行规范召回卡（Rule 93.1 唯一召回摘要；≤120 行，非权威摘要，权威原文见 critical-rules-*.md）；触发：需要快速回召执行规范摘要（非权威，权威以 critical-rules-*.md 为准）时；关键词：execution-recall-card 规范召回 摘要 Rule93.1
 
+## 高危禁令（写入/删除/部署，P0 摘要）
+
+- 禁止：主进程绕过派发直接写受管文件 → 替代：白名单外一律 `Agent()` 派发 executor。
+- 禁止：未授权删除文件/目录 → 替代：移入 `trash/` 或先归档并获用户授权。
+- 禁止：直接改部署位（~/.zcode 等）→ 替代：改仓库 `skills/` 源码 → 部署 → verify 对账。
+- 三联细则：task-planner `references/review-prohibitions.md`（同类格式，适用于非审查面时按域改写）。
+
 ## 交付前必要步骤（P0，Rule 120）
 
 本技能为规则/卫星型（无独立产物），执行或引用本技能后按 5 步收口，细则见 `../task-planner/references/skill-step-baseline.md`：

@@ -171,7 +171,7 @@ ${ENGINE_BLOCK}
 STUB_SKILL_EOF
       ;;
 
-    opencode-frontmatter|cursor-frontmatter|continue-frontmatter)
+    opencode-frontmatter|cursor-frontmatter|continue-frontmatter|agents-frontmatter)
       # Generic frontmatter-stub for platforms with similar hook-via-SKILL mechanism
       # [2026-11-25 task-skill-deploy-fix] What: FALLBACK 改为部署位 stub_dir（同其他分支）。
       # Why: 未设 TASK_PLANNER_ROOT 时 fallback 到部署位绝对路径，不回落 canonical 源码。

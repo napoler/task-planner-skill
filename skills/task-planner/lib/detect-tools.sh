@@ -23,6 +23,9 @@ TOOL_PROBES=(
   "opencode|$HOME/.config/opencode/skills/task-planner|opencode-frontmatter|$HOME/.config/opencode"
   "cursor|$HOME/.cursor/skills/task-planner|cursor-frontmatter|$HOME/.cursor"
   "continue|$HOME/.continue/skills/task-planner|continue-frontmatter|$HOME/.continue"
+  # [2026-11-29 task-skill-compliance-fix-20261129] ~/.agents/skills 纳入受管部署（审计 AUD-A-6/C-3：
+  #   原默认链排除该根，长期停留旧态且 verify 不遍历）。hook 形态与 cursor/continue 同族（SKILL frontmatter）。
+  "agents|$HOME/.agents/skills/task-planner|agents-frontmatter|$HOME/.agents"
 )
 
 TOOLS_DETECTED=()

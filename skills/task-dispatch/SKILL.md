@@ -63,6 +63,13 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 - `references/dispatch-examples.md` — 派发示例；触发：需要派发示例/写派发 prompt 模板参考时；关键词：dispatch-examples 派发示例 模板。
 - `references/split-pattern-library.md` — 拆分模式库；触发：需要拆分模式库/粒度拆分参考时；关键词：split-pattern-library 拆分模式 粒度。
 
+## 高危禁令（并行/子代理，P0 摘要）
+
+- 禁止：同文件多执行体并行写 → 替代：按文件分组串行或拆 S-unit。
+- 禁止：派发 prompt 缺验收判据/绝对路径 → 替代：九字段模板 + 可执行验收命令。
+- 禁止：子代理自证完成即采信 → 替代：主进程 Read 产出复跑（Rule 84.4）。
+- 三联细则：task-planner `references/review-prohibitions.md`（按域改写适用）。
+
 ## 交付前必要步骤（P0，Rule 120）
 
 本技能为规则/卫星型（无独立产物），执行或引用本技能后按 5 步收口，细则见 `../task-planner/references/skill-step-baseline.md`：
