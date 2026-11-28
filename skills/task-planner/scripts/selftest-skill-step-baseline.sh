@@ -16,8 +16,8 @@ fail() { FAIL=$((FAIL + 1)); echo "[FAIL] $1 $2"; }
 REG="$SKILL_ROOT/config/step-baseline-registry.tsv"
 GATE_SRC="$SKILL_ROOT/scripts/check-complete.sh"
 
-# SB-01 注册表一致性：注册表存在；数据行（非 # 开头）数>=33；每行>=3列；
-# 每行按 rel_path 规则解析目标文件存在。
+# SB-01 注册表一致性：注册表存在；数据行（非 # 开头）=33；每行>=3列；
+# 仓库模式下每行顶层或 src_path 至少一个可解析（运行时加载恒为顶层，src_path 仅仓库权威源回退）。
 sb01_ok=1
 if [ ! -f "$REG" ]; then
   fail "SB-01" "注册表不存在: $REG"
@@ -27,43 +27,50 @@ else
   data_rows=()
   bad_cols=()
   missing_files=()
-  while IFS=$'\t' read -r name kind hint rel; do
+  while IFS=$'\t' read -r name kind hint src; do
     case "$name" in ''|'#'*) continue ;; esac
     data_rows+=("$name")
     if [ -z "$kind" ] || [ -z "${hint+x}" ]; then
       bad_cols+=("$name")
     fi
-    if [ -n "$rel" ] && [ "$rel" != "-" ]; then md="$SKILLS_ROOT/$rel"; else md="$SKILLS_ROOT/$name/SKILL.md"; fi
-    if [ ! -f "$md" ]; then
-      missing_files+=("$name:$md")
+    top="$SKILLS_ROOT/$name/SKILL.md"
+    src_md=""
+    [ -n "$src" ] && [ "$src" != "-" ] && src_md="$SKILLS_ROOT/$src"
+    if [ ! -f "$top" ] && { [ -z "$src_md" ] || [ ! -f "$src_md" ]; }; then
+      missing_files+=("$name:top_or_src")
     fi
   done < "$REG"
   row_count=${#data_rows[@]}
-  if [ "$rows" -lt 33 ] || [ "$row_count" -lt 33 ]; then
-    fail "SB-01" "数据行数=$rows (期望>=33)"
+  if [ "$rows" -ne 33 ] || [ "$row_count" -ne 33 ]; then
+    fail "SB-01" "数据行数=$rows (期望=33, 实际rows=$row_count)"
     sb01_ok=0
   fi
   if [ ${#bad_cols[@]} -ne 0 ]; then
-    fail "SB-01" "列数异常(<3列): ${bad_cols[*]}"
+    fail "SB-01" "列数异常(<3列): ${bad_cols[*]} (rows=$row_count)"
     sb01_ok=0
   fi
   if [ ${#missing_files[@]} -ne 0 ]; then
-    fail "SB-01" "缺失目标文件: ${missing_files[*]}"
+    fail "SB-01" "顶层或src_path均不可解析: ${missing_files[*]} (rows=$row_count)"
     sb01_ok=0
   fi
   if [ "$sb01_ok" -eq 1 ]; then
-    pass "SB-01" "注册表存在, 数据行=$rows, >=3列完整, ${row_count}个目标文件均存在"
+    pass "SB-01" "注册表存在, 数据行=$rows (期望=33), >=3列完整, 顶层或src_path均可解析"
   fi
 fi
 
-# SB-02 四锚齐备：逐注册项按 rel_path 解析目标文件 grep 四个锚词，全部命中；输出命中计数（应==rows）。
+# SB-02 四锚齐备：逐注册项按运行时身份解析（顶层优先，仓库模式可 src_path 回退）grep 四个锚词；输出命中计数==rows。
 sb02_ok=1
 hit_count=0
 anchors=("交付前必要步骤" "一致性/对齐核查" "验证实跑" "收口登记")
 sb02_rows="$(grep -vc '^#' "$REG" 2>/dev/null || echo 0)"
-while IFS=$'\t' read -r name kind hint rel; do
+sb02_repo_mode=0
+{ [ -e "$SKILLS_ROOT/../.git" ] && sb02_repo_mode=1; }
+while IFS=$'\t' read -r name kind hint src; do
   case "$name" in ''|'#'*) continue ;; esac
-  if [ -n "$rel" ] && [ "$rel" != "-" ]; then md="$SKILLS_ROOT/$rel"; else md="$SKILLS_ROOT/$name/SKILL.md"; fi
+  md="$SKILLS_ROOT/$name/SKILL.md"
+  if [ ! -f "$md" ] && [ "$sb02_repo_mode" = 1 ] && [ -n "$src" ] && [ "$src" != "-" ] && [ -f "$SKILLS_ROOT/$src" ]; then
+    md="$SKILLS_ROOT/$src"
+  fi
   all_hit=1
   for a in "${anchors[@]}"; do
     if ! grep -Fq "$a" "$md" 2>/dev/null; then
@@ -148,31 +155,101 @@ if [ "$sb05_ok" -eq 1 ]; then
   pass "SB-05" "warn rc=0+WARNING, off rc=0, 补锚后 enforce rc=0"
 fi
 
-# SB-06 缺失容错：注册表含不存在的技能名 → enforce rc=0 且 stderr 含 MISSING:<名字>；注册表文件整体缺失 → enforce rc=1
-MISS_ROOT="$TMP/missing/skills/task-planner"
+# SB-06 缺失容错：注册表文件整体缺失 → enforce rc=1；部署模式不存在技能名由 SB-07 覆盖，仓库模式由 SB-07d 覆盖
 NOREG_ROOT="$TMP/noreg/skills/task-planner"
-mkdir -p "$MISS_ROOT/config" "$NOREG_ROOT/config"
-printf '%s\t%s\t%s\t%s\n' "no-such-skill-xyz" "exec" "-" "-" > "$MISS_ROOT/config/step-baseline-registry.tsv"
-set +e
-sb06_miss_out="$(step_baseline_gate enforce "$MISS_ROOT" 2>&1)"
-sb06_miss_rc=$?
-set -e
-sb06_ok=1
-if [ "$sb06_miss_rc" -ne 0 ] || ! printf '%s' "$sb06_miss_out" | grep -Fq "MISSING:no-such-skill-xyz"; then
-  fail "SB-06" "不存在技能名 rc=$sb06_miss_rc output=$(printf '%s' "$sb06_miss_out" | tr '\n' '|')"
-  sb06_ok=0
-fi
-# 不创建 registry 文件（NOREG_ROOT/config 存在但无 registry）
+mkdir -p "$NOREG_ROOT/config"
 set +e
 sb06_noreg_out="$(step_baseline_gate enforce "$NOREG_ROOT" 2>&1)"
 sb06_noreg_rc=$?
 set -e
-if [ "$sb06_noreg_rc" -ne 1 ]; then
+if [ "$sb06_noreg_rc" -eq 1 ]; then
+  pass "SB-06" "注册表缺失 enforce rc=1"
+else
   fail "SB-06" "注册表缺失 enforce rc=$sb06_noreg_rc (期望1) output=$(printf '%s' "$sb06_noreg_out" | tr '\n' '|')"
-  sb06_ok=0
 fi
-if [ "$sb06_ok" -eq 1 ]; then
-  pass "SB-06" "不存在技能名 rc=0+MISSING, 注册表缺失 enforce rc=1"
+
+# SB-07 加载路径口径判别（双向夹具，全部在 $TMP 内，不写仓库）
+# 语义：顶层 skills/<name>/SKILL.md=运行时唯一身份；源码回退仅告警；安装完整性由 verify.sh 把关（门不静默通过非加载路径）
+# a) 顶层与源码均缺：注册表一行 foo → enforce rc=0（不阻断）且含 MISSING:foo
+# b) 同夹具补顶层 foo/SKILL.md（含四锚）→ enforce rc=0 且含 PASSED
+# c) 仓库模式回退：有 .git，顶层 foo/bar 缺失但 src_path 嵌套 SKILL.md 含四锚 → enforce rc=0 且 stderr 含「源码回退」
+# d) 反向：src 也不存在 → enforce rc=0（WARN）且输出含 MISSING:bar
+sb07_ok=1
+
+# a) 部署模式缺顶层
+DEP_ROOT="$TMP/dep/skills/task-planner"
+mkdir -p "$DEP_ROOT/config" "$DEP_ROOT/scripts" "$TMP/dep/skills"
+# 不建 .git；不建 foo/SKILL.md
+printf '%s\t%s\t%s\t%s\n' "foo" "exec" "-" "-" > "$DEP_ROOT/config/step-baseline-registry.tsv"
+set +e
+sb07a_out="$(step_baseline_gate enforce "$DEP_ROOT" 2>&1)"
+sb07a_rc=$?
+set -e
+if [ "$sb07a_rc" -ne 0 ] || ! printf '%s' "$sb07a_out" | grep -Fq "MISSING:foo"; then
+  fail "SB-07a" "顶层与源码均缺应 rc=0+MISSING:foo(WARN), 实际 rc=$sb07a_rc output=$(printf '%s' "$sb07a_out" | tr '\n' '|')"
+  sb07_ok=0
+else
+  pass "SB-07a" "顶层与源码均缺 enforce rc=$sb07a_rc 且含 MISSING:foo（不阻断，交 verify.sh 把关）"
+fi
+
+# b) 补顶层 foo/SKILL.md 含四锚 → rc=0 且 PASSED
+mkdir -p "$TMP/dep/skills/foo"
+cat > "$TMP/dep/skills/foo/SKILL.md" <<'MD'
+# foo
+## 交付前必要步骤
+## 一致性/对齐核查
+## 验证实跑
+## 收口登记
+MD
+set +e
+sb07b_out="$(step_baseline_gate enforce "$DEP_ROOT" 2>&1)"
+sb07b_rc=$?
+set -e
+if [ "$sb07b_rc" -ne 0 ] || ! printf '%s' "$sb07b_out" | grep -Fq "STEP-BASELINE GATE PASSED"; then
+  fail "SB-07b" "补顶层四锚后应 rc=0+PASSED, 实际 rc=$sb07b_rc output=$(printf '%s' "$sb07b_out" | tr '\n' '|')"
+  sb07_ok=0
+else
+  pass "SB-07b" "补顶层四锚后 enforce rc=0 且含 PASSED"
+fi
+
+# c) 仓库模式回退：.git 存在，顶层缺失，src_path 嵌套有四锚
+REPO_ROOT="$TMP/repo/skills/task-planner"
+mkdir -p "$REPO_ROOT/config" "$TMP/repo/skills/task-planner/review-library/bar"
+: > "$TMP/repo/.git"
+cat > "$TMP/repo/skills/task-planner/review-library/bar/SKILL.md" <<'MD'
+# bar
+## 交付前必要步骤
+## 一致性/对齐核查
+## 验证实跑
+## 收口登记
+MD
+printf '%s\t%s\t%s\t%s\n' "bar" "exec" "-" "task-planner/review-library/bar/SKILL.md" > "$REPO_ROOT/config/step-baseline-registry.tsv"
+set +e
+sb07c_out="$(step_baseline_gate enforce "$REPO_ROOT" 2>&1)"
+sb07c_rc=$?
+set -e
+if [ "$sb07c_rc" -ne 0 ] || ! printf '%s' "$sb07c_out" | grep -Fq "源码回退"; then
+  fail "SB-07c" "仓库模式回退应 rc=0+源码回退WARN, 实际 rc=$sb07c_rc output=$(printf '%s' "$sb07c_out" | tr '\n' '|')"
+  sb07_ok=0
+else
+  pass "SB-07c" "仓库模式 src_path 回退 rc=0 且含 源码回退"
+fi
+
+# d) 反向：仓库模式 src 也不存在 → rc=0（WARN）且含 MISSING:bar
+rm -f "$TMP/repo/skills/task-planner/review-library/bar/SKILL.md"
+set +e
+sb07d_out="$(step_baseline_gate enforce "$REPO_ROOT" 2>&1)"
+sb07d_rc=$?
+set -e
+if [ "$sb07d_rc" -ne 0 ] || ! printf '%s' "$sb07d_out" | grep -Fq "MISSING:bar"; then
+  fail "SB-07d" "仓库模式src缺失应 rc=0+MISSING:bar WARN, 实际 rc=$sb07d_rc output=$(printf '%s' "$sb07d_out" | tr '\n' '|')"
+  sb07_ok=0
+else
+  pass "SB-07d" "仓库模式 src缺失 rc=0 且含 MISSING:bar"
+fi
+
+if [ "$sb07_ok" -eq 1 ]; then
+  pass "SB-07" "加载路径口径全覆盖(a-d)：顶层优先/源码回退告警/双缺WARN/补顶层PASSED"
 fi
 
 echo "SUMMARY: $PASS passed / $FAIL failed"

@@ -318,6 +318,30 @@ PY
     fi
   done
 
+  # [2026-11-29 task-skill-deploy-path-fix-20261129] 技能加载路径完整性（Rule 120）：
+  # What: 注册表 config/step-baseline-registry.tsv 中每个技能，在各部署位必须以顶层
+  #       <skills_root>/<name>/SKILL.md 存在（Claude Code/ZCode 唯一可加载形态）。
+  # Why: 嵌套 review-library 路径不是运行时加载路径；plan 门遇顶层缺失只告警（防消费项目误报），
+  #      安装完整性必须在本脚本（部署验收面）拦截，否则会出现「注册了但没装」的静默缺陷。
+  _sb_reg="$TASK_PLANNER_ROOT/config/step-baseline-registry.tsv"
+  if [ -f "$_sb_reg" ]; then
+    for _sb_tool in "${!TOOL_STUB_ROOT[@]}"; do
+      _sb_stub="${TOOL_STUB_ROOT[$_sb_tool]:-}"
+      [ -n "$_sb_stub" ] && [ -d "$_sb_stub" ] || continue
+      _sb_sroot="$(cd "$_sb_stub/.." && pwd)"
+      _sb_miss=""
+      while IFS=$'\t' read -r _sb_n _sb_k _sb_h _sb_s; do
+        case "$_sb_n" in ''|'#'*) continue ;; esac
+        [ -f "$_sb_sroot/$_sb_n/SKILL.md" ] || _sb_miss="$_sb_miss $_sb_n"
+      done < "$_sb_reg"
+      if [ -z "$_sb_miss" ]; then
+        pass "$_sb_tool: step-baseline registry skills installed at top-level"
+      else
+        fail "$_sb_tool: step-baseline registry skills missing at top-level:$_sb_miss"
+      fi
+    done
+  fi
+
   # 9. task-v055 委派门控脚本存在性(2026-09-07):PreToolUse hook 拦截 + 用户 bypass
   # + 自测 是执行期机制化三件套,任一缺失 = 白名单/拦截/自测三能力之一失效
   # task-v075 P5 (v063 遗留①): 追加 selftest-methodology.sh(v063 引入的 methodology

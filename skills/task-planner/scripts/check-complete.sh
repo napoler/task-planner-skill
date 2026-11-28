@@ -2063,18 +2063,28 @@ END {print n+0}'
             printf '[plan] STEP-BASELINE GATE WARNING: 注册表缺失（%s）\n' "$reg" >&2
             return 0
         fi
-        local skills_root name kind hint rel md a total=0 bad="" gone=""
+        local skills_root name kind hint src md a total=0 bad="" gone="" srcfall=""
         skills_root="$(cd "$skill_root/.." && pwd)"
-        while IFS=$'\t' read -r name kind hint rel; do
+        while IFS=$'\t' read -r name kind hint src; do
             case "$name" in ''|'#'*) continue ;; esac
             total=$((total + 1))
-            if [ -n "$rel" ] && [ "$rel" != "-" ]; then md="$skills_root/$rel"; else md="$skills_root/$name/SKILL.md"; fi
-            if [ ! -f "$md" ]; then gone="$gone|MISSING:$name"; continue; fi
+            md="$skills_root/$name/SKILL.md"
+            if [ ! -f "$md" ]; then
+                # 顶层缺失：仓库权威源可回退校验，但必须显式告警（该路径非运行时加载路径）
+                if [ -n "$src" ] && [ "$src" != "-" ] && [ -f "$skills_root/$src" ]; then
+                    md="$skills_root/$src"; srcfall="$srcfall|$name"
+                else
+                    gone="$gone|MISSING:$name"; continue
+                fi
+            fi
             for a in 交付前必要步骤 一致性/对齐核查 验证实跑 收口登记; do
                 grep -Fq "$a" "$md" 2>/dev/null || bad="$bad|$name:$a"
             done
         done < "$reg"
-        [ -n "$gone" ] && printf '[plan] STEP-BASELINE GATE WARNING: 未安装技能%s（跳过）\n' "$gone" >&2
+        [ -n "$srcfall" ] && printf '[plan] STEP-BASELINE GATE WARNING: 仓库模式使用源码回退%s（该路径非运行时加载路径）\n' "$srcfall" >&2
+        if [ -n "$gone" ]; then
+            printf '[plan] STEP-BASELINE GATE WARNING: 注册项无任何可校验文件%s（顶层与源码均缺失，跳过；安装完整性由 verify.sh 把关）\n' "$gone" >&2
+        fi
         if [ -n "$bad" ]; then
             if [ "$tier" = "enforce" ]; then
                 printf '[plan] STEP-BASELINE GATE FAILED: 四锚缺失%s（补齐后重跑）\n' "$bad" >&2
