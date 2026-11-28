@@ -1,0 +1,23 @@
+# 列: skill  kind(exec|rule|sat)  verify_hint(- 表示文本断言)
+context-corrector	exec	-
+error-fix-prompt-forge	exec	-
+iterative-optimizer	exec	-
+longform-continuity	exec	-
+md-edit-ops	exec	scripts/selftest-md-edit-ops.sh
+media-planner	exec	-
+plan-collab-router	rule	-
+plan-cost-guard	rule	-
+plan-history-recall	exec	-
+plan-research-router	rule	-
+plan-resume	exec	scripts/scan-plans.sh
+plan-template-advisor	exec	-
+plan-template-kit	rule	scripts/scan-template-spec.sh
+progress-tracker	exec	-
+research-channels	exec	scripts/project-inventory.sh
+task-discipline	sat	../task-planner/scripts/run-selftests.sh --only discipline
+task-dispatch	sat	../task-planner/scripts/selftest-dispatch.sh
+task-drift-guard	sat	../task-planner/scripts/selftest-drift-enforcement.sh
+task-planner	sat	../task-planner/scripts/check-complete.sh
+todo-skill	exec	../task-planner/scripts/selftest-todoctl.sh
+verification-gate	sat	scripts/run-verification.sh
+workflow-model-tiers	rule	-

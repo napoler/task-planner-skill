@@ -394,3 +394,14 @@ Why：主上下文分析偏差可直达用户（RCA：计划产出→D1 之间�
 119.6 **机器门与 selftest**：`check-complete.sh` STAGE-ADVANCE GATE 命中触发条件输出 `[stage-advance] FAIL ...` 并 exit 1（fail-closed）；GATE 段含固定标记 `[stage-advance]` 供 mutation 判别。`selftest-stage-advance.sh` 覆盖真 merge 夹具/阻断/放行/N/A/SessionStart 探针注入/静默/mutation/可移植性；`selftest-registry.tsv` 登记触发条件与依赖锚。
 
 119.7 **通用面三问自查**：换项目成立（任意项目根 plans/ 同契约与脚本行为）／与既有门互认（复用 check-complete 终验链与 SessionStart 注入通道，不新增 hook；不改变非两段式计划语义）／部署位实测（scripts 随 skill 部署，bash/py_compile + selftest 在 worktree/部署位可跑）。each executor self-check。
+
+#### Rule 120 技能交付前必要步骤基线（P0, 2026-11-29 task-skill-step-baseline-20261129）
+
+120.0 **公理（P0）**：技能产出即交付物；未执行「交付前必要步骤」五步的产出=不可信产出，禁止声称完成（与 Rule 51.8/51.14 完成声称同族）。
+120.1 **五步定义（顺序不可倒置）**：①读输入实物——Read 目标文件/数据当前全文（禁凭记忆/旧副本作业）；②产出回读——Read 本次产出实物并逐条比对预期（禁只写不读，Rule 106.1 同源）；③一致性/对齐核查——关联面四族（字面/引用/部署镜像/断言面）+引用面+多副本逐项核对零丢弃（消费 review-library/alignment-review 十维清单与 Rule 103.6 同步核对清单，遵 Rule 114 对齐内容保真）；④验证实跑——执行本技能声明的验证命令并附关键输出（失败即修，禁 skip/禁「应该没问题」）；⑤收口登记——证据行/遗留项/索引登记三件套落盘（Rule 19.1：结论禁只留会话记忆）。
+120.2 **载体契约**：每个本仓技能 `skills/<skill>/SKILL.md` 必须含二级标题「## 交付前必要步骤」段，段内逐字包含四个精确锚：`交付前必要步骤`、`一致性/对齐核查`、`验证实跑`、`收口登记`；五步细则统一指向共享 SOP `task-planner/references/skill-step-baseline.md`（禁 22 份全文镜像，Rule 82）。
+120.3 **注册表即数据源**：`skills/task-planner/config/step-baseline-registry.tsv` 按列 `skill / kind(exec|rule|sat) / verify_hint` 登记本仓归属技能，为机器门白名单；新增/改名技能只改注册表，零代码改动；部署位混装外部技能，禁扫同级目录。
+120.4 **机器门**：`scripts/check-complete.sh` 的 `step_baseline_gate()`（紧随 ALIGN-ANCHOR GATE）逐注册项校验四锚；档位优先级 env `TASK_PLANNER_STEP_BASELINE_ENFORCE` > `config.json#step_baseline_enforce` > 默认 enforce，非法档 fail-closed 落 enforce；注册表有而技能目录缺失→WARN（未安装，不静默）；缺锚 enforce→exit 1。
+120.5 **豁免边界**：mini/L0-lite 豁免的是计划侧对齐门，不豁免技能文件静态锚（静态锚属技能定义完整性，与计划档位无关）。
+120.6 **判别性验证**：`scripts/selftest-skill-step-baseline.sh` 必须能判别 mutation（删一技能锚→门 FAIL；齐锚→PASS；off/warn 不阻断；注册未安装技能→WARN 含 MISSING），禁只做存在性 grep。
+120.7 **生效边界**：改 `skills/` 源码仅改权威源；端点生效须部署 + `lib/verify.sh` 对账（AGENTS.md §2/§4）。
