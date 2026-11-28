@@ -1,0 +1,3 @@
+# 列: skill  kind(exec|rule|sat|review)  verify_hint  rel_path(可选，相对 skills 根)
+# 示例：
+alignment-review	review	-	task-planner/review-library/alignment-review/SKILL.md

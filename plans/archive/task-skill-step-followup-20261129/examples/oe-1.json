@@ -1,0 +1,11 @@
+{
+  "id": "OE-1",
+  "deliverable": "step-baseline-registry.tsv 32 行（含 review 与 rel_path 列）",
+  "format": "TSV",
+  "example": "# 列: skill  kind(exec|rule|sat|review)  verify_hint  rel_path(可选，相对 skills 根)\n# 示例：\nalignment-review\treview\t-\ttask-planner/review-library/alignment-review/SKILL.md\n",
+  "template": "# 列: skill  kind(exec|rule|sat|review)  verify_hint  rel_path(可选，相对 skills 根)\n<skill-name>\t<exec|rule|sat|review>\t<验证命令 或 ->\t<rel_path 或 省略>\n",
+  "vc_refs": [
+    "VC-1"
+  ],
+  "tags": []
+}

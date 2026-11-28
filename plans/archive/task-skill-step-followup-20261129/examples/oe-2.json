@@ -1,0 +1,11 @@
+{
+  "id": "OE-2",
+  "deliverable": "review 型技能「交付前必要步骤」块（11 个审查技能）",
+  "format": "Markdown",
+  "example": "## 交付前必要步骤（P0，Rule 120；本技能五步既有承载索引，细则见 ../task-planner/references/skill-step-baseline.md）\n1. [M] 读输入实物：Read 被审对象与审查清单当前全文（禁凭记忆）。\n2. [M] 产出回读：Read 审查报告实物，逐条核对结论与 file:line 证据。\n3. [M] 一致性/对齐核查：审查维度全覆盖 + 结论与证据一致 + 关联面四族零丢弃。\n4. [M] 验证实跑：按输出合约复跑关键判定（APPROVED/CHANGES_REQUESTED 二值可判）。\n5. [M] 收口登记：问题清单（P0/P1/P2）+ 证据索引 + 遗留项落盘。\n",
+  "template": "## 交付前必要步骤（P0，Rule 120；本技能五步既有承载索引，细则见 ../task-planner/references/skill-step-baseline.md）\n1. [M] 读输入实物：Read <被审对象> 与 <审查清单> 当前全文（禁凭记忆）。\n2. [M] 产出回读：Read <审查报告> 实物，逐条核对结论与 file:line 证据。\n3. [M] 一致性/对齐核查：<维度全覆盖条件> + 结论与证据一致 + 关联面四族零丢弃。\n4. [M] 验证实跑：<输出合约复跑命令>（二值结论可判）。\n5. [M] 收口登记：问题清单（P0/P1/P2）+ 证据索引 + 遗留项落盘。\n",
+  "vc_refs": [
+    "VC-2"
+  ],
+  "tags": []
+}

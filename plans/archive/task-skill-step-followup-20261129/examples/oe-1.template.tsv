@@ -1,0 +1,2 @@
+# 列: skill  kind(exec|rule|sat|review)  verify_hint  rel_path(可选，相对 skills 根)
+<skill-name>	<exec|rule|sat|review>	<验证命令 或 ->	<rel_path 或 省略>
