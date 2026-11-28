@@ -13,6 +13,12 @@ description: 排查结果→修正提示词锻造(error-fix prompt forge)——�
 - **QC-FP 自检表**: 逐条 PASS/FAIL + 证据(机检项必附命令输出)
 - **三态结论**: READY / PARTIAL / BLOCKED(定义见「输出合约」)
 
+## 按需加载（模板）
+
+| 简介 | 何时读 | 文件 |
+|---|---|---|
+| 修正任务书渲染模板（9 槽位 + DoD） | Step 3 渲染 fix-prompt.md，或需复核槽位/验收格式时 | `templates/fix-prompt-template.md` |
+
 ## 触发条件
 
 - 用户完成错误排查/调研,要把排查结果转化为修正提示词/修正任务书(fix prompt / fix task brief)
