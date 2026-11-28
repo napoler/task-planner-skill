@@ -197,3 +197,12 @@ TodoWrite 或 TaskCreate：
 规则全文见 `references/critical-rules-progress.md`（Rule 30）；触发：涉及共享内容认领/跨任务进度复用/认领防冲突/共享追踪账本登记时 Read 该文件；关键词：critical-rules-progress Rule30 共享认领 进度账本。
 
 调用条件：涉及共享内容认领/跨任务进度复用/认领防冲突/共享追踪账本登记时 Read 该文件。
+
+## 交付前必要步骤（P0，Rule 120）
+
+产出交付前按 5 步执行，细则见 `../task-planner/references/skill-step-baseline.md`：
+1. [M] 读输入实物：Read 目标文件/数据当前全文，禁凭记忆/旧副本作业。
+2. [M] 产出回读：Read 本次产出实物，逐条比对预期结果。
+3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）+ 引用面 + 多副本 diff 零差异。
+4. [M] 验证实跑：`grep -qF '卫星路由' SKILL.md`，贴关键输出；失败即修禁 skip。
+5. [M] 收口登记：证据行 + 遗留项 + 索引/登记同步落盘，禁只执行不记录。

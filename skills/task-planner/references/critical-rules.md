@@ -181,7 +181,7 @@ Rule 18 管批量质量、19.2 管回填存在性、25 管委派率,但单/非�
 
 **建制（为什么有这条）**：task-planner 曾把 77 条既有规则（1-76+80）与全流程脚本堆在单一核心，SKILL.md 556 行什么都讲——产出边界混乱（用户定性「什么都负责导致产出边界混乱」，R1-R5 见 plans/task-v171-skill-specialization/task_plan.md）。task-v171 起按域分层：核心=四文件罗盘（`task_plan.md`/`findings.md`/`progress.md`/`knowledge-brief.md`，Rule 19/20/62）+用户会话逐字记录专档（Rule 80）；子代理派发与拆分调度→task-dispatch；通用执行纪律与工作产物→task-discipline；媒体制作→media-planner；其余规则归 7 个既有卫星（plan-research-router/plan-template-kit/plan-collab-router/plan-cost-guard/plan-resume/progress-tracker/task-drift-guard）。归属判定=「主题⟷四文件/计划生命周期门→核心；否则按域归卫星」。
 
-**边界（管什么/不管什么）**：核心 `references/critical-rules.md` 只保留核心域规则全文（20 条：1,2,3,5,19,20,26,51,62,66,80,81,82,83,109,111,112,113,116,117）（历史沿革：2026-10-15 task-v176 D10 更正原列 12 条；2026-11-26 task-shared-todo-20261126 增 Rule 117；当前口径以 SKILL.md frontmatter 与「Critical Rules 指针」段的「核心在位 20 条 / Rules 1-117」为准）；非核心域规则的唯一权威全文在其归属卫星的 `references/critical-rules-<域>.md`——核心文件只留末尾「卫星路由索引」（路径+规则编号集+调用条件），**禁止在核心文件留存非核心域规则正文或镜像副本**（双份正文=漂移源，改一份漏一份=规则分叉）；卫星之间不互相收编（域间争议按「先例归属→用户裁决」收敛，禁静默改嫁）；新规则先过 Rule 20.6 rule-reserve.sh 查重，再入其归属域文件，禁直接写入核心。
+**边界（管什么/不管什么）**：核心 `references/critical-rules.md` 只保留核心域规则全文（24 条：1,2,3,5,19,20,26,51,62,66,80,81,82,83,109,111,112,113,115,116,117,118,119,120）（历史沿革：2026-10-15 task-v176 D10 更正原列 12 条；2026-11-26 task-shared-todo-20261126 增 Rule 117；2026-11-27 task-boundary-advance-20261127 增 Rule 118/119；2026-11-29 task-skill-step-baseline-20261129 增 Rule 120；当前口径以 SKILL.md frontmatter 与「Critical Rules 指针」段的「核心在位 24 条 / Rules 1-120」为准）；非核心域规则的唯一权威全文在其归属卫星的 `references/critical-rules-<域>.md`——核心文件只留末尾「卫星路由索引」（路径+规则编号集+调用条件），**禁止在核心文件留存非核心域规则正文或镜像副本**（双份正文=漂移源，改一份漏一份=规则分叉）；卫星之间不互相收编（域间争议按「先例归属→用户裁决」收敛，禁静默改嫁）；新规则先过 Rule 20.6 rule-reserve.sh 查重，再入其归属域文件，禁直接写入核心。
 
 **回归防线（怎么防回潮）**：① **删除与落盘原子配对**——从核心删除某规则前，其全文（含溯源注释）必须已在归属卫星逐字在位（配对前逐字核验脚本比对，零差异才可删），拆开执行=规则悬空/丢失（task-v171 实例：66 条迁移中 4 条溯源注释漂移即被配对前核验拦截并补挂）；② **空壳与预留号纪律**——Rule 77/78/79 为 task-v168 预留未落地号；Rule 80 曾被 design-architecture §5 D-01 按空壳登记删除，本次 S31 实测其正文已由 task-v169 实落（commit 3eff362d，80.1-80.6 完整且 selftest-session-log.sh SL-04 锚定核心文件）而保留于核心——预留号落地/废弃按 Rule 20.6 台账 land/release，删除任何规则前必须实测当前正文而非凭历史登记；③ **机器守护三重钉**——SKILL.md 行数钉（≤250+边距，selftest-batch-pilot.sh BP-08）+ 核心 critical-rules `^### Rule` 规则计数（2026-11-28 归一：原 `^### ` 改为 `^### Rule`，与核心规则标题形态统一；命中自测锚已同改）+ 迁移后 selftest 断言指向归属 home（原核心锚改指卫星路径）——任一钉子回归即挡；④ **SKILL.md 瘦身口径**——核心 SKILL.md 只写四文件罗盘定位段+计划制作循环+卫星路由表+核心规则指针；非核心域细节段随迁删除（与四文件罗盘/计划制作主循环直接相关的保留，拿不准的段保留并登记）。
 
@@ -394,3 +394,14 @@ Why：主上下文分析偏差可直达用户（RCA：计划产出→D1 之间�
 119.6 **机器门与 selftest**：`check-complete.sh` STAGE-ADVANCE GATE 命中触发条件输出 `[stage-advance] FAIL ...` 并 exit 1（fail-closed）；GATE 段含固定标记 `[stage-advance]` 供 mutation 判别。`selftest-stage-advance.sh` 覆盖真 merge 夹具/阻断/放行/N/A/SessionStart 探针注入/静默/mutation/可移植性；`selftest-registry.tsv` 登记触发条件与依赖锚。
 
 119.7 **通用面三问自查**：换项目成立（任意项目根 plans/ 同契约与脚本行为）／与既有门互认（复用 check-complete 终验链与 SessionStart 注入通道，不新增 hook；不改变非两段式计划语义）／部署位实测（scripts 随 skill 部署，bash/py_compile + selftest 在 worktree/部署位可跑）。each executor self-check。
+
+#### Rule 120 技能交付前必要步骤基线（P0, 2026-11-29 task-skill-step-baseline-20261129）
+
+120.0 **公理（P0）**：技能产出即交付物；未执行「交付前必要步骤」五步的产出=不可信产出，禁止声称完成（与 Rule 51.8/51.14 完成声称同族）。
+120.1 **五步定义（顺序不可倒置）**：①读输入实物——Read 目标文件/数据当前全文（禁凭记忆/旧副本作业）；②产出回读——Read 本次产出实物并逐条比对预期（禁只写不读，Rule 106.1 同源）；③一致性/对齐核查——关联面四族（字面/引用/部署镜像/断言面）+引用面+多副本逐项核对零丢弃（消费 review-library/alignment-review 十维清单与 Rule 103.6 同步核对清单，遵 Rule 114 对齐内容保真）；④验证实跑——执行本技能声明的验证命令并附关键输出（失败即修，禁 skip/禁「应该没问题」）；⑤收口登记——证据行/遗留项/索引登记三件套落盘（Rule 19.1：结论禁只留会话记忆）。
+120.2 **载体契约**：每个本仓技能 `skills/<skill>/SKILL.md` 必须含二级标题「## 交付前必要步骤」段，段内逐字包含四个精确锚：`交付前必要步骤`、`一致性/对齐核查`、`验证实跑`、`收口登记`；五步细则统一指向共享 SOP `task-planner/references/skill-step-baseline.md`（禁 22 份全文镜像，Rule 82）。
+120.3 **注册表即数据源**：`skills/task-planner/config/step-baseline-registry.tsv` 按列 `skill / kind(exec|rule|sat) / verify_hint` 登记本仓归属技能，为机器门白名单；新增/改名技能只改注册表，零代码改动；部署位混装外部技能，禁扫同级目录。
+120.4 **机器门**：`scripts/check-complete.sh` 的 `step_baseline_gate()`（紧随 ALIGN-ANCHOR GATE）逐注册项校验四锚；档位优先级 env `TASK_PLANNER_STEP_BASELINE_ENFORCE` > `config.json#step_baseline_enforce` > 默认 enforce，非法档 fail-closed 落 enforce；注册表有而技能目录缺失→WARN（未安装，不静默）；缺锚 enforce→exit 1。
+120.5 **豁免边界**：mini/L0-lite 豁免的是计划侧对齐门，不豁免技能文件静态锚（静态锚属技能定义完整性，与计划档位无关）。
+120.6 **判别性验证**：`scripts/selftest-skill-step-baseline.sh` 必须能判别 mutation（删一技能锚→门 FAIL；齐锚→PASS；off/warn 不阻断；注册未安装技能→WARN 含 MISSING），禁只做存在性 grep。
+120.7 **生效边界**：改 `skills/` 源码仅改权威源；端点生效须部署 + `lib/verify.sh` 对账（AGENTS.md §2/§4）。

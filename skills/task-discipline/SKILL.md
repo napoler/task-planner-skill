@@ -99,3 +99,12 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 - `references/batch-quality-gate.md` — 批量质量门控细则（Rule 18 正文引用）；触发：涉及批量质量门控细则/Rule18 执行细则查阅时；关键词：batch-quality-gate 批量质量门控 Rule18
 - `references/capability-registry.md` — 能力沉淀登记台账（随 S21 资产迁入）；触发：需要查阅或更新能力沉淀登记台账时；关键词：capability-registry 能力沉淀 登记台账
 - `references/execution-recall-card.md` — 执行规范召回卡（Rule 93.1 唯一召回摘要；≤120 行，非权威摘要，权威原文见 critical-rules-*.md）；触发：需要快速回召执行规范摘要（非权威，权威以 critical-rules-*.md 为准）时；关键词：execution-recall-card 规范召回 摘要 Rule93.1
+
+## 交付前必要步骤（P0，Rule 120）
+
+本技能为规则/卫星型（无独立产物），执行或引用本技能后按 5 步收口，细则见 `../task-planner/references/skill-step-baseline.md`：
+1. [M] 读输入实物：Read 计划/被改文件当前全文，禁凭记忆作业。
+2. [M] 产出回读：Read 改动实物逐条核对。
+3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）零丢弃。
+4. [M] 验证实跑：`bash ../task-planner/scripts/run-selftests.sh --only discipline`，贴关键输出；失败即修禁 skip。
+5. [M] 收口登记：证据行 + 遗留项 + 索引同步。

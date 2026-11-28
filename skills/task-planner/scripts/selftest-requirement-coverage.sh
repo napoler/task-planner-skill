@@ -143,11 +143,12 @@ fi
 #   旧主锚 'Critical Rules 1-[7-8][0-9]'（区间字面）零命中；随动演进为 '1-8[0134]' 全集口径锚（SR-07/TS-05/LA-12 同批切换；task-v170 并集 max 口径覆盖 1-81，
 #   grep -cE 口径与四脚本统一——AD-12 pinning 机制钉 live 锚形态，防部分演进漂移），1-39 负断言保留。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 主锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（1-39 负断言不动）
-n="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])' "$SKILLMD" || true)"
+# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120
+n="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" || true)"
 if [ "$n" -ge 1 ] && [ "$(grep -c '1-39' "$SKILLMD" || true)" -eq 0 ]; then
-  ok 11 "SKILL.md 主锚 '1-(8x|9x|10x)' 全集口径 ≥1（1-80..101 宽窗）且 '1-39' 变体 0（SR-07 同步演进）"
+  ok 11 "SKILL.md 主锚 '1-(8x|9x|10x|12x)' 全集口径 ≥1（1-80..120 宽窗）且 '1-39' 变体 0（SR-07 同步演进）"
 else
-  bad 11 "SKILL.md 主锚漂移（'1-101'全集锚=$n 应 ≥1 / 1-39 变体非 0，SR-07 主锚被改动）"
+  bad 11 "SKILL.md 主锚漂移（'1-120'全集锚=$n 应 ≥1 / 1-39 变体非 0，SR-07 主锚被改动）"
 fi
 
 # RC-12 delivery-summary.md 需求覆盖区块锚 `grep -q '需求覆盖核对'` 且 `^## [1-5].` 区块数 =5
@@ -164,9 +165,10 @@ fi
 # What：断言 config.json .properties 顶层键数保持 42（Rule 51 判定面纯 LLM 行为 + 静态守护，零机器触发面，故 Rule 51 自身不得新增 config 键；基线含 v145 合法新增的 2 键）。
 # Why：51.x 承诺"零新 config 键"——键数偏离 42 = 有人给需求覆盖门控加了机器门控键，突破既定零新键范式，属机制漂移（需走 36 条款流程）。
 #      jq 缺失 fail-open 打 SKIPPED（沿用 LA-14/R-12 先例：无 jq 属环境降级非内容漂移，不误报 FAIL；打印提示行非静默）。
+# [task-skill-step-baseline-20261129] 纪元/键数级联：合法新增 step_baseline_enforce 1 键 54→55
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq '.properties | length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "54" ]; then ok 13 "config.json properties 键数 54（基线含 v145 2 键 + task-v172 合法新增 2 键；P-01 合法新增 evidence_anchor_enforce 1 键 46→47）"; else bad 13 "config.json properties 键数=$keys（应 54，未授权新键）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
+  if [ "$keys" = "55" ]; then ok 13 "config.json properties 键数 55（基线含 v145 2 键 + task-v172 合法新增 2 键；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；step_baseline_enforce 54→55）"; else bad 13 "config.json properties 键数=$keys（应 55，未授权新键）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] step_baseline_enforce 54→55
 else
   printf 'RC-13 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi

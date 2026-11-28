@@ -102,3 +102,12 @@ const results = await Promise.all(
 - `model-routing`：Agent() 层自检/降级禁令；本技能是 workflow 脚本层分档载体，重试/不可用仍按 model-routing/22.3。
 - `dynamic-workflows`（bundled）：拓扑/phase/gate/artifact/hole/report 契约以其为准；本技能只覆盖 model 分档与 Rule 91 对齐。
 - Rule 39（编排触发）/68.3（组内异构）/43.2（最小可承载）：见 Rule 91.9。
+
+## 交付前必要步骤（P0，Rule 120）
+
+本技能为规则/索引型（无独立产物），按最小 5 步执行，细则见 `../task-planner/references/skill-step-baseline.md`：
+1. [M] 读输入实物：Read 被引用的计划/配置/规则现状，禁凭记忆引用。
+2. [M] 产物回读：改动后 Read 回读核对（阈值/编号/必引锚逐条）。
+3. [M] 一致性/对齐核查：同一口径在 SKILL.md/references/注册表三面一致，零残留。
+4. [M] 验证实跑：`grep -qF 'workflow-model-tiers' SKILL.md`，贴关键输出。
+5. [M] 收口登记：证据行 + 遗留项。

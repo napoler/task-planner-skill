@@ -6,7 +6,7 @@ allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, TodoWrite, Ta
 user-invocable: true
 references:
 - reference.md: Manus 原则 + 3-Strike + 5Q + Chain Handoff Contract
-- references/critical-rules.md: Critical Rules 核心域——Rules 1-117 全集索引（核心 20 条在位；其余 96 条归 12 卫星，见卫星路由表）
+- references/critical-rules.md: Critical Rules 核心域——Rules 1-120 全集索引（核心 24 条在位；其余 96 条归 12 卫星，见卫星路由表）
 - examples.md: 完整执行示例（调研/bugfix/功能开发/错误恢复）
 - references/completion-gate.md: 子代理验证指针（→verification-gate Rule 84.4）
 - references/goal-gate.md: Goal Gate+VC 指针（→verification-gate Rule 84.3）
@@ -125,8 +125,8 @@ S1-S5 强制时机；计划文档=事实源，原生 Todo=执行视图。→ 详
 | verification-gate | 任务验证全链路 | `../verification-gate/references/critical-rules-verification.md` | VC 可执行化设计/执行期 V-N 校验/终验 VC 复验/子代理验证/统一验证入口（Rule 84,108） |
 
 ## Critical Rules 指针（核心域）
-<!-- 纪元锚 1-117 宽容 -->
-Rules 1-117 全集索引：**核心在位 20 条**（1,2,3,5,19,20,26,51,62,66,80,81,82,83,109,111,112,113,116,117）全文见 `references/critical-rules.md`（含分层架构说明+卫星路由索引）；其余 96 条已按域迁至上表 12 卫星（含 Rule 84 验证域、Rule 85/86/87/88/89/90/92/93/94/95/97/98/99/100/101/102 纪律域、Rule 103 双轮质检与同步完整性域、Rule 104 子代理使用点显式标注域（dispatch 卫星）、Rule 105 可枚举集合全量枚举优先纪律域、Rule 106 文档修改复检与 todo 驱动对齐纪律域、Rule 107 序列与长文连续性治理纪律域（项目级大纲/设定库/知识库/脑图+全局检索，均 task-discipline 卫星）、Rule 108 交叉验证纪律域（verification-gate 卫星）、Rule 109 独立审计门（audit-before-delivery，核心在位）、Rule 110 任务分级×模型档位强制匹配域（dispatch 卫星）、Rule 111 进度产出基线防倒退域（核心在位）、Rule 112 检索排除清单纪律域（核心在位）、Rule 113 输出示例契约域（核心在位）、Rule 114/115 纪律域）——**非核心域规则勿在本技能展开**（Rule 82 回归防线）。
+<!-- 纪元锚 1-120 宽容 -->
+Rules 1-120 全集索引：**核心在位 24 条**（1,2,3,5,19,20,26,51,62,66,80,81,82,83,109,111,112,113,115,116,117,118,119,120）全文见 `references/critical-rules.md`（含分层架构说明+卫星路由索引）；其余 96 条已按域迁至上表 12 卫星（含 Rule 84 验证域、Rule 85/86/87/88/89/90/92/93/94/95/97/98/99/100/101/102 纪律域、Rule 103 双轮质检与同步完整性域、Rule 104 子代理使用点显式标注域（dispatch 卫星）、Rule 105 可枚举集合全量枚举优先纪律域、Rule 106 文档修改复检与 todo 驱动对齐纪律域、Rule 107 序列与长文连续性治理纪律域（项目级大纲/设定库/知识库/脑图+全局检索，均 task-discipline 卫星）、Rule 108 交叉验证纪律域（verification-gate 卫星）、Rule 110 任务分级×模型档位强制匹配域（dispatch 卫星）、Rule 114 纪律域）——**非核心域规则勿在本技能展开**（Rule 82 回归防线）。
   → 核心规则摘要 A 细则（按需加载）→ 详见 references/plan-workflow-details.md §critical-rules-summary-a；触发：需要快速回顾核心规则摘要或执行期规则速查时；关键词：核心规则 摘要 速查 Rule
 - **Rule 26 质量优先于速度**：6 类降质行为可观察触发+确定性惩罚（回炉→PARTIAL→BLOCKED），伪造证据无豁免
 - **Rule 51 需求覆盖与完成声称**：需求原文逐字锚+R→VC 映射；自缩水禁令；未测试禁声称完成；**可计数交付物全 R 化 + 禁「0 产出」为 covered 判据 + 留口须逐字让步锚（51.9-51.12）**；完成声称须按 51.14 操作类型档位 L1-L4 + 覆盖实数 + 实测耗时（并发度 K 写明依据）自证，措辞不得高于实际档位（task-drift-fakeqc-20261115 判例锚）。
@@ -169,6 +169,14 @@ Rules 1-117 全集索引：**核心在位 20 条**（1,2,3,5,19,20,26,51,62,66,8
   → 脚本索引细则（按需加载）→ 详见 references/plan-workflow-details.md §script-index；触发：查找 task-planner scripts/ 下某脚本用途、入口参数或调用时机时；关键词：脚本索引 scripts 用途 参数
 
 修改完成后强制对齐：逐项核对关联面四族+部署位+引用面，终验强制对齐核查留痕（对齐核查）。
+
+## 交付前必要步骤（P0，Rule 120；五步既有承载索引，细则见 references/skill-step-baseline.md，禁重复定义 Rule 82）
+1. [M] 读输入实物：计划制作循环「初始化」与 Phase 3 工作前 Read 现状（Rule 19.1）。
+2. [M] 产出回读：子代理返回后 Read 实际文件（Rule 84.4；3h 双轮质检 103.2）。
+3. [M] 一致性/对齐核查：步骤 4「对齐必选步骤」+ 终验「终验强制对齐」，关联面四族+部署位+引用面零丢弃（Rule 103.6/114）。
+4. [M] 验证实跑：`bash scripts/check-complete.sh` + VC 逐条复验（Rule 84.1/84.5），失败即修禁 skip。
+5. [M] 收口登记：progress 证据行 + 遗留项 + `sync-todos.sh --index`（S4）。
+
 ## References
 
 | 文档 | 用途 |

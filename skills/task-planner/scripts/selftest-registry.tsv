@@ -124,3 +124,4 @@ selftest-recovery-probe.sh	recovery	compression injection unconditional + probe 
 selftest-rule-heading.sh	rule-heading	core rule heading normalization guard (DEF-06) detects ### N / ## Rule N drift	critical-rules.md;selftest-rule-heading.sh
 selftest-softonly-gate.sh	softonly-gate	SOFT_ONLY fail-closed three-way fixture (empty+default, empty+off, normal) (DEF-01)	attest-plan.sh;selftest-softonly-gate.sh
 selftest-verify-hooks.sh	verify-hooks	verify.sh full-copy hooks existence check for OpenCode/Cursor/Continue (DEF-05)	verify.sh;selftest-verify-hooks.sh
+selftest-skill-step-baseline.sh	Rule 120 技能交付前必要步骤基线（注册表/四锚/门判别/档位/缺失容错）	SKILL.md 步骤块、step-baseline-registry.tsv、check-complete STEP-BASELINE GATE、config step_baseline_enforce 改动	SKILL.md;config/step-baseline-registry.tsv;scripts/check-complete.sh;config.json

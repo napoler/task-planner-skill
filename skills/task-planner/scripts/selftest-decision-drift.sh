@@ -101,11 +101,12 @@ else
 fi
 
 # ── DD-20 config.json properties 键数=44（零新键；jq 缺失打 SKIP 计 PASS） ──
+# [task-skill-step-baseline-20261129] 纪元/键数级联：54→55（合法新增 step_baseline_enforce 1 键）
 if command -v jq >/dev/null 2>&1; then
   _KEYS="$(jq '.properties | length' "$CONFIG" 2>/dev/null || true)"
-  [ "$_KEYS" = "54" ] && ok "DD-20 config.json properties 键数=54（task-v172 合法新增 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47）" || bad "DD-20" "got=$_KEYS expect=54" # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
+  [ "$_KEYS" = "55" ] && ok "DD-20 config.json properties 键数=55（task-v172 合法新增 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；[task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55）" || bad "DD-20" "got=$_KEYS expect=55" # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
 else
-  ok "DD-20 config.json properties=42（SKIP：无 jq）"
+  ok "DD-20 config.json properties=55（SKIP：无 jq）"
 fi
 
 # ── DD-21 [task-v171 核心瘦身] SKILL 计数宽锚 '1-80'（全集纪元口径；旧宽锚 1-7[0-9] 随 40-80 纪元字面一并移除） ──
@@ -113,7 +114,8 @@ fi
 #   根因：宽锚钉的是旧全集纪元字面；分层架构下全集口径=核心 12 条+10 卫星（1-80 全集索引）。
 #   修法：宽锚改 '1-8[0134]'（v150/v158 宽容锚纪元范式延续，防再次漂移仍为全集口径单锚）。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 宽锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（cnt=字面 grep 无 ERE，用 BRE 等价式 1-\(8[0-9]\|9[0-9]\|10[0-9]\|11[0-9]\)）
-[ "$(cnt '1-\(8[0-9]\|9[0-9]\|10[0-9]\|11[0-9]\)' "$SKILL")" -ge 1 ] && ok "DD-21 SKILL 计数宽锚 1-(8x|9x|10x)" || bad "DD-21" "宽锚缺失"
+# [task-skill-step-baseline-20261129] 纪元/键数级联：扩 12[0-9] 窗口覆盖 1-120，保留旧窗口只扩上界
+[ "$(cnt '1-\(8[0-9]\|9[0-9]\|10[0-9]\|11[0-9]\|12[0-9]\)' "$SKILL")" -ge 1 ] && ok "DD-21 SKILL 计数宽锚 1-(8x|9x|10x|12x)" || bad "DD-21" "宽锚缺失"
 
 # ── DD-22 运行时留痕格式示范（[align]/[judge] 行格式在 CR 条款） ──
 { [ "$(cnt '\[align\]' "$CRIT_D")" -ge 1 ] && [ "$(cnt '\[judge\]' "$CRIT_D")" -ge 1 ]; } \

@@ -62,3 +62,12 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 - `references/agent-coverage.md` — 执行体覆盖矩阵；触发：选择执行体/查阅覆盖矩阵或路由映射时；关键词：agent-coverage 覆盖矩阵 执行体路由。
 - `references/dispatch-examples.md` — 派发示例；触发：需要派发示例/写派发 prompt 模板参考时；关键词：dispatch-examples 派发示例 模板。
 - `references/split-pattern-library.md` — 拆分模式库；触发：需要拆分模式库/粒度拆分参考时；关键词：split-pattern-library 拆分模式 粒度。
+
+## 交付前必要步骤（P0，Rule 120）
+
+本技能为规则/卫星型（无独立产物），执行或引用本技能后按 5 步收口，细则见 `../task-planner/references/skill-step-baseline.md`：
+1. [M] 读输入实物：Read 计划/被改文件当前全文，禁凭记忆作业。
+2. [M] 产出回读：Read 改动实物逐条核对。
+3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）零丢弃。
+4. [M] 验证实跑：`bash ../task-planner/scripts/selftest-dispatch.sh`，贴关键输出；失败即修禁 skip。
+5. [M] 收口登记：证据行 + 遗留项 + 索引同步。

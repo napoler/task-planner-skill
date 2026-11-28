@@ -83,7 +83,7 @@ fi
 ad08="$(cnt '94,95,97' "$SKILLMD")"
 if [ "${ad08:-0}" -ge 1 ]; then ok 08 "SKILL.md task-discipline 路由枚举 94,95,97=${ad08:-0} 处（≥1）"; else bad 08 "SKILL.md 缺 94,95,97 路由枚举（=0，需 ≥1: frontmatter 卫星行+正文路由表）"; fi
 # AD-09 SKILL.md 纪元窗 1-(8x|9x|10x) ≥3
-ad09="$(cntE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])([^0-9]|$)' "$SKILLMD")"
+ad09="$(cntE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])([^0-9]|$)' "$SKILLMD")"  # [task-skill-step-baseline-20261129] 纪元 1-120：追加 12x 窗口
 if [ "${ad09:-0}" -ge 3 ]; then ok 09 "SKILL.md 纪元窗 1-(8x|9x|10x)=${ad09:-0} 处（≥3）"; else bad 09 "SKILL.md 纪元窗 1-(8x|9x|10x) 仅 ${ad09:-0} 处（需 ≥3: 指针行/全集索引/References 表）"; fi
 # AD-10 SKILL.md 其余 8x 条 ≥2
 ad10="$(cntE '其余 [89][0-9] 条' "$SKILLMD")"
@@ -91,12 +91,12 @@ if [ "${ad10:-0}" -ge 2 ]; then ok 10 "SKILL.md 计数级联 其余 8x 条=${ad1
 # AD-11 [负] config.json properties 键数=53（LA-14 同口径；jq 缺失 SKIPPED 不 FAIL）
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq '.properties | length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "54" ]; then
-    ok 11 "config.json properties 键数 54（零新 config 键，Rule 97 不扩配置面）"
+  if [ "$keys" = "55" ]; then
+    ok 11 "config.json properties 键数 55（零新 config 键语境下仅放行已授权新增：align_anchor_enforce 53→54、step_baseline_enforce 54→55，Rule 120）"
   else
-    bad 11 "config.json properties 键数=$keys（应 54，未授权新键）"
+    bad 11 "config.json properties 键数=$keys（应 55，未授权新键）"
   fi
-  # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
+  # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 54→55
 else
   printf 'AD-11 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi

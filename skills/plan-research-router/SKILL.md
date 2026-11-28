@@ -43,3 +43,12 @@ description: 面向计划/执行期的网络调研与 github 调研路由 SOP。
 ## 卫星路由：plan-research-router — 域=调研分析与证据纪律（Rule 58,63,75）
 
 规则全文见 `references/critical-rules-research.md`（Rule 58 调研分析证据纪律与核心目标达成门控 / Rule 63 检索优先与反推诿纪律 / Rule 75 网络调研主动激活与外部数据依赖纪律，自 task-planner 核心 critical-rules.md 收编）；触发：涉及调研/分析/评估/归因类任务的证据面清单编制与对标取证强制（Rule 58）、遇知识缺口/报错/工具用法不确定时的检索优先与反推诿（Rule 63）、计划期调研需求三态标注与执行期反死磕主动激活及外部工具强制（Rule 75）时 Read 该文件；关键词：critical-rules-research Rule58 Rule63 Rule75 调研证据 外部工具。
+
+## 交付前必要步骤（P0，Rule 120）
+
+本技能为规则/索引型（无独立产物），按最小 5 步执行，细则见 `../task-planner/references/skill-step-baseline.md`：
+1. [M] 读输入实物：Read 被引用的计划/配置/规则现状，禁凭记忆引用。
+2. [M] 产物回读：改动后 Read 回读核对（阈值/编号/必引锚逐条）。
+3. [M] 一致性/对齐核查：同一口径在 SKILL.md/references/注册表三面一致，零残留。
+4. [M] 验证实跑：`grep 关键锚`（本技能无独立脚本），贴关键输出。
+5. [M] 收口登记：证据行 + 遗留项。

@@ -100,13 +100,14 @@ eq   "FF-13 references/plan-workflow-details.md 映射表蒸馏行=1" "$(cnt '�
 ge   "FF-14 SKILL.md Rule 62 全文≥3(三落点联动)"              "$(cnt 'Rule 62' "$SKILL")" 3
 
 # ── config.json 零新键（复合双条件，单列断言）──
+# [task-skill-step-baseline-20261129] 纪元/键数级联：54→55（合法新增 step_baseline_enforce 1 键）
 PROPS="$(jq '.properties | length' "$CONFIG" 2>/dev/null || echo -1)"
 NEWKEY="$(jq -r '.properties | keys[]' "$CONFIG" 2>/dev/null | grep -c -e 'four_file' -e 'kb_distill' -e 'contract_narrow' -e 'require_kb')"
 NEWKEY="${NEWKEY:-0}"
-if [ "$NEWKEY" -eq 0 ] && [ "$PROPS" -eq 54 ]; then  # [task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐）; [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
-    ok "FF-15 config 零新键(相关字面=0 ∧ properties=54 时点基线; task-v171 40→42、task-perf-opt 42→44、task-v172 合法新增 smart_inject_interval+light_tier_interval_multiplier 2 键 44→46、P-01 合法新增 evidence_anchor_enforce 1 键 46→47、[task-v184-S2b] 47→53)"
+if [ "$NEWKEY" -eq 0 ] && [ "$PROPS" -eq 55 ]; then  # [task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐）; [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55
+    ok "FF-15 config 零新键(相关字面=0 ∧ properties=55 时点基线; task-v171 40→42、task-perf-opt 42→44、task-v172 合法新增 smart_inject_interval+light_tier_interval_multiplier 2 键 44→46、P-01 合法新增 evidence_anchor_enforce 1 键 46→47、[task-v184-S2b] 47→53、[task-skill-step-baseline-20261129] 54→55)"
 else
-    bad "FF-15 config 零新键" "got=(newkey=$NEWKEY,props=$PROPS) expect=(0,54)"
+    bad "FF-15 config 零新键" "got=(newkey=$NEWKEY,props=$PROPS) expect=(0,55)"
 fi
 
 # ── 负断言：Rule 62 块范围内无 66.x（语境锚定，防裸全文误触）──

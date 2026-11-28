@@ -105,3 +105,12 @@ loop-based iterative mode: 固定五步 + 状态文件,轮次执行 stable repea
 - ❌ 达上限仍宣称优化成功 / ✅ PARTIAL + 遗留清单如实交付
 
 <!-- task-v106-iterative-optimizer;顶层执行型工作流 skill;S54 Loop 元件=State(状态文件)+Gate(QC 逐条证据),Automation 可选;install-companion 顶层分发 -->
+
+## 交付前必要步骤（P0，Rule 120）
+
+产出交付前按 5 步执行，细则见 `../task-planner/references/skill-step-baseline.md`：
+1. [M] 读输入实物：Read 目标文件/数据当前全文，禁凭记忆/旧副本作业。
+2. [M] 产出回读：Read 本次产出实物，逐条比对预期结果。
+3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）+ 引用面 + 多副本 diff 零差异。
+4. [M] 验证实跑：`Read 产出 + grep 关键锚`，贴关键输出；失败即修禁 skip。
+5. [M] 收口登记：证据行 + 遗留项 + 索引/登记同步落盘，禁只执行不记录。
