@@ -1,4 +1,4 @@
-# 列: skill  kind(exec|rule|sat|review)  verify_hint(- 表示文本断言)  rel_path(可选，相对 skills 根；- = <name>/SKILL.md)
+# 列: skill  kind(exec|rule|sat|review)  verify_hint(- 表示文本断言)  src_path(可选；仅仓库权威源，运行时加载恒为 <name>/SKILL.md；- = 无)
 context-corrector	exec	-	-
 error-fix-prompt-forge	exec	-	-
 iterative-optimizer	exec	-	-

@@ -76,7 +76,7 @@ review-library 兜底池的安全领域审核技能,消费 Rule 42.2 四级检�
 
 <!-- task-v100-review-library 兜底池成员 4/10;Rule 42.2 第④层消费;范式对标 general-review -->
 
-## 交付前必要步骤（P0，Rule 120）
+## 交付前必要步骤（P0，Rule 120）（运行时加载路径=skills/<name>/SKILL.md）
 
 本技能为审查型（kind=review），产出=审查结论与问题清单；五步借用既有承载（禁重复定义，Rule 82）：
 1. [M] 读输入实物：Read 被审对象与审查清单当前全文，禁凭记忆/旧结论作业。
@@ -85,4 +85,4 @@ review-library 兜底池的安全领域审核技能,消费 Rule 42.2 四级检�
 4. [M] 验证实跑：按输出合约复跑关键判定（APPROVED/CHANGES_REQUESTED 二值可判），贴关键输出。
 5. [M] 收口登记：问题清单（P0/P1/P2）+ 证据索引 + 遗留项落盘，禁只执行不记录。
 
-<!-- 细则见 task-planner/references/skill-step-baseline.md（Rule 120 共享 SOP；不要在本文件重复五步全文） -->
+<!-- 细则见 task-planner 技能的 references/skill-step-baseline.md（Rule 120 共享 SOP；不要在技能内重复五步全文） -->
