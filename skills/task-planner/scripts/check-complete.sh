@@ -2045,6 +2045,62 @@ END {print n+0}'
         align_anchor_gate "$ALIGN_ANCHOR_TIER" "$SKILL_ROOT/SKILL.md" || exit 1
     fi
 
+    # [2026-11-29 task-skill-step-baseline-20261129] STEP-BASELINE GATE FN BEGIN
+    # 技能交付前必要步骤基线机器门（Rule 120.4）：按注册表白名单逐技能校验四精确锚齐备。
+    # WHAT: 把「每技能必有交付前必要步骤」从文本契约落到机器面——enforce 档缺锚 exit 1；warn 仅告警；off 跳过。
+    # WHY: 纯文本条款会被后续修改静默删除（11-23 ALIGN-ANCHOR 同族判例）；注册表=数据源，新增技能零代码接入，禁扫同级目录（部署位混装外部技能）。
+    # 自包含契约：只用入参 tier/skill_root + grep/printf/cd + 局部变量，禁引用脚本外部变量（selftest sed 抽取 source 实测）。
+    step_baseline_gate() {
+        local tier="$1" skill_root="$2"
+        case "$tier" in enforce|warn|off) ;; *) tier="enforce" ;; esac
+        [ "$tier" = "off" ] && return 0
+        local reg="$skill_root/config/step-baseline-registry.tsv"
+        if [ ! -f "$reg" ]; then
+            if [ "$tier" = "enforce" ]; then
+                printf '[plan] STEP-BASELINE GATE FAILED: 注册表缺失（%s）\n' "$reg" >&2
+                return 1
+            fi
+            printf '[plan] STEP-BASELINE GATE WARNING: 注册表缺失（%s）\n' "$reg" >&2
+            return 0
+        fi
+        local skills_root name kind hint md a total=0 bad="" gone=""
+        skills_root="$(cd "$skill_root/.." && pwd)"
+        while IFS=$'\t' read -r name kind hint; do
+            case "$name" in ''|'#'*) continue ;; esac
+            total=$((total + 1))
+            md="$skills_root/$name/SKILL.md"
+            if [ ! -f "$md" ]; then gone="$gone|MISSING:$name"; continue; fi
+            for a in 交付前必要步骤 一致性/对齐核查 验证实跑 收口登记; do
+                grep -Fq "$a" "$md" 2>/dev/null || bad="$bad|$name:$a"
+            done
+        done < "$reg"
+        [ -n "$gone" ] && printf '[plan] STEP-BASELINE GATE WARNING: 未安装技能%s（跳过）\n' "$gone" >&2
+        if [ -n "$bad" ]; then
+            if [ "$tier" = "enforce" ]; then
+                printf '[plan] STEP-BASELINE GATE FAILED: 四锚缺失%s（补齐后重跑）\n' "$bad" >&2
+                return 1
+            fi
+            printf '[plan] STEP-BASELINE GATE WARNING: 四锚缺失%s（warn 档不阻断）\n' "$bad" >&2
+            return 0
+        fi
+        printf '[plan] STEP-BASELINE GATE PASSED (%s 个注册技能，四锚齐备)\n' "$total" >&2
+        return 0
+    }
+    # [2026-11-29 task-skill-step-baseline-20261129] STEP-BASELINE GATE FN END
+
+    resolve_step_baseline_tier() {
+        local m="${TASK_PLANNER_STEP_BASELINE_ENFORCE:-}"
+        case "$m" in enforce|warn|off) printf '%s' "$m"; return 0 ;; esac
+        if command -v jq >/dev/null 2>&1 && [ -f "$CONFIG_JSON" ]; then
+            m="$(jq -r '.step_baseline_enforce // .properties.step_baseline_enforce.default // "enforce"' "$CONFIG_JSON" 2>/dev/null)" || m=""
+        fi
+        case "$m" in enforce|warn|off) printf '%s' "$m" ;; *) printf 'enforce' ;; esac
+    }
+    STEP_BASELINE_TIER="$(resolve_step_baseline_tier)"
+    if [ "$STEP_BASELINE_TIER" != "off" ]; then
+        step_baseline_gate "$STEP_BASELINE_TIER" "$SKILL_ROOT" || exit 1
+    fi
+
     # [2026-09-20 task-v085 Rule 37] 机制画像抽查：内容组 (writing/research/publish) 计划声明 code_review: required 时，
     # warn=仅 stderr 提示不改 exit / enforce=exit 1 / off=跳过。档位 env > config.json mechanism_profile_enforce > warn(jq 缺失 fail-open)。
     mp_tier="${TASK_PLANNER_MECHANISM_PROFILE_ENFORCE:-}"

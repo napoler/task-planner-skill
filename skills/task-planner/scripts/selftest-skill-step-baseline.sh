@@ -1,0 +1,178 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILL_ROOT="$SCRIPT_DIR/.."
+SKILLS_ROOT="$SKILL_ROOT/.."
+
+PASS=0
+FAIL=0
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+pass() { PASS=$((PASS + 1)); echo "[PASS] $1 $2"; }
+fail() { FAIL=$((FAIL + 1)); echo "[FAIL] $1 $2"; }
+
+REG="$SKILL_ROOT/config/step-baseline-registry.tsv"
+GATE_SRC="$SKILL_ROOT/scripts/check-complete.sh"
+
+# SB-01 注册表一致性：注册表存在；数据行（非 # 开头）数=22；每行三列；每个 skill 目录在 $SKILLS_ROOT 下存在。
+sb01_ok=1
+if [ ! -f "$REG" ]; then
+  fail "SB-01" "注册表不存在: $REG"
+  sb01_ok=0
+else
+  data_rows=()
+  bad_cols=()
+  missing_dirs=()
+  while IFS=$'\t' read -r name kind hint; do
+    case "$name" in ''|'#'*) continue ;; esac
+    data_rows+=("$name")
+    if [ -z "$kind" ] || [ -z "${hint+x}" ]; then
+      bad_cols+=("$name")
+    fi
+    if [ ! -d "$SKILLS_ROOT/$name" ]; then
+      missing_dirs+=("$name")
+    fi
+  done < "$REG"
+  row_count=${#data_rows[@]}
+  if [ "$row_count" -ne 22 ]; then
+    fail "SB-01" "数据行数=$row_count (期望22)"
+    sb01_ok=0
+  fi
+  if [ ${#bad_cols[@]} -ne 0 ]; then
+    fail "SB-01" "列数异常: ${bad_cols[*]}"
+    sb01_ok=0
+  fi
+  if [ ${#missing_dirs[@]} -ne 0 ]; then
+    fail "SB-01" "缺失技能目录: ${missing_dirs[*]}"
+    sb01_ok=0
+  fi
+  if [ "$sb01_ok" -eq 1 ]; then
+    pass "SB-01" "注册表存在, 数据行=22, 三列完整, 22个技能目录均存在"
+  fi
+fi
+
+# SB-02 四锚齐备：逐注册项 grep 四个锚词，全部命中；输出命中计数（应 22）。
+sb02_ok=1
+hit_count=0
+anchors=("交付前必要步骤" "一致性/对齐核查" "验证实跑" "收口登记")
+while IFS=$'\t' read -r name kind hint; do
+  case "$name" in ''|'#'*) continue ;; esac
+  md="$SKILLS_ROOT/$name/SKILL.md"
+  all_hit=1
+  for a in "${anchors[@]}"; do
+    if ! grep -Fq "$a" "$md" 2>/dev/null; then
+      fail "SB-02" "缺锚 $name:$a"
+      sb02_ok=0
+      all_hit=0
+    fi
+  done
+  if [ "$all_hit" -eq 1 ]; then
+    hit_count=$((hit_count + 1))
+  fi
+done < "$REG"
+if [ "$sb02_ok" -eq 1 ] && [ "$hit_count" -eq 22 ]; then
+  pass "SB-02" "四锚齐备, 命中计数=$hit_count"
+else
+  if [ "$sb02_ok" -eq 1 ]; then
+    fail "SB-02" "命中计数=$hit_count (期望22)"
+  fi
+fi
+
+# SB-03 门实跑 PASS：sed 抽取 source 后 step_baseline_gate enforce "$SKILL_ROOT" rc=0 且输出含 STEP-BASELINE GATE PASSED
+sed -n '/STEP-BASELINE GATE FN BEGIN/,/STEP-BASELINE GATE FN END/p' "$GATE_SRC" > "$TMP/gate.sh"
+# shellcheck source=/dev/null
+source "$TMP/gate.sh"
+set +e
+sb03_out="$(step_baseline_gate enforce "$SKILL_ROOT" 2>&1)"
+sb03_rc=$?
+set -e
+if [ "$sb03_rc" -eq 0 ] && printf '%s' "$sb03_out" | grep -Fq "STEP-BASELINE GATE PASSED"; then
+  pass "SB-03" "enforce rc=0 且输出含 STEP-BASELINE GATE PASSED"
+else
+  fail "SB-03" "rc=$sb03_rc output=$(printf '%s' "$sb03_out" | tr '\n' '|')"
+fi
+
+# SB-04 mutation 判别：造夹具删掉含「一致性/对齐核查」的行 → enforce 必须 rc≠0
+# 夹具布局模拟真实结构：fixture_root 作为 skill_root，skills_root=fixture_root/..，
+# md=skills_root/<name>/SKILL.md，因此把技能放在 $TMP/fx/skills/<name>/SKILL.md，
+# skill_root 设为 $TMP/fx/skills/task-planner（与真实 skills/task-planner 同构）。
+mut_skill="context-corrector"
+FX_ROOT="$TMP/fx/skills/task-planner"
+mkdir -p "$FX_ROOT/config" "$TMP/fx/skills/$mut_skill"
+cp "$SKILLS_ROOT/$mut_skill/SKILL.md" "$TMP/fx/skills/$mut_skill/SKILL.md"
+sed -i '/一致性\/对齐核查/d' "$TMP/fx/skills/$mut_skill/SKILL.md"
+printf '%s\t%s\t%s\n' "$mut_skill" "exec" "-" > "$FX_ROOT/config/step-baseline-registry.tsv"
+set +e
+sb04_out="$(step_baseline_gate enforce "$FX_ROOT" 2>&1)"
+sb04_rc=$?
+set -e
+if [ "$sb04_rc" -ne 0 ]; then
+  pass "SB-04" "mutation 夹具 enforce rc=$sb04_rc (非0), 缺锚被阻断"
+else
+  fail "SB-04" "mutation 夹具 enforce rc=0 (期望非0) output=$(printf '%s' "$sb04_out" | tr '\n' '|')"
+fi
+
+# SB-05 档位：同一 mutation 夹具下 warn rc=0 且 stderr 含 WARNING；off rc=0；补回锚后 enforce rc=0
+set +e
+sb05_warn_out="$(step_baseline_gate warn "$FX_ROOT" 2>&1)"
+sb05_warn_rc=$?
+sb05_off_out="$(step_baseline_gate off "$FX_ROOT" 2>&1)"
+sb05_off_rc=$?
+set -e
+sb05_ok=1
+if [ "$sb05_warn_rc" -ne 0 ] || ! printf '%s' "$sb05_warn_out" | grep -Fq "WARNING"; then
+  fail "SB-05" "warn 档异常 rc=$sb05_warn_rc output=$(printf '%s' "$sb05_warn_out" | tr '\n' '|')"
+  sb05_ok=0
+fi
+if [ "$sb05_off_rc" -ne 0 ]; then
+  fail "SB-05" "off 档异常 rc=$sb05_off_rc output=$(printf '%s' "$sb05_off_out" | tr '\n' '|')"
+  sb05_ok=0
+fi
+# 补回锚
+cp "$SKILLS_ROOT/$mut_skill/SKILL.md" "$TMP/fx/skills/$mut_skill/SKILL.md"
+set +e
+sb05_fix_out="$(step_baseline_gate enforce "$FX_ROOT" 2>&1)"
+sb05_fix_rc=$?
+set -e
+if [ "$sb05_fix_rc" -ne 0 ]; then
+  fail "SB-05" "补锚后 enforce rc=$sb05_fix_rc (期望0) output=$(printf '%s' "$sb05_fix_out" | tr '\n' '|')"
+  sb05_ok=0
+fi
+if [ "$sb05_ok" -eq 1 ]; then
+  pass "SB-05" "warn rc=0+WARNING, off rc=0, 补锚后 enforce rc=0"
+fi
+
+# SB-06 缺失容错：注册表含不存在的技能名 → enforce rc=0 且 stderr 含 MISSING:<名字>；注册表文件整体缺失 → enforce rc=1
+MISS_ROOT="$TMP/missing/skills/task-planner"
+NOREG_ROOT="$TMP/noreg/skills/task-planner"
+mkdir -p "$MISS_ROOT/config" "$NOREG_ROOT/config"
+printf '%s\t%s\t%s\n' "no-such-skill-xyz" "exec" "-" > "$MISS_ROOT/config/step-baseline-registry.tsv"
+set +e
+sb06_miss_out="$(step_baseline_gate enforce "$MISS_ROOT" 2>&1)"
+sb06_miss_rc=$?
+set -e
+sb06_ok=1
+if [ "$sb06_miss_rc" -ne 0 ] || ! printf '%s' "$sb06_miss_out" | grep -Fq "MISSING:no-such-skill-xyz"; then
+  fail "SB-06" "不存在技能名 rc=$sb06_miss_rc output=$(printf '%s' "$sb06_miss_out" | tr '\n' '|')"
+  sb06_ok=0
+fi
+# 不创建 registry 文件（NOREG_ROOT/config 存在但无 registry）
+set +e
+sb06_noreg_out="$(step_baseline_gate enforce "$NOREG_ROOT" 2>&1)"
+sb06_noreg_rc=$?
+set -e
+if [ "$sb06_noreg_rc" -ne 1 ]; then
+  fail "SB-06" "注册表缺失 enforce rc=$sb06_noreg_rc (期望1) output=$(printf '%s' "$sb06_noreg_out" | tr '\n' '|')"
+  sb06_ok=0
+fi
+if [ "$sb06_ok" -eq 1 ]; then
+  pass "SB-06" "不存在技能名 rc=0+MISSING, 注册表缺失 enforce rc=1"
+fi
+
+echo "SUMMARY: $PASS passed / $FAIL failed"
+if [ "$FAIL" -gt 0 ]; then
+  exit 1
+fi
+exit 0
