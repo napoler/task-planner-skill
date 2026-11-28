@@ -284,8 +284,9 @@ JSON
 tc08() {
   local _p1='/home/'
   local _p2='[a-zA-Z0-9_]+'
-  local _p3='/mnt/data/dev/task-planner-skill'
-  local _p4='/tmp/worktrees/task-boundary-advance'
+  # [2026-11-29 task-skill-compliance-fix-20261129 PRT-01] 仓库专属字面路径改为通用 /mnt/data 前缀检测
+  local _p3='/mnt/data'
+  local _p4='/[a-zA-Z0-9_./-]+'
   if grep -qE "${_p1}${_p2}|${_p3}${_p4}" "$SELFTEST" 2>/dev/null; then
     bad 08 '自测脚本含硬编码宿主绝对路径'
   else

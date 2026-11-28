@@ -344,9 +344,21 @@ install_stub_for_tool() {
   #       不删除被排除目录内的既有文件，部署位长期只剩旧 plan-parse.sh，缺陷被掩盖。
   # 边界: 顶层 lib/（安装器自身）仍排除；其余排除项语义不变，不额外放开子目录的 SKILL.md/tests/docs。
   if command -v rsync >/dev/null 2>&1; then
-    _rsync_dry="$(rsync -a --delete --itemize-changes --dry-run --exclude='SKILL.md' --exclude='/lib/' --exclude='tests/' --exclude='docs/' --exclude='install.sh' --exclude='uninstall.sh' "${TASK_PLANNER_ROOT}/" "${stub_dir}/" 2>/dev/null || true)"
+    # [2026-11-29 task-skill-compliance-fix-20261129 PKG-01] What: 排除表追加运行时残留目录/文件
+    #   /.backup/（stub 快照，单份 138MB 级）、/.git/、/install.log、/.zcode/、__pycache__/。
+    # Why: 原排除表仅 SKILL.md//lib//tests//docs//install.sh/uninstall.sh，导致备份与日志被 rsync
+    #   --delete 全量复制进四个部署位（audit AUD-A-1/C-5，实测五槽各 138MB），且旧版 critical-rules
+    #   副本可被审计 grep 误命中。备份根已同步迁至 ~/.task-planner-backups（见 lib/backup.sh）。
+    # 边界: 仅排除这些运行时产物；技能正文/脚本/references/templates 语义不变。
+    _rsync_excludes=(
+      --exclude='SKILL.md' --exclude='/lib/' --exclude='tests/' --exclude='docs/'
+      --exclude='install.sh' --exclude='uninstall.sh'
+      --exclude='/.backup/' --exclude='/.git/' --exclude='/install.log'
+      --exclude='/.zcode/' --exclude='__pycache__/'
+    )
+    _rsync_dry="$(rsync -a --delete --itemize-changes --dry-run "${_rsync_excludes[@]}" "${TASK_PLANNER_ROOT}/" "${stub_dir}/" 2>/dev/null || true)"
     [ -n "$_rsync_dry" ] && echo "[install-stub] $tool_name dry-run 差异: $(printf '%s\n' "$_rsync_dry" | grep -c .) 项（删除/更新）"
-    rsync -a --delete --exclude='SKILL.md' --exclude='/lib/' --exclude='tests/' --exclude='docs/' --exclude='install.sh' --exclude='uninstall.sh' \
+    rsync -a --delete "${_rsync_excludes[@]}" \
       "${TASK_PLANNER_ROOT}/" "${stub_dir}/" 2>/dev/null
     _ds_n="$(find "$stub_dir" -type f 2>/dev/null | wc -l | tr -d ' ')"
     echo "[install-stub] $tool_name synced (rsync -a --delete @ $(date +%s), ${_ds_n:-?} 文件)"

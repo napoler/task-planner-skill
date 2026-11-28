@@ -83,8 +83,9 @@ probe_openspec() {
     if [[ -z "$candidate" ]] && command -v openspec >/dev/null 2>&1; then
         candidate="$(command -v openspec)"
     fi
-    if [[ -z "$candidate" && -x "/home/terry/.npm-global/bin/openspec" ]]; then
-        candidate="/home/terry/.npm-global/bin/openspec"
+    # [2026-11-29 task-skill-compliance-fix-20261129 PRT-01] 去掉 /home/terry 字面量，跟随 $HOME
+    if [[ -z "$candidate" && -x "${HOME:-}/.npm-global/bin/openspec" ]]; then
+        candidate="${HOME}/.npm-global/bin/openspec"
     fi
     [[ -n "$candidate" ]] || return 1
     printf '%s' "$candidate"
