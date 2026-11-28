@@ -54,3 +54,12 @@ bash <skill>/scripts/project-inventory.sh --root <root> --check || \
 
 - L4 阅读层产出 =「声明源扫描回执」，落 plan-state `spec_baseline`（`dimension` 为开放标签，机制不枚举）。
 - 回执格式与字段见 [§4](references/research-channels.md#4-l4-阅读锚定层)；与 task-planner 的 `spec-scan` / `spec-brief` / `check-spec-baseline` 消费门衔接由 task-planner 侧完成，本技能只声明分工与产出格式。触发：需要查阅 L4 阅读锚定层回执格式、字段定义或消费门衔接说明时；关键词：research-channels L4 阅读锚定 回执 字段。
+
+## 交付前必要步骤（P0，Rule 120）
+
+产出交付前按 5 步执行，细则见 `../task-planner/references/skill-step-baseline.md`：
+1. [M] 读输入实物：Read 目标文件/数据当前全文，禁凭记忆/旧副本作业。
+2. [M] 产出回读：Read 本次产出实物，逐条比对预期结果。
+3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）+ 引用面 + 多副本 diff 零差异。
+4. [M] 验证实跑：`bash scripts/project-inventory.sh`，贴关键输出；失败即修禁 skip。
+5. [M] 收口登记：证据行 + 遗留项 + 索引/登记同步落盘，禁只执行不记录。

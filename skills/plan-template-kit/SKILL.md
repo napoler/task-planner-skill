@@ -56,3 +56,12 @@ description: 计划模板选型/定制/沉淀知识库。主路由：task-planne
 ## 卫星路由：plan-template-kit — 域=模板生命周期与难度分级（Rule 16,34,37,38）
 
 规则全文见 references/critical-rules-template.md（Rule 16 任务开启期选模板、Rule 34 模板生命周期：选取门控 + 沉淀入库、Rule 37 任务类型机制画像、Rule 38 任务难度分级与轻量档，自 task-planner 核心 critical-rules.md 收编）；触发：涉及选模板与「📚 必要知识储备」章节（Rule 16）/模板沉淀入库与四点同步（Rule 34）/按 template_type 裁剪机制画像（Rule 37）/轻量档 mini 判定与门控豁免（Rule 38）时 Read 该文件；关键词：critical-rules-template Rule16 Rule34 Rule37 Rule38 模板生命周期 难度分级。
+
+## 交付前必要步骤（P0，Rule 120）
+
+本技能为规则/索引型（无独立产物），按最小 5 步执行，细则见 `../task-planner/references/skill-step-baseline.md`：
+1. [M] 读输入实物：Read 被引用的计划/配置/规则现状，禁凭记忆引用。
+2. [M] 产物回读：改动后 Read 回读核对（阈值/编号/必引锚逐条）。
+3. [M] 一致性/对齐核查：同一口径在 SKILL.md/references/注册表三面一致，零残留。
+4. [M] 验证实跑：`bash scripts/scan-template-spec.sh`，贴关键输出。
+5. [M] 收口登记：证据行 + 遗留项。

@@ -87,3 +87,12 @@ TaskList  # 如有
 ## 子代理消费模式（task-v146 — 双载体说明）
 - task-planner 管理的执行流程中，本技能的检测动作由 `drift-checker` 伴随 agent 承载（SOP 同源：计划源→Goal/VC 提取→状态证据→三态判定），派发契约与处置链见 task-planner `../task-planner/references/critical-rules.md` Rule 61
 - 本 skill 保留为交互/独立场景直用载体（无 task-planner 计划管理上下文时）；三态判定（ALIGNED/DRIFT/BLOCKED）与处置链两载体语义一致，一致性由 `../task-planner/scripts/selftest-drift-check-subagent.sh` 守护
+
+## 交付前必要步骤（P0，Rule 120）
+
+本技能为规则/卫星型（无独立产物），执行或引用本技能后按 5 步收口，细则见 `../task-planner/references/skill-step-baseline.md`：
+1. [M] 读输入实物：Read 计划/被改文件当前全文，禁凭记忆作业。
+2. [M] 产出回读：Read 改动实物逐条核对。
+3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）零丢弃。
+4. [M] 验证实跑：`bash ../task-planner/scripts/selftest-drift-enforcement.sh`，贴关键输出；失败即修禁 skip。
+5. [M] 收口登记：证据行 + 遗留项 + 索引同步。

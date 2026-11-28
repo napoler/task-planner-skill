@@ -39,3 +39,12 @@ description: 成本控制与计费知识库——Rule 17 嵌套 opus Skill 节�
 ## 卫星路由：plan-cost-guard — 域=成本控制（Rule 17）
 
 域=成本控制。规则全文见 `references/critical-rules-cost.md`（Rule 17）；触发：涉及 opus 嵌套 Skill 节流/单会话 opus 累计门控/cost_log 记账/成本估算时 Read 该文件；关键词：critical-rules-cost Rule17 opus 节流 cost_log。
+
+## 交付前必要步骤（P0，Rule 120）
+
+本技能为规则/索引型（无独立产物），按最小 5 步执行，细则见 `../task-planner/references/skill-step-baseline.md`：
+1. [M] 读输入实物：Read 被引用的计划/配置/规则现状，禁凭记忆引用。
+2. [M] 产物回读：改动后 Read 回读核对（阈值/编号/必引锚逐条）。
+3. [M] 一致性/对齐核查：同一口径在 SKILL.md/references/注册表三面一致，零残留。
+4. [M] 验证实跑：`grep 关键锚`（本技能无独立脚本），贴关键输出。
+5. [M] 收口登记：证据行 + 遗留项。

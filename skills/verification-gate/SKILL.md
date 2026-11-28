@@ -121,3 +121,12 @@ allowed-tools: "Read, Bash, Grep, Glob"
 | `templates/verification.md` | Verification Contract 模板（VC 可执行化 + Goal Gate + Phase Gates + 质量门控统计） |
 | `scripts/run-verification.sh` | 统一验证执行入口（解析 verification.md VC 命令→逐条执行→PASS/FAIL 汇总） |
 | 主技能引用面 | `task-planner/SKILL.md` 卫星路由表 + 计划期/执行期/终验三处步骤指针 |
+
+## 交付前必要步骤（P0，Rule 120）
+
+本技能为规则/卫星型（无独立产物），执行或引用本技能后按 5 步收口，细则见 `../task-planner/references/skill-step-baseline.md`：
+1. [M] 读输入实物：Read 计划/被改文件当前全文，禁凭记忆作业。
+2. [M] 产出回读：Read 改动实物逐条核对。
+3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）零丢弃。
+4. [M] 验证实跑：`bash scripts/run-verification.sh`，贴关键输出；失败即修禁 skip。
+5. [M] 收口登记：证据行 + 遗留项 + 索引同步。
