@@ -1,5 +1,5 @@
-plan_sha256=92abee7756dfe36fb458a9d213028f4fc913ffbc31158ca586924e13f26cca4b
+plan_sha256=255295b19fc5f4b02e6fff813f05a61e0f58c9d8ae19a6880f7cddfda6d88eea
 plan_file=/mnt/data/dev/task-planner-skill/plans/task-skill-fix-defs-20261128/task_plan.md
-attested_at=2026-11-29T01:47:24+08:00
+attested_at=2026-11-29T01:51:03+08:00
 attested_by_sid=sess_0fe3297f-8b4d-4666-a039-93cc11b998c4
-state_sha256=4edc01755d6239d3da04ed4eb2dc6add794aadda208f3e0d43d11ec6371f1ed0
+state_sha256=3c6b4f8333dd7e68169ca596a97d604759996228b4afa84bb81e2738eaf86e3e

@@ -2,7 +2,7 @@
 # Verification: task-skill-fix-defs-20261128
 
 - task_id: `task-skill-fix-defs-20261128`
-- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:47:12Z
+- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:49:37Z
 
 ## Goal (1 sentence)
 - DEF-01/02/03/05/06/10 修复落地+SKILL.md 瘦身模板驱动+部署生效；DEF-04/07/08 大工程项登记 backlog

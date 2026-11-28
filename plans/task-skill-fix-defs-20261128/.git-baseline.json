@@ -4,8 +4,8 @@
   "repo_root": "/mnt/data/dev/task-planner-skill",
   "mode": "direct",
   "baseline_ref": "refs/task-baseline/task-skill-fix-defs-20261128",
-  "baseline_sha": "b78d587bc443bb4f13e84ab0ce6e6f81d049a11d",
-  "baseline_tree": "c90211f408ba6d5c544605b8ce2a38edcffc8948",
+  "baseline_sha": "93dfb760c5e1d853b032d0ccc67311692af9a4e6",
+  "baseline_tree": "52ea2b750636f3ff45b37da2e6dd7bd7a86eae9c",
   "created_at": "2026-11-28T17:19:25Z",
   "file_count": 5848,
   "seed": "real-index-copy",
@@ -27,7 +27,7 @@
   ],
   "files": [],
   "last_diff": {
-    "at": "2026-11-28T17:45:53Z",
+    "at": "2026-11-28T17:48:38Z",
     "from_ref": "baseline",
     "report": "/mnt/data/dev/task-planner-skill/plans/task-skill-fix-defs-20261128/.git-baseline-report.md",
     "added": 0,
@@ -41,7 +41,7 @@
   },
   "disposal": [],
   "auth_anchor": {
-    "at": "2026-11-28T17:46:20Z",
+    "at": "2026-11-28T17:47:35Z",
     "decisions": [
       {
         "id": "D1",
@@ -82,6 +82,10 @@
       {
         "id": "D11",
         "text": "重锁登记：critic CR APPROVED 留痕（A12）+ F16 存量 backlog 登记 + outcome 由 PARTIAL 改 COMPLETE（委派门 0.750≥0.7、spec-gate OK、CR 复审 APPROVED）致哈希变化 Rule 51.7 前置=本决策登记；全部经 planctl 权威写入+render，非外部篡改；唯一 FAIL=execution-stability 预存基线"
+      },
+      {
+        "id": "D12",
+        "text": "重锁登记：Error Log E1 按 Rule 31.5 归因回填致哈希变化，非外部篡改 根因=门消费 JSON 不消费渲染态+夹具非 hermetic；P6 已修并 CR APPROVED"
       }
     ],
     "userlog": [

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-11-27T22:22:35Z",
-  "updated_at": "2026-11-28T17:47:12Z",
+  "updated_at": "2026-11-28T17:49:37Z",
   "requirements": [
     {
       "id": "R1",
@@ -317,6 +317,14 @@
       "tags": [
         "P6",
         "backlog"
+      ]
+    },
+    {
+      "id": "F17",
+      "text": "终验链 dogfood 再暴露三项存量缺口：progress 四 Phase 缺 R 锚定行、SKILL.md 缺 A1-A4 四处对齐锚、.spec-final.json 易失时间戳回执致 git-baseline 误判未处置；均按权威源补 R 锚定/单行对齐锚/回执取消版本跟踪，未放宽门",
+      "source": "check-complete 输出 /tmp/p6-final-complete5.out + /tmp/p6-preview.out",
+      "tags": [
+        "收口"
       ]
     }
   ],
@@ -2117,6 +2125,12 @@
       "decision": "重锁登记：Error Log E1 按 Rule 31.5 归因回填致哈希变化，非外部篡改",
       "rationale": "根因=门消费 JSON 不消费渲染态+夹具非 hermetic；P6 已修并 CR APPROVED",
       "confirmed": true
+    },
+    {
+      "id": "D13",
+      "decision": "重锁登记：R 锚定四行+F17 终验缺口登记经 planctl 权威写入致哈希变化，非外部篡改",
+      "rationale": "Rule 51.7 前置=本决策登记；门链实测缺项逐条补齐，未放宽门阈值",
+      "confirmed": true
     }
   ],
   "spec_baseline": [
@@ -2590,6 +2604,30 @@
       "id": "A12",
       "phase": "P4",
       "text": "[2026-11-29 task-spec-src-guard] critic 复审 3 项（I-1 hermetic 夹具 / I-2 渲染态豁免 / W-1 判别力）全部闭环，CR APPROVED；证据=git archive 干净树 36/0、反例 rc=1 含 SRC-1、正控 rc=0",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A13",
+      "phase": "P1",
+      "text": "**R 锚定**：本 Phase 服务 R1/R3（竞品调研+comet 借鉴清单）",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A14",
+      "phase": "P2",
+      "text": "**R 锚定**：本 Phase 服务 R1/R2（六项修复+模板驱动瘦身）",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A15",
+      "phase": "P3",
+      "text": "**R 锚定**：本 Phase 服务 R1/R4（回归+合并+部署对账）",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A16",
+      "phase": "P4",
+      "text": "**R 锚定**：本 Phase 服务 R5（comet S 模板+委派门口径+P5/P6 门修复）",
       "at": "2026-11-29"
     }
   ],

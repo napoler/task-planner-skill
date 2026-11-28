@@ -2,7 +2,7 @@
 # Findings: task-skill-fix-defs-20261128
 
 - task_id: `task-skill-fix-defs-20261128`
-- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:47:12Z
+- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:49:37Z
 
 ## Requirements
 - 按审计 10 DEF 逐个修改优化，确保 skill 可用性（P0 优先；用户 /goal 原话 2026-11-28）
@@ -31,6 +31,7 @@
 | F14 | P4 收口：EX-4 门口径统一（49/0）+EX-5 两辅助过程模板真进 templates/（模板驱动勾选实证）+FIX-4 TR-06 计数 44→46；全量 124 脚本 123/1（唯一 FAIL 基线）+merge af9d9e7f+部署 27/4 预存基线（P4 未碰 smart-merge/init-session） | /tmp/st-p4final.out+install 输出 | P4 |
 | F15 | P5 dogfood 根治：check-spec-baseline.sh 新增 extract_promoted_src，已被 SPEC src 提升的 SRC must 不再要求核验表重复行（渲染器只产 SPEC 行，原门形成不可达 FAIL）；SB-31/32 正负控制 35/0；真实计划 --final rc=0；merge 59b2d008+四位部署 cmp IDENTICAL，.agents 位未部署需显式授权 | git 92bf9439 + /tmp/p5-selftest.out + /tmp/p5-realgate.out | P5 |
 | F16 | critic 复审 APPROVED（0C/0I/0W）确认 I-1 hermetic 夹具/I-2 渲染态豁免/W-1 判别力闭环；另登记三项存量 backlog 非本轮范围：W-2 verify.sh 全量副本 hooks 检查与 cmp 口径互斥（opencode/cursor 必 FAIL 且无提示）、W-3 check-dispatch 证据/范围锚近恒真、W-4 zcode-posttooluse 吞 attest 失败原因 | critic 复审 2026-11-29（git archive 干净树 36/0 + 反例 rc=1） | P6, backlog |
+| F17 | 终验链 dogfood 再暴露三项存量缺口：progress 四 Phase 缺 R 锚定行、SKILL.md 缺 A1-A4 四处对齐锚、.spec-final.json 易失时间戳回执致 git-baseline 误判未处置；均按权威源补 R 锚定/单行对齐锚/回执取消版本跟踪，未放宽门 | check-complete 输出 /tmp/p6-final-complete5.out + /tmp/p6-preview.out | 收口 |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -55,6 +56,7 @@
 - P4 收口：EX-4 门口径统一（49/0）+EX-5 两辅助过程模板真进 templates/（模板驱动勾选实证）+FIX-4 TR-06 计数 44→46；全量 124 脚本 123/1（唯一 FAIL 基线）+merge af9d9e7f+部署 27/4 预存基线（P4 未碰 smart-merge/init-session） — /tmp/st-p4final.out+install 输出
 - P5 dogfood 根治：check-spec-baseline.sh 新增 extract_promoted_src，已被 SPEC src 提升的 SRC must 不再要求核验表重复行（渲染器只产 SPEC 行，原门形成不可达 FAIL）；SB-31/32 正负控制 35/0；真实计划 --final rc=0；merge 59b2d008+四位部署 cmp IDENTICAL，.agents 位未部署需显式授权 — git 92bf9439 + /tmp/p5-selftest.out + /tmp/p5-realgate.out
 - critic 复审 APPROVED（0C/0I/0W）确认 I-1 hermetic 夹具/I-2 渲染态豁免/W-1 判别力闭环；另登记三项存量 backlog 非本轮范围：W-2 verify.sh 全量副本 hooks 检查与 cmp 口径互斥（opencode/cursor 必 FAIL 且无提示）、W-3 check-dispatch 证据/范围锚近恒真、W-4 zcode-posttooluse 吞 attest 失败原因 — critic 复审 2026-11-29（git archive 干净树 36/0 + 反例 rc=1）
+- 终验链 dogfood 再暴露三项存量缺口：progress 四 Phase 缺 R 锚定行、SKILL.md 缺 A1-A4 四处对齐锚、.spec-final.json 易失时间戳回执致 git-baseline 误判未处置；均按权威源补 R 锚定/单行对齐锚/回执取消版本跟踪，未放宽门 — check-complete 输出 /tmp/p6-final-complete5.out + /tmp/p6-preview.out
 
 ## Technical Decisions
 | Decision | Rationale |
@@ -70,6 +72,7 @@
 | 重锁登记：P5 门缺口修复与 F15/A11 簿记经 planctl 权威写入致 task_plan.md 哈希变化，非外部篡改 | Rule 51.7 前置=本决策登记；git 92bf9439/59b2d008 + selftest 35/0 + 实弹 --final rc=0 为证据 |
 | 重锁登记：critic CR APPROVED 留痕（A12）+ F16 存量 backlog 登记 + outcome 由 PARTIAL 改 COMPLETE（委派门 0.750≥0.7、spec-gate OK、CR 复审 APPROVED）致哈希变化 | Rule 51.7 前置=本决策登记；全部经 planctl 权威写入+render，非外部篡改；唯一 FAIL=execution-stability 预存基线 |
 | 重锁登记：Error Log E1 按 Rule 31.5 归因回填致哈希变化，非外部篡改 | 根因=门消费 JSON 不消费渲染态+夹具非 hermetic；P6 已修并 CR APPROVED |
+| 重锁登记：R 锚定四行+F17 终验缺口登记经 planctl 权威写入致哈希变化，非外部篡改 | Rule 51.7 前置=本决策登记；门链实测缺项逐条补齐，未放宽门阈值 |
 
 ## Issues Encountered
 | Issue | Resolution |

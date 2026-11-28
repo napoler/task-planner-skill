@@ -2,7 +2,7 @@
 # Progress: task-skill-fix-defs-20261128
 
 - task_id: `task-skill-fix-defs-20261128`
-- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:47:12Z
+- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:49:37Z
 
 ## Phase 状态
 | id | status | tags |
@@ -39,6 +39,7 @@
 - **Started:** 
 - Actions taken:
   - SPOTCHECK-5: comet-lessons.md 全文实读核验一致（27行/锚齐/已在对位项与 memory 中 comet-trust-learning 判例相符）
+  - **R 锚定**：本 Phase 服务 R1/R3（竞品调研+comet 借鉴清单）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -52,6 +53,7 @@
 - Actions taken:
   - SPOTCHECK-6: EX-2/EX-3 产出亲验（selftest 亲跑 3/3+31/31+4/4+6/6+grep 锚实读:113-118/:126/:191）
   - SPOTCHECK-7: EX-1 亲验（wc 实测 175/28042+BP-08 11/11+plan-workflow-details 迁入节在位×3）+发现 schema --plan-dir 必填缺陷
+  - **R 锚定**：本 Phase 服务 R1/R2（六项修复+模板驱动瘦身）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -67,6 +69,7 @@
   - [align-final] 对照 user-session-log 原话：逐个修改（DEF-01/02/03/05/06/10 六项落地+DEF-04/07/08 backlog）✓+模板驱动（SKILL.md 瘦身迁 references）✓+借鉴 comet（清单消费+backlog 登记）/Superpowers（字节门落地）✓；无范围漂移
   - [cleanup-final] 代码注释未清理（保护对象）；本轮新增注释均为 What/Why 纪律注释非历史旁注；worktree 待清理
   - [intent-B] 用户新指令「继续」逐字登记；B 类扩展（承接本计划 backlog），先落盘后执行；范围=模板驱动落地+comet S 两项+floor 摩擦，主进程亲验
+  - **R 锚定**：本 Phase 服务 R1/R4（回归+合并+部署对账）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -83,6 +86,7 @@
   - [align-final] 对照用户「继续」原话：comet S 两模板落地+门口径统一交付；DEF-04/07/08/render 转义仍 backlog（如实）；[cleanup-final] 注释受保护未清理
   - P5 收口：工作树修复→selftest 35/0→全量 123/1 同基线→merge 59b2d008→install 四位 IDENTICAL→verify 27/4 预存基线→双 worktree 清理
   - [2026-11-29 task-spec-src-guard] critic 复审 3 项（I-1 hermetic 夹具 / I-2 渲染态豁免 / W-1 判别力）全部闭环，CR APPROVED；证据=git archive 干净树 36/0、反例 rc=1 含 SRC-1、正控 rc=0
+  - **R 锚定**：本 Phase 服务 R5（comet S 模板+委派门口径+P5/P6 门修复）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
