@@ -24,6 +24,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CRIT="$SKILL_ROOT/references/critical-rules.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 42（质量审查技能主动检测与补充）、43（执行可靠性制度化）、
@@ -93,11 +94,11 @@ if [ "$a" -eq 1 ] && [ "$b" -eq 1 ]; then ok 08 "SKILL.md 卫星路由表 discip
 # [2026-10-10 task-v156 CR/M 级联] 锚随 SKILL 计数「1-71+73」插入形态宽容化:DCS-11/R-09/RF-07/RR-09/P-05 正则加 `(\+[0-9]+)?` 族（K9）,负断言保留
 # [2026-10-11 task-v169 纪元演进: Rule 80 落地 SKILL.md, 括注实态「含 Rule 40-80 全集」, 字符类 40-[4567][0-9]→40-[4-8][0-9]（覆盖 40-40..40-89, B 类宽容锚演进先例）, 转义加号族 `(\+[0-9]+)?` 与 1-40 负断言均不变]
 # [2026-10-12 task-v171 分层口径切换: SKILL.md 瘦身后全集括注「含 Rule 40-80 全集」演进为「Rules 1-80 全集索引」（核心 12 条+10 卫星路由表），旧宽容锚 40-[4-8][0-9] 失配=0，随动演进为 '1-80' 全集口径锚（宽容正则优先范式延续，1-40 负断言不变）]
-# [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（1-40 负断言不动）
-# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120
-a="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" || true)"
+# [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚旧字面→plan_epoch_regex() 窗口（1-40 负断言不动）
+# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
+a="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
 b="$(grep -c '1-40' "$SKILLMD" || true)"
-if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 09 "SKILL.md 全集口径锚 '1-(8x|9x|10x|12x)' $a ≥1（1-80..120 宽窗）且越界 1-40 =0（v171 分层口径）"; else bad 09 "SKILL.md 全集锚漂移（'1-120'全集锚=$a 应 ≥1 / 1-40=$b 应 0）"; fi
+if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 09 "SKILL.md 全集口径锚 '$(plan_epoch_regex)' $a ≥1（纪元窗由 plan_epoch_regex() 派生）且越界 1-40 =0（v171 分层口径）"; else bad 09 "SKILL.md 全集锚漂移（纪元锚=$a 应 ≥1 / 1-40=$b 应 0）"; fi
 # R-10 模板配置表「质量审查工具」行 + plan-writer 义务行（检测登记）
 a="$(grep -c '质量审查工具' "$TPL" || true)"
 b="$(grep -c '质量审查工具检测登记' "$PLANWRITER" || true)"
@@ -107,10 +108,11 @@ n="$(grep -c 'Rule 42.5 豁免' "$MINILITE" || true)"
 if [ "$n" -ge 1 ]; then ok 11 "mini-lite「Rule 42.5 豁免」声明行 $n ≥1"; else bad 11 "mini-lite 豁免声明行缺失（Rule 42.5 豁免 命中 $n 应 ≥1）"; fi
 # R-12 零新 config 键——properties 键数 = 44（同 WF-12 口径; task-perf-opt 合法新增 smart_inject_type_gate+selftest_heavy_concurrent 2 键, 42→44; jq 缺失打 SKIPPED 不 FAIL）
 # [2026-10-08 task-v144 合并级联: v145 新增 2 键(config=42),FF 守护 42 为准,旧定数 40→42]
-# [task-skill-step-baseline-20261129] 纪元/键数级联：合法新增 step_baseline_enforce 1 键 54→55
+# [task-skill-step-baseline-20261129] 纪元/键数级联：合法新增 step_baseline_enforce 1 键 54→55；[task-skill-step-followup-20261129] 改读 plan_config_key_count() 单一数值源
+_KC="$(plan_config_key_count)"
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq -r '.properties|keys|length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "55" ]; then ok 12 "config.json properties 键数 55（基线含 v145 2 键 + task-perf-opt 2 键 + task-v172 合法新增 smart_inject_interval+light_tier_interval_multiplier 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；step_baseline_enforce 54→55）"; else bad 12 "config.json properties 键数=$keys（应 55）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] step_baseline_enforce 54→55
+  if [ "$keys" = "$_KC" ]; then ok 12 "config.json properties 键数 $_KC（基线含 v145 2 键 + task-perf-opt 2 键 + task-v172 合法新增 smart_inject_interval+light_tier_interval_multiplier 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；step_baseline_enforce 54→55）"; else bad 12 "config.json properties 键数=$keys（应 $_KC）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] step_baseline_enforce 54→55
 else
   printf 'R-12 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi

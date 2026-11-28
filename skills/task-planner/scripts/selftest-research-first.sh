@@ -34,6 +34,7 @@
 
 set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 # [task-v171 回归修复 2026-10-12 调研域搬迁] Rule 63（检索优先与反推诿纪律）属 plan-research-router 域，原文已迁至
 #   skills/plan-research-router/references/critical-rules-research.md；本脚本 CR 全部用法（L65 BLOCK63/L68 RF-01/L69 RF-02）
 #   均为 Rule 63 断言、无核心域用途（已逐行核实），CR 改指调研域文件，断言语义零改动。
@@ -85,7 +86,7 @@ ge   "RF-06 SKILL 1-7X..12X 计数（宽容锚）≥3(三处联动)"            
 #   修法：① cnt 锚改 '反推诿'（路由行措辞，≥1）；② cntE 锚改 'Rules 1-80 全集'（≥1）。宽容正则优先范式延续（演进史注释保留如上）。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口] cntE 面 Rules 1-[89][0-9] 全集→Rules 1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]) 全集
 # [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120
-pair "RF-07 SKILL 双锚(路由表反推诿措辞+Rules 1-120 全集口径)"      "$(cnt '反推诿' "$SKILL")" "$(cntE 'Rules 1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9]) 全集' "$SKILL")"  # [task-v171 分层口径切换] 历史纪元演进（v151/v154/v158/v160/v162/v166/v169 各级宽容扩）保留于注释史
+pair "RF-07 SKILL 双锚(路由表反推诿措辞+Rules 1-120 全集口径)"      "$(cnt '反推诿' "$SKILL")" "$(cntE "Rules $(plan_epoch_regex) 全集" "$SKILL")"  # [task-v171 分层口径切换] 历史纪元演进（v151/v154/v158/v160/v162/v166/v169 各级宽容扩）保留于注释史
 # [2026-10-10 task-v163 级联: 头注全集 1-72→1-75（Rule 75 落地），cntE 交替再扩 (69|71|72|75)，SKILL.md 实态 'Critical Rules 1-75（含 Rule 40-71 全集' 命中]
 ge   "RF-08 [task-v171 核心瘦身] SKILL 卫星路由表 plan-research-router 行（C44 合规面瘦身后由路由表承载）"  "$(cnt '^| plan-research-router ' "$SKILL")" 1
 

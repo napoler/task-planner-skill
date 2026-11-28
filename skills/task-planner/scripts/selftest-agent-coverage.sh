@@ -14,6 +14,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] 现象: AC-01/AC-05/AC-09 FAIL(矩阵文件缺失/空, C 表行数=0)｜
 # 根因: agent-coverage.md 随派发域迁至 skills/task-dispatch/references, 旧路径 $SKILL_ROOT/references 不再有该文件｜
@@ -190,7 +191,7 @@ fi
 #      选型加了机器门控键，属机制漂移（需走 Rule 36 条款流程）；jq 缺失=环境降级非内容漂移（MA-10 先例）。
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq -r '.properties|keys|length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "55" ]; then ok 07 "config.json properties 键数 55（task-v172 合法新增 smart_inject_interval+light_tier_interval_multiplier 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；[task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55）"; else bad 07 "config.json properties 键数=$keys（应 55，未授权新键）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
+  if [ "$keys" = "$(plan_config_key_count)" ]; then ok 07 "config.json properties 键数 $(plan_config_key_count)（task-v172 合法新增 smart_inject_interval+light_tier_interval_multiplier 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；[task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55）"; else bad 07 "config.json properties 键数=$keys（应 $(plan_config_key_count)，未授权新键）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
 else
   skip 07 "jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）"
 fi

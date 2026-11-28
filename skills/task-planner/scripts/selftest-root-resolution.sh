@@ -29,6 +29,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CRIT="$SKILL_ROOT/references/critical-rules.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 53（根源解决与决策管辖）属纪律域，原文已迁至
@@ -125,7 +126,7 @@ fi
 #   旧纪元负断言 {51,53,55} 清单保留（宽容正则优先范式延续，演进史注释保留如上）。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集索引锚 Rules 1-[89][0-9]→Rules 1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（=1 语义保持；负断言 {51,53,55} 不动）
 # [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120
-n="$(grep -cE 'Rules 1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9]) 全集索引：' "$SKILLMD" || true)"
+n="$(grep -cE "Rules $(plan_epoch_regex) 全集索引：" "$SKILLMD" || true)"
 m="$(grep -cE '(全集|Rules) 1-(51|53|55)' "$SKILLMD" || true)"  # [2026-10-05 task-v132] 裸 '1-51' 固定匹配被 SKILL:304「51.1-51.7」子串误触（级联第 5 变体：负断言须语境锚定防子串误伤）; [2026-10-05 task-v138] 负断言并入 53（1-53→1-55 演进后旧纪元清单={51,53}，强度不减弱，先例 v127 RC-15 ^50→^52）; [2026-10-08 task-v144] 负断言再并入 55（1-55→1-62 演进后旧纪元清单={51,53,55}，强度不减弱）
 if [ "$n" -eq 1 ] && [ "$m" -eq 0 ]; then
   ok 09 "SKILL.md 全集声明「Rules 1-(8x|9x|10x|12x) 全集索引：」=1（1-80..120 宽窗，v171 分层口径）且旧「1-51/53/55」残留=0"
@@ -201,7 +202,7 @@ if [ "$n" -eq 0 ]; then ok 15 "critical-rules.md 旧判别面字面「或无客�
 # [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120
 idxn="$(grep -cE 'critical-rules.md[` :].*Critical Rules 核心域' "$SKILLMD" || true)"
 idxline="$(grep -E 'critical-rules.md[` :].*Critical Rules 核心域' "$SKILLMD" | head -1 || true)"
-if [ "$idxn" -ge 1 ] && printf '%s' "$idxline" | grep -qE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])'; then
+if [ "$idxn" -ge 1 ] && printf '%s' "$idxline" | grep -qE "$(plan_epoch_regex)"; then
   ok 16 "SKILL.md critical-rules.md 核心域行>=$idxn 且含「1-(8x|9x|10x|12x)」全集括注（1-80..120 宽窗，FIX-2 兼容表格/bullet）"
 else
   bad 16 "SKILL.md critical-rules.md 核心域行命中=$idxn（应 >=1）或行内未含 1-8x/9x/10x/12x 全集括注（级联漏改）"

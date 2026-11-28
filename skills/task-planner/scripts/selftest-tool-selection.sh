@@ -25,6 +25,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # [task-v171 回归修复 2026-10-12 协同域搬迁] Rule 40（计划期工具面主动选择）属 plan-collab-router 域，原文已迁至
 #   skills/plan-collab-router/references/critical-rules-collab.md；本脚本 CRIT 全部 3 处用法（TS-01/02/03 条文本体）
@@ -82,7 +83,7 @@ if [ "$n" -ge 1 ] && [ "$m" -eq 1 ]; then ok 04 "SKILL.md 路由表 collab 行�
 #   'Critical Rules 1-[7-8][0-9]' 零命中；随动演进为 '1-8[0134]' 全集口径锚（SR-07/TS-05/LA-12/RC-11 同批切换），1-39=0 负断言保留。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（1-39 负断言不动）
 # [task-skill-step-baseline-20261129] 纪元/键数级联：规则纪元 1-117→1-120，上界扩 12[0-9]
-a="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" || true)"
+a="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
 b="$(grep -c '1-39' "$SKILLMD" || true)"
 if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 05 "SKILL.md 字面锚 '1-(8x|9x|10x|12x)' 全集口径≥1（1-80..120 宽窗）且 1-39=0"; else bad 05 "SKILL.md 字面锚漂移（'1-120'全集锚=$a 应 ≥1 / 1-39=$b 应 0）"; fi
 # [2026-10-10 task-v160 合并并集: 取 v160 宽容锚，Rule 72 落地 1-72 纪元]
@@ -136,7 +137,7 @@ fi
 # [task-skill-step-baseline-20261129] 纪元/键数级联：合法新增 step_baseline_enforce 1 键 54→55
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq -r '.properties|keys|length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "55" ]; then ok 12 "config.json properties 键数 55（task-skill-step-baseline-20261129 合法新增 step_baseline_enforce 1 键 54→55）"; else bad 12 "config.json properties 键数=$keys（应 55）"; fi
+  if [ "$keys" = "$(plan_config_key_count)" ]; then ok 12 "config.json properties 键数 $(plan_config_key_count)（task-skill-step-baseline-20261129 合法新增 step_baseline_enforce 1 键 54→55）"; else bad 12 "config.json properties 键数=$keys（应 $(plan_config_key_count)）"; fi
 else
   printf 'TS-12 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi
