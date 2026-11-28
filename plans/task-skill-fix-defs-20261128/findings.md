@@ -2,7 +2,7 @@
 # Findings: task-skill-fix-defs-20261128
 
 - task_id: `task-skill-fix-defs-20261128`
-- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:41:28Z
+- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:47:12Z
 
 ## Requirements
 - 按审计 10 DEF 逐个修改优化，确保 skill 可用性（P0 优先；用户 /goal 原话 2026-11-28）
@@ -69,6 +69,7 @@
 | 重锁登记：P4 收口 Handoff 三行（EX-4/EX-5/FIX-4）+ P4 phase-done 后 render 滞后修复 + drift-checker ALIGNED 检查点落盘 + SPEC-1/SPEC-2 终验观测与结论回填，均经 planctl 权威写入+render | Rule 51.7 前置=本决策登记；各步 planctl rc=0 且 render 后哈希实测；非外部篡改 |
 | 重锁登记：P5 门缺口修复与 F15/A11 簿记经 planctl 权威写入致 task_plan.md 哈希变化，非外部篡改 | Rule 51.7 前置=本决策登记；git 92bf9439/59b2d008 + selftest 35/0 + 实弹 --final rc=0 为证据 |
 | 重锁登记：critic CR APPROVED 留痕（A12）+ F16 存量 backlog 登记 + outcome 由 PARTIAL 改 COMPLETE（委派门 0.750≥0.7、spec-gate OK、CR 复审 APPROVED）致哈希变化 | Rule 51.7 前置=本决策登记；全部经 planctl 权威写入+render，非外部篡改；唯一 FAIL=execution-stability 预存基线 |
+| 重锁登记：Error Log E1 按 Rule 31.5 归因回填致哈希变化，非外部篡改 | 根因=门消费 JSON 不消费渲染态+夹具非 hermetic；P6 已修并 CR APPROVED |
 
 ## Issues Encountered
 | Issue | Resolution |

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-11-27T22:22:35Z",
-  "updated_at": "2026-11-28T16:48:52Z",
+  "updated_at": "2026-11-28T17:41:28Z",
   "requirements": [
     {
       "id": "R1",
@@ -173,7 +173,7 @@
     {
       "id": "P4",
       "name": "B 类扩展：模板驱动落地+委派门口径统一",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S6",
         "S7"
@@ -293,6 +293,31 @@
       "tags": [
         "P4"
       ]
+    },
+    {
+      "id": "F14",
+      "text": "P4 收口：EX-4 门口径统一（49/0）+EX-5 两辅助过程模板真进 templates/（模板驱动勾选实证）+FIX-4 TR-06 计数 44→46；全量 124 脚本 123/1（唯一 FAIL 基线）+merge af9d9e7f+部署 27/4 预存基线（P4 未碰 smart-merge/init-session）",
+      "source": "/tmp/st-p4final.out+install 输出",
+      "tags": [
+        "P4"
+      ]
+    },
+    {
+      "id": "F15",
+      "text": "P5 dogfood 根治：check-spec-baseline.sh 新增 extract_promoted_src，已被 SPEC src 提升的 SRC must 不再要求核验表重复行（渲染器只产 SPEC 行，原门形成不可达 FAIL）；SB-31/32 正负控制 35/0；真实计划 --final rc=0；merge 59b2d008+四位部署 cmp IDENTICAL，.agents 位未部署需显式授权",
+      "source": "git 92bf9439 + /tmp/p5-selftest.out + /tmp/p5-realgate.out",
+      "tags": [
+        "P5"
+      ]
+    },
+    {
+      "id": "F16",
+      "text": "critic 复审 APPROVED（0C/0I/0W）确认 I-1 hermetic 夹具/I-2 渲染态豁免/W-1 判别力闭环；另登记三项存量 backlog 非本轮范围：W-2 verify.sh 全量副本 hooks 检查与 cmp 口径互斥（opencode/cursor 必 FAIL 且无提示）、W-3 check-dispatch 证据/范围锚近恒真、W-4 zcode-posttooluse 吞 attest 失败原因",
+      "source": "critic 复审 2026-11-29（git archive 干净树 36/0 + 反例 rc=1）",
+      "tags": [
+        "P6",
+        "backlog"
+      ]
     }
   ],
   "audits": [],
@@ -364,7 +389,7 @@
       "id": "DG-10",
       "agent": "executor",
       "scope": "FIX-4 TR-06 计数同改 44→46",
-      "status": "running",
+      "status": "done",
       "tags": []
     }
   ],
@@ -1717,6 +1742,39 @@
                 "reports/report-fix3.md",
                 "findings F8",
                 "reports/"
+              ],
+              [
+                "8",
+                "2026-11-29",
+                "executor",
+                "EX-4 委派门口径 regex 统一",
+                "done",
+                "49/0 正反夹具全绿；裸圈号同口径+WHITELIST-EXEMPT",
+                "reports/report-ex4.md:1-25",
+                "findings F11",
+                "reports/"
+              ],
+              [
+                "9",
+                "2026-11-29",
+                "executor",
+                "EX-5 comet 两辅助过程模板+登记+勾选消费",
+                "done",
+                "lifecycle 24/0+json 39/0+勾选实证（报告文件失实，模板本体亲验）",
+                "templates/json/decision-point.template.json",
+                "findings F12",
+                "reports/"
+              ],
+              [
+                "10",
+                "2026-11-29",
+                "executor",
+                "FIX-4 TR-06 计数同改 44→46",
+                "done",
+                "8/8 亲验绿+grep OUTDATED:44=0",
+                "scripts/selftest-template-retrofit.sh:75-87",
+                "findings F13",
+                "scripts/"
               ]
             ]
           },
@@ -2034,6 +2092,24 @@
       "id": "D8",
       "decision": "重锁登记：B 类扩展（用户「继续」）写入 R5/VC7-8/D7/P4/S6-7 致哈希变化，规则 51.7 前置=D7 已登记",
       "rationale": "planctl 权威写入+render，非外部篡改",
+      "confirmed": true
+    },
+    {
+      "id": "D9",
+      "decision": "重锁登记：P4 收口 Handoff 三行（EX-4/EX-5/FIX-4）+ P4 phase-done 后 render 滞后修复 + drift-checker ALIGNED 检查点落盘 + SPEC-1/SPEC-2 终验观测与结论回填，均经 planctl 权威写入+render",
+      "rationale": "Rule 51.7 前置=本决策登记；各步 planctl rc=0 且 render 后哈希实测；非外部篡改",
+      "confirmed": true
+    },
+    {
+      "id": "D10",
+      "decision": "重锁登记：P5 门缺口修复与 F15/A11 簿记经 planctl 权威写入致 task_plan.md 哈希变化，非外部篡改",
+      "rationale": "Rule 51.7 前置=本决策登记；git 92bf9439/59b2d008 + selftest 35/0 + 实弹 --final rc=0 为证据",
+      "confirmed": true
+    },
+    {
+      "id": "D11",
+      "decision": "重锁登记：critic CR APPROVED 留痕（A12）+ F16 存量 backlog 登记 + outcome 由 PARTIAL 改 COMPLETE（委派门 0.750≥0.7、spec-gate OK、CR 复审 APPROVED）致哈希变化",
+      "rationale": "Rule 51.7 前置=本决策登记；全部经 planctl 权威写入+render，非外部篡改；唯一 FAIL=execution-stability 预存基线",
       "confirmed": true
     }
   ],
@@ -2397,12 +2473,13 @@
       "rule": "正向：skills/** 修改一律在 tmp/worktrees/task-skill-fix-defs-20261128 内进行，完成后 --no-ff 合并回 master 并清理；反向：主仓 skills/** 直写或跳过 worktree=违规",
       "sha": "68be033d5251",
       "kind": "",
-      "check": "",
+      "check": "cd /mnt/data/dev/task-planner-skill && git log --oneline -5 | grep -qF \"merge: P4 模板驱动落地\" && echo SPEC1-PASS",
       "applies": "*",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "worktree wt/task-skill-templates-p4 commit 2ce88b90 → --no-ff merge af9d9e7f；主仓 skills/ git status 空，无直写"
     },
     {
       "id": "SPEC-2",
@@ -2412,12 +2489,13 @@
       "rule": "正向：修复须带盘上证据（selftest 实跑 stdout/rc）与来源锚（审计报告 DEF 编号）；反向：无 selftest/夹具支撑的修复声称=违规",
       "sha": "7b4f8ef5a526",
       "kind": "",
-      "check": "",
+      "check": "cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/selftest-softonly-gate.sh 2>&1 | grep -q \"FAIL=0\" && echo SPEC2-PASS",
       "applies": "*",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "SOFT_ONLY 三向夹具 3/3+selftest-delegation 49/0+全量 123/1（唯一 FAIL=预存基线）；修复均带 DEF 锚与 selftest stdout"
     }
   ],
   "output_examples": [
@@ -2489,10 +2567,28 @@
       "phase": "P4",
       "text": "SPOTCHECK-10: EX-5 亲验（JSON 合法/catalog 列出两模板/lifecycle 24-0/json 39-0/MD 本体 4 checklist+来源锚实读）",
       "at": "2026-11-29"
+    },
+    {
+      "id": "A10",
+      "phase": "P4",
+      "text": "[align-final] 对照用户「继续」原话：comet S 两模板落地+门口径统一交付；DEF-04/07/08/render 转义仍 backlog（如实）；[cleanup-final] 注释受保护未清理",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A11",
+      "phase": "P4",
+      "text": "P5 收口：工作树修复→selftest 35/0→全量 123/1 同基线→merge 59b2d008→install 四位 IDENTICAL→verify 27/4 预存基线→双 worktree 清理",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A12",
+      "phase": "P4",
+      "text": "[2026-11-29 task-spec-src-guard] critic 复审 3 项（I-1 hermetic 夹具 / I-2 渲染态豁免 / W-1 判别力）全部闭环，CR APPROVED；证据=git archive 干净树 36/0、反例 rc=1 含 SRC-1、正控 rc=0",
+      "at": "2026-11-29"
     }
   ],
   "outcome": {
-    "result": "PARTIAL",
-    "blocked_reason": "委派率 0.667<0.7 floor（P3=⑥ 综合裁决类主进程职责，violations=0；3-Phase 含必主进程综合 Phase 时 floor 数学不可达——门设计摩擦已在审计任务 F4 登记，修复属保护区待授权）"
+    "result": "COMPLETE",
+    "blocked_reason": ""
   }
 }

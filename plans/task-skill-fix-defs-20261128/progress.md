@@ -2,7 +2,7 @@
 # Progress: task-skill-fix-defs-20261128
 
 - task_id: `task-skill-fix-defs-20261128`
-- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:41:28Z
+- 时间: created_at=2026-11-27T22:22:35Z / updated_at=2026-11-28T17:47:12Z
 
 ## Phase 状态
 | id | status | tags |
@@ -98,7 +98,7 @@
 ## Error Log
 | Timestamp | Error | Attempt | Resolution | Root Cause | Prevention | 触发命令/工具 |
 |---|---|---|---|---|---|---|
-| （本任务暂无错误记录） |  |  |  |  |  |  |
+| 2026-11-29 | 终验门 spec-baseline 对已提升 SRC must 重复索行，8 FAIL 不可达 | 3 | P5 抽 src 跳过；critic 抓 I-2 渲染态缺口；P6 加 baseline.tsv 命中校验；merge 3d5e2017/59b2d008，SB-31/32/33 36/0，真实计划 --final rc=0，CR APPROVED | 门消费 JSON 声明却不消费渲染态，且首轮夹具依赖仓库外 /tmp 文件造成假绿 | 豁免须同时命中已渲染 SPEC 行；三向控制+干净树复现+CR 复审 | bash check-complete.sh plans/task-skill-fix-defs-20261128/task_plan.md |
 
 ## 5-Question Reboot Check
 | Question | Answer |
