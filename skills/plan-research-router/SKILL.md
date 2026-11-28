@@ -42,7 +42,8 @@ description: 面向计划/执行期的网络调研与 github 调研路由 SOP。
 
 ## 卫星路由：plan-research-router — 域=调研分析与证据纪律（Rule 58,63,75）
 
-规则全文见 `references/critical-rules-research.md`（Rule 58 调研分析证据纪律与核心目标达成门控 / Rule 63 检索优先与反推诿纪律 / Rule 75 网络调研主动激活与外部数据依赖纪律，自 task-planner 核心 critical-rules.md 收编）；触发：涉及调研/分析/评估/归因类任务的证据面清单编制与对标取证强制（Rule 58）、遇知识缺口/报错/工具用法不确定时的检索优先与反推诿（Rule 63）、计划期调研需求三态标注与执行期反死磕主动激活及外部工具强制（Rule 75）时 Read 该文件；关键词：critical-rules-research Rule58 Rule63 Rule75 调研证据 外部工具。
+规则全文见 `references/critical-rules-research.md`（Rule 58 调研分析证据纪律与核心目标达成门控 / Rule 63 检索优先与反推诿纪律，自 task-planner 核心 critical-rules.md 收编）；触发：涉及调研/分析/评估/归因类任务的证据面清单编制与对标取证强制（Rule 58）、遇知识缺口/报错/工具用法不确定时的检索优先与反推诿（Rule 63）时 Read 该文件；关键词：critical-rules-research Rule58 Rule63 调研证据 反推诿。
+Rule 75（网络调研主动激活与外部数据依赖）全文见 `references/critical-rules-research-75.md`；触发：计划期调研需求三态标注、执行期反死磕主动激活、外部工具缺失判定时；关键词：Rule75 网络调研 外部工具 外部数据。
 
 ## 交付前必要步骤（P0，Rule 120）
 

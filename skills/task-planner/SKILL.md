@@ -13,13 +13,13 @@ references:
 - references/todo-sync.md: 原生 Todo 同步契约（S1-S5）
 - references/worktree-isolation.md: 工作树隔离+合并回合约
 - references/methodology.md: 思维方法论 T1-T5 + Q3/Q4 + FMEA/Poka-Yoke
-- references/longform-continuity-methodology.md: 长篇连续性方法论（按需加载）
+- references/longform-continuity-methodology.md: 长篇连续性方法论（按需加载） ；触发：长篇/连续创作（小说/剧集/长报告）需维护前后一致性时；关键词：longform 连续性
 - references/spec-mode.md: Spec 模式路由（Superpowers×OpenSpec）
 - 卫星技能 task-dispatch: 派发/拆分/调度（`../task-dispatch/`，Rule 12,13,14,21,22,23,25,46,52,59,68,96,103,104）
 - 卫星技能 task-discipline: 执行纪律/错误闭环/批量/反思（`../task-discipline/`，Rule 4,6,7,8,9,10,18,27-29,31-33,35,36,41-45,48,53-57,60,65,67,69-74,76,85-90,92-95,97-102,105-107,114）
 - 卫星技能 media-planner: 媒体制作派发（`../media-planner/`，Rule 47,49,50）
 - 卫星技能 verification-gate: 验证全链路（`../verification-gate/`，Rule 84）
-- references/plan-workflow-details.md: 计划制作循环细节/命令速查/脚本索引（按需加载）
+- references/plan-workflow-details.md: 计划制作循环细节/命令速查/脚本索引（按需加载） ；触发：执行计划制作循环、查命令速查或脚本索引时；关键词：plan-workflow 细节 脚本索引
 # hooks: <TOOL-ADAPTED — stub files per tool register hooks via platform-specific config>
 # See: ~/.claude/skills/task-planner/SKILL.md (Claude Code) / ~/.zcode/skills/task-planner/SKILL.md (ZCode)
 model: opus
@@ -46,59 +46,59 @@ model: opus
 
 - [ ] [M] **初始化（哨兵机制）— 机械子动作**：建目录/设 env/校验在位/清哨兵
   - `node --experimental-strip-types scripts/session-catchup.ts` 检测恢复点；`bash scripts/init-session.sh "<任务名>"` 建 `plans/{task-id}/`（**分级缺省=mini**；升档双判据 15min+步骤门 / 45min 硬兜底由 hook 自动升 standard；无 hook 位主进程三时机自查升档）。
-  - 模板检索前置 / 脚本侧渲染（tplrender）/ auto-tier env 变量 → 见 references/plan-workflow-details.md §命令速查与脚本索引。
+  - 模板检索前置 / 脚本侧渲染（tplrender）/ auto-tier env 变量 → 见 references/plan-workflow-details.md §命令速查与脚本索引。 ；触发：初始化阶段做模板检索/渲染/分级时；关键词：tplrender template-catalog auto-tier
   - 会话隔离指针 `resolve-plan-dir.sh [root] [sid]`；压缩恢复 `[compact-recovery]` 注入技能全文+`planctl.py recover`；模板三层优先级（项目→用户→内置）；7 文件在位；S1 同步 `sync-todos.sh --json`；进度产出基线登记（Rule 111）；检索排除清单（Rule 112）；清除哨兵 `node scripts/plan-created.cjs`。
   → 初始化委派细则（按需加载）→ 详见 references/plan-workflow-details.md §init-delegation；触发：计划初始化需委派 plan-writer、收窄主代理职责或处理计划期单写者边界时；关键词：初始化 委派 plan-writer 收据 单写者
 
 - [ ] [A] **初始化（哨兵机制）— 智能子动作**：体量分级判定与隔离决策
-  - `bash scripts/check-conflicts.sh` → 隔离决策写入 task_plan「🔀 隔离决策」（实现类默认首选 worktree；默认不就安全默认发确认/询问）。→ 详见 references/plan-workflow-details.md §conflict-isolation-options。
+  - `bash scripts/check-conflicts.sh` → 隔离决策写入 task_plan「🔀 隔离决策」（实现类默认首选 worktree；默认不就安全默认发确认/询问）。→ 详见 references/plan-workflow-details.md §conflict-isolation-options。 ；触发：实现类任务判定隔离或开工前检查冲突时；关键词：check-conflicts worktree
 
 - [ ] [A] **计划独立审计门（D1 前强制 — audit-before-delivery，Rule 109）**：L1+ 计划展示/授权前须经独立子代理审计迭代达标；mini/L0/trivial 按 38.7 比例豁免但交付型 MD/>2行/多文件仍 REQUIRED worktree；累计 2 轮 REJECTED 且无 APPROVED → [audit-cap] 刹车。
-  → 详见 references/plan-workflow-details.md §audit-gate-details。
+  → 详见 references/plan-workflow-details.md §audit-gate-details。 ；触发：计划展示/授权前需独立审计时；关键词：audit gate 独立审计
 
 - [ ] [A] **计划确认**：展示 task_plan.md（Phase+VC）+绝对路径+待审项+看点+动作（Rule 70）；VC 每项须含可执行验证命令（Rule 84.1）；指令理解对齐（Rule 28.2.2，goal/28.8 优先覆盖禁止阻塞提问）；交互模式（Rule 28/28.8/28.9）；规则编号预留（Rule 20.6）；输出示例契约核对（Rule 113/113.10，先展示产出示例实物）。
-  → 详见 references/plan-workflow-details.md §plan-confirm-alignment。
+  → 详见 references/plan-workflow-details.md §plan-confirm-alignment。 ；触发：向用户确认计划（D1）前对齐展示内容时；关键词：plan confirm 对齐
 
 - [ ] [M] **Poka-Yoke 前置检查**（`references/methodology.md` §R1/R2）：依赖/上 Phase 产物/配置在位；高风险 Phase（RPN>100）登记兜底。
 
-- [ ] [A] **思维方法论解构**（T1-T5）：问题先行三问+5 Whys+结论先行附推导链；方案终裁≥2 候选难决→`decision-arbiter`（Rule 69）。→ 详见 references/plan-workflow-details.md §methodology-t1-t5。
+- [ ] [A] **思维方法论解构**（T1-T5）：问题先行三问+5 Whys+结论先行附推导链；方案终裁≥2 候选难决→`decision-arbiter`（Rule 69）。→ 详见 references/plan-workflow-details.md §methodology-t1-t5。 ；触发：解构复杂问题、做方案终裁时；关键词：T1-T5 5Whys decision-arbiter
 - [ ] [M] **共享内容追踪检查点（Rule 30）— 机械子动作**：命中则 `Skill("progress-tracker")` 建/用项目级账本，逐 target 认领登记+收尾 Todo；未命中→Decisions Made 记不适用。
-- [ ] [A] **共享内容追踪检查点（Rule 30）— 智能子动作**：判定命中 30.1 条件。→ 详见 references/plan-workflow-details.md §shared-tracker-options。
+- [ ] [A] **共享内容追踪检查点（Rule 30）— 智能子动作**：判定命中 30.1 条件。→ 详见 references/plan-workflow-details.md §shared-tracker-options。 ；触发：命中 Rule 30 共享内容需建账本时；关键词：shared tracker 认领
 
 - [ ] **Phase 执行循环（每 Phase 独立闭环）**
   1. [M] 开启 Phase：`planctl phase-start --id P<n>` 后 `render`；R 锚定复诵落盘 actions。
   2. [M] 同步 Todo（S2）：对应 todo→in_progress。
   2.5 [A] **委派检查点（Rule 25）**：Executor≠主进程→九字段模板逐 S-unit 派发；主进程只派发/回填/验收 Read。→ 使用点标注速查见 references/plan-workflow-details.md §execution-agent-quickref。
-  2.5b [A] 技能激活确认+资料消费锚（knowledge_use）。 2.5c [A] 动作相关性三问。 2.5d [A] **变更类型判定（Rule 74 三判门，P0）**：增量默认/替代四条件/删除须授权，登记变更标注表。→ 详见 references/plan-workflow-details.md §change-type-compliance-gate。
-  2.5e [M] **Agent 失败会话级留痕**：Agent() 返回失败即 `agent-failure-ledger.sh append ...`。→ 详见 references/plan-workflow-details.md §agent-failure-ledger-details。
-  3. [M] 执行 Phase 工作（3-File 落盘 Rule 19）：3a 子代理产出回填+采集→消费闭环（research+knowledge_use）；3b 2-Action Rule；3c 动作留痕+Error Log 四步；3d hook 响应 `[plan-sync]/[plan-compass]`；3e 上下文卫生 Rule 29；3f 周期性三文件对照。→ 详见 references/plan-workflow-details.md §phase-context-recall。
+  2.5b [A] 技能激活确认+资料消费锚（knowledge_use）。 2.5c [A] 动作相关性三问。 2.5d [A] **变更类型判定（Rule 74 三判门，P0）**：增量默认/替代四条件/删除须授权，登记变更标注表。→ 详见 references/plan-workflow-details.md §change-type-compliance-gate。 ；触发：判定变更类型（增量/替代/删除）或执行 2.5x 子动作时；关键词：Rule74 变更标注
+  2.5e [M] **Agent 失败会话级留痕**：Agent() 返回失败即 `agent-failure-ledger.sh append ...`。→ 详见 references/plan-workflow-details.md §agent-failure-ledger-details。 ；触发：子代理返回失败需会话级留痕时；关键词：agent-failure-ledger
+  3. [M] 执行 Phase 工作（3-File 落盘 Rule 19）：3a 子代理产出回填+采集→消费闭环（research+knowledge_use）；3b 2-Action Rule；3c 动作留痕+Error Log 四步；3d hook 响应 `[plan-sync]/[plan-compass]`；3e 上下文卫生 Rule 29；3f 周期性三文件对照。→ 详见 references/plan-workflow-details.md §phase-context-recall。 ；触发：执行 Phase 3 工作、上下文卫生或周期对照时；关键词：3-File 2-Action 上下文
   - **3h 双轮质检（Rule 103）**：子代理返回→核 checkpoint 自审段（103.2）→Read 产出（84.4）→派全新复检体（103.3，升档 103.4/简洁五要素 103.5）→复检回执落 checkpoint；多文件变更集附同步核对清单（103.6）。复检体全文回读被改文件并整体分析（103.3a）。
   - **3i 修改后复检（Rule 106）**：受管文档每次修改后回读校验跨字段不变量；同文件≥2次修改后全量回归（106.3）。
   4. [M] **回写计划**：Phase→complete；3-File 回填门控（19.2）`check-3file-gate.sh` exit 0；V-N 校验（84.3/84.4）；多文件变更集过 103.6 同步核对清单；Git 差异门。
   - **对齐必选步骤**：修改完成后强制对齐——执行对齐核查，关联面四族+部署位+引用面逐项核对零丢弃，机器门=check-complete.sh ALIGN-ANCHOR GATE（mini 豁免）。
   4.5 [M] **提交工作产物（Rule 27 / git-rework-guard）**：实现类 Phase 翻转前 commit 本 Phase 产物；返工第一动作=Git 找回；方向根本错误且阈值命中（96.7/103.8b）→§4.6 弃旧开新；检查点 `git-baseline.sh checkpoint`。
   5. [M] 同步 Todo+索引（S2/S4）：`sync-todos.sh --index`。
-  6. [A] **[DRIFT CHECK]** 派发 `drift-checker` 偏移检查（Rule 61/64）；✅ALIGNED→继续；⚠️DRIFT→警觉继续；🔴BLOCKED→STOP。留痕三件套缺一=未执行。→ 详见 references/plan-workflow-details.md §drift-check-options。
+  6. [A] **[DRIFT CHECK]** 派发 `drift-checker` 偏移检查（Rule 61/64）；✅ALIGNED→继续；⚠️DRIFT→警觉继续；🔴BLOCKED→STOP。留痕三件套缺一=未执行。→ 详见 references/plan-workflow-details.md §drift-check-options。 ；触发：Phase 收口做 drift-check 偏移检查时；关键词：drift-checker 留痕三件套
 
 - [ ] [A] **Code Review Gate**（仅 `code_review: required`）：轻 diff 单轮轻量审查，重 diff 全量多轮；APPROVED 才进终验；CHANGES_REQUESTED→追加 fix-phase。
 
-- [ ] [M] **终验交付 — 机械子动作**：3-File Gate/GIT-BASELINE GATE；隔离任务合并回 `smart-merge-back.sh`；**防倒退终检（Rule 111/106.8）**净效果≥0；检索排除清单（Rule 112）；计划归档（Rule 81.1）`archive-plan.sh`。→ 详见 references/plan-workflow-details.md §final-verification-mechanical。
-- [ ] [A] **终验交付 — 智能子动作**：**终验强制对齐**（ALIGN-ANCHOR GATE）；按 verification-gate 终验 SOP 复验 VC；**全文档收尾回读梳理（Rule 84.14，P0 迭代门）**（标准档六文档五维互洽，mini 两文档，收敛=连续一轮零新发现）；收尾对齐与清理（仅 Skill 说明 MD，代码注释保护）；双轮质检与同步完整性终验衔接（Rule 103）；质量门控统计（Rule 26）；委派率统计（Rule 25，L0-E 权重 0）；交付总结五要素；挂起计划回切检查。→ 详见 references/plan-workflow-details.md §final-verification-options。
+- [ ] [M] **终验交付 — 机械子动作**：3-File Gate/GIT-BASELINE GATE；隔离任务合并回 `smart-merge-back.sh`；**防倒退终检（Rule 111/106.8）**净效果≥0；检索排除清单（Rule 112）；计划归档（Rule 81.1）`archive-plan.sh`。→ 详见 references/plan-workflow-details.md §final-verification-mechanical。 ；触发：终验机械子动作（3-File 门/合并/归档）时；关键词：终验 机械 gate
+- [ ] [A] **终验交付 — 智能子动作**：**终验强制对齐**（ALIGN-ANCHOR GATE）；按 verification-gate 终验 SOP 复验 VC；**全文档收尾回读梳理（Rule 84.14，P0 迭代门）**（标准档六文档五维互洽，mini 两文档，收敛=连续一轮零新发现）；收尾对齐与清理（仅 Skill 说明 MD，代码注释保护）；双轮质检与同步完整性终验衔接（Rule 103）；质量门控统计（Rule 26）；委派率统计（Rule 25，L0-E 权重 0）；交付总结五要素；挂起计划回切检查。→ 详见 references/plan-workflow-details.md §final-verification-options。 ；触发：终验智能子动作与全文档收尾回读时；关键词：ALIGN-ANCHOR 84.14
 
 ### 📄 产出落盘映射（3-File Pattern）
-> Context Window=RAM，Filesystem=Disk；恢复读序 task_plan→progress→findings→knowledge-brief。→ 详见 references/plan-workflow-details.md §output-mapping-table / §read-write-matrix。
+> Context Window=RAM，Filesystem=Disk；恢复读序 task_plan→progress→findings→knowledge-brief。→ 详见 references/plan-workflow-details.md §output-mapping-table / §read-write-matrix。 ；触发：产出落盘或会话恢复按序读四文件时；关键词：3-File output mapping
 
 ### 合规检查清单（核心域，每 Phase 开始前逐项确认）
-→ 详见 references/plan-workflow-details.md §compliance-table-a（G1-G12）。
+→ 详见 references/plan-workflow-details.md §compliance-table-a（G1-G12）。 ；触发：每个 Phase 开始前做合规清单核对时；关键词：compliance G1-G12
 
 > **mini 缺省档最小流程**：init=mini→免计划独立审计体/免双轮质检复检体/免 drift-checker/免归档；收尾回读两文档；基线 todo 裁 6 条；运行>15min+步骤门或>45min 硬兜底自动升 standard（hook 或主进程三时机自查）。冲突以各门脚本为准。
 
 ### 🔁 原生 Todo 同步（强制）
-S1-S5 强制时机；计划文档=事实源，原生 Todo=执行视图。→ 详见 references/todo-sync.md。
+S1-S5 强制时机；计划文档=事实源，原生 Todo=执行视图。→ 详见 references/todo-sync.md。 ；触发：同步原生 Todo（S1-S5 时机）时；关键词：todo-sync 原生 Todo
 
 ### 🆕 用户新指令处理 / 🔀 工作树隔离
-- 新指令统一收口序列：①逐字落盘 user-session-log.md+理解镜像 ②D/A/B/C/E 判定 ③指令理解迭代（goal/28.8 禁阻塞提问）④计划文档同步 ⑤Todo S5 重映射 ⑥Rule 103.6 衔接。→ 详见 references/plan-workflow-details.md §inbound-instruction-screen / §intent-switch-templates / §计划制作循环（完整细节）。
-- 实现类任务首选 git worktree 隔离；交付型 MD/>2行/多文件=REQUIRED worktree。→ 详见 references/worktree-isolation.md。
+- 新指令统一收口序列：①逐字落盘 user-session-log.md+理解镜像 ②D/A/B/C/E 判定 ③指令理解迭代（goal/28.8 禁阻塞提问）④计划文档同步 ⑤Todo S5 重映射 ⑥Rule 103.6 衔接。→ 详见 references/plan-workflow-details.md §inbound-instruction-screen / §intent-switch-templates / §计划制作循环（完整细节）。 ；触发：处理用户新指令/意图切换/隔离决策时；关键词：inbound-instruction intent-switch worktree
+- 实现类任务首选 git worktree 隔离；交付型 MD/>2行/多文件=REQUIRED worktree。→ 详见 references/worktree-isolation.md。 ；触发：实现类任务决定隔离或合并回时；关键词：worktree 隔离 merge-back
 
 ## 投诉响应协议与 L0 边界审查（[task-perf-opt 2026-10-13 Change #10]）
 
@@ -141,7 +141,7 @@ Rules 1-120 全集索引：**核心在位 24 条**（1,2,3,5,19,20,26,51,62,66,8
 
 ## Scope Guard / Goal Gate
 - **Scope Guard**：`check-scope.sh Write "<file>" task_plan.md`（exit 0/1/2）。scope_files 约束不由运行时停摆门承载（P7 口径）：实际由派发范围声明/收口审计/git 越界自检承载，越界合法出口=Rule 74 变更标注。
-- **Goal Gate**：task_plan.md 必须含 VC 表，每项含可执行验证命令（Rule 84.1）；详见 verification-gate Rule 84.3。
+- **Goal Gate**：task_plan.md 必须含 VC 表，每项含可执行验证命令（Rule 84.1）；详见 verification-gate Rule 84.3。 ；触发：设计 Goal Gate 与 VC 验证命令时；关键词：goal gate VC 84
 
 ## I/O 契约
 输入=任务描述/CWD/已有 plan；输出=规划→理解迭代草稿+plan+思路复述/执行→checkbox+错误/完成→全部[x]+验证。失败阈值见 `config.json#escalation_threshold`。示例：`mkdir -p plans/task-001/ && cd $_ && bash <skill>/scripts/init-session.sh "<任务名>"`。
@@ -179,6 +179,10 @@ Rules 1-120 全集索引：**核心在位 24 条**（1,2,3,5,19,20,26,51,62,66,8
 
 ## References
 
-| 文档 | 用途 |
-|------|------|
-  → 完整参考文档表见 references/plan-workflow-details.md §references-table。
+| 文档 | 用途 | 触发 |
+|------|------|------|
+| `references/completion-gate.md` | 子代理完成验证指针（Rule 84.4） | 触发：子代理返回 done 需复核产出时；关键词：completion gate 84.4 |
+| `references/goal-gate.md` | Goal Gate + VC 判定（Rule 84.3） | 触发：设计/复验 VC 或判定 COMPLETE/PARTIAL/BLOCKED 时；关键词：goal gate VC |
+| `references/skill-step-baseline.md` | 交付前五步共享 SOP（Rule 120） | 触发：交付前执行五步基线或核对细则时；关键词：step baseline 交付五步 |
+| `references/spec-mode.md` | Spec 模式路由（Superpowers×OpenSpec） | 触发：任务需规格化/变更管理或 Superpowers 路由时；关键词：spec mode openspec |
+  → 完整参考文档表见 references/plan-workflow-details.md §references-table（触发：查全部参考文档索引时；关键词：references table）。
