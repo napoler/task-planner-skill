@@ -184,5 +184,6 @@ Rules 1-120 全集索引：**核心在位 24 条**（1,2,3,5,19,20,26,51,62,66,8
 | `references/completion-gate.md` | 子代理完成验证指针（Rule 84.4） | 触发：子代理返回 done 需复核产出时；关键词：completion gate 84.4 |
 | `references/goal-gate.md` | Goal Gate + VC 判定（Rule 84.3） | 触发：设计/复验 VC 或判定 COMPLETE/PARTIAL/BLOCKED 时；关键词：goal gate VC |
 | `references/skill-step-baseline.md` | 交付前五步共享 SOP（Rule 120） | 触发：交付前执行五步基线或核对细则时；关键词：step baseline 交付五步 |
+| `references/review-prohibitions.md` | 审查类高危禁令三联表（Rule 82 共享源） | 触发：审查执行/修改审查技能或判定 APPROVED 时；关键词：审查禁令 假绿 放行 |
 | `references/spec-mode.md` | Spec 模式路由（Superpowers×OpenSpec） | 触发：任务需规格化/变更管理或 Superpowers 路由时；关键词：spec mode openspec |
   → 完整参考文档表见 references/plan-workflow-details.md §references-table（触发：查全部参考文档索引时；关键词：references table）。

@@ -94,6 +94,13 @@ review-library 兜底池的前端领域审核技能,消费 Rule 42.2 四级检�
 
 <!-- task-v100-review-library 兜底池成员 9/10;Rule 42.2 第④层消费;范式对标 general-review -->
 
+## 高危禁令（审查类，P0 摘要）
+
+- 禁止：无证据给 APPROVED → 替代：逐维度贴命令输出；无输出=CHANGES_REQUESTED。
+- 禁止：放行已确认 P0 → 替代：列入问题清单并阻断（`[P0] file:line — 问题 — 建议修法`）。
+- 禁止：伪造 file:line/命令输出 → 替代：先 Read/实跑再写，未验证显式标注。
+- 细则：task-planner 技能的 `references/review-prohibitions.md`（源仓 `../../references/`；部署位 `../task-planner/references/`）。
+
 ## 交付前必要步骤（P0，Rule 120）（运行时加载路径=skills/<name>/SKILL.md）
 
 本技能为审查型（kind=review），产出=审查结论与问题清单；五步借用既有承载（禁重复定义，Rule 82）：
