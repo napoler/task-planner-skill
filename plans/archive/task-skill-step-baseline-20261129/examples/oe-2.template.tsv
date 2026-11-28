@@ -1,0 +1,2 @@
+# 列: skill  kind(exec|rule|sat)  verify_hint(- 表示文本断言)
+<skill-name>	<exec|rule|sat>	<验证命令 或 ->

@@ -1,0 +1,11 @@
+{
+  "id": "OE-2",
+  "deliverable": "step-baseline-registry.tsv 注册表（22 行）",
+  "format": "TSV",
+  "example": "# 列: skill  kind(exec|rule|sat)  verify_hint(- 表示文本断言)\nmd-edit-ops\texec\tscripts/selftest-md-edit-ops.sh\nplan-cost-guard\trule\t../task-planner/scripts/check-cost-gate.sh\ntask-discipline\tsat\t../task-planner/scripts/run-selftests.sh --only discipline\n",
+  "template": "# 列: skill  kind(exec|rule|sat)  verify_hint(- 表示文本断言)\n<skill-name>\t<exec|rule|sat>\t<验证命令 或 ->\n",
+  "vc_refs": [
+    "VC-1"
+  ],
+  "tags": []
+}

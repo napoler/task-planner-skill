@@ -1,0 +1,1924 @@
+{
+  "schema_version": 1,
+  "task_id": "task-skill-step-baseline-20261129",
+  "plan_tier": "standard",
+  "execution_lane": "L2",
+  "created_at": "2026-11-28T18:40:53Z",
+  "updated_at": "2026-11-28T20:35:40Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "type": "目标",
+      "text": "把一致性检查/对齐等必要任务列为技能执行步骤，覆盖本仓全部 22 个顶层技能（用户裁决）",
+      "vc": [
+        "VC-2"
+      ],
+      "tags": [
+        "step-baseline"
+      ]
+    },
+    {
+      "id": "R2",
+      "type": "目标",
+      "text": "每技能必要步骤=5 步全链：读输入实物/产出回读/一致性对齐核查/验证实跑/收口登记（用户裁决）",
+      "vc": [
+        "VC-2"
+      ],
+      "tags": [
+        "step-baseline"
+      ]
+    },
+    {
+      "id": "R3",
+      "type": "目标",
+      "text": "机器门保证步骤不被后续修改静默删除（用户裁决：文本+门+selftest）",
+      "vc": [
+        "VC-3",
+        "VC-4"
+      ],
+      "tags": [
+        "gate"
+      ]
+    },
+    {
+      "id": "R4",
+      "type": "目标",
+      "text": "selftest 判别性验证：删锚 FAIL / 齐锚 PASS / off-warn 不阻断 / 注册表未安装 WARN",
+      "vc": [
+        "VC-4"
+      ],
+      "tags": [
+        "selftest"
+      ]
+    },
+    {
+      "id": "R5",
+      "type": "目标",
+      "text": "部署五位（zcode/claude/opencode/cursor/agents）同步生效，端点实际加载新步骤",
+      "vc": [
+        "VC-6"
+      ],
+      "tags": [
+        "deploy"
+      ]
+    },
+    {
+      "id": "R6",
+      "type": "手段",
+      "text": "约束：单一事实源=共享 SOP+注册表，禁 22 份全文镜像（Rule 82）；注册表为数据源，新增技能零代码接入",
+      "vc": [
+        "VC-1"
+      ],
+      "tags": [
+        "generic"
+      ]
+    },
+    {
+      "id": "R7",
+      "type": "手段",
+      "text": "约束：review-library 11 个审查技能本次不加块（已含审查清单/证据要求/输出合约等价载体），列入遗留待裁决",
+      "vc": [
+        "VC-2"
+      ],
+      "tags": [
+        "scope"
+      ]
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "22 个技能 SKILL.md 全部含交付前必要步骤块（4 锚齐备）",
+      "evidence": "bash skills/task-planner/scripts/selftest-skill-step-baseline.sh | grep SB-02 → PASS 四锚 22/22",
+      "tags": [
+        "R1",
+        "R2"
+      ]
+    },
+    {
+      "id": "G2",
+      "text": "Rule 120 条款+共享 SOP+22 行注册表落地",
+      "evidence": "grep -c \"#### Rule 120\" skills/task-planner/references/critical-rules.md → 1；grep -vc \"^#\" config/step-baseline-registry.tsv → 22",
+      "tags": [
+        "R6"
+      ]
+    },
+    {
+      "id": "G3",
+      "text": "机器门 step_baseline_gate + config 档位 + 判别性 selftest 落地",
+      "evidence": "selftest-skill-step-baseline.sh Total 6 PASS=6 FAIL=0（含 mutation rc=1 判别）",
+      "tags": [
+        "R3",
+        "R4"
+      ]
+    },
+    {
+      "id": "G4",
+      "text": "规则索引/区间级联对齐（1-120）与部署五位生效",
+      "evidence": "grep \"Rules 1-120\" SKILL.md → 3；五位部署 md-edit-ops 锚=1 且 smart-merge-back IDENTICAL",
+      "tags": [
+        "R5"
+      ]
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC-1",
+      "criterion": "注册表 22 条且每条指向真实技能目录（repo 侧 22/22）",
+      "command": "cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/selftest-skill-step-baseline.sh 2>&1 | grep -E \"^\\[PASS\\] SB-01\" && echo PASS",
+      "status": "pass",
+      "evidence": "SB-01 PASS: 注册表数据行=22，三列完整，22 技能目录均存在（部署位同脚本 6/0 PASS）",
+      "tags": []
+    },
+    {
+      "id": "VC-2",
+      "criterion": "注册表中每个技能 SKILL.md 四锚齐备，输出 22/22 PASS",
+      "command": "cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/selftest-skill-step-baseline.sh 2>&1 | grep -E \"^\\[PASS\\] SB-02\" && echo PASS",
+      "status": "pass",
+      "evidence": "SB-02 PASS: 四锚齐备，命中计数=22",
+      "tags": []
+    },
+    {
+      "id": "VC-3",
+      "criterion": "门判别性实跑：齐锚 enforce rc=0；删一技能锚 rc=1；off/warn rc=0（禁 grep 冒充）",
+      "command": "cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/selftest-skill-step-baseline.sh 2>&1 | grep -E \"^\\[PASS\\] SB-0[3-5]\" | wc -l | grep -qx 3 && echo PASS",
+      "status": "pass",
+      "evidence": "SB-03/04/05 PASS：齐锚 enforce rc=0、mutation 删锚 rc=1、off/warn rc=0（mktemp 夹具实跑）",
+      "tags": []
+    },
+    {
+      "id": "VC-4",
+      "criterion": "selftest-skill-step-baseline.sh 全 PASS 且 0 FAIL",
+      "command": "cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/selftest-skill-step-baseline.sh >/dev/null 2>&1 && echo PASS",
+      "status": "pass",
+      "evidence": "selftest-skill-step-baseline.sh: Total 6 PASS=6 FAIL=0（repo 与 ~/.zcode 部署位各跑一次均 6/0）",
+      "tags": []
+    },
+    {
+      "id": "VC-5",
+      "criterion": "规则区间级联对齐：宣言面（排除 # 注释迁移注记）无残留 1-117 声明；唯一白名单=selftest-context-pressure.sh 中「Rules 1-117|Rules 1-120」兼容别名（正则备选，非纪元宣言）；SKILL.md 含 Rules 1-120",
+      "command": "cd /mnt/data/dev/task-planner-skill && test -z \"$(grep -rn 1-117 skills/ AGENTS.md CLAUDE.md README_zh.md 2>/dev/null | grep -vE \":[[:space:]]*#|<!--\" | grep -v \"Rules 1-117|Rules 1-120\")\" && grep -q \"Rules 1-120\" skills/task-planner/SKILL.md && echo PASS",
+      "status": "pass",
+      "evidence": "grep 1-117 宣言面零残留（唯一白名单=CP c2 兼容别名）+ SKILL.md Rules 1-120 命中 → PASS",
+      "tags": []
+    },
+    {
+      "id": "VC-6",
+      "criterion": "五位部署各含四锚+STEP-BASELINE GATE+config 键，逐位 diff 判向零漂移",
+      "command": "cd /mnt/data/dev/task-planner-skill && for d in /home/terry/.zcode/skills /home/terry/.claude/skills /home/terry/.config/opencode/skills /home/terry/.cursor/skills /home/terry/.agents/skills; do grep -qF \"交付前必要步骤\" \"$d/md-edit-ops/SKILL.md\" || exit 1; grep -qF \"step_baseline_gate\" \"$d/task-planner/scripts/check-complete.sh\" || exit 1; grep -qF \"step_baseline_enforce\" \"$d/task-planner/config.json\" || exit 1; done; echo PASS",
+      "status": "pass",
+      "evidence": "五位（zcode/claude/opencode/cursor/agents）：md-edit-ops 锚=1、task-planner 锚=1、gate=2、key=1；smart-merge-back 报 IDENTICAL",
+      "tags": []
+    },
+    {
+      "id": "VC-7",
+      "criterion": "全量 selftest 回归 FAIL 数等于改动前基线（基线执行期记录于 progress）",
+      "command": "cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/run-selftests.sh --fresh 2>&1 | grep -c \"^\\[FAIL\\]\"",
+      "status": "pass",
+      "evidence": "run-selftests --fresh: Total 125 PASS=124 FAIL=1（唯一 FAIL=selftest-execution-stability，与改动前基线一致，零新增）",
+      "tags": []
+    }
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "name": "初始化与隔离",
+      "status": "complete",
+      "s_units": [
+        "S1"
+      ],
+      "v_checks": [
+        "VC-1"
+      ],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P2",
+      "name": "条款+共享SOP+注册表",
+      "status": "complete",
+      "s_units": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "v_checks": [
+        "VC-1"
+      ],
+      "tags": [],
+      "started": "2026-11-28T18:53:59Z"
+    },
+    {
+      "id": "P3",
+      "name": "22 技能步骤块",
+      "status": "complete",
+      "s_units": [
+        "S5",
+        "S6",
+        "S7",
+        "S8",
+        "S9",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "S15"
+      ],
+      "v_checks": [
+        "VC-2"
+      ],
+      "tags": [],
+      "started": "2026-11-28T18:58:33Z"
+    },
+    {
+      "id": "P4",
+      "name": "机器门+selftest",
+      "status": "complete",
+      "s_units": [
+        "S16",
+        "S17",
+        "S18",
+        "S19"
+      ],
+      "v_checks": [
+        "VC-3",
+        "VC-4"
+      ],
+      "tags": [],
+      "started": "2026-11-28T19:05:01Z"
+    },
+    {
+      "id": "P5",
+      "name": "区间级联对齐",
+      "status": "complete",
+      "s_units": [
+        "S20",
+        "S21",
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S32"
+      ],
+      "v_checks": [
+        "VC-5"
+      ],
+      "tags": [],
+      "started": "2026-11-28T19:09:25Z"
+    },
+    {
+      "id": "P6",
+      "name": "回归与部署",
+      "status": "complete",
+      "s_units": [
+        "S26",
+        "S27",
+        "S28",
+        "S29"
+      ],
+      "v_checks": [
+        "VC-6",
+        "VC-7"
+      ],
+      "tags": [],
+      "started": "2026-11-28T19:18:41Z"
+    },
+    {
+      "id": "P7",
+      "name": "终验合并归档",
+      "status": "complete",
+      "s_units": [
+        "S30",
+        "S31"
+      ],
+      "v_checks": [
+        "VC-1",
+        "VC-2",
+        "VC-3",
+        "VC-4",
+        "VC-5",
+        "VC-6",
+        "VC-7"
+      ],
+      "tags": [],
+      "started": "2026-11-28T20:26:45Z"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=27 must=2 ref=25 at=2026-11-28T18:45:23Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F1",
+      "text": "既有 ALIGN-ANCHOR GATE 只校验 task-planner/SKILL.md 四锚（check-complete.sh:2012-2046），不覆盖其他 21 技能——本次缺口实证",
+      "source": "check-complete.sh",
+      "tags": [
+        "gap"
+      ]
+    },
+    {
+      "id": "F2",
+      "text": "CP-09 断言硬编码 config properties=54，P4 新增 step_baseline_enforce 后为 55——派生计数值须随真实变更同步（非放宽断言）；已改 55 并留日期注释，实跑 9/9 PASS",
+      "source": "selftest-context-pressure.sh:137",
+      "tags": [
+        "cascade"
+      ]
+    },
+    {
+      "id": "F3",
+      "text": "Rule 103.6 同步核对清单（四族）：①字面面=1-120 区间（SKILL.md:9/128/129、critical-rules.md:184、AGENTS.md:61/100、CLAUDE.md:35、README_zh.md:153/246）；②引用面=SKILL.md references 行/config.step_baseline_enforce/selftest-registry 登记/卫星路由表(无需改)；③部署镜像位=zcode/claude/opencode/cursor/agents 五位(P7 部署后对账)；④断言面=EN-06、CP-07/09(54→55)、P-05、新 selftest SB-01..06、verify.sh",
+      "source": "P5 执行证据",
+      "tags": [
+        "sync-checklist"
+      ]
+    },
+    {
+      "id": "F4",
+      "text": "断言面级联远超预期：1-120 纪元 + 新 config 键使 28 个 selftest 失败（两类：①硬编码 epoch 窗 1-(8x|9x|10x|11x) 不含 12x；②硬编码 config properties=54）。均属派生值同步，须逐脚本加 12[0-9] 窗/键数 55，禁放宽断言",
+      "source": "worktree run-selftests 首轮 64/124 进度点 + AD-09/AD-11 实测",
+      "tags": [
+        "cascade",
+        "assertions"
+      ]
+    },
+    {
+      "id": "F5",
+      "text": "根因归类（35 FAIL）：①硬编码纪元窗 1-(8x|9x|10x|11x) 不接受 1-120（约 20 脚本）；②硬编码 config properties=54（约 12 脚本）；③新 selftest 仅 SUMMARY 无 Total → 断言守卫判零断言（已补 Total）；④execution-stability 为 master 预存缺陷不改。已派 A/B/C 三组 executor 逐脚本同步派生值，禁放宽断言",
+      "source": "首轮回归 FAIL 清单",
+      "tags": [
+        "cascade"
+      ]
+    }
+  ],
+  "audits": [],
+  "delegations": [
+    {
+      "id": "DG-executor",
+      "agent": "executor",
+      "scope": "P2-P7 派发（各 Phase 见 s_units/actions）",
+      "status": "done",
+      "tags": []
+    },
+    {
+      "id": "DG-cli-executor-agent",
+      "agent": "cli-executor-agent",
+      "scope": "P2-P7 派发（各 Phase 见 s_units/actions）",
+      "status": "done",
+      "tags": []
+    },
+    {
+      "id": "DG-drift-checker",
+      "agent": "drift-checker",
+      "scope": "P2-P7 派发（各 Phase 见 s_units/actions）",
+      "status": "done",
+      "tags": []
+    },
+    {
+      "id": "DG-Explore",
+      "agent": "Explore",
+      "scope": "P2-P7 派发（各 Phase 见 s_units/actions）",
+      "status": "done",
+      "tags": []
+    }
+  ],
+  "tags": [],
+  "template_ref": "skills/task-planner/templates/json/rule-enhancement.template.json",
+  "template_doc": {
+    "schema_version": 1,
+    "meta": {
+      "template_type": "rule-enhancement",
+      "name": "规则增强",
+      "summary": "技能规则/条款增强：新增 Rule、config 三档键、消费侧门控、selftest 守护与 SKILL 联动。",
+      "scenarios": [
+        "新增 Rule",
+        "条款增强",
+        "消费侧门控脚本",
+        "selftest 守护",
+        "技能机制化增强"
+      ],
+      "features": [
+        "用户需求原文 R→VC 映射",
+        "Verification Contract",
+        "工具选择与编排",
+        "消费侧门控与 selftest 守护",
+        "SKILL 联动"
+      ],
+      "lineage": {
+        "level": "derived",
+        "parent": "../task_plan.md",
+        "base": "../task_plan.md",
+        "spec_version": 1,
+        "pruned": [
+          "根源覆盖表",
+          "不变量声明区",
+          "规范基线",
+          "进度产出基线",
+          "Goal",
+          "双轮质检与同步完整性声明",
+          "核心目标达成裁决",
+          "变更标注表",
+          "核心问题定义",
+          "调研需求与检索计划",
+          "证据面清单",
+          "CurrentPhase",
+          "NextStep",
+          "防倒退终检",
+          "收尾回读梳理记录",
+          "收尾对齐与清理",
+          "隔离决策",
+          "FMEA预演",
+          "原生Todo同步",
+          "KeyQuestions",
+          "DecisionsMade",
+          "ErrorsEncountered",
+          "Notes",
+          "Chain区块交接配置"
+        ],
+        "pruned_reason": "variant=领域裁剪全文，裁剪面以本清单显式登记（Rule 34.5 派生登记）"
+      }
+    },
+    "sections": [
+      {
+        "id": "sec-requirements",
+        "anchor": "## 🎯 用户需求原文（Rule 51.1 逐条抄录 + 51.2 R→VC 映射; R 行=用户原话逐条编号抄录，每条核心需求 ≥1 VC；缺区块或缺映射=计划无效先回炉）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "requirements",
+          "renderer": "requirements_lines"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-s02",
+        "anchor": "## Goal: [一句话: 落地 Rule NN <规则名>（NN.1-NN.M 条款 + config 三档键 + 消费侧门控 + selftest 守护 + SKILL 联动），全量 selftest 0 FAIL 后合并回 master 并部署 3 实体位]",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": []
+      },
+      {
+        "id": "sec-code-review",
+        "anchor": "## 🔍 Code Review 配置",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "config",
+          "renderer": "code_review_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-vc",
+        "anchor": "## ✅ Verification Contract",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "vcs",
+          "renderer": "vc_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-scope-limits",
+        "anchor": "## ⚠️ 执行范围限制",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "scope_limits",
+          "renderer": "scope_limits_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-tool-selection",
+        "anchor": "## 🧰 工具选择与编排（Rule 40 — 计划期主动分析;Executor 字段=委派门控机器事实源;mini 豁免）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "Phase",
+              "命中工具面",
+              "选择理由"
+            ],
+            "rows": [
+              [
+                "Phase 1",
+                "[如: Agent 子代理 executor(sonnet-1)]",
+                "[一句话理由]"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-phases",
+        "anchor": "## Phases（骨架，按任务规模增删）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "phases",
+          "renderer": "phases_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-knowledge",
+        "anchor": "## 📚 必要知识储备",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "类别",
+              "名称",
+              "定位",
+              "必读"
+            ],
+            "rows": [
+              [
+                "项目内部",
+                "最近两轮规则块范式 / selftest 写法范式 / 三档键范式",
+                "references/critical-rules.md 末尾; scripts/selftest-veto.sh; config.json 最新三档键",
+                "☑"
+              ],
+              [
+                "项目内部",
+                "台账供料简报（Rule 编号账本+审计台账路径等）",
+                "`<plan-dir>/knowledge-brief.md` §2/§3/§5（台账路径锚供料，禁 prompt 内联基线）",
+                "☑"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "- **调研需求三态（Rule 75.1）**：本模板任务默认 **可选**——规则增强主要操作仓库内部文件（条款/config/脚本/SKILL.md），通常无需网络调研；涉及新机制引入或外部标准参照时按 Rule 75.1 逐个判定调研触点"
+          },
+          {
+            "id": "checks",
+            "kind": "checklist",
+            "items": [
+              {
+                "id": "KN-项目内部必读",
+                "text": "项目内部 · 必读",
+                "checked": true,
+                "note": ""
+              },
+              {
+                "id": "KN-项目内部必读-3",
+                "text": "项目内部 · 必读",
+                "checked": true,
+                "note": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-drift-log",
+        "anchor": "## 🚨 Drift Log（漂移检测记录）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "时间",
+              "检测结果",
+              "涉及VC",
+              "结论"
+            ],
+            "rows": []
+          }
+        ]
+      },
+      {
+        "id": "sec-delegation-stats",
+        "anchor": "## 📊 委派统计（Rule 25.4 — 终验前必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "字段",
+              "值"
+            ],
+            "rows": [
+              [
+                "子代理/主进程 Phase 数",
+                "/"
+              ],
+              [
+                "主进程直做 Phase 清单 + 委派率",
+                "（含例外理由; < delegation_rate_floor 默认 0.7 或白名单外理由 → 最高 PARTIAL）"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-handoff",
+        "anchor": "## 🔗 Subagent Handoff 登记表（Rule 22.5 必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "#",
+              "时间",
+              "subagent_type",
+              "任务目标(≤1 句)",
+              "状态",
+              "结论摘要(≤3 行)",
+              "证据(file:line)",
+              "findings 落点",
+              "checkpoint 路径"
+            ],
+            "rows": [
+              [
+                "1",
+                "",
+                "",
+                "",
+                "queued",
+                "",
+                "",
+                "",
+                ""
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-goal-units",
+        "anchor": "## 🎯 Goal 单元表（Rule 66.1 — attest 获批后填写）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "goals",
+          "renderer": "goal_unit_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-batch-report",
+        "anchor": "## 📦 Batch Report（Rule 18.6 — 留空会被 check-complete 拦）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "字段",
+              "值"
+            ],
+            "rows": [
+              [
+                "`total`",
+                "n/a（<一句理由>）"
+              ],
+              [
+                "`success`",
+                "n/a"
+              ],
+              [
+                "`failed`",
+                "n/a"
+              ],
+              [
+                "`failure_rate`",
+                "n/a"
+              ],
+              [
+                "`sampled_pass`",
+                "n/a"
+              ],
+              [
+                "`sampled_fail`",
+                "任务 <5 单元不触发抽样"
+              ],
+              [
+                "`pre_check`",
+                "Q1:否 / Q2:无共享写 / Q3:能"
+              ],
+              [
+                "`rollback_point`",
+                "<worktree 分支，合并前可弃>"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-s14",
+        "anchor": "## 🧩 输出示例与格式契约（Rule 113）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 必填：本类型计划中凡声明输出格式/结构的交付物，均须在 `plan-state.json.output_examples` 登记至少 1 条完整示例 + 1 个同结构可复用模板（经 `planctl add --section output_examples` 写入），由 `planctl render` 派生到 task_plan.md 同名区块。禁止只写「输出为 JSON」等无样例声明；禁「略/同上/TBD」。"
+          },
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "交付物",
+              "格式",
+              "完整示例（fenced，见下方）",
+              "可复用模板（占位符版，见下方）",
+              "对应 VC"
+            ],
+            "rows": [
+              [
+                "规则条款.md",
+                "Markdown",
+                "见下方示例代码块",
+                "见下方模板代码块",
+                "VC-1, VC-2"
+              ]
+            ]
+          },
+          {
+            "id": "note-2",
+            "kind": "markdown",
+            "text": "**完整示例（可直接查看、可比对）**：\n```markdown\n### Rule 113 输出示例契约\n113.1 凡声明输出格式的交付物必须登记完整示例。\n113.2 示例须附同字段集的可复用模板。\n113.3 机制：配置键 `output_example_enforce`（enforce/warn/off，默认 warn），由消费侧门控与 selftest 守护。\n```\n**可复用模板（占位符版，供执行期复制）**：\n```markdown\n### Rule <NN> <规则名>\n<NN>.1 <子条动词短语：触发条件与必填项>。\n<NN>.2 <子条动词短语：示例与模板同构要求>。\n<NN>.3 机制：配置键 `<CONFIG_KEY>`（enforce/warn/off，默认 warn），由消费侧门控与 selftest 守护。\n```\n填写纪律：① 示例与模板的字段集/层级必须一致；② 示例必须自包含可查看（JSON 须合法可解析、表格须有表头+≥1 行数据）；③ 无格式交付物时显式写 `none-justified（理由）`，禁留空；④ 示例的 `vc_refs` 至少映射 1 个已存在 VC（Rule 113.4）。"
+          }
+        ]
+      }
+    ]
+  },
+  "template_checks": [
+    {
+      "id": "KN-项目内部必读",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "项目内部 · 必读",
+      "checked": true,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "KN-项目内部必读-3",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "项目内部 · 必读",
+      "checked": true,
+      "note": "",
+      "tags": []
+    }
+  ],
+  "scope_boundary": {
+    "enabled": true,
+    "include": [
+      "skills/**",
+      "plans/task-skill-step-baseline-20261129/**",
+      "AGENTS.md",
+      "CLAUDE.md",
+      "README_zh.md",
+      "todo.json"
+    ],
+    "exclude": [
+      "tmp/**",
+      "plans/archive/**"
+    ],
+    "declared_by": "plan+user",
+    "updated_at": "2026-11-28T18:44:12Z"
+  },
+  "s_units": [
+    {
+      "id": "S1",
+      "phase": "P1",
+      "name": "初始化+worktree 隔离",
+      "executor": "cli-executor-agent",
+      "files": "plans/task-skill-step-baseline-20261129/,tmp/worktrees/task-skill-step-baseline-20261129",
+      "actions": "init-session 已完成；建 worktree wt/task-skill-step-baseline-20261129",
+      "verify": "git worktree list 含目标路径",
+      "duration": "15min",
+      "granularity": "2f/40l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S2",
+      "phase": "P2",
+      "name": "Rule120 条款",
+      "executor": "executor",
+      "files": "skills/task-planner/references/critical-rules.md",
+      "actions": "写 Rule 120 全文+交叉锚",
+      "verify": "grep -qF Rule_120 critical-rules.md",
+      "duration": "15min",
+      "granularity": "1f/80l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "phase": "P2",
+      "name": "共享五步 SOP",
+      "executor": "executor",
+      "files": "skills/task-planner/references/skill-step-baseline.md",
+      "actions": "写五步定义/证据形态/三类实例化/反例",
+      "verify": "test -s skill-step-baseline.md",
+      "duration": "15min",
+      "granularity": "1f/90l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S4",
+      "phase": "P2",
+      "name": "注册表 22 行",
+      "executor": "executor",
+      "files": "skills/task-planner/config/step-baseline-registry.tsv",
+      "actions": "列 22 技能 kind+verify_hint",
+      "verify": "grep -vc ^# = 22",
+      "duration": "10min",
+      "granularity": "1f/25l/10min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S5",
+      "phase": "P3",
+      "name": "步骤块 context-corrector+error-fix-prompt-forge",
+      "executor": "executor",
+      "files": "skills/context-corrector/SKILL.md,skills/error-fix-prompt-forge/SKILL.md",
+      "actions": "两技能各加交付前必要步骤块(4 锚)",
+      "verify": "grep 4 锚 two files",
+      "duration": "10min",
+      "granularity": "2f/24l/10min",
+      "parallel": "yes",
+      "escort_skills": []
+    },
+    {
+      "id": "S6",
+      "phase": "P3",
+      "name": "步骤块 iterative-optimizer+longform-continuity",
+      "executor": "executor",
+      "files": "skills/iterative-optimizer/SKILL.md,skills/longform-continuity/SKILL.md",
+      "actions": "两技能各加交付前必要步骤块(4 锚)",
+      "verify": "grep 4 锚 two files",
+      "duration": "10min",
+      "granularity": "2f/24l/10min",
+      "parallel": "yes",
+      "escort_skills": []
+    },
+    {
+      "id": "S7",
+      "phase": "P3",
+      "name": "步骤块 md-edit-ops+media-planner",
+      "executor": "executor",
+      "files": "skills/md-edit-ops/SKILL.md,skills/media-planner/SKILL.md",
+      "actions": "两技能各加交付前必要步骤块(4 锚)",
+      "verify": "grep 4 锚 two files",
+      "duration": "10min",
+      "granularity": "2f/24l/10min",
+      "parallel": "yes",
+      "escort_skills": []
+    },
+    {
+      "id": "S8",
+      "phase": "P3",
+      "name": "步骤块 plan-collab-router+plan-cost-guard",
+      "executor": "executor",
+      "files": "skills/plan-collab-router/SKILL.md,skills/plan-cost-guard/SKILL.md",
+      "actions": "两技能各加交付前必要步骤块(4 锚)",
+      "verify": "grep 4 锚 two files",
+      "duration": "10min",
+      "granularity": "2f/24l/10min",
+      "parallel": "yes",
+      "escort_skills": []
+    },
+    {
+      "id": "S9",
+      "phase": "P3",
+      "name": "步骤块 plan-history-recall+plan-research-router",
+      "executor": "executor",
+      "files": "skills/plan-history-recall/SKILL.md,skills/plan-research-router/SKILL.md",
+      "actions": "两技能各加交付前必要步骤块(4 锚)",
+      "verify": "grep 4 锚 two files",
+      "duration": "10min",
+      "granularity": "2f/24l/10min",
+      "parallel": "yes",
+      "escort_skills": []
+    },
+    {
+      "id": "S10",
+      "phase": "P3",
+      "name": "步骤块 plan-resume+plan-template-advisor",
+      "executor": "executor",
+      "files": "skills/plan-resume/SKILL.md,skills/plan-template-advisor/SKILL.md",
+      "actions": "两技能各加交付前必要步骤块(4 锚)",
+      "verify": "grep 4 锚 two files",
+      "duration": "10min",
+      "granularity": "2f/24l/10min",
+      "parallel": "yes",
+      "escort_skills": []
+    },
+    {
+      "id": "S11",
+      "phase": "P3",
+      "name": "步骤块 plan-template-kit+progress-tracker",
+      "executor": "executor",
+      "files": "skills/plan-template-kit/SKILL.md,skills/progress-tracker/SKILL.md",
+      "actions": "两技能各加交付前必要步骤块(4 锚)",
+      "verify": "grep 4 锚 two files",
+      "duration": "10min",
+      "granularity": "2f/24l/10min",
+      "parallel": "yes",
+      "escort_skills": []
+    },
+    {
+      "id": "S12",
+      "phase": "P3",
+      "name": "步骤块 research-channels+task-discipline",
+      "executor": "executor",
+      "files": "skills/research-channels/SKILL.md,skills/task-discipline/SKILL.md",
+      "actions": "两技能各加交付前必要步骤块(4 锚)",
+      "verify": "grep 4 锚 two files",
+      "duration": "10min",
+      "granularity": "2f/24l/10min",
+      "parallel": "yes",
+      "escort_skills": []
+    },
+    {
+      "id": "S13",
+      "phase": "P3",
+      "name": "步骤块 task-dispatch+task-drift-guard",
+      "executor": "executor",
+      "files": "skills/task-dispatch/SKILL.md,skills/task-drift-guard/SKILL.md",
+      "actions": "两技能各加交付前必要步骤块(4 锚)",
+      "verify": "grep 4 锚 two files",
+      "duration": "10min",
+      "granularity": "2f/24l/10min",
+      "parallel": "yes",
+      "escort_skills": []
+    },
+    {
+      "id": "S14",
+      "phase": "P3",
+      "name": "步骤块 task-planner+todo-skill",
+      "executor": "executor",
+      "files": "skills/task-planner/SKILL.md,skills/todo-skill/SKILL.md",
+      "actions": "两技能各加交付前必要步骤块(4 锚)",
+      "verify": "grep 4 锚 two files",
+      "duration": "10min",
+      "granularity": "2f/24l/10min",
+      "parallel": "yes",
+      "escort_skills": []
+    },
+    {
+      "id": "S15",
+      "phase": "P3",
+      "name": "步骤块 verification-gate+workflow-model-tiers",
+      "executor": "executor",
+      "files": "skills/verification-gate/SKILL.md,skills/workflow-model-tiers/SKILL.md",
+      "actions": "两技能各加交付前必要步骤块(4 锚)",
+      "verify": "grep 4 锚 two files",
+      "duration": "10min",
+      "granularity": "2f/24l/10min",
+      "parallel": "yes",
+      "escort_skills": []
+    },
+    {
+      "id": "S16",
+      "phase": "P4",
+      "name": "门函数 step_baseline_gate",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/check-complete.sh",
+      "actions": "FN BEGIN/END 自包含门+档位解析+调用",
+      "verify": "grep STEP-BASELINE GATE",
+      "duration": "15min",
+      "granularity": "1f/60l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S17",
+      "phase": "P4",
+      "name": "config 档位键",
+      "executor": "executor",
+      "files": "skills/task-planner/config.json",
+      "actions": "加 step_baseline_enforce 属性声明",
+      "verify": "jq .properties.step_baseline_enforce",
+      "duration": "10min",
+      "granularity": "1f/12l/10min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S18",
+      "phase": "P4",
+      "name": "判别性 selftest",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/selftest-skill-step-baseline.sh",
+      "actions": "SB-01..06 断言含 mutation",
+      "verify": "bash selftest 全 PASS",
+      "duration": "15min",
+      "granularity": "1f/90l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S19",
+      "phase": "P4",
+      "name": "selftest 登记 registry",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/selftest-registry.tsv",
+      "actions": "追加一行登记",
+      "verify": "grep skill-step-baseline registry",
+      "duration": "5min",
+      "granularity": "1f/3l/5min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S20",
+      "phase": "P5",
+      "name": "SKILL 规则索引 1-120",
+      "executor": "executor",
+      "files": "skills/task-planner/SKILL.md",
+      "actions": "三处区间+索引行更新",
+      "verify": "grep Rules 1-120",
+      "duration": "10min",
+      "granularity": "1f/15l/10min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S21",
+      "phase": "P5",
+      "name": "core 边界段口径",
+      "executor": "executor",
+      "files": "skills/task-planner/references/critical-rules.md",
+      "actions": "边界段核心条数/区间更新",
+      "verify": "grep 1-120 critical-rules",
+      "duration": "10min",
+      "granularity": "1f/10l/10min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S22",
+      "phase": "P5",
+      "name": "AGENTS 区间对齐",
+      "executor": "executor",
+      "files": "AGENTS.md",
+      "actions": "两处 Rules 1-116→1-120",
+      "verify": "grep 1-120 AGENTS.md",
+      "duration": "5min",
+      "granularity": "1f/5l/5min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S23",
+      "phase": "P5",
+      "name": "CLAUDE 区间对齐",
+      "executor": "executor",
+      "files": "CLAUDE.md",
+      "actions": "Rules 1-113→1-120",
+      "verify": "grep 1-120 CLAUDE.md",
+      "duration": "5min",
+      "granularity": "1f/5l/5min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S24",
+      "phase": "P5",
+      "name": "README 区间对齐",
+      "executor": "executor",
+      "files": "README_zh.md",
+      "actions": "两处 Rules 1-113→1-120",
+      "verify": "grep 1-120 README_zh.md",
+      "duration": "5min",
+      "granularity": "1f/5l/5min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S25",
+      "phase": "P5",
+      "name": "EN-06 上界断言",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/selftest-enumerate-first.sh",
+      "actions": "1-117→1-120 断言更新",
+      "verify": "bash selftest-enumerate-first 全 PASS",
+      "duration": "10min",
+      "granularity": "1f/8l/10min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S26",
+      "phase": "P6",
+      "name": "语法与静态检查",
+      "executor": "cli-executor-agent",
+      "files": "skills/task-planner/scripts/check-complete.sh",
+      "actions": "bash -n / py_compile / bun build",
+      "verify": "bash -n rc=0",
+      "duration": "10min",
+      "granularity": "1f/5l/10min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S27",
+      "phase": "P6",
+      "name": "install+verify 对账",
+      "executor": "cli-executor-agent",
+      "files": "skills/task-planner/lib/verify.sh",
+      "actions": "install --dry-run→install→verify.sh",
+      "verify": "verify summary 0 fail",
+      "duration": "15min",
+      "granularity": "1f/5l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S28",
+      "phase": "P6",
+      "name": "全量 selftest 回归",
+      "executor": "cli-executor-agent",
+      "files": "skills/task-planner/scripts/run-selftests.sh",
+      "actions": "run-selftests --fresh 与基线对比",
+      "verify": "FAIL 数==基线",
+      "duration": "15min",
+      "granularity": "1f/5l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S29",
+      "phase": "P6",
+      "name": "五位部署+diff 判向",
+      "executor": "cli-executor-agent",
+      "files": "skills/task-planner/scripts/smart-merge-back.sh,skills/task-planner/scripts/check-complete.sh",
+      "actions": "--deploy 五位+逐位 diff 判向+实弹跑门",
+      "verify": "五位四锚+GATE 齐备",
+      "duration": "15min",
+      "granularity": "2f/10l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S30",
+      "phase": "P7",
+      "name": "VC 全量复验+合并回",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/smart-merge-back.sh",
+      "actions": "VC1-7 复验+merge --no-ff+cleanup",
+      "verify": "check-complete exit 0",
+      "duration": "15min",
+      "granularity": "1f/20l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S31",
+      "phase": "P7",
+      "name": "归档+索引同步",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/archive-plan.sh",
+      "actions": "archive-plan + sync-todos --index",
+      "verify": "plans/archive 目录存在",
+      "duration": "10min",
+      "granularity": "1f/10l/10min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S32",
+      "phase": "P5",
+      "name": "两处区间断言窗口",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/selftest-context-pressure.sh,skills/task-planner/scripts/selftest-parallel-scheduling.sh",
+      "actions": "c1/c2 与 skill_max 正则加 12x 窗口",
+      "verify": "两 selftest 全 PASS",
+      "duration": "10min",
+      "granularity": "2f/6l/10min",
+      "parallel": "no",
+      "escort_skills": []
+    }
+  ],
+  "fmea": [
+    {
+      "id": "F1",
+      "phase": "P3",
+      "mode": "22 文件批量插块错位/吞锚",
+      "severity": 7,
+      "occurrence": 3,
+      "detection": 3,
+      "rpn": 63,
+      "fallback": "逐文件 Read 后 Edit，同批抽查 4 个文件结构；插块锚用 ## 标题+前后文唯一性"
+    },
+    {
+      "id": "F2",
+      "phase": "P6",
+      "mode": "部署位漂移/误覆盖",
+      "severity": 8,
+      "occurrence": 2,
+      "detection": 2,
+      "rpn": 32,
+      "fallback": "deploy 前备份+逐位 diff 判向，禁整文件覆盖；verify.sh 对账"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "覆盖范围=全部 22 个顶层技能统一加必要步骤（用户 2026-11-29 裁决）",
+      "rationale": "避免半套形态；执行型写完整块、规则型写最小块，共用一套 SOP"
+    },
+    {
+      "id": "D2",
+      "decision": "强制方式=文本步骤+机器门+selftest（用户 2026-11-29 裁决）",
+      "rationale": "历史纯文本条款被静默丢弃（11-23 对齐门即为修复该缺陷而建），必须有判别性回归保护"
+    },
+    {
+      "id": "D3",
+      "decision": "步骤内容=5 步全链（用户 2026-11-29 裁决）",
+      "rationale": "直接对应产出可靠性全链：读输入→回读→对齐→实跑→登记"
+    },
+    {
+      "id": "D4",
+      "decision": "规范基线锁定 5 条：SPEC-1 部署位=派生物(AGENTS.md:18)；SPEC-2 规则区间声明须与实态一致(CLAUDE.md:35)；SPEC-3 同步完整性四族清单(Rule 103.6)；SPEC-4 子代理产出须 Read 复核(Rule 84.4)；SPEC-5 selftest 必须登记 registry。执行期不降级不放宽",
+      "rationale": "这 5 条直接约束本任务改法：改源仓必须部署、计数/区间必须对齐、多文件改动必须出四族清单、子代理产出必须复读、新 selftest 必须登记"
+    },
+    {
+      "id": "D5",
+      "decision": "执行顺序调整为：先在 worktree 内完成 P5/P6 语法检查+全量回归，再 merge --no-ff 到 master，最后从 master 基线执行 --deploy 五位并 verify 对账",
+      "rationale": "部署位只承接已合并基线，避免把未合并 worktree 内容推到 live；与既往「先 merge 后 deploy」判例一致（部署位为派生物，见 SPEC-1）"
+    },
+    {
+      "id": "D6",
+      "decision": "SPEC-1/SPEC-2 的来源文件（AGENTS.md/CLAUDE.md）在本计划 P5 内按任务要求完成 1-120 对齐，sha 随之刷新（68be033d5251→77ffd7f3db16 / 7b4f8ef5a526→f4137e93f463）；非外部篡改、未放宽任何约束",
+      "rationale": "规范基线 sha 的本义是检出漂移；该两文件变更属本计划授权范围的区间对齐，故刷新 sha 并登记，执行链其余四门未改阈值"
+    },
+    {
+      "id": "D7",
+      "decision": "终验期三处生成型 sidecar（.plan-attestation / .spec-baseline.json / .spec-final.json）的变更为授权状态：attest 重锁与两道 spec 门每次运行重写状态时间戳，属门自身写入契约，非内容漂移；git-baseline 以 state=authorized 登记后放行",
+      "rationale": "三文件由门脚本生成且语义 PASS 未变（spec=5/10 pass、attest SHA 已登记）；不登记则 git-baseline 把门自身的幂等写入误判为计划篡改"
+    }
+  ],
+  "progress_baseline": [
+    {
+      "id": "PB1",
+      "item": "全量 selftest FAIL 数",
+      "metric": "FAIL count",
+      "snapshot": "执行期记录基线",
+      "status": "pending",
+      "ban": ""
+    }
+  ],
+  "spec_baseline": [
+    {
+      "id": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "68be033d5251",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "7b4f8ef5a526",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-3",
+      "verbatim": ".zcode/plan-templates/README.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "de0171ab28d0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-4",
+      "verbatim": ".zcode/plan-templates/knowledge-brief.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-5",
+      "verbatim": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "33b903318d6b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-6",
+      "verbatim": "CHANGELOG.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7230e1afb0c7",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-7",
+      "verbatim": "CONTRIBUTING_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3f7004d3c7ec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-8",
+      "verbatim": "INSTALL_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e82fdcf72ecb",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-9",
+      "verbatim": "README_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "80ccc11551bd",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-10",
+      "verbatim": "RETRIEVAL_EXCLUDE.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-11",
+      "verbatim": "examples/json-template-upgrade/review.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-12",
+      "verbatim": "plans/INDEX.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4f31bcd7d8eb",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-13",
+      "verbatim": "plans/task-skill-step-baseline-20261129/findings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4655e6499dc0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-14",
+      "verbatim": "plans/task-skill-step-baseline-20261129/knowledge-brief.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7235c0906be2",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-15",
+      "verbatim": "plans/task-skill-step-baseline-20261129/notepad-learnings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "63dda74ef669",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-16",
+      "verbatim": "plans/task-skill-step-baseline-20261129/plan-state.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ab72ffa59713",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-17",
+      "verbatim": "plans/task-skill-step-baseline-20261129/task_plan.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "548967d5fbf2",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-18",
+      "verbatim": "plans/task-skill-step-baseline-20261129/verification.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "13839329adc8",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-19",
+      "verbatim": "progress.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-20",
+      "verbatim": "skills/plan-cost-guard/references/billing.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-21",
+      "verbatim": "skills/task-planner/config.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "838fc9590f4e",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-22",
+      "verbatim": "skills/task-planner/install.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "31c956745fa3",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-23",
+      "verbatim": "skills/task-planner/lib/verify.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "db9510227e94",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-24",
+      "verbatim": "skills/task-planner/references/critical-rules.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "dc32b3aa2ac6",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-25",
+      "verbatim": "skills/task-planner/scripts/check-drift.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-26",
+      "verbatim": "skills/task-planner/scripts/run-selftests.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "884fa0a2c9d4",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-27",
+      "verbatim": "skills/task-planner/scripts/session-catchup.ts",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SPEC-1",
+      "src": "SRC-1",
+      "verbatim": "部署位 / 下游产物 = 由 install.sh / smart-merge-back.sh --deploy 生成的 stub（软链/薄壳/全量副本），是派生物，下次部署会被覆盖",
+      "anchor": "AGENTS.md:18",
+      "rule": "grep -qF 部署位 AGENTS.md",
+      "sha": "77ffd7f3db16",
+      "kind": "deploy",
+      "check": "grep -qF 派生物 AGENTS.md && grep -qF 部署位 AGENTS.md",
+      "applies": "*",
+      "result": "PASS",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": [],
+      "observed": "AGENTS.md:18 部署位=派生物条文在位；本任务 5 位部署后 verify 29 pass/2 fail(预存 hooks 检查) 且五位锚/门/键齐备"
+    },
+    {
+      "id": "SPEC-2",
+      "src": "SRC-2",
+      "verbatim": "critical-rules.md ← Rules 1-113 核心执行约束（规则区间声明须与实态一致）",
+      "anchor": "CLAUDE.md:35",
+      "rule": "grep -qE 1-[0-9]+ CLAUDE.md",
+      "sha": "f4137e93f463",
+      "kind": "format",
+      "check": "grep -qE Rules.1-[0-9]+ CLAUDE.md",
+      "applies": "*",
+      "result": "PASS",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": [],
+      "observed": "CLAUDE.md:35 已对齐 Rules 1-120；grep 1-120 CLAUDE.md=1"
+    },
+    {
+      "id": "SPEC-3",
+      "verbatim": "103.6 同步完整性审查：修改轮完成且变更集 ≥2 受管文件时，关联面推导四族（字面/引用/部署镜像/断言面）产出同步核对清单，清单全绿才可翻转 Phase complete",
+      "anchor": "skills/task-dispatch/references/critical-rules-dispatch.md:249",
+      "rule": "grep -qF 103.6 skills/task-dispatch/references/critical-rules-dispatch.md",
+      "sha": "62898eb3b161",
+      "kind": "sync",
+      "check": "grep -qF 同步完整性审查 skills/task-dispatch/references/critical-rules-dispatch.md",
+      "applies": "*",
+      "result": "PASS",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": [],
+      "observed": "Rule 103.6 四族清单已落 findings F3 并逐项核对（部署镜像位 P7 实测 IDENTICAL）"
+    },
+    {
+      "id": "SPEC-4",
+      "verbatim": "84.4 子代理产出复核：subagent 返回 done 后必须 Read 实际文件验证变更，声称完成≠完成",
+      "anchor": "skills/verification-gate/references/critical-rules-verification.md:17",
+      "rule": "grep -qF 84.4 skills/verification-gate/references/critical-rules-verification.md",
+      "sha": "c44aba02c164",
+      "kind": "verify",
+      "check": "grep -qF 84.4 skills/verification-gate/references/critical-rules-verification.md",
+      "applies": "*",
+      "result": "PASS",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": [],
+      "observed": "子代理产出全部 Read 复核（P2/P3 A/B/C/P5 均抽查实文）"
+    },
+    {
+      "id": "SPEC-5",
+      "verbatim": "每个 selftest-*.sh 必须登记 selftest-registry.tsv（未登记=门视为未注册）",
+      "anchor": "skills/task-planner/scripts/run-selftests.sh:22",
+      "rule": "grep -qF selftest-registry skills/task-planner/scripts/run-selftests.sh",
+      "sha": "884fa0a2c9d4",
+      "kind": "selftest",
+      "check": "grep -qF selftest-registry skills/task-planner/scripts/run-selftests.sh",
+      "applies": "*",
+      "result": "PASS",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": [],
+      "observed": "selftest-registry.tsv 登记 selftest-skill-step-baseline.sh；registry 自检 126/126 PASS"
+    }
+  ],
+  "output_examples": [
+    {
+      "id": "OE-1",
+      "deliverable": "技能 SKILL.md「交付前必要步骤」块（22 个技能统一结构）",
+      "format": "Markdown",
+      "example": "## 交付前必要步骤（P0，Rule 120）\n产出交付前按 5 步执行，细则见 `../task-planner/references/skill-step-baseline.md`：\n1. [M] 读输入实物：Read 目标 MD 当前全文与 ops JSON，禁凭记忆/旧副本作业。\n2. [M] 产出回读：Read 改后文件实物，逐条比对预期 edit 结果。\n3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）+多副本 diff 零差异。\n4. [M] 验证实跑：`bash scripts/selftest-md-edit-ops.sh`，贴关键输出；失败即修禁 skip。\n5. [M] 收口登记：证据行 + 遗留项 + 索引同步落盘，禁只执行不记录。\n",
+      "template": "## 交付前必要步骤（P0，Rule 120）\n产出交付前按 5 步执行，细则见 `../task-planner/references/skill-step-baseline.md`：\n1. [M] 读输入实物：Read <本技能输入对象> 当前全文，禁凭记忆/旧副本作业。\n2. [M] 产出回读：Read <本技能产出文件/数据>，逐条比对预期结果。\n3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）+多副本 diff 零差异。\n4. [M] 验证实跑：`<本技能验证命令>`，贴关键输出；失败即修禁 skip。\n5. [M] 收口登记：证据行 + 遗留项 + 索引同步落盘，禁只执行不记录。\n",
+      "vc_refs": [
+        "VC-2"
+      ],
+      "tags": []
+    },
+    {
+      "id": "OE-2",
+      "deliverable": "step-baseline-registry.tsv 注册表（22 行）",
+      "format": "TSV",
+      "example": "# 列: skill  kind(exec|rule|sat)  verify_hint(- 表示文本断言)\nmd-edit-ops\texec\tscripts/selftest-md-edit-ops.sh\nplan-cost-guard\trule\t../task-planner/scripts/check-cost-gate.sh\ntask-discipline\tsat\t../task-planner/scripts/run-selftests.sh --only discipline\n",
+      "template": "# 列: skill  kind(exec|rule|sat)  verify_hint(- 表示文本断言)\n<skill-name>\t<exec|rule|sat>\t<验证命令 或 ->\n",
+      "vc_refs": [
+        "VC-1"
+      ],
+      "tags": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "phase": "P1",
+      "text": "init-session(rule-enhancement/standard)+worktree wt/task-skill-step-baseline-20261129 已建；计划已 attest 锁定 d1bd155e",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A2",
+      "phase": "P2",
+      "text": "P2 落地并复核：critical-rules.md Rule 120(10 行 120.0-120.7)+skill-step-baseline.md(41 行)+registry(22 行)；修正 task-discipline verify_hint 路径；worktree commit fcafdbf9",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A3",
+      "phase": "P3",
+      "text": "22 技能步骤块落地（两批并行 executor）；注册表驱动校验 22/22 四锚零缺；修正 3 处规则型措辞；commit 782a451e",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A4",
+      "phase": "P4",
+      "text": "STEP-BASELINE GATE(check-complete.sh:2048-2102)+config step_baseline_enforce+selftest-skill-step-baseline.sh(SB-01..06 亲自实跑 6/0)+registry 登记；commit dbe5d7e0",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A5",
+      "phase": "P5",
+      "text": "1-120 级联对齐 8 文件（SKILL 索引/边界段/AGENTS/CLAUDE/README/三处断言窗口）；CP-09 派生键数 54→55 同步；三脚本实跑 7/7+9/9+9/9；commit 499642a8",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A6",
+      "phase": "P6",
+      "text": "断言面 C 组 7 脚本派生值同步并复跑全绿（commit 44785501）；SRV-12 为 9 级联聚合项，待 A/B 组全修后自转 PASS",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A7",
+      "phase": "P6",
+      "text": "A/B 组 23 脚本 + 本进程 3 处（AD-09/AD-11、SKILL 块压至 184 行）修复并逐脚本复跑全绿；commit 4fc103ba；第二轮全量回归启动",
+      "at": "2026-11-29"
+    },
+    {
+      "id": "A8",
+      "phase": "P7",
+      "text": "merge 53e05ce1(no-ff) + smart-merge-back --deploy 五位 IDENTICAL + install-companion 五位 21/21 SKILL.md 同步 + verify 29 pass/2 fail(预存 hooks 检查，非本次)",
+      "at": "2026-11-29"
+    }
+  ],
+  "test_results": [
+    {
+      "id": "T1",
+      "phase": "P4",
+      "test": "selftest-skill-step-baseline.sh",
+      "input": "worktree",
+      "expected": "6 passed / 0 failed",
+      "actual": "6 passed / 0 failed",
+      "status": "pass"
+    },
+    {
+      "id": "T0",
+      "phase": "P1",
+      "test": "run-selftests --fresh 基线",
+      "input": "主仓 master 未改动",
+      "expected": "记录基线",
+      "actual": "Total 124 PASS=123 FAIL=1 (selftest-execution-stability)",
+      "status": "pass"
+    },
+    {
+      "id": "T2",
+      "phase": "P6",
+      "test": "worktree run-selftests --fresh 首轮",
+      "input": "改后 worktree",
+      "expected": "FAIL==基线(1)",
+      "actual": "Total 125 PASS=90 FAIL=35（35 项均属纪元窗/config 键数派生级联，正在进行逐脚本同步）",
+      "status": "fail"
+    }
+  ],
+  "research": [
+    {
+      "id": "RS1",
+      "claim": "22 技能中仅 3 个有 ## 执行步骤 段；全仓无「必要步骤/执行基线/step-baseline」机制；ALIGN-ANCHOR GATE 仅覆盖 task-planner 自身 SKILL.md",
+      "source": "Explore 代理 + check-complete.sh:2007-2046"
+    },
+    {
+      "id": "RS2",
+      "claim": "部署位 145 技能混装外部技能，机器门必须用注册表白名单（禁扫同级目录）；install-stub 用 rsync 全量同步 8 卫星技能，--deploy 默认 5 槽",
+      "source": "Explore 代理 + smart-merge-back.sh:36-52"
+    },
+    {
+      "id": "RS3",
+      "claim": "core critical-rules.md 实含 24 条规则（1..117,118,119,120），索引声明 20 条/1-117 为存量漂移；需同步 AGENTS.md(1-116)/CLAUDE.md(1-113)/README(1-113)",
+      "source": "grep -oE 规则号实清单"
+    },
+    {
+      "id": "RS4",
+      "claim": "smart-merge-back --deploy 默认 5 槽=zcode/claude/opencode/cursor/continue；.agents 属全局保护区须 TASK_PLANNER_DEPLOY_SLOTS 显式覆盖且需 --allow-home-slot；slot 必须是 .../skills/task-planner 精确目录（禁父目录）",
+      "source": "smart-merge-back.sh:614-628 + :105"
+    }
+  ],
+  "changes": [
+    {
+      "id": "C1",
+      "object": "critical-rules.md/skill-step-baseline.md/step-baseline-registry.tsv",
+      "type": "增量",
+      "action": "新增 Rule 120+共享 SOP+22 行注册表（无删除/无替代）",
+      "basis": "用户裁决 D1-D3；Rule 120",
+      "absorb": "",
+      "quote": ""
+    },
+    {
+      "id": "C2",
+      "object": "skills/*/SKILL.md x22",
+      "type": "增量",
+      "action": "各追加「交付前必要步骤」小节；task-planner 既有四锚零改动",
+      "basis": "Rule 120.2",
+      "absorb": "",
+      "quote": ""
+    },
+    {
+      "id": "C3",
+      "object": "check-complete.sh/config.json/4 个 selftest/AGENTS/CLAUDE/README/task-planner SKILL.md",
+      "type": "增量",
+      "action": "门函数+配置键+断言窗口+区间声明 1-120；CP-09 派生计数 54→55",
+      "basis": "Rule 120.4/120.6；SPEC-2",
+      "absorb": "",
+      "quote": ""
+    }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "error": "首轮回归 35 FAIL：纪元窗 12x 缺失 + config 键数 54 硬编码 + 新 selftest 无 Total 计数锚 + task-planner SKILL.md 超行预算 1 行",
+      "attempt": 1,
+      "resolution": "逐脚本扩 12[0-9] 窗口/键数改 55/补 Total/压块至 184 行；不放宽断言",
+      "root_cause": "1-120 纪元与新 config 键的派生值断言未随动；新 selftest 未遵断言守卫计数契约",
+      "prevention": "跨技能统一纪元/键数断言建议改读注册表或共享常量（遗留项）",
+      "trigger": "1-120 级联",
+      "timestamp": "2026-11-29"
+    }
+  ],
+  "isolation": {
+    "merge_back": "merged(53e05ce)"
+  },
+  "scope_limits": [
+    {
+      "id": "SL1",
+      "category": "本任务产出物（技能与项目文档）",
+      "allow": [
+        "skills/",
+        "skills/task-planner/references/",
+        "skills/task-planner/scripts/",
+        "skills/task-planner/config/",
+        "AGENTS.md",
+        "CLAUDE.md",
+        "README_zh.md",
+        "plans/task-skill-step-baseline-20261129/"
+      ],
+      "deny": [
+        "tmp/",
+        "plans/archive/"
+      ]
+    }
+  ]
+}

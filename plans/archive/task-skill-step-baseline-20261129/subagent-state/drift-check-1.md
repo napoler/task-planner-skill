@@ -1,0 +1,16 @@
+# Drift Check 1 — task-skill-step-baseline-20261129
+- 时间: 2026-11-29
+- 触发点: 纯审查单元/范围与关键产物核对（Rule 61/64）
+- 判定: ✅ ALIGNED
+- 证据:
+  - user-session-log.md #1 原话“将一致性检查也就是 对齐等必要的任务 列为 skill执行步骤…” 与 R1-R3 对齐；本单元未实现仅核对。
+  - git log master..HEAD: fcafdbf9(P2) 782a451e(P3) dbe5d7e0(P4) 499642a8(P5)；git status --short 干净。
+  - git diff --stat master...HEAD: 35 files, 540(+)/21(-)，均在 scope include（skills/**, AGENTS.md, CLAUDE.md, README_zh.md），无 scope 外文件。
+  - Rule120: critical-rules.md:398-410 含 120.0-120.7 + 四锚契约 + 机器门/注册表/豁免/判别/生效边界；:184 边界段含 Rule 120/Rules 1-120/24 条。
+  - 共享SOP: skills/task-planner/references/skill-step-baseline.md 存在(41行)，含五步/三类实例化/反例。
+  - 注册表: config/step-baseline-registry.tsv 23行/22数据行/三列，22 技能目录均存在。
+  - 22 技能四锚: 对注册表22项逐项 grep “交付前必要步骤/一致性/对齐核查/验证实跑/收口登记” 结果 22/22 OK；git diff 含 22 个 SKILL.md。
+  - 门+config: check-complete.sh:2048-2101 STEP-BASELINE GATE FN BEGIN/END + step_baseline_gate() + resolve_step_baseline_tier() + 调用；config.json properties.step_baseline_enforce(enum enforce/warn/off, default enforce, prop_count=55)。
+  - selftest: scripts/selftest-skill-step-baseline.sh(178行)含 SB-01..06（含 mutation/档位/MISSING）；selftest-registry.tsv:127 已登记。
+  - 1-120 级联: SKILL.md:9,129 含 Rules 1-120；AGENTS/CLAUDE/README_zh grep 1-117 无残留声明；skills/ 下仅 selftest-context-pressure.sh:105 为兼容匹配窗口（含 1-117|1-120），非陈旧声明。
+- 建议: P6/P7 仍 pending/in_progress，属计划内未完成，非漂移；后续审查应实跑 SB/selftest/verify 对账作为运行时证据。

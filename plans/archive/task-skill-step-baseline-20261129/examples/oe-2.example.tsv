@@ -1,0 +1,4 @@
+# 列: skill  kind(exec|rule|sat)  verify_hint(- 表示文本断言)
+md-edit-ops	exec	scripts/selftest-md-edit-ops.sh
+plan-cost-guard	rule	../task-planner/scripts/check-cost-gate.sh
+task-discipline	sat	../task-planner/scripts/run-selftests.sh --only discipline
