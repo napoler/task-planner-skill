@@ -277,6 +277,33 @@ extract_source_state() {
     }
     ' "$STATE_FILE" > "$TMP/source_state.tsv" 2>/dev/null || : > "$TMP/source_state.tsv"
 }
+
+# [2026-11-29 task-spec-src-verify-20261129] What: 抽取已被 SPEC 条目 src 字段提升的源 id。
+# Why: 终验门 SRC-must 分支须跳过已由 SPEC 行核验的源条目，避免渲染器不产出 SRC 行导致不可达 FAIL。
+extract_promoted_src() {
+    : > "$TMP/promoted_src.tsv"
+    [ -f "$STATE_FILE" ] || return 0
+    awk '
+    function field(buf, key,    s) {
+        if (match(buf, "\"" key "\"[[:space:]]*:[[:space:]]*\"[^\"]*\"")) {
+            s = substr(buf, RSTART, RLENGTH)
+            sub(/^[^:]*:[[:space:]]*"/, "", s); sub(/"$/, "", s)
+            return s
+        }
+        return ""
+    }
+    /"spec_baseline"[[:space:]]*:/ { inarr=1; buf=""; next }
+    inarr && /^[[:space:]]*][,]?[[:space:]]*$/ { exit }
+    inarr {
+        buf = buf $0 "\n"
+        if ($0 ~ /^[[:space:]]*}/) {
+            id = field(buf, "id"); src = field(buf, "src")
+            if (id ~ /^SPEC-/ && src != "") print src
+            buf = ""
+        }
+    }
+    ' "$STATE_FILE" > "$TMP/promoted_src.tsv" 2>/dev/null || : > "$TMP/promoted_src.tsv"
+}
 extract_must_ids() {
     [ -f "$SCAN_JSON" ] || return 0
     awk '
@@ -432,11 +459,18 @@ if [ "$MODE" = 'final' ]; then
         done < "$TMP/baseline.tsv"
         # [2026-11-26 task-research-channels-20261126] disposition=must 的源条目（非 SPEC-*，如源注册表 SRC 项）
         # 复用既有基线-产物逐条核验表按行核验；SPEC-* 已由上方反向核对覆盖，此处跳过避免重复计数。
+        # [2026-11-29 task-spec-src-verify-20261129] What: 已被 SPEC 条目 src 字段提升的源条目不再重复索行。
+        # Why: planctl 渲染器只输出 SPEC-* 行，SRC-must 分支对「已提升为 SPEC」的源条目形成不可达要求
+        #   （本轮 dogfood 实证 8 FAIL：SRC-1/2 与 SPEC-1/2 同源）。覆盖不降：源条目约束由对应 SPEC 行
+        #   的判定式/观测/证据锚/结论逐条核验，未提升的 SRC must 仍照旧要求核验表行。
+        extract_promoted_src
         if [ -f "$TMP/source_state.tsv" ]; then
             while IFS=$'\t' read -r _sid _dim _disp _fr _anch _kind; do
                 [ -n "$_sid" ] || continue
                 [ "$_disp" = "must" ] || continue
                 case "$_sid" in SPEC-*) continue ;; esac
+                # 已提升源：src 出现在 SPEC 条目上 → 由该 SPEC 行核验，跳过重复行要求。
+                awk -F'\t' -v s="$_sid" '$1 == s {f=1} END{exit(f?0:1)}' "$TMP/promoted_src.tsv" && continue
                 if ! grep -qF -- "$_sid" "$TMP/final.tsv"; then
                     fail 'F2' '②' "$_sid 核验表缺行"
                 else
