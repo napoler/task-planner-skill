@@ -101,8 +101,8 @@ else
 fi
 
 # CP-07 [2026-11-28 FIX-1（模式 A，SKILL 瘦身后纪元演进）] SKILL 全集纪元锚匹配当前索引，并保留卫星路由表/Rule 80 触点锚；Rule 69 归属检查改为卫星路由表 discipline 行含 "69".
-c1=$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])' "$SKILL_MD")
-c2=$(grep -cE 'Rules 1-117|Rules 1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]) 全集|1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]) 全集' "$SKILL_MD")
+c1=$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILL_MD")
+c2=$(grep -cE 'Rules 1-117|Rules 1-120|Rules 1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9]) 全集|1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9]) 全集' "$SKILL_MD")
 c3=$(grep -cE '^\| task-discipline \|' "$SKILL_MD")
 # [2026-11-28 FIX-1] Rule 69 不再在 SKILL.md 正文露出，改为检查卫星路由表 discipline 行是否包含 69
 disc_row=$(grep -E '^\| task-discipline \|' "$SKILL_MD" | head -1)
@@ -134,10 +134,10 @@ fi
 
 # CP-09: jq '.properties|length' config.json =53（P-01 新增 evidence_anchor_enforce 46→47；[task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐））
 props=$(jq '.properties|length' "$CONFIG" 2>/dev/null)
-if [ "$props" -eq 54 ]; then  # [task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐）; [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54
-    ok "CP-09" "config properties=$props=54"
+if [ "$props" -eq 55 ]; then  # [task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐）; [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55
+    ok "CP-09" "config properties=$props=55"
 else
-    bad "CP-09" "config properties=$props≠54"
+    bad "CP-09" "config properties=$props≠55"
 fi
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS + FAIL))" "$PASS" "$FAIL"
