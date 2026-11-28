@@ -1,23 +1,34 @@
-# 列: skill  kind(exec|rule|sat)  verify_hint(- 表示文本断言)
-context-corrector	exec	-
-error-fix-prompt-forge	exec	-
-iterative-optimizer	exec	-
-longform-continuity	exec	-
-md-edit-ops	exec	scripts/selftest-md-edit-ops.sh
-media-planner	exec	-
-plan-collab-router	rule	-
-plan-cost-guard	rule	-
-plan-history-recall	exec	-
-plan-research-router	rule	-
-plan-resume	exec	scripts/scan-plans.sh
-plan-template-advisor	exec	-
-plan-template-kit	rule	scripts/scan-template-spec.sh
-progress-tracker	exec	-
-research-channels	exec	scripts/project-inventory.sh
-task-discipline	sat	../task-planner/scripts/run-selftests.sh --only discipline
-task-dispatch	sat	../task-planner/scripts/selftest-dispatch.sh
-task-drift-guard	sat	../task-planner/scripts/selftest-drift-enforcement.sh
-task-planner	sat	../task-planner/scripts/check-complete.sh
-todo-skill	exec	../task-planner/scripts/selftest-todoctl.sh
-verification-gate	sat	scripts/run-verification.sh
-workflow-model-tiers	rule	-
+# 列: skill  kind(exec|rule|sat|review)  verify_hint(- 表示文本断言)  rel_path(可选，相对 skills 根；- = <name>/SKILL.md)
+context-corrector	exec	-	-
+error-fix-prompt-forge	exec	-	-
+iterative-optimizer	exec	-	-
+longform-continuity	exec	-	-
+md-edit-ops	exec	scripts/selftest-md-edit-ops.sh	-
+media-planner	exec	-	-
+plan-collab-router	rule	-	-
+plan-cost-guard	rule	-	-
+plan-history-recall	exec	-	-
+plan-research-router	rule	-	-
+plan-resume	exec	scripts/scan-plans.sh	-
+plan-template-advisor	exec	-	-
+plan-template-kit	rule	scripts/scan-template-spec.sh	-
+progress-tracker	exec	-	-
+research-channels	exec	scripts/project-inventory.sh	-
+task-discipline	sat	../task-planner/scripts/run-selftests.sh --only discipline	-
+task-dispatch	sat	../task-planner/scripts/selftest-dispatch.sh	-
+task-drift-guard	sat	../task-planner/scripts/selftest-drift-enforcement.sh	-
+task-planner	sat	../task-planner/scripts/check-complete.sh	-
+todo-skill	exec	../task-planner/scripts/selftest-todoctl.sh	-
+verification-gate	sat	scripts/run-verification.sh	-
+workflow-model-tiers	rule	-	-
+alignment-review	review	-	task-planner/review-library/alignment-review/SKILL.md
+code-quality-review	review	-	task-planner/review-library/code-quality-review/SKILL.md
+content-quality-review	review	-	task-planner/review-library/content-quality-review/SKILL.md
+data-quality-review	review	-	task-planner/review-library/data-quality-review/SKILL.md
+documentation-review	review	-	task-planner/review-library/documentation-review/SKILL.md
+general-review	review	-	task-planner/review-library/general-review/SKILL.md
+image-review	review	-	task-planner/review-library/image-review/SKILL.md
+release-review	review	-	task-planner/review-library/release-review/SKILL.md
+security-review	review	-	task-planner/review-library/security-review/SKILL.md
+test-quality-review	review	-	task-planner/review-library/test-quality-review/SKILL.md
+ui-quality-review	review	-	task-planner/review-library/ui-quality-review/SKILL.md

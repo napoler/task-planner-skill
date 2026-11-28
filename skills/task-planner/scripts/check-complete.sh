@@ -2063,12 +2063,12 @@ END {print n+0}'
             printf '[plan] STEP-BASELINE GATE WARNING: 注册表缺失（%s）\n' "$reg" >&2
             return 0
         fi
-        local skills_root name kind hint md a total=0 bad="" gone=""
+        local skills_root name kind hint rel md a total=0 bad="" gone=""
         skills_root="$(cd "$skill_root/.." && pwd)"
-        while IFS=$'\t' read -r name kind hint; do
+        while IFS=$'\t' read -r name kind hint rel; do
             case "$name" in ''|'#'*) continue ;; esac
             total=$((total + 1))
-            md="$skills_root/$name/SKILL.md"
+            if [ -n "$rel" ] && [ "$rel" != "-" ]; then md="$skills_root/$rel"; else md="$skills_root/$name/SKILL.md"; fi
             if [ ! -f "$md" ]; then gone="$gone|MISSING:$name"; continue; fi
             for a in 交付前必要步骤 一致性/对齐核查 验证实跑 收口登记; do
                 grep -Fq "$a" "$md" 2>/dev/null || bad="$bad|$name:$a"

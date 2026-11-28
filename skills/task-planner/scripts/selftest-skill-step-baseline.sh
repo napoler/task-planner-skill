@@ -16,54 +16,58 @@ fail() { FAIL=$((FAIL + 1)); echo "[FAIL] $1 $2"; }
 REG="$SKILL_ROOT/config/step-baseline-registry.tsv"
 GATE_SRC="$SKILL_ROOT/scripts/check-complete.sh"
 
-# SB-01 注册表一致性：注册表存在；数据行（非 # 开头）数=22；每行三列；每个 skill 目录在 $SKILLS_ROOT 下存在。
+# SB-01 注册表一致性：注册表存在；数据行（非 # 开头）数>=33；每行>=3列；
+# 每行按 rel_path 规则解析目标文件存在。
 sb01_ok=1
 if [ ! -f "$REG" ]; then
   fail "SB-01" "注册表不存在: $REG"
   sb01_ok=0
 else
+  rows="$(grep -vc '^#' "$REG")"
   data_rows=()
   bad_cols=()
-  missing_dirs=()
-  while IFS=$'\t' read -r name kind hint; do
+  missing_files=()
+  while IFS=$'\t' read -r name kind hint rel; do
     case "$name" in ''|'#'*) continue ;; esac
     data_rows+=("$name")
     if [ -z "$kind" ] || [ -z "${hint+x}" ]; then
       bad_cols+=("$name")
     fi
-    if [ ! -d "$SKILLS_ROOT/$name" ]; then
-      missing_dirs+=("$name")
+    if [ -n "$rel" ] && [ "$rel" != "-" ]; then md="$SKILLS_ROOT/$rel"; else md="$SKILLS_ROOT/$name/SKILL.md"; fi
+    if [ ! -f "$md" ]; then
+      missing_files+=("$name:$md")
     fi
   done < "$REG"
   row_count=${#data_rows[@]}
-  if [ "$row_count" -ne 22 ]; then
-    fail "SB-01" "数据行数=$row_count (期望22)"
+  if [ "$rows" -lt 33 ] || [ "$row_count" -lt 33 ]; then
+    fail "SB-01" "数据行数=$rows (期望>=33)"
     sb01_ok=0
   fi
   if [ ${#bad_cols[@]} -ne 0 ]; then
-    fail "SB-01" "列数异常: ${bad_cols[*]}"
+    fail "SB-01" "列数异常(<3列): ${bad_cols[*]}"
     sb01_ok=0
   fi
-  if [ ${#missing_dirs[@]} -ne 0 ]; then
-    fail "SB-01" "缺失技能目录: ${missing_dirs[*]}"
+  if [ ${#missing_files[@]} -ne 0 ]; then
+    fail "SB-01" "缺失目标文件: ${missing_files[*]}"
     sb01_ok=0
   fi
   if [ "$sb01_ok" -eq 1 ]; then
-    pass "SB-01" "注册表存在, 数据行=22, 三列完整, 22个技能目录均存在"
+    pass "SB-01" "注册表存在, 数据行=$rows, >=3列完整, ${row_count}个目标文件均存在"
   fi
 fi
 
-# SB-02 四锚齐备：逐注册项 grep 四个锚词，全部命中；输出命中计数（应 22）。
+# SB-02 四锚齐备：逐注册项按 rel_path 解析目标文件 grep 四个锚词，全部命中；输出命中计数（应==rows）。
 sb02_ok=1
 hit_count=0
 anchors=("交付前必要步骤" "一致性/对齐核查" "验证实跑" "收口登记")
-while IFS=$'\t' read -r name kind hint; do
+sb02_rows="$(grep -vc '^#' "$REG" 2>/dev/null || echo 0)"
+while IFS=$'\t' read -r name kind hint rel; do
   case "$name" in ''|'#'*) continue ;; esac
-  md="$SKILLS_ROOT/$name/SKILL.md"
+  if [ -n "$rel" ] && [ "$rel" != "-" ]; then md="$SKILLS_ROOT/$rel"; else md="$SKILLS_ROOT/$name/SKILL.md"; fi
   all_hit=1
   for a in "${anchors[@]}"; do
     if ! grep -Fq "$a" "$md" 2>/dev/null; then
-      fail "SB-02" "缺锚 $name:$a"
+      fail "SB-02" "缺锚 $name:$a (file=$md)"
       sb02_ok=0
       all_hit=0
     fi
@@ -72,11 +76,11 @@ while IFS=$'\t' read -r name kind hint; do
     hit_count=$((hit_count + 1))
   fi
 done < "$REG"
-if [ "$sb02_ok" -eq 1 ] && [ "$hit_count" -eq 22 ]; then
-  pass "SB-02" "四锚齐备, 命中计数=$hit_count"
+if [ "$sb02_ok" -eq 1 ] && [ "$hit_count" -eq "$sb02_rows" ]; then
+  pass "SB-02" "四锚齐备, 命中计数=$hit_count/$sb02_rows"
 else
   if [ "$sb02_ok" -eq 1 ]; then
-    fail "SB-02" "命中计数=$hit_count (期望22)"
+    fail "SB-02" "命中计数=$hit_count (期望$sb02_rows)"
   fi
 fi
 
@@ -103,7 +107,7 @@ FX_ROOT="$TMP/fx/skills/task-planner"
 mkdir -p "$FX_ROOT/config" "$TMP/fx/skills/$mut_skill"
 cp "$SKILLS_ROOT/$mut_skill/SKILL.md" "$TMP/fx/skills/$mut_skill/SKILL.md"
 sed -i '/一致性\/对齐核查/d' "$TMP/fx/skills/$mut_skill/SKILL.md"
-printf '%s\t%s\t%s\n' "$mut_skill" "exec" "-" > "$FX_ROOT/config/step-baseline-registry.tsv"
+printf '%s\t%s\t%s\t%s\n' "$mut_skill" "exec" "-" "-" > "$FX_ROOT/config/step-baseline-registry.tsv"
 set +e
 sb04_out="$(step_baseline_gate enforce "$FX_ROOT" 2>&1)"
 sb04_rc=$?
@@ -148,7 +152,7 @@ fi
 MISS_ROOT="$TMP/missing/skills/task-planner"
 NOREG_ROOT="$TMP/noreg/skills/task-planner"
 mkdir -p "$MISS_ROOT/config" "$NOREG_ROOT/config"
-printf '%s\t%s\t%s\n' "no-such-skill-xyz" "exec" "-" > "$MISS_ROOT/config/step-baseline-registry.tsv"
+printf '%s\t%s\t%s\t%s\n' "no-such-skill-xyz" "exec" "-" "-" > "$MISS_ROOT/config/step-baseline-registry.tsv"
 set +e
 sb06_miss_out="$(step_baseline_gate enforce "$MISS_ROOT" 2>&1)"
 sb06_miss_rc=$?
