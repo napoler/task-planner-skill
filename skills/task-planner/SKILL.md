@@ -168,6 +168,7 @@ Rules 1-117 全集索引：**核心在位 20 条**（1,2,3,5,19,20,26,51,62,66,8
   → planctl 四件套与备份恢复细则（按需加载）→ 详见 references/plan-workflow-details.md §planctl-four-piece；触发：需要 planctl init/render/backup/restore 全流程或迁移期说明时；关键词：planctl 四件套 render backup restore
   → 脚本索引细则（按需加载）→ 详见 references/plan-workflow-details.md §script-index；触发：查找 task-planner scripts/ 下某脚本用途、入口参数或调用时机时；关键词：脚本索引 scripts 用途 参数
 
+修改完成后强制对齐：逐项核对关联面四族+部署位+引用面，终验强制对齐核查留痕（对齐核查）。
 ## References
 
 | 文档 | 用途 |
