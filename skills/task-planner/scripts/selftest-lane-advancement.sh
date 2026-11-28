@@ -12,6 +12,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CRIT="$SKILL_ROOT/references/critical-rules.md"
 # [task-v171 回归修复 2026-10-12 媒体域搬迁] Rule 49（单元线多路并行推进）属 media-planner 域，原文已迁至
@@ -126,11 +127,11 @@ fi
 #   根因：主 label 口径随分层架构切换（核心 12 条+10 卫星）；纪元演进链 v144→v166→v169→v171 的第四次切换。
 #   修法：主锚改 '1-8[0134]'（≥1；task-v170 并集 max 口径）；'1-39'/'1-40' 负断言保持不动（旧主 label 变体仍须零残留）。
 # [2026-10-10 task-v160-v169 纪元演进史] 保留如上（1-65→1-72→宽容 7[4-9]→1-80 各阶段）；本轮为主 label 口径切换。
-# [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 主锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（负断言 1-39/1-40 不动）
-# [2026-11-29 task-skill-step-baseline-20261129] 纪元 1-120（Rule 120 落地），主锚窗口追加 12[0-9]；负断言 1-39 不动。
-n="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" || true)"
+# [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 主锚旧字面→plan_epoch_regex() 窗口（负断言 1-39/1-40 不动）
+# [2026-11-29 task-skill-step-baseline-20261129] 纪元 1-120（Rule 120 落地），主锚窗口追加 12[0-9]；负断言 1-39 不动；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
+n="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
 m="$(grep -c '1-39' "$SKILLMD" || true)"
-if [ "$n" -ge 1 ] && [ "$m" -eq 0 ]; then ok 12 "SKILL.md 主锚 '1-(8x|9x|10x)' 全集口径 ≥1（1-80..101 宽窗）且 '1-39' 变体 0（SR-07 同步演进）"; else bad 12 "SKILL.md 主锚漂移（'1-101'全集锚=$n 应 ≥1 / 1-39=$m 应 0）"; fi
+if [ "$n" -ge 1 ] && [ "$m" -eq 0 ]; then ok 12 "SKILL.md 主锚 '$(plan_epoch_regex)' 全集口径 ≥1（纪元窗由 plan_epoch_regex() 派生）且 '1-39' 变体 0（SR-07 同步演进）"; else bad 12 "SKILL.md 主锚漂移（纪元锚=$n 应 ≥1 / 1-39=$m 应 0）"; fi
 # [2026-10-10 task-v160 合并并集: 取 v160 宽容锚，Rule 72 落地 1-72 纪元]
 # [2026-10-10 task-v163 级联: SKILL 计数演进 1-72→1-75（Rule 75 落地）, 主锚宽容正则扩 7[0-5] 纪元，判据 ≥1 不减]
 # [2026-10-10 task-v162 合并并集演进] '1-71'→'1-74'：task-v162 Rule 74（变更吸收三判）合流落地，SKILL 章节引言行最终态 1-74，字面锚同步（A 类机械替换）——v163 主断言演进为宽容正则后保留本注释（AD-12 _pin_lit 'Critical Rules 1-74' 历史字面在位）
@@ -142,12 +143,14 @@ n="$(grep -c '1-40' "$SKILLMD" || true)"
 if [ "$n" -eq 0 ]; then ok 13 "SKILL.md '1-40' 变体命中 0（负断言成立）"; else bad 13 "SKILL.md '1-40' 变体命中=$n（应 =0，主锚漂移）"; fi
 
 # LA-14 零新 config 键——properties 键数 = 44（[2026-10-08 task-v144 合并级联] 40→42；[task-perf-opt] 42→44：v145 合法新增 2 键 + task-perf-opt 合法新增 smart_inject_type_gate+selftest_parallel_mode 2 键；同 TS-12 口径；jq 缺失打 SKIPPED 不 FAIL）
-# What：断言 config.json .properties 顶层键数保持 44（Rule 49 判定面纯 LLM 行为 + 静态守护，零机器触发面，故 Rule 49 自身不得新增 config 键；基线含 v145 合法新增的 2 键 + task-perf-opt 合法新增的 smart_inject_type_gate+selftest_parallel_mode 2 键）。
-# Why：49.5 承诺"零新 config 键"——键数偏离 44 = 有人给单元线推进加了机器门控键，突破 43.4/44.4/47.4 既定零新键范式，属机制漂移（需走 36 条款流程）。task-perf-opt 的 2 键为合法 opt-in 性能开关（Change #5/#11 明确新增）。
+# What：断言 config.json .properties 顶层键数保持 plan_config_key_count()（Rule 49 判定面纯 LLM 行为 + 静态守护，零机器触发面，故 Rule 49 自身不得新增 config 键；基线含 v145 合法新增的 2 键 + task-perf-opt 合法新增的 smart_inject_type_gate+selftest_parallel_mode 2 键）。
+# Why：49.5 承诺"零新 config 键"——键数偏离基线 = 有人给单元线推进加了机器门控键，突破 43.4/44.4/47.4 既定零新键范式，属机制漂移（需走 36 条款流程）。task-perf-opt 的 2 键为合法 opt-in 性能开关（Change #5/#11 明确新增）。
 #      jq 缺失 fail-open 打 SKIPPED（沿用 MD-08/R-12 先例：无 jq 属环境降级非内容漂移，不误报 FAIL；打印提示行非静默）。
+# [task-skill-step-followup-20261129] 改读 plan_config_key_count() 单一数值源
+_KC="$(plan_config_key_count)"
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq '.properties | length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "55" ]; then ok 14 "config.json properties 键数 55（基线含 v145 2 键 + task-perf-opt 2 键 + task-v172 合法新增 2 键；P-01 evidence_anchor_enforce 46→47；align_anchor_enforce 53→54；step_baseline_enforce 54→55）"; else bad 14 "config.json properties 键数=$keys（应 55，未授权新键）"; fi # [task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55（Rule 120）
+  if [ "$keys" = "$_KC" ]; then ok 14 "config.json properties 键数 $_KC（基线含 v145 2 键 + task-perf-opt 2 键 + task-v172 合法新增 2 键；P-01 evidence_anchor_enforce 46→47；align_anchor_enforce 53→54；step_baseline_enforce 54→55）"; else bad 14 "config.json properties 键数=$keys（应 $_KC，未授权新键）"; fi # [task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55（Rule 120）
 else
   printf 'LA-14 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi

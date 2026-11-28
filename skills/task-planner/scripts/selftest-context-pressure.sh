@@ -9,6 +9,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 CRIT="$SKILL_ROOT/references/critical-rules.md"
@@ -101,8 +102,8 @@ else
 fi
 
 # CP-07 [2026-11-28 FIX-1（模式 A，SKILL 瘦身后纪元演进）] SKILL 全集纪元锚匹配当前索引，并保留卫星路由表/Rule 80 触点锚；Rule 69 归属检查改为卫星路由表 discipline 行含 "69".
-c1=$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILL_MD")
-c2=$(grep -cE 'Rules 1-117|Rules 1-120|Rules 1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9]) 全集|1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9]) 全集' "$SKILL_MD")
+c1=$(grep -cE "$(plan_epoch_regex)" "$SKILL_MD")
+c2=$(grep -cE "Rules 1-117|Rules 1-120|Rules $(plan_epoch_regex) 全集|$(plan_epoch_regex) 全集" "$SKILL_MD")
 c3=$(grep -cE '^\| task-discipline \|' "$SKILL_MD")
 # [2026-11-28 FIX-1] Rule 69 不再在 SKILL.md 正文露出，改为检查卫星路由表 discipline 行是否包含 69
 disc_row=$(grep -E '^\| task-discipline \|' "$SKILL_MD" | head -1)
@@ -132,12 +133,13 @@ else
   bad "CP-08" "registry 不含 selftest-context-pressure"
 fi
 
-# CP-09: jq '.properties|length' config.json =53（P-01 新增 evidence_anchor_enforce 46→47；[task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐））
+# CP-09: jq '.properties|length' config.json =$(plan_config_key_count)（P-01 新增 evidence_anchor_enforce 46→47；[task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐））
 props=$(jq '.properties|length' "$CONFIG" 2>/dev/null)
-if [ "$props" -eq 55 ]; then  # [task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐）; [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55
-    ok "CP-09" "config properties=$props=55"
+expect_keys="$(plan_config_key_count)"
+if [ "$props" -eq "$expect_keys" ]; then  # [task-v184-S2b] 键数 47→53（S1 引号形态级联漏网补齐）; [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] 合法新增 step_baseline_enforce 1 键 54→55
+    ok "CP-09" "config properties=$props=$expect_keys"
 else
-    bad "CP-09" "config properties=$props≠55"
+    bad "CP-09" "config properties=$props≠$expect_keys"
 fi
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS + FAIL))" "$PASS" "$FAIL"

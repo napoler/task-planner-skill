@@ -29,6 +29,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CRIT="$SKILL_ROOT/references/critical-rules.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 54（执行诚实性与即时执行纪律）与 EH-13 语境负断言涉及的
@@ -103,7 +104,7 @@ x="$(grep -cE '^\| task-discipline \|' "$SKILLMD" || true)"
 y="$(grep -cE '^### 54 ' "$CRIT_D" || true)"
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])
 # [task-skill-step-baseline-20261129] 纪元/键数级联：扩 12[0-9] 窗口覆盖 1-120，保留旧窗口只扩上界
-z="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" || true)"
+z="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
 if [ "$x" -eq 1 ] && [ "$y" -eq 1 ] && [ "$z" -ge 1 ]; then
   ok 09 "SKILL.md 卫星路由表 discipline 行=1 ∧ CRIT_D Rule 54 标题=1 ∧ 全集 '1-(8x|9x|10x|12x)'=$z≥1（1-80..120 宽窗；C38/Rule54 摘要面瘦身后由路由表+标题锚承载）"
 else

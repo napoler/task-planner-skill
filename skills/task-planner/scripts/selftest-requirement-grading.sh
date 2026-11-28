@@ -17,6 +17,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # [task-v171 回归修复 2026-10-12 媒体域搬迁] Rule 50（内容要求权重分级与评级）属 media-planner 域，原文已迁至
 #   skills/media-planner/references/critical-rules-media.md；本脚本 CRIT 全部用法（L34 标题/L44 子条/L51 泪痣例）
@@ -94,23 +95,25 @@ fi
 #   根因：非核心域规则摘要 bullet 随瘦身移除；SKILL 侧路由面=frontmatter+路由表双载体。
 #   修法：全集锚改 '1-80'；路由面锚改 'Rule 47,49,50' 枚举 ≥2（双载体缺一即 FAIL，守护语义不降）。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚 1-[89][0-9]→1-[89][0-9]\|1-10[0-9]\|1-11[0-9]（字面 grep BRE 并联，紧 1-10 前缀防 RPN>100 类 incidental 命中）
-# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120
-if grep -q '1-[89][0-9]\|1-1[012][0-9]' "$SKILLMD" && [ "$(grep -cF 'Rule 47,49,50' "$SKILLMD" || true)" -ge 2 ]; then  # [task-v173] 1-[89][0-9]→1-[89][0-9]（Rule 84 加入，纪元扩展覆盖 1-84）[2026-11-04 task-crossprojauth R2/R3: 纪元 1-101 四位顶字面, 并联 1-10[0-9] 分支] [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽, 并联 1-11[0-9] 分支]; [task-skill-step-baseline-20261129] 并联 12x
-  ok 06 "SKILL.md 全集 '1-(8x|9x|10x|12x)' 在位（1-80..120 宽窗）∧ 'Rule 47,49,50' 枚举 ≥2（frontmatter+路由表双载体）"
+# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
+if grep -qE "$(plan_epoch_regex)" "$SKILLMD" && [ "$(grep -cF 'Rule 47,49,50' "$SKILLMD" || true)" -ge 2 ]; then  # [task-v173] 1-[89][0-9]→1-[89][0-9]（Rule 84 加入，纪元扩展覆盖 1-84）[2026-11-04 task-crossprojauth R2/R3: 纪元 1-101 四位顶字面, 并联 1-10[0-9] 分支] [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽, 并联 1-11[0-9] 分支]; [task-skill-step-baseline-20261129] 并联 12x
+  ok 06 "SKILL.md 全集 '$(plan_epoch_regex)' 在位（纪元窗由 plan_epoch_regex() 派生）∧ 'Rule 47,49,50' 枚举 ≥2（frontmatter+路由表双载体）"
 else
   n="$(grep -cF 'Rule 47,49,50' "$SKILLMD" || true)"
-  bad 06 "SKILL.md 路由面锚缺失（'1-120'全集宽窗 或 'Rule 47,49,50' 命中=$n <2）"
+  bad 06 "SKILL.md 路由面锚缺失（纪元锚或 'Rule 47,49,50' 命中=$n <2）"
 fi
 
 # RG-07 零新 config 键——properties 键数 = 42（同 43.4/44.4/47.4 口径；jq 缺失打 SKIPPED 不 FAIL）
 # [2026-10-08 task-v144 合并级联: v145 新增 2 键(config=42),FF 守护 42 为准,旧定数 40→42]
 # [task-skill-step-baseline-20261129] 纪元/键数级联：合法新增 step_baseline_enforce 1 键 54→55
-# What：断言 config.json .properties 顶层键数保持 42（Rule 50 判定面=LLM 行为 + 静态守护，零机器触发面）。
+# What：断言 config.json .properties 顶层键数保持 plan_config_key_count()（Rule 50 判定面=LLM 行为 + 静态守护，零机器触发面）。
 # Why：50.6 承诺"零新 config 键"——键数膨胀 = 有人给分级评级加了机器门控键，突破 43.4/44.4/47.4 零新键范式，
 #      属机制漂移（需走 Rule 36 条款流程）；jq 缺失 fail-open 打 SKIPPED（无 jq 属环境降级非内容漂移，不误报 FAIL）。
+# [task-skill-step-followup-20261129] 改读 plan_config_key_count() 单一数值源
+_KC="$(plan_config_key_count)"
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq '.properties | length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "55" ]; then ok 07 "config.json properties 键数 55（task-v172 合法新增 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；step_baseline_enforce 54→55）"; else bad 07 "config.json properties 键数=$keys（应 55，未授权新键）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] step_baseline_enforce 54→55
+  if [ "$keys" = "$_KC" ]; then ok 07 "config.json properties 键数 $_KC（task-v172 合法新增 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；step_baseline_enforce 54→55）"; else bad 07 "config.json properties 键数=$keys（应 $_KC，未授权新键）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] step_baseline_enforce 54→55
 else
   printf 'RG-07 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi

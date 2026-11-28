@@ -29,6 +29,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CRIT="$SKILL_ROOT/references/critical-rules.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 41（问题自主消解与升级纪律）属纪律域，原文已迁至
@@ -97,7 +98,7 @@ if [ "$n" -ge 1 ] && [ "$c" -eq 1 ]; then ok 06 "SKILL.md 路由表 discipline �
 #   'Critical Rules 1-[7-8][0-9]'（区间字面）零命中；随动演进为 '1-80' 全集口径锚（SR-07/TS-05/LA-12/RC-11 同批切换），1-39=0 负断言不动。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（1-39 负断言不动）
 # [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120
-a="$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" || true)"
+a="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
 b="$(grep -c '1-39' "$SKILLMD" || true)"
 if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 07 "SKILL.md 字面锚 '1-(8x|9x|10x|12x)' 全集口径≥1（1-80..120 宽窗）且 1-39=0"; else bad 07 "SKILL.md 字面锚漂移（'1-120'全集锚=$a 应 ≥1 / 1-39=$b 应 0）"; fi
 # [2026-10-10 task-v160 合并并集: 取 v160 宽容锚，Rule 72 落地 1-72 纪元]
@@ -116,7 +117,7 @@ if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 07 "SKILL.md 字面锚 '1-(8x|9x|10
 #   ^40\. 六子条本体随 Rule 40 迁 plan-collab-router（CRIT→CRIT_C）。宽容锚演进史（v131..v169）保留如上。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] SR-08 全集锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（^40\. 六子条=6 断言不动）
 # [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120
-if [ "$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" || true)" -ge 1 ] && [ "$(grep -c '^40\.' "$CRIT_C" || true)" -eq 6 ]; then
+if [ "$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)" -ge 1 ] && [ "$(grep -c '^40\.' "$CRIT_C" || true)" -eq 6 ]; then
   ok 08 "SKILL.md '1-(8x|9x|10x|12x)' 全集口径锚（1-80..120 宽窗）+ CRIT_C Rule 40 六子条 = 6（共存零损伤）"
 else
   bad 08 "Rule 40/41 共存锚损伤（'1-120'全集宽窗缺失或 CRIT_C ^40\. 子条数 ≠6）"
@@ -125,7 +126,7 @@ fi
 # [task-skill-step-baseline-20261129] 纪元/键数级联：合法新增 step_baseline_enforce 1 键 54→55
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq -r '.properties|keys|length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "55" ]; then ok 09 "config.json properties 键数 55（v145 2 键 + task-v172 合法新增 2 键；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；step_baseline_enforce 54→55）"; else bad 09 "config.json properties 键数=$keys（应 55）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] step_baseline_enforce 54→55
+  if [ "$keys" = "$(plan_config_key_count)" ]; then ok 09 "config.json properties 键数 $(plan_config_key_count)（v145 2 键 + task-v172 合法新增 2 键；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；step_baseline_enforce 54→55）"; else bad 09 "config.json properties 键数=$keys（应 $(plan_config_key_count)）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] step_baseline_enforce 54→55
 else
   printf 'SR-09 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi

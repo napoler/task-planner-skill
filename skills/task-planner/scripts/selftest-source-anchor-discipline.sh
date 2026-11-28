@@ -8,6 +8,8 @@
 set -u
 
 SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 RULES="$SKILL_ROOT/references/critical-rules.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 71（无源不写·空段占位·写必带锚）属纪律域，原文已迁至
 #   skills/task-discipline/references/critical-rules-discipline.md（核心 critical-rules.md 只剩 11 条核心规则）；
@@ -48,7 +50,7 @@ chk "SA-06" "71.7 行含「零新 config 键」与「机器边界如实披露」
 # [2026-10-10 task-v163/v162/v166 级联演进史] 保留如上；本轮为 v171 分层口径切换。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集计数锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（≥2 不变）
 # [task-skill-step-baseline-20261129] 纪元/键数级联：规则纪元 1-117→1-120，上界扩 12[0-9]
-chk "SA-07" "SKILL.md 卫星路由表 task-discipline 行 + CRIT_D 71.1 条款本体 + '1-(8x|9x|10x|12x)' 全集计数 ≥2（1-80..120 宽窗）" "grep -qE '^\| task-discipline \|' \"\$SKILL\" && grep -qE '^71\.1 ' \"\$CRIT_D\" && test \$(grep -cE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])' \"\$SKILL\") -ge 2"
+chk "SA-07" "SKILL.md 卫星路由表 task-discipline 行 + CRIT_D 71.1 条款本体 + '1-(8x|9x|10x|12x)' 全集计数 ≥2（1-80..120 宽窗）" "grep -qE '^\| task-discipline \|' \"\$SKILL\" && grep -qE '^71\.1 ' \"\$CRIT_D\" && test \$(grep -cE '$(plan_epoch_regex)' \"\$SKILL\") -ge 2"
 # [2026-10-10 task-v163 级联: SKILL 计数演进 1-72→1-75（Rule 75 落地）, 计数锚 1-7[12]→1-7[125]（容忍 71/72/75 纪元），判据 ≥2 不减]
 # [2026-10-10 task-v162 合并并集演进] 钉值锚形态 grep -cF '1-74'（Rule 74 落地）保留为历史记录字面（AD-12 _pin_lit 兼容），主断言由 v163 级联扩为 1-7[125] 宽容族]
 # SA-08 dispatch 模板防幻觉契约段 + 五问回溯行

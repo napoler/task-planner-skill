@@ -12,6 +12,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # [task-v171 回归修复 2026-10-12 规则分层搬迁] Rule 47 归属 media-planner(CRIT_M)、Rule 21.1b 归属 task-dispatch(CRIT_DP)；
 #   MD-03/04/05 旧 SKILL.md 子代理路由表三行随 S33 瘦身移除, 分别改指:
@@ -84,12 +85,14 @@ if [ "$n" -ge 1 ]; then ok 07 "template-mapping.md §十「媒体制作族」特
 # MD-08 零新 config 键——properties 键数 = 42（同 reliability-institution R-12 口径；jq 缺失打 SKIPPED 不 FAIL）
 # [2026-10-08 task-v144 合并级联: v145 新增 2 键(config=42),FF 守护 42 为准,旧定数 40→42]
 # [task-skill-step-baseline-20261129] 纪元/键数级联：合法新增 step_baseline_enforce 1 键 54→55
-# What：断言 config.json .properties 顶层键数保持 42（Rule 47 判定面纯 LLM 行为 + 静态守护，零机器触发面，故不得新增 config 键）。
+# What：断言 config.json .properties 顶层键数保持 plan_config_key_count()（Rule 47 判定面纯 LLM 行为 + 静态守护，零机器触发面，故不得新增 config 键）。
 # Why：47.4 承诺"零新 config 键"——键数膨胀 = 有人给媒体派发加了机器门控键，突破 43.4/44.4 既定零新键范式，属机制漂移（需走 36 条款流程）。
 #      jq 缺失 fail-open 打 SKIPPED（沿用 R-12 先例：无 jq 属环境降级非内容漂移，不误报 FAIL）。
+# [task-skill-step-followup-20261129] 改读 plan_config_key_count() 单一数值源
+_KC="$(plan_config_key_count)"
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq -r '.properties|keys|length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "55" ]; then ok 08 "config.json properties 键数 55（task-v172 合法新增 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；step_baseline_enforce 54→55）"; else bad 08 "config.json properties 键数=$keys（应 55，未授权新键）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] step_baseline_enforce 54→55
+  if [ "$keys" = "$_KC" ]; then ok 08 "config.json properties 键数 $_KC（task-v172 合法新增 2 键 44→46；P-01 合法新增 evidence_anchor_enforce 1 键 46→47；step_baseline_enforce 54→55）"; else bad 08 "config.json properties 键数=$keys（应 $_KC，未授权新键）"; fi # [task-align-mandatory-step-20261123] 合法新增 align_anchor_enforce 1 键 53→54; [task-skill-step-baseline-20261129] step_baseline_enforce 54→55
 else
   printf 'MD-08 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi

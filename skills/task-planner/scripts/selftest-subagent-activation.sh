@@ -23,6 +23,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 DISPATCH="$SKILL_ROOT/../task-dispatch/references/critical-rules-dispatch.md"
 CRIT_C="$SKILL_ROOT/references/critical-rules.md"
@@ -63,7 +64,7 @@ if grep -q '96\.6' "$DISPATCH" && grep -qF '执行强化层' "$DISPATCH"; then o
 if grep -qF '52,59,68,96' "$CRIT_C"; then ok 10 "核心 critical-rules.md 卫星枚举扩员至 96"; else bad 10 "核心卫星枚举缺 96（task-dispatch 路由行）"; fi
 # SA-11 SKILL.md 纪元窗 1-(8x|9x|10x|12x) ≥3
 # [task-skill-step-baseline-20261129] 纪元/键数级联：规则纪元 1-117→1-120，上界扩 12[0-9]
-sa11="$(cntE '1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]|12[0-9])([^0-9]|$)' "$SKILLMD")"
+sa11="$(cntE "$(plan_epoch_regex)([^0-9]|$)" "$SKILLMD")"
 if [ "${sa11:-0}" -ge 3 ]; then ok 11 "SKILL.md 纪元窗 1-(8x|9x|10x|12x)=${sa11:-0} 处（≥3）"; else bad 11 "SKILL.md 纪元窗 1-(8x|9x|10x|12x) 仅 ${sa11:-0} 处（需 ≥3: frontmatter/正文/References）"; fi
 # SA-12 卫星枚举 ,96 + 其余 84 条（各 ≥2）[2026-11-02 task-lazy-escalation-20261102 纪元级联随动：79→80，Rule 97 并入纪律域后全集计数上移；2026-11-03 task-ctxcorrect-20261103 80→81；2026-11-04 task-crossprojauth-20261104 81→82，Rule 99 并入纪律域；2026-11-04 task-crossprojauth-20261104-R2 82→83，Rule 100 并入纪律域；2026-11-04 task-crossprojauth-20261104-R3 83→84，Rule 101 并入纪律域]
 sa12a="$(cnt '52,59,68,96' "$SKILLMD")"; sa12b="$(cntE '其余 [89][0-9] 条' "$SKILLMD")"

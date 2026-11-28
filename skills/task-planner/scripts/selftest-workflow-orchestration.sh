@@ -29,6 +29,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # [task-v171 回归修复 2026-10-12 协同域搬迁] Rule 39（动态工作流编排）属 plan-collab-router 域，原文已迁至
 #   skills/plan-collab-router/references/critical-rules-collab.md；本脚本 CRIT 全部 11 处用法（WF-01..06/WF-13
@@ -94,7 +95,7 @@ if [ "$res" -eq 0 ]; then ok 11 "Rules 1-38 残留 0"; else bad 11 "Rules 1-38 �
 # [task-skill-step-baseline-20261129] 纪元/键数级联：合法新增 step_baseline_enforce 1 键 54→55
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq -r '.properties|keys|length' "$CONFIG" 2>/dev/null || true)"
-  if [ "$keys" = "55" ]; then ok 12 "config.json properties 键数 55（task-skill-step-baseline-20261129 合法新增 step_baseline_enforce 1 键 54→55）"; else bad 12 "config.json properties 键数=$keys（应 55）"; fi
+  if [ "$keys" = "$(plan_config_key_count)" ]; then ok 12 "config.json properties 键数 $(plan_config_key_count)（task-skill-step-baseline-20261129 合法新增 step_baseline_enforce 1 键 54→55）"; else bad 12 "config.json properties 键数=$keys（应 $(plan_config_key_count)）"; fi
 else
   printf 'WF-12 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi
