@@ -11,7 +11,7 @@ ROOT="$SCRIPT_DIR/.."                       # <repo-root>/skills/task-planner
 # [task-v095 P5] skill-collaboration.md 迁至卫星 plan-collab-router，COLLAB 路径跟随迁移
 COLLAB="$ROOT/../plan-collab-router/references/skill-collaboration.md"
 SKILL="$ROOT/SKILL.md"
-CRULES="$ROOT/references/critical-rules.md"
+CRULES="$ROOT/critical-rules.full.md"
 CONFIG="$ROOT/config.json"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] 现象: T6a/T6b FAIL(grep 目标文件不存在)｜
 # 根因: subagent-fallback.sh 随派发域迁至 skills/task-dispatch/scripts, 旧写法 $SCRIPT_DIR/../task-dispatch
@@ -49,7 +49,7 @@ t "T2b skill-collaboration.md 引用 ≥2 (SKILL+PWD)" bash -c "[ \"\$(($(grep -
 t "T3 SKILL 含 comet 路由 ∧ COLLAB 含 任意 3 项" bash -c "grep -q 'comet' '$SKILL' && grep -q '任意 3 项' '$COLLAB'"
 
 # T4 [task-v171 派发域搬迁] critical-rules.md → DISP_RULES（Rule 22.3.x/22.4 迁 critical-rules-dispatch.md）
-CRULES_DISP="$ROOT/../task-dispatch/references/critical-rules-dispatch.md"
+CRULES_DISP="$ROOT/../task-dispatch/critical-rules-dispatch.full.md"
 L_2231=$(grep -n '^22\.3\.1' "$CRULES_DISP" | head -1 | cut -d: -f1)
 L_2233=$(grep -n '^22\.3\.3' "$CRULES_DISP" | head -1 | cut -d: -f1)
 L_224=$(grep -n '^22\.4 ' "$CRULES_DISP" | head -1 | cut -d: -f1)
@@ -117,18 +117,18 @@ t "T12b collab 矩阵 browser-use 行" grep -q 'browser-use（嵌入，网页访
 
 # T13: [2026-11-23 task-todo-default-engine-20261123 S9] B6 引擎检测锚守护（防基线组 B6 契约被静默删）
 # Why: B6「建 todo 时检测引擎适配性」由双载体承载——契约面 $ROOT/references/todo-sync.md 与
-#   语义面 Rule 106.5($ROOT/../task-discipline/references/critical-rules-discipline.md)；任一被删都会使
+#   语义面 Rule 106.5($ROOT/../task-discipline/critical-rules-discipline.full.md)；任一被删都会使
 #   该纪律失去可机械验证的落点，故加 grep 断言锁定 B6 字面在位（沿用脚本 t() 框架，不新增守护脚本）。
 #   路径解析：ROOT=skills/task-planner（见脚本头 ROOT 变量定义），task-discipline 与其同级，故 $ROOT/../task-discipline。
 t "T13a todo-sync 含 B6 引擎检测" grep -q 'B6' "$ROOT/references/todo-sync.md"
-t "T13b Rule106.5 含 B6" grep -q 'B6' "$ROOT/../task-discipline/references/critical-rules-discipline.md"
+t "T13b Rule106.5 含 B6" grep -q 'B6' "$ROOT/../task-discipline/critical-rules-discipline.full.md"
 
 # [2026-11-24 task-session-regression-20261124 S11/S28] B9/B10/B11 契约面+语义面双锚守护
 # Why: B9/B10/B11 的契约唯一事实源在 todo-sync.md、语义锚在 task-discipline 的 Rule 106.5；
 #   任一侧被静默删改，基线机制就只剩脚本而失去可机械核对的条款。沿用 t() 框架与 grep -qF 具体
 #   字面，避免 grep -q 'B9' 这类宽泛命中造成假通过。
 t "T13c todo-sync 含 B9/B10/B11 三字面 + sidecar 证据判据" bash -c "grep -qF 'B9 基线快照/B10 检查点/B11 差异处置' '$ROOT/references/todo-sync.md' && grep -qF 'sidecar 证据' '$ROOT/references/todo-sync.md' && grep -qF '.git-baseline.json' '$ROOT/references/todo-sync.md'"
-t "T13d Rule106.5 段含 B9/B10/B11 语义锚 + MK 必保清单义务" bash -c "seg=\"\$(sed -n '/^106\.5 /,/^106\.6 /p' '$ROOT/../task-discipline/references/critical-rules-discipline.md')\"; printf '%s\n' \"\$seg\" | grep -qF 'B9/B10/B11 语义与门禁挂钩' && printf '%s\n' \"\$seg\" | grep -qF '必保清单义务' && printf '%s\n' \"\$seg\" | grep -qF 'MK<n>'"
+t "T13d Rule106.5 段含 B9/B10/B11 语义锚 + MK 必保清单义务" bash -c "seg=\"\$(sed -n '/^106\.5 /,/^106\.6 /p' '$ROOT/../task-discipline/critical-rules-discipline.full.md')\"; printf '%s\n' \"\$seg\" | grep -qF 'B9/B10/B11 语义与门禁挂钩' && printf '%s\n' \"\$seg\" | grep -qF '必保清单义务' && printf '%s\n' \"\$seg\" | grep -qF 'MK<n>'"
 
 # ── 汇总 ──
 TOTAL=$((PASS + FAIL))

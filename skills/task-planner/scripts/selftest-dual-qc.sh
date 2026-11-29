@@ -28,7 +28,7 @@ TP_ROOT="$SKILL_ROOT"
 DISPATCH_ROOT="$(cd "$TP_ROOT/../task-dispatch" && pwd)"
 VG_ROOT="$(cd "$TP_ROOT/../verification-gate" && pwd)"
 
-CR_DISPATCH="$DISPATCH_ROOT/references/critical-rules-dispatch.md"
+CR_DISPATCH="$DISPATCH_ROOT/critical-rules-dispatch.full.md"
 CR_VERIF="$VG_ROOT/references/critical-rules-verification.md"
 SKILLMD="$TP_ROOT/SKILL.md"
 TPL_DISP="$TP_ROOT/templates/subagent_dispatch.md"

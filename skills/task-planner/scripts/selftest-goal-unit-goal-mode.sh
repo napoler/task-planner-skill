@@ -42,7 +42,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 TPL="$SKILL_ROOT/templates/task_plan.md"
 CONFIG="$SKILL_ROOT/config.json"

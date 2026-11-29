@@ -4,7 +4,7 @@
 # What（守护对象 + 运行方式）:
 #   静态断言 task-v145 全链落点在位（对齐 selftest-iteration-persistence.sh / selftest-execution-honesty.sh 范式），
 #   共 18 条编号断言 FF-01..FF-18：
-#     · references/critical-rules.md（Rule 62 条款本体，FF-01..FF-06）:
+#     · critical-rules.full.md（Rule 62 条款本体，FF-01..FF-06）:
 #         FF-01 `^### Rule 62 ` 标题=1；FF-02 `^62\.[1-6] ` 六子条=6；FF-03 判例注释含 task-v145（来源任务锚）≥1（2026-11-28 归一：核心规则标题统一为 ### Rule N 形态）
 #         FF-04 62.2 语义内核锚「不可收窄」≥1 且「叠加义务」≥1（防「标题在但正文被裁」死文变体）
 #         FF-05 62.3 双落盘语义锚「双落盘」≥1 且「kb:§N」≥1（Handoff 双锚 schema 内核）
@@ -47,7 +47,7 @@
 set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
-CR="$SCRIPT_DIR/../references/critical-rules.md"
+CR="$SCRIPT_DIR/../critical-rules.full.md"
 SKILL="$SCRIPT_DIR/../SKILL.md"
 TPL="$SCRIPT_DIR/../templates/subagent_dispatch.md"
 CD_="$SCRIPT_DIR/check-dispatch.sh"

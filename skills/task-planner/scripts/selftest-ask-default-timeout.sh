@@ -20,11 +20,11 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 44（用户选择点默认项与自动超时）属纪律域，原文已迁至
-#   skills/task-discipline/references/critical-rules-discipline.md（核心 critical-rules.md 只剩 11 条核心规则），
+#   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
 #   RT-01/02/03/08/10/11 的 CRIT 断言改指 CRIT_D；CRIT 保留指向核心。断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"
 TPL="$SKILL_ROOT/templates/task_plan.md"

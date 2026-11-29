@@ -16,11 +16,11 @@ SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 LIB="$SKILL_ROOT/../task-dispatch/references/split-pattern-library.md"
 # [task-v171 回归修复 2026-10-12 规则分层搬迁] 现象: SP-04..07 FAIL(21.6 子条/### 22 头/21.1b/21.4 关键句在核心已不存在)｜
 # 根因: P7 核心瘦身后 Rule 21/22 归属 task-dispatch, 断言锚仍指核心 critical-rules.md｜
-# 修法: CRIT 改指 CRIT_DP(task-dispatch/references/critical-rules-dispatch.md); SP-08 的 SKILL.md ≥3 接线随
+# 修法: CRIT 改指 CRIT_DP(task-dispatch/critical-rules-dispatch.full.md); SP-08 的 SKILL.md ≥3 接线随
 #   S33 瘦身合并为单入口, 改双 SKILL.md 各 ≥1(task-planner 派发纪律指针行 + task-dispatch 卫星展开面)
-CRIT_DP="$SKILL_ROOT/../task-dispatch/references/critical-rules-dispatch.md"
+CRIT_DP="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
 DP_SKILL="$SKILL_ROOT/../task-dispatch/SKILL.md"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 DISP="$SKILL_ROOT/templates/subagent_dispatch.md"
 

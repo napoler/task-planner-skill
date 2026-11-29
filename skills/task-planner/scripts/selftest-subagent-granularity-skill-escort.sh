@@ -48,9 +48,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # SKILL_ROOT 支持 env 覆盖（SG_SKILL_ROOT）：负断言自测时指向临时破坏副本目录，worktree 本体零触碰；默认=脚本上级目录
 SKILL_ROOT="${SG_SKILL_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] Rule 59（子代理拆分粒度硬门与技能伴飞纪律）属 task-dispatch 域，
-#   原文已迁至 skills/task-dispatch/references/critical-rules-dispatch.md；本脚本 CRIT 全部 9 处用法
+#   原文已迁至 skills/task-dispatch/critical-rules-dispatch.full.md；本脚本 CRIT 全部 9 处用法
 #   （SG-01..SG-11 条款本体断言）均为 Rule 59 断言、无核心域用途（已逐行核实），CRIT 改指派发域文件，断言语义零改动。
-CRIT="$SKILL_ROOT/../task-dispatch/references/critical-rules-dispatch.md"
+CRIT="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
 TPLAN="$SKILL_ROOT/templates/task_plan.md"
 KBRIEF="$SKILL_ROOT/templates/knowledge-brief.md"
 DISP="$SKILL_ROOT/templates/subagent_dispatch.md"

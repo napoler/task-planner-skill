@@ -4,7 +4,7 @@
 # What（守护对象 + 运行方式）:
 #   静态断言 task-v155 全链落点在位（对齐 selftest-research-first.sh 范式），
 #   共 13 条编号断言 RRV-01..RRV-13：
-#     · references/critical-rules.md（Rule 70 条款本体，RRV-01..RRV-03）:
+#     · critical-rules.full.md（Rule 70 条款本体，RRV-01..RRV-03）:
 #         RRV-01 `^## Rule 70（` 标题=1；`^### 70\.[1-6]` 六子条≥6
 #         RRV-02 四要素词（待审项清单/可定位地址/看点/动作）各≥1
 #         RRV-03 Rule 70 段内 `:\s?[0-9]+` 行号引用形态=0（防级联漂移，v148 判例）
@@ -38,13 +38,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # ── 路径定义（相对技能根）──
-CR="$SKILL_ROOT/references/critical-rules.md"
+CR="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 70（用户呈报可审批性纪律）属纪律域，原文已迁至
-#   skills/task-discipline/references/critical-rules-discipline.md（核心 critical-rules.md 只剩 11 条核心规则）；
+#   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则）；
 #   RRV-01/02/03 断言改指 CRIT_D。卫星文件标题为统一「### 70 标题」格式（核心旧格式 `## Rule 70（`），
 #   RRV-01 标题行锚与 RRV-03 段首 sed 锚同步适配（子条 `### 70.N` 与段尾 `### 71` 锚形态不变），
 #   断言语义（标题唯一+六子条+四要素+段内零行号引用）零改动。CR 保留指向核心。
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 SKILL="$SKILL_ROOT/SKILL.md"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 CONFIG="$SKILL_ROOT/config.json"

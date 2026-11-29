@@ -11,7 +11,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # 修法: DCE-01/02 改锚 CRIT_DR(task-drift-guard/references/critical-rules-drift.md); DCE-06 改指 SKILL.md
 #   '留痕三件套'(DRIFT CHECK 执行流程接线); DCE-07 改指 SKILL.md '留痕三件套齐'(G4 门控行)
 CRIT_DR="$SCRIPT_DIR/../../task-drift-guard/references/critical-rules-drift.md"
-CR="$SCRIPT_DIR/../references/critical-rules.md"
+CR="$SCRIPT_DIR/../critical-rules.full.md"
 SKILL="$SCRIPT_DIR/../SKILL.md"
 GATE="$SCRIPT_DIR/check-3file-gate.sh"
 LEDGER="$SCRIPT_DIR/ledger-append.sh"

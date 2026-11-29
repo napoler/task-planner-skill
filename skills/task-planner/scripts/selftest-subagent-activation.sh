@@ -25,8 +25,8 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-DISPATCH="$SKILL_ROOT/../task-dispatch/references/critical-rules-dispatch.md"
-CRIT_C="$SKILL_ROOT/references/critical-rules.md"
+DISPATCH="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
+CRIT_C="$SKILL_ROOT/critical-rules.full.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 TPL_PLAN="$SKILL_ROOT/templates/task_plan.md"
 TPL_DISPATCH="$SKILL_ROOT/templates/subagent_dispatch.md"

@@ -36,7 +36,7 @@ CONFIG="$SKILL_ROOT/config.json"
 TPL_TASKPLAN="$SKILL_ROOT/templates/task_plan.md"
 TPL_MINI="$SKILL_ROOT/templates/variant/mini-lite-type.md"
 TPL_DISPATCH="$SKILL_ROOT/templates/subagent_dispatch.md"
-KIT_MAPPING="$(cd "$SKILL_ROOT/.." && pwd)/plan-template-kit/references/template-mapping.md"
+KIT_MAPPING="$(cd "$SKILL_ROOT/.." && pwd)/plan-template-kit/references/template-mapping-mechanism.md"
 KIT_GUIDE="$(cd "$SKILL_ROOT/.." && pwd)/plan-template-kit/references/template-guide.md"
 PLAN_WRITER="$SKILL_ROOT/companion/agents/plan-writer.md"
 

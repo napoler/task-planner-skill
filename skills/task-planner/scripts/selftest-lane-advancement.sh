@@ -3,7 +3,7 @@
 # 范式对齐 selftest-media-dispatch.sh（SCRIPT_DIR/SKILL_ROOT 定位、ok()/bad() 结构、Total 行、FAIL>0 exit 1 全同构），task-v126 S3 产出。
 # 用途：静态断言 Rule 49 五子条（critical-rules.md）+ SKILL.md 摘要 bullet/C34 合规行/执行循环步骤 2.5 推进检查括注/References 表括号追加
 #      全部落点在位且既有主锚未破坏（36.5 纯增量守护），并确认零新 config 键（properties=42，[2026-10-08 task-v144 合并级联] 40→42，v145 合法新增 2 键，与 43.4/44.4/47.4 口径同步）。
-# 输入：task-planner/references/critical-rules.md、task-planner/SKILL.md、task-planner/config.json（只读，grep/jq，零写入）。
+# 输入：task-planner/critical-rules.full.md、task-planner/SKILL.md、task-planner/config.json（只读，grep/jq，零写入）。
 # 输出：LA-01..LA-14 逐行 PASS/FAIL + 末行 Total；全 PASS exit 0，任一 FAIL exit 1（jq 缺失时 LA-14 打 SKIPPED 不 FAIL，
 #      与 selftest-media-dispatch.sh MD-08 / reliability-institution R-12 先例一致）。
 # [2026-10-09 task-v152 Rule 67 落地] '1-65'→'1-67'：Rule 67 已由 task-v152 落地，锚同步演进
@@ -14,7 +14,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 回归修复 2026-10-12 媒体域搬迁] Rule 49（单元线多路并行推进）属 media-planner 域，原文已迁至
 #   skills/media-planner/references/critical-rules-media.md；本脚本 CRIT 全部用法（L28-L79）均为 Rule 49 断言、
 #   无核心域用途（已逐行核实），CRIT 改指媒体域文件，断言语义零改动。CRIT_CORE 保留指向核心备查。

@@ -8,7 +8,7 @@
 #      时误删 50.x 条款、双条目锚或模板契约块，selftest 立即 FAIL 暴露（Rule 36.5 纯增量回归防护）；
 #      零新键断言锁 50.6 与 43.4/44.4/47.4 同范式的 config 冻结承诺。
 # 范式对齐 selftest-lane-advancement.sh（SCRIPT_DIR/SKILL_ROOT 定位、ok()/bad()、Total 行、FAIL>0 exit 1 全同构）。
-# 输入：references/critical-rules.md、SKILL.md、references/goal-gate.md、templates/variant/{image-type,character-design-type,qc-defect-type}.md、
+# 输入：critical-rules.full.md、SKILL.md、references/goal-gate.md、templates/variant/{image-type,character-design-type,qc-defect-type}.md、
 #      config.json（只读，grep/jq，零写入）。
 # 输出：RG-01..RG-07 逐行 PASS/FAIL + 末行 Total；全 PASS exit 0，任一 FAIL exit 1
 #      （config.json 键数校验需 jq，缺失时 RG-07 打 SKIPPED 不 FAIL——沿用 LA-14/MD-08/R-12 fail-open 先例，打印提示行非静默）。

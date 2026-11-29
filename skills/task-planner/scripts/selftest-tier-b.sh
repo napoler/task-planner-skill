@@ -10,13 +10,13 @@ bad() { FAIL=$((FAIL+1)); printf 'TB-%s FAIL %s\n' "$1" "$2"; }
 T="$(mktemp -d /tmp/selftest-tier-b.XXXXXX)"
 trap 'rm -rf "$T"' EXIT
 CKD="$SCRIPT_DIR/check-delegation.sh"; CKDIS="$SCRIPT_DIR/check-dispatch.sh"
-RIM="$SCRIPT_DIR/resolve-interaction-mode.sh"; CR="$SKILL_ROOT/references/critical-rules.md"
+RIM="$SCRIPT_DIR/resolve-interaction-mode.sh"; CR="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 回归修复 2026-10-12 规则分层搬迁] TB 组断言按规则归属多锚拆分:
 #   TB-04(Rule 14 ④ 通道)/TB-10(Rule 22.8.2 T5 豁免句)/TB-18(Rule 21.4 豁免子条) → task-dispatch(CRIT_DP);
 #   TB-09(Rule 38.3 mini 单 Phase 契约) → plan-template-kit(CRIT_T);
 #   TB-11(Rule 19.2 一行声明句) 留守核心(CR, 未迁);
 #   TB-12/13(CR 分级/合并句) → 新 SKILL.md Code Review Gate 行(S33 瘦身后原 [task-v094 T-B6] 标记句并入该行)
-CRIT_DP="$SKILL_ROOT/../task-dispatch/references/critical-rules-dispatch.md"
+CRIT_DP="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
 CRIT_T="$SKILL_ROOT/../plan-template-kit/references/critical-rules-template.md"
 
 # ── T-B4 直做通道 ──

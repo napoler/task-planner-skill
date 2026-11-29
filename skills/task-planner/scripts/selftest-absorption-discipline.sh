@@ -11,11 +11,11 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
-RULES="$SKILL_ROOT/references/critical-rules.md"
+RULES="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 74 及其触点 8.1/36.5/56.1 均属纪律域，原文已迁至
-#   skills/task-discipline/references/critical-rules-discipline.md（核心 critical-rules.md 只剩 11 条核心规则），
+#   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
 #   AD-01/02/03/05/08 断言改指 CRIT_D；RULES 保留指向核心（未来核心域断言用）。断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 SKILL="$SKILL_ROOT/SKILL.md"
 PLAN_TPL="$SKILL_ROOT/templates/task_plan.md"
 DISPATCH_TPL="$SKILL_ROOT/templates/subagent_dispatch.md"

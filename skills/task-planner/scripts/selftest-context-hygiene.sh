@@ -79,9 +79,9 @@ touch "$T_OPEN/task_plan.md"
 
 # T01: critical-rules.md "### 29" 标题 + 29.1-29.6 六子条款
 # [task-v171 纪律域搬迁 2026-10-12] Rule 29（上下文与工作文件主动维护）属纪律域，原文已迁至
-#   skills/task-discipline/references/critical-rules-discipline.md，T01 断言改指 CRIT_D；断言语义零改动。
+#   skills/task-discipline/critical-rules-discipline.full.md，T01 断言改指 CRIT_D；断言语义零改动。
 T01_RC=1
-CRIT_D="$REAL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$REAL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 if [ "$(grep -c '^### 29' "$CRIT_D" 2>/dev/null)" -ge 1 ]; then
   T01_RC=0
   for s in 29.1 29.2 29.3 29.4 29.5 29.6; do

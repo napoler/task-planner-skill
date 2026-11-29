@@ -17,7 +17,7 @@
 set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$SCRIPT_DIR/.."                    # <repo>/skills/task-planner
-DISCIPLINE_CR="$ROOT/../task-discipline/references/critical-rules-discipline.md"
+DISCIPLINE_CR="$ROOT/../task-discipline/critical-rules-discipline.full.md"
 SKILL_MD="$ROOT/SKILL.md"
 
 PASS=0; FAIL=0
@@ -43,7 +43,7 @@ td() { # td <name> <bash-expr-string> [diag-msg]
 # 提取 Rule 105 段局部文本：从 '### 105' 到下一个 '###' 标题前（或 EOF），awk 保证末节不误删（R3：锚定 SEC105 防空壳可过 I-2）
 SEC105="$(awk '/^### 105 /{f=1; print; next} f{if(/^### /) exit; print}' "$DISCIPLINE_CR" 2>/dev/null)" || SEC105=""
 
-# EN-01: skills/task-discipline/references/critical-rules-discipline.md 含行首 `### 105 ` 段标题（锚定 SEC105）
+# EN-01: skills/task-discipline/critical-rules-discipline.full.md 含行首 `### 105 ` 段标题（锚定 SEC105）
 if [ -n "$SEC105" ] && printf '%s\n' "$SEC105" | grep -qE '^### 105 '; then
     PASS=$((PASS+1)); echo "[PASS] EN-01 task-discipline critical-rules 含行首 '### 105 ' 段标题(SEC105)"
 else

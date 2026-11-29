@@ -16,7 +16,7 @@
 #   读者按文档执行必然 404。判例（本次实读确认）：verification-gate/SKILL.md:50/59/67-70/72 把主技能脚本标成
 #   `<skill>/scripts/`（本卫星）与 `./scripts/`；task-dispatch/SKILL.md:54-55 把两个仍在 task-planner/scripts/
 #   的 selftest 标成「随迁」本目录；task-drift-guard/references/critical-rules-drift.md:55 的
-#   `<skill>/scripts/ledger-append.sh`、task-discipline/references/critical-rules-discipline.md:254 的
+#   `<skill>/scripts/ledger-append.sh`、task-discipline/critical-rules-discipline.full.md:254 的
 #   `skills/task-planner/references/capability-registry.md` 同属该类漂移。
 #   本断言把「声明必须可被机器复核」落成静态存在性检查：不依赖存量计划（不扫 plans/）、不引入 config 键
 #   （零新键纪律）——纯读断言，无写副作用。

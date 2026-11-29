@@ -3,7 +3,7 @@
 #
 # What（守护对象 + 运行方式）:
 #   静态断言 task-v163 全链落点在位（对齐 selftest-research-first.sh 范式），共 15 条编号断言 PR-01..PR-15： [2026-11-04 task-crossprojauth-20261104-R6] 增 PR-16..PR-18（Rule 75.9/75.10/75.11 文本锚） [2026-11-05 task-unknownconcept] 增 PR-19（Rule 75.13 概念自认知强制调研文本锚）
-#     · references/critical-rules.md（Rule 75 条款本体，PR-01..PR-09）:
+#     · critical-rules.full.md（Rule 75 条款本体，PR-01..PR-09）:
 #         PR-01 `^### 75 ` 节头=1
 #         PR-02..PR-09 `^75\.0 `..`^75\.7 ` 八子条各≥1（防「节头在但子条被裁」死文变体）——
 #           75.0 公理 / 75.1 计划期三态分析 / 75.2 反死磕主动激活 / 75.3 现成方案优先 /
@@ -31,9 +31,9 @@
 set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # [task-v171 回归修复 2026-10-12 调研域搬迁] Rule 75（网络调研主动激活与外部数据依赖纪律）属 plan-research-router 域，
-#   原文已迁至 skills/plan-research-router/references/critical-rules-research.md；本脚本 CR 全部用法
+#   原文已迁至 skills/plan-research-router/references/critical-rules-research-75.md；本脚本 CR 全部用法
 #   （PR-01..PR-09，L50 起）均为 Rule 75 断言、无核心域用途（已逐行核实），CR 改指调研域文件，断言语义零改动。
-CR="$SCRIPT_DIR/../../plan-research-router/references/critical-rules-research.md"  # Rule 75 条款本体（v171 迁移后归属）
+CR="$SCRIPT_DIR/../../plan-research-router/references/critical-rules-research-75.md"  # Rule 75 条款本体（v171 迁移后归属）
 TPL="$SCRIPT_DIR/../templates/task_plan.md"               # 计划期调研区块载体
 PW="$SCRIPT_DIR/../companion/agents/plan-writer.md"       # plan-writer 产出契约
 CPD="$SCRIPT_DIR/check-plan-dispatch.sh"                  # dispatch advisory 段

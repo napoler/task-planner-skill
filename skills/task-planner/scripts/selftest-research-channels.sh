@@ -25,8 +25,8 @@ GIT_BASELINE="$SCRIPT_DIR/git-baseline.sh"
 TP_SKILL="$SCRIPT_DIR/../SKILL.md"
 TP_TPL="$SCRIPT_DIR/../templates/task_plan.md"
 # [2026-11-26 RC-16 部署位修复] What: 薄壳部署位 SKILL.md 只有指针壳（无正文），Rule 115 标题锚改断
-#   references/critical-rules.md（部署位为全量拷贝）；Why: canonical 16/16 而部署位 15/16 假 FAIL。
-TP_CRIT="$SCRIPT_DIR/../references/critical-rules.md"
+#   critical-rules.full.md（部署位为全量拷贝）；Why: canonical 16/16 而部署位 15/16 假 FAIL。
+TP_CRIT="$SCRIPT_DIR/../critical-rules.full.md"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 
 PASS=0; FAIL=0
@@ -543,7 +543,7 @@ P_SSCAN=$(grep -c '\[source-scan\]' "$PLANCTL" || true)
 # 注册命令锚：add_cmd("acceptance"... cmd_acceptance) / add_cmd("disposition"... cmd_disposition)
 P_REG_ACC=$(grep -c 'add_cmd("acceptance"' "$PLANCTL" || true)
 P_REG_DISP=$(grep -c 'add_cmd("disposition"' "$PLANCTL" || true)
-# Rule 115 通道接线锚：templates/task_plan.md 存在字面锚；SKILL 锚改断言 references/critical-rules.md
+# Rule 115 通道接线锚：templates/task_plan.md 存在字面锚；SKILL 锚改断言 critical-rules.full.md
 # 的 `### 115 ` 标题（部署位为薄壳：SKILL.md 只有指针壳，Rule 115 全文在 references 全量拷贝中；
 # [2026-11-26 修复] 部署位形态实测 15/16 假 FAIL 根因=薄壳无正文，本断言原读 $TP_SKILL）。
 TPL_114=$(grep -c 'Rule 115 通道接线' "$TP_TPL" || true)

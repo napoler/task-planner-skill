@@ -43,7 +43,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 模板域收编 2026-10-12 锚修复] 现象: PT-01..06/08/09/10 FAIL（grep 目标核心 critical-rules.md/SKILL.md 已无 Rule 38 文本）｜
 # 根因: Rule 38（任务难度分级与轻量档）随模板域收编入 plan-template-kit（S25），全文已逐字迁至
 #   skills/plan-template-kit/references/critical-rules-template.md；核心 SKILL.md 瘦身（S33）删除 C26 合规行、

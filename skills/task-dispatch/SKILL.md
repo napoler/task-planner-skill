@@ -42,6 +42,11 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 | 103 | 双轮质检与同步完整性审查（P0） | 同上 |
 | 104 | 子代理使用点显式标注纪律（P0） | 同上 |
 | 110 | 任务分级×模型档位强制匹配（P0） | 同上 |
+| `references/critical-rules-dispatch-part01.md` | dispatch 分卷 01 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part01 |
+| `references/critical-rules-dispatch-part02.md` | dispatch 分卷 02 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part02 |
+| `references/critical-rules-dispatch-part03.md` | dispatch 分卷 03 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part03 |
+| `references/critical-rules-dispatch-part04.md` | dispatch 分卷 04 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part04 |
+| `references/critical-rules-dispatch-part05.md` | dispatch 分卷 05 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part05 |
 
 ## 脚本
 

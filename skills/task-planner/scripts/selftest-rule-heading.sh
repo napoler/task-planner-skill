@@ -11,7 +11,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CR="$SCRIPT_DIR/../references/critical-rules.md"
+CR="$SCRIPT_DIR/../critical-rules.full.md"
 
 PASS=0
 FAIL=0

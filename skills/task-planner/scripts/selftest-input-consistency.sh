@@ -4,7 +4,7 @@
 # What（守护对象 + 运行方式）:
 #   静态断言 task-v175 Rule 85 全链落点在位（对齐 selftest-summary-readability.sh 范式），
 #   共 5 条编号断言 IC-01..IC-05：
-#     · references/critical-rules-discipline.md（Rule 85 条款本体，IC-01..IC-02）:
+#     · critical-rules-discipline.full.md（Rule 85 条款本体，IC-01..IC-02）:
 #         IC-01 `### 85 用户输入一致性纪律` 条款标题锚=1
 #         IC-02 85.1-85.4 四子条锚（`**85.[1-4] `）各≥1（合计≥4）
 #     · SKILL.md（消费侧联动，IC-03）:
@@ -29,8 +29,8 @@ SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # ── 路径定义（相对技能根）──
 # [task-v171 纪律域搬迁 2026-10-12] Rule 85 属纪律域，条款本体在卫星
-#   skills/task-discipline/references/critical-rules-discipline.md（与 Rule 76 同载体）。
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+#   skills/task-discipline/critical-rules-discipline.full.md（与 Rule 76 同载体）。
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 SKILL="$SKILL_ROOT/SKILL.md"
 DISPATCH="$SKILL_ROOT/templates/subagent_dispatch.md"
 CONFIG="$SKILL_ROOT/config.json"

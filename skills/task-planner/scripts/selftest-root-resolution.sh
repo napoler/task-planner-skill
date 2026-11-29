@@ -31,12 +31,12 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 53（根源解决与决策管辖）属纪律域，原文已迁至
-#   skills/task-discipline/references/critical-rules-discipline.md（核心 critical-rules.md 只剩 11 条核心规则）；
+#   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则）；
 #   RR-01..RR-05/RR-15/RR-17 的 CRIT 断言改指 CRIT_D；RR-06 的 51.1a 属核心域（Rule 51 在核心保留），
 #   仍指 CRIT（跨 home 按断言 target 拆多锚）。断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 TPL="$SKILL_ROOT/templates/task_plan.md"
 VAR="$SKILL_ROOT/templates/variant/rule-enhancement-type.md"
@@ -181,7 +181,7 @@ n="$(grep -cF '或无客观判据的真实偏好二选' "$CRIT_D" || true)"
 if [ "$n" -eq 0 ]; then ok 15 "critical-rules.md 旧判别面字面「或无客观判据的真实偏好二选」=0（critic P0 收口钉住）"; else bad 15 "critical-rules.md 旧判别面字面命中=$n（应 =0，53.3 唯一权威边界被破——P0 漂移）"; fi
 
 # RR-16 SKILL.md 索引行全集括注锚（防级联漏改，CR P1-2）
-# 口径：:266 索引行「详见 references/critical-rules.md（Rules 1-39…）」为 LLM 读取入口的全集声明行——
+# 口径：:266 索引行「详见 critical-rules.full.md（Rules 1-39…）」为 LLM 读取入口的全集声明行——
 # 历史级联漏改判例（锚级联第 3 次教训 §4 + task-v131 CR P1-2：Rule 50/52/53 新增后括注停摆于逐号
 # 「Rule 40/41/…/51」漏 50/52/53）已改简洁括注「含 Rule 40-53 全集」。断言：索引行（'（Rules 1-39' =1 定位）
 # 须同时含「Rule 40-5[3-9]」（或至少含 50 与 53 两个号=逐号式括注的兜底判定）——防下次全集扩张时索引行再次脱钩。
@@ -191,11 +191,11 @@ if [ "$n" -eq 0 ]; then ok 15 "critical-rules.md 旧判别面字面「或无客�
 # [2026-10-10 task-v158 source-anchor-discipline: SKILL.md:288 实态=「含 Rule 40-71 全集」, 宽容正则扩 7x 纪元 5[3-9]|6[0-9]|7[0-1]（同 SR-08 范式）]
 # [2026-10-10 task-v162 合并并集演进: 实态=「含 Rule 40-74 全集」, 7x 纪元上界 7[0-1]→7[0-4]（B 类宽容锚演进，覆盖 74；兜底判定保留）]  # [2026-10-11 task-v166 纪元演进] 7x 上界 7[0-4]→7[0-6]（覆盖 40-53..40-76）
 # [2026-10-11 task-v169 纪元演进] 全集 1-80 纪元（Rule 80 落地）：主断言 ERE 并列集 40-(5[3-9]|6[0-9]|7[0-6]) 末尾追加成员 80 → 40-(5[3-9]|6[0-9]|7[0-6]|80)（兜底判定「同时含 50 与 53」保留不变）
-# 定位面同步：:273 索引行括注已演进「含 Rule 40-62 全集」（'（Rules 1-39' 定位失配→'详见 `references/critical-rules.md`' 定位，=1）；
+# 定位面同步：:273 索引行括注已演进「含 Rule 40-62 全集」（'（Rules 1-39' 定位失配→'详见 `critical-rules.full.md`' 定位，=1）；
 # 主断言 40-5[3-9]→40-(5[3-9]|6[0-9]|7[0-6])（同 SR-08/RR-09 范式，覆盖 40-53/54/55/62/71/74 各纪元）；兜底判定保留。
 # [2026-10-12 task-v171 核心瘦身] 索引行锚重定向：References 表 critical-rules.md 行措辞演进——
-#   旧「详见 `references/critical-rules.md`（Critical Rules …（含 Rule 40-NN 全集）」随瘦身重写退役；
-#   现存载体=References 表行「| `references/critical-rules.md` | Critical Rules 核心域 1-80 全集索引（12 条核心全文+分层架构说明+卫星路由索引） |」。
+#   旧「详见 `critical-rules.full.md`（Critical Rules …（含 Rule 40-NN 全集）」随瘦身重写退役；
+#   现存载体=References 表行「| `critical-rules.full.md` | Critical Rules 核心域 1-80 全集索引（12 条核心全文+分层架构说明+卫星路由索引） |」。
 #   修法：idxn 锚改 'critical-rules.md` | Critical Rules 核心域'（=1）+ 行内含 '1-8[0134]'（全集括注演进口径，防级联漏改语义保持）。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 行内全集括注 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] SKILL.md References 从表格行改为 bullet 行，锚同时接受两种形态。
