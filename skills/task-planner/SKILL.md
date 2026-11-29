@@ -192,6 +192,7 @@ Rules 1-120 全集索引：**核心在位 24 条**（1,2,3,5,19,20,26,51,62,66,8
 | `references/critical-rules-part03.md` | Critical Rules 分卷 03 | 触发：查阅分卷 03 覆盖规则时；关键词：critical-rules part03 |
 | `references/critical-rules-part04.md` | Critical Rules 分卷 04 | 触发：查阅分卷 04 覆盖规则时；关键词：critical-rules part04 |
 | `references/critical-rules-part05.md` | Critical Rules 分卷 05 | 触发：查阅分卷 05 覆盖规则时；关键词：critical-rules part05 |
+| `references/review-report-template.md` | 审查报告最小骨架 | 触发：审查类任务需产出报告或核对格式时；关键词：review report 模板 |
 | `references/review-prohibitions.md` | 审查类高危禁令三联表（Rule 82 共享源） | 触发：审查执行/修改审查技能或判定 APPROVED 时；关键词：审查禁令 假绿 放行 |
 | `references/spec-mode.md` | Spec 模式路由（Superpowers×OpenSpec） | 触发：任务需规格化/变更管理或 Superpowers 路由时；关键词：spec mode openspec |
   → 完整参考文档表见 references/plan-workflow-details.md §references-table（触发：查全部参考文档索引时；关键词：references table）。
