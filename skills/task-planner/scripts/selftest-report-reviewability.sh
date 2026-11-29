@@ -117,7 +117,7 @@ fi
 # Why: Rule 70 属纪律域（迁 CRIT_D）；四要素条款本体在 CRIT_D（RRV-02 已锁四要素词），SKILL 侧保留接线点+内容锚。
 #       内容锚（非编号）纪律保持：改钉「计划确认」行的 '待审项清单' 字样 + CRIT_D 70 段 '可定位地址' 字样，编号让位不再级联。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] Rule 70/待审项清单呈报行从 SKILL.md 迁至 plan-workflow-details.md，断言改指 PWD_REF。
-PWD_REF="$SKILL_ROOT/references/plan-workflow-details.md"
+PWD_REF="$SKILL_ROOT/plan-workflow-details.full.md"
 RRV04_RULE70=$(cnt "Rule 70" "$PWD_REF")
 RRV04_LIST=$(grep -F '待审项清单' "$PWD_REF" 2>/dev/null | grep -cF 'Rule 70' 2>/dev/null || true)
 RRV04_ADDR=$(sed -n '/^### 70 /,/^### 71 /p' "$CRIT_D" 2>/dev/null | grep -c "可定位地址" 2>/dev/null || true)
@@ -215,7 +215,7 @@ fi
 # 现存触点='Rule 70'×2（计划确认四要素行+终验交付指针行）+ 终验交付段「呈报四要素（Rule 70）按卫星 task-discipline 全文执行」句。
 # 触点组守护语义保持（SKILL 侧呈报面接线在位），锚随现措辞演进。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] Rule 70/呈报四要素从 SKILL.md 迁至 plan-workflow-details.md。
-PWD_REF="${PWD_REF:-$SKILL_ROOT/references/plan-workflow-details.md}"
+PWD_REF="${PWD_REF:-$SKILL_ROOT/plan-workflow-details.full.md}"
 RRV12_SPEC=$(cnt "Rule 70" "$PWD_REF")
 RRV12_FINAL=$(cnt "呈报四要素" "$PWD_REF")
 if [ "$RRV12_SPEC" -ge 1 ] && [ "$RRV12_FINAL" -ge 1 ]; then

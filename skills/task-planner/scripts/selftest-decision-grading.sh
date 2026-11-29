@@ -116,7 +116,7 @@ else
 fi
 
 # ── DG-04 [task-v171 核心瘦身][2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] What: Rule 72 SKILL 侧接线已迁至 plan-workflow-details.md 终验段与卫星路由表；分级语义锚在 CRIT_D。 Why: 重指向迁移后位置，不在 SKILL 展开非核心规则条文。
-DETAILS_MD="$SKILL_ROOT/references/plan-workflow-details.md"
+DETAILS_MD="$SKILL_ROOT/plan-workflow-details.full.md"
 DG04_R72=$(cnt "Rule 72" "$DETAILS_MD")
 DG04_ROWCNT=$(cnt '| task-discipline |' "$SKILL")
 DG04_BLOCK72="$(sed -n '/^### 72 /,$p' "$CRIT_D" 2>/dev/null || true)"
@@ -202,7 +202,7 @@ else
 fi
 
 # ── DG-11 [2026-11-28 FIX-1（模式 C）] 同 DG-04：plan-workflow-details.md Rule 72 + SKILL 路由表 discipline 行 + CRIT_D 72 段 A/C ──
-DETAILS_MD="$SKILL_ROOT/references/plan-workflow-details.md"
+DETAILS_MD="$SKILL_ROOT/plan-workflow-details.full.md"
 DG11_R72=$(cnt "Rule 72" "$DETAILS_MD")
 DG11_ROWCNT=$(cnt '| task-discipline |' "$SKILL")
 DG11_ROWLINE="$(sed -n '/^### 72 /,$p' "$CRIT_D" 2>/dev/null || true)"

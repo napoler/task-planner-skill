@@ -91,13 +91,13 @@ ge   "FF-09 ledger-append VALID_EVENTS 行含 kb_distill"   "$(cnt 'VALID_EVENTS
 # ── templates 派发契约载体 ──
 pair "FF-10 dispatch 模板 kb 行+findings 可写行双在位"      "$(cnt 'knowledge-brief: {plan_dir}' "$TPL")" "$(cnt '可写=仅追加' "$TPL")"
 
-# ── SKILL.md / references/plan-workflow-details.md 消费侧 ──
+# ── SKILL.md / plan-workflow-details.full.md 消费侧 ──
 # [task-v171 核心瘦身] FF-11/12 重定向：合规清单表（C41/C42 行）随瘦身替换为 G1-G8 核心域合规表；摘要改为指针 bullet。
-# [2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] What: FF-11 与 FF-13 的文本锚点已迁入 references/plan-workflow-details.md（G5/G6 与蒸馏映射行）。
+# [2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] What: FF-11 与 FF-13 的文本锚点已迁入 plan-workflow-details.full.md（G5/G6 与蒸馏映射行）。
 # Why: 仅重指向新位置，禁把大段内容迁回 SKILL.md；FF-12/FF-14 仍以 SKILL.md 为锚点。
-eq   "FF-11 references/plan-workflow-details.md G 表四文件合规行=2(G5+G6)" "$(cnt '^| G[56] ' "$SCRIPT_DIR/../references/plan-workflow-details.md")" 2
+eq   "FF-11 plan-workflow-details.full.md G 表四文件合规行=2(G5+G6)" "$(cnt '^| G[56] ' "$SCRIPT_DIR/../plan-workflow-details.full.md")" 2
 eq   "FF-12 SKILL.md Rule 62 指针 bullet=1"                      "$(cnt 'Rule 62 四文件罗盘数据流转' "$SKILL")" 1
-eq   "FF-13 references/plan-workflow-details.md 映射表蒸馏行=1" "$(cnt '主进程单写者蒸馏，Rule 62.3 双落盘' "$SCRIPT_DIR/../references/plan-workflow-details.md")" 1
+eq   "FF-13 plan-workflow-details.full.md 映射表蒸馏行=1" "$(cnt '主进程单写者蒸馏，Rule 62.3 双落盘' "$SCRIPT_DIR/../plan-workflow-details.full.md")" 1
 ge   "FF-14 SKILL.md Rule 62 全文≥3(三落点联动)"              "$(cnt 'Rule 62' "$SKILL")" 3
 
 # ── config.json 零新键（复合双条件，单列断言）──

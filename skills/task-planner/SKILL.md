@@ -184,6 +184,9 @@ Rules 1-120 全集索引：**核心在位 24 条**（1,2,3,5,19,20,26,51,62,66,8
 | `references/completion-gate.md` | 子代理完成验证指针（Rule 84.4） | 触发：子代理返回 done 需复核产出时；关键词：completion gate 84.4 |
 | `references/goal-gate.md` | Goal Gate + VC 判定（Rule 84.3） | 触发：设计/复验 VC 或判定 COMPLETE/PARTIAL/BLOCKED 时；关键词：goal gate VC |
 | `references/skill-step-baseline.md` | 交付前五步共享 SOP（Rule 120） | 触发：交付前执行五步基线或核对细则时；关键词：step baseline 交付五步 |
+| `references/plan-workflow-part01.md` | 计划工作流分卷 01 | 触发：查阅该分卷工作流细节时；关键词：plan-workflow part01 |
+| `references/plan-workflow-part02.md` | 计划工作流分卷 02 | 触发：查阅该分卷工作流细节时；关键词：plan-workflow part02 |
+| `references/plan-workflow-part03.md` | 计划工作流分卷 03 | 触发：查阅该分卷工作流细节时；关键词：plan-workflow part03 |
 | `references/critical-rules-part01.md` | Critical Rules 分卷 01（Rule 1-51 区间） | 触发：查阅分卷 01 覆盖规则时；关键词：critical-rules part01 |
 | `references/critical-rules-part02.md` | Critical Rules 分卷 02 | 触发：查阅分卷 02 覆盖规则时；关键词：critical-rules part02 |
 | `references/critical-rules-part03.md` | Critical Rules 分卷 03 | 触发：查阅分卷 03 覆盖规则时；关键词：critical-rules part03 |
