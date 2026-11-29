@@ -1,0 +1,4 @@
+$ ls -l /home/terry/.claude/skills/alignment-review
+lrwxrwxrwx 1 terry terry 44 11月 26 21:02 /home/terry/.claude/skills/alignment-review -> task-planner/review-library/alignment-review
+$ ls /home/terry/.claude/skills/alignment-review/
+SKILL.md

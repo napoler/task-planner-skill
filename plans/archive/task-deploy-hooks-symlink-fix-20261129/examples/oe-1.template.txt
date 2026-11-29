@@ -1,0 +1,4 @@
+$ ls -l <SKILLS_ROOT>/<MEMBER>
+lrwxrwxrwx 1 <USER> <GROUP> <LEN> <DATE> <SKILLS_ROOT>/<MEMBER> -> task-planner/review-library/<MEMBER>
+$ ls <SKILLS_ROOT>/<MEMBER>/
+SKILL.md

@@ -1,0 +1,11 @@
+{
+  "id": "OE-1",
+  "deliverable": "review 顶层软链形态（ls -l + 可读性）",
+  "format": "Text",
+  "example": "$ ls -l /home/terry/.claude/skills/alignment-review\nlrwxrwxrwx 1 terry terry 44 11月 26 21:02 /home/terry/.claude/skills/alignment-review -> task-planner/review-library/alignment-review\n$ ls /home/terry/.claude/skills/alignment-review/\nSKILL.md\n",
+  "template": "$ ls -l <SKILLS_ROOT>/<MEMBER>\nlrwxrwxrwx 1 <USER> <GROUP> <LEN> <DATE> <SKILLS_ROOT>/<MEMBER> -> task-planner/review-library/<MEMBER>\n$ ls <SKILLS_ROOT>/<MEMBER>/\nSKILL.md\n",
+  "vc_refs": [
+    "VC-2"
+  ],
+  "tags": []
+}
