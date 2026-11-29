@@ -26,7 +26,7 @@ TP_SKILL="$SCRIPT_DIR/../SKILL.md"
 TP_TPL="$SCRIPT_DIR/../templates/task_plan.md"
 # [2026-11-26 RC-16 部署位修复] What: 薄壳部署位 SKILL.md 只有指针壳（无正文），Rule 115 标题锚改断
 #   critical-rules.full.md（部署位为全量拷贝）；Why: canonical 16/16 而部署位 15/16 假 FAIL。
-TP_CRIT="$SCRIPT_DIR/../critical-rules.full.md"
+TP_CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 
 PASS=0; FAIL=0

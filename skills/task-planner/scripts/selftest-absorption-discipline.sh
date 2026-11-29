@@ -11,11 +11,11 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
-RULES="$SKILL_ROOT/critical-rules.full.md"
+RULES="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 74 及其触点 8.1/36.5/56.1 均属纪律域，原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
 #   AD-01/02/03/05/08 断言改指 CRIT_D；RULES 保留指向核心（未来核心域断言用）。断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILL="$SKILL_ROOT/SKILL.md"
 PLAN_TPL="$SKILL_ROOT/templates/task_plan.md"
 DISPATCH_TPL="$SKILL_ROOT/templates/subagent_dispatch.md"
@@ -131,7 +131,8 @@ chk "AD-14" "脚本自身 chmod+x（可执行位）且 bash -n 语法通过" "te
 
 # AD-15 变更类型判定强制步骤（2.5d + Rule 74 三判门关键词）
 # [2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] What: 2.5d 的强制步骤与三档关键词已迁入 plan-workflow-details.full.md §2.5d 段。Why: 重指向新位置，禁把大段文本迁回 SKILL.md。
-chk "AD-15" "plan-workflow-details.md 含变更类型判定强制步骤（2.5d + Rule 74 三判门关键词）" "grep -qF '变更类型判定（Rule 74 三判门，P0）' \"\$SKILL_ROOT/plan-workflow-details.full.md\" && grep -qF '增量（默认且优先）' \"\$SKILL_ROOT/plan-workflow-details.full.md\" && grep -qF '替代（禁默认，四条件全满足才可）' \"\$SKILL_ROOT/plan-workflow-details.full.md\" && grep -qF '删除（最高门槛）' \"\$SKILL_ROOT/plan-workflow-details.full.md\""
+PWDREF="$(bash "$SKILL_ROOT/scripts/rules-lookup.sh" path plan-workflow-details)"
+chk "AD-15" "plan-workflow-details.md 含变更类型判定强制步骤（2.5d + Rule 74 三判门关键词）" "grep -qF '变更类型判定（Rule 74 三判门，P0）' \"\$PWDREF\" && grep -qF '增量（默认且优先）' \"\$PWDREF\" && grep -qF '替代（禁默认，四条件全满足才可）' \"\$PWDREF\" && grep -qF '删除（最高门槛）' \"\$PWDREF\""
 
 # AD-16 templates/task_plan.md 变更标注表含「用户原话（逐字）」列
 chk "AD-16" "templates/task_plan.md 变更标注表含「用户原话（逐字）」列" "grep -qF '用户原话（逐字）' \"\$PLAN_TPL\""

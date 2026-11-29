@@ -17,7 +17,7 @@
 set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$SCRIPT_DIR/.."                    # <repo>/skills/task-planner
-DISCIPLINE_CR="$ROOT/../task-discipline/critical-rules-discipline.full.md"
+DISCIPLINE_CR="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILL_MD="$ROOT/SKILL.md"
 
 PASS=0; FAIL=0

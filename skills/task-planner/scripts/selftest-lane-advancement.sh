@@ -14,7 +14,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 回归修复 2026-10-12 媒体域搬迁] Rule 49（单元线多路并行推进）属 media-planner 域，原文已迁至
 #   skills/media-planner/references/critical-rules-media.md；本脚本 CRIT 全部用法（L28-L79）均为 Rule 49 断言、
 #   无核心域用途（已逐行核实），CRIT 改指媒体域文件，断言语义零改动。CRIT_CORE 保留指向核心备查。

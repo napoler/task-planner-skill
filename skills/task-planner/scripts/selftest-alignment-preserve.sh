@@ -14,9 +14,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 ROOT="$(cd "$SKILL_ROOT/../.." && pwd)"
 
-CRIT_D="$ROOT/skills/task-discipline/critical-rules-discipline.full.md"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
-CRIT_P="$ROOT/skills/task-dispatch/critical-rules-dispatch.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
+CRIT_P="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 REG="$SCRIPT_DIR/selftest-registry.tsv"
 
 echo "=== selftest-alignment-preserve: Rule 114 对齐任务内容保真铁律 ==="

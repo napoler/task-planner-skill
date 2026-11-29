@@ -31,12 +31,12 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 53（根源解决与决策管辖）属纪律域，原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则）；
 #   RR-01..RR-05/RR-15/RR-17 的 CRIT 断言改指 CRIT_D；RR-06 的 51.1a 属核心域（Rule 51 在核心保留），
 #   仍指 CRIT（跨 home 按断言 target 拆多锚）。断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 TPL="$SKILL_ROOT/templates/task_plan.md"
 VAR="$SKILL_ROOT/templates/variant/rule-enhancement-type.md"

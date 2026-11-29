@@ -51,12 +51,12 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 57（迭代测试轮次落盘纪律）属纪律域，原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
 #   IP-01..IP-08/IP-14 的 CRIT 断言改指 CRIT_D；CRIT 保留指向核心。断言语义零改动（含 IP-14 的
 #   57 区块语境负断言，discipline 文件中 57 块内 66.x=0 口径不变）。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 PROG="$SKILL_ROOT/templates/progress.md"
 CONFIG="$SKILL_ROOT/config.json"
@@ -132,7 +132,7 @@ fi
 #     回填（Actions/Files/Test Results）——即 57「每轮结果落盘」在执行循环的现存载体。
 #   修法：改断言 'Actions/Files/Test Results' 落盘载体行 =1（§57 消费面语义等价）；Rule 57 全文锚由 IP-01..08 在 CRIT_D 守护。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] SKILL.md 瘦身后该锚迁至 plan-workflow-details.md，断言改指 PWD_REF。
-PWD_REF="$SCRIPT_DIR/../plan-workflow-details.full.md"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 n="$(grep -cF 'Actions/Files/Test Results' "$PWD_REF" || true)"
 if [ "$n" -ge 1 ]; then ok 09 "plan-workflow-details.md 回写计划行含 progress 落盘载体 Actions/Files/Test Results>=$n（原 SKILL.md 3e 瘦身后由 plan-workflow-details 承载）"; else bad 09 "plan-workflow-details.md 落盘载体锚命中=$n（应 >=1）"; fi
 
@@ -149,7 +149,7 @@ if [ "$n" -ge 1 ] && [ "$m" -ge 1 ]; then ok 10 "SKILL.md 卫星路由表 discip
 #   根因：Rule 57 属纪律域；core-domain 合规表中与「迭代落盘/进度回填」对应的现存合规行=G6（progress 回填+findings 增量门控）。
 #   修法：改断言 G6 compliance 行 =1（合规消费点语义由 G6 承载）。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] G6 行随 SKILL.md 瘦身迁至 plan-workflow-details.md，断言改指 PWD_REF。
-PWD_REF="${PWD_REF:-$SCRIPT_DIR/../plan-workflow-details.full.md}"
+PWD_REF="${PWD_REF:-$(bash "$SCRIPT_DIR/rules-lookup.sh" path plan-workflow-details)}"
 n="$(grep -cE '^\| G6 ' "$PWD_REF" || true)"
 if [ "$n" -ge 1 ]; then ok 11 "plan-workflow-details.md G6 合规行（progress 回填门控）>=$n（C40 迭代落盘合规面瘦身后由 plan-workflow-details 承载）"; else bad 11 "plan-workflow-details.md G6 行命中=$n（应 >=1）"; fi
 

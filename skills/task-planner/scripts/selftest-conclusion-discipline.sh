@@ -30,16 +30,16 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL="$SCRIPT_DIR/../SKILL.md"
-RULES="$SCRIPT_DIR/../critical-rules.full.md"
+RULES="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 35（执行结论纪律）属纪律域，原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md（SCRIPT_DIR=<root>/skills/task-planner/scripts，
 #   ../../task-discipline 即 skills 平级）；CD-01..CD-07/CD-25 的 RULES 断言改指 CRIT_D，RULES 保留指向核心。
 #   注：CD-08 的 22.4 属 task-dispatch 域（批3 CRIT_DP 目标文件），本批不动，暂留批3 重定向。
-CRIT_D="$SCRIPT_DIR/../../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 # [task-v171 派发域搬迁 2026-10-12] Rule 22（子代理派发九字段模板）属 task-dispatch 域，已迁至
 #   skills/task-dispatch/critical-rules-dispatch.full.md；CD-08 的 22.4 行断言由 RULES 改指 DISP_RULES
 #   （原批3 重定向注记到此执行）。
-DISP_RULES="$SCRIPT_DIR/../../task-dispatch/critical-rules-dispatch.full.md"
+DISP_RULES="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 DISPATCH="$SCRIPT_DIR/check-dispatch.sh"
 TMPL="$SCRIPT_DIR/../templates/subagent_dispatch.md"
 NOTEPAD_TPL="$SCRIPT_DIR/../templates/notepad-learnings.md"

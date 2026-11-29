@@ -23,7 +23,7 @@ SAT_CRIT="$SATELLITE_ROOT/references/critical-rules-verification.md"
 SAT_TPL="$SATELLITE_ROOT/templates/verification.md"
 SAT_RUNV="$SATELLITE_ROOT/scripts/run-verification.sh"
 TP_SKILL="$TP_ROOT/SKILL.md"
-TP_CRIT="$TP_ROOT/critical-rules.full.md"
+TP_CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 TP_ATTEST="$TP_ROOT/scripts/attest-plan.sh"
 TP_CONFIG="$TP_ROOT/config.json"
 

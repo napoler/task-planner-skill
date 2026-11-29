@@ -32,12 +32,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # ── 路径定义（相对技能根）──
-CR="$SKILL_ROOT/critical-rules.full.md"
+CR="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 76（总结阶段格式可读性与审查清单实体化纪律）属纪律域，原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则）；
 #   SRV-01/02 断言改指 CRIT_D。卫星文件标题为统一「### 76 标题」格式（核心旧格式 `Rule 76（…）`），
 #   SRV-01 标题行锚同步适配，断言语义（标题存在+六子条）零改动。CR 保留指向核心。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILL="$SKILL_ROOT/SKILL.md"
 DS="$SKILL_ROOT/templates/delivery-summary.md"
 IMG="$SKILL_ROOT/templates/variant/image-type.md"
@@ -91,7 +91,7 @@ fi
 #   根因：Rule 76 属纪律域（迁 CRIT_D）；SKILL 侧接线点收敛为终验交付指针行+卫星路由表行。
 #   修法：阈值改 ≥1 ∧ CRIT_D '^### 76 ' 标题=1（条款本体在位，接线面强度经双载体保持）。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] Rule 76 指针从 SKILL.md 迁至 plan-workflow-details.md。
-PWD_REF="$SKILL_ROOT/plan-workflow-details.full.md"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 SRV04_RULE76=$(( $(cnt 'Rule 76' "$SKILL") + $(cnt 'Rule 76' "$PWD_REF") ))
 SRV04_CRIT76=$(cntE '^### 76 ' "$CRIT_D")
 if [ "$SRV04_RULE76" -ge 1 ] && [ "$SRV04_CRIT76" -ge 1 ]; then
@@ -118,7 +118,7 @@ fi
 #     现存联动载体=终验交付段「编号列表规范（Rule 76）按卫星 task-discipline 全文执行」行。
 #   修法：锚随现措辞演进为 '编号列表规范（Rule 76）'（≥1）。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] 联动句从 SKILL.md 迁至 plan-workflow-details.md。
-PWD_REF="${PWD_REF:-$SKILL_ROOT/plan-workflow-details.full.md}"
+PWD_REF="${PWD_REF:-$(bash "$SKILL_ROOT/scripts/rules-lookup.sh" path plan-workflow-details)}"
 SRV06_LINE=$(( $(cnt '编号列表规范（Rule 76）' "$SKILL") + $(cnt '编号列表规范（Rule 76）' "$PWD_REF") ))
 if [ "$SRV06_LINE" -ge 1 ]; then
     ok "SRV-06" "SKILL/PWD 终验段 Rule 76 联动句在位（编号列表规范措辞）"

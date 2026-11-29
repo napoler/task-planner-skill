@@ -38,13 +38,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # ── 路径定义（相对技能根）──
-CR="$SKILL_ROOT/critical-rules.full.md"
+CR="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 70（用户呈报可审批性纪律）属纪律域，原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则）；
 #   RRV-01/02/03 断言改指 CRIT_D。卫星文件标题为统一「### 70 标题」格式（核心旧格式 `## Rule 70（`），
 #   RRV-01 标题行锚与 RRV-03 段首 sed 锚同步适配（子条 `### 70.N` 与段尾 `### 71` 锚形态不变），
 #   断言语义（标题唯一+六子条+四要素+段内零行号引用）零改动。CR 保留指向核心。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILL="$SKILL_ROOT/SKILL.md"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 CONFIG="$SKILL_ROOT/config.json"
@@ -117,7 +117,7 @@ fi
 # Why: Rule 70 属纪律域（迁 CRIT_D）；四要素条款本体在 CRIT_D（RRV-02 已锁四要素词），SKILL 侧保留接线点+内容锚。
 #       内容锚（非编号）纪律保持：改钉「计划确认」行的 '待审项清单' 字样 + CRIT_D 70 段 '可定位地址' 字样，编号让位不再级联。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] Rule 70/待审项清单呈报行从 SKILL.md 迁至 plan-workflow-details.md，断言改指 PWD_REF。
-PWD_REF="$SKILL_ROOT/plan-workflow-details.full.md"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 RRV04_RULE70=$(cnt "Rule 70" "$PWD_REF")
 RRV04_LIST=$(grep -F '待审项清单' "$PWD_REF" 2>/dev/null | grep -cF 'Rule 70' 2>/dev/null || true)
 RRV04_ADDR=$(sed -n '/^### 70 /,/^### 71 /p' "$CRIT_D" 2>/dev/null | grep -c "可定位地址" 2>/dev/null || true)
@@ -215,7 +215,7 @@ fi
 # 现存触点='Rule 70'×2（计划确认四要素行+终验交付指针行）+ 终验交付段「呈报四要素（Rule 70）按卫星 task-discipline 全文执行」句。
 # 触点组守护语义保持（SKILL 侧呈报面接线在位），锚随现措辞演进。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] Rule 70/呈报四要素从 SKILL.md 迁至 plan-workflow-details.md。
-PWD_REF="${PWD_REF:-$SKILL_ROOT/plan-workflow-details.full.md}"
+PWD_REF="${PWD_REF:-$(bash "$SKILL_ROOT/scripts/rules-lookup.sh" path plan-workflow-details)}"
 RRV12_SPEC=$(cnt "Rule 70" "$PWD_REF")
 RRV12_FINAL=$(cnt "呈报四要素" "$PWD_REF")
 if [ "$RRV12_SPEC" -ge 1 ] && [ "$RRV12_FINAL" -ge 1 ]; then

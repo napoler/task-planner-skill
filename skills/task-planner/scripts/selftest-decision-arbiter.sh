@@ -17,7 +17,7 @@ ARBITER="$SKILL_ROOT/companion/agents/decision-arbiter.md"
 # 根因: P7 核心瘦身后 Rule 69 归属 task-discipline, 断言锚仍指核心 critical-rules.md｜
 # 修法: CRIT 改指 CRIT_D(task-discipline/critical-rules-discipline.full.md); DA-11/12/13 的 SKILL.md
 #   面锚(路由表行/触发点标记/C47 合规行)随 S33 瘦身移除, 分别改指新载体(References 入口/69.1 段六触发点/69.6 登记)
-CRIT="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] 现象: DA-14 FAIL(覆盖矩阵判断裁决行缺失)｜
 # 根因: agent-coverage.md 随派发域迁至 skills/task-dispatch/references, 旧路径 $SKILL_ROOT/references 为空｜

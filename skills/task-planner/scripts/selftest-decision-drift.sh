@@ -13,11 +13,11 @@
 set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
-CR="$SCRIPT_DIR/../critical-rules.full.md"
+CR="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 73（执行期决策对齐与不变量纪律）属纪律域，原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则）；
 #   DD-01~09/22 的 CR 断言改指 CRIT_D；CR 保留指向核心（本文件其余断言不消费核心规则文本）。断言语义零改动。
-CRIT_D="$SCRIPT_DIR/../../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILL="$SCRIPT_DIR/../SKILL.md"
 TPL_DEP="$SCRIPT_DIR/../templates/deprecated.md"
 TPL_PLAN="$SCRIPT_DIR/../templates/task_plan.md"

@@ -29,9 +29,9 @@ TEMPLATES="$SKILL_ROOT/templates"
 #    核心 critical-rules.md 已无这些规则; S33 SKILL.md 瘦身后六族行/正面锚展开面随矩阵移居 task-dispatch｜
 # 修法: AC-02/AC-03 面锚改指 MATRIX(task-dispatch/references/agent-coverage.md); AC-06 改锚 CRIT_DP;
 #    AC-08 按规则归属拆双锚(21→CRIT_DP, 47→CRIT_M)
-CRIT_DP="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
+CRIT_DP="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 CRIT_M="$SKILL_ROOT/../media-planner/references/critical-rules-media.md"
-CRITRULES="$SKILL_ROOT/critical-rules.full.md"
+CRITRULES="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 CONFIG="$SKILL_ROOT/config.json"
 AGENTS_DIR="$HOME/.zcode/agents"
 
