@@ -18,11 +18,11 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 8（新请求强制重新规划）及其 8.1 子条属纪律域，原文已迁至
-#   skills/task-discipline/references/critical-rules-discipline.md（核心 critical-rules.md 只剩 11 条核心规则）；
+#   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则）；
 #   TB-01..TB-04 的 CRIT 断言改指 CRIT_D，CRIT 保留指向核心。断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 TODOSYNC="$SKILL_ROOT/references/todo-sync.md"
 UPS="$SKILL_ROOT/scripts/zcode-userpromptsubmit.sh"

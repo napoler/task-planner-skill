@@ -6,7 +6,7 @@
 #      template-mapping.md §九注+§十行联动、README_zh/INSTALL_zh 7 个计数口径、
 #      INSTALL.md 双 agent 表行、install.sh 注释 6 名清单，并确认零新 config 键（properties=42 [2026-10-08 task-v144 合并级联: v145 新增 2 键(config=42),FF 守护 42 为准,旧定数 40→42]，与 43.4/44.4/47 同口径）。
 # 输入：task-planner/companion/agents/{image,video}-generation-executor.md、task-planner/SKILL.md、task-planner/config.json、
-#      task-planner/install.sh、README_zh.md、INSTALL_zh.md、INSTALL.md、../plan-template-kit/references/template-mapping.md（只读，grep/test/jq，零写入）。
+#      task-planner/install.sh、README_zh.md、INSTALL_zh.md、INSTALL.md、../plan-template-kit/references/template-mapping-mechanism.md（只读，grep/test/jq，零写入）。
 # 输出：MA-01..MA-10 逐行 PASS/FAIL + 末行 Total；全 PASS exit 0，任一 FAIL exit 1（jq 缺失时 MA-10 打 SKIPPED 不 FAIL，
 #      与 selftest-media-dispatch.sh MD-08 / selftest-reliability-institution.sh R-12 先例一致）。
 # 依赖：bash + grep；config.json 键数校验需 jq（缺失降级 SKIPPED，fail-open 非静默——打印提示行）。
@@ -24,7 +24,7 @@ INSTALLSH="$SKILL_ROOT/install.sh"
 READMEZH="$SKILL_ROOT/../../README_zh.md"
 INSTALLZH="$SKILL_ROOT/../../INSTALL_zh.md"
 INSTALLMD="$SKILL_ROOT/INSTALL.md"
-TMAP="$SKILL_ROOT/../plan-template-kit/references/template-mapping.md"
+TMAP="$SKILL_ROOT/../plan-template-kit/references/template-mapping-mechanism.md"
 # [task-v171 媒体域收编 2026-10-12 锚修复] Rule 47.2 随媒体域收编入 media-planner（S22/S23）。
 #   本脚本守护面=companion/agents 产物+SKILL 路由面+template-mapping 联动，不断言 Rule 47 条款文本，
 #   故不引入 CRIT_M 锚（条款文本 target=../media-planner/references/critical-rules-media.md，

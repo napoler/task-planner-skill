@@ -20,12 +20,12 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 32（用户否决与禁令追踪）与 VT-06 涉及的 Rule 31.5（错误学习闭环
-#   消费侧）均属纪律域，原文已迁至 skills/task-discipline/references/critical-rules-discipline.md
+#   消费侧）均属纪律域，原文已迁至 skills/task-discipline/critical-rules-discipline.full.md
 #   （核心 critical-rules.md 只剩 11 条核心规则）；VT-01..VT-06 的 CRIT 断言改指 CRIT_D，CRIT 保留指向核心。
 #   断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"
 TPL_NOTEPAD="$SKILL_ROOT/templates/notepad-learnings.md"

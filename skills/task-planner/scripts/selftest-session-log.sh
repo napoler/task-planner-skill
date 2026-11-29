@@ -24,7 +24,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$SCRIPT_DIR/.."                    # <repo-root>/skills/task-planner
 SLOG="$ROOT/templates/user-session-log.md"
 TPL="$ROOT/templates/task_plan.md"
-CRULES="$ROOT/references/critical-rules.md"
+CRULES="$ROOT/critical-rules.full.md"
 SKILL="$ROOT/SKILL.md"
 INIT="$SCRIPT_DIR/init-session.sh"
 CHECK="$SCRIPT_DIR/check-complete.sh"
@@ -213,7 +213,7 @@ fi
 #      既有断言(SL-01..SL-12)一行未改（append-only）。
 # ══════════════════════════════════════════════════════════════════════════════
 # 路径推导（沿用既有风格；task-discipline 为 task-planner 同级兄弟目录）
-DISCIPLINE_CR="$ROOT/../task-discipline/references/critical-rules-discipline.md"
+DISCIPLINE_CR="$ROOT/../task-discipline/critical-rules-discipline.full.md"
 DELIVERY_TPL="$ROOT/templates/delivery-summary.md"
 DISPATCH_TPL="$ROOT/templates/subagent_dispatch.md"
 UPSUBMIT="$SCRIPT_DIR/zcode-userpromptsubmit.sh"

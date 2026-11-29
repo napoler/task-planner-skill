@@ -4,7 +4,7 @@
 # What（守护对象 + 运行方式）:
 #   静态断言 task-v166 全链落点在位（对齐 selftest-report-reviewability.sh 范式），
 #   共 13 条编号断言 SRV-01..SRV-13：
-#     · references/critical-rules.md（Rule 76 条款本体，SRV-01..SRV-02）:
+#     · critical-rules.full.md（Rule 76 条款本体，SRV-01..SRV-02）:
 #         SRV-01 `Rule 76（总结阶段格式可读性与审查清单实体化纪律 — task-v166）` 标题=1
 #         SRV-02 `^76\.[1-6] ` 六子条≥6
 #     · SKILL.md（消费侧联动，SRV-03..SRV-06）:
@@ -32,12 +32,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # ── 路径定义（相对技能根）──
-CR="$SKILL_ROOT/references/critical-rules.md"
+CR="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 76（总结阶段格式可读性与审查清单实体化纪律）属纪律域，原文已迁至
-#   skills/task-discipline/references/critical-rules-discipline.md（核心 critical-rules.md 只剩 11 条核心规则）；
+#   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则）；
 #   SRV-01/02 断言改指 CRIT_D。卫星文件标题为统一「### 76 标题」格式（核心旧格式 `Rule 76（…）`），
 #   SRV-01 标题行锚同步适配，断言语义（标题存在+六子条）零改动。CR 保留指向核心。
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 SKILL="$SKILL_ROOT/SKILL.md"
 DS="$SKILL_ROOT/templates/delivery-summary.md"
 IMG="$SKILL_ROOT/templates/variant/image-type.md"

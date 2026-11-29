@@ -31,15 +31,15 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 41（问题自主消解与升级纪律）属纪律域，原文已迁至
-#   skills/task-discipline/references/critical-rules-discipline.md（核心 critical-rules.md 只剩 11 条核心规则）；
+#   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则）；
 #   SR-01..SR-05 的 CRIT 断言改指 CRIT_D；CRIT 保留指向核心。
 #   注（批2/3 重定向本轮执行）：SR-08 的 ^40. 属 plan-collab-router 域（Rule 40 已迁 critical-rules-collab.md），
 #   SR-13 的 22.3.0 属 task-dispatch 域（Rule 22 已迁 critical-rules-dispatch.md）——分别改指 CRIT_C/DISP_RULES。
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 CRIT_C="$SKILL_ROOT/../plan-collab-router/references/critical-rules-collab.md"
-DISP_RULES="$SKILL_ROOT/../task-dispatch/references/critical-rules-dispatch.md"
+DISP_RULES="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"
 SPLIT="$SKILL_ROOT/scripts/selftest-skill-split.sh"

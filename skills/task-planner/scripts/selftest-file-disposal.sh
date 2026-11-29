@@ -15,7 +15,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$SCRIPT_DIR/.."                    # <repo>/skills/task-planner
 WT_ROOT="$SCRIPT_DIR/../../.."           # worktree 根（.gitignore 所在）
-DISCIPLINE_CR="$ROOT/../task-discipline/references/critical-rules-discipline.md"
+DISCIPLINE_CR="$ROOT/../task-discipline/critical-rules-discipline.full.md"
 MEDIA_CR="$ROOT/../media-planner/references/critical-rules-media.md"
 IMG_TPL="$ROOT/templates/variant/image-type.md"
 VID_TPL="$ROOT/templates/variant/video-type.md"
@@ -42,7 +42,7 @@ td() { # td <name> <bash-expr-string> [diag-msg]
     fi
 }
 
-# FD-01: skills/task-discipline/references/critical-rules-discipline.md 含 `100.6 垃圾桶机制`（实际标题 **100.6 垃圾桶机制（...）**）
+# FD-01: skills/task-discipline/critical-rules-discipline.full.md 含 `100.6 垃圾桶机制`（实际标题 **100.6 垃圾桶机制（...）**）
 td "FD-01 task-discipline critical-rules 含 '100.6 垃圾桶机制'" \
    "[ -f '$DISCIPLINE_CR' ] && grep -qF '100.6 垃圾桶机制' '$DISCIPLINE_CR'" \
    "missing file=$DISCIPLINE_CR OR anchor='100.6 垃圾桶机制'"

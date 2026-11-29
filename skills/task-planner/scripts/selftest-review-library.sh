@@ -27,12 +27,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 RLIB="$SKILL_ROOT/review-library"
 SKILLMD="$SKILL_ROOT/SKILL.md"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 42（质量审查技能主动检测与补充）属纪律域，原文已迁至
-#   skills/task-discipline/references/critical-rules-discipline.md（核心 critical-rules.md 只剩 11 条核心规则），
+#   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
 #   RL-09/RL-13 的 CRIT 断言改指 CRIT_D；CRIT 保留指向核心。断言语义零改动（RL-09 的「三级检测顺序=0」
 #   负断言在 discipline 文件同样 0 命中，口径不变）。
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 SMB="$SKILL_ROOT/scripts/smart-merge-back.sh"
 ICOMP="$SKILL_ROOT/lib/install-companion.sh"
 

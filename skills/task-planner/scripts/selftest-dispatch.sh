@@ -334,10 +334,10 @@ SKROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 #   DX 路径 $SKROOT/references 为空, CR 仍指核心 critical-rules.md(22.4b 已随 Rule 22 迁出, 命中=0)
 #   （P4 批次注记「CR 侧核心原文暂未删仍命中」的假设被 P7 瘦身实际推翻：核心 CR 已删 22.4b）｜
 # 修法: 双锚改指 task-dispatch 域——DX=../task-dispatch/references/dispatch-examples.md,
-#   CR=../task-dispatch/references/critical-rules-dispatch.md（22.4b 条款↔examples 反向绑定在域内闭环,
+#   CR=../task-dispatch/critical-rules-dispatch.full.md（22.4b 条款↔examples 反向绑定在域内闭环,
 #   实测 CR_DISP: '22.4b'×4/'references/dispatch-examples.md'×1/'必须附模板路径引用'×1）
 DX="$SKROOT/../task-dispatch/references/dispatch-examples.md"
-CR="$SKROOT/../task-dispatch/references/critical-rules-dispatch.md"
+CR="$SKROOT/../task-dispatch/critical-rules-dispatch.full.md"
 dxC() { # 与 T 序列同范式: PASS/FAIL 计数 + 行输出
   local name="$1" okc="$2"
   [ "$okc" = 1 ] && { PASS=$((PASS+1)); printf 'DX-%s PASS\n' "$name"; } \

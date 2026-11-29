@@ -34,7 +34,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 分层收编 2026-10-12 锚修复] 现象: TL-01..07/14/15/23/24 FAIL（grep 目标核心 critical-rules.md/SKILL.md 已无目标文本）｜
 # 根因: Rule 34/37 随模板域收编入 plan-template-kit（S25）；Rule 48 随纪律域收编入 task-discipline（S18）；
 #   核心 SKILL.md 瘦身（S33）删除 C22 合规行、「模板选取门控与沉淀」段、「可定位性（Rule 48）」括注（Rule 82）｜
@@ -45,7 +45,7 @@ CRIT="$SKILL_ROOT/references/critical-rules.md"
 #   TL-15 改指 plan-template-kit SKILL.md「沉淀指针（Rule 34）」段（原核心「模板选取门控与沉淀」段后继面）；
 #   TL-23 改指 task-discipline SKILL.md 规则索引「| 48 | 交付总结可定位性…」行（原核心 SKILL 可定位性括注后继面）。
 CRIT_T="$SKILL_ROOT/../plan-template-kit/references/critical-rules-template.md"
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 TPL_SKILL="$SKILL_ROOT/../plan-template-kit/SKILL.md"
 DISC_SKILL="$SKILL_ROOT/../task-discipline/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"

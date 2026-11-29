@@ -29,7 +29,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 模板域收编 2026-10-12 锚修复] 现象: MP-01..07/10/11/12 FAIL（grep 目标核心 critical-rules.md/SKILL.md 已无 Rule 37 文本——76 条规则分层归属卫星，核心只留 12 条核心规则全文）｜
 # 根因: Rule 37（任务类型机制画像）随模板域收编入 plan-template-kit（S25），Rule 37 全文已逐字迁至
 #   skills/plan-template-kit/references/critical-rules-template.md；同时核心 SKILL.md 瘦身（S33）删除了
@@ -41,7 +41,7 @@ CRIT="$SKILL_ROOT/references/critical-rules.md"
 #   MP-12 改指 plan-template-kit SKILL.md 卫星路由段「Rule 37 任务类型机制画像」（原核心 Critical Rules 摘要行后继面）。
 CRIT_T="$SKILL_ROOT/../plan-template-kit/references/critical-rules-template.md"
 TPL_SKILL="$SKILL_ROOT/../plan-template-kit/SKILL.md"
-TMAP="$SKILL_ROOT/../plan-template-kit/references/template-mapping.md"
+TMAP="$SKILL_ROOT/../plan-template-kit/references/template-mapping-mechanism.md"
 TGUIDE="$SKILL_ROOT/../plan-template-kit/references/template-guide.md"
 SKILL="$SKILL_ROOT/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"

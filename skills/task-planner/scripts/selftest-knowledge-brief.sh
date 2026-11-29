@@ -16,8 +16,8 @@ SCOPE="$SCRIPT_DIR/check-scope.sh"
 GATE="$SCRIPT_DIR/check-3file-gate.sh"
 # [task-v171 回归修复 2026-10-12 规则分层搬迁] Rule 21/22 归属 task-dispatch，21.2/22.4 两段的 knowledge-brief
 #   覆盖断言(T6)随之改锚 CRIT_DP; 行号窗口随文件迁移重定(原 100<L<200 为旧核心 1046 行口径, DP 全文 173 行)
-CRULES_DP="$ROOT/../task-dispatch/references/critical-rules-dispatch.md"
-CRULES="$ROOT/references/critical-rules.md"
+CRULES_DP="$ROOT/../task-dispatch/critical-rules-dispatch.full.md"
+CRULES="$ROOT/critical-rules.full.md"
 DISPATCH="$ROOT/templates/subagent_dispatch.md"
 PLANWRITER="$ROOT/companion/agents/plan-writer.md"
 CONFIG="$ROOT/config.json"

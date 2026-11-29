@@ -7,7 +7,7 @@
 #      子条、VC 可执行性门或路由引用，selftest 立即 FAIL 暴露（Rule 36.5 纯增量回归防护）。
 # 范式对齐 selftest-requirement-grading.sh（SCRIPT_DIR/SKILL_ROOT 定位、ok()/bad()、Total 行、FAIL>0 exit 1 全同构）。
 # 输入：skills/verification-gate/{SKILL.md,references/critical-rules-verification.md,templates/verification.md,
-#      scripts/run-verification.sh}、skills/task-planner/{SKILL.md,references/critical-rules.md,scripts/attest-plan.sh,
+#      scripts/run-verification.sh}、skills/task-planner/{SKILL.md,critical-rules.full.md,scripts/attest-plan.sh,
 #      config.json}（只读，grep/test，零写入）。
 # 输出：VG-01..VG-13 逐行 PASS/FAIL + 末行 Total；全 PASS exit 0，任一 FAIL exit 1。
 # 依赖：bash + grep + test；无 jq 依赖（config 键数用 grep -cE 计数，无 jq 降级路径）。
@@ -23,7 +23,7 @@ SAT_CRIT="$SATELLITE_ROOT/references/critical-rules-verification.md"
 SAT_TPL="$SATELLITE_ROOT/templates/verification.md"
 SAT_RUNV="$SATELLITE_ROOT/scripts/run-verification.sh"
 TP_SKILL="$TP_ROOT/SKILL.md"
-TP_CRIT="$TP_ROOT/references/critical-rules.md"
+TP_CRIT="$TP_ROOT/critical-rules.full.md"
 TP_ATTEST="$TP_ROOT/scripts/attest-plan.sh"
 TP_CONFIG="$TP_ROOT/config.json"
 
@@ -97,7 +97,7 @@ else
 fi
 
 # VG-08 核心 critical-rules.md 卫星路由索引 verification-gate 行
-# What：断言主 references/critical-rules.md 卫星路由索引含 'verification-gate' + 'Rule 84'。
+# What：断言主 critical-rules.full.md 卫星路由索引含 'verification-gate' + 'Rule 84'。
 # Why：Rule 82 核心文件唯一路由索引——缺行=卫星规则全文从核心不可发现。
 if grep -q 'verification-gate' "$TP_CRIT" && grep -q 'Rule 84' "$TP_CRIT"; then
   ok 08 "核心 critical-rules.md 卫星路由索引含 verification-gate + Rule 84"

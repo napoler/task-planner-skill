@@ -3,8 +3,8 @@
 # 范式对齐 selftest-reliability-institution.sh（SCRIPT_DIR/SKILL_ROOT 定位、ok()/bad() 结构、Total 行、FAIL>0 exit 1 全同构）。
 # 用途：静态断言 Rule 47 四子条（critical-rules.md）+ SKILL.md 路由表媒体行/摘要 bullet + template-mapping.md §九兜底注/§十特化行
 #      全部在位且既有锚未破坏（Rule 36.5 纯增量守护），并确认零新 config 键（properties=42 [2026-10-08 task-v144 合并级联: v145 新增 2 键(config=42),FF 守护 42 为准,旧定数 40→42]，与 43.4/44.4 同口径）。
-# 输入：task-planner/references/critical-rules.md、task-planner/SKILL.md、task-planner/config.json、
-#      ../plan-template-kit/references/template-mapping.md（只读，grep/jq，零写入）。
+# 输入：task-planner/critical-rules.full.md、task-planner/SKILL.md、task-planner/config.json、
+#      ../plan-template-kit/references/template-mapping-mechanism.md（只读，grep/jq，零写入）。
 # 输出：MD-01..MD-11 逐行 PASS/FAIL + 末行 Total；全 PASS exit 0，任一 FAIL exit 1（jq 缺失时 MD-08 打 SKIPPED 不 FAIL，
 #      与 selftest-reliability-institution.sh R-12 先例一致）。
 # 依赖：bash + grep；config.json 键数校验需 jq（缺失降级 SKIPPED，fail-open 非静默——打印提示行）。
@@ -19,12 +19,12 @@ SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 #   MD-03→新 SKILL.md 卫星路由表 media-planner 行; MD-04→media-planner SKILL.md 具名执行体路由段;
 #   MD-05→新 SKILL.md 卫星路由表 media-planner 域名+Rule 47 列(摘要 bullet 入口职能由卫星路由行承接)
 CRIT_M="$SKILL_ROOT/../media-planner/references/critical-rules-media.md"
-CRIT_DP="$SKILL_ROOT/../task-dispatch/references/critical-rules-dispatch.md"
+CRIT_DP="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
 MP_SKILL="$SKILL_ROOT/../media-planner/SKILL.md"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"
-TMAP="$SKILL_ROOT/../plan-template-kit/references/template-mapping.md"
+TMAP="$SKILL_ROOT/../plan-template-kit/references/template-mapping-mechanism.md"
 
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); printf 'MD-%s PASS %s\n' "$1" "$2"; }

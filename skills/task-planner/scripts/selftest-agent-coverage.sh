@@ -5,7 +5,7 @@
 #      矩阵 §一 agent 实体存在性（~/.zcode/agents，目录缺位 fail-open SKIPPED）、C 类 41 行处置覆盖、
 #      Rule 52 四子条+标题在位、config 零新键（properties=42 [2026-10-08 task-v144 合并级联: v145 新增 2 键(config=42),FF 守护 42 为准,旧定数 40→42]）、既有锚（^21.1b/^47.）守护、矩阵行数锚（-le 130 上界 [2026-10-10 task-v154 上界演进: 129→130，Rule 69 判断/裁决族 decision-arbiter 行落地]，task-v131 审计 L-3 对称守护 + CR P2-1 对齐；内容完整性由 AC-05 内容锚守）。
 # 输入：references/agent-coverage.md、SKILL.md、../plan-template-kit/references/template-mapping.md、
-#      companion/agents/、templates/、references/critical-rules.md、config.json、
+#      companion/agents/、templates/、critical-rules.full.md、config.json、
 #      $HOME/.zcode/agents/（仓外只读 test -f；目录缺位 fail-open SKIPPED，不硬 FAIL）。
 # 输出：AC-01..AC-09 逐行 PASS/FAIL（AC-04 目录缺位时打 SKIPPED 不 FAIL，jq 缺失同先例）+ 末行 Total；
 #      全 PASS exit 0，任一 FAIL exit 1。
@@ -29,9 +29,9 @@ TEMPLATES="$SKILL_ROOT/templates"
 #    核心 critical-rules.md 已无这些规则; S33 SKILL.md 瘦身后六族行/正面锚展开面随矩阵移居 task-dispatch｜
 # 修法: AC-02/AC-03 面锚改指 MATRIX(task-dispatch/references/agent-coverage.md); AC-06 改锚 CRIT_DP;
 #    AC-08 按规则归属拆双锚(21→CRIT_DP, 47→CRIT_M)
-CRIT_DP="$SKILL_ROOT/../task-dispatch/references/critical-rules-dispatch.md"
+CRIT_DP="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
 CRIT_M="$SKILL_ROOT/../media-planner/references/critical-rules-media.md"
-CRITRULES="$SKILL_ROOT/references/critical-rules.md"
+CRITRULES="$SKILL_ROOT/critical-rules.full.md"
 CONFIG="$SKILL_ROOT/config.json"
 AGENTS_DIR="$HOME/.zcode/agents"
 

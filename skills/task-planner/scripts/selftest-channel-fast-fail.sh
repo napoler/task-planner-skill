@@ -14,7 +14,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 ROOT="$SCRIPT_DIR/.."                    # <repo-root>/skills/task-planner
-CRULES="$ROOT/references/critical-rules.md"
+CRULES="$ROOT/critical-rules.full.md"
 SKILL="$ROOT/SKILL.md"
 CONFIG="$ROOT/config.json"
 REG="$SCRIPT_DIR/selftest-registry.tsv"

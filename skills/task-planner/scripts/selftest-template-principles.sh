@@ -87,7 +87,7 @@ else
 fi
 
 # TP-08: Rule 113.10 强制展示示例实物的文本锚 + 行为负控制（smoke case-3）
-if grep -Fq '113.10 **展示义务与项目级强制' "$SKILL_ROOT/references/critical-rules.md" \
+if grep -Fq '113.10 **展示义务与项目级强制' "$SKILL_ROOT/critical-rules.full.md" \
    && grep -Fq '[example-gate]' "$SKILL_ROOT/scripts/attest-plan.sh" \
    && grep -Fq 'examples/json-template-upgrade/review.md' "$REGISTRY" \
    && [ -f "$tmp_smoke" ] && grep -q "\[smoke\]\[PASS\] empty-example" "$tmp_smoke"; then

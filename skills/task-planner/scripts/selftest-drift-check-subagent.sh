@@ -10,7 +10,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 DRIFT_CHECKER="$SKILL_ROOT/companion/agents/drift-checker.md"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] 现象: DCS-17 FAIL(agent-coverage.md 缺 drift-checker 行)｜

@@ -29,13 +29,13 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 GUARD="$SKILL_ROOT/scripts/check-dispatch.sh"
 # [task-v171 回归修复 2026-10-12 规则分层搬迁] 现象: GR-01/02 FAIL(^46. 计数 0、条款头缺失)、GR-03 FAIL(单会话单 S-unit 措辞缺)｜
-# 根因: P7 核心瘦身后 Rule 46 归属 task-dispatch, 旧锚 $SKILL_ROOT/references/critical-rules.md 已无该规则;
+# 根因: P7 核心瘦身后 Rule 46 归属 task-dispatch, 旧锚 $SKILL_ROOT/critical-rules.full.md 已无该规则;
 #   S33 SKILL.md 瘦身后委派检查点 2.5 整段落盘卫星 task-dispatch, 核心 SKILL.md 不再含该措辞｜
 # 修法: GR-01/02 改锚 CRIT_DP(task-dispatch references); GR-03 改双锚=46.1 条款本体(CRIT_DP)+
 #   task-dispatch SKILL.md 规则索引 Rule 46 行(卫星 authoritative 路由面, 替代原 SKILL.md 2.5 检查点措辞)
-CRIT_DP="$SKILL_ROOT/../task-dispatch/references/critical-rules-dispatch.md"
+CRIT_DP="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
 DP_SKILL="$SKILL_ROOT/../task-dispatch/SKILL.md"
-CRIT="$SKILL_ROOT/references/critical-rules.md"
+CRIT="$SKILL_ROOT/critical-rules.full.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 TMPL="$SKILL_ROOT/templates/subagent_dispatch.md"
 

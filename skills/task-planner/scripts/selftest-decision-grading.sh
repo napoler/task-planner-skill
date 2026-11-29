@@ -4,7 +4,7 @@
 # What（守护对象 + 运行方式）:
 #   静态断言 task-v160 全链落点在位（对齐 selftest-report-reviewability.sh 范式）。
 #   DG-01..DG-12 全量实现（S7 落 DG-01..DG-07；S8 补齐 DG-08..DG-12 触点分组锚 + DG-06 翻常驻 FAIL 档）：
-#     · references/critical-rules.md（Rule 72 条款本体，DG-01..DG-03）:
+#     · critical-rules.full.md（Rule 72 条款本体，DG-01..DG-03）:
 #         DG-01 `^## Rule 72` 标题=1 且 `^### 72.[1-6]` 六子条>=6
 #         DG-02 三级关键词齐备（A 级必须询问 / C 级禁止询问 / 基础质检硬门 各>=1）
 #         DG-03 Rule 72 段内 ASCII 冒号紧邻数字的引用形态=0（防级联漂移，v148 判例）
@@ -45,22 +45,22 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # ── 路径定义（相对技能根）──
-CR="$SKILL_ROOT/references/critical-rules.md"
+CR="$SKILL_ROOT/critical-rules.full.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 72（决策分级与用户打断纪律）属纪律域，原文已迁至
-#   skills/task-discipline/references/critical-rules-discipline.md（核心 critical-rules.md 只剩 11 条核心规则），
+#   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
 #   DG-01/02/03/05/08 断言改指 CRIT_D；CR 保留指向核心。卫星文件标题为统一「### 72 标题」格式
 #   （核心旧格式 `## Rule 72`），标题行锚同步适配，断言语义（标题唯一+六子条+关键词+零行号引用）零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/references/critical-rules-discipline.md"
+CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
 SKILL="$SKILL_ROOT/SKILL.md"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 CONFIG="$SKILL_ROOT/config.json"
 
 # ── DG-05 触点文件清单（相对技能根）+ 逐文件 Rule 72 命中阈值 ──
-# [task-v171 纪律域搬迁 2026-10-12] Rule 72 条款本体已迁至 ../task-discipline/references/critical-rules-discipline.md，
-#   触点清单第 1 项由 references/critical-rules.md 改指该文件（同 report-reviewability 的 batch-quality-gate 先例）；
+# [task-v171 纪律域搬迁 2026-10-12] Rule 72 条款本体已迁至 ../task-discipline/critical-rules-discipline.full.md，
+#   触点清单第 1 项由 critical-rules.full.md 改指该文件（同 report-reviewability 的 batch-quality-gate 先例）；
 #   阈值 5 不变（discipline 文件内 'Rule 72' 引用面实测 6 ≥5），断言语义零改动。
 TOUCH_FILES=(
-  "../task-discipline/references/critical-rules-discipline.md"
+  "../task-discipline/critical-rules-discipline.full.md"
   "templates/variant/image-type.md"
   "templates/variant/multiview-ref-type.md"
   "companion/agents/article-batch-publisher.md"

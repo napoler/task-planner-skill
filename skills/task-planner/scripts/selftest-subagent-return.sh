@@ -15,9 +15,9 @@ RS="$SCRIPT_DIR/../../task-dispatch/scripts/check-subagent-return.sh"; D="$SCRIP
 TPL="$SCRIPT_DIR/../templates/subagent_dispatch.md"
 # [task-v171 回归修复 2026-10-12 规则分层搬迁] 现象: A7 FAIL(22.4b 段三面句/脚本名在核心已不存在)｜
 # 根因: P7 核心瘦身后 Rule 22 归属 task-dispatch, 22.4b 段随迁 critical-rules-dispatch.md｜
-# 修法: CR 改锚 $SCRIPT_DIR/../../task-dispatch/references/critical-rules-dispatch.md(git 纯改名内容原样,
+# 修法: CR 改锚 $SCRIPT_DIR/../../task-dispatch/critical-rules-dispatch.full.md(git 纯改名内容原样,
 #   与同行 RS 锚同一相对层级模式)
-CR="$SCRIPT_DIR/../../task-dispatch/references/critical-rules-dispatch.md"
+CR="$SCRIPT_DIR/../../task-dispatch/critical-rules-dispatch.full.md"
 REG="$SCRIPT_DIR/selftest-registry.tsv"
 # [task-v171 回归修复 2026-10-12 纪律域轮] 现象: A9 FAIL(污染夹具 rc=0, 无 stderr 输出)｜
 # 根因: PLAN 硬编码主仓 plans/task-v161-subagent-return-format, 该计划 2026-10-12 07:23 被主仓
@@ -99,7 +99,7 @@ EOF
 [ "$RC" = 0 ] && ok 10 '干净夹具 pretool rc=0' || bad 10 "干净夹具 rc=$RC" "$(head -n2 "$TMP/e10" | tr '\n' ' ')"
 unset TASK_PLANNER_PLAN_DIR   # 子 shell export 本不外泄, 按材料包要求显式 unset 双保险
 # ⑪ registry 自登记(查重后追加; tab 四列同既有行; 重复登记=双行漂移, 先查重)
-NEWROW='selftest-subagent-return.sh\tRule 22.4b 返回格式污染三面守护\tsubagent_dispatch.md §7 / critical-rules.md 22.4b / check-subagent-return.sh / check-dispatch.sh return_section_check 改动\tskills/task-planner/templates/subagent_dispatch.md;skills/task-planner/references/critical-rules.md;skills/task-planner/scripts/check-subagent-return.sh;skills/task-planner/scripts/check-dispatch.sh'
+NEWROW='selftest-subagent-return.sh\tRule 22.4b 返回格式污染三面守护\tsubagent_dispatch.md §7 / critical-rules.md 22.4b / check-subagent-return.sh / check-dispatch.sh return_section_check 改动\tskills/task-planner/templates/subagent_dispatch.md;skills/task-planner/critical-rules.full.md;skills/task-planner/scripts/check-subagent-return.sh;skills/task-planner/scripts/check-dispatch.sh'
 if grep -qF 'selftest-subagent-return.sh' "$REG" 2>/dev/null; then ok 11 'registry 行已在位'
 else
   printf '%b\n' "$NEWROW" >> "$REG"   # %b 把 \t 展开为真实 tab(TSV 硬要求; %s 留字面反斜杠)
