@@ -1304,6 +1304,25 @@ if [ "$DO_DEPLOY" -eq 1 ]; then
             [ -n "${SLOTDIRS[$i]:-}" ] || continue
             install_pool_links "${SLOTDIRS[$i]}"
         done
+        # [2026-11-29 task-deploy-hooks-symlink-fix-20261129] frontmatter-hook 平台补生成 per-tool SKILL.md
+        # What: F5 全量拷贝会把 canonical 的无 hooks 版 SKILL.md 带进 opencode/cursor/continue，导致
+        #       verify.sh「SKILL.md missing hooks: block in full-copy deploy」长期 FAIL。此处按槽位路径识别平台，
+        #       调用 lib/regen-frontmatter-stub.sh（内部复用 install-stub.generate_stub_skill_md 单一事实源）重写。
+        # Why: 部署链（--deploy）与 install.sh 的 per-tool stub 生成必须同一口径；否则每次 deploy 都把旧缺陷带回。
+        # 边界: 仅在识别到三位之一时动作；失败不改 exit 码（增强段），但打 WARN，由 verify.sh 兜底判 FAIL。
+        for i in $( [ ${#SLOTDIRS[@]} -gt 0 ] && seq 0 $((${#SLOTDIRS[@]}-1)) ); do
+            _fstub_slot="${SLOTDIRS[$i]:-}"
+            [ -n "$_fstub_slot" ] || continue
+            case "$_fstub_slot" in
+                */.config/opencode/skills/task-planner) _fstub_tool=opencode ;;
+                */.cursor/skills/task-planner)         _fstub_tool=cursor ;;
+                */.continue/skills/task-planner)       _fstub_tool=continue ;;
+                *) continue ;;
+            esac
+            if ! TASK_PLANNER_ROOT="$SKILL_ROOT" bash "$SKILL_ROOT/lib/regen-frontmatter-stub.sh" "$_fstub_tool" "$_fstub_slot"; then
+                echo "[DEPLOY] WARN: per-tool SKILL.md 重生成失败($_fstub_tool: $_fstub_slot)，verify 将报 hooks 缺失" >&2
+            fi
+        done
         # [2026-10-10 CR修复 MINOR-6] OK 文案条件化: 仅当无 DRIFT/SWAP_FAIL/VERIFY_FAIL 且 slot 非空时才打印
         # Why: 原实现无条件打印 OK 文案, DRIFT=1(reconcile 失败但 post-verify 过)时先打印 OK 再 exit 6,
         #   成功文案误导(用户看到 OK 以为部署成功)。SWAP_FAIL/VERIFY_FAIL 虽已 exit 1 不到此,
