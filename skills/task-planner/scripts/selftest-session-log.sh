@@ -24,7 +24,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$SCRIPT_DIR/.."                    # <repo-root>/skills/task-planner
 SLOG="$ROOT/templates/user-session-log.md"
 TPL="$ROOT/templates/task_plan.md"
-CRULES="$ROOT/critical-rules.full.md"
+CRULES="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 SKILL="$ROOT/SKILL.md"
 INIT="$SCRIPT_DIR/init-session.sh"
 CHECK="$SCRIPT_DIR/check-complete.sh"
@@ -213,7 +213,7 @@ fi
 #      既有断言(SL-01..SL-12)一行未改（append-only）。
 # ══════════════════════════════════════════════════════════════════════════════
 # 路径推导（沿用既有风格；task-discipline 为 task-planner 同级兄弟目录）
-DISCIPLINE_CR="$ROOT/../task-discipline/critical-rules-discipline.full.md"
+DISCIPLINE_CR="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 DELIVERY_TPL="$ROOT/templates/delivery-summary.md"
 DISPATCH_TPL="$ROOT/templates/subagent_dispatch.md"
 UPSUBMIT="$SCRIPT_DIR/zcode-userpromptsubmit.sh"
@@ -250,7 +250,7 @@ td "SL-14c task-discipline 含 '前置读档门' (Rule 80.8① 86.1 前置)" \
 
 # SL-15 (item 6): SKILL.md G9/Rule80 索引读取纪律双锚
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] G9 行随 SKILL 瘦身迁至 plan-workflow-details.md。
-PWD_REF="$SCRIPT_DIR/../plan-workflow-details.full.md"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 td "SL-15a plan-workflow-details.md 含 '决策前读取已过' (G9 自查项)" \
    "[ -f '$PWD_REF' ] && grep -qF '决策前读取已过' '$PWD_REF'" \
    "missing file=$PWD_REF OR anchor='决策前读取已过'"

@@ -7,11 +7,12 @@
 #   (task-v080 网络调研路由) 加入前遗留的陈旧值; 实测基线 25 断言全 PASS, 加 T13 两项后为 27, 故按实态校正。
 set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT="$SCRIPT_DIR/.."                       # <repo-root>/skills/task-planner
+ROOT="$SCRIPT_DIR/.."
+RULES_D="$(bash "$ROOT/scripts/rules-lookup.sh" path critical-rules-discipline 2>/dev/null || true)"                       # <repo-root>/skills/task-planner
 # [task-v095 P5] skill-collaboration.md 迁至卫星 plan-collab-router，COLLAB 路径跟随迁移
 COLLAB="$ROOT/../plan-collab-router/references/skill-collaboration.md"
 SKILL="$ROOT/SKILL.md"
-CRULES="$ROOT/critical-rules.full.md"
+CRULES="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 CONFIG="$ROOT/config.json"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] 现象: T6a/T6b FAIL(grep 目标文件不存在)｜
 # 根因: subagent-fallback.sh 随派发域迁至 skills/task-dispatch/scripts, 旧写法 $SCRIPT_DIR/../task-dispatch
@@ -39,7 +40,7 @@ t "T1f 含 移交" grep -q '移交' "$COLLAB"
 
 # T2: SKILL.md 有「专业技能协同路由」且引用 skill-collaboration.md ≥2
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] SKILL.md 瘦身后“专业技能协同路由”字面迁至 plan-workflow-details.md，SKILL 仅保留指针。
-PWD_REF="$ROOT/plan-workflow-details.full.md"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 t "T2a SKILL/PWD 含 专业技能协同路由" bash -c "grep -q '专业技能协同路由' '$SKILL' || grep -q '专业技能协同路由' '$PWD_REF'"
 t "T2b skill-collaboration.md 引用 ≥2 (SKILL+PWD)" bash -c "[ \"\$(($(grep -c 'skill-collaboration.md' "$SKILL" || true) + $(grep -c 'skill-collaboration.md' "$PWD_REF" || true)))\" -ge 2 ]"
 
@@ -49,7 +50,7 @@ t "T2b skill-collaboration.md 引用 ≥2 (SKILL+PWD)" bash -c "[ \"\$(($(grep -
 t "T3 SKILL 含 comet 路由 ∧ COLLAB 含 任意 3 项" bash -c "grep -q 'comet' '$SKILL' && grep -q '任意 3 项' '$COLLAB'"
 
 # T4 [task-v171 派发域搬迁] critical-rules.md → DISP_RULES（Rule 22.3.x/22.4 迁 critical-rules-dispatch.md）
-CRULES_DISP="$ROOT/../task-dispatch/critical-rules-dispatch.full.md"
+CRULES_DISP="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 L_2231=$(grep -n '^22\.3\.1' "$CRULES_DISP" | head -1 | cut -d: -f1)
 L_2233=$(grep -n '^22\.3\.3' "$CRULES_DISP" | head -1 | cut -d: -f1)
 L_224=$(grep -n '^22\.4 ' "$CRULES_DISP" | head -1 | cut -d: -f1)
@@ -103,7 +104,7 @@ RRT="$ROOT/../plan-research-router/references/research-routing.md"   # 卫星引
 # T11a [task-v171 核心瘦身] SKILL.md 调研链正文与 browser-use 字面随瘦身退役（调研 SOP=卫星 research-routing.md，SKILL L186 指针）；
 #   修法：改断言 SKILL 含 research-routing.md 指针 ∧ RRT 含 browser-use ≥1（调研链可达性双载体）。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] SKILL.md 指针也可能退役，接受 PWD_REF 指针。
-PWD_REF="${PWD_REF:-$ROOT/plan-workflow-details.full.md}"
+PWD_REF="${PWD_REF:-$(bash "$ROOT/scripts/rules-lookup.sh" path plan-workflow-details)}"
 t "T11a SKILL/PWD 调研 SOP 指针 ∧ routing.md browser-use 路由" bash -c "(grep -q 'research-routing.md' '$SKILL' || grep -q 'research-routing.md' '$PWD_REF' || grep -q 'plan-research-router' '$SKILL') && [ \"\$(grep -c 'browser-use' '$RRT')\" -ge 1 ]"
 t "T11b 调研链 research-assistant 主通道定位" grep -q '网络调研主通道' "$RRT"
 t "T11c 平台适配声明(禁假设不存在 MCP, 恰 1 行)" bash -c "[ \"\$(grep -c 'playwright' '$RRT')\" -eq 1 ]"
@@ -121,14 +122,14 @@ t "T12b collab 矩阵 browser-use 行" grep -q 'browser-use（嵌入，网页访
 #   该纪律失去可机械验证的落点，故加 grep 断言锁定 B6 字面在位（沿用脚本 t() 框架，不新增守护脚本）。
 #   路径解析：ROOT=skills/task-planner（见脚本头 ROOT 变量定义），task-discipline 与其同级，故 $ROOT/../task-discipline。
 t "T13a todo-sync 含 B6 引擎检测" grep -q 'B6' "$ROOT/references/todo-sync.md"
-t "T13b Rule106.5 含 B6" grep -q 'B6' "$ROOT/../task-discipline/critical-rules-discipline.full.md"
+t "T13b Rule106.5 含 B6" grep -q 'B6' "$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 
 # [2026-11-24 task-session-regression-20261124 S11/S28] B9/B10/B11 契约面+语义面双锚守护
 # Why: B9/B10/B11 的契约唯一事实源在 todo-sync.md、语义锚在 task-discipline 的 Rule 106.5；
 #   任一侧被静默删改，基线机制就只剩脚本而失去可机械核对的条款。沿用 t() 框架与 grep -qF 具体
 #   字面，避免 grep -q 'B9' 这类宽泛命中造成假通过。
 t "T13c todo-sync 含 B9/B10/B11 三字面 + sidecar 证据判据" bash -c "grep -qF 'B9 基线快照/B10 检查点/B11 差异处置' '$ROOT/references/todo-sync.md' && grep -qF 'sidecar 证据' '$ROOT/references/todo-sync.md' && grep -qF '.git-baseline.json' '$ROOT/references/todo-sync.md'"
-t "T13d Rule106.5 段含 B9/B10/B11 语义锚 + MK 必保清单义务" bash -c "seg=\"\$(sed -n '/^106\.5 /,/^106\.6 /p' '$ROOT/../task-discipline/critical-rules-discipline.full.md')\"; printf '%s\n' \"\$seg\" | grep -qF 'B9/B10/B11 语义与门禁挂钩' && printf '%s\n' \"\$seg\" | grep -qF '必保清单义务' && printf '%s\n' \"\$seg\" | grep -qF 'MK<n>'"
+t "T13d Rule106.5 段含 B9/B10/B11 语义锚 + MK 必保清单义务" bash -c "seg=\"\$(sed -n '/^106\.5 /,/^106\.6 /p' '$RULES_D')\"; printf '%s\n' \"\$seg\" | grep -qF 'B9/B10/B11 语义与门禁挂钩' && printf '%s\n' \"\$seg\" | grep -qF '必保清单义务' && printf '%s\n' \"\$seg\" | grep -qF 'MK<n>'"
 
 # ── 汇总 ──
 TOTAL=$((PASS + FAIL))

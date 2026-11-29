@@ -18,11 +18,11 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 18（批量处理质量门控）属纪律域，原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
 #   BP-01/02/03/04 的 CRIT 断言改指 CRIT_D；CRIT 保留指向核心。断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 # [task-v171 纪律域搬迁 2026-10-12] batch-quality-gate.md 归属纪律域，迁至 skills/task-discipline/references，
 #   路径改锚；BP-06/07/09 断言语义零改动（CD-19 宽容锚保护钉不变，Rule 36.5 纯增量）

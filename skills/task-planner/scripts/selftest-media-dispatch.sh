@@ -19,9 +19,9 @@ SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 #   MD-03→新 SKILL.md 卫星路由表 media-planner 行; MD-04→media-planner SKILL.md 具名执行体路由段;
 #   MD-05→新 SKILL.md 卫星路由表 media-planner 域名+Rule 47 列(摘要 bullet 入口职能由卫星路由行承接)
 CRIT_M="$SKILL_ROOT/../media-planner/references/critical-rules-media.md"
-CRIT_DP="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
+CRIT_DP="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 MP_SKILL="$SKILL_ROOT/../media-planner/SKILL.md"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"
 TMAP="$SKILL_ROOT/../plan-template-kit/references/template-mapping-mechanism.md"

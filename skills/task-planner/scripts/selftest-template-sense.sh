@@ -16,7 +16,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 模板域收编 2026-10-12 锚修复] 现象: case-4 FAIL（34.7 条数=0）｜
 # 根因: Rule 34.7 随 Rule 34 模板域收编入 plan-template-kit（S25），全文已逐字迁至
 #   skills/plan-template-kit/references/critical-rules-template.md（:21，34.7 恰 1 条+「全自动生成合约」verified）；

@@ -33,9 +33,9 @@ GUARD="$SKILL_ROOT/scripts/check-dispatch.sh"
 #   S33 SKILL.md 瘦身后委派检查点 2.5 整段落盘卫星 task-dispatch, 核心 SKILL.md 不再含该措辞｜
 # 修法: GR-01/02 改锚 CRIT_DP(task-dispatch references); GR-03 改双锚=46.1 条款本体(CRIT_DP)+
 #   task-dispatch SKILL.md 规则索引 Rule 46 行(卫星 authoritative 路由面, 替代原 SKILL.md 2.5 检查点措辞)
-CRIT_DP="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
+CRIT_DP="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 DP_SKILL="$SKILL_ROOT/../task-dispatch/SKILL.md"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 TMPL="$SKILL_ROOT/templates/subagent_dispatch.md"
 

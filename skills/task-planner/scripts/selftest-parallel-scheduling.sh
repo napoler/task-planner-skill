@@ -46,13 +46,13 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] Rule 68（计划期依赖分析/并行分组/组域写隔离）与 Rule 21.4
 #   （未声明者默认串行）均属 task-dispatch 域，原文已迁至 skills/task-dispatch/critical-rules-dispatch.full.md；
 #   本脚本 CRIT 全部用法（L67 68.x 子条/L75 P-02 关键词/L140 P-08 21.4 锚）均为派发域断言、无核心域用途
 #   （已逐行核实），CRIT 改指派发域文件，断言语义零改动。CRIT_CORE 保留指向核心（P-05 上界对照用）。
 CRIT_CORE="$CRIT"
-CRIT="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 TPL="$SKILL_ROOT/templates/task_plan.md"
 CONFIG="$SKILL_ROOT/config.json"

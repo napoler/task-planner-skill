@@ -34,7 +34,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 分层收编 2026-10-12 锚修复] 现象: TL-01..07/14/15/23/24 FAIL（grep 目标核心 critical-rules.md/SKILL.md 已无目标文本）｜
 # 根因: Rule 34/37 随模板域收编入 plan-template-kit（S25）；Rule 48 随纪律域收编入 task-discipline（S18）；
 #   核心 SKILL.md 瘦身（S33）删除 C22 合规行、「模板选取门控与沉淀」段、「可定位性（Rule 48）」括注（Rule 82）｜
@@ -45,7 +45,7 @@ CRIT="$SKILL_ROOT/critical-rules.full.md"
 #   TL-15 改指 plan-template-kit SKILL.md「沉淀指针（Rule 34）」段（原核心「模板选取门控与沉淀」段后继面）；
 #   TL-23 改指 task-discipline SKILL.md 规则索引「| 48 | 交付总结可定位性…」行（原核心 SKILL 可定位性括注后继面）。
 CRIT_T="$SKILL_ROOT/../plan-template-kit/references/critical-rules-template.md"
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 TPL_SKILL="$SKILL_ROOT/../plan-template-kit/SKILL.md"
 DISC_SKILL="$SKILL_ROOT/../task-discipline/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"
@@ -116,7 +116,7 @@ TDEL="$SKILL_ROOT/templates/delivery-summary.md"
 if [ -f "$TDEL" ] && [ "$(grep -cE '^## [1-5]\.' "$TDEL")" = "5" ]; then ok 19 "delivery-summary.md 存在且五区块=5"; else bad 19 "delivery-summary.md 缺失或五要素区块计数≠5"; fi
 # TL-20 [task-v112] SKILL.md delivery-summary 指针行 ≥2 处（终验段指针 + References 行）
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] 指针从 SKILL.md 迁至 plan-workflow-details.md。
-PWD_REF="$SKILL_ROOT/plan-workflow-details.full.md"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 _ds_n=$(( $(grep -c 'delivery-summary' "$SKILL" || true) + $(grep -c 'delivery-summary' "$PWD_REF" || true) ))
 if [ "$_ds_n" -ge 2 ]; then ok 20 "SKILL/PWD 含 delivery-summary 指针 >=2 (n=$_ds_n)"; else bad 20 "delivery-summary 指针 <2 (n=$_ds_n)"; fi
 # TL-21 [task-v112] template-guide.md 口径句含 delivery-summary.md（不入口径表述）

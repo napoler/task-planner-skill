@@ -24,11 +24,11 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 31（错误学习闭环）与 Rule 8（新请求强制重新规划）均属纪律域，
 #   原文已迁至 skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
 #   EL-01..EL-07 的 CRIT 断言改指 CRIT_D；CRIT 保留指向核心。断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"
 TPL_PROGRESS="$SKILL_ROOT/templates/progress.md"
@@ -55,7 +55,7 @@ if grep -q '^31\.6 ' "$CRIT_D" && grep '31\.6' "$CRIT_D" | grep -q 'error_loop_e
 # EL-07
 if grep '^### 8 ' "$CRIT_D" -A2 | grep -q 'Rule 31'; then ok 07 "Rule 8 联动 Rule 31"; else bad 07 "Rule 8 缺 Rule 31 引用"; fi
 # EL-08 [task-v171 核心瘦身][2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] Rule 31 联动现迁至 plan-workflow-details.md 新指令处理段。
-DETAILS_MD="$SKILL_ROOT/plan-workflow-details.full.md"
+DETAILS_MD="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 if grep -q 'Rule 31' "$DETAILS_MD" && grep 'Rule 31' "$DETAILS_MD" | grep -q 'task-discipline'; then ok 08 "plan-workflow-details.md Rule 31 联动（新指令段含 task-discipline Rule 31/32/33/74 全文指针）"; else bad 08 "Rule 31 联动缺失（plan-workflow-details.md）"; fi
 # EL-09 [task-v171 核心瘦身] C19 合规行 → 卫星路由表 task-discipline 行枚举 31
 if grep -E '^\| task-discipline \|' "$SKILLMD" | grep -qE 'Rule [0-9,]*31'; then ok 09 "SKILL.md 卫星路由表 task-discipline 行枚举 Rule 31（C19 合规面瘦身后由路由表承载）"; else bad 09 "SKILL.md 卫星路由表缺 Rule 31 枚举"; fi

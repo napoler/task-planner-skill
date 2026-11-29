@@ -50,7 +50,7 @@ SKILL_ROOT="${SG_SKILL_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] Rule 59（子代理拆分粒度硬门与技能伴飞纪律）属 task-dispatch 域，
 #   原文已迁至 skills/task-dispatch/critical-rules-dispatch.full.md；本脚本 CRIT 全部 9 处用法
 #   （SG-01..SG-11 条款本体断言）均为 Rule 59 断言、无核心域用途（已逐行核实），CRIT 改指派发域文件，断言语义零改动。
-CRIT="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 TPLAN="$SKILL_ROOT/templates/task_plan.md"
 KBRIEF="$SKILL_ROOT/templates/knowledge-brief.md"
 DISP="$SKILL_ROOT/templates/subagent_dispatch.md"

@@ -45,12 +45,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
 # ── 路径定义（相对技能根）──
-CR="$SKILL_ROOT/critical-rules.full.md"
+CR="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 72（决策分级与用户打断纪律）属纪律域，原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
 #   DG-01/02/03/05/08 断言改指 CRIT_D；CR 保留指向核心。卫星文件标题为统一「### 72 标题」格式
 #   （核心旧格式 `## Rule 72`），标题行锚同步适配，断言语义（标题唯一+六子条+关键词+零行号引用）零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILL="$SKILL_ROOT/SKILL.md"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 CONFIG="$SKILL_ROOT/config.json"
@@ -60,7 +60,7 @@ CONFIG="$SKILL_ROOT/config.json"
 #   触点清单第 1 项由 critical-rules.full.md 改指该文件（同 report-reviewability 的 batch-quality-gate 先例）；
 #   阈值 5 不变（discipline 文件内 'Rule 72' 引用面实测 6 ≥5），断言语义零改动。
 TOUCH_FILES=(
-  "../task-discipline/critical-rules-discipline.full.md"
+  "$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
   "templates/variant/image-type.md"
   "templates/variant/multiview-ref-type.md"
   "companion/agents/article-batch-publisher.md"
@@ -116,7 +116,7 @@ else
 fi
 
 # ── DG-04 [task-v171 核心瘦身][2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] What: Rule 72 SKILL 侧接线已迁至 plan-workflow-details.md 终验段与卫星路由表；分级语义锚在 CRIT_D。 Why: 重指向迁移后位置，不在 SKILL 展开非核心规则条文。
-DETAILS_MD="$SKILL_ROOT/plan-workflow-details.full.md"
+DETAILS_MD="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 DG04_R72=$(cnt "Rule 72" "$DETAILS_MD")
 DG04_ROWCNT=$(cnt '| task-discipline |' "$SKILL")
 DG04_BLOCK72="$(sed -n '/^### 72 /,$p' "$CRIT_D" 2>/dev/null || true)"
@@ -134,7 +134,8 @@ DG05_GOT=""
 for i in "${!TOUCH_FILES[@]}"; do
     f="${TOUCH_FILES[$i]}"
     th="${TOUCH_THRESH[$i]}"
-    got=$(cnt "Rule 72" "$SKILL_ROOT/$f")
+    if [ "${f#/}" != "$f" ]; then _tf="$f"; else _tf="$SKILL_ROOT/$f"; fi
+    got=$(cnt "Rule 72" "$_tf")
     DG05_GOT="$DG05_GOT ${f##*/}=$got/$th"
     if [ "$got" -lt "$th" ]; then
         DG05_MISSING=$((DG05_MISSING+1))
@@ -202,7 +203,7 @@ else
 fi
 
 # ── DG-11 [2026-11-28 FIX-1（模式 C）] 同 DG-04：plan-workflow-details.md Rule 72 + SKILL 路由表 discipline 行 + CRIT_D 72 段 A/C ──
-DETAILS_MD="$SKILL_ROOT/plan-workflow-details.full.md"
+DETAILS_MD="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 DG11_R72=$(cnt "Rule 72" "$DETAILS_MD")
 DG11_ROWCNT=$(cnt '| task-discipline |' "$SKILL")
 DG11_ROWLINE="$(sed -n '/^### 72 /,$p' "$CRIT_D" 2>/dev/null || true)"

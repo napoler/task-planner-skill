@@ -18,9 +18,9 @@ LIB="$SKILL_ROOT/../task-dispatch/references/split-pattern-library.md"
 # 根因: P7 核心瘦身后 Rule 21/22 归属 task-dispatch, 断言锚仍指核心 critical-rules.md｜
 # 修法: CRIT 改指 CRIT_DP(task-dispatch/critical-rules-dispatch.full.md); SP-08 的 SKILL.md ≥3 接线随
 #   S33 瘦身合并为单入口, 改双 SKILL.md 各 ≥1(task-planner 派发纪律指针行 + task-dispatch 卫星展开面)
-CRIT_DP="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
+CRIT_DP="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 DP_SKILL="$SKILL_ROOT/../task-dispatch/SKILL.md"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 DISP="$SKILL_ROOT/templates/subagent_dispatch.md"
 
@@ -69,7 +69,7 @@ if grep -q '子代理调度铁律' "$CRIT_DP"; then ok 07 "21.4 关键句 '子�
 # 旧形态: SKILL.md 内 ≥3 处 split-pattern-library 引用(S4 接线四锚)。S33 后核心 SKILL.md 仅留派发纪律指针 1 处
 # 入口, 库的权威展开面归卫星 task-dispatch SKILL.md——等价守护=两文件各 ≥1(入口仍在+卫星有展开), <1 即断锚
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] task-planner SKILL.md 瘦身后入口锚迁至 plan-workflow-details.md。
-PWD_REF="$SKILL_ROOT/plan-workflow-details.full.md"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 n1="$( (grep -c 'split-pattern-library' "$SKILLMD" 2>/dev/null || true; grep -c 'split-pattern-library' "$PWD_REF" 2>/dev/null || true) | awk '{s+=$1}END{print s+0}' )"
 n2="$(grep -c 'split-pattern-library' "$DP_SKILL" 2>/dev/null || true)"
 if [ "$n1" -ge 1 ] && [ "$n2" -ge 1 ]; then ok 08 "库引用 task-planner(Skill+PWD)=$n1 + task-dispatch=$n2 各 ≥1"; else bad 08 "库引用断裂（task-planner=$n1 task-dispatch=$n2，应各 ≥1，S4 接线断锚）"; fi

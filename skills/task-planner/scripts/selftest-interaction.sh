@@ -143,8 +143,8 @@ assert_mode 10 silent
 #   skills/task-discipline/critical-rules-discipline.full.md，RULES 部分改指 CRIT_D；SKILL.md 联动锚不变。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] SKILL.md 瘦身后 28.2.1 字面锚迁至 plan-workflow-details.md，
 #   断言改指 PWD（plan-workflow-details.md），CRIT_D 守护不变。
-CRIT_D="$SCRIPT_DIR/../../task-discipline/critical-rules-discipline.full.md"
-PWD_REF="$SCRIPT_DIR/../plan-workflow-details.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 if grep -q "28\.2\.1" "$CRIT_D" && grep -q "思路复述" "$CRIT_D" && grep -q "28\.2\.1" "$PWD_REF"; then
   PASS=$((PASS+1)); printf 'TI-11 PASS 28.2.1 static guard (critical-rules-discipline.md + plan-workflow-details.md 均含 28.2.1/思路复述)\n'
 else
@@ -173,9 +173,9 @@ fi
 # 目的:防条款/接线回退导致“无迭代理解暴露方向+无歧义门控仍无价值确认”。行为面不可脚本测,守护锚点与关键语义词。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] SKILL.md 瘦身后“歧义/多候选”字面迁至 plan-workflow-details.md，
 #   28.2.2 仍在 SKILL.md；歧义/多候选锚改指 PWD_REF。
-CRIT_CORE="$SCRIPT_DIR/../critical-rules.full.md"
+CRIT_CORE="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 CFG="$SCRIPT_DIR/../config.json"
-PWD_REF="${PWD_REF:-$SCRIPT_DIR/../plan-workflow-details.full.md}"
+PWD_REF="${PWD_REF:-$(bash "$SCRIPT_DIR/rules-lookup.sh" path plan-workflow-details)}"
 ok14=1
 grep -q '^28\.2\.2 ' "$CRIT_D" || ok14=0
 grep -q '歧义门控' "$CRIT_D" || ok14=0

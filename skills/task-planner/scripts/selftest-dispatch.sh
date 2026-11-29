@@ -337,7 +337,7 @@ SKROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 #   CR=../task-dispatch/critical-rules-dispatch.full.md（22.4b 条款↔examples 反向绑定在域内闭环,
 #   实测 CR_DISP: '22.4b'×4/'references/dispatch-examples.md'×1/'必须附模板路径引用'×1）
 DX="$SKROOT/../task-dispatch/references/dispatch-examples.md"
-CR="$SKROOT/../task-dispatch/critical-rules-dispatch.full.md"
+CR="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 dxC() { # 与 T 序列同范式: PASS/FAIL 计数 + 行输出
   local name="$1" okc="$2"
   [ "$okc" = 1 ] && { PASS=$((PASS+1)); printf 'DX-%s PASS\n' "$name"; } \

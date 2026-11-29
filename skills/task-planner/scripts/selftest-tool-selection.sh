@@ -99,7 +99,7 @@ if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 05 "SKILL.md 字面锚 '1-(8x|9x|10
 #     'dynamic-workflows 于用户点名 /workflow 或命中 Rule 39.8'（新语义锚，以 :207 实际句为准）；
 #   ② '（Rule 39）'→'（Rule 39,40,91）' 枚举引措（:207/:170 现载体，旧 '（Rule 39）' 字面零命中）；③ 卫星路由表 collab 行锚不动。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] dynamic-workflows 39.8 主动路由长句从 SKILL.md 退役；接受 SKILL.md Rule 83 动态工作流指针或 PWD_REF 锚。
-PWD_REF="$SKILL_ROOT/plan-workflow-details.full.md"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 _dw_ok=0
 (grep -qF 'dynamic-workflows 于用户点名 /workflow 或命中 Rule 39.8' "$SKILLMD" || grep -qF 'dynamic-workflows 于用户点名 /workflow 或命中 Rule 39.8' "$PWD_REF" || grep -q 'dynamic-workflows' "$SKILLMD") && _dw_ok=1
 if [ "$_dw_ok" -eq 1 ] \

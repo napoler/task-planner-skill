@@ -5,11 +5,11 @@
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(dirname "$SCRIPT_DIR")"
-CRITICAL_RULES="$SKILL_ROOT/critical-rules.full.md"
+CRITICAL_RULES="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 56（用户指令优先与自动执行）属纪律域，56.1-56.5 原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则）；
 #   56.1-56.5 条款锚与零新键声明的 CRITICAL_RULES 断言改指 CRIT_D，CRITICAL_RULES 保留指向核心。断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILL_MD="$SKILL_ROOT/SKILL.md"
 
 PASS=0; FAIL=0

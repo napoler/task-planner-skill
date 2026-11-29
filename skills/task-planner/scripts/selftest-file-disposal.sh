@@ -15,7 +15,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$SCRIPT_DIR/.."                    # <repo>/skills/task-planner
 WT_ROOT="$SCRIPT_DIR/../../.."           # worktree 根（.gitignore 所在）
-DISCIPLINE_CR="$ROOT/../task-discipline/critical-rules-discipline.full.md"
+DISCIPLINE_CR="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 MEDIA_CR="$ROOT/../media-planner/references/critical-rules-media.md"
 IMG_TPL="$ROOT/templates/variant/image-type.md"
 VID_TPL="$ROOT/templates/variant/video-type.md"

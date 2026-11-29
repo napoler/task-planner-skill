@@ -11,11 +11,11 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 65（周期性回顾与前后对照）属纪律域，原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
 #   PR-01..PR-05 的 CRIT 断言改指 CRIT_D；CRIT 保留指向核心。断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 CONFIG="$SKILL_ROOT/config.json"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 SKILL_MD="$SKILL_ROOT/SKILL.md"
@@ -102,7 +102,7 @@ fi
 #   根因：Rule 65 属纪律域；瘦身后 SKILL 侧消费点=Phase 执行循环 3f「周期性三文件对照」行（含 Rule 65.4 corrected 回错误步引措）。
 #   修法：改断言 SKILL.md 含 'Rule 65' ≥1（3f 行为锚），合规面语义由该执行循环行承载。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] 3f 行随 SKILL.md 瘦身迁至 plan-workflow-details.md，断言改指该文件。
-PWD_REF="$SKILL_ROOT/plan-workflow-details.full.md"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 if grep -q 'Rule 65' "$PWD_REF"; then
   ok "PR-10" "plan-workflow-details.md 含 Rule 65 消费面（3f 周期性三文件对照行；C39 合规行瘦身后由 plan-workflow-details 承载）"
 else

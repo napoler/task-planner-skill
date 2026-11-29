@@ -10,7 +10,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 DRIFT_CHECKER="$SKILL_ROOT/companion/agents/drift-checker.md"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] 现象: DCS-17 FAIL(agent-coverage.md 缺 drift-checker 行)｜
@@ -58,7 +58,7 @@ if grep -E '^\| task-drift-guard \|' "$SKILLMD" | grep -qE 'Rule [0-9,]*61'; the
 if grep -q '派发.*drift-checker' "$SKILLMD"; then ok 03 "Phase 循环步骤 6 [DRIFT CHECK] 含 派发 drift-checker（Chain 步骤 4 语义由步骤 6 承载）"; else bad 03 "步骤 6 派发 drift-checker 缺失"; fi
 
 # DCS-04 [task-v171 核心瘦身][2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] What: "处理完再派 drift-checker"+Rule 73.2 语义已迁入 plan-workflow-details.full.md（§inbound 指令收口段）。 Why: 仅重指向新位置，禁把大段内容迁回 SKILL.md。
-DETAILS_MD="$SKILL_ROOT/plan-workflow-details.full.md"
+DETAILS_MD="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 if grep -qF "处理完再派 drift-checker" "$DETAILS_MD" && grep -qF "Rule 73.2" "$DETAILS_MD"; then ok 04 "用户新指令处理 B/C 行含 drift-checker（迁移至 plan-workflow-details.md）"; else bad 04 "B/C 行缺 drift-checker（plan-workflow-details.md）"; fi
 
 # DCS-05 [task-v171 核心瘦身][2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] What: B/C 处理完后派 drift-checker 措辞迁至 plan-workflow-details.full.md。 Why: 重指向新位置。

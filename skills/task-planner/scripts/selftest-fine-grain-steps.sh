@@ -20,10 +20,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 GUARD="$SKILL_ROOT/scripts/check-dispatch.sh"
 PGATE="$SKILL_ROOT/scripts/check-plan-dispatch.sh"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 派发域搬迁 2026-10-12] Rule 21.1b/22.4/22.6（步骤枚举门条款）属 task-dispatch 域，已迁至
 #   skills/task-dispatch/critical-rules-dispatch.full.md；SG-10 的条文侧断言改指 DISP_RULES，CRIT 保留指向核心。
-DISP_RULES="$SKILL_ROOT/../task-dispatch/critical-rules-dispatch.full.md"
+DISP_RULES="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 TMPL="$SKILL_ROOT/templates/subagent_dispatch.md"
 CONFIG="$SKILL_ROOT/config.json"

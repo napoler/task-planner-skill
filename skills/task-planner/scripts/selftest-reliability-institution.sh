@@ -26,12 +26,12 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-CRIT="$SKILL_ROOT/critical-rules.full.md"
+CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 42（质量审查技能主动检测与补充）、43（执行可靠性制度化）、
 #   53（根源解决与决策管辖）均属纪律域，原文已迁至 skills/task-discipline/critical-rules-discipline.full.md
 #   （核心 critical-rules.md 只剩 11 条核心规则）；本文件全部 CRIT 断言（R-xx）改指 CRIT_D，CRIT 保留指向核心。
 #   断言语义零改动。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"
 TPL="$SKILL_ROOT/templates/task_plan.md"
@@ -140,7 +140,7 @@ fi
 #     Rule 26.3 降级 outcome，Q3→BLOCKED+STOP」承载；Q9 触发面登记锚由 CRIT_D 53.5（R-15）守护。
 #   修法：改断言 SKILL.md 含 'Rule 26.3' ≥1（降级门执行载体）。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] Rule 26.3 字面从 SKILL.md 迁至 plan-workflow-details.md，断言改指 PWD_REF。
-PWD_REF="$SKILL_ROOT/plan-workflow-details.full.md"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 n="$(grep -c 'Rule 26.3' "$PWD_REF" || true)"
 if [ "$n" -ge 1 ]; then ok 16 "plan-workflow-details.md 终验交付段 Rule 26.3 违规降级门=$n（C37 合规面瘦身后由 plan-workflow-details 承载）"; else bad 16 "plan-workflow-details.md Rule 26.3 锚=$n（应 ≥1）"; fi
 

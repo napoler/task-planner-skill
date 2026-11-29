@@ -30,7 +30,7 @@ SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # ── 路径定义（相对技能根）──
 # [task-v171 纪律域搬迁 2026-10-12] Rule 85 属纪律域，条款本体在卫星
 #   skills/task-discipline/critical-rules-discipline.full.md（与 Rule 76 同载体）。
-CRIT_D="$SKILL_ROOT/../task-discipline/critical-rules-discipline.full.md"
+CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 SKILL="$SKILL_ROOT/SKILL.md"
 DISPATCH="$SKILL_ROOT/templates/subagent_dispatch.md"
 CONFIG="$SKILL_ROOT/config.json"
