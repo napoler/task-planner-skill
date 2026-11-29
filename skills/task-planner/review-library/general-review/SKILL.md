@@ -81,6 +81,16 @@ review-library 兜底池的通用质量审核技能,Rule 42.2 四级检测链中
 
 <!-- task-v100-review-library 兜底池成员 1/10;Rule 42.2 第④层消费;范式锚定文件 -->
 
+## 验证与失败处置（S82，折叠表）
+
+| 判定项 | 最小证据形态 | 失败处置 |
+|---|---|---|
+| 审查结论（APPROVED/CHANGES_REQUESTED） | 结论行 + 每维度命令/输出摘要 | 缺证据 → CHANGES_REQUESTED，并标注缺失维度 |
+| P0/P1/P2 问题 | `[Pn] file:line — 问题 — 建议` 逐行 | P0 未关闭 → 禁止 APPROVED |
+| 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL |
+
+报告骨架见 task-planner `references/review-report-template.md`（源仓 `../../references/`；部署位 `../task-planner/references/`）。
+
 ## 高危禁令（审查类，P0 摘要）
 
 - 禁止：无证据给 APPROVED → 替代：逐维度贴命令输出；无输出=CHANGES_REQUESTED。
