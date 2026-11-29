@@ -31,25 +31,36 @@ t() { # t <name> <cond-expr...>
     fi
 }
 
+# [2026-11-29 task-master-red-suite-fix-20261129] What: 夹具 plan-state 补最小 requirements/vcs（非空业务数组）。
+# Why: 2026-11-28 task-skill-fix-defs 起 SOFT_ONLY fail-closed（业务数组全空而 task_plan.md>2048B 拒锁），
+#   原夹具正是该形态 → T11a/T11b 在基线 attest 即失败；补最小 R/VC 后语义不变（仍测重锁归属与哈希链）。
 # [2026-11-26 task-spec-consumption-chain 回归修复 C 段] What: 为 T11a/b 的 legacy 夹具补规范基线新契约最小实物
 #   （9 列基线表 1 条 SPEC + 真实来源锚 sha + 零 must 收据 + plan-state.json 同构 + 核验表 PASS + 正文点名）。
 # Why: 基线 attest 与 posttooluse 自动重锁都会走 attest 计划期 spec-gate（C1..C9）；夹具只有四锚会被拒锁，
 #   T11a/T11b 的哈希链路与归属护栏断言本身无需改动。口径同 S23/S24；只写夹具目录、零 git 触碰。
 spec_fixture_scaffold() {
-  local d="$1" src="$1/spec-source.md" sha abs
+  local d="$1" src="$1/spec-source.md" sha abs now
   printf '%s\n' '# spec fixture source' 'alpha constraint line.' 'beta constraint line.' > "$src"
   sha="$(sha256sum "$src" | awk '{print substr($1,1,12)}')"
   abs="$(cd "$d" && pwd)"
+  # [2026-11-29 task-master-red-suite-fix-20261129] What: created_at/updated_at 改用当前 UTC 时间。
+  # Why: 原夹具钉死 2026-11-26，posttooluse 的 tier-upgrade-lib 会按 created_at 算 elapsed>45min 硬阈值
+  #   触发升级 → planctl set plan_tier=standard + add decisions + render，render 全量重建 task_plan.md
+  #   （spec_baseline 只渲染在基线段内，手写的正文点名句被覆盖）→ C9 误判 SPEC-1 未点名，T11a/T11b 假 FAIL。
+  #   夹具时间保持新鲜即不触发升级；重锁/归属/哈希链断言语义零改动。
+  now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
   {
+    # [2026-11-29 task-master-red-suite-fix-20261129] 消费点须位于基线段之前：C9 只扫「正文」，
+    # 基线块之后的内容不计入 body；原实现把点名行追加在基线之后 → 新门判 SPEC-1 未点名。
+    printf '\n## ✅ 规范消费点（selftest 夹具）\nSPEC-1 在本节由 VC-1 判据点名（Rule 84.15 / C9）\n'
     printf '\n## 🔒 规范基线（Spec-Baseline）\n\n'
     printf '| spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |\n'
     printf '|---|---|---|---|---|---|---|---|---|\n'
     printf '| SPEC-1 | selftest 夹具约束 | %s/spec-source.md:2 | grep -c alpha %s/spec-source.md = 1 | %s | check | grep -c alpha %s/spec-source.md | * | 待终验 |\n' "$abs" "$abs" "$sha" "$abs"
-    printf '\n## ✅ 规范消费点（selftest 夹具）\nSPEC-1 在本节由 VC-1 判据点名（Rule 84.15 / C9）\n'
   } >> "$d/task_plan.md"
   printf '{"at":"2026-11-26T00:00:00Z","project_root":"%s","must":0,"ref":"selftest-fixture","candidates":[]}\n' "$abs" > "$d/.spec-scan.json"
   cat > "$d/plan-state.json" <<EOF
-{"schema_version":1,"task_id":"selftest-spec-fixture","plan_tier":"mini","execution_lane":"L0-T","created_at":"2026-11-26T00:00:00Z","updated_at":"2026-11-26T00:00:00Z","requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],"template_type":"mini-lite","output_examples":[{"id":"EX-1","deliverable":"task_plan.md","example":"{\"id\":1,\"name\":\"alpha\"}","template":"{\"id\":<INT>,\"name\":<STRING>}","format":"JSON","vc_refs":["VC-1"],"tags":["selftest"]}],"spec_baseline":[{"id":"SPEC-1","verbatim":"selftest 夹具约束","anchor":"$abs/spec-source.md:2","rule":"grep -c alpha $abs/spec-source.md = 1","sha":"$sha","kind":"check","check":"grep -c alpha $abs/spec-source.md","applies":"*","src":""}]}
+{"schema_version":1,"task_id":"selftest-spec-fixture","plan_tier":"mini","execution_lane":"L0-T","created_at":"$now","updated_at":"$now","requirements":[{"id":"R1","text":"fixture 单点用例","type":"手段","vc":["VC-1"],"tags":[]}],"goals":[],"vcs":[{"id":"VC-1","criterion":"fixture 用例通过","command":"true","status":"pending","evidence":"","tags":[]}],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],"template_type":"mini-lite","output_examples":[{"id":"EX-1","deliverable":"task_plan.md","example":"{\"id\":1,\"name\":\"alpha\"}","template":"{\"id\":<INT>,\"name\":<STRING>}","format":"JSON","vc_refs":["VC-1"],"tags":["selftest"]}],"spec_baseline":[{"id":"SPEC-1","verbatim":"selftest 夹具约束","anchor":"$abs/spec-source.md:2","rule":"grep -c alpha $abs/spec-source.md = 1","sha":"$sha","kind":"check","check":"grep -c alpha $abs/spec-source.md","applies":"*","src":""}]}
 EOF
   cat > "$d/verification.md" <<EOF
 # Verification: selftest fixture
