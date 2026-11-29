@@ -42,6 +42,9 @@ bash <skill>/scripts/project-inventory.sh --root <root> --check || \
 ## §通道失败纪律（P0）
 
 - **任一层命令失败/无结果 → 当轮换下一层并留证据**（失败命令 + 原因一行），禁止停留在单层宣布受限。
+- **宣布"通道不可用"前必须先跑探针**（Rule 97.8）：`bash <task-planner>/scripts/probe-channel.sh --channel <id> --plan-dir <dir>`（配方在项目侧 `.probes.tsv`，缺配方用 `--cmd` 自建）。探针把结果写成 `evidence_faces(face=availability)` 记录，交付断言持 `[avail:<id>]` 锚引用；没有探测记录就不许写「不可用」——sess_9a35ee07 判例（本会话 IAB attach 失败被写成"浏览器不可用"）的直接防线。
+- **区分 session 与 global**：`scope=session` 的失败只在「本会话…」语境成立；要下通道级不可用判词必须有 `scope=global` 探针。凭证缺失判 `NO_CREDENTIAL`（通道在、凭证不对），不等于通道不可用。
+- **替代手段必须标注**：用别的通道顶替（WebFetch/curl 等）须写明"替代/降级"及顶替者；禁顶替却按原口径声称（事故 G3 原话）。
 - 五层穷尽后才可声明"受限"；声明必须附：已尝试层、各层证据、剩余盲区。
 - 禁止跳层/乱序/同一方法死磕 ≥2 次；大输出不硬塞主上下文，委派子代理提炼后带锚回收。
 
