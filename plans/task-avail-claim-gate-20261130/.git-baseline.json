@@ -1,0 +1,3074 @@
+{
+  "schema": 1,
+  "task_id": "task-avail-claim-gate-20261130",
+  "repo_root": "/mnt/data/dev/task-planner-skill",
+  "mode": "direct",
+  "baseline_ref": "refs/task-baseline/task-avail-claim-gate-20261130",
+  "baseline_sha": "8cef22eb32423e966dc322b301784724ab2459d6",
+  "baseline_tree": "bb7b123a79a569bfbda82a17da3349e63b2d187c",
+  "created_at": "2026-11-29T23:48:53Z",
+  "file_count": 6308,
+  "seed": "real-index-copy",
+  "late": false,
+  "mustkeep": {
+    "count": 0,
+    "empty": true,
+    "source": "missing"
+  },
+  "checkpoints": [],
+  "files": [],
+  "last_diff": {
+    "at": "2026-11-29T23:51:07Z",
+    "from_ref": "baseline",
+    "report": "/mnt/data/dev/task-planner-skill/plans/task-avail-claim-gate-20261130/.git-baseline-report.md",
+    "added": 0,
+    "modified": 1,
+    "deleted": 0,
+    "out_of_scope": 0,
+    "deleted_lines": 1,
+    "unresolved": 1,
+    "mustkeep_lost": 0,
+    "items": [
+      {
+        "kind": "unresolved",
+        "path": "plans/task-avail-claim-gate-20261130/.spec-final.json"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-avail-claim-gate-20261130/.spec-final.json",
+        "verbatim": "{\"status\":\"PASS\",\"spec\":0,\"pass\":0,\"at\":\"2026-11-29T23:48:48Z\"}"
+      }
+    ]
+  },
+  "disposal": [],
+  "auth_anchor": {
+    "at": "2026-11-29T23:48:53Z",
+    "decisions": [
+      {
+        "id": "D1",
+        "text": "复用 evidence_faces 段承载探测记录（face=availability），不新增 plan-state section 该段已有 render 面(planctl.py:2196-2201)但零门消费=死段；复用即把死段激活，零 schema 迁移、零存量兼容成本"
+      },
+      {
+        "id": "D2",
+        "text": "不新增 hook 事件，只在 check-complete(Stop)/PostToolUse 既有脚本体内扩展 用户既往裁决不新增 hook；hook 注册在 register-hooks-cj.ts 与 install-stub.sh 双源，新增事件=四面同改漂移风险"
+      },
+      {
+        "id": "D3",
+        "text": "断言证据必须带 scope=session|global；session 级失败不得写全局不可用判词 事故真实形态=本会话 IAB attach 失败被表述成浏览器不可用，用户原话「浏览器可用（我测百度能开），你说不可用是投毒」"
+      },
+      {
+        "id": "D4",
+        "text": "门默认只扫执行记录面（progress/delivery-summary/reports），不扫 task_plan/findings/verification 规格面；AVAIL_GATE_SCAN_SPEC=1 可扩 实测假阳性 15 处：R/Goal/VC 文本本身在描述「无证据断言不可用」这一问题，被当成现实断言。规格面≠对现实的陈述"
+      }
+    ],
+    "userlog": [
+      "<用户任务需求或对话内容的逐字原文，禁转译/缩写/合并，多段则逐段续引用块>",
+      "<引用块续行：每段需求一行「>」，保持原文标点与措辞不变>",
+      "<模型对该条请求的整理理解，要点化 ≤10 行：任务对象/范围边界/验收期望/约束假设；理解演进时追加「### #N 理解镜像更正」新块注明改判要点与依据，禁改旧镜像块>",
+      "<!-- Rule 28.2.2（理解迭代草稿，粗稿非定稿）：可在本镜像或同号追加块中记录 3-4 轮要点——①原始指令锚 ②理解(目标/范围/约束/不做什么) ③思路与候选+歧义判定(无歧义则默认路径/有歧义则候选与推荐) ④大体方向；明确任务不因展示新增确认，歧义/多候选才确认；仍须以逐字原文为准，禁计划外承诺 -->",
+      "分析当前项目技能  规范  的问题  比如  sess_9a35ee07-3570-4c52-8ea5-c8452ad56fab  罗嗦多次 纠正多次依旧完全是错误的  方向性错误  比如 api不可用  完全不做任何的接口查询就肆无忌惮的造谣 完全没有什么可靠性可言  可以纠正相关问题",
+      "浏览器可用（我测百度能开），你说不可用是投毒",
+      "你还在造谣说只有 Web 搜索可用，其他 Bing 都被你恶意列为不可用",
+      "搜索不可用，你为什么不报告搜索不可用？然后你就直接跳过了，这是严重的投毒。",
+      "错误与 DeepSeek 没有任何关系，核心是为什么没有用正确的浏览器工具调研"
+    ]
+  },
+  "preexisting_dirty": [
+    {
+      "path": "plans/task-cleanup-alignment-20261125/.compact-recovery.md",
+      "blob": "dcbfdc93a0f0ed68f9ed9136f0290d622102acc5"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/findings.md",
+      "blob": "fe4d8277134f13e3c64a0b326d1a05349799a6a3"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/plan-state.json",
+      "blob": "cbf1e6b765d18cafe168ca4021b4209658d0b75f"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/progress.md",
+      "blob": "b8a0056d9106c30def2320ce35d800883a9f9700"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/task_plan.md",
+      "blob": "665fe2474bd01e62b6d705e7aab05ef6a6e3d3a1"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/verification.md",
+      "blob": "e64a41ed940b7e48a769ec3c5a31255913387f6f"
+    },
+    {
+      "path": "plans/task-perf-default-mini-20261124/.compact-recovery.md",
+      "blob": "4bcb7dfb249f7d3b994cb1d1eab95b3c39c3162f"
+    },
+    {
+      "path": "todo.json",
+      "blob": "54c5516ee574f7ebbd34c07335e0075ca830840d"
+    },
+    {
+      "path": ".inventory.tsv",
+      "blob": "b3bf5bee0456d7bee0faea5b7d74f811fbc08790"
+    },
+    {
+      "path": ".zcode/plans/plan-sess_04443e8e-c017-4a53-810e-20a1a3b04963.md",
+      "blob": "e235c787183dcb8178dd5e2892b5e5a254f4ef30"
+    },
+    {
+      "path": ".zcode/plans/plan-sess_2c908de2-da76-4d19-9a19-ff68dae786b6.md",
+      "blob": "1131a47c593dea1835f32db0c53c16590048e2bf"
+    },
+    {
+      "path": ".zcode/plans/plan-sess_4535b2d4-519d-40c1-94f3-4c7aed5d7588.md",
+      "blob": "9c891cae26847af210a3dc3f4e0295f7b9cf6542"
+    },
+    {
+      "path": ".zcode/plans/plan-sess_5937322e-57ff-45f9-9da1-b5534166f5db.md",
+      "blob": "ccc9a00bcb06d3a0a3329d18700bf7c9d48d86a7"
+    },
+    {
+      "path": ".zcode/plans/plan-sess_70860382-5f68-4cca-b821-97e95ecd6df6.md",
+      "blob": "aaf85f21544358c9555fcadab135901f18882696"
+    },
+    {
+      "path": ".zcode/plans/plan-sess_7ea82fc8-0ffb-4312-b4d8-4b2f9821300c.md",
+      "blob": "84271d98f1777a11caad907e3e7194a1c34e0070"
+    },
+    {
+      "path": ".zcode/plans/plan-sess_9adee7ef-d9cb-4f10-ac1d-71eba79a8fbc.md",
+      "blob": "4a5407eec90a1fe1e3cc08302ae19e0986cce573"
+    },
+    {
+      "path": ".zcode/plans/plan-sess_da6cd8f3-2482-47fa-ad95-f1d0dd69297c.md",
+      "blob": "ca068757b901be8c180135e2d844dc2c5d79fc24"
+    },
+    {
+      "path": ".zcode/plans/plan-sess_f5e873ab-8403-4672-88f1-cdf64a571022.md",
+      "blob": "3533f98f7be306b069463488b43f7c60489ee9d2"
+    },
+    {
+      "path": "plans/.tier_state/sess2ed0f199ba2649b7a77ee8123e728987_task-lazyref-trigger-20261126.state",
+      "blob": "5ee44ead00c91b1c04eb2afa2ae088940045ce75"
+    },
+    {
+      "path": "plans/.tier_state/sessf0562042e5e347e18ad9c5ee55cc8b36_task-comet-trust-learning-20261127.state",
+      "blob": "15263fdacf563fe94ab0b5f46ac055efc5d3f64c"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T042931-01.json",
+      "blob": "83034858bf4f058f7edb692bda36c5705e092257"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T042933-01.json",
+      "blob": "8ad3e4ec6b2c1cb3b37ad173fed6584af1f950aa"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T042934-01.json",
+      "blob": "14bfe1a1fcb393cd22b82d597373d723eef93621"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T045000-01.json",
+      "blob": "3b432b9b10f85c0604b5cf9c6ef1c99e561a9a49"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T045001-01.json",
+      "blob": "b88588c751cbeb089598218e81ffc755fcf3476a"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T045002-01.json",
+      "blob": "2c7cf806e65b00a39b4b35bf7970dcdfe09719b4"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T045003-01.json",
+      "blob": "520537d7bbab7f5ea2c11f5e81ed36a23f4ce1bf"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T045003-02.json",
+      "blob": "87e2843a58f046dada56cb68a6e14821858d11eb"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T045004-01.json",
+      "blob": "1fd234e799c75bdbff5391fd178abba2ff8840b1"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T045006-01.json",
+      "blob": "dc2809a8b742d772bf2ba594d2b61b566b6ec632"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T045007-01.json",
+      "blob": "1ef03f41ae64bbb1303b26aec2ea7dfe16441942"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T045039-01.json",
+      "blob": "7409cb0b6781efbf6dbfd8f99f0ec7ab8de3abc4"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T045114-01.json",
+      "blob": "9dbf9edd5322cc4408a964e012f95e39cc499b04"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T050507-01.json",
+      "blob": "532adc27d52e25ae44a6b2f05e0b3b9867d65075"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T050508-01.json",
+      "blob": "ffe85459fa38b7edaffbd4eada9bd74d83f66889"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T050508-02.json",
+      "blob": "e69abe3544020728f98005482475eb019dc4a3a2"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T050509-01.json",
+      "blob": "c0571ed558a8d88e4d21675d846fb433221c4b20"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T050511-01.json",
+      "blob": "d592f4741f6781d33297e0bd61383c4e33517177"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T050513-01.json",
+      "blob": "883ac82c397eced50387fd2aec0f6ee1e547ef69"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.history/plan-state-20261127T050532-01.json",
+      "blob": "357f40cccaa038fa5673622409f49f705d2f3534"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.plan-attestation",
+      "blob": "8a836c4ff794477f2ebf93642e472e47cbd840d5"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.spec-baseline.json",
+      "blob": "259367898206ba087cd4e74e3bae16f074843607"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.spec-scan.json",
+      "blob": "c3b81e4ba734a19930d378e426fadaa32a1011e1"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/.spec-scan.tsv",
+      "blob": "c0f3903e831ccba4aabcee8b34d232ab835d04b4"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/comet-distillation-draft.md",
+      "blob": "2ebf6e04621294c2fa7d6a030a4a075782cf9fd5"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/findings.md",
+      "blob": "284e0fff5b18da8d096b5e3ccda4caa29c671a58"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/knowledge-brief.md",
+      "blob": "913d79b0b0317ce85c885b283e831c880dc8d63c"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/notepad-learnings.md",
+      "blob": "146ce5467c499e321f46cf643e089fa07007be5f"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/plan-state.json",
+      "blob": "77da5cf46890306544b50f332b1ab6ee474750de"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/progress.md",
+      "blob": "bdc655fc9d3fb892e12fc2a08bff672b850d080b"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/subagent-state/001-drift-checker.md",
+      "blob": "a198bec8f4a320a0d48456189fbc8bf5ca5ef500"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/task_plan.md",
+      "blob": "f93c32b14acd67c27688f764b02291206daef45d"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/user-session-log.md",
+      "blob": "111f243262bf683a37c4bab57584b5930752b107"
+    },
+    {
+      "path": "plans/archive/task-boundary-advance-20261127/verification.md",
+      "blob": "dcf9fe826218bb1d2c946c41c365e7e785c58506"
+    },
+    {
+      "path": "plans/task-agents-pointer-20261125/task_plan.md",
+      "blob": "57d87ebbbfcc3ab431b1e27aeff8bd1433881c04"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074655-01.json",
+      "blob": "6dfe4e0e13af9d8dc51934e291e46c26dc25f79e"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074656-01.json",
+      "blob": "70f6b0f63a8b091f05e05fe20547fa8bcb4acc20"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074740-01.json",
+      "blob": "31271d31ad887993706279b8cadac59860e60261"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074741-01.json",
+      "blob": "e3611de68bfdc9c8bb1cf3a3dda85dc6bd382dc4"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074742-01.json",
+      "blob": "dc5535217dfdd6195ceeeb0d6dbe8250787ce07b"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074742-02.json",
+      "blob": "ca1995f243bc394256e4dae3f383fa48813aaf2c"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074743-01.json",
+      "blob": "6c5cb8ea8dd7722464aa8476ae2f9d170fad97e5"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074744-01.json",
+      "blob": "5accbda3d8e08c597d5bedc58162e1976f88086d"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074753-01.json",
+      "blob": "9f117150790c5e6b3e4e260ab21544abd5795a5b"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074754-01.json",
+      "blob": "c7e21da221dec3043635f19b4c8016f311e636e2"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074755-01.json",
+      "blob": "2e54a21221c9dc92c2c610088f2c52f85acc6c79"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074756-01.json",
+      "blob": "61fdb0728f737605b74cd7b8c8f9633b84c8067f"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074756-02.json",
+      "blob": "9f7235a3eddc30f93a22d27d356f86a37204d17e"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074757-01.json",
+      "blob": "1b9b54889a6dcb7c38bdb538c81d1543cdc9bedb"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074834-01.json",
+      "blob": "6bb8ca8cc119cb07c1808b6aa970bdddf901ee04"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074835-01.json",
+      "blob": "d36ce647464a9d6b43e19c95032684cbe8b08b03"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074836-01.json",
+      "blob": "f8bac2a39fb41f1dabc8b0be05656dff30e4a14f"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074837-01.json",
+      "blob": "134f47a645040688cccce4aab50aeee953b72684"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074838-01.json",
+      "blob": "ba160a2b5be982cd6b431f6add2c5bafaa262fd1"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.history/plan-state-20261130T074839-01.json",
+      "blob": "a4cf7d6f151d1aaf1604f234b52bb9ba1dc860ba"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/.spec-final.json",
+      "blob": "7165ae16235b6dffd989c419583148040973d577"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/findings.md",
+      "blob": "927a8597e1120f6127ce8635e12fd02c8302272e"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/knowledge-brief.md",
+      "blob": "f11aedd2cf7232917ddf8c2a2b27ad70c54ab386"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/notepad-learnings.md",
+      "blob": "d6f9f41f868c09e59d18766d2e84c8abc8d18d72"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/plan-state.json",
+      "blob": "6375a0dae22ef5851853a8cc5b54ab4cf3b1afcb"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/progress.md",
+      "blob": "c832f3f884b9ec227a2d455594dd1626c8e6debd"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/task_plan.md",
+      "blob": "5a864a803ad84eb90421189e42e293f0e3512931"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/user-session-log.md",
+      "blob": "5ec1ff30241458273b6e55173699ac443e2a261b"
+    },
+    {
+      "path": "plans/task-avail-claim-gate-20261130/verification.md",
+      "blob": "60954b3d145a63153d326891ef6b3fa5a1b84682"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T103812-01.json",
+      "blob": "c2efe4813116c73c897f95555be35d9e2e21a0a2"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T104302-01.json",
+      "blob": "dbcd30248b24c2809cb5e68d2cde985b51aeea9d"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T110406-01.json",
+      "blob": "869da36bad521729627ba7e4e9d98f3384a694b8"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T110513-01.json",
+      "blob": "4c0b35ac691ab73a7a1e789a13c6f7671c96b8f9"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T112011-01.json",
+      "blob": "011e005dee89a4c4e2fec16753b0e9d5f14c5e86"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T114336-01.json",
+      "blob": "a2e18e807151812764265d8b7aabb087ddc1ebd0"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T115347-01.json",
+      "blob": "5aa2c45b9fda83893fa8910c71f589ea34c6ecd3"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T115348-01.json",
+      "blob": "b3d31ad71947a4c3b0c449c0914be72bdff15cea"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T115349-01.json",
+      "blob": "bcbc423c491315869659ad5ed24f5fed3bb75701"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T121010-01.json",
+      "blob": "9fd4572d60787810336ab0568a54d7089ed8c220"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T121011-01.json",
+      "blob": "1198ef84934810b6b4e8d35c08588b77e9841983"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T121012-01.json",
+      "blob": "8df489917106d7e362864e9c60a15a9127a51763"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T121801-01.json",
+      "blob": "59a86d70f3f241dd8ffe61c98f25688c635ce789"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T121802-01.json",
+      "blob": "f9012c68235fd7ce147a9e93e5f274fa566f0bcf"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T121804-01.json",
+      "blob": "2fbe70d1f161455a77a12ec678a817f95fadf18b"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T121805-01.json",
+      "blob": "f3f4dcf5f739273cdfc49f4007221aa971b5df3f"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T123022-01.json",
+      "blob": "17404e2d33f267b0bf965ee912b9432f0443dc8a"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261127T123023-01.json",
+      "blob": "a57a186c5bc24f7aefb5a82c8b2bda880d0aaec0"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261128T040701-01.json",
+      "blob": "7be33da79d9615aec35489d8079f10f88378580d"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.history/plan-state-20261128T040724-01.json",
+      "blob": "eee050d5ecbbde415b10897c2431a5a9ba07f635"
+    },
+    {
+      "path": "plans/task-comet-trust-learning-20261127/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/task-deploy-20261125/task_plan.md",
+      "blob": "44755f62359a920d1a0caa2194974141229ce7cb"
+    },
+    {
+      "path": "plans/task-deploy-all-skills-20261125/task_plan.md",
+      "blob": "28a4a7eeb6ffadaa63713b29c74a397c40223ed5"
+    },
+    {
+      "path": "plans/task-deploy-all-skills-fix-20261126/task_plan.md",
+      "blob": "aca5aba243b102d778403fadb635ee88657e4501"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.compact-recovery.md",
+      "blob": "a24ca46bc300350f5ae7ec0649ac42446eaf46d5"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220629-01.json",
+      "blob": "d8adbca986d078243b5c6a3f2d06a7c15d84de08"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220655-01.json",
+      "blob": "efed1dffb0ca9ba19982f20826369d1c532ddff8"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220701-01.json",
+      "blob": "82edaade538d251312ffd586b2715993a3060119"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220702-01.json",
+      "blob": "16f3fb1f9450f0a03f1e78b015e55cf6dab70932"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220704-01.json",
+      "blob": "4ac6966915016abe485cf91e0f006cf11efcf13e"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220705-01.json",
+      "blob": "948df84cf059d2b0be49b094911d1fd1aacde03a"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220706-01.json",
+      "blob": "e22837883b37ad6106dbeaf5aa251d0e454318da"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220708-01.json",
+      "blob": "e23efc462c462968da539d0e3e987911cd944675"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220709-01.json",
+      "blob": "303fd4ae728f933c8eec2a53f93629c1616feae4"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220753-01.json",
+      "blob": "9a6bf973b690d42a627cf4334d1bfdc18b1c8d47"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220754-01.json",
+      "blob": "90a4c8c1ea29e654ebfb9e526e60b72df0ecb508"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220827-01.json",
+      "blob": "18753b2dbd0134bb46ab1832c805b4ff115268ab"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220828-01.json",
+      "blob": "018f23507439275592e36600d7435aa2ac74ba65"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220829-01.json",
+      "blob": "99cf8632ebaf57d7657194c62c02a0c1121d1fb8"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261126T220831-01.json",
+      "blob": "33c6d87a1b6a6a166345e793cd3a3edb9c641b9b"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261127T000141-01.json",
+      "blob": "4d0e1b42cd6bf82d9ada408e6826e5baa41b10ee"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261127T000154-01.json",
+      "blob": "df2d0e2613f369d0d20fa3cfa4b231adf480aa2e"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261127T000155-01.json",
+      "blob": "9c986170084fade4e00c2897b5b0d3ab4021ec28"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261127T000157-01.json",
+      "blob": "cce76c2324ed76011b45bd5cfb8736671d574285"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.history/plan-state-20261127T002415-01.json",
+      "blob": "24aa5e3109948e70ac80543c51d7a5da27917f51"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.plan-attestation",
+      "blob": "4790d7c73d43bbe1eb4d2b31c5e272d008eeccb0"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.spec-baseline.json",
+      "blob": "2cf38ba5f3cf2c171f65b18f2b1bbaba282b8908"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.spec-scan.json",
+      "blob": "b69c327c3b90df6ee5fdd153b068fcd381e1266e"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/.spec-scan.tsv",
+      "blob": "9f951e91de0e4a8585c3e283089416fdeb14bd55"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/findings.md",
+      "blob": "dddee95b162e9baed35674150041a7f111d95fdd"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/knowledge-brief.md",
+      "blob": "5f34e87cac88b63f763ed95a53708c310ac011da"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/notepad-learnings.md",
+      "blob": "146ce5467c499e321f46cf643e089fa07007be5f"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/plan-state.json",
+      "blob": "654f371738aa2d9ae600e83873c0daa42cd8ed99"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/progress.md",
+      "blob": "470e288dd1edda2e4fb53b42038fa492fefdee16"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/research/oe-1.json",
+      "blob": "15a1b85a29280245039d544ca61002fc8991731d"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/research/oe-example.md",
+      "blob": "cd8a88a7283e5671086018c3c4a1a8c0a727bf11"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/research/oe-template.md",
+      "blob": "26be9f31e5d06517dbc0afba71ab7f35b5c30748"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/subagent-state/agent-A.md",
+      "blob": "7b60765258da394d477461e723e2ef5c2cc0c434"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/subagent-state/agent-B.md",
+      "blob": "6039c271467bbf8361f034707477737c0c81dbd5"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/subagent-state/drift-check.md",
+      "blob": "b14a63cd593af22c49404d01790fa12467b27bfa"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/task_plan.md",
+      "blob": "98a43f79b3475f858dc15b74122ab65afaab8ee3"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/user-session-log.md",
+      "blob": "c9513344c8dcc05b89c59a6ef51abd03193007ee"
+    },
+    {
+      "path": "plans/task-deploy-slot-safety-20261126/verification.md",
+      "blob": "008461ff3e34c49f984677ad2400fcd9dc43b8b4"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203021-01.json",
+      "blob": "8afa31dda530f9e194698f775be348f8e734ba83"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203022-01.json",
+      "blob": "93338ee25ed9b11862e7528738bcaac75abf2dc4"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203023-01.json",
+      "blob": "03e9851232daed669b21b3c7b86362dac964b519"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203023-02.json",
+      "blob": "fd61a030cf3386ce0e57e6bf8ce43aef95191721"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203033-01.json",
+      "blob": "fefa2ed37505b0a46795ef2630a2f86d79b5d0ff"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203034-01.json",
+      "blob": "32a558b04197999456626b80ba1fa99acc09527e"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203035-01.json",
+      "blob": "58fb74adc8b1223e0e671bb72e64463bd9a0f9bb"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203036-01.json",
+      "blob": "97fa8e14a8d551a0fddcb6a1eb015692be5eccb9"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203214-01.json",
+      "blob": "a539ff54fa35432c63061cf53084aae82f730e56"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203215-01.json",
+      "blob": "4025a879060f8374d8841336e2099c6a9812cfdf"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203216-01.json",
+      "blob": "08f9fac4132db8ad44a642c4df238096275f90fa"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203216-02.json",
+      "blob": "12322fcab8d25f217ceefdecafabcbc2c2f02ccc"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203217-01.json",
+      "blob": "e5bba77cd246ad5426e1be90f392a9f270746530"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T203218-01.json",
+      "blob": "afdc8d0983523105d0e7d445d953d89640d0818b"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T205715-01.json",
+      "blob": "9e9a11698d7f46d141d664dc2f9004b2edb106be"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T210506-01.json",
+      "blob": "ebba8c9ef29aa4fdf5ebf6863d6d62c1b84436fd"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T210603-01.json",
+      "blob": "0e86ac1986362f1002206bdce3c5e42ad610372f"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T210714-01.json",
+      "blob": "903e19fe574ab313122560b0b100253a77029fc3"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T210715-01.json",
+      "blob": "a541aac4e2d6c55e721d0535a2ecd3594f955fc8"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.history/plan-state-20261126T210717-01.json",
+      "blob": "e1991cb2ed9da59fa4ee1017f1bf5881836bf3c4"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.plan-attestation",
+      "blob": "fd23bb340ac15b6a6b0c51d912a4ae91792daf09"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.spec-baseline.json",
+      "blob": "12db81a3e3e26cd9889eeebe75271f7d48177aca"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.spec-scan.json",
+      "blob": "b872e8ef7e64d46c1d2ab106c81b4b7c96c8c5c6"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/.spec-scan.tsv",
+      "blob": "dc9a46b3eb41b6fde07758f0917cd8a4e708f24a"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/findings.md",
+      "blob": "a8fdcb62e33f5469a4eaebf23299c1116cabea46"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/knowledge-brief.md",
+      "blob": "311c7b0060912d3be7c1f37c073ddea22951c67b"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/notepad-learnings.md",
+      "blob": "146ce5467c499e321f46cf643e089fa07007be5f"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/plan-state.json",
+      "blob": "fea330cda7e4080ca67fc86bbc464c4febf8d7e2"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/progress.md",
+      "blob": "036de015a74de80a11a4d748eb196152e2b7b2b5"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/research/build-set-payload.py",
+      "blob": "28e8dada2c941408d63b3250efeb6791ac6788b2"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/research/fix-template-ref.py",
+      "blob": "3c5e5b3fbc1b294517befc7df1e40ccc4088a14d"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/research/l1-falsepos.md",
+      "blob": "f284a23ae56aefdc5e8d0d60eab0e0897c122b26"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/research/l4-unreachable.md",
+      "blob": "fa6469adb92117ffa37391d05d5de0a6de7e7164"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/research/lazyref-inventory.md",
+      "blob": "c8a81e9cc7f694c10a7776bea8d23ad6ddab0542"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/research/oe-1.json",
+      "blob": "8b513f7f4340a751aa4b2c6aee361e06d495bfc3"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/research/oe-2.json",
+      "blob": "55e63f910716372571f541ce8cb0ffca702c0b32"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/research/oe-example.md",
+      "blob": "a7f113a6592ad7192ea2a9696c16e9e3acc4bf70"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/research/oe-template.md",
+      "blob": "2ffb71223346ff3e12b6fc2c6ee539c7a0cb2e93"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/research/set-payload.json",
+      "blob": "2d68b5b998dfec577f6d4341333a92ab60b4fd55"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/subagent-state/agent-A.md",
+      "blob": "da930765d88fbf91bc632025013af71066be2f04"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/subagent-state/agent-B.md",
+      "blob": "81ebfe6ed6ca17495cbc66b4bec46f69791ed667"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/subagent-state/agent-B2.md",
+      "blob": "6e4ac963496ecf02d45cb2510ce4da92c3e886b9"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/subagent-state/agent-B3.md",
+      "blob": "9cdb76d807742e806b73cd7bba6b3be6b1364fbe"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/subagent-state/agent-C1.md",
+      "blob": "739ef022ea9719913d9ef6f5390b0f65de3aa56f"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/subagent-state/agent-C2.md",
+      "blob": "e59d53ecb07785c1aa12eef8a90f3f298bb2724f"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/subagent-state/drift-checkpoint.md",
+      "blob": "d0fdecca937099f1d0d314f338ddc8665251766c"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/task_plan.md",
+      "blob": "a6942f7ee40d1a536778c5ba5a3329bb37f82599"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/user-session-log.md",
+      "blob": "4a17414cf8ec22bf37e7b9473adec30c1121e48a"
+    },
+    {
+      "path": "plans/task-lazyref-trigger-20261126/verification.md",
+      "blob": "9d490c4a10782609c63ca9a69f5db74b6a465d2f"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004218-01.json",
+      "blob": "6fe367b67c2dee55ecd60c6a0de0a0367f698afe"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004219-01.json",
+      "blob": "2e59d091317dca9945eb6beae5f79f9404bdc471"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004232-01.json",
+      "blob": "02147f07c0be2595565a38adaf264d457d2a6ed5"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004240-01.json",
+      "blob": "fe0dad6a2a190e41afa205a82db3709ac3eb96dd"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004247-01.json",
+      "blob": "f00e23b9bad8bd00eeb5f7420e4e080a38237371"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004258-01.json",
+      "blob": "0ccf0387b4459ccae9299f51f5daf024d9c9ef0b"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004300-01.json",
+      "blob": "1f81def5c14a6000c360d15c74d44bf4aef68b2e"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004301-01.json",
+      "blob": "bdfac086a1f027e95161af9c436935b6d0085874"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004314-01.json",
+      "blob": "fe9a273187a14e5e9f12d6ff2b576c35d25af022"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004335-01.json",
+      "blob": "77f2dd04d7cbb6c0c066212c24eaa2798a763900"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004341-01.json",
+      "blob": "cd3e1463dc0b54c7cf3d576219b9a08dedd48ab0"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004405-01.json",
+      "blob": "cfd785539709376aacaf6f7b15c4820889c75524"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004536-01.json",
+      "blob": "7626cadcb86b5af4eb03e09253a35f5aa8cbaf98"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004547-01.json",
+      "blob": "f9035bfba627cc7ab428058de380410fae7fab52"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004550-01.json",
+      "blob": "c0475119a5eb0cac40dbb4acb02b4663c01f2bbb"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004551-01.json",
+      "blob": "1cc38f527b36245d26ec40fb9d4958772ee6f276"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004913-01.json",
+      "blob": "0e1e906b424ce3fa2a254f40e056cad8810c1fcb"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004926-01.json",
+      "blob": "7ba876bfa2c64cdb5aab5da251b7f540c2409996"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004942-01.json",
+      "blob": "ca763a2a1dc091cd6b06cf81f1afaf3adcd10642"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.history/plan-state-20261127T004958-01.json",
+      "blob": "2bc74268a2813960322b64502e3e92b62cd61314"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.plan-attestation",
+      "blob": "5fed89e4067766d7eb662f106e31ca34c895ec4b"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.spec-baseline.json",
+      "blob": "1e8acf7dd21cdbc7acbf68b27e8da875bb6ac21d"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.spec-scan.json",
+      "blob": "05316da7a6539398f3d93742e466632368b7dfc6"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/.spec-scan.tsv",
+      "blob": "4a46c7b7802f7df7c4777c0c5f781c6a4ec0cf82"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/audit-report.md",
+      "blob": "e1fd81ba001134cca6fb5338c393c0bf96bc4949"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/findings.md",
+      "blob": "0e9148d4b0d9794b1b4da8e64a5659f8759a789f"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/knowledge-brief.md",
+      "blob": "d55fd6cf1b58b1bee0a0420ac33e3217465071db"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/notepad-learnings.md",
+      "blob": "ff287a162c0b44e044fd37bdd890f8194017f541"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/plan-state.json",
+      "blob": "bd0243ecc120774a21cbc73d35bba77dc7775efa"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/progress.md",
+      "blob": "d6c637ef3dd8a539c62452bdceed770938c673e0"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/subagent-state/audit-A.md",
+      "blob": "8591955e9cbf62a8bb2a9c7ca911421b613ed57a"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/subagent-state/audit-B.md",
+      "blob": "2aca9bc414e05431da2633f63a9cef39a3acb7ae"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/subagent-state/audit-C.md",
+      "blob": "67d6487c4495627961c586df686fc27bb006f1fe"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/subagent-state/drift-check.md",
+      "blob": "6406cfaa088158b1595ae9655bd947e2247ca776"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/task_plan.md",
+      "blob": "3571e654ad79fefa73fea7328211a6184a434ca4"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/user-session-log.md",
+      "blob": "552322177814d5bf8e37896316771a2461f621b7"
+    },
+    {
+      "path": "plans/task-skill-audit-remaining-20261127/verification.md",
+      "blob": "8816d199d6a05a0e4604998db57382d19385175c"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.git-baseline.json",
+      "blob": "2e0775dd3af6abd01ba2494e9190cfa71999c55b"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064631-01.json",
+      "blob": "ee812e0bd438814f0e329e43156367e2c7075ed1"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064632-01.json",
+      "blob": "43fd60891b95adf4fd69aea77b3be3c2ba6b35f5"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064633-01.json",
+      "blob": "7452b592cf838f07c67900ce053ad8163bc1acae"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064635-01.json",
+      "blob": "e07d7d0367c39d777d7f1fe2e1a8e2267a330685"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064635-02.json",
+      "blob": "95724be5667b0d224fba47c67cab047a762d114b"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064636-01.json",
+      "blob": "f8c3a2bb9325f272d4ea73d10dbf3aced82954e6"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064637-01.json",
+      "blob": "ca035909ff8db40703ab5e416568bf55bdbc6f06"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064638-01.json",
+      "blob": "b6a0d81b6ae03a84cb8549acf0997f439d181707"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064640-01.json",
+      "blob": "92bf275d9af0801b3a6409f85e247a894202a1b6"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064641-01.json",
+      "blob": "d62386de5f13cdfdf383c4fe93641fbb675e8509"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064642-01.json",
+      "blob": "616163e74293e7dc070a39ab1a5c77a10c83874a"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064643-01.json",
+      "blob": "392fa791279f2b8f5448e56072d5e18922a4da40"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064644-01.json",
+      "blob": "c40c0a62cba5411642ee93d105158818b89382af"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064645-01.json",
+      "blob": "a24c379755028cf0e57354371027285da20d6ead"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064646-01.json",
+      "blob": "c8f80f13b0c117394a29cb755e8732bf2c418e85"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064647-01.json",
+      "blob": "7c35c6721e89b5d8a52d3e415908c407a00e2ed5"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064647-02.json",
+      "blob": "5618705852c2461f9da82e45c0e316d522923506"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064649-01.json",
+      "blob": "66b6014c7d36df0defa95012ce13914610ce3828"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064754-01.json",
+      "blob": "ebc1609730127b9baa7214217bc3737f083163fc"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.history/plan-state-20261129T064755-01.json",
+      "blob": "0ce34d5f1a7bd7e6ac312cd6a7d33fd8e39ea6cb"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/audit-report.md",
+      "blob": "c6b38d0536516b4c3f2f9be7d12e31e9e355df90"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/compliance-matrix.tsv",
+      "blob": "51b3cbcf2531ecf122d50f691318467969aefebf"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/defects-P0-P1.md",
+      "blob": "fce262b7efccf90d1ec25e816084057bdf4e7460"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/defects-P2.md",
+      "blob": "40d5715605fd536eda61551e768154a2b914abb3"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/deploy-reconcile.sh",
+      "blob": "0aac6d0f19a2cfcf5f49f92d29d84804da66f8fd"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/deploy-reconciliation.tsv",
+      "blob": "bd70cc1d05d8e119ad8437a39afef8474eaf725a"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/detector-summary.tsv",
+      "blob": "2c05cb2e454a9e09804d5583addc974f6eac1488"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/context-corrector.json",
+      "blob": "c48790563978ff2c4d2ab8ee93a6cd99e5a1db81"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/error-fix-prompt-forge.json",
+      "blob": "ca439ebeb47b78f9bb21517d28592a3b807f64b8"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/iterative-optimizer.json",
+      "blob": "439fda936c7f88c6d13ef0825a870cb74ce47b7c"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/longform-continuity.json",
+      "blob": "9b6068ac9a87183e106e2aab0f829fba083a867f"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/md-edit-ops.json",
+      "blob": "4d7e0320c66b83829da4c82a6b01ff077f92a19a"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/media-planner.json",
+      "blob": "8ac2f3ddf51428eafd9d213dc86d29d3190cbd96"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/plan-collab-router.json",
+      "blob": "3429f264e58af35c730d2bcc734462e8053797ee"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/plan-cost-guard.json",
+      "blob": "aa5fd19a73d79c62f1690b6384c5a070a4513323"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/plan-history-recall.json",
+      "blob": "19ea36b862bee032355e1c6cb4a8a9b7e4b63e11"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/plan-research-router.json",
+      "blob": "f885cf2c0bbb0b3a031a82197f5655b114c35a95"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/plan-resume.json",
+      "blob": "ecef916f4f01f333e4ea831a631a9cec06494e18"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/plan-template-advisor.json",
+      "blob": "92c1305ad11b8d86dd4d75da720b2c56874ff4b6"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/plan-template-kit.json",
+      "blob": "53297fb880e44dbb9bebf4b166520a1dd3f50051"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/progress-tracker.json",
+      "blob": "7f2e97357e6466bdc2fcf06cceba2b86116ea7b2"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/research-channels.json",
+      "blob": "f125a51386c4873e5cc13aaee988a01eb1e1e1c2"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/review-alignment-review.json",
+      "blob": "15b3d52898bf5b998f2b7d377d08f344f5775f7f"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/review-code-quality-review.json",
+      "blob": "c5cf17a64a91b8149958ce415ea0087b626dd3ce"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/review-content-quality-review.json",
+      "blob": "278f9a03f1517734c893e96d7807be83918c7cbc"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/review-data-quality-review.json",
+      "blob": "9f502ad4c766c73159df7435ceb9c40ae49fe497"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/review-documentation-review.json",
+      "blob": "6e3c8e2806599d11a4a144e54524f87f9d29652a"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/review-general-review.json",
+      "blob": "fb06fbb788b485e5c5e6df6fa3a3b0848941f1ea"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/review-image-review.json",
+      "blob": "dd2fcb09ffa579cb516e70c1b1f8eb03663a8a20"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/review-release-review.json",
+      "blob": "b965d005cb96571ef788cfbece752ef5506c3e1d"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/review-security-review.json",
+      "blob": "b9f981711b84be439651687383c3eee2fd5e93b9"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/review-test-quality-review.json",
+      "blob": "d52d9829ba6ed1631325a97eafb9fbe9362ce413"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/review-ui-quality-review.json",
+      "blob": "e6775e318be53761fccff335621def7931f44a72"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/task-discipline.json",
+      "blob": "1061eb2d8d693ecc022bf85be4d221b9f4c8308c"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/task-dispatch.json",
+      "blob": "d12f33a646952226e01c057c727b8dbcd01e9923"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/task-drift-guard.json",
+      "blob": "d0785195e9788e10eef94282878b89919793a2af"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/task-planner.json",
+      "blob": "810b51d449a704266a1bf0d06b8544b56d912462"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/todo-skill.json",
+      "blob": "97e7e9ab95a312d0458fd0b9613c2ec7f398747a"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/verification-gate.json",
+      "blob": "a4fc5c01ba76d018a3be071308b9fd9b7ddcda66"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/drift/workflow-model-tiers.json",
+      "blob": "c9ae8dce993913efb3274c91f1684e4ebd107177"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/evidence-recheck.tsv",
+      "blob": "0194ab41c45aa2d32b4159dbe2d301d7ec614c86"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/findings.md",
+      "blob": "044a026e1c43fecbfd0c2fb9e913e8bbd12fb106"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/history-recheck.md",
+      "blob": "cd1048475a2e22aecb357f0340cb84b86d28cdda"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/knowledge-brief.md",
+      "blob": "b6237e3946d5e5331dcc584439799b25ca13aea8"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/matrix-fragment.md",
+      "blob": "616f60bd05c2c1db85234244c29614d779e5c9e2"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/notepad-learnings.md",
+      "blob": "a31d383d2d0ea890bdad6fba22f275f00d7402ce"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/context-corrector.json",
+      "blob": "6035538d95b0defa72a447ffc12588c310a5905f"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/error-fix-prompt-forge.json",
+      "blob": "9f4382b32dadecc6b2c9e818bce17a4a056b2441"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/iterative-optimizer.json",
+      "blob": "d9873992ac87db7eec76dea470a2d933acbca683"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/longform-continuity.json",
+      "blob": "ee9ba4a36fe7bc6216f2f49e76333cbe7c2f1879"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/md-edit-ops.json",
+      "blob": "2ea1deeccec1f7ad296e790bb9a1eb0640ab394c"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/media-planner.json",
+      "blob": "0b78ef540e652aaa09082edda38ea8b951ee57f7"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/plan-collab-router.json",
+      "blob": "078f69b2b907167c30fe7d15951a14e7eecffa62"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/plan-cost-guard.json",
+      "blob": "7091db60f3c319242a874c191275c36dd03af270"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/plan-history-recall.json",
+      "blob": "f3cf7727a7814490581a4c83a97de4a2ab20caf6"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/plan-research-router.json",
+      "blob": "a6ad1be446060315a60f4eb88ad1f62d459e4e27"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/plan-resume.json",
+      "blob": "633836739150740c622a27225a73e0dc8374a6a7"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/plan-template-advisor.json",
+      "blob": "4db61778cb3973b1648ee904ce4db4316960faac"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/plan-template-kit.json",
+      "blob": "5a6ea9aa395b7a5cc32738f8cd844b064a2d0e15"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/progress-tracker.json",
+      "blob": "fdf83465b051286c72fd824b89796c04622bec66"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/research-channels.json",
+      "blob": "7dc0907e35b9e6946f69e6defdae3fa973a13e30"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/review-alignment-review.json",
+      "blob": "1ceb58515dab536dae23f383fd23678c4c808525"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/review-code-quality-review.json",
+      "blob": "235c6e2e5de6f0fe3ad7cb6597a80faae81d31e7"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/review-content-quality-review.json",
+      "blob": "6d1f0738d64ccc9c7d21e94daa1be37d62fc57e7"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/review-data-quality-review.json",
+      "blob": "e55624a381d4277d02a28da6af2a04b4c3e137c9"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/review-documentation-review.json",
+      "blob": "399749ea493eec5982f5634e0ef15d7c57d1d107"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/review-general-review.json",
+      "blob": "1403f3e10171569ae93b9a7693dd2eb556293077"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/review-image-review.json",
+      "blob": "ca1cda304fd923c500515cff986f0345c56e5df4"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/review-release-review.json",
+      "blob": "03cb461d747c0ea65f8f525b38898389a823e28d"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/review-security-review.json",
+      "blob": "4d44a54dd6aa3390921bcf6ccb0d16be79a8d545"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/review-test-quality-review.json",
+      "blob": "41fc9120815555672115ce71b5a881d8a6ca438b"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/review-ui-quality-review.json",
+      "blob": "f4b1cdb280eb2278469132d191227a608b04c9f8"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/task-discipline.json",
+      "blob": "ac7173407366370bca002cd66b8a4edaaeb6369d"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/task-dispatch.json",
+      "blob": "55100856d57be144c9b1b2e46a46f9f78b22e8dc"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/task-drift-guard.json",
+      "blob": "1729edde8cc1fbacc839f9368671d470a1f0b82a"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/task-planner.json",
+      "blob": "2599f4402d411f1c0f396cbafc0d82bf49264b76"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/todo-skill.json",
+      "blob": "2eccb326fd62a9b2a1bb511d6aaf67eb7b29d4ff"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/verification-gate.json",
+      "blob": "748083e9cf4ce5ca3d2c87ef9910d3eadb8f1f4b"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/pathval/workflow-model-tiers.json",
+      "blob": "659029fd9b78b0851ffa0d5c1ff7b4a334b4a2d4"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/plan-state.json",
+      "blob": "180c301bc0e9170640b44f5dbd10d7c0bf98b7fe"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/progress.md",
+      "blob": "84e1c4e51c459b7ec0b0fdf37eee7571c80132e1"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/sem-core.md",
+      "blob": "36b1a43bf56dd11d520dfc99c3d9651f0ff88a6d"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/sem-discipline.md",
+      "blob": "6a5170f5b27fa8a52e6695f875557aab5a41963d"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/sem-plan.md",
+      "blob": "c7e6462b23c871f1e402d894abe87d6f01719a67"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/sem-review.md",
+      "blob": "79d42f1bfcb2fe302f4cfa6f0f7665e6f8852894"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/sem-tools.md",
+      "blob": "a29e32f47bf11a209523bfc0d1afb45a64cfcc03"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/sweep-machines.sh",
+      "blob": "34cb61c5a1af770e5e2f473a5aebb784c9659d12"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/task_plan.md",
+      "blob": "d450474a80381ef248704e98f0e5573d78a9fded"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/user-session-log.md",
+      "blob": "6fa3696f5bf93a96e952668ef3f820697b1b2b4e"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/verification.md",
+      "blob": "54967c461dc128091c3d515596759c86329cf34a"
+    },
+    {
+      "path": "plans/task-skill-compliance-audit-20261129/verify-vcs.sh",
+      "blob": "5ac249613eee64adca33cbcc78f625e7fa783e98"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.compact-recovery.md",
+      "blob": "00e7d92083400763b2cf20c90941a68179079b05"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.git-baseline.json",
+      "blob": "2ef9189cc072f1e0219252d13cf321902776d10a"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T075035-01.json",
+      "blob": "6d643b39b203ca8a1bab9d365238c87c2f0e2168"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T075036-01.json",
+      "blob": "ff9343b5f5be3aae955bddfb799feb219ad5f57e"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T075037-01.json",
+      "blob": "5fd91272642406bf02a2a5a9b6c68f404002c69f"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T075045-01.json",
+      "blob": "2884a8b44f4d98493fd05f15affc9c3392b9a384"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T075046-01.json",
+      "blob": "0935daab4db48599ac301fe1b9f47f867903e317"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T080304-01.json",
+      "blob": "344b79c8859ba2259390e4d1f6a3be2a8c49848d"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T090310-01.json",
+      "blob": "dcde00de7e883b15bcfea2a61c67768ffdadcfb2"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T091743-01.json",
+      "blob": "38344d9e15c72959dacaa05f607b48dd108d537d"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T091745-01.json",
+      "blob": "462bd8d54ccde237e3392d6b36812b3713fdcfeb"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T091747-01.json",
+      "blob": "f235b510df9706e743ec56df83d64d814f1c03d7"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T091748-01.json",
+      "blob": "dba57d40ae764e1b3e3fd0a05ff2343d50e9545e"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T094208-01.json",
+      "blob": "d4a06d2a5a29a3682ce6b5be029d5cddde9e8cee"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T094209-01.json",
+      "blob": "b7d0e1d383f80b54de33580d5d7e772b936108cd"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T101329-01.json",
+      "blob": "bdcbccd1f4939905b2aeb8cf9c9e585afd8cafe5"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T101330-01.json",
+      "blob": "d3c9ff0748b12b6a877143a83ff411b3e2a2d726"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T102146-01.json",
+      "blob": "f04e796c1f8c74833627bb02a58846eb331eb8f4"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T102147-01.json",
+      "blob": "4e432ee1241bd521da38ffbdd83234f985b68211"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T103627-01.json",
+      "blob": "245ddeefd0dcc4f8c7eba6b59d0272dcd9034a2e"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T111031-01.json",
+      "blob": "11830c709e2d2dbaea99b993e1008a64518e751c"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.history/plan-state-20261129T111032-01.json",
+      "blob": "2a0fd823f14e71d24e20a337051dfaaba6f05de5"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/findings.md",
+      "blob": "9c355581cb0059ab3512713933fca4064bf55a3e"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/knowledge-brief.md",
+      "blob": "84a8e042b55cbf319cda1313050bd47c017e73ef"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/notepad-learnings.md",
+      "blob": "e47aa819e68380a310ca3963f0d537641e84e82f"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/plan-state.json",
+      "blob": "f6034a3041c3dfacc5b2c31e041f368872b090ed"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/progress.md",
+      "blob": "d5646ba2ea602662791c0ce90c095c65df1cb3d3"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/task_plan.md",
+      "blob": "74d0ddd263d9c414b7a4d4a267490e05ee7f33e9"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/user-session-log.md",
+      "blob": "abf823058efaa09951ba2c320fec41a4fd092597"
+    },
+    {
+      "path": "plans/task-skill-compliance-fix-20261129/verification.md",
+      "blob": "4280a26b4cb0936dc117cb6ecc987b7598561b90"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054857-01.json",
+      "blob": "cc3bf465b69685fb4b0d38fd77ed7a9c46b26fbc"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054858-01.json",
+      "blob": "031e8a158dd4a551ac8a1f25d62a4b14295aca16"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054859-01.json",
+      "blob": "854f6322d9db4901c7f3a3149ae3ac321ea2ddfe"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054900-01.json",
+      "blob": "1f4cdd03550b2e0bea4d9d0c216651fc29d1ce25"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054901-01.json",
+      "blob": "ee95e210ea390271628708b2937c1c553884bea8"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054903-01.json",
+      "blob": "f275466979085a76f1b9e370024e7e432508b216"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054903-02.json",
+      "blob": "91ee7435a702fbc6cd345d594c95e535e893c3e1"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054904-01.json",
+      "blob": "b48f97f62b9eef20e85836ce8629ae0efc70e9bc"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054906-01.json",
+      "blob": "a1fd03855e31490f324ea5ce851e2167eddac77b"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054907-01.json",
+      "blob": "68eff02e58678b7578fc34cf71f717bd8c305aa1"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054908-01.json",
+      "blob": "f5b2aadbf4e2eb5bc864e9e4605fe91f8e99c82a"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054909-01.json",
+      "blob": "0d855dfd60723094cebc1f020d5eac21f3b0f0ad"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T054911-01.json",
+      "blob": "baaa483cea2076fb0e18cbd3112dcb954f9da8cd"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T055137-01.json",
+      "blob": "bbdf4ca2d8a42ce1e491904b92abbc06bff14162"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T055138-01.json",
+      "blob": "5d5d8153db87fdc0c4bb060a1891159db38d7740"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T055218-01.json",
+      "blob": "6c5b7fdc11dc35af5578de99c3915aae786fd5d7"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T055240-01.json",
+      "blob": "64aede7cbaf381005cc59f41a42da8144d70fa62"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T055305-01.json",
+      "blob": "21d5e19bfa09b7f4fba56a09c7ca9e77bde927dd"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T062057-01.json",
+      "blob": "7548ba90babb734b04cd21c35b2993415ea484b7"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.history/plan-state-20261128T062437-01.json",
+      "blob": "642aa9aa610b11581bd83e9f1308a53f17d42623"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.plan-attestation",
+      "blob": "4526c57a6336aa89c52f2db4d61d599df5990597"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.spec-baseline.json",
+      "blob": "47526700f5f3ad1d9c514b8d308a7f4c5fd9767d"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.spec-scan.json",
+      "blob": "03b229ee810c16964d91667c185911130d43184e"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/.spec-scan.tsv",
+      "blob": "05985a8e63821b70fa4a9833f906f8e7d91a00e9"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/findings.md",
+      "blob": "81f3eff0ee102cf2907741e45b4f9ad317d05afb"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/knowledge-brief.md",
+      "blob": "b22682052a57194261a4d429e982cf070393160b"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/notepad-learnings.md",
+      "blob": "146ce5467c499e321f46cf643e089fa07007be5f"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/plan-state.json",
+      "blob": "7e8e4acfb9fe255dae100dacbc7774f4b8467e13"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/progress.md",
+      "blob": "46aaf25b5acb2cb91fd544b11fcea16e15f2184a"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/research/competitor-agentos.md",
+      "blob": "bd4ca699583597e3ca9d7505cb6f907b8633b379"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/research/competitor-bmad.md",
+      "blob": "53faeb6ec8091433a308c5421b606c3e9b925730"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/research/competitor-claude-skills.md",
+      "blob": "73e742210dca25565fbc125d2d54bfc70af496d1"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/research/competitor-deepdive.md",
+      "blob": "6c73fcbab42958e1d4f094466337cb4c7793b0e0"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/research/competitor-openspec.md",
+      "blob": "180873057ace180f5f675b1b82372867607748ae"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/research/competitor-speckit.md",
+      "blob": "a31a47019e79d349242d4ebdccb0fcefed231e93"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/research/competitor-superpowers.md",
+      "blob": "458a3bf96ce95d60a977b3477c88b486094b2576"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/research/competitor-taskmaster.md",
+      "blob": "9e943303e17655aa641091a0e6756b1d39e73299"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/research/final-defect-report.md",
+      "blob": "edd8d3e8fdbaca23df02b208be7e0baaa3f82e80"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/research/local-audit.md",
+      "blob": "170cbdc3f34ba89c9856b56b40c6b286009d38fe"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/task_plan.md",
+      "blob": "f9436a0699fa40d5940c269fa260fe9d4d8be0c8"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/user-session-log.md",
+      "blob": "b4ab115da47a03cf57be32d5ce3141a854c76d5c"
+    },
+    {
+      "path": "plans/task-skill-defect-audit-20261128/verification.md",
+      "blob": "98161f92161e795f23cc6dc22c8733ed0bfc2b95"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.compact-recovery.md",
+      "blob": "25b7d4361a92eb88c48d9869a5fe65184bf6e5b7"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T003102-01.json",
+      "blob": "5eba670bad6df05cd675639e7563492c28ae1f99"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T003108-01.json",
+      "blob": "127cdfb1ea1cfc3d569dfd3fcabf983e2ec0b9f9"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T003115-01.json",
+      "blob": "96059416593e13a5f032b4613ca5d9294c69f357"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T003119-01.json",
+      "blob": "aa17851449499878502821a9d04960d20e9f6f20"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T004441-01.json",
+      "blob": "a010552d5532b260e6e157404701ef69a3a0b787"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T004446-01.json",
+      "blob": "6b22655d2eac6f00864ac69708e5c94d2cf2420d"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T004447-01.json",
+      "blob": "d266e6f88cfa0c5d1db449b8f74af53fbbf1b924"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T004448-01.json",
+      "blob": "a63b2a22de023de11c4c66a990515ce35c00c40a"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T004449-01.json",
+      "blob": "b31860d83a73be6a4f6d4db94f470832ac6e9f62"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T004552-01.json",
+      "blob": "7695e6ab700c9ca1894b8c721e38f272f52af64e"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T004931-01.json",
+      "blob": "1706ff4eca134173222bb3ebd2e9ab21720453f6"
+    },
+    {
+      "path": "plans/task-skill-s87-20261129/.history/plan-state-20261130T004932-01.json",
+      "blob": "c6096b900f1d58c81fe59932df6bd71524c118ee"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.agent-failures/sess_2c908de2-da76-4d19-9a19-ff68dae786b6.jsonl",
+      "blob": "df4c5d8c6afccd152c9bbf1705451635922e0530"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T052435-01.json",
+      "blob": "8221732b610e45ef892bf6c0735a000d7275a005"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T052855-01.json",
+      "blob": "149959a7c4924e4962c08bbe4bcdadddc0dc6056"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T052857-01.json",
+      "blob": "7a9a37aab1ce1328f761b22169211a07c04e53e3"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T052859-01.json",
+      "blob": "c4f81c5b10368a42b27f3fcfb4d3601d5963eed4"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T052950-01.json",
+      "blob": "c99e4475c2fb366807c433c22b0627f58f745a71"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T052952-01.json",
+      "blob": "61a40887c84303e1397dac4e77f608ed093c8f52"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T052953-01.json",
+      "blob": "12cdd54b3076c87c2e74b28d2ad2063cd4c910f7"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T052955-01.json",
+      "blob": "d5f5fa5526a050f4be217c0bc032dff97900b834"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053015-01.json",
+      "blob": "834aaf2e8b5472edf8f35d6d4d059271dec1f5b6"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053019-01.json",
+      "blob": "0c5ad514a4966c7e1b5bced3609d454188b16168"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053026-01.json",
+      "blob": "baa5a05cdbff4c9b342fcdb22a26fadc421da8d2"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053027-01.json",
+      "blob": "e357244645d06c70d039ee4df5f2824319673ae2"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053028-01.json",
+      "blob": "cd6bd4832b4e614d2ea23701f68973c5bc0d74fa"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053030-01.json",
+      "blob": "7ff429dec66ce7b5aeb2c09ac40191c432ce1629"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053032-01.json",
+      "blob": "cd1d95e0ae098e98aea3a7cc8d0a4f6a5d7167a0"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053033-01.json",
+      "blob": "7ec179f0c4188b0125e2a6254d40fbfbb9e452f6"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053035-01.json",
+      "blob": "59bfe546af37db9103dfc84f7a1a25ba47004201"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053036-01.json",
+      "blob": "d8241ad03c6fafe7c6f2dca3566df814a408523d"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053137-01.json",
+      "blob": "674fd36e59dbe3af50084d65824e2ed69268cfcb"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.history/plan-state-20261126T053219-01.json",
+      "blob": "c439448ec6c2ac84bc06e8c1833190ba6e4a91ce"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.plan-attestation",
+      "blob": "214debe124223c079fef87d052d4ff112286f41e"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.spec-baseline.json",
+      "blob": "ab02b478e9d71aeb55e6ef54bc6285a3334fc418"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.spec-final.json",
+      "blob": "206a757b4c56bddf153cebeb8f63950b5c063cb9"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/.spec-scan.json",
+      "blob": "0ec35198ecef7f7863b3df25dda3408b7a3d8d29"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/evidence/spec-chain-final-regression.out",
+      "blob": "b5d8f6e74362e74fd94d7073037b8055af6c4496"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/evidence/vc1-syntax.out",
+      "blob": "91750e1647da863c313ecb008993de58126038c1"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/evidence/vc2-pins.out",
+      "blob": "92103f415fbe0d488112ddd5687233dda1b8cd50"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/evidence/vc2-selftest.out",
+      "blob": "b2828ed3bdda6dc9efb2e035675d83d0f76f08c0"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/evidence/vc3-attest-reject.txt",
+      "blob": "554c7ade0fb7a53634fff1ab35efe5f3c41b99fe"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/evidence/vc4-release-and-incomplete.txt",
+      "blob": "59f0334f028bf29c88b89bffe1e6e9376f3dc20a"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/evidence/vc4-spec-brief-dispatch.txt",
+      "blob": "f69da8fea4774ac276b4bd69e5556b40838b897d"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/evidence/vc5-fail-set-diff.txt",
+      "blob": "5c84be813441187b8a26b3cb57ef9b48e09c2e09"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/evidence/vc6-intersection.txt",
+      "blob": "e2e14b90de004789a0b8a08155fa94ab116a632c"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/evidence/vc6-storylab-dryrun.txt",
+      "blob": "a158145323f8845d8b5127c72f9ee566291c61e6"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/findings.md",
+      "blob": "83348ea8771935c1912827fd8ec86a91036ee299"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/knowledge-brief.md",
+      "blob": "6623f68d75a30cf917cd2983612be040ab15d13f"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/notepad-learnings.md",
+      "blob": "276628b032d8efcda5acdd1484215a8736d6e44e"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/plan-brief.md",
+      "blob": "666d69bb380648c07ea81a43e6c21a56f646b266"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/plan-state.json",
+      "blob": "6aa0ab530dec55bde185cdcb0073dfdff97248e3"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/progress.md",
+      "blob": "22ff4068e1177414d1fb63d4875146b0ed38ee76"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/01-plan-writer.md",
+      "blob": "dab98e173f8d5ee324ada6f639178b8c9fe7d415"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/02-drift-check.md",
+      "blob": "2ac7afda56c5db87af564b74caa8a79b8eb85f8e"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/03-planctl-units.md",
+      "blob": "132e1d3fa9f13e52ac384546df475c9c26f55a65"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/04-planctl-scan.md",
+      "blob": "f3cc548f9d60bd689cdad1f5d33fd1cee427f3e3"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/05-gate-script.md",
+      "blob": "4ce0d6788a73f24022b27a5af6e4931bf6218c33"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/05b-gate-fix.md",
+      "blob": "a848451bca44bd046b3c3b452624af82ef472bc5"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/06-drift-check-2.md",
+      "blob": "35faa5c01d256e97ed64870db6f143d678f60a08"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/07-init-s5.md",
+      "blob": "9365d29996c6eb891b80ff2e018cb674224d8a3e"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/08-tiers-s6.md",
+      "blob": "718f17b22c2d28a0723adb9035bb61fb8aad6d67"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/09-granularity-s7.md",
+      "blob": "e9a73d526120875552fe4eeb30dba0c26930ef0f"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/10-templates-s8.md",
+      "blob": "05f7628b49a4ad2f7b467b4043eb17e7f50b97ad"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/11-templates-s9.md",
+      "blob": "3ee25463b7dce915fee06a787aa95194f0a8c4c0"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/12-templates-s10.md",
+      "blob": "57c1e25b8b792683fcb843e7f615ffb3b7a6e8bd"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/13-wiring-s11.md",
+      "blob": "7db576ce73d55dc20ec320fb7e5cbc562f842aa7"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/14-wiring-s11b.md",
+      "blob": "c5649dc18aaa183abaf60ae351d8227081033a66"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/15-b19-s12.md",
+      "blob": "69375d5ebf0d84cb7123309dcc415073f0b50547"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/16-recovery-s13.md",
+      "blob": "02c88fcbd519b1222ee0d4f6bb97e1b24e2fc98c"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/17-p5a.md",
+      "blob": "25f9ce707a9c21a580287d2e5a2fdc6f69121dc2"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/18-p5b.md",
+      "blob": "b4ec3dd075e4f7bcd63140b366ae12fb53c13a17"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/19-p5c.md",
+      "blob": "b03248dd5aee06dad1f0031518d0b8ba1e862dc2"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/20-selftest-s22.md",
+      "blob": "3dd2141f1d06c7938e9e625a8a1eea6ca0c4b150"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/21-pins-s23s24.md",
+      "blob": "00f357117427d460befe3569c0fa381c016569e0"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/22-gate-fix2.md",
+      "blob": "76ba99425929b348f866e9a798e4aba03f2154f4"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/23-gate-fix3.md",
+      "blob": "07eeaac36e551db6491815281a2051c6b85fb077"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/24-verifier.md",
+      "blob": "f25ad793735dc6b20890643e997ac78504e1ecd7"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/25-regression-fix.md",
+      "blob": "d0610d7efb6874201b1d8a7c2094ee1006acd7a3"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/26-critic.md",
+      "blob": "1d0c303ad5d0d009b9b7330583abf188ff78e7ab"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/27-cfix.md",
+      "blob": "815c41d250007e2bd5ae5be21ce16817d8d61cd5"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/28-i3-fix.md",
+      "blob": "84735580f38e22835a7446f6ea4538c1c0b926b9"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/_finalize_plan.py",
+      "blob": "00360426d0ab11f05909d1ada7cc3386dfbe735d"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/_write_plan.sh",
+      "blob": "8f5d4b6e54d4cf86a943952e8dc40bca7f8476e5"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/evidence/VC-1.md",
+      "blob": "696ead5d5e81b22507fc9a6e4ab43627ac03cfb2"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/evidence/VC-2.md",
+      "blob": "74980ab26e5997ebfe124f43aef0c64f97db9e12"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/evidence/VC-3.md",
+      "blob": "87f61ee75f3efa5f313d19328a706e187335ac7d"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/evidence/VC-4.md",
+      "blob": "10a090be238572f80efb7b283d8460ec3b556d7e"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/evidence/VC-5.md",
+      "blob": "a669d6d5b022a9cad7ae68394318cc13d0d45fcf"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/evidence/VC-6.md",
+      "blob": "9c002c25e3fc1309ace5fdb09cb561863b091db2"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/evidence/VC-7.md",
+      "blob": "4fe6846892429a97323d410f45025d037a846def"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/examples/oe1.example.md",
+      "blob": "6ce7b1a3f0d9f27a84b99f8f7d344b89835e6192"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/examples/oe1.template.md",
+      "blob": "a5daa01c542137d5ba258dca95d01d5372357c22"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/examples/oe2.example.txt",
+      "blob": "02ad6181dcbd3e0914334e694630483c40f6481e"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/examples/oe2.template.txt",
+      "blob": "87e1a77efe2078d70c3049fbfcfe794fff298f90"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/examples/oe3.example.txt",
+      "blob": "0a3c46fd97dc6294096240bdbf89fd34c3ed4a36"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/examples/oe3.template.txt",
+      "blob": "ef6c2827e17d6c3385c04f3382e5422821dd29c8"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/examples/oe4.example.txt",
+      "blob": "4f85afb496774896ed9f58cd6f4f2b06513c4587"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/examples/oe4.template.txt",
+      "blob": "d1bf2e1a9559dca520681bc15d28e171a89168ff"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/examples/oe5.example.md",
+      "blob": "1bbeb033ba141f584a09181bccf8c802e3e69094"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/examples/oe5.template.md",
+      "blob": "8926d2db79dac16fb9c81c9d070f9f81017b624f"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/dec.json",
+      "blob": "3c2fa2150ba102173f95f21029eb4050299d3cc4"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/dec2.json",
+      "blob": "ce80ec5ceb5dbb424dc6d4167c7c6cfe59833290"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/dec3.json",
+      "blob": "61872774929a840c9fa8fd0d539fb6debb097050"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/dec4.json",
+      "blob": "db00a1c1376a63028bbebb35e974ea7144fbfad2"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/dec5.json",
+      "blob": "2e3bcdfeb89bd42962af5e73c56684981dc904ee"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/dec6.json",
+      "blob": "ea4cf6768235aa7217acefe984b97b4f9f269c51"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/finding.json",
+      "blob": "60c16cf0458cdd149e6d2c24f09ec48697a36845"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/finding2.json",
+      "blob": "eeed8a73a6eea8c9fb47165db9e35bc81c26c0ca"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/finding3.json",
+      "blob": "e0d4def6e4f661f5ae2dff3154e59581c58192f1"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/finding4.json",
+      "blob": "2fdf4b6bbf744791f8df84dcbea6fc7137766544"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/finding5.json",
+      "blob": "3f0942931be5f1e38eeac127d14cb06acc930c9f"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/fmea.json",
+      "blob": "38e916c3340829abc0fb4ea3e0f33e3f0de8689f"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/fmea2.json",
+      "blob": "2134637351ca6e511504da6f3808437b8f4f65a5"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/fmea3.json",
+      "blob": "ddec96a6e1ee24b65ca293ec46de432970562855"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/fmea4.json",
+      "blob": "f724f50d4308185d196a6ad79fc1fa216902a8ae"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/goals.json",
+      "blob": "284f97d84344ca86fb9f867db1a90ee6750d79b8"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/goals2.json",
+      "blob": "823d5de2565f61cce5eaae33ee1298e3610a9aee"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/goals3.json",
+      "blob": "998a2628aa863a4e8ed7fc281a060217d21bd8b9"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/oe1.json",
+      "blob": "a04418e7b5c701731103f2bfb264c8480e7ef2a2"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/oe2.json",
+      "blob": "177765331da0ec14132e52dc04aeb8c2e6e88d3c"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/oe3.json",
+      "blob": "ed103297fd4a90a01528ef1dc7dd5ed5eaa34a69"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/oe4.json",
+      "blob": "e1a11cc6e075875d2aea427327bba56e6a2fd6a8"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/oe5.json",
+      "blob": "415cbc16d3a045dfd9d91047abc1670b8bd800e8"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/oq1.json",
+      "blob": "dfd01c31c7f1391a76d02d9a929f6033210fd9e5"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/pb.json",
+      "blob": "7c0736edbd7da3fc8cb10b5f302996928030ec63"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/pb2.json",
+      "blob": "3b1110083323d9548707b11bc9615aaaa3cfd124"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/pb3.json",
+      "blob": "7ce56db8357018313bc0cdf6dff94c473d17b33e"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/pb4.json",
+      "blob": "1ea87abfc39801ca3eb297f22f4344ab331bbc1f"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/phases.json",
+      "blob": "1aa678e32ab9e59bccd70ab7701388e3c2122119"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/phases2.json",
+      "blob": "4695a65023c42560164ff742bc6a9013ecd442c0"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/phases3.json",
+      "blob": "038d794d62586a607964be7c20d6635c1b5f59c2"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/phases4.json",
+      "blob": "4eabe55e1a26547a78c9a4ede0f13b69584ced9f"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/phases5.json",
+      "blob": "acaf6663bd1562a343d09f727c4dfae88dd94e8c"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/phases6.json",
+      "blob": "48e1667eef9083f07046ae63b0c0b36f95934b23"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/phases7.json",
+      "blob": "612748d81fbf1e049fdfa2acf1c58e10cab5beec"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/requirements.json",
+      "blob": "c398c2cc133d40552664beb8bee73956d693e2f2"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/requirements2.json",
+      "blob": "f9d0c8618b293bfdab475b0be6d938fad6e81f2f"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/requirements3.json",
+      "blob": "f86e9faaf6f7a23c45a214ed8fbbaa4f553fc264"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/research.json",
+      "blob": "24effc85b81641fc518a55d6b143fa161eda7ec7"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/resource.json",
+      "blob": "45476788a131cee1738d36627b1e6ac6779cbd42"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sb.json",
+      "blob": "f60565eae8985bfd8f8936950b45522eac38bde6"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sb10.json",
+      "blob": "2ea3c5326f9aa5f9b785ccb1c122f0cf85924e39"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sb11.json",
+      "blob": "641c10156644b256f7fe971242fab9902542f223"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sb2.json",
+      "blob": "4c98e7c7061693bbc343db2a020b998ad321e943"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sb3.json",
+      "blob": "2ec20d0381c070781f511bcdd64ca0f776a06b78"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sb4.json",
+      "blob": "1225bbb8ac9f39f0f93d15220fad585a1afa6e64"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sb5.json",
+      "blob": "77a9765a7c9d82faf40c7f2065f89ec6acc480de"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sb6.json",
+      "blob": "b2641ee5f61db5586824c33d10695f4c364954f5"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sb7.json",
+      "blob": "d7f9ac531b159b3663a2fffaf24443d007bbc7fe"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sb8.json",
+      "blob": "be1c16de1b5f0f61db54d2474f34061bb2352a16"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sb9.json",
+      "blob": "95e10b31141c710f8e2961b9ef51422e66a833c7"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sl.json",
+      "blob": "cf14abb23b985dd8c9f404a21d78ceb826f0e1c5"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/sl2.json",
+      "blob": "66344316369ab3fbb64381798f1ac549b4cf2a58"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su1.json",
+      "blob": "03bc81be2472920f0a4ea2237e1b1eb4a1f88160"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su10.json",
+      "blob": "55c73b3557ae0578d69fa1566294c9b8a49a1752"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su11.json",
+      "blob": "3d90d84fcd2b04015143f0ddb92fc6eb09675755"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su12.json",
+      "blob": "18bbcae70a89c707fe52adbbd736ca816432de55"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su13.json",
+      "blob": "f1eba33cca10fc99721545643fbed75a31a98119"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su14.json",
+      "blob": "2555d9514a33e66886ab07302590593557badfc7"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su15.json",
+      "blob": "8f2039a61a29d58bb75c5b86955a7b5a21bd9fe4"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su16.json",
+      "blob": "78e80c6789fff2945a48c05f12ad3278b3489ad4"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su17.json",
+      "blob": "153d991ab502867c1a51e31cea47c20a9461b253"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su18.json",
+      "blob": "1821fdaa66e9bb658036a8724bf23cbdde667c9e"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su19.json",
+      "blob": "61297545374b212bc0d9ea8df75cc401734ac19f"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su2.json",
+      "blob": "c57d23dd1693ac2e76e647ad1ec0947a87800553"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su20.json",
+      "blob": "2d7f25b30835223c927478449acf22b521b643f0"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su21.json",
+      "blob": "6df271aafd44e390e5cb13d6782135d05a5c090d"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su22.json",
+      "blob": "b00e0a2267f5601012725b2aa7bca17c4020a453"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su23.json",
+      "blob": "31b1fd3e3eff8c91d62072089d59e03c829c5678"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su24.json",
+      "blob": "8ed861a4121da65b7128fa2bda2517e962790212"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su25.json",
+      "blob": "a718af02481c188e8623cd510e230fc01445033e"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su26.json",
+      "blob": "212953b79f85b5fa92bdc2fead20ed06df189e8c"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su27.json",
+      "blob": "4dd97d142c51b6145a9a217381580421aae5f825"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su3.json",
+      "blob": "90e54430213622533b0f7e195d5cac618031fc8d"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su4.json",
+      "blob": "d145c053adb99e0cba6d6f3ca89032e790978737"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su5.json",
+      "blob": "693e57a385b62d9902a40b9d661a12a2b5436f38"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su6.json",
+      "blob": "8ff94cfd1c8d1cb69bd77df6f74358e0961af9c2"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su7.json",
+      "blob": "c9aef09bb0c522c2ee3c2dd44f1e73f39eba49c8"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su8.json",
+      "blob": "b07b0c173d450e96be67dc1862984d359bd7fe56"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/su9.json",
+      "blob": "469a5db8a0e97cd37c24a45cfdc93629d4614d74"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/template-doc-final.json",
+      "blob": "0460674b1cab5bd5d8543fdb4f9f9152a8219a2e"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/vcs.json",
+      "blob": "09a7cada61b400b14866ff21dc3c5352f03a4c58"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/vcs2.json",
+      "blob": "f223fc690ed13b2ec05807cd4e19df21eb3853e3"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/vcs3.json",
+      "blob": "804b7bf427aa4b2a04fb02b940456cb4076362a5"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/vcs4.json",
+      "blob": "db625ec7b2a40a71eb8baa35ae85a1017fcc6e4f"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/vcs5.json",
+      "blob": "d14bc4a7a2a9370f7d5b011e8af49af0b20b7b3f"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/vcs6.json",
+      "blob": "0d4f03385d288ece3f613813c4ef7f8977479f96"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/subagent-state/json/vcs7.json",
+      "blob": "7c7456aebc28b90bf8969273173529394b5c36d9"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/task_plan.md",
+      "blob": "3ec38b07a2e12427f50947e158dfdb8eddc0bda1"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/user-session-log.md",
+      "blob": "6af8a081de628f4e8ee7e4868ddf3861305f9b93"
+    },
+    {
+      "path": "plans/task-spec-consumption-chain-20261126/verification.md",
+      "blob": "fcc3bea556eac331ea3ca93f5732e78df0fd95ff"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.git-baseline-report.md",
+      "blob": "0ba44969fdfc4ea2b84127829e62c8f5919755ea"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.git-baseline.json",
+      "blob": "390e80d3c369129b03b2ffb3fc1def952ab3bf94"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T075926-01.json",
+      "blob": "04ca6e0db0682829e5939fa18e3ce1ef738ed88a"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T075929-01.json",
+      "blob": "aea3260b490a76028cc39edb116980626cf3ec1e"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T075931-01.json",
+      "blob": "73ef597331a5c517eed1eb827911df4907bb1186"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080050-01.json",
+      "blob": "183c846ed8050d54ed4c0431dc6d426bbfa0ead9"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080223-01.json",
+      "blob": "70f076546d149efc0dd47367ab4cc596e15e17da"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080232-01.json",
+      "blob": "f22e0e2542bc99bff2ecd1458440ab9f50610fe9"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080237-01.json",
+      "blob": "397a1c8361637c478e5507d1d3b3bdb6f5e81755"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080246-01.json",
+      "blob": "8e65d3adeb047977cea02625741e49344fa219b5"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080247-01.json",
+      "blob": "d9833eaeea76649a652853ae5c59a941f546fed2"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080251-01.json",
+      "blob": "5f3fda8d7ebd0038fed35ab314b621cea52f73af"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080824-01.json",
+      "blob": "53e3d00fbfc2799db43a6e876482950d82c83044"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080830-01.json",
+      "blob": "d89000a05b2be654a584db24171390ed45dce0d8"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080941-01.json",
+      "blob": "71bfda860ea5257730dd06e4d895063ded8f5b72"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080943-01.json",
+      "blob": "992b62ec8da1f60a06d179cbf714fa81262ab311"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080944-01.json",
+      "blob": "e62e686ee5c939052a01d53db06867782fc4fe09"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T080946-01.json",
+      "blob": "94e7ddc59924b2cac75b9ff15697d94afc2dca42"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T081132-01.json",
+      "blob": "73b8312484d68c67e53301b070ccefb7df1b3d78"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T081135-01.json",
+      "blob": "b7119d8ac79a6b716efa5b0d57092b463b59d557"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T081150-01.json",
+      "blob": "79dcb3de992a2674db62ed274b869ed74cf5f933"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.history/plan-state-20261126T081313-01.json",
+      "blob": "39ccff9aa5c3b8b1057db9c2c7e99c319d0dfb03"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.plan-attestation",
+      "blob": "0a4c52dcd9711e902826f57e1fcecd8902779c85"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.plan-state.json-2alac79o.tmp",
+      "blob": "4d38dcacb4ff0cb047db94b678c57c340ed9ddaa"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.spec-baseline.json",
+      "blob": "3faea1f8a63c5c19c5b075886b2cc89a1d942b3e"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.spec-final.json",
+      "blob": "1bf151fed354144598829967e74301f600bf1101"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/.spec-scan.json",
+      "blob": "b23db3f6e91e4b17ac6719ce3cad45ca738d1afe"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/evidence/s14-full-regression.txt",
+      "blob": "e0dcec24512024529ad7a8737748c135fc96f642"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/evidence/sb-selftest-33.txt",
+      "blob": "d52d5914cd3842bfa38ea4221a8659cf44bb1b8d"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/evidence/spec-scan-selftest-a.txt",
+      "blob": "b6587b0bbf78b9a26b929f9f663644845bccba89"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/evidence/spec-scan-selftest-b.txt",
+      "blob": "6768342ee474e20f9f0f94c61c9e55e4867f38d5"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/evidence/spec-scan-selftest-c.txt",
+      "blob": "5dd73424bb9acdf2104cccd7bc7481e338f1781d"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/evidence/vc1-gate-harness.txt",
+      "blob": "22f4d5f92db4e3b9848ed86f98217253cdfa2735"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/findings.md",
+      "blob": "cd2360f44fccbf72680ee9dbd0b25a7e11d247ef"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/knowledge-brief.md",
+      "blob": "cb4060e3deaa2a85f01ffee3548669638d59a4a1"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/notepad-learnings.md",
+      "blob": "d443fa098f0dc6a857e6bba1ddb5865d23e95d7e"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/plan-state.json",
+      "blob": "8bc84cbc8db1d62e2858b3be9f22e2447eca2c4a"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/progress.md",
+      "blob": "d9d8b1f99646f36f25def2a59e4c14fea9341be7"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/task_plan.md",
+      "blob": "0edaf30f4a8a485e9f23509317f389bbbc519a9d"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/user-session-log.md",
+      "blob": "94fab18fef97a2940d5735b16451f9ee02be296e"
+    },
+    {
+      "path": "plans/task-spec-registry-generalization-20261126/verification.md",
+      "blob": "998f76e66d9f9bc550cb0c9769e38f4d11697381"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.compact-recovery.md",
+      "blob": "dad051c074012b3cc63bc4d04bbf88fca7db516a"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.git-baseline.json",
+      "blob": "053f555ec6789dfa710c9b696f9ab63c8d0cb252"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032617-01.json",
+      "blob": "d6d177fe913a47cbf0076f278ab89165d32fead2"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032618-01.json",
+      "blob": "01c0a0ca19625ad7c29231089a46675a61d60e82"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032620-01.json",
+      "blob": "a5b0c88962930abb06b72a4dad0673576494e247"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032621-01.json",
+      "blob": "9b4689701227981f6b85a5b618e88649fe294496"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032623-01.json",
+      "blob": "7d1a49ee2093a6aefee9c62ec013a82d24c69b46"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032624-01.json",
+      "blob": "c7640ee5310c8f54536f05c83c03995bcf869044"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032625-01.json",
+      "blob": "a0f70a61f26d2da5c3b9e2e89bf37815ad5aa865"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032627-01.json",
+      "blob": "08089d2e3f42c089aeb9c588178b63b563ddbce5"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032628-01.json",
+      "blob": "e4148f01c43f8bff62a2be88aeef3607e0a1f33a"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032629-01.json",
+      "blob": "39d09e2be52d090973d645b6ea59c35364f5774a"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032631-01.json",
+      "blob": "6bada2eb15a7b6b88a83735b56773c8e90b1af10"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032632-01.json",
+      "blob": "f2ecc0dd3a3bbef564c23c7ab1ce592eaad263a4"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032633-01.json",
+      "blob": "24c71e36a97dfbf50687f3e04caad2b46b18f208"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032634-01.json",
+      "blob": "babfe2b705eba716de5640326fdbf8756ee25e7d"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032811-01.json",
+      "blob": "d53cddbc52342ef88f254fa253d6b1ea40d94388"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032812-01.json",
+      "blob": "9e0f28faf6cb8062b6a8e7d9f2e3fa376bb08295"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032858-01.json",
+      "blob": "36d29de03d9899b76c349c500e2fbed0ed3cd62c"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032900-01.json",
+      "blob": "292e6f4249e22f02afa972d05c94c84f81eadab2"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032901-01.json",
+      "blob": "924f3b3a488e22d2a16331a63741fef9ac517756"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.history/plan-state-20261127T032902-01.json",
+      "blob": "c288fdadf4f9d007f270a542cdf8adb289667dcb"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.plan-attestation",
+      "blob": "963d591171288a8d2a8ae3b7829f7c02bbcd0f25"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.spec-baseline.json",
+      "blob": "ca8332b79a810c88faec6638d5c7240f07a282b3"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.spec-scan.json",
+      "blob": "6d7aa0081a38513d1278ecd83be913ad31a16b9a"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/.spec-scan.tsv",
+      "blob": "6496644ddbe03e73b67cb496f10bae33132964e7"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc1.log",
+      "blob": "15d58ed5479470ed9add0ac39f652bd287c677d6"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc2.log",
+      "blob": "7b91550f03d6acf8e363e35ba0ca565cdfadb646"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc3-mutation.log",
+      "blob": "b25da052ae0a46ef8f1c71d21e0b7383c858ab9b"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc3.log",
+      "blob": "32edaa391812b46d3bf4ec2a87e99f461f6dd106"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc4.log",
+      "blob": "766df8ea0d97bacc7b314be6dfec87e580639513"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc5.log",
+      "blob": "97c03d1cf6eb95f721f274b628f7a5554b59e5ec"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc6-after.log",
+      "blob": "69e68745c0a01563655ef95b486bfbdde6c656e3"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc6-agents.diff",
+      "blob": "a6265894c8e0684e72922f84dc636cc2e11b3bf6"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc6-baseline.log",
+      "blob": "b6eeba7f2e914aea50ef88e482d18355a7c03904"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc6-fail-after.sorted",
+      "blob": "e17acda696b01e419de6e48c5334beed020aca7e"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc6-fail-baseline.sorted",
+      "blob": "e17acda696b01e419de6e48c5334beed020aca7e"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/evidence-vc6.log",
+      "blob": "453c64380da6bc29c3e243e49082bb6414710e0a"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/findings.md",
+      "blob": "5a61619c7da0045bde8f5f1c699d4f4e83c88a0f"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/output-example.md",
+      "blob": "cd8c4c860a1a96a7fea985fb24942bb6e4e323c2"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/plan-state.json",
+      "blob": "6a27d68acd6c8c302890ea43abed3618bdcfcceb"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/progress.md",
+      "blob": "ade839fb73a68913363dd0b663ae720c700e686e"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/task_plan.md",
+      "blob": "cdd86123555d82bc039692ecc6af9f4997270b41"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/user-session-log.md",
+      "blob": "4d3bfc7f9579683fb9e76f11d86a893befab1dc8"
+    },
+    {
+      "path": "plans/task-tplsys-systematic-correction-20261127/verification.md",
+      "blob": "92e9ba058b699d170415bb3af47ec79b00b924d4"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.compact-recovery.md",
+      "blob": "653d16996bf24cd87894c406f0d0df2f377104fd"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.diff-manifest.json",
+      "blob": "3a5eba7014e884404b5f01553f751d3f36bddb78"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.git-baseline-report.md",
+      "blob": "775f93b482499918b90d335cdad59aa2ebb3e64f"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.git-baseline.json",
+      "blob": "d3ba6242fb0287d708ea54dcfecbb7761bc7243b"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024021-01.json",
+      "blob": "ce295b4a0fdebb06a961d72efbf594c315151f6a"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024023-01.json",
+      "blob": "1205ba0c4cb9a9f3f1e84f157fd3f7a2ed38a586"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024026-01.json",
+      "blob": "58f377eba6bc35e5181e265d50ebe5721ae3bc93"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024028-01.json",
+      "blob": "e8abfd1b0c119903d23b2b7957968fa7697dc87f"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024155-01.json",
+      "blob": "1b5bfbe4d79a5a511c2a5f87e97ea7752142e7c4"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024157-01.json",
+      "blob": "1482ee43a7a9d21c23f5fe6a5fcb425df7e9abdd"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024159-01.json",
+      "blob": "2d92403747e3e5caead91bf7a841c35e7ed2c7c4"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024201-01.json",
+      "blob": "79316584c043cf6ed2533f8e47ff71582f102477"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024203-01.json",
+      "blob": "5fbbf0d8d0a4ebad983f211aff4c9af0768689ba"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024204-01.json",
+      "blob": "ddb490aeb5142d27c022686937123d0f1ef1db46"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024205-01.json",
+      "blob": "c763fbae86e0549b07efc71523c7f9fad8214279"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024505-01.json",
+      "blob": "2c85c47071b01c313daba5e55bfc3a8b6001e3df"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024507-01.json",
+      "blob": "28721884030df44cfc6395ad1371606df76415de"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024514-01.json",
+      "blob": "ce6bbf99ebc85e8e7b4b2fdba1d07c29319557d9"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024516-01.json",
+      "blob": "20f36c6559053bff882298240881c981bb62d888"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024517-01.json",
+      "blob": "0d7f4c72c95e814f7213a5ccc27584b0cd5696f3"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024519-01.json",
+      "blob": "99499f2fad8b71efa74ec80a02b685b4d9e0ea07"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024619-01.json",
+      "blob": "8ecb4b516149ad395504de56b3e1530261a58337"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024626-01.json",
+      "blob": "a1fe5158c39b86281b6edf522941447372b0821e"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.history/plan-state-20261127T024742-01.json",
+      "blob": "a0ec35048ee6a4f3375f336d5cdaf44193d46503"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.plan-attestation",
+      "blob": "d19f78749de46140828ecf7de653a419aea7714b"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.session-log-baseline",
+      "blob": "c05bbf9070be3ab2061b613d0dc8a49febb564b3"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.spec-baseline.json",
+      "blob": "4ade046366255deeb4231369f207085b45d37b16"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.spec-final.json",
+      "blob": "217e1a69ff84f5a041cd64858ba4515811d99e8a"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.spec-scan.json",
+      "blob": "f7bf94c3573fdd4fabf674657841c3e22758a4b0"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/.spec-scan.tsv",
+      "blob": "5092dd0f1e765d37ba9df0fb0a5b108e6bcc2101"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/findings.md",
+      "blob": "8d0e351128b3928f0298f9aedd59ef726f94e97c"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/knowledge-brief.md",
+      "blob": "f0296c8b178d8aac3a2ca2f2630519c3c7f3e6ae"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/notepad-learnings.md",
+      "blob": "66cf52c5687663c7fb02bb8d6c0bdc474babc175"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/plan-state.json",
+      "blob": "280403769a00c051d89eaf0242101e0fc7b4e86e"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/progress.md",
+      "blob": "55a829e902a45f5b089b2dc6de4c54f5787511e9"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/subagent-state/agent-A.md",
+      "blob": "b0576215272360ea544276c779f89785d7839e38"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/subagent-state/agent-B.md",
+      "blob": "1c7962b272453822421744311761c39d2b0e148d"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/subagent-state/drift-check-late.md",
+      "blob": "162c514ec7569ce520f010d245c5ba0a2fa36392"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/subagent-state/drift-check.md",
+      "blob": "029e5236e67219645231b8154f90a301adb19cec"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/task_plan.md",
+      "blob": "183901c9bd1b29e9988ec73a9c8369fe42a6afbf"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/user-session-log.md",
+      "blob": "6a5c36503a3709a79a479c8637f4033dc8c924b2"
+    },
+    {
+      "path": "plans/task-worktree-required-mergeback-20261127/verification.md",
+      "blob": "6172f5c3d09076c96d2c832c58e703c139122c41"
+    },
+    {
+      "path": "todo.json.bak",
+      "blob": "5a6cefa206f6ab7407793fe838d0eea7609e82d6"
+    }
+  ]
+}
