@@ -50,6 +50,16 @@ MAX_AGE_MINUTES="${MAX_AGE_MINUTES:-$CFG_MIN}"
 # Calculate threshold in seconds
 THRESHOLD_SEC=$(( MAX_AGE_MINUTES * 60 ))
 
+# ─── [2026-11-30 task-avail-claim-gate] 可用性断言执行期提醒（warn 档，不改本脚本退出码）───
+# What: 计划目录内出现「不可用/被阻塞」断言但无探测证据时，就地打印缺口行。
+# Why:  事故发生在执行期报告里而非终验——若只在终验拦，方向早已按错误结论跑偏。
+#       此处置 warn：只提示，不拦写、不改本脚本 rc（终验 fail-closed 在 check-complete.sh）。
+_acg="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/check-availability-claims.sh"
+if [ -f "$_acg" ]; then
+    _acg_out="$(bash "$_acg" "$(dirname "$PLAN_FILE")" --warn 2>&1 || true)"
+    printf '%s\n' "$_acg_out" | grep -E 'FAIL |WARN ' || true
+fi
+
 # Get file mtime in epoch seconds
 FILE_MTIME=$(stat -c %Y "$PLAN_FILE" 2>/dev/null || stat -f %m "$PLAN_FILE" 2>/dev/null || echo "0")
 NOW=$(date +%s)

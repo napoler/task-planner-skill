@@ -329,6 +329,31 @@ fi
 rm -f /tmp/task-planner-conflict-$$
 [ -n "$conflict_msg" ] && conflict_msg="\n[并行冲突记录·仅合并期处理·执行不打断(勿就此询问/暂停)]\n${conflict_msg}"
 
+# ─── [2026-11-30 task-avail-claim-gate] 纠正消费（同一轴纠正计数，复用本 hook 不新增事件）──
+# What: 入站 prompt 命中否定/纠正词表 → 在 plan-state decisions 落一条 [correction#N]（只记 prompt_sha8，
+#       不回显原话，遵守本文件「注入块内不回显用户 prompt」约束）；N≥2 时注入强制复述块。
+# Why:  Rule 98/context-corrector 自声明零机器守卫，「同一问题纠正≥2 次」无人计数——判例 sess_9a35ee07
+#       用户连纠三轮仍按原方向推进。计数+强制复述是这条纪律唯一能落地的机械形态。
+correction_msg=""
+if [ -n "$plan_dir" ] && [ -f "$plan_dir/plan-state.json" ] && command -v jq >/dev/null 2>&1; then
+  _corr_prompt="$(printf '%s' "$input" | jq -r '.prompt // .user_prompt // .message // empty' 2>/dev/null || true)"
+  case "$_corr_prompt" in
+    *错了*|*不对*|*还是不行*|*又错*|*方向性错误*|*完全错误*|*造谣*|*投毒*)
+      _corr_n="$(grep -o '\[correction#[0-9]*\]' "$plan_dir/plan-state.json" 2>/dev/null | wc -l | tr -d ' ')"
+      _corr_next=$(( ${_corr_n:-0} + 1 ))
+      _corr_sha="$(printf '%s' "$_corr_prompt" | sha256sum | cut -c1-8)"
+      python3 "$SKILL_ROOT/planctl.py" add --plan-dir "$plan_dir" --section decisions \
+        --json "{\"id\":\"CORR-${_corr_next}\",\"decision\":\"[correction#${_corr_next}] 用户纠正（原话不回显）\",\"rationale\":\"prompt_sha=${_corr_sha}；须先复述差异再执行\",\"blocking\":false}" >/dev/null 2>&1 \
+        && python3 "$SKILL_ROOT/planctl.py" render --plan-dir "$plan_dir" >/dev/null 2>&1 || true
+      if [ "$_corr_next" -ge 2 ]; then
+        correction_msg="[CORRECTION-GATE] 本计划已累计 ${_corr_next} 次用户纠正：本轮禁止直接开干——① 用 3 行复述「用户原话 vs 当前做法」的差异并落 user-session-log；② 把失准方向/结论改写进 decisions（[correction-handled]）；③ 再动手。连续被纠正仍按原方向推进=Rule 98/97.8 违规。"
+      else
+        correction_msg="[correction#${_corr_next}] 已登记本轮纠正（prompt_sha=${_corr_sha}）：先确认差异再执行。"
+      fi
+      ;;
+  esac
+fi
+
 # ─── 组装输出(JSON,additionalContext)─────────────────────────────────────
 out=""
 if [ -n "$inject" ]; then
@@ -342,6 +367,9 @@ fi
 }$note"
 
 [ -n "$conflict_msg" ] && out="${conflict_msg}
+${out}"
+# 纠正块置顶（先于计划回放，确保模型先处理用户纠正再读计划）
+[ -n "$correction_msg" ] && out="${correction_msg}
 ${out}"
 [ -z "$out" ] && exit 0
 printf '{"additionalContext": %s}\n' "$(printf '%s' "$out" | jq -Rs .)"

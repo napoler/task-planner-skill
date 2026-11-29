@@ -90,6 +90,39 @@ if [ ! -f "$PLAN_FILE" ]; then
     exit 0
 fi
 
+# ─── [2026-11-30 task-avail-claim-gate] AVAILABILITY-CLAIM GATE（Rule 97.8）─────────────
+# What: 交付面「不可用/无法调用/被阻塞」类断言必须逐条绑定 evidence_faces(face=availability)
+#       记录（由 probe-channel.sh 实际执行产生）；无证据即拒交付。
+# Why:  Rule 35 / Rule 97 两次纯文本治理后仍复发（事故 sess_9a35ee07：本会话 IAB attach 失败
+#       被写成「浏览器不可用」）。门放在所有早退之前且先于其它簿记门，避免被后续 skip 绕过。
+# 约束: 门脚本缺失/自身异常 → fail-open 但 stderr 可见（沿用本文件既有惯例）；
+#       计划无断言词时门内部直接 PASS(no-claim)，存量计划零影响。
+_acg_gate="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/check-availability-claims.sh"
+_acg_dir="$(cd "$(dirname "$PLAN_FILE")" 2>/dev/null && pwd)"
+if [ -f "$_acg_gate" ] && [ -n "$_acg_dir" ]; then
+    _acg_out="$(bash "$_acg_gate" "$_acg_dir" --enforce 2>&1)"; _acg_rc=$?
+    printf '%s\n' "$_acg_out" | grep -E 'FAIL|WARN|SKIP legacy|PASS\(' >&2 || true
+    if [ "$_acg_rc" -eq 1 ]; then
+        printf '[plan] AVAILABILITY-CLAIM GATE FAILED (Rule 97.8: 可用性断言缺探测证据，拒交付)\n' >&2
+        exit 1
+    elif [ "$_acg_rc" -ne 0 ]; then
+        printf '[avail-gate] ⚠ 门自身异常 rc=%s（fail-open 不阻断；请检查 plan-state.json 可解析性）\n' "$_acg_rc" >&2
+    fi
+else
+    printf '[avail-gate] ⚠ 门脚本缺失或计划目录不可解析（fail-open 不阻断）\n' >&2
+fi
+
+# ─── [2026-11-30 task-avail-claim-gate] 纠正消费提醒（warn，不阻断）──────────────
+# What: 计划已记录 [correction#N] 但无 [correction-handled] 修订登记时提示。
+# Why:  用户连纠多轮仍按原方向推进是判例的直接症状；终验此刻只提醒，不制造新的死锁。
+if [ -f "$_acg_dir/plan-state.json" ]; then
+    _corr_n="$(grep -o '\[correction#[0-9]*\]' "$_acg_dir/plan-state.json" 2>/dev/null | wc -l | tr -d ' ')"
+    _corr_h="$(grep -o '\[correction-handled\]' "$_acg_dir/plan-state.json" 2>/dev/null | wc -l | tr -d ' ')"
+    if [ "${_corr_n:-0}" -gt 0 ] && [ "${_corr_h:-0}" -eq 0 ]; then
+        printf '[correction] WARN 本计划已有 %s 次用户纠正但无 [correction-handled] 修订登记（Rule 98/97.8）\n' "$_corr_n" >&2
+    fi
+fi
+
 # [2026-09-06 task-v053 Rule 27.3 porcelain 预检]
 # 从 task_plan.md「执行范围限制」表格动态识别"允许的文件"列,
 # 提取候选路径 → git status --porcelain -- <候选...> 检查未提交变更。

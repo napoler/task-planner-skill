@@ -1,0 +1,26 @@
+# probe-registry.tsv — 通道探测配方注册表模板（2026-11-30 task-avail-claim-gate）
+#
+# 用法：复制到项目根 `.probes.tsv`（或 `config/probes.tsv`），按项目实际通道填写。
+#       查找序：$TASK_PROBE_REGISTRY → <git-root>/.probes.tsv → <git-root>/config/probes.tsv
+#       执行：bash <skill>/scripts/probe-channel.sh --channel <id> --plan-dir <plan-dir>
+#
+# 列定义（TSV，首行必须为本表头；'#' 开头为注释）：
+#   channel      渠道标识（与交付面 [avail:<channel>] 锚同名）
+#   probe_cmd    探测命令，原样交给 bash -c 执行；可用 $CHANNEL；应做到「最小代价证明通道活着」
+#                例：健康端点 curl / CLI --version / 一次最小查询
+#   expect       期望结果的人读说明（机器不消费；判活以 probe_cmd 退出码为准）
+#   scope        证据作用域：session（默认，本会话能力）| global（宿主级通道能力）
+#                —— 只有 global 探针的成功/失败才能支撑「通道不可用」这类全局判词
+#   require_env  逗号分隔的环境变量名；任一缺失即判 NO_CREDENTIAL（不执行 probe_cmd）
+#   notes        备注（含凭证出处/申请方式；禁写明文密钥）
+#
+# 判读口径（对应 check-availability-claims.sh）：
+#   probe_cmd 退出 0                → REACHABLE
+#   非 0 且输出含 401/403/token/凭证 → NO_CREDENTIAL（通道在、凭证不对）
+#   其它非 0                        → UNREACHABLE
+#
+# 示例行（按需替换；机制零写死渠道，删掉示例不影响门）：
+# channel	probe_cmd	expect	scope	require_env	notes
+# article-api	curl -fsS -o /dev/null -w '%{http_code}' "$ARTICLE_API_BASE/healthz"	200	global	ARTICLE_API_BASE	凭证在项目 .env（禁写明文）
+# browser-iab	playwright attach --check	attach ok	session		IAB 仅前台附着会话可用；失败属会话级，不得写成「浏览器不可用」
+# websearch-prime	curl -fsS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $WEBSEARCH_KEY" "$WEBSEARCH_BASE/health"	200	global	WEBSEARCH_KEY	429 属限流，按 Rule 75.10 走降级链，不是通道不可用

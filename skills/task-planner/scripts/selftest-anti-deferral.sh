@@ -13,7 +13,8 @@
 #   AD-09 SKILL.md 纪元字面 '1-101' ≥3（line9 指针行/line210 全集索引/line253 References 表）[2026-11-04 task-crossprojauth-20261104-R5: 纪元 1-102, 顶锚放宽 10x/8x 窗][2026-11-04 task-dualqc-20261104: 纪元 1-103（Rule 103 落 task-dispatch 质检域），顶锚 11x 窗已覆盖零级联]
 #   AD-10 SKILL.md '其余 84 条' ≥2（line9+line210；79→80 计数级联随动，Rule 97 并入后全集计数上移；80→81：2026-11-03 task-ctxcorrect-20261103 Rule 98 并入纪律域；81→82：2026-11-04 task-crossprojauth-20261104 Rule 99 并入纪律域；82→83：2026-11-04 task-crossprojauth-20261104-R2 Rule 100 并入纪律域；83→84：2026-11-04 task-crossprojauth-20261104-R3 Rule 101 并入纪律域）[2026-11-04 task-crossprojauth-20261104-R5: 纪元 1-102, 顶锚放宽 10x/8x 窗][2026-11-04 task-dualqc-20261104: 计数 86 条（Rule 103 并入质检域；85 为 Rule 102 落地计数，链注漏记不回填）]
 #   AD-11 [负] config.json properties 键数=53（同 selftest-lane-advancement.sh LA-14 line148 口径；jq 缺失打 SKIPPED 不 FAIL——无 jq 属环境降级非内容漂移，沿用 LA-14 先例）
-#   AD-12 [负] 防越界+登记闭环: 规则文件 ^97.8 子条=0（八子条 97.0-97.7 上限）∧ selftest-registry.tsv 已登记本脚本（selftest-registry.sh T02 双向配对兜底）
+# AD-12 [正] 子条边界+登记闭环: 规则文件 ^97.8 子条=1（97.8 可用性断言三态门，task-avail-claim-gate-20261130 增补）∧ selftest-registry.tsv 已登记本脚本
+# AD-13 [正] 97.8 子条锚: 四态词(REACHABLE/UNREACHABLE/NO_CREDENTIAL/UNVERIFIED)+scope=session+判据器名 check-availability-claims.sh 各 ≥1
 # 全 PASS exit 0; 任一 FAIL exit 1。只读，不修改任何文件。
 # 输入: 无参数（断言对象路径自推导，范式同 selftest-subagent-activation.sh）
 # 输出: stdout AD-NN PASS/FAIL 逐行 + 末行 Total；AD-11 缺 jq 时打 AD-11 SKIPPED 行（不计 FAIL）
@@ -101,12 +102,22 @@ if command -v jq >/dev/null 2>&1; then
 else
   printf 'AD-11 SKIPPED jq 缺失，无法校验 config.json 键数（安装 jq 后重跑）\n'
 fi
-# AD-12 [负] 子条越界 + registry 登记
-ad12a="$(cntE '^97\.8' "$RULE")"; ad12b="$(cnt 'selftest-anti-deferral.sh' "$REGISTRY")"
-if [ "${ad12a:-0}" -eq 0 ] && [ "${ad12b:-0}" -ge 1 ]; then
-  ok 12 "无 97.8 越界子条（八子条 97.0-97.7 上限）∧ registry 已登记本脚本"
+# AD-12 [正] 子条边界 + registry 登记（97.8 为 task-avail-claim-gate-20261130 增补的可用性断言三态门）
+ad12a="$(cntE '^[-[:space:]]*\*\*97\.8 ' "$RULE")"; ad12b="$(cnt 'selftest-anti-deferral.sh' "$REGISTRY")"
+if [ "${ad12a:-0}" -eq 1 ] && [ "${ad12b:-0}" -ge 1 ]; then
+  ok 12 "97.8 子条在位（1 条）∧ registry 已登记本脚本"
 else
-  bad 12 "越界或漏登记（97.8=${ad12a:-0} 应 0 / registry 行=${ad12b:-0} 应 ≥1）"
+  bad 12 "子条或登记异常（97.8=${ad12a:-0} 应 1 / registry 行=${ad12b:-0} 应 ≥1）"
+fi
+# AD-13 [正] 97.8 子条锚（四态 + scope 限定 + 判据器名）
+ad13=0
+for kw in REACHABLE UNREACHABLE NO_CREDENTIAL UNVERIFIED 'scope=session' 'check-availability-claims.sh'; do
+  [ "$(linekw '97.8' "$kw")" -ge 1 ] || ad13=$((ad13+1))
+done
+if [ "$ad13" -eq 0 ]; then
+  ok 13 "97.8 四态/scope/判据器锚齐"
+else
+  bad 13 "97.8 锚缺失 ${ad13} 项（四态词/scope=session/check-availability-claims.sh）"
 fi
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
