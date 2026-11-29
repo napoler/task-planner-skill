@@ -58,7 +58,7 @@ else
 fi
 # TB-05: SKILL.md 用户新指令表 D 行
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] D 行从 SKILL.md 迁至 plan-workflow-details.md。
-PWD_REF="$SKILL_ROOT/references/plan-workflow-details.md"
+PWD_REF="$SKILL_ROOT/plan-workflow-details.full.md"
 if grep -q 'D 类新任务边界' "$PWD_REF" || grep -q '| D 新任务边界 |' "$SKILLMD"; then
   ok 05 "plan-workflow-details/SKILL D 类新任务边界锚在位"
 else
@@ -66,7 +66,7 @@ else
 fi
 # TB-06 [task-v171 核心瘦身] SKILL.md D 特判段 → 「判定顺序：先 D 再 A/B/C」行（特判段瘦身后由判定顺序行承载）
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] D 特判锚从 SKILL.md 迁至 plan-workflow-details.md。
-PWD_REF="${PWD_REF:-$SKILL_ROOT/references/plan-workflow-details.md}"
+PWD_REF="${PWD_REF:-$SKILL_ROOT/plan-workflow-details.full.md}"
 if grep -q '先 D 再 A/B/C' "$PWD_REF" || grep -q '先 D 再 A/B/C' "$SKILLMD"; then
   ok 06 "plan-workflow-details/SKILL D 特判段（判定顺序行「先 D 再 A/B/C」承载）"
 else
@@ -74,7 +74,7 @@ else
 fi
 # TB-07 [task-v171 核心瘦身] C12 检查项扩为 D/A/B/C → G8 合规行（合规清单表瘦身后 D/A/B/C 判定由 G8 行承载）
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] G8 行迁至 plan-workflow-details.md。
-PWD_REF="${PWD_REF:-$SKILL_ROOT/references/plan-workflow-details.md}"
+PWD_REF="${PWD_REF:-$SKILL_ROOT/plan-workflow-details.full.md}"
 if (grep -qE '^\| G8 ' "$PWD_REF" && grep -E '^\| G8 ' "$PWD_REF" | grep -q 'D/A/B/C') || (grep -qE '^\| G8 ' "$SKILLMD" && grep -E '^\| G8 ' "$SKILLMD" | grep -q 'D/A/B/C'); then
   ok 07 "PWD/SKILL G8 行含 D/A/B/C（C12 检查项瘦身后由 G8 合规行承载）"
 else
@@ -100,7 +100,7 @@ else
 fi
 # TB-11 [task-v171 核心瘦身] 高频漂移触发时机行提法未失效（措辞演进重锚）
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] 漂移触发行从 SKILL.md 迁至 plan-workflow-details.md。
-PWD_REF="${PWD_REF:-$SKILL_ROOT/references/plan-workflow-details.md}"
+PWD_REF="${PWD_REF:-$SKILL_ROOT/plan-workflow-details.full.md}"
 if grep -q '处理完再派 drift-checker' "$PWD_REF" || grep -q '处理完再派 drift-checker' "$SKILLMD"; then
   ok 11 "PWD/SKILL 漂移触发时机行兼容（B/C 处理完再派 drift-checker 措辞）"
 else

@@ -91,7 +91,7 @@ fi
 #   根因：Rule 76 属纪律域（迁 CRIT_D）；SKILL 侧接线点收敛为终验交付指针行+卫星路由表行。
 #   修法：阈值改 ≥1 ∧ CRIT_D '^### 76 ' 标题=1（条款本体在位，接线面强度经双载体保持）。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] Rule 76 指针从 SKILL.md 迁至 plan-workflow-details.md。
-PWD_REF="$SKILL_ROOT/references/plan-workflow-details.md"
+PWD_REF="$SKILL_ROOT/plan-workflow-details.full.md"
 SRV04_RULE76=$(( $(cnt 'Rule 76' "$SKILL") + $(cnt 'Rule 76' "$PWD_REF") ))
 SRV04_CRIT76=$(cntE '^### 76 ' "$CRIT_D")
 if [ "$SRV04_RULE76" -ge 1 ] && [ "$SRV04_CRIT76" -ge 1 ]; then
@@ -118,7 +118,7 @@ fi
 #     现存联动载体=终验交付段「编号列表规范（Rule 76）按卫星 task-discipline 全文执行」行。
 #   修法：锚随现措辞演进为 '编号列表规范（Rule 76）'（≥1）。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] 联动句从 SKILL.md 迁至 plan-workflow-details.md。
-PWD_REF="${PWD_REF:-$SKILL_ROOT/references/plan-workflow-details.md}"
+PWD_REF="${PWD_REF:-$SKILL_ROOT/plan-workflow-details.full.md}"
 SRV06_LINE=$(( $(cnt '编号列表规范（Rule 76）' "$SKILL") + $(cnt '编号列表规范（Rule 76）' "$PWD_REF") ))
 if [ "$SRV06_LINE" -ge 1 ]; then
     ok "SRV-06" "SKILL/PWD 终验段 Rule 76 联动句在位（编号列表规范措辞）"

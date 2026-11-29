@@ -130,8 +130,8 @@ fi
 chk "AD-14" "脚本自身 chmod+x（可执行位）且 bash -n 语法通过" "test -x \"\$SELF\" && bash -n \"\$SELF\""
 
 # AD-15 变更类型判定强制步骤（2.5d + Rule 74 三判门关键词）
-# [2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] What: 2.5d 的强制步骤与三档关键词已迁入 references/plan-workflow-details.md §2.5d 段。Why: 重指向新位置，禁把大段文本迁回 SKILL.md。
-chk "AD-15" "plan-workflow-details.md 含变更类型判定强制步骤（2.5d + Rule 74 三判门关键词）" "grep -qF '变更类型判定（Rule 74 三判门，P0）' \"\$SKILL_ROOT/references/plan-workflow-details.md\" && grep -qF '增量（默认且优先）' \"\$SKILL_ROOT/references/plan-workflow-details.md\" && grep -qF '替代（禁默认，四条件全满足才可）' \"\$SKILL_ROOT/references/plan-workflow-details.md\" && grep -qF '删除（最高门槛）' \"\$SKILL_ROOT/references/plan-workflow-details.md\""
+# [2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] What: 2.5d 的强制步骤与三档关键词已迁入 plan-workflow-details.full.md §2.5d 段。Why: 重指向新位置，禁把大段文本迁回 SKILL.md。
+chk "AD-15" "plan-workflow-details.md 含变更类型判定强制步骤（2.5d + Rule 74 三判门关键词）" "grep -qF '变更类型判定（Rule 74 三判门，P0）' \"\$SKILL_ROOT/plan-workflow-details.full.md\" && grep -qF '增量（默认且优先）' \"\$SKILL_ROOT/plan-workflow-details.full.md\" && grep -qF '替代（禁默认，四条件全满足才可）' \"\$SKILL_ROOT/plan-workflow-details.full.md\" && grep -qF '删除（最高门槛）' \"\$SKILL_ROOT/plan-workflow-details.full.md\""
 
 # AD-16 templates/task_plan.md 变更标注表含「用户原话（逐字）」列
 chk "AD-16" "templates/task_plan.md 变更标注表含「用户原话（逐字）」列" "grep -qF '用户原话（逐字）' \"\$PLAN_TPL\""
