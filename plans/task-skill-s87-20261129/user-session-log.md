@@ -45,3 +45,15 @@
 硬约束：1) 必须用 worktree 隔离 wt/task-skill-s87-20261129，每次编辑前先 cd 进该 worktree；2) 禁止任何全文副本（不得创建 SKILL.full.md 或 *.full.md；内容只能移动到既有 references/plan-workflow-part*.md，必要时新增 part 并更新索引与 SKILL 指针）；3) 不得修改 templates/**、lib/init-session.sh、其他技能的 SKILL.md；4) 入口必须保留 frontmatter、P0 铁律摘要、定位段 P0 入口/派生视图纪律、卫星路由、交付前必要步骤五条、References 指针（带 触发：token）；5) 锚点迁移：凡断言内容被迁出，就把断言目标改为 rules-lookup.sh path plan-workflow-details（或新 part 的装配入口），不得复制回入口，逐批改每批跑相关测试；6) 目标 wc -c ≤9500、lazyref rc=0、全量 selftest FAIL ⊆ 基线。
 流程建议：建 worktree；建计划目录 plans/task-skill-s87-20261129（standard）；grep SKILL.md 找断言面并分类；先搬迁再迁移断言最后全量回归；收敛后 git status 干净 → git merge --no-ff 到 master（主仓根执行），不要部署、不要 push。
 交付要求：最终 wc -c、lazyref 结果、全量 selftest Total/FAIL、merge commit hash、改动文件清单、未达标项诚实说明。
+
+## 2026-11-30 用户原话（部署授权，逐字）
+部署
+
+### 理解镜像 #2（非权威对照面；冲突以逐字原文为准）
+用户要求把已合并进 master（e665043b）的 S87 瘦身成果同步到部署位。按项目默认部署链执行（备份 → install.sh → 逐位对账 → verify），不 push。原任务书「不要部署」由本条新指令覆盖；部署范围按 detect-tools.sh 六位探测（含 2026-11-29 纳入受管的 .agents）。
+
+## 2026-11-30 用户原话（提交推送，逐字）
+Run custom command /git-commit-push.
+
+### 理解镜像 #3（非权威对照面；冲突以逐字原文为准）
+用户运行自定义命令，授权安全提交并推送。按范围最小化：仅提交本任务簿记（S87 计划目录 6 文件 + INDEX.md），不捎带其他任务在途变更；推送 master（含 S87 两个既有未推提交）。

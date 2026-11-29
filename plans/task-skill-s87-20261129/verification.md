@@ -2,7 +2,7 @@
 # Verification: task-skill-s87-20261129
 
 - task_id: `task-skill-s87-20261129`
-- 时间: created_at=2026-11-29T03:35:38Z / updated_at=2026-11-29T04:14:18Z
+- 时间: created_at=2026-11-29T03:35:38Z / updated_at=2026-11-29T16:49:32Z
 
 ## Goal (1 sentence)
 - SKILL.md ≤9500B 且 lazyref rc=0、全量 selftest FAIL 集为空（基线 125/125 pass）

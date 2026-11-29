@@ -2,7 +2,7 @@
 # Progress: task-skill-s87-20261129
 
 - task_id: `task-skill-s87-20261129`
-- 时间: created_at=2026-11-29T03:35:38Z / updated_at=2026-11-29T04:14:18Z
+- 时间: created_at=2026-11-29T03:35:38Z / updated_at=2026-11-29T16:49:32Z
 
 ## Phase 状态
 | id | status | tags |
@@ -65,13 +65,20 @@
 - **Status:** complete
 - **Started:** 2026-11-29T04:00:01Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 用户新指令「部署」落盘登记；准备 install.sh 默认链部署（备份→部署→verify）
+  - install.sh 部署 5 位完成；verify 40/0；逐位对账+CF-02/lazyref/selftest 对照已落盘
+  - drift-checker 判定 ALIGNED（部署范围/备份/未 push）；落盘 /git-commit-push 指令后提交本任务簿记并推送 master
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
 | 全量 run-selftests --fresh（终版 9492B 稳定树） | 125 脚本 | FAIL 集 ⊆ 空基线 | Total 125 PASS=125 FAIL=0 | pass |
+| install.sh 默认链部署（备份+同步+verify） | cd skills/task-planner && INSTALL_LOG=/tmp/s87-install.log bash install.sh | rc=0 且 verify 0 fail | rc=0；verify summary 40 pass / 0 fail；5 位备份落 ~/.task-planner-backups/task-planner/*-stub-20261130-003149 | PASS |
+| 五位 S87 正文落点对账 | cmp -s <slot>/{references/plan-workflow-details.md,references/plan-workflow-part04.md,scripts/selftest-channel-fast-fail.sh} <canonical> | 逐字节一致；SKILL.md 保持平台薄壳 | 5 位三文件全 IDENTICAL；SKILL.md 仍 3096/3388/4634/4507/4507B 薄壳（预期差异） | PASS |
+| 部署位 CF-02 断言迁移 + 源仓根口径 lazyref | bash scripts/selftest-channel-fast-fail.sh；bash scripts/check-lazy-refs.sh --root /mnt/data/dev/task-planner-skill/skills | CF-02 通过；lazyref rc=0 | CF-02 6/6 PASS；lazyref 89 pass / 0 fail rc=0（部署位 --root . 下 0/21 FAIL，旧备份同口径 0/20 FAIL=薄壳形态既有） | PASS |
+| 部署位全量 selftest 同口径对照 | TMPDIR=/tmp/s87/deploy-tmp bash scripts/run-selftests.sh --fresh（部署位）；抽样 selftest-absorption-discipline.sh 新旧对照 | 部署后不劣于部署前；残留 FAIL 归因薄壳形态 | 部署位全量 53 pass/72 fail（薄壳 SKILL 锚缺）；抽样脚本旧备份 10/6 → 新部署 14/2（改善）；源仓口径仍 125/125 | PASS |
+| 五位 rules-lookup 装配入口含 part04 | bash scripts/rules-lookup.sh path plan-workflow-details；grep complaint-protocol-a | 五位装配成功且含 part04 段 | 五位 rc=0，装配文件 74894B，complaint-protocol-a 全部命中（ASSEMBLED） | PASS |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |

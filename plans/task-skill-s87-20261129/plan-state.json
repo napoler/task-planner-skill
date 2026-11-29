@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-11-29T03:35:38Z",
-  "updated_at": "2026-11-29T04:14:18Z",
+  "updated_at": "2026-11-29T16:49:32Z",
   "requirements": [
     {
       "id": "R1",
@@ -175,6 +175,16 @@
       "id": "D3",
       "decision": "计划循环锚面保留于入口（含被断言 token），细节与命令移 part；被迁出的断言改 rules-lookup 装配入口",
       "rationale": "用户 R5/R6；减少断链面"
+    },
+    {
+      "id": "D4",
+      "decision": "按 install.sh 默认链部署 S87 成果到全部探测位（含 .agents），带备份；不 push",
+      "rationale": "用户 2026-11-30 新指令「部署」覆盖原任务书「不部署」；detect-tools.sh 六位探测含 agents，属显式授权范围"
+    },
+    {
+      "id": "D5",
+      "decision": "提交范围=本任务簿记（S87 计划目录 6 文件 + plans/INDEX.md）；其他任务在途变更与新 .history/ 运行态不提交、不删除",
+      "rationale": "用户 /git-commit-push 授权提交本次修改；宪法写入最小化 + 不捎带他任务（历史 git add plans/ 盲扫教训）"
     }
   ],
   "scope_boundary": {
@@ -278,6 +288,16 @@
       "id": "RF4",
       "claim": "入口终稿 9488B；fixture 上 check-lazy-refs 29 pass/0 fail rc=0；part04 21215B 含全部回迁段",
       "source": "/tmp/s87/skill-final.md,/tmp/s87/part04.md"
+    },
+    {
+      "id": "R-DEPLOY-1",
+      "claim": "部署位 SKILL.md 是平台薄壳（3-4.6KB），install.sh 经 rsync -a --delete 同步 references/scripts/templates/config 后按平台生成薄壳；S87 的 part04 与索引更新需随此链落到各位",
+      "source": "Read install.sh:130-141 + lib/install-stub.sh:325-383 + 五位实测 SKILL.md 体积（3096/3388/4507/4634B）与 part04 均缺失"
+    },
+    {
+      "id": "R-DEPLOY-2",
+      "claim": "smart-merge-back.sh --deploy 绑定 worktree 在册检查（V1），本次 worktree 已删除不可复用；改走 install.sh 默认链（含备份 + verify）",
+      "source": "Read smart-merge-back.sh:186-214 + git worktree list 仅主仓"
     }
   ],
   "actions": [
@@ -286,6 +306,24 @@
       "phase": "P1",
       "text": "executor 落盘 SKILL.md(9481B)/part04(21215B)/index/CF-02 retarget；cmp 三文件 identical",
       "at": "2026-11-29T03:45:56Z"
+    },
+    {
+      "id": "A-DEPLOY-1",
+      "phase": "P4",
+      "text": "用户新指令「部署」落盘登记；准备 install.sh 默认链部署（备份→部署→verify）",
+      "at": "2026-11-29T16:31:18Z"
+    },
+    {
+      "id": "A-DEPLOY-2",
+      "phase": "P4",
+      "text": "install.sh 部署 5 位完成；verify 40/0；逐位对账+CF-02/lazyref/selftest 对照已落盘",
+      "at": "2026-11-29T16:44:49Z"
+    },
+    {
+      "id": "A-COMMIT-1",
+      "phase": "P4",
+      "text": "drift-checker 判定 ALIGNED（部署范围/备份/未 push）；落盘 /git-commit-push 指令后提交本任务簿记并推送 master",
+      "at": "2026-11-29T16:49:32Z"
     }
   ],
   "test_results": [
@@ -324,6 +362,51 @@
       "expected": "FAIL 集 ⊆ 空基线",
       "actual": "Total 125 PASS=125 FAIL=0",
       "status": "pass"
+    },
+    {
+      "id": "TR-DEPLOY-1",
+      "phase": "P4",
+      "test": "install.sh 默认链部署（备份+同步+verify）",
+      "input": "cd skills/task-planner && INSTALL_LOG=/tmp/s87-install.log bash install.sh",
+      "expected": "rc=0 且 verify 0 fail",
+      "actual": "rc=0；verify summary 40 pass / 0 fail；5 位备份落 ~/.task-planner-backups/task-planner/*-stub-20261130-003149",
+      "status": "PASS"
+    },
+    {
+      "id": "TR-DEPLOY-2",
+      "phase": "P4",
+      "test": "五位 S87 正文落点对账",
+      "input": "cmp -s <slot>/{references/plan-workflow-details.md,references/plan-workflow-part04.md,scripts/selftest-channel-fast-fail.sh} <canonical>",
+      "expected": "逐字节一致；SKILL.md 保持平台薄壳",
+      "actual": "5 位三文件全 IDENTICAL；SKILL.md 仍 3096/3388/4634/4507/4507B 薄壳（预期差异）",
+      "status": "PASS"
+    },
+    {
+      "id": "TR-DEPLOY-3",
+      "phase": "P4",
+      "test": "部署位 CF-02 断言迁移 + 源仓根口径 lazyref",
+      "input": "bash scripts/selftest-channel-fast-fail.sh；bash scripts/check-lazy-refs.sh --root /mnt/data/dev/task-planner-skill/skills",
+      "expected": "CF-02 通过；lazyref rc=0",
+      "actual": "CF-02 6/6 PASS；lazyref 89 pass / 0 fail rc=0（部署位 --root . 下 0/21 FAIL，旧备份同口径 0/20 FAIL=薄壳形态既有）",
+      "status": "PASS"
+    },
+    {
+      "id": "TR-DEPLOY-4",
+      "phase": "P4",
+      "test": "部署位全量 selftest 同口径对照",
+      "input": "TMPDIR=/tmp/s87/deploy-tmp bash scripts/run-selftests.sh --fresh（部署位）；抽样 selftest-absorption-discipline.sh 新旧对照",
+      "expected": "部署后不劣于部署前；残留 FAIL 归因薄壳形态",
+      "actual": "部署位全量 53 pass/72 fail（薄壳 SKILL 锚缺）；抽样脚本旧备份 10/6 → 新部署 14/2（改善）；源仓口径仍 125/125",
+      "status": "PASS"
+    },
+    {
+      "id": "TR-DEPLOY-5",
+      "phase": "P4",
+      "test": "五位 rules-lookup 装配入口含 part04",
+      "input": "bash scripts/rules-lookup.sh path plan-workflow-details；grep complaint-protocol-a",
+      "expected": "五位装配成功且含 part04 段",
+      "actual": "五位 rc=0，装配文件 74894B，complaint-protocol-a 全部命中（ASSEMBLED）",
+      "status": "PASS"
     }
   ],
   "errors": [

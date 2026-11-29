@@ -2,7 +2,7 @@
 # Task Plan: task-skill-s87-20261129
 
 - task_id: `task-skill-s87-20261129`
-- 时间: created_at=2026-11-29T03:35:38Z / updated_at=2026-11-29T04:14:18Z
+- 时间: created_at=2026-11-29T03:35:38Z / updated_at=2026-11-29T16:49:32Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -148,6 +148,8 @@ commit+merge
 | 入口只留必须面；定位/投诉/CR 摘要/planctl 细节迁入新 plan-workflow-part04.md | 用户硬约束 ≤9500B + 禁全文副本；part04 是既有分卷装配链的合法落点 |
 | 恢复 2026-11-28 拆分时丢失的 7 个正文段（complaint/critical-rules-summary/planctl-four-piece/script-index/references-table/planctl-json-examples）入 part04 | SKILL.md 指针当前全部悬空；git 历史 b23b8ac4^ 可取证；回迁不产生副本 |
 | 计划循环锚面保留于入口（含被断言 token），细节与命令移 part；被迁出的断言改 rules-lookup 装配入口 | 用户 R5/R6；减少断链面 |
+| 按 install.sh 默认链部署 S87 成果到全部探测位（含 .agents），带备份；不 push | 用户 2026-11-30 新指令「部署」覆盖原任务书「不部署」；detect-tools.sh 六位探测含 agents，属显式授权范围 |
+| 提交范围=本任务簿记（S87 计划目录 6 文件 + plans/INDEX.md）；其他任务在途变更与新 .history/ 运行态不提交、不删除 | 用户 /git-commit-push 授权提交本次修改；宪法写入最小化 + 不捎带他任务（历史 git add plans/ 盲扫教训） |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |
