@@ -16,6 +16,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$SCRIPT_DIR/.."                    # <repo-root>/skills/task-planner
 CRULES="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 SKILL="$ROOT/SKILL.md"
+DETAILS_MD="$(bash "$SCRIPT_DIR/rules-lookup.sh" path plan-workflow-details)"
 CONFIG="$ROOT/config.json"
 REG="$SCRIPT_DIR/selftest-registry.tsv"
 
@@ -39,7 +40,7 @@ t "CF-01 critical-rules Rule 83 四子条(83.1-83.4)文本锚" bash -c "
 
 # CF-02: SKILL.md 投诉响应协议段「通道不可用快速失败（Rule 83）」条目锚
 t "CF-02 SKILL.md 通道不可用快速失败(Rule 83)条目锚" bash -c "
-    [ \"\$(grep -c '通道不可用快速失败（Rule 83）' '$SKILL')\" -ge 1 ]
+    [ \"\$(grep -c '通道不可用快速失败（Rule 83）' '$DETAILS_MD')\" -ge 1 ]
 "
 
 # CF-03: 零新 config 键 properties=$(plan_config_key_count)（task-v172 CA-1/CA-2 后键数；P-01 新增 evidence_anchor_enforce 46→47；[task-v184-S2b] S1 引号形态级联漏网补齐 47→53）

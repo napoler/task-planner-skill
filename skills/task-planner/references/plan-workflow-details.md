@@ -1,7 +1,7 @@
 # 计划工作流细节 索引
 
 > 触发：执行计划制作循环/查命令速查与脚本索引时；关键词：plan-workflow 索引
-> 本文件为索引（S92 拆分）；机器兼容全文见技能根 `plan-workflow-details.full.md`。
+> 本文件为索引（S92 拆分，单源=分卷，无全文副本）；机器兼容全文经 `scripts/rules-lookup.sh path plan-workflow-details` 读取（`references/plan-workflow-part*.md` 按序拼接，缓存不入库）。
 
 ## plan-workflow-part01.md（24233B）
 触发：命中本卷小节时；关键词：plan-workflow part
@@ -24,3 +24,13 @@
 
 - 🔀 冲突分析与工作树隔离（默认首选）
 
+## plan-workflow-part04.md（入口瘦身迁出内容，2026-11-29 task-skill-s87-20261129）
+触发：命中本卷小节时；关键词：plan-workflow part
+
+- positioning-details（定位演进与完整论证）
+- complaint-protocol-a / complaint-protocol-b（投诉响应协议 A/B + Rule 83 通道快速失败）
+- critical-rules-summary-a（核心规则摘要 Rule 1/3/5/19/20/26/51/62/66/80/81/82）
+- planctl-json-examples（语义段 JSON 示例）
+- planctl-four-piece（命令选择决策表/端到端示例/正反例/常见误用）
+- script-index（脚本发现性索引）
+- references-table（全量参考表）
