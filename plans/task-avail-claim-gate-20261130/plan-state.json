@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-11-29T23:14:58Z",
-  "updated_at": "2026-11-30T06:22:20Z",
+  "updated_at": "2026-11-30T06:56:37Z",
   "requirements": [
     {
       "id": "R1",
@@ -1071,6 +1071,15 @@
       "expected": "verify 40/0；五位 identical；126/0",
       "actual": "verify 40/0；五位各 11/11 identical；pre-merge 全量 126/0（post-merge 全量另跑）",
       "status": "pass"
+    },
+    {
+      "id": "T13",
+      "phase": "P6",
+      "test": "合并后最终全量回归（零并发）",
+      "input": "master 2288a258 + run-selftests --fresh",
+      "expected": "零 FAIL",
+      "actual": "126 PASS / 0 FAIL (exit 0)",
+      "status": "pass"
     }
   ],
   "next_step": "验收交付：读 examples/availability-claim-gate/review.md 与本报告；如需上线新计划（created_at≥2026-12-01）即启用门，项目侧补 .probes.tsv",
@@ -1204,10 +1213,30 @@
       "root_cause": "worktree 内全部成果未提交 + 子代理把 git checkout 当作无害的「还原单个文件」；它不知道自己回滚的是他人未提交工作",
       "prevention": "派发 prompt 必须显式禁止 git checkout/stash/reset/restore（已在后续 prompt 加约束）；里程碑后尽早 commit；恢复源优先 /tmp 审查副本",
       "trigger": "wc -l check-availability-claims.sh 由 554 变 199；grep precompute=0"
+    },
+    {
+      "id": "E6",
+      "timestamp": "2026-11-30T06:10:00Z",
+      "error": "终验 git-baseline(--final, 对 baseline) 报 unresolved=5：全部是本任务自身簿记文件（findings/progress/task_plan/verification/plan-state）",
+      "attempt": 2,
+      "resolution": "未消除，登记为已知残余；未降 enforce 档",
+      "root_cause": "retained/fixed 要求 evidence 同时「含被删原文」与「命中当前文件」——纯替换（占位行→真实内容）下互斥；authorized 要求 anchor decisions 含该 D 号（本任务 D5-D12 不在 baseline 时刻的 anchor 内）；volatile 仅白名单 json 快照。三类均不可满足 = 框架缺陷（与 E1 同族）",
+      "prevention": "建议另立任务：为「计划簿记类路径」提供显式 disposition 通道（如 --state bookkeeping 仅允许 plans/<task>/ 下 4 MD + plan-state.json，并要求 evidence 引用 decisions 号）",
+      "trigger": "bash check-complete.sh plans/task-avail-claim-gate-20261130/task_plan.md → git-baseline FAIL unresolved=5"
+    },
+    {
+      "id": "E7",
+      "timestamp": "2026-11-30T06:30:00Z",
+      "error": "文档重写用「下一处 - **」作替换边界，97.8.6 是末条 → 其后 Rule 98/99/100… 整段被截（26KB→23 行）",
+      "attempt": 1,
+      "resolution": "从 23e13a7e^ 恢复全文，改用「下一个 ### 标题 或 - ** 取更近者」为边界重做；标题清单 diff 与原版完全一致；FD 8/8、AD 13/13 回绿",
+      "root_cause": "边界搜索返回 -1 时兜底为 len(s)，等于静默截断；且未在提交前跑覆盖该文件其它规则的断言（FD-01/02 正是这类）",
+      "prevention": "结构性文档的批量替换：①边界必须含标题级锚 ②替换后立即 diff 标题清单 ③提交前跑受影响域的 selftest",
+      "trigger": "bash selftest-file-disposal.sh → FD-01/FD-02 FAIL"
     }
   ],
   "outcome": {
-    "result": "COMPLETE",
-    "blocked_reason": ""
+    "result": "PARTIAL",
+    "blocked_reason": "交付本体 COMPLETE（7 轮审查 APPROVED、126/0、五位部署一致）；唯一残余=终验 git-baseline 无法处置本任务簿记文件（E6，框架缺陷，未降档）"
   }
 }

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-11-29T23:14:58Z",
-  "updated_at": "2026-11-30T02:47:16Z",
+  "updated_at": "2026-11-30T06:25:18Z",
   "requirements": [
     {
       "id": "R1",
@@ -825,6 +825,18 @@
       "decision": "CR REJECTED 后不写 CR APPROVED、不交付；按审查清单修复并通过二次审查后才收口",
       "rationale": "verification-gate 反作弊 #10 与 Rule 42.7 语义：门自身缺陷必须另立修复并披露；带 BLOCKER 交付=证据不实",
       "confirmed": true
+    },
+    {
+      "id": "D11",
+      "decision": "第三轮修复后再送第三次审查；不设「审查通过」以外的收口路径",
+      "rationale": "前两轮都以「子代理自报 + 我抽查」为验收，仍被审查员用可复现反例打回；本轮改为按反例族逐条自证并接受第三轮审查",
+      "confirmed": true
+    },
+    {
+      "id": "D12",
+      "decision": "作用域判定从「散文推断」改为「结构化声明」：锚语法 [avail:<id>]（全局，默认）/ [avail:<id>|session]（会话级）；删除 SESSION_SCOPED_WORDS、EXPLICIT_GLOBAL_WORDS、散文继承逻辑；并从 AUTH_WORDS 移除 429/限流",
+      "rationale": "六轮审查证明自然语言作用域推断不可闭合（globally/全局/整体上/对所有通道/systemwide/all channels/换行拆词…无限枚举）；结构化后判据收敛为一条可证明规则：全局断言必须持 global 记录。代价是写作者需给会话级断言加 |session",
+      "confirmed": true
     }
   ],
   "research": [
@@ -867,6 +879,11 @@
       "id": "RS8",
       "claim": "主会话 Stop 实证（硬化版探针）：stdin=92 keys=cwd,last_assistant_message,session_id key=last_assistant_message len=33 → 回复面可达，且 cwd 在载荷里可直接解析计划（无需依赖进程 cwd）",
       "source": "/tmp/task-planner-stop-probe/sess_04443e8e-c017-4a53-810e-20a1a3b04963.probe（10:26 写入）"
+    },
+    {
+      "id": "RS9",
+      "claim": "六轮审查后判定：散文作用域推断不可闭合（globally/全局/整体上/对所有通道/systemwide/all channels/换行断词 无限枚举）；结构化声明（[avail:<id>] / [avail:<id>|session]）把它收敛为一条可证明规则，同时删除 429 词族",
+      "source": "第六次审查报告（14 种绕过写法清单）+ 重构后自验（a/b/c/d 四例 + grep 符号=0）"
     }
   ],
   "scope_limits": [
@@ -932,6 +949,18 @@
       "phase": "P6",
       "text": "R6/R7 子代理返工落地：git-baseline volatile+排除面（selftest 60/0）、check-complete 回复面扫描（selftest 20/0）、review.md §6 增补",
       "at": "2026-11-30T01:40:00Z"
+    },
+    {
+      "id": "A9",
+      "phase": "P6",
+      "text": "第三轮修复全部落地：判词矩阵/锚来源收紧/否定词边界/性能 1000条0.2-0.9s/AC-29 真化+43 断言；纠正意图判据 37→43；探针 --cmd scope/429 词边界/超时校验；TMPDIR 0700+拒符号链接+stdin 三态",
+      "at": "2026-11-30T03:40:00Z"
+    },
+    {
+      "id": "A10",
+      "phase": "P6",
+      "text": "CR APPROVED：七轮独立审查，最终 VERDICT=APPROVED（单点复检：冲突锚两态 FAIL/顺序无关、单锚四象限正确、75/75×2、追加打穿无新绕过）",
+      "at": "2026-11-30T05:40:00Z"
     }
   ],
   "test_results": [
@@ -1014,6 +1043,33 @@
       "input": "worktree wt/task-avail-hardening-20261130 --fresh",
       "expected": "零新增 FAIL",
       "actual": "126 PASS / 0 FAIL (exit 0)；availability 30/30、git-baseline 66/66",
+      "status": "pass"
+    },
+    {
+      "id": "T10",
+      "phase": "P6",
+      "test": "三轮后全量回归",
+      "input": "worktree --fresh",
+      "expected": "零 FAIL",
+      "actual": "126 用例：125 PASS / 1 FAIL（selftest-availability-claims AC-39 英文否定词未入 A5，与三轮审查发现一致；第四轮修复中）",
+      "status": "fail"
+    },
+    {
+      "id": "T11",
+      "phase": "P6",
+      "test": "四轮反例逐条复现（自验）",
+      "input": "审查员二/三轮原反例",
+      "expected": "全部翻红/翻绿",
+      "actual": "英文否定 unreachable/offline/down → A5；4空格列表续行 → PASS(被扫到)；段落绑定→同段绑定/空行断锚 A1；docs/down.md→no-claim；目录 symlink→拒绝；注册表默认→rc2；at.result→REJECT(at.result)；1000条 0.17s",
+      "status": "pass"
+    },
+    {
+      "id": "T12",
+      "phase": "P6",
+      "test": "合并后部署与回归",
+      "input": "install.sh + 五位 cmp + post-merge 全量",
+      "expected": "verify 40/0；五位 identical；126/0",
+      "actual": "verify 40/0；五位各 11/11 identical；pre-merge 全量 126/0（post-merge 全量另跑）",
       "status": "pass"
     }
   ],
@@ -1138,6 +1194,26 @@
       "root_cause": "首轮修复只对准审查清单的「被点名反例」，未做同类枚举与负向自测；新增能力引入新攻击面（TMPDIR 可预测路径）与性能退化（O(n^3) 重扫）",
       "prevention": "修一门=枚举该门反例家族并逐条自测；新增写入面必须过「可预测路径/符号链接/权限」三问",
       "trigger": "Code Reviewer #2 报告（逐条 PASS/FAIL 判据）"
+    },
+    {
+      "id": "E5",
+      "timestamp": "2026-11-30T04:05:00Z",
+      "error": "子代理在 worktree 内误用 git checkout -- 回滚 check-availability-claims.sh，未提交的三轮硬化成果全部丢失（文件从 554 行回退到 199 行 HEAD 版）",
+      "attempt": 1,
+      "resolution": "从审查员留存的洁净副本 /tmp/avail-review-mutations-20261130/ac40-down 恢复（该副本仅 down 正则被 mutation），复原词边界后 40/43；剩余 3 红由第四轮修复收口",
+      "root_cause": "worktree 内全部成果未提交 + 子代理把 git checkout 当作无害的「还原单个文件」；它不知道自己回滚的是他人未提交工作",
+      "prevention": "派发 prompt 必须显式禁止 git checkout/stash/reset/restore（已在后续 prompt 加约束）；里程碑后尽早 commit；恢复源优先 /tmp 审查副本",
+      "trigger": "wc -l check-availability-claims.sh 由 554 变 199；grep precompute=0"
+    },
+    {
+      "id": "E6",
+      "timestamp": "2026-11-30T06:10:00Z",
+      "error": "终验 git-baseline(--final, 对 baseline) 报 unresolved=5：全部是本任务自身簿记文件（findings/progress/task_plan/verification/plan-state）",
+      "attempt": 2,
+      "resolution": "未消除，登记为已知残余；未降 enforce 档",
+      "root_cause": "retained/fixed 要求 evidence 同时「含被删原文」与「命中当前文件」——纯替换（占位行→真实内容）下互斥；authorized 要求 anchor decisions 含该 D 号（本任务 D5-D12 不在 baseline 时刻的 anchor 内）；volatile 仅白名单 json 快照。三类均不可满足 = 框架缺陷（与 E1 同族）",
+      "prevention": "建议另立任务：为「计划簿记类路径」提供显式 disposition 通道（如 --state bookkeeping 仅允许 plans/<task>/ 下 4 MD + plan-state.json，并要求 evidence 引用 decisions 号）",
+      "trigger": "bash check-complete.sh plans/task-avail-claim-gate-20261130/task_plan.md → git-baseline FAIL unresolved=5"
     }
   ],
   "outcome": {

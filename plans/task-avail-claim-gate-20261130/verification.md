@@ -2,7 +2,7 @@
 # Verification: task-avail-claim-gate-20261130
 
 - task_id: `task-avail-claim-gate-20261130`
-- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-30T06:22:20Z
+- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-30T06:56:37Z
 
 ## Goal (1 sentence)
 - 探针能力：probe-channel.sh + 项目侧 .probes.tsv 注册表（机制零写死渠道），探测结果可落 evidence_faces
@@ -47,7 +47,8 @@
 - （本任务暂无质量门控记录）
 
 ## Goal Gate (终验，所有 phase complete 后执行)
-outcome: COMPLETE
+outcome: PARTIAL
+blocked_reason: 交付本体 COMPLETE（7 轮审查 APPROVED、126/0、五位部署一致）；唯一残余=终验 git-baseline 无法处置本任务簿记文件（E6，框架缺陷，未降档）
 
 ---
 ## 交叉验证记录（Rule 108）

@@ -2,7 +2,7 @@
 # Findings: task-avail-claim-gate-20261130
 
 - task_id: `task-avail-claim-gate-20261130`
-- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-30T06:22:20Z
+- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-30T06:56:37Z
 
 ## Requirements
 - 根治「无接口/工具调用证据就断言不可用」：sess_9a35ee07 判例=本会话 IAB attach 失败(browser guest not attached / webview not ready)被表述为「浏览器不可用」，用户原话「浏览器可用（我测百度能开），你说不可用是投毒」

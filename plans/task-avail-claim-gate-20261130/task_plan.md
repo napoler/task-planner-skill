@@ -2,7 +2,7 @@
 # Task Plan: task-avail-claim-gate-20261130
 
 - task_id: `task-avail-claim-gate-20261130`
-- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-30T06:22:20Z
+- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-30T06:56:37Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -203,6 +203,8 @@ schema_version: 1
 | 独立代码审查（Code Reviewer）VERDICT=REJECTED：1 BLOCKER（volatile 只比顶层键集，可放行嵌套数组删除）+ 13 MAJOR（状态×判词矩阵缺失/--scope 可升格/锚跨行借用/Stop 接线不可达/探针文件自扰/纠正破坏 attestation/429 误判/sha 缺失/串行读无总时限/探针信任边界/AC-10 与 AC-20 测试无效/词表漏判） | 1 | 开 hardening wave（5 路并行，worktree wt/task-avail-hardening-20261130），修完重跑全量+再审 | 涉及门/守卫的改动必须过独立 CR 且审查员需给可复现判据 |
 | 二次独立审查 VERDICT=REJECTED：旧账 5 项未清（M1 NO_CREDENTIAL 禁词子集 / M3 缩进代码行借锚 / M7 元讨论触发 / M10 默认执行仓库注册表 / M13 不可达漏判）+ 新发现 N1 BLOCKER（TMPDIR 探针符号链接覆写）/ N2（慢速分片丢行后回退 PWD 计划）/ N3（1000 条断言 8s 超 hook 预算）/ N4（--cmd --scope global 静默降级）/ N5（AC-29 假测试） | 2 | 第三轮修复（4 路并行）进行中 | 修一门=枚举该门反例家族并逐条自测；新增写入面必须过「可预测路径/符号链接/权限」三问 |
 | 子代理在 worktree 内误用 git checkout -- 回滚 check-availability-claims.sh，未提交的三轮硬化成果全部丢失（文件从 554 行回退到 199 行 HEAD 版） | 1 | 从审查员留存的洁净副本 /tmp/avail-review-mutations-20261130/ac40-down 恢复（该副本仅 down 正则被 mutation），复原词边界后 40/43；剩余 3 红由第四轮修复收口 | 派发 prompt 必须显式禁止 git checkout/stash/reset/restore（已在后续 prompt 加约束）；里程碑后尽早 commit；恢复源优先 /tmp 审查副本 |
+| 终验 git-baseline(--final, 对 baseline) 报 unresolved=5：全部是本任务自身簿记文件（findings/progress/task_plan/verification/plan-state） | 2 | 未消除，登记为已知残余；未降 enforce 档 | 建议另立任务：为「计划簿记类路径」提供显式 disposition 通道（如 --state bookkeeping 仅允许 plans/<task>/ 下 4 MD + plan-state.json，并要求 evidence 引用 decisions 号） |
+| 文档重写用「下一处 - **」作替换边界，97.8.6 是末条 → 其后 Rule 98/99/100… 整段被截（26KB→23 行） | 1 | 从 23e13a7e^ 恢复全文，改用「下一个 ### 标题 或 - ** 取更近者」为边界重做；标题清单 diff 与原版完全一致；FD 8/8、AD 13/13 回绿 | 结构性文档的批量替换：①边界必须含标题级锚 ②替换后立即 diff 标题清单 ③提交前跑受影响域的 selftest |
 
 ## Goal: [一句话: 落地 Rule NN <规则名>（NN.1-NN.M 条款 + config 三档键 + 消费侧门控 + selftest 守护 + SKILL 联动），全量 selftest 0 FAIL 后合并回 master 并部署 3 实体位]
 

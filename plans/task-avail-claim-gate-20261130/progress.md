@@ -2,7 +2,7 @@
 # Progress: task-avail-claim-gate-20261130
 
 - task_id: `task-avail-claim-gate-20261130`
-- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-30T06:22:20Z
+- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-30T06:56:37Z
 
 ## Phase 状态
 | id | status | tags |
@@ -111,6 +111,7 @@
 | 三轮后全量回归 | worktree --fresh | 零 FAIL | 126 用例：125 PASS / 1 FAIL（selftest-availability-claims AC-39 英文否定词未入 A5，与三轮审查发现一致；第四轮修复中） | fail |
 | 四轮反例逐条复现（自验） | 审查员二/三轮原反例 | 全部翻红/翻绿 | 英文否定 unreachable/offline/down → A5；4空格列表续行 → PASS(被扫到)；段落绑定→同段绑定/空行断锚 A1；docs/down.md→no-claim；目录 symlink→拒绝；注册表默认→rc2；at.result→REJECT(at.result)；1000条 0.17s | pass |
 | 合并后部署与回归 | install.sh + 五位 cmp + post-merge 全量 | verify 40/0；五位 identical；126/0 | verify 40/0；五位各 11/11 identical；pre-merge 全量 126/0（post-merge 全量另跑） | pass |
+| 合并后最终全量回归（零并发） | master 2288a258 + run-selftests --fresh | 零 FAIL | 126 PASS / 0 FAIL (exit 0) | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |
@@ -125,6 +126,8 @@
 | 2026-11-30T02:10:00Z | 独立代码审查（Code Reviewer）VERDICT=REJECTED：1 BLOCKER（volatile 只比顶层键集，可放行嵌套数组删除）+ 13 MAJOR（状态×判词矩阵缺失/--scope 可升格/锚跨行借用/Stop 接线不可达/探针文件自扰/纠正破坏 attestation/429 误判/sha 缺失/串行读无总时限/探针信任边界/AC-10 与 AC-20 测试无效/词表漏判） | 1 | 开 hardening wave（5 路并行，worktree wt/task-avail-hardening-20261130），修完重跑全量+再审 | 首轮实现只求「能拦事故形态」，未做对抗性审查；单元测试自证（AC-10/AC-20 实际未覆盖目标行为） | 涉及门/守卫的改动必须过独立 CR 且审查员需给可复现判据 | Code Reviewer 对 0adf5f12+15611110 的审查报告 |
 | 2026-11-30T03:00:00Z | 二次独立审查 VERDICT=REJECTED：旧账 5 项未清（M1 NO_CREDENTIAL 禁词子集 / M3 缩进代码行借锚 / M7 元讨论触发 / M10 默认执行仓库注册表 / M13 不可达漏判）+ 新发现 N1 BLOCKER（TMPDIR 探针符号链接覆写）/ N2（慢速分片丢行后回退 PWD 计划）/ N3（1000 条断言 8s 超 hook 预算）/ N4（--cmd --scope global 静默降级）/ N5（AC-29 假测试） | 2 | 第三轮修复（4 路并行）进行中 | 首轮修复只对准审查清单的「被点名反例」，未做同类枚举与负向自测；新增能力引入新攻击面（TMPDIR 可预测路径）与性能退化（O(n^3) 重扫） | 修一门=枚举该门反例家族并逐条自测；新增写入面必须过「可预测路径/符号链接/权限」三问 | Code Reviewer #2 报告（逐条 PASS/FAIL 判据） |
 | 2026-11-30T04:05:00Z | 子代理在 worktree 内误用 git checkout -- 回滚 check-availability-claims.sh，未提交的三轮硬化成果全部丢失（文件从 554 行回退到 199 行 HEAD 版） | 1 | 从审查员留存的洁净副本 /tmp/avail-review-mutations-20261130/ac40-down 恢复（该副本仅 down 正则被 mutation），复原词边界后 40/43；剩余 3 红由第四轮修复收口 | worktree 内全部成果未提交 + 子代理把 git checkout 当作无害的「还原单个文件」；它不知道自己回滚的是他人未提交工作 | 派发 prompt 必须显式禁止 git checkout/stash/reset/restore（已在后续 prompt 加约束）；里程碑后尽早 commit；恢复源优先 /tmp 审查副本 | wc -l check-availability-claims.sh 由 554 变 199；grep precompute=0 |
+| 2026-11-30T06:10:00Z | 终验 git-baseline(--final, 对 baseline) 报 unresolved=5：全部是本任务自身簿记文件（findings/progress/task_plan/verification/plan-state） | 2 | 未消除，登记为已知残余；未降 enforce 档 | retained/fixed 要求 evidence 同时「含被删原文」与「命中当前文件」——纯替换（占位行→真实内容）下互斥；authorized 要求 anchor decisions 含该 D 号（本任务 D5-D12 不在 baseline 时刻的 anchor 内）；volatile 仅白名单 json 快照。三类均不可满足 = 框架缺陷（与 E1 同族） | 建议另立任务：为「计划簿记类路径」提供显式 disposition 通道（如 --state bookkeeping 仅允许 plans/<task>/ 下 4 MD + plan-state.json，并要求 evidence 引用 decisions 号） | bash check-complete.sh plans/task-avail-claim-gate-20261130/task_plan.md → git-baseline FAIL unresolved=5 |
+| 2026-11-30T06:30:00Z | 文档重写用「下一处 - **」作替换边界，97.8.6 是末条 → 其后 Rule 98/99/100… 整段被截（26KB→23 行） | 1 | 从 23e13a7e^ 恢复全文，改用「下一个 ### 标题 或 - ** 取更近者」为边界重做；标题清单 diff 与原版完全一致；FD 8/8、AD 13/13 回绿 | 边界搜索返回 -1 时兜底为 len(s)，等于静默截断；且未在提交前跑覆盖该文件其它规则的断言（FD-01/02 正是这类） | 结构性文档的批量替换：①边界必须含标题级锚 ②替换后立即 diff 标题清单 ③提交前跑受影响域的 selftest | bash selftest-file-disposal.sh → FD-01/FD-02 FAIL |
 
 ## 5-Question Reboot Check
 | Question | Answer |
