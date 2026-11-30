@@ -95,7 +95,7 @@ fi
 #   根因：非核心域规则摘要 bullet 随瘦身移除；SKILL 侧路由面=frontmatter+路由表双载体。
 #   修法：全集锚改 '1-80'；路由面锚改 'Rule 47,49,50' 枚举 ≥2（双载体缺一即 FAIL，守护语义不降）。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚 1-[89][0-9]→1-[89][0-9]\|1-10[0-9]\|1-11[0-9]（字面 grep BRE 并联，紧 1-10 前缀防 RPN>100 类 incidental 命中）
-# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
+# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-121；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
 if grep -qE "$(plan_epoch_regex)" "$SKILLMD" && [ "$(grep -cF 'Rule 47,49,50' "$SKILLMD" || true)" -ge 2 ]; then  # [task-v173] 1-[89][0-9]→1-[89][0-9]（Rule 84 加入，纪元扩展覆盖 1-84）[2026-11-04 task-crossprojauth R2/R3: 纪元 1-101 四位顶字面, 并联 1-10[0-9] 分支] [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽, 并联 1-11[0-9] 分支]; [task-skill-step-baseline-20261129] 并联 12x
   ok 06 "SKILL.md 全集 '$(plan_epoch_regex)' 在位（纪元窗由 plan_epoch_regex() 派生）∧ 'Rule 47,49,50' 枚举 ≥2（frontmatter+路由表双载体）"
 else

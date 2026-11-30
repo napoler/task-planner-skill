@@ -1,0 +1,422 @@
+#!/usr/bin/env bash
+# check-research-footing.sh — 调研权重门（Research Footing Gate）
+#
+# What: 工程面任务执行/下结论前必须有可解析权威来源清单；同一失败重复≥2次必须先有带锚调研记录。
+# Why:  用户裁决根因——“加载技能后、执行任务或下结论前，应先想一下有没有相关文档/接口说明可查；
+#       工具/开发类问题，查接口查文档是最简单高效的方案，但当前技能执行过程中没做——这是核心任务错误频发的最核心原因。
+#       出问题后不想着检索资料学习，只想着乱七八糟地测试。一定要提高调研与查询的权重。”
+#       本门把“先查文档再动手、重复失败先调研再重试”从提示语提升为机器可判门控。
+#
+# 判据:
+#   F1 计划期权威来源清单:
+#      - 工程面任务要求 resources[] 至少 1 条且 locator 可解析（http(s):// 或 path:line 文件存在且行号在界）；否则 FAIL F1。
+#      - 非工程面任务 → SKIP（打印一行）。
+#      - 分类优先级（显式声明 > 关键词）：RESEARCH_FOOTING_CLASS=engineering|non-engineering
+#        或 tags 含 engineering/non-engineering → 直接定类；否则由 is_engineering_task() 关键词判定。
+#   F2 重复失败必须先调研:
+#      - errors[] 分别按 trigger 与 root_cause 归一化分组（各自独立统计），任一组 >=2 次 →
+#        要求 research[] 至少 1 条 source 含可解析锚（http(s):// 或有效 path:line）；否则 FAIL F2。
+#        命中信息打印是 trigger 还是 root_cause 分组。
+#
+# 兼容与 rc:
+#   created_at < 2026-12-01 → 整门 SKIP
+#   RESEARCH_FOOTING_SKIP=1 → SKIP
+#   rc: 0=PASS/SKIP；1=有 FAIL；2=输入/环境错误（plan-state 不可读、根非 object、
+#       requirements/goals/phases/resources/research/errors 类型非法）
+#
+# Usage: check-research-footing.sh <plan-dir|plan-state.json> [--warn|--enforce]
+# Exit:  0=PASS/SKIP；1=FAIL；2=输入/环境错误
+# 依赖: bash + python3
+set -uo pipefail
+
+TARGET="${1:-}"
+MODE="enforce"
+case "${2:-}" in
+  ""|--enforce) MODE="enforce" ;;
+  --warn) MODE="warn" ;;
+  *) printf '[research-gate] ERROR 未知参数: %s（可用 --warn|--enforce）\n' "${2:-}" >&2; exit 2 ;;
+esac
+[ -n "$TARGET" ] || { printf '[research-gate] ERROR 用法: check-research-footing.sh <plan-dir|plan-state.json> [--warn|--enforce]\n' >&2; exit 2; }
+
+[ "${RESEARCH_FOOTING_SKIP:-0}" = "1" ] && { printf '[research-gate] SKIP RESEARCH_FOOTING_SKIP=1（须在 decisions 登记理由）\n'; exit 0; }
+
+if [ -d "$TARGET" ]; then
+  PLAN_DIR="$TARGET"
+  STATE_PATH="$PLAN_DIR/plan-state.json"
+elif [ -f "$TARGET" ]; then
+  case "$TARGET" in
+    *.json) STATE_PATH="$TARGET"; PLAN_DIR="$(cd "$(dirname "$TARGET")" && pwd)" ;;
+    *) PLAN_DIR="$(cd "$(dirname "$TARGET")" && pwd)"; STATE_PATH="$PLAN_DIR/plan-state.json" ;;
+  esac
+else
+  printf '[research-gate] ERROR 路径不存在: %s\n' "$TARGET" >&2; exit 2
+fi
+
+[ -f "$STATE_PATH" ] || { printf '[research-gate] ERROR plan-state.json 不存在: %s\n' "$STATE_PATH" >&2; exit 2; }
+
+command -v python3 >/dev/null 2>&1 || { printf '[research-gate] ERROR python3 缺失，无法解析 plan-state.json\n' >&2; exit 2; }
+
+python3 - "$PLAN_DIR" "$STATE_PATH" "$MODE" <<'PY'
+import json, os, re, sys
+
+plan_dir, state_path, mode = sys.argv[1], sys.argv[2], sys.argv[3]
+
+# ASCII 词表：词边界匹配，避免 "capital" 命中 "api" 等裸子串误判。
+# What: 仅在 token 前后非 [a-z0-9] 时命中（大小写不敏感）；允许词内常见扩展
+#       (s/es/2/3/file/ignore/compose/js/py)，以覆盖 APIs/Dockerfile/OAuth2/HTTP2/gitignore。
+# Why:  裸子串 "api" 会误伤 capital；纯词边界又漏掉复数/复合词工程 token。
+#       扩展后缀白名单保持保守：扩展后仍要求右侧非 [a-z0-9]，故 "capital" 不命中。
+ASCII_ENGINEERING_TOKENS = (
+    "api", "sdk", "cli", "endpoint", "webhook", "oauth", "graphql",
+    "http", "https", "json", "yaml", "sql", "docker", "k8s", "git",
+    "npm", "pip", "ssh", "tcp", "udp",
+    "dockerfile", "docker-compose", "kubernetes", "gitignore", "oauth2", "http2",
+    "grpc", "protobuf", "websocket",
+)
+_ASCII_TOKEN_EXT = r"(?:s|es|2|3|file|ignore|compose|js|py)?"
+ASCII_ENGINEERING_RES = [
+    re.compile(r"(?<![a-z0-9])" + re.escape(t) + _ASCII_TOKEN_EXT + r"(?![a-z0-9])", re.I)
+    for t in ASCII_ENGINEERING_TOKENS
+]
+
+# 中文/复合词表：去掉裸 "库"/"服务"，改为复合词，避免 "社区养老服务" 误判。
+# Why: 裸 "库"/"服务" 在通用中文语境高频误命中；复合词保留工程语义。
+CJK_ENGINEERING_KEYWORDS = (
+    "接口", "依赖", "端口", "协议", "鉴权", "认证", "脚本", "部署",
+    "构建", "编译", "代码", "函数", "模块", "数据库", "微服务",
+    "服务端", "服务器", "环境变量", "日志", "配置文件", "依赖库",
+    "类型系统", "单元测试", "集成测试",
+)
+
+URL_RE = re.compile(r'https?://[^\s<>"\'`)\]}>,;]+', re.I)
+# path:line anchor: capture path and line/range. Accept file.ext:123 or file.ext:123-456
+PATHLINE_RE = re.compile(
+    r'(?<![A-Za-z0-9_:/])'                       # not inside URL scheme-ish or identifier tail
+    r'([A-Za-z0-9_./~@+\-][A-Za-z0-9_./~@+\- ]*\.[A-Za-z0-9]{1,12})'  # path with extension
+    r':(\d+)(?:-(\d+))?'                          # :line or :line-line
+)
+
+SINCE = "2026-12-01"
+
+
+def err(msg):
+    print(f"[research-gate] ERROR {msg}", file=sys.stderr)
+    sys.exit(2)
+
+
+def fail(code, msg):
+    fails.append((code, msg))
+
+
+try:
+    with open(state_path, encoding="utf-8") as fh:
+        doc = json.load(fh)
+except Exception as exc:
+    err(f"plan-state.json 不可读: {exc}")
+
+if not isinstance(doc, dict):
+    err(f"plan-state.json 根非 object，实际为 {type(doc).__name__}")
+
+created = str(doc.get("created_at") or "")
+if created and created[:10] < SINCE:
+    print(f"[research-gate] SKIP legacy(created_at={created[:10]} < {SINCE})")
+    sys.exit(0)
+
+
+def ensure_list_field(name):
+    if name not in doc:
+        return []
+    v = doc.get(name)
+    if v is None:
+        return []
+    if not isinstance(v, list):
+        err(f"{name} 类型非法: 期望 list/null/缺省，实际为 {type(v).__name__}")
+    return v
+
+
+requirements = ensure_list_field("requirements")
+goals = ensure_list_field("goals")
+phases = ensure_list_field("phases")
+resources = ensure_list_field("resources")
+research = ensure_list_field("research")
+errors = ensure_list_field("errors")
+tags = ensure_list_field("tags")
+
+# Type-check elements for fields we inspect deeply: they must be objects where accessed.
+for i, it in enumerate(requirements):
+    if not isinstance(it, dict):
+        err(f"requirements[{i}] 类型非法: 期望 object，实际为 {type(it).__name__}")
+for i, it in enumerate(goals):
+    if not isinstance(it, dict):
+        err(f"goals[{i}] 类型非法: 期望 object，实际为 {type(it).__name__}")
+for i, it in enumerate(phases):
+    if not isinstance(it, dict):
+        err(f"phases[{i}] 类型非法: 期望 object，实际为 {type(it).__name__}")
+for i, it in enumerate(resources):
+    if not isinstance(it, dict):
+        err(f"resources[{i}] 类型非法: 期望 object，实际为 {type(it).__name__}")
+for i, it in enumerate(research):
+    if not isinstance(it, dict):
+        err(f"research[{i}] 类型非法: 期望 object，实际为 {type(it).__name__}")
+for i, it in enumerate(errors):
+    if not isinstance(it, dict):
+        err(f"errors[{i}] 类型非法: 期望 object，实际为 {type(it).__name__}")
+for i, it in enumerate(tags):
+    if not isinstance(it, (str, dict)):
+        err(f"tags[{i}] 类型非法: 期望 str/object，实际为 {type(it).__name__}")
+
+
+def has_http_url(text):
+    return bool(URL_RE.search(str(text or "")))
+
+
+def resolve_pathline(text):
+    """Return (ok, detail) for a path:line anchor in text. ok if file exists and line in range."""
+    s = str(text or "")
+    # Try each path:line match
+    for m in PATHLINE_RE.finditer(s):
+        raw_path = m.group(1).strip()
+        line_s = m.group(2)
+        end_s = m.group(3)
+        try:
+            line_n = int(line_s)
+        except Exception:
+            continue
+        if line_n <= 0:
+            continue
+        # Resolve candidate path
+        candidates = []
+        if os.path.isabs(raw_path):
+            candidates.append(raw_path)
+        else:
+            candidates.append(os.path.normpath(os.path.join(plan_dir, raw_path)))
+            candidates.append(os.path.normpath(os.path.join(os.getcwd(), raw_path)))
+        found = None
+        for c in candidates:
+            if os.path.isfile(c):
+                found = c
+                break
+        if not found:
+            continue
+        # Check line range
+        try:
+            with open(found, encoding="utf-8", errors="replace") as fh:
+                nlines = sum(1 for _ in fh)
+        except Exception:
+            continue
+        end_n = int(end_s) if end_s else line_n
+        if end_n < line_n:
+            end_n = line_n
+        if line_n <= nlines and end_n <= nlines:
+            return True, f"{raw_path}:{line_s}" + (f"-{end_s}" if end_s else "")
+    return False, ""
+
+
+def locator_resolvable(locator):
+    s = str(locator or "")
+    if has_http_url(s):
+        return True, "url"
+    ok, _ = resolve_pathline(s)
+    if ok:
+        return True, "pathline"
+    return False, ""
+
+
+def source_has_anchor(source):
+    s = str(source or "")
+    if has_http_url(s):
+        return True
+    ok, _ = resolve_pathline(s)
+    return ok
+
+
+def norm_group_key(s):
+    # normalize: lowercase, strip, collapse whitespace, strip punctuation-ish edges
+    # What: 两端去常见标点，内部折叠空白；使 "registry timeout" 与 "registry timeout." 同组。
+    # Why:  F2 同因归组不能被尾标点打散，否则重复失败漏判。
+    t = str(s or "").strip().lower()
+    t = re.sub(r'\s+', ' ', t)
+    t = t.strip(" \t\r\n.,;:!?。；，、()（）[]【】")
+    return t
+
+
+def _tag_texts(tag_items):
+    out = []
+    for it in tag_items:
+        if isinstance(it, str):
+            out.append(it)
+        elif isinstance(it, dict):
+            # common shapes: {"name":"engineering"} / {"tag":"engineering"} / {"value":"..."}
+            for k in ("name", "tag", "value", "label", "id"):
+                v = it.get(k)
+                if isinstance(v, str) and v.strip():
+                    out.append(v)
+    return out
+
+
+def explicit_task_class(env_val, tag_items):
+    """Return 'engineering'|'non-engineering'|None from explicit declaration.
+
+    What: env RESEARCH_FOOTING_CLASS 优先；其次 tags 含 engineering/non-engineering。
+    Why:  关键词启发式存在误判/漏判（capital/api 子串、"社区养老服务"、"修复部署脚本..."），
+          显式声明提供数据驱动逃生口，优先于关键词。
+    """
+    v = str(env_val or "").strip().lower()
+    if v in ("engineering", "eng"):
+        return "engineering"
+    if v in ("non-engineering", "non_engineering", "nonengineering", "writing", "doc", "non-eng"):
+        return "non-engineering"
+    tag_norm = {norm_group_key(t) for t in _tag_texts(tag_items)}
+    has_eng = "engineering" in tag_norm
+    has_non = "non-engineering" in tag_norm or "non_engineering" in tag_norm or "nonengineering" in tag_norm
+    if has_non and not has_eng:
+        return "non-engineering"
+    if has_eng and not has_non:
+        return "engineering"
+    # ambiguous both present -> no forced override, fall back to keyword heuristic
+    return None
+
+
+def is_engineering_task(text):
+    """Keyword heuristic for engineering-surface task classification.
+
+    What: ASCII token 用词边界正则匹配；中文用复合词子串匹配（已移除裸 "库"/"服务"）。
+    Why:  误判判例——"capital" 含 "api" 子串曾误判为工程；"社区养老服务" 含裸 "服务" 误判；
+          漏判判例——"修复部署脚本的退出码错误并补测试" 应判工程。词边界 + 复合词修正两类偏差。
+    """
+    s = str(text or "")
+    lower = s.lower()
+    for rx in ASCII_ENGINEERING_RES:
+        if rx.search(lower):
+            return True
+    for k in CJK_ENGINEERING_KEYWORDS:
+        if k in s:
+            return True
+    return False
+
+
+fails = []
+
+# F1: engineering-surface task requires resolvable authority resources
+task_chunks = []
+for r in requirements:
+    task_chunks.append(str(r.get("text") or ""))
+for g in goals:
+    task_chunks.append(str(g.get("text") or ""))
+    task_chunks.append(str(g.get("name") or ""))
+for p in phases:
+    task_chunks.append(str(p.get("name") or ""))
+task_text = "\n".join(task_chunks)
+
+explicit_class = explicit_task_class(os.environ.get("RESEARCH_FOOTING_CLASS"), tags)
+if explicit_class == "engineering":
+    is_engineering = True
+    class_reason = "explicit"
+elif explicit_class == "non-engineering":
+    is_engineering = False
+    class_reason = "explicit-non-engineering"
+else:
+    is_engineering = is_engineering_task(task_text)
+    class_reason = "keyword"
+
+def _has_noneng_rationale(decisions_list):
+    for d in decisions_list:
+        if not isinstance(d, dict):
+            continue
+        blob = f"{d.get('decision','')}\n{d.get('rationale','')}".lower()
+        if "non-engineering" in blob or "非工程" in blob:
+            return True
+    return False
+
+decisions = ensure_list_field("decisions")
+for i, it in enumerate(decisions):
+    if not isinstance(it, dict):
+        err(f"decisions[{i}] 类型非法: 期望 object，实际为 {type(it).__name__}")
+
+f1_status = "SKIP"
+if is_engineering:
+    resolvable_any = False
+    checked = 0
+    for r in resources:
+        checked += 1
+        loc = r.get("locator")
+        ok, _kind = locator_resolvable(loc)
+        if ok:
+            resolvable_any = True
+            break
+    if not resolvable_any:
+        if checked == 0:
+            fail("F1", "工程面任务缺权威来源清单：执行/下结论前先查官方文档或接口说明，并登记 resources[].locator（URL 或 file:line）")
+        else:
+            fail("F1", "工程面任务 resources[].locator 全部不可解析：执行/下结论前先查官方文档或接口说明，并登记可解析 locator（URL 或 file:line，file:line 须文件存在且行号在界）")
+        f1_status = "FAIL"
+    else:
+        f1_status = "PASS"
+        print(f"[research-gate] PASS F1: 工程面任务存在可解析权威来源（resources checked={checked}, class={class_reason}）")
+else:
+    if class_reason == "explicit-non-engineering":
+        if _has_noneng_rationale(decisions):
+            print("[research-gate] SKIP F1: 非工程面任务，不强制权威来源清单（显式声明non-engineering，已登记理由）")
+            print("[research-gate] WARN 显式声明 non-engineering（已登记理由）")
+        else:
+            fail("F1", "显式声明 non-engineering 但 decisions[] 未登记理由（须 add --section decisions 写明为何非工程面）")
+            f1_status = "FAIL"
+    else:
+        print("[research-gate] SKIP F1: 非工程面任务，不强制权威来源清单（关键词未命中工程面）")
+
+# F2: repeated failure requires anchored research
+# What: 分别按 trigger 与 root_cause 归组计数，任一组 >=2 即触发 F2。
+# Why:  旧实现用 `key = trigger if trigger else root`（root 仅兜底），当同 root_cause 以不同
+#       trigger 复现时漏判；分别归组可覆盖「同根因不同触发面」的重复失败模式。
+trigger_groups = {}
+root_groups = {}
+for i, e in enumerate(errors):
+    trigger = str(e.get("trigger") or "").strip()
+    root = str(e.get("root_cause") or "").strip()
+    tkey = norm_group_key(trigger)
+    rkey = norm_group_key(root)
+    if tkey:
+        g = trigger_groups.setdefault(tkey, {"count": 0, "label": trigger, "indices": []})
+        g["count"] += 1
+        g["indices"].append(i)
+    if rkey:
+        g = root_groups.setdefault(rkey, {"count": 0, "label": root, "indices": []})
+        g["count"] += 1
+        g["indices"].append(i)
+
+f2_triggered = False
+
+def _check_f2_groups(groups, kind):
+    global f2_triggered
+    for _k, g in groups.items():
+        if g["count"] < 2:
+            continue
+        f2_triggered = True
+        has_research_anchor = any(source_has_anchor(r.get("source")) for r in research)
+        if not has_research_anchor:
+            label = g["label"]
+            fail("F2", f"同一失败已重复 {g['count']} 次（按 {kind} 分组: {label}）但仍无带锚调研记录：先查文档/资料再试，禁继续换法子乱试")
+        else:
+            print(f"[research-gate] PASS F2: 重复失败组（按 {kind} 分组: {g['label']}, count={g['count']}）已有带锚调研记录")
+
+_check_f2_groups(trigger_groups, "trigger")
+_check_f2_groups(root_groups, "root_cause")
+
+if not f2_triggered:
+    print("[research-gate] SKIP F2: 无重复失败组（trigger/root_cause 各自分组均 < 2）")
+
+if fails:
+    for code, msg in fails:
+        print(f"[research-gate] FAIL {code}: {msg}")
+    if mode == "warn":
+        print(f"[research-gate] WARN 档：{len(fails)} 项 FAIL 未阻断（mode=warn）")
+        sys.exit(0)
+    sys.exit(1)
+
+# Overall PASS (possible that F1 skipped, F2 skipped - that's still rc=0)
+parts = []
+parts.append(f"F1={f1_status}")
+parts.append("F2=TRIGGERED" if f2_triggered else "F2=SKIP")
+print(f"[research-gate] PASS: {' '.join(parts)}")
+sys.exit(0)
+PY

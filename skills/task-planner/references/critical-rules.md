@@ -1,7 +1,11 @@
-# Critical Rules 核心域索引（Rules 1-120）
+# Critical Rules 核心域索引（Rules 1-121）
 
 > 触发：需要定位核心规则全文时；关键词：critical-rules 规则索引
 > 本文件为索引（S92 拆分）；机器兼容全文见技能根 `critical-rules.full.md`。
+
+## 🥇 TOP0 第一原则（Rule 121 编码行为六原则 — 排序优先于一切其它规则）
+动手前先思考（有无文档/接口可查、有无更简单方案）· 简洁优先 · 精准改动 · 先定可验证成功标准再推进 · 交付必答做了什么/如何验证/未完成与风险。
+> 冲突仲裁：本六原则与任何其它规则冲突时，**以本六原则为准**；唯一例外=用户当前显式指令（P0-1）与安全红线（§五）。规则编号 121 只作索引锚，排序以本区块为准。
 
 ## critical-rules-part01.md（14540B）
 触发：本卷规则编号命中时；关键词：Rule Rule Rule Rule Rule Rule
@@ -46,4 +50,5 @@
 - Rule 118 范围边界契约（P0, 2026-11-27 task-boundary-advance-20261127）
 - Rule 119 两段式推进机器门（P0, 2026-11-27 task-boundary-advance-20261127）
 - Rule 120 技能交付前必要步骤基线（P0, 2026-11-29 task-skill-step-baseline-20261129）
+- Rule 121 编码行为六原则（Karpathy 六原则升格，P0，2026-11-30）
 

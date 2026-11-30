@@ -951,5 +951,179 @@ else
   bad 75 "应A5冲突 rc=$RC out=$OUT"
 fi
 
+# ── AC-76 A8: probe-only + 能力否定「接口不存在」 → FAIL A8 ─────────────────
+P76="$WORK/p76"; mkplan "$P76" publish-api UNREACHABLE session
+printf '## Actions\n- 发布接口不存在，该 API 不支持发布 [avail:publish-api|session]\n' > "$P76/progress.md"
+run_gate "$P76" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A8'; then
+  ok 76 "A8: probe-only+能力否定(接口不存在) → FAIL A8"
+else
+  bad 76 "A8 未触发 rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
+fi
+
+# ── AC-77 A8: 补 class=doc;verified=1 记录 → PASS ───────────────────────────
+P77="$WORK/p77"; mkdir -p "$P77"
+python3 - "$P77" <<'PY77B'
+import json, sys, os
+d = sys.argv[1]
+doc = {"schema_version":1,"task_id":"p77","plan_tier":"standard","execution_lane":"L1",
+       "created_at":"2026-12-01T00:00:00Z","updated_at":"2026-12-01T00:00:00Z",
+       "requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],
+       "evidence_faces":[
+         {"id":"avail-probe","face":"availability","target":"publish-api","method":"curl -I https://api.example/publish",
+          "anchor":"rc=7;ts=2026-12-01T00:00:00Z;scope=session;out_sha=deadbeef;out_lines=1","status":"UNREACHABLE"},
+         {"id":"avail-doc","face":"availability","target":"publish-api","method":"doc:https://docs.example/api:10",
+          "anchor":"class=doc;src=https://docs.example/api:10;verified=1;ts=2026-12-01T00:00:01Z;rc=0;scope=global;out_sha=cafebabe;out_lines=1;hash_algo=sha256",
+          "status":"REACHABLE"},
+       ]}
+open(os.path.join(d,"plan-state.json"),"w",encoding="utf-8").write(json.dumps(doc,ensure_ascii=False))
+PY77B
+printf '## Actions\n- 发布接口不存在，该 API 不支持发布 [avail:publish-api|session]\n' > "$P77/progress.md"
+run_gate "$P77" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+  ok 77 "A8: class=doc verified=1 → PASS"
+else
+  bad 77 "A8 doc verified=1 应PASS rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
+fi
+
+# ── AC-78 A8: class=doc;verified=0 → FAIL A8 ────────────────────────────────
+P78="$WORK/p78"; mkdir -p "$P78"
+python3 - "$P78" <<'PY78'
+import json, sys, os
+d = sys.argv[1]
+doc = {"schema_version":1,"task_id":"p78","plan_tier":"standard","execution_lane":"L1",
+       "created_at":"2026-12-01T00:00:00Z","updated_at":"2026-12-01T00:00:00Z",
+       "requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],
+       "evidence_faces":[
+         {"id":"avail-probe","face":"availability","target":"publish-api","method":"curl -I https://api.example/publish",
+          "anchor":"rc=7;ts=2026-12-01T00:00:00Z;scope=session;out_sha=deadbeef;out_lines=1","status":"UNREACHABLE"},
+         {"id":"avail-doc","face":"availability","target":"publish-api","method":"doc:https://docs.example/api:10",
+          "anchor":"class=doc;src=https://docs.example/api:10;verified=0;ts=2026-12-01T00:00:01Z;rc=1;scope=global;out_sha=cafebabe;out_lines=1;hash_algo=sha256",
+          "status":"UNVERIFIED"},
+       ]}
+open(os.path.join(d,"plan-state.json"),"w",encoding="utf-8").write(json.dumps(doc,ensure_ascii=False))
+PY78
+printf '## Actions\n- 发布接口不存在 [avail:publish-api|session]\n' > "$P78/progress.md"
+run_gate "$P78" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A8'; then
+  ok 78 "A8: class=doc verified=0 → FAIL A8"
+else
+  bad 78 "A8 verified=0 应FAIL rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
+fi
+
+# ── AC-79 A8: 「接口不可用」(运行时) probe-only → 仍 PASS（不回退）─────────
+P79="$WORK/p79"; mkplan "$P79" publish-api UNREACHABLE session
+printf '## Actions\n- 发布接口不可用，已改用 WebFetch 替代 [avail:publish-api|session]\n' > "$P79/progress.md"
+run_gate "$P79" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+  ok 79 "A8: 运行时不可用probe-only仍PASS（不回退）"
+else
+  bad 79 "运行时不可用回退 rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
+fi
+
+# ── AC-80 A8: 存量记录无 class= → 视为 probe，同组合仍 A8 FAIL ─────────────
+P80="$WORK/p80"; mkplan "$P80" publish-api UNREACHABLE session
+# mkplan 产生的记录 anchor 无 class= 字段，默认视为 probe
+printf '## Actions\n- 发布接口不存在 [avail:publish-api|session]\n' > "$P80/progress.md"
+run_gate "$P80" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A8'; then
+  ok 80 "A8: 无class=存量记录视为probe → A8 FAIL"
+else
+  bad 80 "无class=默认值未生效 rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
+fi
+
+# ── AC-81 findings.md 默认扫描面：无锚断言 → FAIL A1 ─────────────────────────
+P81="$WORK/p81"; mkplan "$P81" api UNREACHABLE session
+printf '## Actions\n- ok\n' > "$P81/progress.md"
+printf '## Findings\n- 接口不存在，无法继续\n' > "$P81/findings.md"
+run_gate "$P81" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1' && printf '%s' "$OUT" | grep -q 'findings.md'; then
+  ok 81 "findings.md默认扫描面:无锚断言 → FAIL A1"
+else
+  bad 81 "期望 findings.md A1 FAIL rc=1, got rc=$RC out=$OUT"
+fi
+
+# ── AC-82 A8: class=doc verified=true → FAIL（只接受 verified=1）──────────────
+P82="$WORK/p82"; mkdir -p "$P82"
+python3 - "$P82" <<'PY82'
+import json, os, sys
+d = sys.argv[1]
+doc = {"schema_version":1,"task_id":"p82","plan_tier":"standard","execution_lane":"L1",
+       "created_at":"2026-12-01T00:00:00Z","updated_at":"2026-12-01T00:00:00Z",
+       "requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],
+       "evidence_faces":[
+         {"id":"avail-probe","face":"availability","target":"publish-api","method":"curl -I https://api.example/publish",
+          "anchor":"rc=7;ts=2026-12-01T00:00:00Z;scope=session;out_sha=deadbeef;out_lines=1","status":"UNREACHABLE"},
+         {"id":"avail-doc","face":"availability","target":"publish-api","method":"doc:https://docs.example/api:10",
+          "anchor":"class=doc;src=https://docs.example/api:10;verified=true;ts=2026-12-01T00:00:01Z;rc=0;scope=global;out_sha=cafebabe;out_lines=1;hash_algo=sha256",
+          "status":"REACHABLE"},
+       ]}
+open(os.path.join(d,"plan-state.json"),"w",encoding="utf-8").write(json.dumps(doc,ensure_ascii=False))
+PY82
+printf '## Actions\n- 发布接口不存在 [avail:publish-api|session]\n' > "$P82/progress.md"
+run_gate "$P82" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A8'; then
+  ok 82 "A8: class=doc verified=true → FAIL A8（只接受1）"
+else
+  bad 82 "A8 verified=true 应FAIL rc=$RC out=$OUT"
+fi
+
+# ── AC-83 A8: method 非 doc: 前缀但 verified=1 → FAIL A8（method须doc:前缀）──
+P83="$WORK/p83"; mkdir -p "$P83"
+python3 - "$P83" <<'PY83'
+import json, os, sys
+d = sys.argv[1]
+doc = {"schema_version":1,"task_id":"p83","plan_tier":"standard","execution_lane":"L1",
+       "created_at":"2026-12-01T00:00:00Z","updated_at":"2026-12-01T00:00:00Z",
+       "requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],
+       "evidence_faces":[
+         {"id":"avail-probe","face":"availability","target":"publish-api","method":"curl -I https://api.example/publish",
+          "anchor":"rc=7;ts=2026-12-01T00:00:00Z;scope=session;out_sha=deadbeef;out_lines=1","status":"UNREACHABLE"},
+         {"id":"avail-doc","face":"availability","target":"publish-api","method":"probe:https://docs.example/api:10",
+          "anchor":"class=doc;src=https://docs.example/api:10;verified=1;ts=2026-12-01T00:00:01Z;rc=0;scope=global;out_sha=cafebabe;out_lines=1;hash_algo=sha256",
+          "status":"REACHABLE"},
+       ]}
+open(os.path.join(d,"plan-state.json"),"w",encoding="utf-8").write(json.dumps(doc,ensure_ascii=False))
+PY83
+printf '## Actions\n- 发布接口不存在 [avail:publish-api|session]\n' > "$P83/progress.md"
+run_gate "$P83" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A8'; then
+  ok 83 "A8: method非doc:前缀但verified=1 → FAIL A8（须doc:前缀）"
+else
+  bad 83 "A8 method非doc:前缀应FAIL rc=$RC out=$OUT"
+fi
+
+# ── AC-84 A8弱否定: "sessions.json 不存在" 无能力名词 → 不触发A8（no-claim）──
+# What: "不存在" 是弱否定词，同文无能力名词；availability 探测记录仍满足 A1-A7，
+#       但该行不构成能力否定断言，整门应 no-claim PASS（而非旧版误触发 A8）。
+P84="$WORK/p84"; mkplan "$P84" session UNREACHABLE session
+printf '## Actions\n- 当前 sessions.json 不存在，无需迁移 [avail:avail-x|session]\n' > "$P84/progress.md"
+run_gate "$P84" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
+  ok 84 "A8弱否定无能力名词(sessions.json不存在) → no-claim"
+else
+  bad 84 "应no-claim rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
+fi
+
+# ── AC-85 A8: "该 API 不支持发布" + probe-only → FAIL A8 ─────────────────────
+P85="$WORK/p85"; mkplan "$P85" publish-api UNREACHABLE session
+printf '## Actions\n- 该 API 不支持发布 [avail:avail-x|session]\n' > "$P85/progress.md"
+run_gate "$P85" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A8'; then
+  ok 85 "A8: 该API不支持发布+probe-only → FAIL A8"
+else
+  bad 85 "A8未触发 rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
+fi
+
+# ── AC-86 A8: "发布接口不存在" + probe-only → FAIL A8 ────────────────────────
+P86="$WORK/p86"; mkplan "$P86" publish-api UNREACHABLE session
+printf '## Actions\n- 发布接口不存在 [avail:avail-x|session]\n' > "$P86/progress.md"
+run_gate "$P86" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A8'; then
+  ok 86 "A8: 发布接口不存在+probe-only → FAIL A8"
+else
+  bad 86 "A8未触发 rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
+fi
+
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

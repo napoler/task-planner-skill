@@ -14,7 +14,7 @@
 set -u
 
 # 单一数值源：纪元+1 或授权新键只改这里，禁止脚本内再写死。
-PLAN_EPOCH_MAX=120
+PLAN_EPOCH_MAX=121
 PLAN_CONFIG_KEY_COUNT=55
 
 # plan_epoch_window — 输出不含前导 `1-` 的正则备选体，覆盖 80..PLAN_EPOCH_MAX。

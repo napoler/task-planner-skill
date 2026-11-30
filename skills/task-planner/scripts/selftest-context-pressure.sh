@@ -103,7 +103,7 @@ fi
 
 # CP-07 [2026-11-28 FIX-1（模式 A，SKILL 瘦身后纪元演进）] SKILL 全集纪元锚匹配当前索引，并保留卫星路由表/Rule 80 触点锚；Rule 69 归属检查改为卫星路由表 discipline 行含 "69".
 c1=$(grep -cE "$(plan_epoch_regex)" "$SKILL_MD")
-c2=$(grep -cE "Rules 1-117|Rules 1-120|Rules $(plan_epoch_regex) 全集|$(plan_epoch_regex) 全集" "$SKILL_MD")
+c2=$(grep -cE "Rules 1-117|Rules 1-121|Rules $(plan_epoch_regex) 全集|$(plan_epoch_regex) 全集" "$SKILL_MD")
 c3=$(grep -cE '^\| task-discipline \|' "$SKILL_MD")
 # [2026-11-28 FIX-1] Rule 69 不再在 SKILL.md 正文露出，改为检查卫星路由表 discipline 行是否包含 69
 disc_row=$(grep -E '^\| task-discipline \|' "$SKILL_MD" | head -1)

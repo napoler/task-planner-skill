@@ -173,23 +173,24 @@ EOF
 printf 'x\ny\nz\nw\n' > "$C5C/plan/findings.md"
 printf 'a\nb\nc\nd\n' > "$C5C/plan/progress.md"
 : > "$C5C/plan/subagent-state/01-explore.md"
-# [2026-11-30 T5 隔离] AVAIL_GATE_SKIP=1：check-complete 现已接入可用性断言门（Rule 97.8），
-# T5 夹具 plan 文本命中词表且无探测证据会被该门抢先 exit 1，污染 git-baseline 3-file 门断言。
-# T5 系列只验证 git-baseline 门语义，故注入官方逃生口隔离跨门耦合；可用性门本体由
-# selftest-availability-claims.sh 单独覆盖，此处不改门实现。
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn AVAIL_GATE_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
+# [2026-11-30 T5 隔离] check-complete 现接入三道跨域门：可用性断言门（Rule 97.8）、决策证据门、
+# 调研权重门。T5 夹具 plan 文本命中这些门的断言面会被抢先 exit 1，污染 git-baseline 3-file 门断言。
+# T5 系列只验证 git-baseline 门语义，故注入三门官方逃生口（AVAIL_GATE_SKIP / DECISION_GATE_SKIP /
+# RESEARCH_FOOTING_SKIP）隔离跨门耦合；三门本体分别由 selftest-availability-claims.sh /
+# selftest-decision-evidence.sh / selftest-research-footing.sh 单独覆盖，此处不改门实现。
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'B9' && ok "T5e check-complete 无侧车 → rc=1 + B9 提示" || bad "T5e check-complete 无侧车 (rc=$RC)"
 run bash "$GB" snapshot "$C5C/plan" --repo "$C5C/repo"
 del_line "$C5C/repo/facts.md" '数据库使用 PostgreSQL 15'
 run bash "$GB" diff "$C5C/plan" --final --repo "$C5C/repo"
 # 先确认夹具本体会过全门链（关掉 GIT 门 rc=0），避免把其它门失败误算到 GIT 门上
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off AVAIL_GATE_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 0 ] && ok "T5f check-complete 夹具本体门链通过（GIT 门 off 对照）" || bad "T5f check-complete 夹具本体 (rc=$RC)"
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn AVAIL_GATE_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 1 ] && ok "T5g check-complete 有未处置 rc=1 → 终验 exit 1" || bad "T5g check-complete 未处置 (rc=$RC)"
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=warn AVAIL_GATE_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=warn AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 0 ] && ok "T5h check-complete warn 档不阻断" || bad "T5h check-complete warn 档 (rc=$RC)"
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off AVAIL_GATE_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q 'SKIP off' && ok "T5i check-complete off 档 SKIP" || bad "T5i check-complete off 档 (rc=$RC)"
 
 # ── T6 restore：逐字节还原 / 真索引与 HEAD 不变 / 自动 pre-restore 检查点 ────

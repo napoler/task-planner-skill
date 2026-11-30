@@ -33,6 +33,8 @@
 #      - 会话断言 [avail:x|session]+ 记录 scope=global  → 允许（全局探针可支撑会话级陈述）
 #   A6 能力否定无据：状态 × 判词族矩阵（见下方 STATE_VERDICT_MATRIX 注释）
 #   A7 判词与证据矛盾：REACHABLE 证据却写能力否定判词
+#   A8 能力否定（接口不存在/不支持/未实现等）须有权威来源证据：同 target 至少一条
+#      class=doc|spec 且 verified=1 的 evidence_faces 记录；否则 FAIL。运行时 probe 不足以证明能力不存在。
 # 只告警不拦（W 档）:
 #   W1 记录 status 为 UNREACHABLE/NO_CREDENTIAL 且同段用了替代手段（WebFetch/curl/wget/requests）
 #      却没有「替代/降级/fallback」字样 → 替代手段冒名风险
@@ -58,6 +60,8 @@
 #   UNVERIFIED      | FAIL A6                   | FAIL A6（未验证≠不可用/阻塞）   | N/A
 #   说明: "能力否定"判词族 = GLOBAL_WORDS ∪ BLOCK_WORDS ∪ NEGATION_RE_WORDS 命中。
 #         NO_CREDENTIAL 只放行凭证/权限类表述；任何能力否定词命中即 A6。
+#   A8（独立于状态矩阵）: 命中 CAPABILITY_NEGATION_WORDS 的断言，须另有同 target 的
+#         class=doc|spec 且 verified=1 证据；probe-only 不足。
 
 set -uo pipefail
 
@@ -85,12 +89,12 @@ import json, os, re, sys
 plan_dir, mode = sys.argv[1], sys.argv[2]
 
 # 扫描面 = 「关于现实世界的陈述」所在载体：执行记录（progress）、交付报告（delivery-summary）、
-# 任务内报告（reports/，有界递归深度<=2）。Why: task_plan/findings/verification 里的 R/Goal/VC
-# 是「计划规格」，描述问题本身不是对现实的断言——把规格面算进来会大面积误报（本任务自测实测 15 处假阳性）。
-# 需要连规格面一起扫时用 AVAIL_GATE_SCAN_SPEC=1。
-_targets = ["progress.md", "delivery-summary.md"]
+# 调研发现（findings.md）、任务内报告（reports/，有界递归深度<=2）。
+# Why: findings.md 记录调研结论，也可能写出未锚定的“不可用”断言；默认纳入扫描面。
+# task_plan/verification 仍是规格面，默认不扫；需要连规格面一起扫时用 AVAIL_GATE_SCAN_SPEC=1。
+_targets = ["progress.md", "delivery-summary.md", "findings.md"]
 if os.environ.get("AVAIL_GATE_SCAN_SPEC", "0") == "1":
-    _targets += ["task_plan.md", "findings.md", "verification.md"]
+    _targets += ["task_plan.md", "verification.md"]
 candidates = [os.path.join(plan_dir, n) for n in _targets]
 reports = os.path.join(plan_dir, "reports")
 if os.path.isdir(reports) and os.environ.get("AVAIL_GATE_SCAN_REPORTS", "1") != "0":
@@ -128,6 +132,53 @@ AUTH_WORDS = (
     # 2026-11-30 扩容：英文化权限拒绝
     "permission denied", "unauthorized", "forbidden",
 )
+# CAPABILITY_NEGATION（A8，2026-11-30）：能力否定判词——声称"接口/能力不存在或不支持"。
+# 这类断言不能仅凭一次运行时 probe 失败得出结论；必须有权威文档/规范证据（class=doc|spec, verified=1）。
+# 与"运行时不可用/超时/被阻塞"不同，后者继续只需 probe。集中常量，可扩展。
+#
+# 2026-11-30 修 3：拆分强/弱否定，降低“普通事实不存在”误伤。
+# - 强否定短语：无条件算能力否定（本身已带能力语义或明确否定能力）。
+# - 弱否定词：仅当与能力名词在同一列表项/段正文同现时才算能力否定。
+#   能力名词表限正文证据，不得用 target 名称（如 publish-api 含 api）充当证据。
+CAPABILITY_NEGATION_STRONG = (
+    "未实现",
+    "无此接口",
+    "没有此接口",
+    "没有该接口",
+    "无此能力",
+    "未提供该接口",
+    "not supported",
+    "not implemented",
+    "no such endpoint",
+    "does not exist",
+)
+CAPABILITY_NEGATION_WEAK = (
+    "不存在",
+    "不支持",
+)
+CAPABILITY_NOUN_RE = re.compile(
+    r"接口|API|api|能力|endpoint|方法|功能|命令|参数|端点|SDK|协议",
+)
+
+def _capability_negation_hits(line):
+    """Return (hits, weak_without_noun). weak hits only count when co-occurring with capability noun in same text."""
+    text = str(line or "")
+    lower = text.lower()
+    hits = []
+    seen = set()
+    for w in CAPABILITY_NEGATION_STRONG:
+        lw = w.lower()
+        if lw in lower and lw not in seen:
+            seen.add(lw)
+            hits.append(w)
+    has_cap_noun = bool(CAPABILITY_NOUN_RE.search(text))
+    for w in CAPABILITY_NEGATION_WEAK:
+        lw = w.lower()
+        if lw in lower and has_cap_noun and lw not in seen:
+            seen.add(lw)
+            hits.append(w)
+    return hits
+
 # NEGATION_RE_WORDS (M13/D): 需要词边界/语境约束的否定词（避免 download/shutdown 误命中）
 # 每条: (compiled_regex, display_label, kind)
 # kind="plain" 按词边界直接命中；kind="down" 需状态语境（D: 路径/标识符不命中）。
@@ -212,9 +263,33 @@ def _parse_ts(anchor_str):
     return m.group(1) if m else ""
 
 
+def _parse_class(anchor_str):
+    m = re.search(r"(?:^|;)class=([^;]*)", str(anchor_str or ""))
+    return m.group(1).strip().lower() if m else ""
+
+
+def _parse_verified(anchor_str):
+    """Parse verified field from anchor.
+
+    What: only accepts literal '1' as verified=True; '0'/other/absent as not verified.
+    Why:  A8 要求权威来源证据必须明确 verified=1；接受 true/yes 会弱化证据契约，
+          让未按 cite-source 规范写入的记录混入。
+    """
+    m = re.search(r"(?:^|;)verified=([^;]*)", str(anchor_str or ""))
+    if not m:
+        return None
+    v = m.group(1).strip().lower()
+    if v == "1":
+        return True
+    if v in ("0", "false", "no", "true", "yes"):
+        return False
+    return None
+
+
 # 记录索引：by_id 精确；by_target 取 ts 最新（兼容 [avail:<target>]）
 records_by_id = {}
 records_by_target = {}
+records_by_target_all = {}  # target -> [records]，用于 A8（同 target 可能有 probe + doc 多条记录）
 for item in doc.get("evidence_faces") or []:
     if not isinstance(item, dict) or item.get("face") != "availability":
         continue
@@ -227,6 +302,7 @@ for item in doc.get("evidence_faces") or []:
         prev = records_by_target.get(tgt)
         if prev is None or _parse_ts(prev.get("anchor")) <= ts:
             records_by_target[tgt] = item
+        records_by_target_all.setdefault(tgt, []).append(item)
 
 
 def resolve_anchor(aid):
@@ -335,7 +411,8 @@ def line_neg_hits(line, prev_line="", next_line=""):
         if w not in seen:
             seen.add(w)
             cap_dedup.append(w)
-    return hit_global, hit_block, hit_auth, hit_negation, cap_dedup
+    cap_neg_dedup = _capability_negation_hits(line)
+    return hit_global, hit_block, hit_auth, hit_negation, cap_dedup, cap_neg_dedup
 
 
 # N3: 一次扫描预计算每行元数据与列表项 block
@@ -346,7 +423,7 @@ class LineInfo:
     __slots__ = ('raw', 'in_fence', 'is_code', 'is_exempt', 'is_blank',
                  'is_list', 'list_indent', 'block_id', 'eligible_anchor_source',
                  'anchors', 'hit_global', 'hit_block', 'hit_auth', 'hit_negation',
-                 'cap_words', 'is_claim')
+                 'cap_words', 'cap_neg_words', 'is_claim')
     def __init__(self, raw):
         self.raw = raw
         self.in_fence = False
@@ -363,6 +440,7 @@ class LineInfo:
         self.hit_auth = False
         self.hit_negation = False
         self.cap_words = []
+        self.cap_neg_words = []
         self.is_claim = False
 
 
@@ -460,10 +538,11 @@ def precompute(lines):
         info.anchors = ANCHOR_RE.findall(raw)
         prev_raw = infos[i - 1].raw if i > 0 else ""
         next_raw = infos[i + 1].raw if i + 1 < n else ""
-        hg, hb, ha, hn, cap = line_neg_hits(raw, prev_raw, next_raw)
+        hg, hb, ha, hn, cap, cap_neg = line_neg_hits(raw, prev_raw, next_raw)
         info.hit_global, info.hit_block, info.hit_auth, info.hit_negation = hg, hb, ha, hn
         info.cap_words = cap
-        info.is_claim = bool(hg or hb or ha or hn)
+        info.cap_neg_words = cap_neg
+        info.is_claim = bool(hg or hb or ha or hn or cap_neg)
         info.eligible_anchor_source = True
 
     return infos, block_members
@@ -604,11 +683,38 @@ for path in candidates:
                 continue
 
             rec_scope = scope_val
+            rec_target = str(rec.get("target") or "").strip()
             hit_global = info.hit_global
             hit_block = info.hit_block
             hit_auth = info.hit_auth
             hit_negation = info.hit_negation
             cap_neg = bool(hit_global or hit_block or hit_negation)
+            cap_neg_claim = info.cap_neg_words  # A8: 能力否定词命中（强否定无条件；弱否定需同文能力名词）
+
+            # A8: 能力否定（接口不存在/不支持/未实现等）须有权威来源证据。
+            # 同 target 至少一条 class=doc|spec 且 verified=1 的 evidence_faces 记录；
+            # 且 method 非空并含 "doc:" 前缀（cite-source 写入形态 method=doc:<src>）。
+            # 运行时 probe-only 不足以证明能力不存在。运行时不可用类（不可用/失败/超时/被阻塞）不受 A8 约束。
+            # 弱否定词（不存在/不支持）仅在同文出现能力名词时才触发；target 名称不计为能力名词证据。
+            if cap_neg_claim:
+                tgt_records = records_by_target_all.get(rec_target, [])
+                has_authoritative = False
+                for tr in tgt_records:
+                    tr_anchor = str(tr.get("anchor") or "")
+                    tr_class = _parse_class(tr_anchor)
+                    tr_verified = _parse_verified(tr_anchor)
+                    tr_method = str(tr.get("method") or "").strip()
+                    method_ok = bool(tr_method) and tr_method.startswith("doc:")
+                    if tr_class in ("doc", "spec") and tr_verified is True and method_ok:
+                        has_authoritative = True
+                        break
+                if not has_authoritative:
+                    fails.append(
+                        f"{where} A8 能力否定须持权威来源（官方文档/接口规范）证据；"
+                        f"一次运行时失败不足以证明能力不存在。"
+                        f"修法：cite-source.sh --class doc --src <文档:行|URL> "
+                        f"(target={rec_target}, hit={','.join(cap_neg_claim[:4])}, requires verified=1+method=doc:<src>)"
+                    )
 
             # A5: scope 越级（结构化唯一规则，无散文推断）
             #   全局断言 [avail:x]         + record scope=session → FAIL
@@ -641,7 +747,10 @@ for path in candidates:
                     )
 
             # A7: REACHABLE 与否定判词矛盾
-            if status == "REACHABLE" and (hit_global or hit_block or hit_negation):
+            # A8 doc/spec 引用记录的 REACHABLE 表示"文档可取证"，不表示"通道可用"，
+            # 因此不与能力否定判词冲突（doc 反而可能支撑"接口不存在"）。
+            rec_class = _parse_class(anchor)
+            if status == "REACHABLE" and rec_class not in ("doc", "spec") and (hit_global or hit_block or hit_negation):
                 fails.append(
                     f"{where} A7 判词与证据矛盾：[avail:{aid}] 探测结果 REACHABLE（通道可用），"
                     f"正文却称不可用/阻塞——先改正文或重探"
