@@ -1783,7 +1783,23 @@ def _git_commit_gate_check(plan: Path, doc: dict, phase_id: str) -> int:
         print(f"planctl: [git-commit-gate] SKIP: git status rc={r.returncode}", file=sys.stderr)
         return 0
 
-    dirty_lines = [ln for ln in r.stdout.splitlines() if ln.strip()]
+    def _is_machine_artifact(ln: str) -> bool:
+        """[2026-12-01] 与 git-baseline.sh commit 的排除口径一致：
+        planctl .history 自动备份 / attest 缓存 / 基线报告 / diff manifest 属机器自产物，
+        plan-commit 不会提交它们；若门把它们计入，会造成「提交后仍判脏」的死锁。"""
+        p = ln[3:] if len(ln) > 3 else ln
+        if " -> " in p:
+            p = p.split(" -> ", 1)[1]
+        return (
+            "/.history/" in p or p.startswith(".history/")
+            or "/.attest-cache/" in p or p.startswith(".attest-cache/")
+            or p.endswith("/.git-baseline-report.md") or p.endswith("/.diff-manifest.json")
+        )
+
+    dirty_lines = [
+        ln for ln in r.stdout.splitlines()
+        if ln.strip() and not _is_machine_artifact(ln)
+    ]
     if not dirty_lines:
         return 0
 
