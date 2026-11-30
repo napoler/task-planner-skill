@@ -1,0 +1,45 @@
+[verify] ✓ canonical source exists at /mnt/data/dev/task-planner-skill/skills/task-planner (git repo)
+[verify] ✓ claude-code stub thin-shell static content matches canonical (/home/terry/.claude/skills/task-planner)
+[verify] ✓ zcode stub thin-shell static content matches canonical (/home/terry/.zcode/skills/task-planner)
+[verify] ✓ opencode stub thin-shell static content matches canonical (/home/terry/.config/opencode/skills/task-planner)
+[verify] ✓ cursor stub thin-shell static content matches canonical (/home/terry/.cursor/skills/task-planner)
+[verify] ✓ agents stub thin-shell static content matches canonical (/home/terry/.agents/skills/task-planner)
+[verify] ✓ claude-code scripts: no hardcoded paths (env-fallback chains whitelisted)
+[verify] ✓ zcode scripts: no hardcoded paths (env-fallback chains whitelisted)
+[verify] ✓ opencode scripts: no hardcoded paths (env-fallback chains whitelisted)
+[verify] ✓ cursor scripts: no hardcoded paths (env-fallback chains whitelisted)
+[verify] ✓ agents scripts: no hardcoded paths (env-fallback chains whitelisted)
+[verify] ✓ claude-code SKILL.md is thin shell (4010 bytes)
+[verify] ✓ zcode SKILL.md is thin shell (3718 bytes)
+[verify] ✓ opencode SKILL.md is thin shell (5256 bytes)
+[verify] ✓ cursor SKILL.md is thin shell (5129 bytes)
+[verify] ✓ agents SKILL.md is thin shell (5129 bytes)
+[verify] ✗ check-complete.sh returned non-zero
+[verify] ✓ check-doc-sync.sh runs OK (exit=0)
+[verify] ✓ external references migrated to env-var form
+[verify] ✓ Claude Code: hooks registered in /home/terry/.claude/settings.local.json
+[verify] ✓ ZCode: hooks registered in /home/terry/.zcode/cli/config.json (command paths exist)
+[verify] · ZCode: /home/terry/.zcode/cli/config.json missing Stop event (hint only, platform-dependent)
+[verify] ✓ opencode: hooks declared in SKILL.md frontmatter
+[verify] ✓ cursor: hooks declared in SKILL.md frontmatter
+[verify] ✓ agents: step-baseline registry skills installed at top-level
+[verify] ✓ claude-code: step-baseline registry skills installed at top-level
+[verify] ✓ zcode: step-baseline registry skills installed at top-level
+[verify] ✓ cursor: step-baseline registry skills installed at top-level
+[verify] ✓ opencode: step-baseline registry skills installed at top-level
+[verify] ✓ check-delegation.sh exists and is executable
+[verify] ✓ allow-direct.sh exists and is executable
+[verify] ✓ selftest-delegation.sh exists and is executable
+[verify] ✓ selftest-methodology.sh exists and is executable
+[verify] ✓ subagent-fallback.sh exists and is executable
+[verify] ✓ config.json provider_fallback key present
+[verify] ✓ zcode-sp-inject.sh exists and is executable at canonical scripts/
+[verify] ✓ claude-code deploy: zcode-sp-inject.sh in sync with canonical
+[verify] ✓ zcode deploy: zcode-sp-inject.sh in sync with canonical
+[verify] ✓ opencode deploy: zcode-sp-inject.sh in sync with canonical
+[verify] ✓ cursor deploy: zcode-sp-inject.sh in sync with canonical
+[verify] ✓ agents deploy: zcode-sp-inject.sh in sync with canonical
+
+[verify] summary: 39 pass / 1 fail
+[verify] FAILED checks:
+  - check-complete.sh returned non-zero

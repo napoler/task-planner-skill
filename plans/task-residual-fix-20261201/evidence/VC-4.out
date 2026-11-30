@@ -1,0 +1,4 @@
+# [run-verification] VC-4 | 2026-11-30T18:50:04Z | cmd: bash skills/task-planner/scripts/selftest-decision-evidence.sh 2>&1 | tail -1 | grep -q PASS=22 && bash skills/task-planner/scripts/selftest-research-footing.sh 2>&1 | tail -1 | grep -q PASS=27 && bash skills/task-planner/scripts/selftest-availability-claims.sh 2>&1 | tail -1 | grep -q PASS=88
+# ---- stdout/stderr ----
+
+# exit=0

@@ -1,0 +1,6 @@
+# [run-verification] VC-6 | 2026-11-30T18:30:04Z | cmd: grep -c 1-120 AGENTS.md; grep -c 1-121 AGENTS.md
+# ---- stdout/stderr ----
+0
+2
+
+# exit=0

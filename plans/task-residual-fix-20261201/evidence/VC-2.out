@@ -1,0 +1,9 @@
+# [run-verification] VC-2 | 2026-11-30T18:50:03Z | cmd: grep -n 规则 98/97.8 skills/task-planner/scripts/check-complete.sh; grep -n 活动计划确认后 skills/task-planner/scripts/check-complete.sh
+# ---- stdout/stderr ----
+grep: 98/97.8: No such file or directory
+skills/task-planner/scripts/check-complete.sh:791:# 「Batch Report」字样也不强制 8 字段（提及字样常出现在规则引用中, 非真批量任务）。
+skills/task-planner/scripts/check-complete.sh:988:        # 2) 全 complete 且 delegation_rate < floor → exit 1(规则底线)
+skills/task-planner/scripts/check-complete.sh:1905:                    # — 显式缩水 = 完成度只能 PARTIAL(终验规则「R uncovered→PARTIAL 列明」)
+457:#       被写成「浏览器不可用」）。在活动计划确认后、其余簿记门前，避免被后续 skip 绕过。
+
+# exit=0

@@ -1,0 +1,10 @@
+.zcode/plan-templates/knowledge-brief.md	logic
+CHANGELOG.md	language
+CONTRIBUTING_zh.md	logic
+plans/task-residual-fix-20261201/findings.md	language
+plans/task-residual-fix-20261201/knowledge-brief.md	logic
+plans/task-residual-fix-20261201/plan-state.json	language
+plans/task-residual-fix-20261201/task_plan.md	language
+skills/task-planner/references/critical-rules.md	safety
+skills/task-planner/scripts/check-drift.sh	language
+skills/task-planner/scripts/run-selftests.sh	naming

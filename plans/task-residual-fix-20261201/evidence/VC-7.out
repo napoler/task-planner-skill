@@ -1,0 +1,10 @@
+# [run-verification] VC-7 | 2026-11-30T18:30:04Z | cmd: grep -c TOP0 skills/task-planner/lib/install-stub.sh; grep -c TOP0 ~/.zcode/skills/task-planner/SKILL.md ~/.claude/skills/task-planner/SKILL.md ~/.config/opencode/skills/task-planner/SKILL.md ~/.cursor/skills/task-planner/SKILL.md ~/.agents/skills/task-planner/SKILL.md
+# ---- stdout/stderr ----
+7
+/home/terry/.zcode/skills/task-planner/SKILL.md:2
+/home/terry/.claude/skills/task-planner/SKILL.md:2
+/home/terry/.config/opencode/skills/task-planner/SKILL.md:2
+/home/terry/.cursor/skills/task-planner/SKILL.md:2
+/home/terry/.agents/skills/task-planner/SKILL.md:2
+
+# exit=0

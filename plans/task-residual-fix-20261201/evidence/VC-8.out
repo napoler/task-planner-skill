@@ -1,0 +1,5 @@
+# [run-verification] VC-8 | 2026-11-30T18:30:04Z | cmd: bash skills/task-planner/scripts/run-selftests.sh --fresh | tail -1
+# ---- stdout/stderr ----
+Total: 129 PASS=129 FAIL=0 (run=129 reused=0)
+
+# exit=0

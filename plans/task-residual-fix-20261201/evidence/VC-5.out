@@ -1,0 +1,6 @@
+# [run-verification] VC-5 | 2026-11-30T18:30:04Z | cmd: bash skills/task-planner/scripts/selftest-rule-121-karpathy.sh 2>&1 | tail -2
+# ---- stdout/stderr ----
+R121-17 PASS mutation 负控制通过：六原则作为整体优先→部分优先 后 FAIL，原文件 PASS
+Total: 17 PASS=17 FAIL=0
+
+# exit=0

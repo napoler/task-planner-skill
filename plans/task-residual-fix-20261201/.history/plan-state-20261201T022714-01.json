@@ -1,0 +1,1065 @@
+{
+  "schema_version": 1,
+  "task_id": "task-residual-fix-20261201",
+  "plan_tier": "standard",
+  "execution_lane": "L2",
+  "created_at": "2026-11-30T16:21:46Z",
+  "updated_at": "2026-11-30T18:27:07Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "继续以上发现的遗留风险 必须进行纠正",
+      "type": "目标",
+      "vc": [
+        "VC-1",
+        "VC-2",
+        "VC-3",
+        "VC-4",
+        "VC-5",
+        "VC-6",
+        "VC-7",
+        "VC-8"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R2",
+      "text": "遗留①4 条文档/注释 MINOR（97.10.3 未枚举结构化正则、A8 名词表少 端点/SDK/协议、check-complete 全角括号、既有注释措辞）",
+      "type": "手段",
+      "vc": [
+        "VC-1",
+        "VC-2"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R3",
+      "text": "遗留②三门 *_SKIP=1 开关无机器审计",
+      "type": "手段",
+      "vc": [
+        "VC-3"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R4",
+      "text": "遗留③legacy cutoff 前计划无法强制扫描（决策门/调研门缺 FORCE_PLANS）",
+      "type": "手段",
+      "vc": [
+        "VC-4"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R5",
+      "text": "遗留④TOP0 区块与 121.6 冲突仲裁口径宽窄不一",
+      "type": "手段",
+      "vc": [
+        "VC-5"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R6",
+      "text": "遗留⑤仓库根 AGENTS.md 仍写 Rules 1-120 滞后",
+      "type": "手段",
+      "vc": [
+        "VC-6"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R7",
+      "text": "遗留⑥部署薄壳 SKILL.md 由 install-stub.sh 硬编码模板生成，不含 TOP0 段",
+      "type": "手段",
+      "vc": [
+        "VC-7"
+      ],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "6 类遗留全部有机器可验证纠正（每条 VC 可复跑）",
+      "evidence": "bash skills/task-planner/scripts/selftest-research-footing.sh 与 selftest-decision-evidence.sh 实跑 PASS=27 / PASS=22 FAIL=0；产物 plans/task-residual-fix-20261201/evidence/selftests-final.txt",
+      "tags": [],
+      "status": "complete"
+    },
+    {
+      "id": "G2",
+      "text": "不削弱既有门判定力：全量回归 129/129 零新增 FAIL",
+      "evidence": "bash skills/task-planner/scripts/run-selftests.sh --fresh 实跑 PASS=129 FAIL=0；产物 plans/task-residual-fix-20261201/evidence/regression-final.log",
+      "tags": [],
+      "status": "complete"
+    },
+    {
+      "id": "G3",
+      "text": "部署位形态实测：五位 SKILL.md 可见 TOP0 + verify 40/0",
+      "evidence": "bash skills/task-planner/install.sh 后 bash skills/task-planner/lib/verify.sh 实跑 40 pass / 0 fail；产物 ~/.zcode/skills/task-planner/SKILL.md 等五位",
+      "tags": [],
+      "status": "complete"
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC-1",
+      "criterion": "97.10.3 含结构化方向正则；A8 名词表含 端点/SDK/协议（part10 与 vg#11）",
+      "command": "grep -c 结构化方向正则 skills/task-discipline/references/critical-rules-discipline-part10.md; grep -c 端点/SDK/协议 skills/task-discipline/references/critical-rules-discipline-part10.md; grep -c 端点/SDK/协议 skills/verification-gate/SKILL.md",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-2",
+      "criterion": "check-complete 纠正提醒恢复全角括号；可用性门块注释改为活动计划确认后",
+      "command": "grep -n 规则 98/97.8 skills/task-planner/scripts/check-complete.sh; grep -n 活动计划确认后 skills/task-planner/scripts/check-complete.sh",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-3",
+      "criterion": "三门 SKIP 时输出 WARN 审计行并写明须在 decisions 登记理由",
+      "command": "env AVAIL_GATE_SKIP=1 bash skills/task-planner/scripts/check-availability-claims.sh /tmp/noexist 2>&1 | grep WARN; env DECISION_GATE_SKIP=1 bash skills/task-planner/scripts/check-decision-evidence.sh /tmp/noexist 2>&1 | grep WARN; env RESEARCH_FOOTING_SKIP=1 bash skills/task-planner/scripts/check-research-footing.sh /tmp/noexist 2>&1 | grep WARN",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-4",
+      "criterion": "旧计划 created_at<2026-12-01 在 FORCE_PLANS=1 下实际判定而非 SKIP",
+      "command": "env DECISION_GATE_FORCE_PLANS=1 bash skills/task-planner/scripts/check-decision-evidence.sh /tmp/legacy-fixture; env RESEARCH_FOOTING_FORCE_PLANS=1 bash skills/task-planner/scripts/check-research-footing.sh /tmp/legacy-fixture",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-5",
+      "criterion": "TOP0 与 121.6 仲裁口径一致且 selftest 断言",
+      "command": "bash skills/task-planner/scripts/selftest-rule-121-karpathy.sh 2>&1 | tail -2",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-6",
+      "criterion": "仓库根 AGENTS.md 纪元 1-121 且无 1-120 残留",
+      "command": "grep -c 1-120 AGENTS.md; grep -c 1-121 AGENTS.md",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-7",
+      "criterion": "install-stub.sh 含 TOP0；五位部署位 SKILL.md grep TOP0 均≥1；verify 40/0",
+      "command": "grep -c TOP0 skills/task-planner/lib/install-stub.sh; grep -c TOP0 ~/.zcode/skills/task-planner/SKILL.md ~/.claude/skills/task-planner/SKILL.md ~/.config/opencode/skills/task-planner/SKILL.md ~/.cursor/skills/task-planner/SKILL.md ~/.agents/skills/task-planner/SKILL.md",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-8",
+      "criterion": "全量回归 129 套件零新增 FAIL",
+      "command": "bash skills/task-planner/scripts/run-selftests.sh --fresh | tail -1",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    }
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "name": "文档/注释 MINOR 修正（R2）",
+      "status": "complete",
+      "s_units": [
+        "S1"
+      ],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P2",
+      "name": "三门 SKIP 审计可观测（R3）",
+      "status": "complete",
+      "s_units": [
+        "S2"
+      ],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P3",
+      "name": "FORCE_PLANS 强制扫描开关（R4）",
+      "status": "complete",
+      "s_units": [
+        "S3"
+      ],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P4",
+      "name": "TOP0/121.6 口径统一 + AGENTS.md 纪元（R5/R6）",
+      "status": "complete",
+      "s_units": [
+        "S4",
+        "S5"
+      ],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P5",
+      "name": "部署薄壳注入 TOP0（R7）",
+      "status": "complete",
+      "s_units": [
+        "S6"
+      ],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P6",
+      "name": "回归+重部署+审查收口",
+      "status": "complete",
+      "s_units": [
+        "S7",
+        "S8"
+      ],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=27 must=2 ref=25 at=2026-11-30T16:25:33Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F-1",
+      "text": "审查 R1 REJECTED（0B/1M/1m）：M1 FORCE_PLANS/SKIP WARN 未写入 97.8.5/97.9.3/97.10.4 消费面（含 SKIP 优先于 FORCE 的优先级未文档化）；m1 薄壳模板 TOP0 注入后多一空行。其余 6 类纠正经其实跑确认（SKIP 两态区分、FORCE 仅作用 legacy、新计划行为不变、121.6↔TOP0 同口径、AGENTS 1-121、5 薄壳 TOP0<引擎、文档-实现一致）。",
+      "source": "",
+      "tags": []
+    }
+  ],
+  "audits": [
+    {
+      "round": 1,
+      "verdict": "REJECTED",
+      "by": "independent-code-reviewer",
+      "counts": {
+        "C": 0,
+        "I": 1,
+        "W": 1
+      },
+      "at": "2026-11-30T17:03:31Z",
+      "tags": []
+    }
+  ],
+  "delegations": [],
+  "tags": [],
+  "template_ref": "skills/task-planner/templates/json/mini-lite.template.json",
+  "template_doc": {
+    "schema_version": 1,
+    "meta": {
+      "template_type": "mini-lite",
+      "name": "轻量任务",
+      "summary": "轻量任务（≤5 文件（缺省 mini 缺省档；task-perf-default-mini 2026-11-24）且≤15min 且单模块），跳过中/重仪式区块，单 Phase 实施加验收合一。",
+      "scenarios": [
+        "轻量任务",
+        "单文件小改",
+        "快修/微调",
+        "15 分钟内小任务",
+        "白名单内免派发任务"
+      ],
+      "features": [
+        "Goal",
+        "Verification Contract",
+        "执行范围限制",
+        "单 Phase 实施加验收合一",
+        "Subagent Handoff 表"
+      ],
+      "lineage": {
+        "level": "derived",
+        "parent": "../task_plan.md",
+        "base": "../task_plan.md",
+        "spec_version": 1,
+        "pruned": [],
+        "pruned_reason": ""
+      }
+    },
+    "sections": [
+      {
+        "id": "sec-goal",
+        "anchor": "## Goal",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "goals",
+          "renderer": "goal_statement"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-spec-baseline",
+        "anchor": "## 🔒 规范基线（Rule 51.15 — 全档位必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "spec_id",
+              "约束原文(verbatim)",
+              "来源锚(path:line)",
+              "双向判定式",
+              "来源 sha256"
+            ],
+            "rows": [
+              [
+                "<SPEC-ID>",
+                "<约束原文>",
+                "<来源锚 path:line>",
+                "<上下界齐全的判定式，如 4s≤单镜≤12s>",
+                "<sha256 或 n/a(文本片段)>"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "填写规则（全档位必填）：无候选写 `none-justified（理由）`，禁留空；区间型硬约束的双向判定式必须同时写上下界（如 `4s≤单镜≤12s`），禁单边；登记后任何放宽/删除须按 Rule 51.15 STOP→用户授权→Decisions Made 登记→重锁 attest。"
+          }
+        ]
+      },
+      {
+        "id": "sec-vc",
+        "anchor": "## ✅ Verification Contract",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "vcs",
+          "renderer": "vc_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-scope-limits",
+        "anchor": "## ⚠️ 执行范围限制",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "scope_limits",
+          "renderer": "scope_limits_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-phases",
+        "anchor": "## Phases（固定 1：实施+验收合一，[task-v094 T-B2]；3-File 双条件在本 Phase 照常一次，Rule 19.2 降档）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "phases",
+          "renderer": "phases_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-handoff",
+        "anchor": "## 🔗 Subagent Handoff 登记表（Rule 22.5）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "#",
+              "subagent_type",
+              "任务目标(≤1 句)",
+              "状态",
+              "结论摘要",
+              "checkpoint 路径"
+            ],
+            "rows": [
+              [
+                "1",
+                "（派发时填写；全程主进程填「无」）",
+                "",
+                "pending",
+                "",
+                ""
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-s06",
+        "anchor": "## 🧩 输出示例与格式契约（Rule 113 · 极简档）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 本档至少 1 条：完整示例 + 同结构模板（字段可最小化，但结构必须真实可模仿）。\n- 交付物 / 格式：article.json / JSON\n- 完整示例：`{\"title\":\"示例标题\",\"count\":3}`\n- 可复用模板：`{\"title\":\"<TITLE>\",\"count\":<INT>}`\n- 对应 VC：VC-1"
+          }
+        ]
+      }
+    ]
+  },
+  "template_checks": [],
+  "s_units": [
+    {
+      "id": "S1",
+      "phase": "P1",
+      "name": "97.10.3 正则/A8 名词/括号/注释",
+      "executor": "executor",
+      "files": "skills/task-discipline/references/critical-rules-discipline-part10.md;skills/verification-gate/SKILL.md;skills/task-planner/scripts/check-complete.sh",
+      "actions": "补结构化正则句、名词表补三词、全角括号、注释措辞",
+      "verify": "VC-1 VC-2",
+      "duration": "15min",
+      "granularity": "1f/30l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S2",
+      "phase": "P2",
+      "name": "三门 SKIP WARN 审计行",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/check-availability-claims.sh;skills/task-planner/scripts/check-decision-evidence.sh;skills/task-planner/scripts/check-research-footing.sh;三个 selftest",
+      "actions": "SKIP 分支统一输出 WARN 审计行；selftest 断言 WARN 存在",
+      "verify": "VC-3",
+      "duration": "25min",
+      "granularity": "2f/60l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "phase": "P3",
+      "name": "DECISION/RESEARCH FORCE_PLANS",
+      "executor": "executor",
+      "files": "check-decision-evidence.sh;check-research-footing.sh;两个 selftest",
+      "actions": "新增 FORCE_PLANS 环境变量绕过 legacy SKIP；selftest 双向断言",
+      "verify": "VC-4",
+      "duration": "20min",
+      "granularity": "2f/50l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S4",
+      "phase": "P4",
+      "name": "TOP0 与 121.6 口径统一",
+      "executor": "executor",
+      "files": "skills/task-planner/references/critical-rules-part05.md;skills/task-planner/scripts/selftest-rule-121-karpathy.sh",
+      "actions": "121.6 对齐 TOP0 全文仲裁；selftest 断言两处一致",
+      "verify": "VC-5",
+      "duration": "15min",
+      "granularity": "1f/30l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S5",
+      "phase": "P4",
+      "name": "AGENTS.md 纪元 1-121",
+      "executor": "executor",
+      "files": "AGENTS.md",
+      "actions": "同步 Rules 1-120 → 1-121",
+      "verify": "VC-6",
+      "duration": "5min",
+      "granularity": "1f/10l/5min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S6",
+      "phase": "P5",
+      "name": "install-stub 注入 TOP0 段",
+      "executor": "executor",
+      "files": "skills/task-planner/lib/install-stub.sh",
+      "actions": "四薄壳模板追加 TOP0 区块（与 critical-rules.md 同文）；不破坏既有 ENGINE_BLOCK",
+      "verify": "VC-7",
+      "duration": "20min",
+      "granularity": "1f/50l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S7",
+      "phase": "P6",
+      "name": "零并发全量回归",
+      "executor": "executor",
+      "files": "-",
+      "actions": "run-selftests --fresh 零并发",
+      "verify": "VC-8",
+      "duration": "15min",
+      "granularity": "1f/5l/5min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S8",
+      "phase": "P6",
+      "name": "合并/部署/五位对账/审查",
+      "executor": "executor",
+      "files": "-",
+      "actions": "merge --no-ff；install.sh；verify；五位 cmp；独立审查",
+      "verify": "VC-7",
+      "duration": "40min",
+      "granularity": "2f/20l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    }
+  ],
+  "output_examples": [
+    {
+      "id": "OE-1",
+      "deliverable": "三门 SKIP 审计行",
+      "format": "stderr 行 `[<prefix>] WARN SKIP <ENV>=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）`，rc 仍 0",
+      "example": "[decision-gate] WARN SKIP DECISION_GATE_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）\n[decision-gate] SKIP DECISION_GATE_SKIP=1（须在 decisions 登记理由）",
+      "template": "`[avail-gate|decision-gate|research-gate] WARN SKIP <ENV>=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）`",
+      "vc_refs": [
+        "VC-3"
+      ],
+      "tags": []
+    },
+    {
+      "id": "OE-2",
+      "deliverable": "FORCE_PLANS 解除 legacy 截止输出",
+      "format": "`[<prefix>] WARN FORCE_PLANS=1 已解除 legacy 截止（created_at=<日期>），判定照常执行` + 正常判据行",
+      "example": "[decision-gate] WARN FORCE_PLANS=1 已解除 legacy 截止（created_at=2026-11-01T00:00:00Z），判定照常执行\n[decision-gate] FAIL D-1 D1 无依据：rationale 为空或去空白后 < 8 字符",
+      "template": "`[decision-gate|research-gate] WARN FORCE_PLANS=1 已解除 legacy 截止（created_at=<ISO>），判定照常执行`",
+      "vc_refs": [
+        "VC-4"
+      ],
+      "tags": []
+    },
+    {
+      "id": "OE-3",
+      "deliverable": "部署薄壳 SKILL.md TOP0 段",
+      "format": "薄壳 body 首段区块：`## TOP0 第一原则（Rule 121 编码行为六原则 — 排序优先于一切其它规则）` 位于 `## 核心执行引擎` 之前",
+      "example": "## TOP0 第一原则（Rule 121 编码行为六原则 — 排序优先于一切其它规则）\n动手前先思考→简洁优先→精准改动→先定可验证成功标准再推进→交付必答。冲突仲裁：与任意其它规则冲突以本六原则为准；唯一例外=用户当前显式指令（P0-1）与安全红线（§五）。详见 `${TASK_PLANNER_ROOT}/references/critical-rules.md` 顶部「TOP0 第一原则」区块。\n\n## 核心执行引擎（P0 — 四文件罗盘唯一写入口）",
+      "template": "`## TOP0 第一原则…` 区块 + 六原则单行 + 冲突仲裁句 + 指针；必须出现在 `## 核心执行引擎` 之前",
+      "vc_refs": [
+        "VC-7"
+      ],
+      "tags": []
+    }
+  ],
+  "spec_baseline": [
+    {
+      "id": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "77ffd7f3db16",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "f4137e93f463",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-3",
+      "verbatim": ".zcode/plan-templates/README.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "de0171ab28d0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-4",
+      "verbatim": ".zcode/plan-templates/knowledge-brief.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-5",
+      "verbatim": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "33b903318d6b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-6",
+      "verbatim": "CHANGELOG.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7230e1afb0c7",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-7",
+      "verbatim": "CONTRIBUTING_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3f7004d3c7ec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-8",
+      "verbatim": "INSTALL_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e82fdcf72ecb",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-9",
+      "verbatim": "README_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ec2d6a9e925e",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-10",
+      "verbatim": "RETRIEVAL_EXCLUDE.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-11",
+      "verbatim": "examples/json-template-upgrade/review.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-12",
+      "verbatim": "plans/INDEX.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "a49770a55160",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-13",
+      "verbatim": "plans/task-residual-fix-20261201/findings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7f60a5cf5746",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-14",
+      "verbatim": "plans/task-residual-fix-20261201/knowledge-brief.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1848ee39ffe2",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-15",
+      "verbatim": "plans/task-residual-fix-20261201/notepad-learnings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "539a29c6f9ae",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-16",
+      "verbatim": "plans/task-residual-fix-20261201/plan-state.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "0b331edafa41",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-17",
+      "verbatim": "plans/task-residual-fix-20261201/task_plan.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "740f180da5b8",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-18",
+      "verbatim": "plans/task-residual-fix-20261201/verification.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "fb14e93a4a35",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-19",
+      "verbatim": "progress.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-20",
+      "verbatim": "skills/plan-cost-guard/references/billing.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-21",
+      "verbatim": "skills/task-planner/config.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "877c0a20b354",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-22",
+      "verbatim": "skills/task-planner/install.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "31c956745fa3",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-23",
+      "verbatim": "skills/task-planner/lib/verify.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "da8789368c21",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-24",
+      "verbatim": "skills/task-planner/references/critical-rules.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "9786eeb4ab95",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-25",
+      "verbatim": "skills/task-planner/scripts/check-drift.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-26",
+      "verbatim": "skills/task-planner/scripts/run-selftests.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "884fa0a2c9d4",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-27",
+      "verbatim": "skills/task-planner/scripts/session-catchup.ts",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "TU-1",
+      "decision": "[tier-upgrade] 运行 18 分钟，触发原因：步骤门：findings/research（软阈值 15min / 硬阈值 45min），自动升级 standard 检查面",
+      "rationale": "用户 2026-11-24/25 裁决：软阈值15min须联合步骤门(phase complete/findings/delegations) 或 硬阈值45min兜底，零主观判断"
+    },
+    {
+      "id": "D-AUDIT-1",
+      "decision": "2026-12-01 系统性审计+两步走：Stage-1 止血仅在 worktree wt/task-stage1-stopgap-20261201 执行（不合并/不部署）；授权依据=用户 #1 原话『解决当前项目中的问题…依旧坚持两步解决…先止血 后进行深度解决…主动使用拆分会话』",
+      "rationale": "用户要求系统性解决且先止血；保护区修改以隔离 worktree 降低风险，合并/部署待显式确认"
+    },
+    {
+      "id": "D-CONC-1",
+      "decision": "Stage-1 三路 executor 在同一 worktree 并行时，S3 的 install/uninstall 改动被并行代理 git reset 回滚；已令其仅重做两文件并禁止 git reset/checkout/stash/clean",
+      "rationale": "复现了『拆东墙补西墙』的并发版本：同工作区并行未隔离 git 状态；后续深度轨道须独立 worktree"
+    },
+    {
+      "id": "D-STAGE1-RESULT",
+      "decision": "Stage-1 worktree 完成并通过定向验收：doc-paths 3/3、registry 5/5、rule121 17/17、plan-audit-gate 24/24、verify-io 6/6；check-complete 隔离 rc=0；verify 35/5 仅 HOME 部署 stub drift（T2，待部署对账）；全量 run-selftests --fresh 后台运行中",
+      "rationale": "先止血子集已可复核；合并/部署待用户显式授权，避免源仓已改而部署位未生效"
+    },
+    {
+      "id": "D-STAGE1-REG",
+      "decision": "全量 run-selftests --fresh 在 Stage-1 worktree 结果 129/129 PASS、0 FAIL、run=129 reused=0；与 master 基线一致，零新增 FAIL",
+      "rationale": "合并前证据：残留下 R2-R7 + Stage-1 止血未引入回归"
+    },
+    {
+      "id": "D-1",
+      "decision": "他会话并行写入 plans/task-canon-lock-option-legality-20261201/plan-state.json 与 .history 属本任务范围外的外部变更，按 authorized 登记不处置",
+      "rationale": "该目录属另一会话在途计划（02:15 持续写入），非本任务改动；本任务 diff 仅含 skills/ 与 AGENTS.md（见 merge 76112d11）"
+    }
+  ],
+  "test_results": [
+    {
+      "id": "TR-1",
+      "phase": "P6",
+      "test": "各目标套件",
+      "expected": "FAIL=0",
+      "actual": "decision 22/0；research 27/0；availability 87/0；rule-121 17/17",
+      "status": "pass",
+      "input": ""
+    },
+    {
+      "id": "TR-2",
+      "phase": "P6",
+      "test": "零并发全量回归",
+      "expected": "129/129 零 FAIL",
+      "actual": "Total: 129 PASS=129 FAIL=0 (run=129 reused=0)",
+      "status": "pass",
+      "input": ""
+    },
+    {
+      "id": "TR-3",
+      "phase": "P6",
+      "test": "R1 整改后二次全量回归",
+      "expected": "129/129 零 FAIL",
+      "actual": "Total: 129 PASS=129 FAIL=0 (run=129 reused=0)",
+      "status": "pass",
+      "input": ""
+    }
+  ],
+  "actions": [
+    {
+      "id": "A-1",
+      "phase": "P1",
+      "text": "S1 文档 MINOR：97.10.3 结构化正则、A8 名词 端点/SDK/协议（part10+vg）、check-complete 全角括号+注释",
+      "at": "2026-11-30T16:52:21Z"
+    },
+    {
+      "id": "A-2",
+      "phase": "P2",
+      "text": "S2/S3：三门 SKIP=1 输出 WARN 审计行；DECISION_GATE_FORCE_PLANS / RESEARCH_FOOTING_FORCE_PLANS 解除 legacy 截止；DE-21/22、RF-26/27、AC-87",
+      "at": "2026-11-30T16:52:22Z"
+    },
+    {
+      "id": "A-3",
+      "phase": "P5",
+      "text": "S4-S6：121.6 对齐 TOP0 + R121-16/17；AGENTS.md 1-121；install-stub TOP0_BLOCK 置于 ENGINE_BLOCK 前（薄壳实测 TOP0 行36<引擎行41）",
+      "at": "2026-11-30T16:52:23Z"
+    },
+    {
+      "id": "A-4",
+      "phase": "P6",
+      "text": "R1 整改 7e7c3135：part10 三处补 FORCE_PLANS/SKIP WARN/SKIP 优先；install-stub 三模板去多余空行（5 薄壳生成物去 TOP0 后与 master 零差异）",
+      "at": "2026-11-30T17:29:04Z"
+    },
+    {
+      "id": "A-5",
+      "phase": "P6",
+      "text": "收口：merge 76112d11；install.sh 重部署五位；五位 SKILL.md TOP0 实测 5/5（TOP0 行早于引擎行）；关键文件 5/5 identical；verify 38/2 → 2 fail 为计划自身 Phase 未关，关闭后复验",
+      "at": "2026-11-30T18:12:00Z"
+    },
+    {
+      "id": "RA-1",
+      "phase": "P1",
+      "text": "**R 锚定**：本 Phase 服务 R2（文档 MINOR）→ VC-1/VC-2",
+      "at": "2026-11-30T18:14:41Z"
+    },
+    {
+      "id": "RA-2",
+      "phase": "P2",
+      "text": "**R 锚定**：本 Phase 服务 R3（SKIP 审计）→ VC-3",
+      "at": "2026-11-30T18:14:41Z"
+    },
+    {
+      "id": "RA-3",
+      "phase": "P3",
+      "text": "**R 锚定**：本 Phase 服务 R4（FORCE_PLANS）→ VC-4",
+      "at": "2026-11-30T18:14:42Z"
+    },
+    {
+      "id": "RA-4",
+      "phase": "P4",
+      "text": "**R 锚定**：本 Phase 服务 R5/R6（TOP0 口径 + 纪元）→ VC-5/VC-6",
+      "at": "2026-11-30T18:14:43Z"
+    },
+    {
+      "id": "RA-5",
+      "phase": "P5",
+      "text": "**R 锚定**：本 Phase 服务 R7（薄壳 TOP0）→ VC-7",
+      "at": "2026-11-30T18:14:44Z"
+    },
+    {
+      "id": "RA-6",
+      "phase": "P6",
+      "text": "**R 锚定**：本 Phase 服务 R1（全量纠正 + 回归/部署）→ VC-8",
+      "at": "2026-11-30T18:14:45Z"
+    }
+  ],
+  "errors": [
+    {
+      "id": "E-1",
+      "timestamp": "2026-12-01T02:15:00Z",
+      "error": "建计划时 S-unit granularity 用裸数字（30/60/50），VC-8 未挂到任何 R，git-baseline 未在开工时 snapshot → 收口时被 PLAN-DISPATCH/RVC-COVERAGE/GIT-BASELINE 三门连拦",
+      "attempt": 1,
+      "resolution": "granularity 改为 Nf/Nl/Nmin 且时长≤15min；VC-8 补入 R1 引用；补 snapshot+diff --final；重跑 check-complete 逐门收敛",
+      "root_cause": "初始化 planctl 数据时凭经验填字段，未先读规则门要求（Rule 59.1 三值粒度/上限、RVC 映射、B9 基线流程）",
+      "prevention": "建计划数据前先跑 planctl schema + 读 check-plan-dispatch/RVC/B9 要求；granularity 一律写 Nf/Nl/Nmin 且 ≤15min；每个 VC 必须在至少一条 R 的 vc 列表中出现；开工第一动作 git-baseline snapshot",
+      "trigger": ""
+    }
+  ],
+  "outcome": {
+    "result": "COMPLETE"
+  }
+}

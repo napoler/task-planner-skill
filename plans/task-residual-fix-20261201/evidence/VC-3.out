@@ -1,0 +1,7 @@
+# [run-verification] VC-3 | 2026-11-30T18:50:04Z | cmd: env AVAIL_GATE_SKIP=1 bash skills/task-planner/scripts/check-availability-claims.sh /tmp/noexist 2>&1 | grep WARN; env DECISION_GATE_SKIP=1 bash skills/task-planner/scripts/check-decision-evidence.sh /tmp/noexist 2>&1 | grep WARN; env RESEARCH_FOOTING_SKIP=1 bash skills/task-planner/scripts/check-research-footing.sh /tmp/noexist 2>&1 | grep WARN
+# ---- stdout/stderr ----
+[avail-gate] WARN SKIP AVAIL_GATE_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）
+[decision-gate] WARN SKIP DECISION_GATE_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）
+[research-gate] WARN SKIP RESEARCH_FOOTING_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）
+
+# exit=0
