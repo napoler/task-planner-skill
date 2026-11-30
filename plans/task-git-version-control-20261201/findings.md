@@ -2,7 +2,7 @@
 # Findings: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:56:42Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:14:35Z
 
 ## Requirements
 - 我发现当前项目在整个执行过程中积压大量的Git提交。就是导致的问题就是所谓的使用Git的版本控制严重失效。
@@ -19,6 +19,8 @@
 | F2 | 已有影子基线 17 条 refs/task-baseline、6 条 refs/task-checkpoint，均可用 git show/restore 恢复；但无入口文档，用户不可发现。git fsck --unreachable 90s 超时未完成（96MB 仓）。 | git for-each-ref refs/task-baseline refs/task-checkpoint; timeouts |  |
 | F3 | 制度文本其实齐全：Rule 27（Phase 级提交、禁 add -A）、Rule 90（首尾双提交）、Rule 101（开工基线+合并收口）、workflow 步骤 4.5 已写 S-unit 即 commit；11-22 task-git-rework-guard 也已 COMPLETE 并提交 95 文件。缺口是运行时无强制/无真实提交动作，新的 100+ 计划又堆积。 | critical-rules-discipline-part05/08/11; plan-workflow-part02:5-7; memory git-rework-guard-20261122 |  |
 | F4 | 分批提交后 git status 仅剩他会话写入的 1 个 .history 临时文件（plans/task-canon-lock-.../.plan-state-*.tmp），非本任务范围，不提交不删除。 | git status --porcelain |  |
+| F5 | 既有制度已含 Rule 27 逐 Phase 提交 / Rule 90 首尾双提交 / Rule 101 基线+合并；本次不新增规则编号，只补 27.7 真实提交载体与 90.8 会话收尾兜底，避免规则膨胀与编号冲突（max=122 被 task-canon-lock 占用）。 | critical-rules-discipline part05/part08; plans/.rule-reservations.jsonl |  |
+| F6 | skill-modify-warn 告警说明：本任务修改 skills/** 属用户 2026-12-01 明确要求的机制改造，已登记 scope_limits（SL-1）与 S-unit 文件清单；告警源于 check-skill-modify.sh 只认「执行范围限制」段反引号 token（模板渲染未消费 scope_limits），非越权。 | zcode-pretooluse 告警 + check-skill-modify.sh:71-89 + plan-state.scope_limits |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -31,6 +33,8 @@
 - 已有影子基线 17 条 refs/task-baseline、6 条 refs/task-checkpoint，均可用 git show/restore 恢复；但无入口文档，用户不可发现。git fsck --unreachable 90s 超时未完成（96MB 仓）。 — git for-each-ref refs/task-baseline refs/task-checkpoint; timeouts
 - 制度文本其实齐全：Rule 27（Phase 级提交、禁 add -A）、Rule 90（首尾双提交）、Rule 101（开工基线+合并收口）、workflow 步骤 4.5 已写 S-unit 即 commit；11-22 task-git-rework-guard 也已 COMPLETE 并提交 95 文件。缺口是运行时无强制/无真实提交动作，新的 100+ 计划又堆积。 — critical-rules-discipline-part05/08/11; plan-workflow-part02:5-7; memory git-rework-guard-20261122
 - 分批提交后 git status 仅剩他会话写入的 1 个 .history 临时文件（plans/task-canon-lock-.../.plan-state-*.tmp），非本任务范围，不提交不删除。 — git status --porcelain
+- 既有制度已含 Rule 27 逐 Phase 提交 / Rule 90 首尾双提交 / Rule 101 基线+合并；本次不新增规则编号，只补 27.7 真实提交载体与 90.8 会话收尾兜底，避免规则膨胀与编号冲突（max=122 被 task-canon-lock 占用）。 — critical-rules-discipline part05/part08; plans/.rule-reservations.jsonl
+- skill-modify-warn 告警说明：本任务修改 skills/** 属用户 2026-12-01 明确要求的机制改造，已登记 scope_limits（SL-1）与 S-unit 文件清单；告警源于 check-skill-modify.sh 只认「执行范围限制」段反引号 token（模板渲染未消费 scope_limits），非越权。 — zcode-pretooluse 告警 + check-skill-modify.sh:71-89 + plan-state.scope_limits
 
 ## Technical Decisions
 | Decision | Rationale |

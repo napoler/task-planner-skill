@@ -2,7 +2,7 @@
 # Task Plan: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:56:42Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:14:35Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -46,7 +46,7 @@ schema_version: 1
 |---|---|---|---|---|---|---|
 | P0 | complete | S1, S2 | VC1, VC2 | 安全网与可恢复性盘点 | 2026-11-30T21:45:49Z |  |
 | P1 | complete | S3, S4, S5, S6 | VC1, VC8 | 存量分批提交 | 2026-11-30T21:55:15Z |  |
-| P2 | pending | S7, S8, S9, S10, S11, S12 | VC2, VC3, VC4, VC5, VC8 | 机制固化 |  |  |
+| P2 | in_progress | S7, S8, S9, S10, S11, S12 | VC2, VC3, VC4, VC5, VC8 | 机制固化 | 2026-11-30T22:07:17Z |  |
 | P3 | pending | S13, S14, S15, S16 | VC6, VC7 | 实弹验证/回归/合并/部署 |  |  |
 
 ## R→VC 映射
@@ -136,8 +136,8 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 | S6 | [P1] 杂项批提交（判定临时产物→移 trash 或入库，再提交） | executor | .inventory.tsv,todo.json.bak | git status --porcelain ｜ wc -l 为 0 | 10min | ≤30行 | 无 | - [parallel-group:no] | pending |
 
 ### Phase 2: 机制固化
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-11-30T22:07:17Z
 - **Executor:** general-coder、executor
 - [ ] V-2.1: VC2（Phase 2 验证契约映射）
 - [ ] V-2.2: VC3（Phase 2 验证契约映射）
@@ -205,6 +205,14 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 | 基线项 | 动工前快照 | 关键产出/指标 | 禁倒退清单 | 状态 |
 |---|---|---|---|---|
 | 工作树未提交条目数 | 47（2026-12-01 初始） | git status --porcelain 行数 | 禁止以只读/忽略方式假装清零 | 已登记 |
+
+## scope_limits 明细（兼容旧表）
+| 类别 | 允许的文件 | 禁止 |
+|---|---|---|
+| allow | skills/task-planner/scripts/git-baseline.sh, skills/task-planner/scripts/planctl.py, skills/task-planner/scripts/plan-commit.sh, skills/task-planner/scripts/selftest-git-commit.sh, skills/task-planner/scripts/zcode-sessionstart.sh, skills/task-planner/config.json, skills/task-planner/references/plan-workflow-part02.md, skills/task-planner/references/todo-sync.md, skills/task-discipline/references/critical-rules-discipline-part05.md, skills/task-discipline/references/critical-rules-discipline-part08.md, README_zh.md, CONTRIBUTING_zh.md |  |
+
+## Current Phase
+Phase 2
 
 ## Next Step
 Phase 0：打 backup tag/branch + 三类可恢复源盘点

@@ -2,14 +2,14 @@
 # Progress: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:56:42Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:14:35Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P0 | complete |  |
 | P1 | complete |  |
-| P2 | pending |  |
+| P2 | in_progress |  |
 | P3 | pending |  |
 
 ## Goals（证据锚）
@@ -50,10 +50,10 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: 机制固化
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-11-30T22:07:17Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - worktree wt/task-git-version-control-20261201 内实现：git-baseline commit/recover、plan-commit.sh、planctl phase-done 提交门、config.git_commit_gate、SessionStart carryover、Rule 27.7/90.8、todo-sync B10、README/CONTRIBUTING、selftest-git-commit.sh
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

@@ -2,7 +2,7 @@
 # Verification: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:56:42Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:14:35Z
 
 ## Goal (1 sentence)
 - 每次任务/阶段收尾都产生 git log 可见的真实提交并打 tag

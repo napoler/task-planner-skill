@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-11-30T21:15:01Z",
-  "updated_at": "2026-11-30T21:56:42Z",
+  "updated_at": "2026-11-30T22:14:35Z",
   "requirements": [
     {
       "id": "R1",
@@ -193,7 +193,7 @@
     {
       "id": "P2",
       "name": "机制固化",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S7",
         "S8",
@@ -210,7 +210,7 @@
         "VC8"
       ],
       "tags": [],
-      "started": ""
+      "started": "2026-11-30T22:07:17Z"
     },
     {
       "id": "P3",
@@ -259,6 +259,18 @@
       "id": "F4",
       "text": "分批提交后 git status 仅剩他会话写入的 1 个 .history 临时文件（plans/task-canon-lock-.../.plan-state-*.tmp），非本任务范围，不提交不删除。",
       "source": "git status --porcelain",
+      "tags": []
+    },
+    {
+      "id": "F5",
+      "text": "既有制度已含 Rule 27 逐 Phase 提交 / Rule 90 首尾双提交 / Rule 101 基线+合并；本次不新增规则编号，只补 27.7 真实提交载体与 90.8 会话收尾兜底，避免规则膨胀与编号冲突（max=122 被 task-canon-lock 占用）。",
+      "source": "critical-rules-discipline part05/part08; plans/.rule-reservations.jsonl",
+      "tags": []
+    },
+    {
+      "id": "F6",
+      "text": "skill-modify-warn 告警说明：本任务修改 skills/** 属用户 2026-12-01 明确要求的机制改造，已登记 scope_limits（SL-1）与 S-unit 文件清单；告警源于 check-skill-modify.sh 只认「执行范围限制」段反引号 token（模板渲染未消费 scope_limits），非越权。",
+      "source": "zcode-pretooluse 告警 + check-skill-modify.sh:71-89 + plan-state.scope_limits",
       "tags": []
     }
   ],
@@ -990,6 +1002,33 @@
       "phase": "P1",
       "text": "B11 复核 PASS（unresolved=0）：difference 含他会话在途文件 5 个，已按授权锚登记为 authorized（不提交不改写）；本计划自身簿记按 D1 授权",
       "at": "2026-12-01T06:10:00+08:00"
+    },
+    {
+      "id": "A4",
+      "phase": "P2",
+      "text": "worktree wt/task-git-version-control-20261201 内实现：git-baseline commit/recover、plan-commit.sh、planctl phase-done 提交门、config.git_commit_gate、SessionStart carryover、Rule 27.7/90.8、todo-sync B10、README/CONTRIBUTING、selftest-git-commit.sh",
+      "at": "2026-12-01T06:30:00+08:00"
+    }
+  ],
+  "scope_limits": [
+    {
+      "id": "SL-1",
+      "category": "allow",
+      "allow": [
+        "skills/task-planner/scripts/git-baseline.sh",
+        "skills/task-planner/scripts/planctl.py",
+        "skills/task-planner/scripts/plan-commit.sh",
+        "skills/task-planner/scripts/selftest-git-commit.sh",
+        "skills/task-planner/scripts/zcode-sessionstart.sh",
+        "skills/task-planner/config.json",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/task-planner/references/todo-sync.md",
+        "skills/task-discipline/references/critical-rules-discipline-part05.md",
+        "skills/task-discipline/references/critical-rules-discipline-part08.md",
+        "README_zh.md",
+        "CONTRIBUTING_zh.md"
+      ],
+      "deny": []
     }
   ]
 }
