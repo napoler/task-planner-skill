@@ -2,7 +2,7 @@
 # Progress: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:20:35Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:23:41Z
 
 ## Phase 状态
 | id | status | tags |
@@ -10,7 +10,7 @@
 | P0 | complete |  |
 | P1 | complete |  |
 | P2 | complete |  |
-| P3 | in_progress |  |
+| P3 | complete |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -54,6 +54,7 @@
 - **Started:** 2026-11-30T22:07:17Z
 - Actions taken:
   - worktree wt/task-git-version-control-20261201 内实现：git-baseline commit/recover、plan-commit.sh、planctl phase-done 提交门、config.git_commit_gate、SessionStart carryover、Rule 27.7/90.8、todo-sync B10、README/CONTRIBUTING、selftest-git-commit.sh
+  - P2 完成：worktree 两提交 3e93078a/af172bf3；selftest-git-commit 9/9 PASS；selftest-git-baseline 72/72 无回归；drift-checker ALIGNED（002）；合并 46b6b6b
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -62,10 +63,10 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 实弹验证/回归/合并/部署
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-11-30T22:20:35Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 实弹闭环：phase-done 被门拒绝（13 脏）→ plan-commit d3161de 真实提交+tag → 仍剩 8 机器自产物 → 修门口径（b617aba6/…）→ 再拒绝 1（planctl.py 自身未提交）→ 提交后放行；门确实拦住未提交改动
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

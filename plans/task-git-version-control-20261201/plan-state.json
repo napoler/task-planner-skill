@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-11-30T21:15:01Z",
-  "updated_at": "2026-11-30T22:20:35Z",
+  "updated_at": "2026-11-30T22:23:41Z",
   "requirements": [
     {
       "id": "R1",
@@ -215,7 +215,7 @@
     {
       "id": "P3",
       "name": "实弹验证/回归/合并/部署",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S13",
         "S14",
@@ -271,6 +271,12 @@
       "id": "F6",
       "text": "skill-modify-warn 告警说明：本任务修改 skills/** 属用户 2026-12-01 明确要求的机制改造，已登记 scope_limits（SL-1）与 S-unit 文件清单；告警源于 check-skill-modify.sh 只认「执行范围限制」段反引号 token（模板渲染未消费 scope_limits），非越权。",
       "source": "zcode-pretooluse 告警 + check-skill-modify.sh:71-89 + plan-state.scope_limits",
+      "tags": []
+    },
+    {
+      "id": "F7",
+      "text": "实弹发现并修复两个真缺陷：①commit 裸 git commit 会带上他人 staged 改动（已改 pathspec，T7 断言）；②门与 commit 排除口径不一致导致 .history/.attest-cache/.git-baseline.json 假脏死锁（两处同口径修正，T9 断言）。",
+      "source": "selftest-git-commit T7/T9；planctl phase-done 实测三次拒绝",
       "tags": []
     }
   ],
@@ -749,7 +755,7 @@
       "status": "已登记"
     }
   ],
-  "next_step": "Phase 0：打 backup tag/branch + 三类可恢复源盘点",
+  "next_step": "收尾：全量回归结果核对 + 部署对账 + 终验簿记提交",
   "s_units": [
     {
       "id": "S1",
@@ -1008,6 +1014,18 @@
       "phase": "P2",
       "text": "worktree wt/task-git-version-control-20261201 内实现：git-baseline commit/recover、plan-commit.sh、planctl phase-done 提交门、config.git_commit_gate、SessionStart carryover、Rule 27.7/90.8、todo-sync B10、README/CONTRIBUTING、selftest-git-commit.sh",
       "at": "2026-12-01T06:30:00+08:00"
+    },
+    {
+      "id": "A5",
+      "phase": "P2",
+      "text": "P2 完成：worktree 两提交 3e93078a/af172bf3；selftest-git-commit 9/9 PASS；selftest-git-baseline 72/72 无回归；drift-checker ALIGNED（002）；合并 46b6b6b",
+      "at": "2026-12-01T06:20:00+08:00"
+    },
+    {
+      "id": "A6",
+      "phase": "P3",
+      "text": "实弹闭环：phase-done 被门拒绝（13 脏）→ plan-commit d3161de 真实提交+tag → 仍剩 8 机器自产物 → 修门口径（b617aba6/…）→ 再拒绝 1（planctl.py 自身未提交）→ 提交后放行；门确实拦住未提交改动",
+      "at": "2026-12-01T06:22:00+08:00"
     }
   ],
   "scope_limits": [

@@ -2,7 +2,7 @@
 # Findings: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:20:35Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:23:41Z
 
 ## Requirements
 - 我发现当前项目在整个执行过程中积压大量的Git提交。就是导致的问题就是所谓的使用Git的版本控制严重失效。
@@ -21,6 +21,7 @@
 | F4 | 分批提交后 git status 仅剩他会话写入的 1 个 .history 临时文件（plans/task-canon-lock-.../.plan-state-*.tmp），非本任务范围，不提交不删除。 | git status --porcelain |  |
 | F5 | 既有制度已含 Rule 27 逐 Phase 提交 / Rule 90 首尾双提交 / Rule 101 基线+合并；本次不新增规则编号，只补 27.7 真实提交载体与 90.8 会话收尾兜底，避免规则膨胀与编号冲突（max=122 被 task-canon-lock 占用）。 | critical-rules-discipline part05/part08; plans/.rule-reservations.jsonl |  |
 | F6 | skill-modify-warn 告警说明：本任务修改 skills/** 属用户 2026-12-01 明确要求的机制改造，已登记 scope_limits（SL-1）与 S-unit 文件清单；告警源于 check-skill-modify.sh 只认「执行范围限制」段反引号 token（模板渲染未消费 scope_limits），非越权。 | zcode-pretooluse 告警 + check-skill-modify.sh:71-89 + plan-state.scope_limits |  |
+| F7 | 实弹发现并修复两个真缺陷：①commit 裸 git commit 会带上他人 staged 改动（已改 pathspec，T7 断言）；②门与 commit 排除口径不一致导致 .history/.attest-cache/.git-baseline.json 假脏死锁（两处同口径修正，T9 断言）。 | selftest-git-commit T7/T9；planctl phase-done 实测三次拒绝 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -35,6 +36,7 @@
 - 分批提交后 git status 仅剩他会话写入的 1 个 .history 临时文件（plans/task-canon-lock-.../.plan-state-*.tmp），非本任务范围，不提交不删除。 — git status --porcelain
 - 既有制度已含 Rule 27 逐 Phase 提交 / Rule 90 首尾双提交 / Rule 101 基线+合并；本次不新增规则编号，只补 27.7 真实提交载体与 90.8 会话收尾兜底，避免规则膨胀与编号冲突（max=122 被 task-canon-lock 占用）。 — critical-rules-discipline part05/part08; plans/.rule-reservations.jsonl
 - skill-modify-warn 告警说明：本任务修改 skills/** 属用户 2026-12-01 明确要求的机制改造，已登记 scope_limits（SL-1）与 S-unit 文件清单；告警源于 check-skill-modify.sh 只认「执行范围限制」段反引号 token（模板渲染未消费 scope_limits），非越权。 — zcode-pretooluse 告警 + check-skill-modify.sh:71-89 + plan-state.scope_limits
+- 实弹发现并修复两个真缺陷：①commit 裸 git commit 会带上他人 staged 改动（已改 pathspec，T7 断言）；②门与 commit 排除口径不一致导致 .history/.attest-cache/.git-baseline.json 假脏死锁（两处同口径修正，T9 断言）。 — selftest-git-commit T7/T9；planctl phase-done 实测三次拒绝
 
 ## Technical Decisions
 | Decision | Rationale |
