@@ -239,7 +239,7 @@ out19="$(printf '{"response":"本会话浏览器不可用"}' | CLAUDE_SESSION_ID
 probe19=""
 [ -f "$_probe19_path" ] && probe19="$(cat "$_probe19_path")"
 if printf '%s' "$out19" | grep -q '\[avail-response\] WARN' \
-   && printf '%s' "$probe19" | grep -qE '^stdin=[0-9]+ keys=.* key=response len=[0-9]+$'; then
+   && printf '%s' "$probe19" | grep -qE '^stdin=[0-9]+ (state=[^ ]+ )?keys=.* key=response len=[0-9]+$'; then
   ok 19 "早退路径仍写 probe+WARN（${probe19} rc=$rc19）"
 else
   bad 19 "early-exit probe/WARN 缺失 rc=$rc19 probe=[$probe19] path=$_probe19_path out=$(printf '%s' "$out19" | tail -2 | tr '\n' ' ')"
@@ -253,7 +253,7 @@ out20="$(printf '{"response":"本会话浏览器 attach 失败 [avail:browser-ia
 probe20=""
 [ -f "$_probe20_path" ] && probe20="$(cat "$_probe20_path")"
 if ! printf '%s' "$out20" | grep -q '\[avail-response\] WARN' \
-   && printf '%s' "$probe20" | grep -qE '^stdin=[0-9]+ keys=.* key=response len=[0-9]+$'; then
+   && printf '%s' "$probe20" | grep -qE '^stdin=[0-9]+ (state=[^ ]+ )?keys=.* key=response len=[0-9]+$'; then
   # mutation1: 删锚（仍含触发词）→ 必须 WARN
   out20m1="$(printf '{"response":"本会话浏览器不可用"}' | CLAUDE_SESSION_ID="$_sid20" bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"
   # mutation2: 删记录（保留锚）→ 必须 WARN
@@ -658,6 +658,95 @@ if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
   ok 50 "D: 状态语境down + session证据 → A5"
 else
   bad 50 "D: 状态语境down未命中 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-51 M-A: 英文 session scope 限定 + session 证据 → PASS ─────────────────
+P51="$WORK/p51"; mkplan "$P51" api UNREACHABLE session
+printf '## Actions\n- this session API is offline [avail:api]\n' > "$P51/progress.md"
+run_gate "$P51" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+  ok 51 "M-A: this session 英文限定 + session证据 → PASS"
+else
+  bad 51 "M-A: 英文限定未识别 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-52 M-A 负控制: 无限定英文 offline + session 证据 → A5 ────────────────
+P52="$WORK/p52"; mkplan "$P52" api UNREACHABLE session
+printf '## Actions\n- API is offline [avail:api]\n' > "$P52/progress.md"
+run_gate "$P52" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  ok 52 "M-A: 无限定 offline + session证据 → A5"
+else
+  bad 52 "M-A: 负控制未触发 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-53 M-B: 非列表段落前置行 session 限定继承 → PASS ──────────────────────
+P53="$WORK/p53"; mkplan "$P53" api UNREACHABLE session
+cat > "$P53/progress.md" <<'MD'
+## Actions
+本会话 attach 失败，
+接口不可用 [avail:api]
+MD
+run_gate "$P53" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+  ok 53 "M-B: 同段落前置行session限定继承 → PASS"
+else
+  bad 53 "M-B: 段落继承失败 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-54 M-B 负控制: 空行分隔后不继承 session 限定 → A5 ────────────────────
+P54="$WORK/p54"; mkplan "$P54" api UNREACHABLE session
+cat > "$P54/progress.md" <<'MD'
+## Actions
+本会话 attach 失败，
+
+接口不可用 [avail:api]
+MD
+run_gate "$P54" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  ok 54 "M-B: 空行分隔后不继承session限定 → A5"
+else
+  bad 54 "M-B: 空行边界未拦 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-55 M-C: 含服务词的路径/文件名 down 不误命中 → no-claim ───────────────
+P55="$WORK/p55"; mkplan "$P55" api UNREACHABLE session
+printf '## Actions\n- 文档已写入 docs/service/down.md\n' > "$P55/progress.md"
+run_gate "$P55" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
+  ok 55 "M-C: docs/service/down.md 路径不误命中 → no-claim"
+else
+  bad 55 "M-C: 路径down误命中 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-56 M-C 负控制: the api is down + session 证据 → A5 ───────────────────
+P56="$WORK/p56"; mkplan "$P56" api UNREACHABLE session
+printf '## Actions\n- the api is down [avail:api]\n' > "$P56/progress.md"
+run_gate "$P56" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  ok 56 "M-C: the api is down 仍命中 → A5"
+else
+  bad 56 "M-C: 真down未命中 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-57 M-D: 裸 429 数字不误命中 → no-claim ───────────────────────────────
+P57="$WORK/p57"; mkplan "$P57" api UNREACHABLE session
+printf '## Actions\n- processed 429 records\n' > "$P57/progress.md"
+run_gate "$P57" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
+  ok 57 "M-D: processed 429 records 不误命中 → no-claim"
+else
+  bad 57 "M-D: 裸429误命中 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-58 M-D 负控制: HTTP 429 + session 证据 → A5 ──────────────────────────
+P58="$WORK/p58"; mkplan "$P58" api UNREACHABLE session
+printf '## Actions\n- HTTP/1.1 429 Too Many Requests [avail:api]\n' > "$P58/progress.md"
+run_gate "$P58" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  ok 58 "M-D: HTTP 429 限流语境仍命中 → A5"
+else
+  bad 58 "M-D: HTTP 429未命中 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"

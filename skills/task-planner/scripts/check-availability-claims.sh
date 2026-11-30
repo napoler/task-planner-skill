@@ -105,8 +105,10 @@ GLOBAL_WORDS = (
 # BLOCK_WORDS: 阻塞/无法推进类判词
 BLOCK_WORDS = ("阻塞", "无法继续", "不能继续", "任务无法推进", "卡住", "拿不到")
 # AUTH_WORDS: 凭证/权限类判词（NO_CREDENTIAL 可支撑这类表述）
+# M-D (2026-11-30): 裸 "429" 移除，改为 HTTP/限流语境正则（见 _429_auth_hit）；
+# 与 probe-channel.sh 保持一致，避免 "processed 429 records" 假阳性。
 AUTH_WORDS = (
-    "429", "无权限", "没有权限", "凭证缺失", "未配置凭证", "认证失败", "限流",
+    "无权限", "没有权限", "凭证缺失", "未配置凭证", "认证失败", "限流",
     # 2026-11-30 扩容：英文化权限拒绝
     "permission denied", "unauthorized", "forbidden",
 )
@@ -124,6 +126,18 @@ _DOWN_PHRASE_CTX = re.compile(
     r'(?<![A-Za-z0-9_])(?:is|are|was|were|goes|went|gone|be|being|stay|stays|stayed)\s+down(?![A-Za-z0-9_])',
     re.I,
 )
+# M-C (2026-11-30): 路径/URL/文件名 token 剥离后再做 down 判定，避免
+# docs/service/down.md 中的 service+down 误触发。
+_PATH_TOKEN_RE = re.compile(
+    r'https?://\S+'
+    r'|\S*/\S*\.[A-Za-z0-9]+'
+    r'|\B\./\S+'
+    r'|(?<![A-Za-z0-9_:/])[\w.-]+/[A-Za-z_][\w.-]*'
+)
+
+def _strip_path_tokens(line):
+    return _PATH_TOKEN_RE.sub(' ', line)
+
 NEGATION_RE_WORDS = (
     (re.compile(r'(?<![A-Za-z0-9_])unreachable(?![A-Za-z0-9_])', re.I), "unreachable", "plain"),
     (re.compile(r'(?<![A-Za-z0-9_])not\s+reachable(?![A-Za-z0-9_])', re.I), "not reachable", "plain"),
@@ -142,7 +156,16 @@ NO_CRED_FORBIDDEN = (
 )
 
 # 会话级限定词：出现在同子句/同列表项前置行才视为限定（禁跨子句豁免）。
-SESSION_SCOPED_WORDS = ("本会话", "本次会话", "该会话", "此会话", "本窗口", "当前会话")
+# M-A (2026-11-30): 补充英文等价词，大小写不敏感。
+SESSION_SCOPED_WORDS = (
+    "本会话", "本次会话", "该会话", "此会话", "本窗口", "当前会话",
+    "this session", "in this session", "current session", "this window",
+)
+
+def _has_session_scope(text):
+    low = text.lower()
+    return any(w in low for w in (sw.lower() for sw in SESSION_SCOPED_WORDS))
+
 SUBSTITUTE_WORDS = ("替代", "降级", "回退", "fallback", "绕过")
 SUBSTITUTE_TOOLS = ("WebFetch", "webfetch", "curl", "wget", "requests", "urllib")
 ALLOWED_STATUS = {"REACHABLE", "UNREACHABLE", "NO_CREDENTIAL", "UNVERIFIED"}
@@ -262,25 +285,45 @@ def is_exempt_line(line):
     return False
 
 
-def _down_has_status_context(line):
-    # D: bare down 只在状态语境命中；路径/文件名/普通标识符不命中
-    if _DOWN_PHRASE_CTX.search(line):
-        return True
-    if not _DOWN_STATUS_CTX.search(line):
+_429_HTTP_RE = re.compile(r'HTTP/[0-9.]+\s+429\b', re.I)
+_429_TOKEN_RE = re.compile(r'(?<![0-9])429(?![0-9])')
+_429_CTX_RE = re.compile(r'too many|rate[ _-]?limit|throttl|retry-after|quota|限流|请求过于频繁|频率限制', re.I)
+
+def _429_auth_hit(line, prev_line="", next_line=""):
+    # M-D: 429 仅在 HTTP/限流语境命中；裸 "processed 429 records" 不算。
+    # 与 probe-channel.sh 语义一致：HTTP 状态行含 429，或 429 token 同行/邻行有限流语境词。
+    if not _429_TOKEN_RE.search(line):
         return False
-    # 有服务类词邻近时视为状态语境（同行窗口足够，避免 docs/down.md 误报）
+    if _429_HTTP_RE.search(line):
+        return True
+    for src in (line, prev_line or "", next_line or ""):
+        if _429_CTX_RE.search(src):
+            return True
+    return False
+
+
+def _down_has_status_context(line):
+    # D/M-C: bare down 只在状态语境命中；路径/文件名/普通标识符不命中。
+    # 先剥离路径/URL/文件名 token，再判服务词邻接，避免 docs/service/down.md 误命中。
+    probe = _strip_path_tokens(line)
+    if _DOWN_PHRASE_CTX.search(probe):
+        return True
+    if not _DOWN_STATUS_CTX.search(probe):
+        return False
+    # 有服务类词邻近时视为状态语境（同行窗口足够，避免 docs/service/down.md 误报）
     return True
 
 
-def line_neg_hits(line):
+def line_neg_hits(line, prev_line="", next_line=""):
     """返回 (hit_global, hit_block, hit_auth, hit_negation, cap_neg_hit_words).
 
     M13/D: NEGATION_RE_WORDS 用词边界匹配；down 额外要求状态语境，避免路径/标识符误命中。
+    M-D: 429 仅在 HTTP/限流语境命中（同行/邻行），与 probe-channel.sh 一致。
     能力否定判词族 = GLOBAL_WORDS ∪ BLOCK_WORDS ∪ NEGATION_RE_WORDS 命中。
     """
     hit_global = any(w in line for w in GLOBAL_WORDS)
     hit_block = any(w in line for w in BLOCK_WORDS)
-    hit_auth = any(w in line for w in AUTH_WORDS)
+    hit_auth = any(w in line for w in AUTH_WORDS) or _429_auth_hit(line, prev_line, next_line)
     neg_re_hits = []
     for item in NEGATION_RE_WORDS:
         rx, label = item[0], item[1]
@@ -294,6 +337,8 @@ def line_neg_hits(line):
     cap_words = [w for w in GLOBAL_WORDS if w in line] + \
                 [w for w in BLOCK_WORDS if w in line] + \
                 neg_re_hits
+    if hit_auth and _429_auth_hit(line, prev_line, next_line) and "429" not in cap_words:
+        cap_words = cap_words + ["429"]
     # 去重保序
     seen = set()
     cap_dedup = []
@@ -424,7 +469,9 @@ def precompute(lines):
             info.is_exempt = True
             continue
         info.anchors = ANCHOR_RE.findall(raw)
-        hg, hb, ha, hn, cap = line_neg_hits(raw)
+        prev_raw = infos[i - 1].raw if i > 0 else ""
+        next_raw = infos[i + 1].raw if i + 1 < n else ""
+        hg, hb, ha, hn, cap = line_neg_hits(raw, prev_raw, next_raw)
         info.hit_global, info.hit_block, info.hit_auth, info.hit_negation = hg, hb, ha, hn
         info.cap_words = cap
         info.is_claim = bool(hg or hb or ha or hn)
@@ -433,14 +480,22 @@ def precompute(lines):
     return infos, block_members
 
 
+def _line_has_session_scope(line):
+    return _has_session_scope(line)
+
+
 def negation_session_scoped(infos, idx0, line, hit_words):
     """判定命中的否定词是否被 session 限定词豁免。
     规则：限定词必须与否定词在同子句；或限定词在同一列表项的前置行（续行继承）。
+    M-B: 非列表正文按同段落前置行继承（空行/标题/围栏/列表/代码块为界）；空行后不继承。
     禁止同一行跨子句豁免。
     """
     parts = re.split(r'[，。；：,;:]', line)
-    part_flags = [any(w in p for w in SESSION_SCOPED_WORDS) for p in parts]
-    neg_in_part = [any(w in p for w in hit_words) for p in parts]
+    part_flags = [_line_has_session_scope(p) for p in parts]
+    neg_in_part = []
+    for p in parts:
+        p_low = p.lower()
+        neg_in_part.append(any((w.lower() in p_low) for w in hit_words))
     unscoped = False
     for i, has_neg in enumerate(neg_in_part):
         if not has_neg:
@@ -457,8 +512,18 @@ def negation_session_scoped(infos, idx0, line, hit_words):
         for k in range(idx0 - 1, -1, -1):
             if infos[k].block_id != bid:
                 break
-            if any(w in infos[k].raw for w in SESSION_SCOPED_WORDS):
+            if _line_has_session_scope(infos[k].raw):
                 return True
+        return False
+    # M-B: 非列表正文段落前置行继承（复用段落边界）
+    def _para_peer(kinf):
+        return (kinf.block_id < 0 and not kinf.is_blank and not kinf.in_fence
+                and not kinf.is_code and not kinf.is_exempt and not kinf.is_list)
+    k = idx0 - 1
+    while k >= 0 and _para_peer(infos[k]):
+        if _line_has_session_scope(infos[k].raw):
+            return True
+        k -= 1
     return False
 
 
@@ -586,8 +651,10 @@ for path in candidates:
 
             # A5: scope 越级（session 证据 + 全局不可用判词，且无同子句/同项前置行限定）
             # A: 覆盖所有否定词族（GLOBAL_WORDS ∪ NEGATION_RE 命中 ∪ BLOCK_WORDS），传命中词族标签
-            if cap_neg and scope == "session":
-                a5_hit_words = info.cap_words if info.cap_words else list(GLOBAL_WORDS)
+            # M-D: 429 限流语境也属可用性断言，session 证据下同样需要限定。
+            a5_claim = cap_neg or (hit_auth and _429_auth_hit(line, infos[idx0 - 1].raw if idx0 > 0 else "", infos[idx0 + 1].raw if idx0 + 1 < len(infos) else ""))
+            if a5_claim and scope == "session":
+                a5_hit_words = info.cap_words if info.cap_words else (["429"] if hit_auth else list(GLOBAL_WORDS))
                 if not negation_session_scoped(infos, idx0, line, a5_hit_words):
                     fails.append(
                         f"{where} A5 scope 越级：[avail:{aid}] 证据 scope=session（本会话），"

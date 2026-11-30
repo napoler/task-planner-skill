@@ -27,11 +27,14 @@ MAX_AGE_MINUTES="${2:-}"
 # [2026-11-30 task-avail-hardening-20261130 N2] 三态: none(零字节)/invalid(有字节但JSON非法或不完整)/ok；
 #   去掉 read -t 0 预判；对非 tty stdin 直接做一次有界读（首行 read -r -t 2 + 总预算 ≤2s、≤64KB），
 #   超时/EOF 才判 none/invalid；read -t 超时(rc>128)时保留已读到的部分内容，不丢弃。
+# [2026-11-30 task-avail-hardening-20261130 OLD-3] 四态: none(显式EOF无载荷)/indeterminate(超时零字节)/
+#   invalid(有字节但JSON非法或不完整)/ok；非TTY超时零字节不得回退PWD。
 _stdin_payload=""
 _stdin_bytes=0
 _stdin_cwd=""
 _stdin_sid=""
-_stdin_state="none"   # none | invalid | ok
+_stdin_state="none"   # none | indeterminate | invalid | ok
+_stdin_timed_out=0
 if [ ! -t 0 ]; then
     _stdin_t0=$SECONDS
     _stdin_first=1
@@ -48,6 +51,7 @@ if [ ! -t 0 ]; then
             _stdin_bytes=$(( _stdin_bytes + ${#_stdin_line} + 1 ))
         elif [ "$_stdin_rrc" -gt 128 ]; then
             # N2: 超时也要保留已读到的部分内容（read 可能已将部分数据写入 _stdin_line）
+            _stdin_timed_out=1
             if [ -n "$_stdin_line" ]; then
                 _stdin_payload="${_stdin_payload}${_stdin_line}"
                 _stdin_bytes=$(( _stdin_bytes + ${#_stdin_line} ))
@@ -79,7 +83,12 @@ if [ "${_stdin_bytes:-0}" -gt 0 ]; then
         _stdin_state="invalid"
     fi
 else
-    _stdin_state="none"
+    # OLD-3: 显式 EOF 且零字节 → none；超时且零字节 → indeterminate（禁止 PWD 回退）
+    if [ "${_stdin_timed_out:-0}" -eq 1 ]; then
+        _stdin_state="indeterminate"
+    else
+        _stdin_state="none"
+    fi
 fi
 
 # ─── probe 无条件写（stdin 非 tty 时）────────────────────────────────────────
@@ -218,15 +227,16 @@ if [ ! -t 0 ] || [ -n "$_stdin_payload" ]; then
             done
         fi
     fi
-    _ds_pb="stdin=${_stdin_bytes:-0} keys=${_ds_probe_keys} key=${_ds_probe_key} len=${_ds_probe_len}"
+    _ds_pb="stdin=${_stdin_bytes:-0} state=${_stdin_state:-none} keys=${_ds_probe_keys} key=${_ds_probe_key} len=${_ds_probe_len}"
     if [ "${_stdin_bytes:-0}" -gt 0 ] 2>/dev/null && [ -n "$_ds_probe_shape" ]; then
-        _ds_pb="stdin=${_stdin_bytes:-0} keys=${_ds_probe_keys} shape=${_ds_probe_shape} key=${_ds_probe_key} len=${_ds_probe_len}"
+        _ds_pb="stdin=${_stdin_bytes:-0} state=${_stdin_state:-none} keys=${_ds_probe_keys} shape=${_ds_probe_shape} key=${_ds_probe_key} len=${_ds_probe_len}"
     fi
     _ds_write_probe "$_ds_pb"
 fi
 
 # ─── 无参计划解析（缺陷1: 无参时自解析，失败保持 rc=2）──────────────────────
 # [N2] invalid stdin: 不用 $PWD 回退解析计划，打印 WARN 并按无参早退语义处理（check-doc-sync rc=2）。
+# [OLD-3] indeterminate (超时零字节) 同 invalid：禁止 PWD 回退，避免扫描错误计划。
 _ds_resolve_plan_noarg() {
     local cwd="$1" sid="$2" script_dir="$3" resolver resolved
     resolver="$script_dir/resolve-plan-dir.sh"
@@ -238,19 +248,25 @@ _ds_resolve_plan_noarg() {
         resolved="$(ls -1t "$cwd"/plans/*/task_plan.md 2>/dev/null | head -1)" || resolved=""
         [ -n "$resolved" ] && [ -f "$resolved" ] && { printf '%s' "$resolved"; return 0; }
     fi
-    # N2: PWD 回退仅由调用方在 stdin_state=none 时显式传入 cwd=$PWD；此处不隐式回退。
+    # N2/OLD-3: PWD 回退仅由调用方在 stdin_state=none 时显式传入 cwd=$PWD；此处不隐式回退。
     return 1
 }
 
 if [ -z "$PLAN_ARG" ]; then
     _ds_script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    if [ "${_stdin_state:-none}" = "indeterminate" ]; then
+        # OLD-3: 非TTY stdin 读取超时且零字节 —— 不回退 $PWD，避免扫描错误计划
+        printf '%s\n' "[plan] WARN stdin 未在 2s 内到达，跳过本次回复面扫描并禁止 PWD 回退" >&2
+        echo "[doc-sync] SKIP: stdin indeterminate (timeout, no bytes), PWD fallback disabled"
+        exit 2
+    fi
     if [ "${_stdin_state:-none}" = "invalid" ]; then
         # N2: 有字节但 JSON 非法/不完整 —— 不回退 $PWD，避免扫描错误计划
         printf '%s\n' "[plan] WARN stdin 载荷不完整，跳过本次回复面扫描/可用性门" >&2
         echo "[doc-sync] SKIP: stdin payload invalid, no plan resolved"
         exit 2
     fi
-    # N2: 只有 none 时才允许按 cwd/ PWD 回退解析；ok/invalid 不得扫描 PWD
+    # N2/OLD-3: 只有 none 时才允许按 cwd/ PWD 回退解析；ok/invalid/indeterminate 不得扫描 PWD
     _ds_resolve_cwd="${_stdin_cwd:-}"
     if [ "${_stdin_state:-none}" = "none" ] && [ -z "$_ds_resolve_cwd" ]; then
         _ds_resolve_cwd="$PWD"
