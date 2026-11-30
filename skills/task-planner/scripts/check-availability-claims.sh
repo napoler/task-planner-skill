@@ -161,10 +161,18 @@ SESSION_SCOPED_WORDS = (
     "本会话", "本次会话", "该会话", "此会话", "本窗口", "当前会话",
     "this session", "in this session", "current session", "this window",
 )
+# G1 (2026-11-30): 显式全局标记 —— 同子句/同断言内出现时，session 限定不能豁免，直接视为 unscoped。
+EXPLICIT_GLOBAL_WORDS = (
+    "globally", "全局", "所有会话", "all sessions", "every session", "全局性",
+)
 
 def _has_session_scope(text):
     low = text.lower()
     return any(w in low for w in (sw.lower() for sw in SESSION_SCOPED_WORDS))
+
+def _has_explicit_global(text):
+    low = text.lower()
+    return any(w in low for w in (gw.lower() for gw in EXPLICIT_GLOBAL_WORDS))
 
 SUBSTITUTE_WORDS = ("替代", "降级", "回退", "fallback", "绕过")
 SUBSTITUTE_TOOLS = ("WebFetch", "webfetch", "curl", "wget", "requests", "urllib")
@@ -288,15 +296,32 @@ def is_exempt_line(line):
 _429_HTTP_RE = re.compile(r'HTTP/[0-9.]+\s+429\b', re.I)
 _429_TOKEN_RE = re.compile(r'(?<![0-9])429(?![0-9])')
 _429_CTX_RE = re.compile(r'too many|rate[ _-]?limit|throttl|retry-after|quota|限流|请求过于频繁|频率限制', re.I)
+# G2 (2026-11-30): 429 邻行语境仅在 429 所在行自身带状态语义且不带计数语境时才认可。
+_429_STATUS_CTX_RE = re.compile(
+    r'HTTP|API|request|response|status|returned|received|error',
+    re.I,
+)
+_429_COUNT_CTX_RE = re.compile(
+    r'(?<![A-Za-z0-9_])(?:records|rows|items|count|entries)(?![A-Za-z0-9_])',
+    re.I,
+)
 
 def _429_auth_hit(line, prev_line="", next_line=""):
-    # M-D: 429 仅在 HTTP/限流语境命中；裸 "processed 429 records" 不算。
-    # 与 probe-channel.sh 语义一致：HTTP 状态行含 429，或 429 token 同行/邻行有限流语境词。
+    # M-D/G2: 429 仅在 HTTP/限流语境命中；裸 "processed 429 records" 不算。
+    # 同行：HTTP/…429 或同行有限流语境词。
+    # 邻行：仅当 429 所在行自身含状态语义词且不含计数语境词，并且邻行有限流语境词。
     if not _429_TOKEN_RE.search(line):
         return False
     if _429_HTTP_RE.search(line):
         return True
-    for src in (line, prev_line or "", next_line or ""):
+    if _429_CTX_RE.search(line):
+        return True
+    # 邻行污染防护：429 行本身是计数/非状态语义时，不借邻行限流语境。
+    if _429_COUNT_CTX_RE.search(line):
+        return False
+    if not _429_STATUS_CTX_RE.search(line):
+        return False
+    for src in (prev_line or "", next_line or ""):
         if _429_CTX_RE.search(src):
             return True
     return False
@@ -489,13 +514,50 @@ def negation_session_scoped(infos, idx0, line, hit_words):
     规则：限定词必须与否定词在同子句；或限定词在同一列表项的前置行（续行继承）。
     M-B: 非列表正文按同段落前置行继承（空行/标题/围栏/列表/代码块为界）；空行后不继承。
     禁止同一行跨子句豁免。
+    G1: 同一子句/同一断言内出现显式全局标记 → 直接视为 unscoped（session 限定无法豁免）。
+        覆盖同子句与段落继承两条路径：断言窗口（同列表项块 / 同段落）内任一处出现
+        显式全局标记时，session 限定不能豁免。
     """
     parts = re.split(r'[，。；：,;:]', line)
     part_flags = [_line_has_session_scope(p) for p in parts]
+    part_global = [_has_explicit_global(p) for p in parts]
     neg_in_part = []
     for p in parts:
         p_low = p.lower()
         neg_in_part.append(any((w.lower() in p_low) for w in hit_words))
+
+    # G1: 断言窗口内显式全局标记 → session 限定无法豁免（同子句+段落继承两路径）
+    def _assertion_window_has_global():
+        if any(part_global):
+            return True
+        bid = infos[idx0].block_id
+        if bid >= 0:
+            for k in range(len(infos)):
+                if infos[k].block_id != bid or k == idx0:
+                    continue
+                kinf = infos[k]
+                if not kinf.is_blank and not kinf.in_fence and not kinf.is_code and not kinf.is_exempt:
+                    if _has_explicit_global(kinf.raw):
+                        return True
+            return False
+        def _para_peer(kinf):
+            return (kinf.block_id < 0 and not kinf.is_blank and not kinf.in_fence
+                    and not kinf.is_code and not kinf.is_exempt and not kinf.is_list)
+        k = idx0 - 1
+        while k >= 0 and _para_peer(infos[k]):
+            if _has_explicit_global(infos[k].raw):
+                return True
+            k -= 1
+        k = idx0 + 1
+        while k < len(infos) and _para_peer(infos[k]):
+            if _has_explicit_global(infos[k].raw):
+                return True
+            k += 1
+        return False
+
+    if _assertion_window_has_global():
+        return False
+
     unscoped = False
     for i, has_neg in enumerate(neg_in_part):
         if not has_neg:
@@ -525,7 +587,6 @@ def negation_session_scoped(infos, idx0, line, hit_words):
             return True
         k -= 1
     return False
-
 
 fails, warns, claims = [], [], 0
 

@@ -749,5 +749,117 @@ else
   bad 58 "M-D: HTTP 429未命中 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
+# ── AC-59 G1: 显式全局标记否决 session 豁免（英文同子句）→ A5 ────────────────
+P59="$WORK/p59"; mkplan "$P59" api UNREACHABLE session
+printf '## Actions\n- this session attach failed but the API is offline globally [avail:api]\n' > "$P59/progress.md"
+run_gate "$P59" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  ok 59 "G1: 英文全局标记(globally)否决session豁免 → A5"
+else
+  bad 59 "G1 英文全局标记未拦 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-60 G1: 显式全局标记否决 session 豁免（中文同子句）→ A5 ────────────────
+P60="$WORK/p60"; mkplan "$P60" api UNREACHABLE session
+printf '## Actions\n- 本会话 attach 失败，接口全局不可用 [avail:api]\n' > "$P60/progress.md"
+run_gate "$P60" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  ok 60 "G1: 中文全局标记(全局)否决session豁免 → A5"
+else
+  bad 60 "G1 中文全局标记未拦 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-61 G1: 同段落继承路径 + 全局标记 → A5 ────────────────────────────────
+P61="$WORK/p61"; mkplan "$P61" api UNREACHABLE session
+cat > "$P61/progress.md" <<'MD'
+## Actions
+本会话 attach 失败，
+接口全局不可用 [avail:api]
+MD
+run_gate "$P61" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  ok 61 "G1: 段落继承路径遇全局标记仍 → A5"
+else
+  bad 61 "G1 段落继承全局标记未拦 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-62 G1 正例保护：session限定无全局标记 → PASS ──────────────────────────
+P62="$WORK/p62"; mkplan "$P62" api UNREACHABLE session
+printf '## Actions\n- this session API is offline [avail:api]\n' > "$P62/progress.md"
+run_gate "$P62" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+  ok 62 "G1正例保护: session限定无全局标记 → PASS"
+else
+  bad 62 "G1正例保护回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-63 G1 正例保护：无限定全局断言 → A5 ──────────────────────────────────
+P63="$WORK/p63"; mkplan "$P63" api UNREACHABLE session
+printf '## Actions\n- API is offline [avail:api]\n' > "$P63/progress.md"
+run_gate "$P63" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  ok 63 "G1正例保护: 无限定offline+session证据 → A5"
+else
+  bad 63 "G1正例保护A5回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-64 G1 正例保护：段落版 session限定 → PASS ─────────────────────────────
+P64="$WORK/p64"; mkplan "$P64" api UNREACHABLE session
+cat > "$P64/progress.md" <<'MD'
+## Actions
+本会话 attach 失败，
+接口不可用 [avail:api]
+MD
+run_gate "$P64" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+  ok 64 "G1正例保护: 段落版session限定 → PASS"
+else
+  bad 64 "G1段落正例回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-65 G2: 429 邻行语境污染 → no-claim ───────────────────────────────────
+P65="$WORK/p65"; mkplan "$P65" api UNREACHABLE session
+cat > "$P65/progress.md" <<'MD'
+## Actions
+- processed 429 records
+- rate limit: 100/s [avail:api]
+MD
+run_gate "$P65" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
+  ok 65 "G2: 429计数行+邻行rate limit不构成429语境 → no-claim"
+else
+  bad 65 "G2 邻行污染未拦 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-66 G2 正例保护：HTTP 429 同行 → A5 ───────────────────────────────────
+P66="$WORK/p66"; mkplan "$P66" api UNREACHABLE session
+printf '## Actions\n- HTTP/1.1 429 Too Many Requests [avail:api]\n' > "$P66/progress.md"
+run_gate "$P66" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  ok 66 "G2正例: HTTP/1.1 429 同行语境 → A5"
+else
+  bad 66 "G2正例HTTP429回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-67 G2 正例保护：received 429 due to rate-limit 同行 → A5 ─────────────
+P67="$WORK/p67"; mkplan "$P67" api UNREACHABLE session
+printf '## Actions\n- received 429 due to rate-limit [avail:api]\n' > "$P67/progress.md"
+run_gate "$P67" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  ok 67 "G2正例: received 429 due to rate-limit → A5"
+else
+  bad 67 "G2正例received429回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-68 G2 正例保护：processed 429 records 单独 → no-claim ────────────────
+P68="$WORK/p68"; mkplan "$P68" api UNREACHABLE session
+printf '## Actions\n- processed 429 records\n' > "$P68/progress.md"
+run_gate "$P68" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
+  ok 68 "G2正例: processed 429 records 单独 → no-claim"
+else
+  bad 68 "G2单独计数429回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
