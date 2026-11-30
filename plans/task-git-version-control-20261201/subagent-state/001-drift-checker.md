@@ -1,0 +1,13 @@
+# Drift Check 001
+- time: 2026-12-01T05:48:xxZ (approx)
+- trigger: 主进程派发偏移检查（P0 安全网盘点后）
+- verdict: ALIGNED
+- evidence:
+  - user-session-log.md:42-51 #1 原话+镜像：要真实提交/可回滚/主动维护/不卡死；裁决=master WIP+tag、阶段门+会话收尾、先安全tag再分批。
+  - task_plan.md:44-50 P0 in_progress S1/S2；209-214 Current P0/Next=backup tag+盘点；229-238 Decisions D1-D6 与裁决一致。
+  - recovery-inventory.md:1-77 存在；记录 backup/pre-git-sync-20261201 -> 8138ef9e、17 baseline+6 checkpoint+46 .history、fsck 超时声明。
+  - git tag -l 'backup/pre-git-sync-*' => backup/pre-git-sync-20261201；git branch --list '*pre-git-sync*' => backup/pre-git-sync-20261201。
+  - progress.md:27-33 P0 in_progress，动作=打安全锚+完成盘点。
+  - git status --short: 823行（大量 A/??/M 为存量积压，P1 范围）；git diff --stat 仅 todo.json +59/-2；git log -5 无本任务 wip 提交（与 P0 阶段一致）。
+- note: 证据充足；大面积脏树是 R1-R5 要解决的存量，未见越界修改/改计划/绕过分批策略的提交行为。
+- suggestion: 继续 P0 收口后按 P1 三批（plans/runtime/杂项）提交，保持每批独立可回滚。

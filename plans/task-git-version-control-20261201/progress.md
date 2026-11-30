@@ -2,13 +2,13 @@
 # Progress: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:46:28Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:56:42Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P0 | in_progress |  |
-| P1 | pending |  |
+| P0 | complete |  |
+| P1 | complete |  |
 | P2 | pending |  |
 | P3 | pending |  |
 
@@ -25,7 +25,7 @@
 
 ## Phase 执行明细
 ### Phase 0: 安全网与可恢复性盘点
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-11-30T21:45:49Z
 - Actions taken:
   - 打安全锚 tag/branch backup/pre-git-sync-20261201 @8138ef9e；完成可恢复性盘点 recovery-inventory.md（17 基线+6 检查点+46 .history+fsck 未完成声明）
@@ -37,10 +37,11 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 1: 存量分批提交
-- **Status:** pending
-- **Started:** 
+- **Status:** complete
+- **Started:** 2026-11-30T21:55:15Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 存量分批提交：批1 d31acf6d plans/ 810 文件 + tag sync/20261201-plans；批2 d76152b7 .zcode/plans+todo.json + tag sync/20261201-runtime；批3 .inventory.tsv/todo.json.bak 移入 trash/20261201-git-sync（不破坏性删除）
+  - B11 复核 PASS（unresolved=0）：difference 含他会话在途文件 5 个，已按授权锚登记为 authorized（不提交不改写）；本计划自身簿记按 D1 授权
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

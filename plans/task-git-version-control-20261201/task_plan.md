@@ -2,7 +2,7 @@
 # Task Plan: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:46:28Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:56:42Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -44,8 +44,8 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P0 | in_progress | S1, S2 | VC1, VC2 | 安全网与可恢复性盘点 | 2026-11-30T21:45:49Z |  |
-| P1 | pending | S3, S4, S5, S6 | VC1, VC8 | 存量分批提交 |  |  |
+| P0 | complete | S1, S2 | VC1, VC2 | 安全网与可恢复性盘点 | 2026-11-30T21:45:49Z |  |
+| P1 | complete | S3, S4, S5, S6 | VC1, VC8 | 存量分批提交 | 2026-11-30T21:55:15Z |  |
 | P2 | pending | S7, S8, S9, S10, S11, S12 | VC2, VC3, VC4, VC5, VC8 | 机制固化 |  |  |
 | P3 | pending | S13, S14, S15, S16 | VC6, VC7 | 实弹验证/回归/合并/部署 |  |  |
 
@@ -112,7 +112,7 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 0: 安全网与可恢复性盘点
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-11-30T21:45:49Z
 - **Executor:** executor
 - [ ] V-0.1: VC1（Phase 0 验证契约映射）
@@ -123,8 +123,8 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 | S2 | [P0] 可恢复源盘点（git fsck --lost-found；列出 refs/task-baseline｜checkpoint；统计 .history） | executor | plans/task-git-version-control-20261201/recovery-inventory.md | test -s plans/task-git-version-control-20261201/recovery-inventory.md | 15min | ≤120行 | 无 | - [parallel-group:no] | pending |
 
 ### Phase 1: 存量分批提交
-- **Status:** pending
-- **Started:** 
+- **Status:** complete
+- **Started:** 2026-11-30T21:55:15Z
 - **Executor:** executor
 - [ ] V-1.1: VC1（Phase 1 验证契约映射）
 - [ ] V-1.2: VC8（Phase 1 验证契约映射）
@@ -206,9 +206,6 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 |---|---|---|---|---|
 | 工作树未提交条目数 | 47（2026-12-01 初始） | git status --porcelain 行数 | 禁止以只读/忽略方式假装清零 | 已登记 |
 
-## Current Phase
-Phase 0
-
 ## Next Step
 Phase 0：打 backup tag/branch + 三类可恢复源盘点
 
@@ -235,6 +232,7 @@ Phase 0：打 backup tag/branch + 三类可恢复源盘点
 | plans/**/.history/ 入库前先判定；若未跟踪则写入 .gitignore | planctl 的 20 版备份在每阶段真提交后属冗余，且是 96M 体积主要来源 |
 | [template-select] general：本任务为 Git 提交/恢复机制改造，无匹配专用 variant，按 Rule 34.1 通用回退 | 项目级模板存在但无 infrastructure 类变体；general 恒合法 |
 | SPEC-01 消费：所有新增提交/回滚机制以真实 git 提交为判据，影子 ref 不计入交付证据 | 用户 R1-R5 要求可回退、可管理；影子提交 git log 不可见，不能满足 |
+| drift_exempt：P1 仅执行用户已裁决的分批提交（纯 Git 操作、无新增实现），漂移风险面为零；P2 完成后统一再跑 drift-checker | Rule 64.2 允许登记 drift_exempt；P0 已由 drift-checker 判定 ALIGNED（subagent-state/001-drift-checker.md） |
 
 ## 📎 领域模板原文附录（仅供参考；权威判据以 JSON 结构化段+机器门为准）
 > # Task Plan: task-git-version-control-20261201

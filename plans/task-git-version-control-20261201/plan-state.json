@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-11-30T21:15:01Z",
-  "updated_at": "2026-11-30T21:46:28Z",
+  "updated_at": "2026-11-30T21:56:42Z",
   "requirements": [
     {
       "id": "R1",
@@ -161,7 +161,7 @@
     {
       "id": "P0",
       "name": "安全网与可恢复性盘点",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S1",
         "S2"
@@ -176,7 +176,7 @@
     {
       "id": "P1",
       "name": "存量分批提交",
-      "status": "pending",
+      "status": "complete",
       "s_units": [
         "S3",
         "S4",
@@ -188,7 +188,7 @@
         "VC8"
       ],
       "tags": [],
-      "started": ""
+      "started": "2026-11-30T21:55:15Z"
     },
     {
       "id": "P2",
@@ -254,6 +254,12 @@
       "text": "制度文本其实齐全：Rule 27（Phase 级提交、禁 add -A）、Rule 90（首尾双提交）、Rule 101（开工基线+合并收口）、workflow 步骤 4.5 已写 S-unit 即 commit；11-22 task-git-rework-guard 也已 COMPLETE 并提交 95 文件。缺口是运行时无强制/无真实提交动作，新的 100+ 计划又堆积。",
       "source": "critical-rules-discipline-part05/08/11; plan-workflow-part02:5-7; memory git-rework-guard-20261122",
       "tags": []
+    },
+    {
+      "id": "F4",
+      "text": "分批提交后 git status 仅剩他会话写入的 1 个 .history 临时文件（plans/task-canon-lock-.../.plan-state-*.tmp），非本任务范围，不提交不删除。",
+      "source": "git status --porcelain",
+      "tags": []
     }
   ],
   "audits": [],
@@ -312,6 +318,11 @@
       "id": "D6",
       "decision": "SPEC-01 消费：所有新增提交/回滚机制以真实 git 提交为判据，影子 ref 不计入交付证据",
       "rationale": "用户 R1-R5 要求可回退、可管理；影子提交 git log 不可见，不能满足"
+    },
+    {
+      "id": "D7",
+      "decision": "drift_exempt：P1 仅执行用户已裁决的分批提交（纯 Git 操作、无新增实现），漂移风险面为零；P2 完成后统一再跑 drift-checker",
+      "rationale": "Rule 64.2 允许登记 drift_exempt；P0 已由 drift-checker 判定 ALIGNED（subagent-state/001-drift-checker.md）"
     }
   ],
   "spec_baseline": [
@@ -967,6 +978,18 @@
       "phase": "P0",
       "text": "打安全锚 tag/branch backup/pre-git-sync-20261201 @8138ef9e；完成可恢复性盘点 recovery-inventory.md（17 基线+6 检查点+46 .history+fsck 未完成声明）",
       "at": "2026-12-01T05:45:00+08:00"
+    },
+    {
+      "id": "A2",
+      "phase": "P1",
+      "text": "存量分批提交：批1 d31acf6d plans/ 810 文件 + tag sync/20261201-plans；批2 d76152b7 .zcode/plans+todo.json + tag sync/20261201-runtime；批3 .inventory.tsv/todo.json.bak 移入 trash/20261201-git-sync（不破坏性删除）",
+      "at": "2026-12-01T05:58:00+08:00"
+    },
+    {
+      "id": "A3",
+      "phase": "P1",
+      "text": "B11 复核 PASS（unresolved=0）：difference 含他会话在途文件 5 个，已按授权锚登记为 authorized（不提交不改写）；本计划自身簿记按 D1 授权",
+      "at": "2026-12-01T06:10:00+08:00"
     }
   ]
 }

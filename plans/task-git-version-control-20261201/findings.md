@@ -2,7 +2,7 @@
 # Findings: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:46:28Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:56:42Z
 
 ## Requirements
 - 我发现当前项目在整个执行过程中积压大量的Git提交。就是导致的问题就是所谓的使用Git的版本控制严重失效。
@@ -18,6 +18,7 @@
 | F1 | 工作树未提交 47 条（34 plans / 10 .zcode / todo.json+bak / .inventory.tsv）；plans 96M、6192 文件；.history 46 目录且其中 547 文件已被 git 跟踪，故不做忽略/untrack（避免半口径），维持原状入库。 | git status --porcelain; find/du; git ls-files plans/*/.history/* |  |
 | F2 | 已有影子基线 17 条 refs/task-baseline、6 条 refs/task-checkpoint，均可用 git show/restore 恢复；但无入口文档，用户不可发现。git fsck --unreachable 90s 超时未完成（96MB 仓）。 | git for-each-ref refs/task-baseline refs/task-checkpoint; timeouts |  |
 | F3 | 制度文本其实齐全：Rule 27（Phase 级提交、禁 add -A）、Rule 90（首尾双提交）、Rule 101（开工基线+合并收口）、workflow 步骤 4.5 已写 S-unit 即 commit；11-22 task-git-rework-guard 也已 COMPLETE 并提交 95 文件。缺口是运行时无强制/无真实提交动作，新的 100+ 计划又堆积。 | critical-rules-discipline-part05/08/11; plan-workflow-part02:5-7; memory git-rework-guard-20261122 |  |
+| F4 | 分批提交后 git status 仅剩他会话写入的 1 个 .history 临时文件（plans/task-canon-lock-.../.plan-state-*.tmp），非本任务范围，不提交不删除。 | git status --porcelain |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -29,6 +30,7 @@
 - 工作树未提交 47 条（34 plans / 10 .zcode / todo.json+bak / .inventory.tsv）；plans 96M、6192 文件；.history 46 目录且其中 547 文件已被 git 跟踪，故不做忽略/untrack（避免半口径），维持原状入库。 — git status --porcelain; find/du; git ls-files plans/*/.history/*
 - 已有影子基线 17 条 refs/task-baseline、6 条 refs/task-checkpoint，均可用 git show/restore 恢复；但无入口文档，用户不可发现。git fsck --unreachable 90s 超时未完成（96MB 仓）。 — git for-each-ref refs/task-baseline refs/task-checkpoint; timeouts
 - 制度文本其实齐全：Rule 27（Phase 级提交、禁 add -A）、Rule 90（首尾双提交）、Rule 101（开工基线+合并收口）、workflow 步骤 4.5 已写 S-unit 即 commit；11-22 task-git-rework-guard 也已 COMPLETE 并提交 95 文件。缺口是运行时无强制/无真实提交动作，新的 100+ 计划又堆积。 — critical-rules-discipline-part05/08/11; plan-workflow-part02:5-7; memory git-rework-guard-20261122
+- 分批提交后 git status 仅剩他会话写入的 1 个 .history 临时文件（plans/task-canon-lock-.../.plan-state-*.tmp），非本任务范围，不提交不删除。 — git status --porcelain
 
 ## Technical Decisions
 | Decision | Rationale |
@@ -39,6 +41,7 @@
 | plans/**/.history/ 入库前先判定；若未跟踪则写入 .gitignore | planctl 的 20 版备份在每阶段真提交后属冗余，且是 96M 体积主要来源 |
 | [template-select] general：本任务为 Git 提交/恢复机制改造，无匹配专用 variant，按 Rule 34.1 通用回退 | 项目级模板存在但无 infrastructure 类变体；general 恒合法 |
 | SPEC-01 消费：所有新增提交/回滚机制以真实 git 提交为判据，影子 ref 不计入交付证据 | 用户 R1-R5 要求可回退、可管理；影子提交 git log 不可见，不能满足 |
+| drift_exempt：P1 仅执行用户已裁决的分批提交（纯 Git 操作、无新增实现），漂移风险面为零；P2 完成后统一再跑 drift-checker | Rule 64.2 允许登记 drift_exempt；P0 已由 drift-checker 判定 ALIGNED（subagent-state/001-drift-checker.md） |
 
 ## Issues Encountered
 | Issue | Resolution |
