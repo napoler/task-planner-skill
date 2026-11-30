@@ -18,9 +18,10 @@
 #       mini 档(plan_tier: mini)整块豁免(与 FMEA mini 豁免同先例), 非 mini 计划必含四锚(51.1 三锚 + 53.1 第 4 锚)方可锁定。
 # 约束:fail-open 不适用本脚本(写操作需明确);被 hook 调用(--verify)时任何异常 exit 2 视为"未锁定"。
 # [task-perf-opt Change #9] 门结果缓存：attest 模式门链通过且 plan_file 未变更时，门链输出写入
-#   /tmp/attest-cache-<cksum>.result（cksum=plan_file SHA-256 + 门控配置）；下次 attest 同 plan_file
+#   $plan_dir/.attest-cache/<cksum>.result（cksum=plan_file SHA-256 + 门控配置）；下次 attest 同 plan_file
 #   直接回放缓存跳过完整门链（9.287s→~0s）。plan_file 变更（hash 变）或门控配置变（cksum 变）→
 #   缓存失效重跑。仅 rc=0 写缓存，失败不缓存。--verify 模式不受影响（仅 sha256 比对，无门链）。
+# [2026-12-01 G-01 止血] 缓存从 /tmp 迁移到 plan_dir/.attest-cache/（umask 077，owner-only 回放），避免跨计划污染与写失败吞错。
 set -uo pipefail
 
 plan_file=""
@@ -153,8 +154,12 @@ case "$mode" in
     #   What: --skip-spec-gate 翻转会改变门链，带/不带该 flag 不得复用同一缓存（同 skip_goal 先例）。
     #   Why:  否则缓存命中会跳过新增的 Rule 51.15 门，逃生口状态与门结果串扰。
     _attest_cksum="$(printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' "$_attest_hash" "$skip_dispatch" "$skip_template" "${skip_fmea:-}" "${skip_vc:-}" "${TASK_PLANNER_TEMPLATE_GATE_ENFORCE:-}|${TASK_PLANNER_FMEA_ENFORCE:-}|${TASK_PLANNER_VC_ENFORCE:-}" "${TASK_PLANNER_VC_NONVACUOUS_ENFORCE:-}|${TASK_PLANNER_RVC_COVERAGE_ENFORCE:-}|${TASK_PLANNER_STEP_PLACEHOLDER_ENFORCE:-}|${TASK_PLANNER_TIER_CONSISTENCY_ENFORCE:-}|${TASK_PLANNER_GOAL_CJK_ENFORCE:-}" "${skip_audit:-}|${TASK_PLANNER_AUDIT_GATE_ENFORCE:-}|$(sha256sum "$plan_dir/progress.md" 2>/dev/null | cut -d' ' -f1)${_attest_state_key}" "${skip_goal:-}" "$_attest_plan_key" "${skip_spec:-}" | sha256sum | cut -d' ' -f1)"
-    _attest_cache="/tmp/attest-cache-${_attest_cksum}.result"
-    if [ -f "$_attest_cache" ] && [ ! "$plan_file" -nt "$_attest_cache" ]; then
+    # Why (2026-12-01 G-01 stopgap): 原缓存固定 /tmp/attest-cache-*，命中即 exit 0 跳过门链，
+    # 且跨计划/跨用户共享带污染与权限风险。迁移到 plan_dir/.attest-cache/，仅 owner 可读写可回放。
+    _attest_cache_dir="$plan_dir/.attest-cache"
+    mkdir -p "$_attest_cache_dir" && chmod 700 "$_attest_cache_dir" 2>/dev/null || true
+    _attest_cache="$_attest_cache_dir/${_attest_cksum}.result"
+    if [ -f "$_attest_cache" ] && [ -O "$_attest_cache" ] && [ ! "$plan_file" -nt "$_attest_cache" ]; then
       # plan_file 未变更（mtime 不新于缓存）→ 回放缓存结果，跳过完整门链
       cat "$_attest_cache"
       # [task-perf-opt Change #9] 重放当前 skip flags 对应的门链 stderr WARN（保持 stream 语义：
@@ -843,8 +848,15 @@ PYEOF
     cat "$_attest_out"
     # 仅门链成功（rc=0）写缓存；失败不缓存（下轮必须实跑重验）
     if [ "$_attest_rc" = "0" ]; then
-      cp "$_attest_out" "$_attest_cache" 2>/dev/null || true
-      echo "[attest] 门链结果已缓存: $_attest_cache (Change #9)" >&2
+      _attest_umask_old="$(umask)"
+      umask 077
+      mkdir -p "$_attest_cache_dir" 2>/dev/null || true
+      if ! cp "$_attest_out" "$_attest_cache" 2>/dev/null; then
+        echo "[attest] WARN: 缓存写入失败（不影响本次门结果）: $_attest_cache" >&2
+      else
+        echo "[attest] 门链结果已缓存: $_attest_cache (Change #9)" >&2
+      fi
+      umask "$_attest_umask_old"
     fi
     rm -f "$_attest_out"
     exit "$_attest_rc"

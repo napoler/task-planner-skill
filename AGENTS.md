@@ -6,7 +6,7 @@
 
 本仓库 **就是 task-planner Skill 家族的源码仓库 / 唯一权威源（canonical source）**。产品不是可执行程序、不是 API、不是 Web/桌面应用——**产品就是 `skills/` 目录里的这一组 Skill 包**。仓库只是把 Markdown + Shell + Python/TS 脚本打包成 Skill，被 Claude Code / ZCode / OpenCode 等工具加载。
 
-核心是 `skills/task-planner/`（文件系统驱动的任务规划框架），其余 20 余个是伴随/卫星 Skill（如 `task-dispatch`、`plan-*`、`verification-gate`、`todo-skill`、`context-corrector` 等）。
+核心是 `skills/task-planner/`（文件系统驱动的任务规划框架），其余 21 个是伴随/卫星 Skill（合计 22 个；以 `ls skills/*/SKILL.md` 为准；如 `task-dispatch`、`plan-*`、`verification-gate`、`todo-skill`、`context-corrector` 等）。
 
 ## 2. 🔴 最高优先级铁律：源码位置 vs 部署位置（务必分清）
 
@@ -56,9 +56,9 @@
 
 - `SKILL.md` — Skill 入口（frontmatter + 工作流）；只放单行调用指令。
 - `config.json` — 运行时阈值（max_vc、retry_count、escalation_threshold…），JSON Schema `additionalProperties: false`，拼错即报错。
-- `scripts/` — 可执行逻辑：`planctl.py`（计划状态权威写入 + 18 子命令）、各 `check-*.sh` 门控/hook、`init-session.sh`、`attest-plan.sh`、`smart-merge-back.sh`、`run-selftests.sh`、`selftest-*.sh`（100+ 断言脚本）。
+- `scripts/` — 可执行逻辑：`planctl.py`（计划状态权威写入；子命令以 `planctl.py --help` 为准）、各 `check-*.sh` 门控/hook、`init-session.sh`、`attest-plan.sh`、`smart-merge-back.sh`、`run-selftests.sh`、`selftest-*.sh`（100+ 断言脚本）。
 - `templates/` — 计划渲染模板；`templates/variant/` 为各 `template_type` 变体。
-- `references/` — `critical-rules.md`（Rules 1-121）、`completion-gate.md`（子代理验证协议）、`goal-gate.md`（VC / COMPLETE·PARTIAL·BLOCKED 判定）、`worktree-isolation.md` 等。 <!-- skill-fix 2026-11-25：规则区间对齐至 Rules 1-113；116 于 2026-11-26 task-lazyref-trigger-20261126 增补落地 -->
+- `references/` — `critical-rules.md`（Rules 1-121）、`completion-gate.md`（子代理验证协议）、`goal-gate.md`（VC / COMPLETE·PARTIAL·BLOCKED 判定）、`worktree-isolation.md` 等。 <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；116 于 2026-11-26 task-lazyref-trigger-20261126 增补落地 -->
 - `lib/` — 安装/检测/备份/验证（`install.sh` 调用的 `detect-tools.sh`、`verify.sh` 等）。
 - `tests/smoke.sh` — 冒烟测试。
 
@@ -97,7 +97,7 @@ bash skills/task-planner/scripts/run-selftests.sh --only dispatch
 - **模板登记**：`templates/variant/` 新增 `<type>-type.md` 需按 `critical-rules.md` Rule 34.2 做三点登记（template-mapping / plan-writer 映射表 / 模板节）；init 白名单从该目录动态派生，无需改脚本。
 - **CLI 向后兼容**：脚本新增参数须带默认值，不改现有行为。
 - **规范基线机制内聚**：spec-scan/spec-brief/check-spec-baseline/B19 属 task-planner 内聚机制，改动须跑 `selftest-spec-baseline.sh`。
-- **修改敏感区前先读文档**：`README_zh.md`、`CONTRIBUTING_zh.md`、`CLAUDE.md`，以及 `skills/task-planner/references/critical-rules.md`（Rules 1-121）、`worktree-isolation.md`。改 references/ 可能影响已有计划，须配合版本号升级。 <!-- skill-fix 2026-11-25：规则区间对齐至 Rules 1-113；116 于 2026-11-26 task-lazyref-trigger-20261126 增补落地 -->
+- **修改敏感区前先读文档**：`README_zh.md`、`CONTRIBUTING_zh.md`、`CLAUDE.md`，以及 `skills/task-planner/references/critical-rules.md`（Rules 1-121）、`worktree-isolation.md`。改 references/ 可能影响已有计划，须配合版本号升级。 <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；116 于 2026-11-26 task-lazyref-trigger-20261126 增补落地 -->
 
 ## 6. Git / 分支坑
 

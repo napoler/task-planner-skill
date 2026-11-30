@@ -1,7 +1,7 @@
 # Critical Rules 核心域索引（Rules 1-121）
 
 > 触发：需要定位核心规则全文时；关键词：critical-rules 规则索引
-> 本文件为索引（S92 拆分）；机器兼容全文见技能根 `critical-rules.full.md`。
+> 本文件为索引（S92 拆分）；机器读取见 `scripts/rules-lookup.sh path critical-rules` 与 `references/critical-rules-part*.md` 分卷集合。
 
 ## 🥇 TOP0 第一原则（Rule 121 编码行为六原则 — 排序优先于一切其它规则）
 动手前先思考（有无文档/接口可查、有无更简单方案）· 简洁优先 · 精准改动 · 先定可验证成功标准再推进 · 交付必答做了什么/如何验证/未完成与风险。
