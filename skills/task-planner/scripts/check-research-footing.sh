@@ -19,7 +19,7 @@
 #        命中信息打印是 trigger 还是 root_cause 分组。
 #
 # 兼容与 rc:
-#   created_at < 2026-12-01 → 整门 SKIP
+#   created_at < 2026-12-01 → 整门 SKIP；RESEARCH_FOOTING_FORCE_PLANS=1 可强制解除 legacy 截止
 #   RESEARCH_FOOTING_SKIP=1 → SKIP
 #   rc: 0=PASS/SKIP；1=有 FAIL；2=输入/环境错误（plan-state 不可读、根非 object、
 #       requirements/goals/phases/resources/research/errors 类型非法）
@@ -38,7 +38,7 @@ case "${2:-}" in
 esac
 [ -n "$TARGET" ] || { printf '[research-gate] ERROR 用法: check-research-footing.sh <plan-dir|plan-state.json> [--warn|--enforce]\n' >&2; exit 2; }
 
-[ "${RESEARCH_FOOTING_SKIP:-0}" = "1" ] && { printf '[research-gate] SKIP RESEARCH_FOOTING_SKIP=1（须在 decisions 登记理由）\n'; exit 0; }
+[ "${RESEARCH_FOOTING_SKIP:-0}" = "1" ] && { printf '[research-gate] SKIP RESEARCH_FOOTING_SKIP=1（须在 decisions 登记理由）\n'; printf '[research-gate] WARN SKIP RESEARCH_FOOTING_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）\n'; exit 0; }
 
 if [ -d "$TARGET" ]; then
   PLAN_DIR="$TARGET"
@@ -119,8 +119,11 @@ if not isinstance(doc, dict):
 
 created = str(doc.get("created_at") or "")
 if created and created[:10] < SINCE:
-    print(f"[research-gate] SKIP legacy(created_at={created[:10]} < {SINCE})")
-    sys.exit(0)
+    if os.environ.get("RESEARCH_FOOTING_FORCE_PLANS", "0") == "1":
+        print(f"[research-gate] WARN FORCE_PLANS=1 已解除 legacy 截止（created_at={created[:10]}），判定照常执行")
+    else:
+        print(f"[research-gate] SKIP legacy(created_at={created[:10]} < {SINCE})")
+        sys.exit(0)
 
 
 def ensure_list_field(name):

@@ -19,7 +19,7 @@
 # 豁免:
 #   - decision.id 以 CORR- 开头，且 decision/rationale 含 `[correction#` 标记，且 rationale 去空白非空 → 豁免（自动纠正登记，非选择）
 #     判例：`{"id":"CORR-99","decision":"改用备用方案","rationale":""}` 无 correction# 且空 rationale → 不豁免，走 D1。
-#   - created_at < 2026-12-01 → 整门 SKIP（存量兼容）
+#   - created_at < 2026-12-01 → 整门 SKIP（存量兼容）；DECISION_GATE_FORCE_PLANS=1 可强制解除 legacy 截止
 #   - DECISION_GATE_SKIP=1 → 整门 SKIP
 #
 # rc 契约:
@@ -47,6 +47,7 @@ fi
 
 if [ "${DECISION_GATE_SKIP:-0}" = "1" ]; then
   echo "[decision-gate] SKIP: DECISION_GATE_SKIP=1"
+  echo "[decision-gate] WARN SKIP DECISION_GATE_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）"
   exit 0
 fi
 
@@ -109,8 +110,11 @@ if not isinstance(doc, dict):
 
 created_at = doc.get("created_at")
 if isinstance(created_at, str) and created_at.strip() < "2026-12-01":
-    print(f"[decision-gate] SKIP: legacy plan（created_at={created_at.strip()} < 2026-12-01）")
-    sys.exit(0)
+    if os.environ.get("DECISION_GATE_FORCE_PLANS", "0") == "1":
+        print(f"[decision-gate] WARN FORCE_PLANS=1 已解除 legacy 截止（created_at={created_at.strip()}），判定照常执行")
+    else:
+        print(f"[decision-gate] SKIP: legacy plan（created_at={created_at.strip()} < 2026-12-01）")
+        sys.exit(0)
 
 decisions = doc.get("decisions")
 if decisions is None:

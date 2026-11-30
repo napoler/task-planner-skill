@@ -73,7 +73,7 @@ case "${2:-}" in
 esac
 [ -n "$TARGET" ] || { printf '[avail-gate] ERROR 用法: check-availability-claims.sh <plan-dir|file.md> [--warn|--enforce]\n' >&2; exit 2; }
 
-[ "${AVAIL_GATE_SKIP:-0}" = "1" ] && { printf '[avail-gate] SKIP AVAIL_GATE_SKIP=1（须在 decisions 登记理由）\n'; exit 0; }
+[ "${AVAIL_GATE_SKIP:-0}" = "1" ] && { printf '[avail-gate] SKIP AVAIL_GATE_SKIP=1（须在 decisions 登记理由）\n'; printf '[avail-gate] WARN SKIP AVAIL_GATE_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）\n'; exit 0; }
 
 if [ -d "$TARGET" ]; then PLAN_DIR="$TARGET"; else PLAN_DIR="$(cd "$(dirname "$TARGET")" && pwd)"; fi
 [ -d "$PLAN_DIR" ] || { printf '[avail-gate] ERROR 目录不存在: %s\n' "$PLAN_DIR" >&2; exit 2; }

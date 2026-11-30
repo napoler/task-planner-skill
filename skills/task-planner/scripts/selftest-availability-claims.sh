@@ -1125,5 +1125,15 @@ else
   bad 86 "A8未触发 rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
 fi
 
+# ── AC-87 AVAIL_GATE_SKIP=1 → rc0 且输出含 WARN SKIP AVAIL_GATE_SKIP=1 ───────
+P87="$WORK/p87"; mkplan "$P87" test-target UNREACHABLE session
+printf '## Actions\n- 测试目标不可用 [avail:avail-x]\n' > "$P87/progress.md"
+OUT="$(AVAIL_GATE_SKIP=1 bash "$GATE" "$P87" --enforce 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'WARN SKIP AVAIL_GATE_SKIP=1'; then
+  ok 87 "AVAIL_GATE_SKIP=1 → rc0+WARN SKIP"
+else
+  bad 87 "期望 rc=0+WARN SKIP AVAIL_GATE_SKIP=1, got rc=$RC out=$OUT"
+fi
+
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
