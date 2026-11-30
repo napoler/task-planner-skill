@@ -16,6 +16,8 @@
 #   R121-13 负断言：config.json properties 键数==55（source plan-constants.sh；jq 缺失 SKIPPED）
 #   R121-14 part05 以 `#### Rule 121` 开头的段落存在且为末尾规则块（结构性）
 #   R121-15 mutation 负控制：SKILL.md 副本将 `唯一执行引擎`→`唯一执行_变异` 后 R121-08 断言必须 FAIL；原文件必须 PASS（负控制真实翻转）
+#   R121-16 一致性断言：121.6 含 `六原则作为整体优先` 与 `唯一例外`；TOP0 区块含 `以本六原则为准` 与 `唯一例外`；两者同时成立才 PASS
+#   R121-17 mutation 负控制：121.6 副本中 `六原则作为整体优先`→`部分优先` 后 R121-16 逻辑必须 FAIL；原文件必须 PASS（/tmp 副本，不改原文件）
 #
 # 全 PASS exit 0；任一 FAIL exit 1。只读，不修改任何文件。
 set -u
@@ -263,6 +265,54 @@ if [ -f "$SKILL_MD" ]; then
   fi
 else
   bad 15 "SKILL.md 不存在，无法执行 mutation 负控制"
+fi
+
+# R121-16: 一致性断言 — 121.6 含 `六原则作为整体优先` 与 `唯一例外`；TOP0 区块含 `以本六原则为准` 与 `唯一例外`；两者同时成立才 PASS
+check_r121_16() {
+  local part05="$1" cr_md="$2"
+  local rule_1216_line
+  rule_1216_line="$(awk '/^- \*\*121\.6 /{print; exit}' "$part05")"
+  [ -n "$rule_1216_line" ] || return 1
+  printf '%s\n' "$rule_1216_line" | grep -q '六原则作为整体优先' || return 1
+  printf '%s\n' "$rule_1216_line" | grep -q '唯一例外' || return 1
+  local tmpblk16
+  tmpblk16="$(mktemp)"
+  extract_top0_block "$cr_md" "$tmpblk16"
+  local ok16=1
+  if [ ! -s "$tmpblk16" ]; then ok16=0; fi
+  if ! grep -q '以本六原则为准' "$tmpblk16"; then ok16=0; fi
+  if ! grep -q '唯一例外' "$tmpblk16"; then ok16=0; fi
+  rm -f "$tmpblk16"
+  [ "$ok16" -eq 1 ]
+}
+
+if [ -f "$PART05" ] && [ -f "$CR_MD" ]; then
+  if check_r121_16 "$PART05" "$CR_MD"; then
+    ok 16 "121.6 与 TOP0 仲裁口径一致（六原则作为整体优先+唯一例外 / 以本六原则为准+唯一例外）"
+  else
+    bad 16 "121.6 与 TOP0 仲裁口径不一致或缺关键字"
+  fi
+else
+  bad 16 "part05 或 critical-rules.md 不存在，无法检查一致性"
+fi
+
+# R121-17: mutation 负控制 — 121.6 副本中 `六原则作为整体优先`→`部分优先` 后 R121-16 逻辑必须 FAIL；原文件必须 PASS（/tmp 副本，不改原文件）
+if [ -f "$PART05" ] && [ -f "$CR_MD" ]; then
+  mut_part05="$(mktemp /tmp/r121-part05-mut.XXXXXX.md)"
+  sed 's/六原则作为整体优先/部分优先/g' "$PART05" > "$mut_part05"
+  if check_r121_16 "$mut_part05" "$CR_MD"; then
+    rm -f "$mut_part05"
+    bad 17 "mutation 负控制失败：六原则作为整体优先→部分优先 后 R121-16 仍 PASS（断言不敏感）"
+  else
+    rm -f "$mut_part05"
+    if check_r121_16 "$PART05" "$CR_MD"; then
+      ok 17 "mutation 负控制通过：六原则作为整体优先→部分优先 后 FAIL，原文件 PASS"
+    else
+      bad 17 "mutation 负控制异常：原文件 R121-16 未通过 PASS"
+    fi
+  fi
+else
+  bad 17 "part05 或 critical-rules.md 不存在，无法执行 mutation 负控制"
 fi
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"

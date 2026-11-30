@@ -321,5 +321,37 @@ else
   bad "20" "期望 rc=1+D3, got rc=$RC out=$OUT"
 fi
 
+# ── DE-21 DECISION_GATE_SKIP=1 → rc0 且输出含 WARN SKIP DECISION_GATE_SKIP=1 ─
+P21="$WORK/p21"
+mk_doc "$P21" '[{"id":"D-21","decision":"坏","rationale":""}]'
+OUT="$(DECISION_GATE_SKIP=1 bash "$GATE" "$P21" --enforce 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'WARN SKIP DECISION_GATE_SKIP=1'; then
+  ok "21" "DECISION_GATE_SKIP=1 → rc0+WARN SKIP"
+else
+  bad "21" "期望 rc=0+WARN SKIP DECISION_GATE_SKIP=1, got rc=$RC out=$OUT"
+fi
+
+# ── DE-22 legacy 默认 SKIP；FORCE_PLANS=1 → rc1 FAIL D1 ──────────────────────
+P22="$WORK/p22"
+mkdir -p "$P22"
+cat > "$P22/plan-state.json" <<JSON
+{
+  "schema_version": 1, "task_id": "t", "plan_tier": "standard", "execution_lane": "L1",
+  "created_at": "2026-11-01T00:00:00Z", "updated_at": "2026-11-01T00:00:00Z",
+  "requirements": [], "goals": [], "vcs": [], "phases": [], "findings": [], "audits": [],
+  "delegations": [], "tags": [], "errors": [], "evidence_faces": [],
+  "decisions": [{"id":"D-22","decision":"坏决策","rationale":""}]
+}
+JSON
+run_gate "$P22"
+RC_DEFAULT=$RC; OUT_DEFAULT="$OUT"
+OUT="$(DECISION_GATE_FORCE_PLANS=1 bash "$GATE" "$P22" --enforce 2>&1)"; RC_FORCE=$?
+if [ "$RC_DEFAULT" -eq 0 ] && printf '%s' "$OUT_DEFAULT" | grep -q 'SKIP' && printf '%s' "$OUT_DEFAULT" | grep -q 'legacy' \
+  && [ "$RC_FORCE" -eq 1 ] && printf '%s' "$OUT" | grep -q 'D1' && printf '%s' "$OUT" | grep -q 'FAIL'; then
+  ok "22" "legacy默认SKIP(rc0) + FORCE_PLANS=1→rc1 FAIL D1"
+else
+  bad "22" "期望 default rc=0+SKIP legacy, force rc=1+FAIL D1; got default rc=$RC_DEFAULT out=$OUT_DEFAULT | force rc=$RC_FORCE out=$OUT"
+fi
+
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

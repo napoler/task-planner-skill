@@ -52,6 +52,13 @@ ENGINE_BLOCK='## 核心执行引擎（P0 — 四文件罗盘唯一写入口）
 
 `scripts/planctl.py` = task-planner 的**唯一执行引擎与唯一写入口**（P0）：`task_plan.md` / `findings.md` / `progress.md` / `verification.md` 四个视图由它 `render` 从唯一权威源 `<plan-dir>/plan-state.json` 全量派生，一律禁手工 Edit/Write（下次 render 全量覆盖）；任何状态/语义变更必须走 `python3 <skill>/scripts/planctl.py <subcommand>` + `render`。四文件罗盘（Rule 62 协议介质）中的 `knowledge-brief.md`（知识维，主进程单写者按 Rule 62 增量维护）与 `user-session-log.md`（用户原话维，append-only 只写，Rule 80）为 render 链外专档，不适用 render 覆盖/禁写规则。完整命令速查与权威源声明见本薄壳上方 Canonical source 指向的 SKILL.md §结构化状态操作 SOP / `${TASK_PLANNER_ROOT}/references/plan-workflow-details.md` §planctl-json-examples。**看不到本段 = 未加载本技能核心**。'
 
+# [2026-12-01 task-residual-fix-20261201 S6] What: 四薄壳模板注入 TOP0 第一原则段（TOP0_BLOCK），置于 ENGINE_BLOCK 之前。
+# Why: 部署薄壳 SKILL.md 无 TOP0 导致端点加载后缺少 Rule 121 排序优先仲裁入口；TOP0 内容与 critical-rules.md 顶部 TOP0 区块一致。
+TOP0_BLOCK='## TOP0 第一原则（Rule 121 编码行为六原则 — 排序优先于一切其它规则）
+动手前先思考（有无文档/接口可查、有无更简单方案）· 简洁优先 · 精准改动 · 先定可验证成功标准再推进 · 交付必答做了什么/如何验证/未完成与风险。
+> 冲突仲裁：本六原则与任何其它规则冲突时，**以本六原则为准**；唯一例外=用户当前显式指令（P0-1）与安全红线（§五）。规则编号 121 只作索引锚，排序以本区块为准。
+> 完整规则见 `${TASK_PLANNER_ROOT}/references/critical-rules.md`（TOP0 区块）。'
+
 # Per-tool SKILL.md frontmatter template generator
 generate_stub_skill_md() {
   local tool_name="$1"
@@ -81,6 +88,7 @@ user-invocable: true
 > Canonical source: \`\${TASK_PLANNER_ROOT:-${FALLBACK}}\`。
 > 本薄壳只声明 Claude Code 平台特定的 hook 配置 + 路径解析契约。
 
+${TOP0_BLOCK}
 ${ENGINE_BLOCK}
 
 ## Hooks（Claude Code settings.json 风格）
@@ -157,6 +165,7 @@ model: opus
 > Canonical source: \`\${TASK_PLANNER_ROOT:-${FALLBACK}}\`。
 > 本薄壳只声明 ZCode 平台特定的 hook 配置（通过 SKILL.md frontmatter）。
 
+${TOP0_BLOCK}
 ${ENGINE_BLOCK}
 
 ## 内容引用
@@ -218,6 +227,7 @@ model: opus
 > Canonical source: \`\${TASK_PLANNER_ROOT:-${FALLBACK}}\`。
 > 本薄壳通过 SKILL.md frontmatter hooks 块声明 ${tool_name} 平台特定的 hook 配置。
 
+${TOP0_BLOCK}
 ${ENGINE_BLOCK}
 
 ## 内容引用

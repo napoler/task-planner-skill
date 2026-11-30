@@ -454,7 +454,7 @@ fi
 # What: 交付面「不可用/无法调用/被阻塞」类断言必须逐条绑定 evidence_faces(face=availability)
 #       记录（由 probe-channel.sh 实际执行产生）；无证据即拒交付。
 # Why:  Rule 35 / Rule 97 两次纯文本治理后仍复发（事故 sess_9a35ee07：本会话 IAB attach 失败
-#       被写成「浏览器不可用」）。门放在所有早退之前且先于其它簿记门，避免被后续 skip 绕过。
+#       被写成「浏览器不可用」）。在活动计划确认后、其余簿记门前，避免被后续 skip 绕过。
 # 约束: 门脚本缺失/自身异常 → fail-open 但 stderr 可见（沿用本文件既有惯例）；
 #       计划无断言词时门内部直接 PASS(no-claim)，存量计划零影响。
 _acg_gate="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/check-availability-claims.sh"
@@ -479,7 +479,7 @@ if [ -f "$_acg_dir/plan-state.json" ]; then
     _corr_n="$(grep -o '\[correction#[0-9]*\]' "$_acg_dir/plan-state.json" 2>/dev/null | wc -l | tr -d ' ')"
     _corr_h="$(grep -o '\[correction-handled\]' "$_acg_dir/plan-state.json" 2>/dev/null | wc -l | tr -d ' ')"
     if [ "${_corr_n:-0}" -gt 0 ] && [ "${_corr_h:-0}" -eq 0 ]; then
-        printf '[correction] WARN 本计划已有 %s 次用户纠正但无 [correction-handled] 修订登记（Rule 98/97.8)\n' "$_corr_n" >&2
+        printf '[correction] WARN 本计划已有 %s 次用户纠正但无 [correction-handled] 修订登记（Rule 98/97.8）\n' "$_corr_n" >&2
     fi
 fi
 

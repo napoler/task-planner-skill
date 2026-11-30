@@ -322,5 +322,26 @@ else
   bad 25 "期望 FAIL F2 root_cause rc=1, got rc=$RC out=$OUT"
 fi
 
+# RF-26 RESEARCH_FOOTING_SKIP=1 → rc0 且输出含 WARN SKIP
+P26="$WORK/p26"; mkplan "$P26" "2026-12-01T00:00:00Z" "$ENG_REQ" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+OUT="$(RESEARCH_FOOTING_SKIP=1 bash "$GATE" "$P26" --enforce 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'WARN SKIP RESEARCH_FOOTING_SKIP=1'; then
+  ok 26 "RESEARCH_FOOTING_SKIP=1 → rc0+WARN SKIP"
+else
+  bad 26 "期望 rc=0+WARN SKIP RESEARCH_FOOTING_SKIP=1, got rc=$RC out=$OUT"
+fi
+
+# RF-27 legacy plan（工程面关键词 + resources 空）→ 默认 SKIP rc0；FORCE_PLANS=1 → rc1 FAIL F1
+P27="$WORK/p27"; mkplan "$P27" "2026-11-01T00:00:00Z" "$ENG_REQ" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+run_gate "$P27"
+RC_DEFAULT=$RC; OUT_DEFAULT="$OUT"
+OUT="$(RESEARCH_FOOTING_FORCE_PLANS=1 bash "$GATE" "$P27" --enforce 2>&1)"; RC_FORCE=$?
+if [ "$RC_DEFAULT" -eq 0 ] && printf '%s' "$OUT_DEFAULT" | grep -q 'SKIP legacy' \
+  && [ "$RC_FORCE" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F1'; then
+  ok 27 "legacy默认SKIP(rc0) + FORCE_PLANS=1→rc1 FAIL F1"
+else
+  bad 27 "期望 default rc=0+SKIP legacy, force rc=1+FAIL F1; got default rc=$RC_DEFAULT out=$OUT_DEFAULT | force rc=$RC_FORCE out=$OUT"
+fi
+
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
