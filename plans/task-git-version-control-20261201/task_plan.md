@@ -2,7 +2,7 @@
 # Task Plan: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:14:35Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:20:35Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -46,8 +46,8 @@ schema_version: 1
 |---|---|---|---|---|---|---|
 | P0 | complete | S1, S2 | VC1, VC2 | 安全网与可恢复性盘点 | 2026-11-30T21:45:49Z |  |
 | P1 | complete | S3, S4, S5, S6 | VC1, VC8 | 存量分批提交 | 2026-11-30T21:55:15Z |  |
-| P2 | in_progress | S7, S8, S9, S10, S11, S12 | VC2, VC3, VC4, VC5, VC8 | 机制固化 | 2026-11-30T22:07:17Z |  |
-| P3 | pending | S13, S14, S15, S16 | VC6, VC7 | 实弹验证/回归/合并/部署 |  |  |
+| P2 | complete | S7, S8, S9, S10, S11, S12 | VC2, VC3, VC4, VC5, VC8 | 机制固化 | 2026-11-30T22:07:17Z |  |
+| P3 | in_progress | S13, S14, S15, S16 | VC6, VC7 | 实弹验证/回归/合并/部署 | 2026-11-30T22:20:35Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -136,7 +136,7 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 | S6 | [P1] 杂项批提交（判定临时产物→移 trash 或入库，再提交） | executor | .inventory.tsv,todo.json.bak | git status --porcelain ｜ wc -l 为 0 | 10min | ≤30行 | 无 | - [parallel-group:no] | pending |
 
 ### Phase 2: 机制固化
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-11-30T22:07:17Z
 - **Executor:** general-coder、executor
 - [ ] V-2.1: VC2（Phase 2 验证契约映射）
@@ -154,8 +154,8 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 | S12 | [P2] selftest-git-commit（夹具验证 commit/tag/scope/recover/gate/carryover） | general-coder | skills/task-planner/scripts/selftest-git-commit.sh | bash selftest-git-commit.sh | 90min | ≤300行 | 无 | - [parallel-group:no] | pending |
 
 ### Phase 3: 实弹验证/回归/合并/部署
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-11-30T22:20:35Z
 - **Executor:** executor
 - [ ] V-3.1: VC6（Phase 3 验证契约映射）
 - [ ] V-3.2: VC7（Phase 3 验证契约映射）
@@ -212,7 +212,7 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 | allow | skills/task-planner/scripts/git-baseline.sh, skills/task-planner/scripts/planctl.py, skills/task-planner/scripts/plan-commit.sh, skills/task-planner/scripts/selftest-git-commit.sh, skills/task-planner/scripts/zcode-sessionstart.sh, skills/task-planner/config.json, skills/task-planner/references/plan-workflow-part02.md, skills/task-planner/references/todo-sync.md, skills/task-discipline/references/critical-rules-discipline-part05.md, skills/task-discipline/references/critical-rules-discipline-part08.md, README_zh.md, CONTRIBUTING_zh.md |  |
 
 ## Current Phase
-Phase 2
+Phase 3
 
 ## Next Step
 Phase 0：打 backup tag/branch + 三类可恢复源盘点
@@ -224,6 +224,11 @@ Phase 0：打 backup tag/branch + 三类可恢复源盘点
 | 清理 | Skill 说明 Markdown 中的历史旁注 / 过期注 / 残留物；代码文件注释不在清理范围、受保护 | 本任务新增痕迹注为 0（代码注释不计入） | progress `[cleanup-final]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| merge_back | merged(46b6b6b) |
 
 ## 📊 FMEA 预演
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |

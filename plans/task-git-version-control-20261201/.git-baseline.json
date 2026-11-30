@@ -18,14 +18,14 @@
   "checkpoints": [],
   "files": [],
   "last_diff": {
-    "at": "2026-11-30T21:55:58Z",
+    "at": "2026-11-30T22:18:06Z",
     "from_ref": "baseline",
     "report": "/mnt/data/dev/task-planner-skill/plans/task-git-version-control-20261201/.git-baseline-report.md",
-    "added": 4,
-    "modified": 14,
-    "deleted": 2,
+    "added": 7,
+    "modified": 16,
+    "deleted": 3,
     "out_of_scope": 2,
-    "deleted_lines": 6858,
+    "deleted_lines": 8675,
     "unresolved": 0,
     "mustkeep_lost": 0,
     "items": [
@@ -131,6 +131,106 @@
       },
       {
         "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "{"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "  \"schema_version\": 1,"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "  \"task_id\": \"task-canon-lock-option-legality-20261201\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "  \"plan_tier\": \"standard\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "  \"execution_lane\": \"L2\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "  \"created_at\": \"2026-11-30T18:13:45Z\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "  \"updated_at\": \"2026-11-30T20:51:58Z\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "  \"requirements\": ["
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "    {"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "      \"id\": \"R1\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "      \"text\": \"用户既定设定必须被遵守：已裁决的『大本营+分队营地』不得被重新包装成互斥选项（判例 sess_7e45e660 D1 假二选一）\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "      \"type\": \"目标\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "      \"vc\": ["
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "        \"VC1\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "        \"VC4\""
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "      ],"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "      \"tags\": []"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "    },"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "    {"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+        "verbatim": "      \"id\": \"R2\","
+      },
+      {
+        "kind": "deleted",
         "path": "plans/task-canon-lock-option-legality-20261201/findings.md",
         "verbatim": "- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T21:43:27Z"
       },
@@ -201,6 +301,16 @@
       },
       {
         "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/plan-state.json",
+        "verbatim": "      \"status\": \"pending\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/plan-state.json",
+        "verbatim": "      \"started\": \"\""
+      },
+      {
+        "kind": "deleted",
         "path": "plans/task-git-version-control-20261201/progress.md",
         "verbatim": "- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:43:58Z"
       },
@@ -213,6 +323,26 @@
         "kind": "deleted",
         "path": "plans/task-git-version-control-20261201/progress.md",
         "verbatim": "| P1 | pending |  |"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "| P2 | pending |  |"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "- **Status:** pending"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "- **Started:** "
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "  - （本任务暂无动作记录）"
       },
       {
         "kind": "deleted",
@@ -258,6 +388,21 @@
         "kind": "deleted",
         "path": "plans/task-git-version-control-20261201/task_plan.md",
         "verbatim": "| P1 | pending | S3, S4, S5, S6 | VC1, VC8 | 存量分批提交 |  |  |"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/task_plan.md",
+        "verbatim": "| P2 | pending | S7, S8, S9, S10, S11, S12 | VC2, VC3, VC4, VC5, VC8 | 机制固化 |  |  |"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/task_plan.md",
+        "verbatim": "- **Status:** pending"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/task_plan.md",
+        "verbatim": "- **Started:** "
       },
       {
         "kind": "deleted",
@@ -483,6 +628,13 @@
       "state": "authorized",
       "evidence": "decisions:D3|用户原话:乱七八糟的改完之后不提交",
       "at": "2026-11-30T21:53:54Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-canon-lock-option-legality-20261201/.history/plan-state-20261201T045159-01.json",
+      "state": "authorized",
+      "evidence": "decisions:D3|用户原话:乱七八糟的改完之后不提交",
+      "at": "2026-11-30T22:18:05Z",
       "ok": true
     }
   ],
@@ -3807,6 +3959,32 @@
     {
       "path": "todo.json.bak",
       "blob": "5a6cefa206f6ab7407793fe838d0eea7609e82d6"
+    }
+  ],
+  "real_commits": [
+    {
+      "n": 1,
+      "label": "phase-2",
+      "sha": "05f6923f1e6312c14083165ae68df60575a115e3",
+      "tag": "task/task-git-version-control-20261201/001-phase-2",
+      "at": "2026-11-30T22:15:23Z",
+      "files": [
+        "plans/task-git-version-control-20261201/.history/plan-state-20261201T054143-01.json",
+        "plans/task-git-version-control-20261201/.history/plan-state-20261201T054144-01.json",
+        "plans/task-git-version-control-20261201/.history/plan-state-20261201T054221-01.json",
+        "plans/task-git-version-control-20261201/.history/plan-state-20261201T054230-01.json",
+        "plans/task-git-version-control-20261201/.history/plan-state-20261201T054310-01.json",
+        "plans/task-git-version-control-20261201/findings.md",
+        "plans/task-git-version-control-20261201/plan-state.json",
+        "plans/task-git-version-control-20261201/progress.md",
+        "plans/task-git-version-control-20261201/task_plan.md",
+        "plans/task-git-version-control-20261201/verification.md",
+        "plans/task-git-version-control-20261201/.history/plan-state-20261201T060717-01.json",
+        "plans/task-git-version-control-20261201/.history/plan-state-20261201T060720-01.json",
+        "plans/task-git-version-control-20261201/.history/plan-state-20261201T060725-01.json",
+        "plans/task-git-version-control-20261201/.history/plan-state-20261201T061124-01.json",
+        "plans/task-git-version-control-20261201/.history/plan-state-20261201T061436-01.json"
+      ]
     }
   ]
 }
