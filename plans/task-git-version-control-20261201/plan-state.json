@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-11-30T21:15:01Z",
-  "updated_at": "2026-11-30T23:01:47Z",
+  "updated_at": "2026-11-30T23:24:40Z",
   "requirements": [
     {
       "id": "R1",
@@ -1089,6 +1089,12 @@
       "phase": "P3",
       "text": "[judge] 变更决策点评判：真实提交/恢复机制与用户裁决 D1-D3 一致（master wip+tag、阶段门+carryover、先 tag 再分批）；新增 render 的 R 锚定/goal 证据仅为门链派生，不改既有字段语义",
       "at": "2026-12-01T07:05:00+08:00"
+    },
+    {
+      "id": "A10",
+      "phase": "P3",
+      "text": "独占干净环境全量 run-selftests --fresh：130/130 PASS / 0 FAIL（含新增 selftest-git-commit 9 断言与 selftest-git-baseline 72 断言）；verify.sh 40 pass / 0 fail；部署位关键脚本 diff=0",
+      "at": "2026-12-01T07:20:00+08:00"
     }
   ],
   "scope_limits": [
@@ -1135,6 +1141,17 @@
       "root_cause": "并发 fresh 共享 /tmp 固定名夹具与缓存目录，互相覆盖中间态（类别：测试环境隔离）",
       "prevention": "全量回归独占运行；失败集必须逐用例单跑复核后再定性",
       "trigger": "run-selftests.sh --fresh（并发）"
+    }
+  ],
+  "test_results": [
+    {
+      "id": "TR1",
+      "phase": "P3",
+      "test": "run-selftests.sh --fresh（独占）",
+      "input": "master@f20362ec",
+      "expected": "0 FAIL",
+      "actual": "130 PASS / 0 FAIL",
+      "status": "pass"
     }
   ]
 }

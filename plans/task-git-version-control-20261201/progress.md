@@ -2,7 +2,7 @@
 # Progress: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T23:01:47Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T23:24:40Z
 
 ## Phase 状态
 | id | status | tags |
@@ -79,12 +79,13 @@
   - CR 双轮：round1 CHANGES_REQUESTED（P1×3+P2×4）→ 整改 commit 4a58d240 → round2 APPROVED（复审实测 P1 全清；仅剩 1 条边角 P2 已修）
   - CR APPROVED（round2，Code Reviewer 独立复审；round1 CHANGES_REQUESTED 已按 4a58d240 整改）
   - [judge] 变更决策点评判：真实提交/恢复机制与用户裁决 D1-D3 一致（master wip+tag、阶段门+carryover、先 tag 再分批）；新增 render 的 R 锚定/goal 证据仅为门链派生，不改既有字段语义
+  - 独占干净环境全量 run-selftests --fresh：130/130 PASS / 0 FAIL（含新增 selftest-git-commit 9 断言与 selftest-git-baseline 72 断言）；verify.sh 40 pass / 0 fail；部署位关键脚本 diff=0
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
-| （本任务暂无测试结果） |  |  |  |  |
+| run-selftests.sh --fresh（独占） | master@f20362ec | 0 FAIL | 130 PASS / 0 FAIL | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |
