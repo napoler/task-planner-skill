@@ -211,12 +211,24 @@ doc = {
 open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(doc, ensure_ascii=False))
 PY
 
-_rsp_probe_path_for() { # $1=sid
-  local sid clean
+_rsp_probe_path_for() { # $1=sid - mirror check-complete.sh N1-A dir selection
+  local sid clean tmpbase p_uid p_mode my_uid dname
   sid="${1:-default}"
   clean="$(printf '%s' "$sid" | tr -cd 'A-Za-z0-9_-')"
   [ -n "$clean" ] || clean="default"
-  printf '%s/task-planner-stop-probe/%s.probe' "${TMPDIR:-/tmp}" "$clean"
+  tmpbase="${TMPDIR:-/tmp}"
+  dname="task-planner-stop-probe"
+  p_uid="$(stat -c %u "$tmpbase" 2>/dev/null || stat -f %u "$tmpbase" 2>/dev/null || echo "")"
+  p_mode="$(stat -c %a "$tmpbase" 2>/dev/null || stat -f %Lp "$tmpbase" 2>/dev/null || echo "")"
+  my_uid="$(id -u 2>/dev/null || echo "")"
+  case "$p_mode" in
+    *[2367])
+      if [ -n "$p_uid" ] && [ -n "$my_uid" ] && [ "$p_uid" != "$my_uid" ]; then
+        dname="task-planner-stop-probe-${my_uid}"
+      fi
+      ;;
+  esac
+  printf '%s/%s/%s.probe' "$tmpbase" "$dname" "$clean"
 }
 
 # AC-19：负例——回复无锚，早退路径仍须写 probe 且输出 [avail-response] WARN
@@ -525,11 +537,12 @@ for w in "${M13_NEG[@]}"; do
 done
 [ "$m13_neg_ok" -eq 1 ] && ok 40 "M13 负例不误命中(5): download/shutdown/breakdown/markdown/showdown"
 
-# ── AC-41 M3 负例：缩进代码行锚不可借用（Tab 变体）───────────────────────────
+# ── AC-41 M3 负例：缩进代码行锚不可借用（列表内代码块变体）─────────────────────
 P41="$WORK/p41"; mkplan "$P41" api UNREACHABLE session
-printf '## Actions\n- 接口不可用\n\t[avail:api]\n' > "$P41/progress.md"
+# list content_col=2 ("- "), code block needs content_col+4=6 spaces
+printf '## Actions\n- 接口不可用\n      [avail:api]\n' > "$P41/progress.md"
 run_gate "$P41" --enforce
-if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1'; then ok 41 "M3 Tab缩进代码锚不借用 → A1"; else bad 41 "M3 Tab变体未拦 rc=$RC out=$OUT"; fi
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1'; then ok 41 "M3 列表内缩进代码锚不借用 → A1"; else bad 41 "M3 列表内代码变体未拦 rc=$RC out=$OUT"; fi
 
 # ── AC-42 M3 负例：fence内锚不可借用 ────────────────────────────────────────
 P42="$WORK/p42"; mkplan "$P42" api UNREACHABLE session
@@ -554,6 +567,98 @@ for w in "不可用" "无法调用" "不支持" "没有替代" "接口不存在"
   fi
 done
 [ "$m1_matrix_ok" -eq 1 ] && ok 43 "M1 矩阵：NO_CREDENTIAL 拒绝能力否定词(9样本)"
+
+# ── AC-44 A: 英文否定词族全覆盖 A5 scope 检查（session 证据）────────────────────
+# 判据：unreachable/not reachable/offline/down/503 + session 证据 → 各 rc=1 A5
+_a44_ok=1
+for _aw in "unreachable" "not reachable" "offline" "down" "503"; do
+  P44="$WORK/a44-$(printf '%s' "$_aw" | tr ' ' '_')"; mkplan "$P44" api UNREACHABLE session
+  printf '## Actions\n- API is %s [avail:api]\n' "$_aw" > "$P44/progress.md"
+  run_gate "$P44" --enforce
+  if [ "$RC" -ne 1 ] || ! printf '%s' "$OUT" | grep -q 'A5'; then
+    _a44_ok=0; bad 44 "A 英文否定词 A5 未触发: $_aw rc=$RC out=$(printf '%s' "$OUT" | tail -1)"; break
+  fi
+done
+[ "$_a44_ok" -eq 1 ] && ok 44 "A: 5种英文否定+session证据 → 各 rc=1 A5"
+
+# ── AC-45 B: 4空格列表续行是正文，不得误判代码导致漏扫 ────────────────────────
+# 判据：4空格续行（合法列表内容）+ 同块后续行锚 → rc=0 PASS（session限定，证据UNREACHABLE）
+P45="$WORK/p45"; mkplan "$P45" api UNREACHABLE session
+cat > "$P45/progress.md" <<'MD'
+## Actions
+-   本会话 attach 失败，
+    接口不可用 [avail:api]
+MD
+run_gate "$P45" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+  ok 45 "B: 4空格列表续行绑定锚并判定(非代码漏扫)"
+else
+  bad 45 "B: 4空格列表续行误判 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-46 B: 无列表上下文的4空格缩进仍是代码块 → A1 ──────────────────────────
+P46="$WORK/p46"; mkplan "$P46" api UNREACHABLE session
+cat > "$P46/progress.md" <<'MD'
+## Actions
+接口不可用
+    [avail:api]
+MD
+run_gate "$P46" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1'; then
+  ok 46 "B: 无列表4空格缩进仍为代码块 → A1"
+else
+  bad 46 "B: 无列表缩进代码语义回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-47 C: 非列表正文段落换行可绑锚 → PASS ─────────────────────────────────
+# 使用 global scope UNREACHABLE 证据，避免 A5 干扰，聚焦段落绑定语义
+P47="$WORK/p47"; mkplan "$P47" api UNREACHABLE global
+cat > "$P47/progress.md" <<'MD'
+## Actions
+接口不可用，
+已确认 [avail:api]
+MD
+run_gate "$P47" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+  ok 47 "C: 同段落换行锚绑定 → PASS"
+else
+  bad 47 "C: 段落绑定失败 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-48 C: 空行分隔后不得跨段借锚 → A1 ────────────────────────────────────
+P48="$WORK/p48"; mkplan "$P48" api UNREACHABLE global
+cat > "$P48/progress.md" <<'MD'
+## Actions
+接口不可用，
+
+已确认 [avail:api]
+MD
+run_gate "$P48" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1'; then
+  ok 48 "C: 空行分段后跨段借锚仍 A1"
+else
+  bad 48 "C: 空行分段未拦 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-49 D: 路径/文件名中的 down 不得误命中 ────────────────────────────────
+P49="$WORK/p49"; mkplan "$P49" api UNREACHABLE session
+printf '## Actions\n- 文档已写入 docs/down.md\n' > "$P49/progress.md"
+run_gate "$P49" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
+  ok 49 "D: docs/down.md 路径不误命中down"
+else
+  bad 49 "D: 路径down误命中 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-50 D: 状态语境 down + session 证据 → A5 ──────────────────────────────
+P50="$WORK/p50"; mkplan "$P50" api UNREACHABLE session
+printf '## Actions\n- the api is down [avail:api]\n' > "$P50/progress.md"
+run_gate "$P50" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  ok 50 "D: 状态语境down + session证据 → A5"
+else
+  bad 50 "D: 状态语境down未命中 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
 
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

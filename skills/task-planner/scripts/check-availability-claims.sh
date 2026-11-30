@@ -110,16 +110,27 @@ AUTH_WORDS = (
     # 2026-11-30 扩容：英文化权限拒绝
     "permission denied", "unauthorized", "forbidden",
 )
-# NEGATION_RE_WORDS (M13): 需要词边界/语境约束的否定词（避免 download/shutdown 误命中）
-# 每条: (compiled_regex, display_label)
+# NEGATION_RE_WORDS (M13/D): 需要词边界/语境约束的否定词（避免 download/shutdown 误命中）
+# 每条: (compiled_regex, display_label, kind)
+# kind="plain" 按词边界直接命中；kind="down" 需状态语境（D: 路径/标识符不命中）。
 # 这些词同样属于能力否定判词族，参与 claim 检测、A5/A6/A7。
+_DOWN_STATUS_CTX = re.compile(
+    r'(?<![A-Za-z0-9_])(?:service|api|apis|channel|channels|endpoint|endpoints|host|hosts|'
+    r'network|networks|server|servers|site|sites|system|systems|db|database|databases|'
+    r'cluster|clusters|node|nodes|instance|instances|pod|pods)(?![A-Za-z0-9_])',
+    re.I,
+)
+_DOWN_PHRASE_CTX = re.compile(
+    r'(?<![A-Za-z0-9_])(?:is|are|was|were|goes|went|gone|be|being|stay|stays|stayed)\s+down(?![A-Za-z0-9_])',
+    re.I,
+)
 NEGATION_RE_WORDS = (
-    (re.compile(r'(?<![A-Za-z0-9_])unreachable(?![A-Za-z0-9_])', re.I), "unreachable"),
-    (re.compile(r'(?<![A-Za-z0-9_])not\s+reachable(?![A-Za-z0-9_])', re.I), "not reachable"),
-    (re.compile(r'(?<![A-Za-z0-9_])offline(?![A-Za-z0-9_])', re.I), "offline"),
-    # down: 只作为整词状态语境；排除 download/shutdown/breakdown/markdown 等常见复合词
-    (re.compile(r'(?<![A-Za-z0-9_])down(?![A-Za-z0-9_])', re.I), "down"),
-    (re.compile(r'(?<![A-Za-z0-9_])503(?![A-Za-z0-9_])'), "503"),
+    (re.compile(r'(?<![A-Za-z0-9_])unreachable(?![A-Za-z0-9_])', re.I), "unreachable", "plain"),
+    (re.compile(r'(?<![A-Za-z0-9_])not\s+reachable(?![A-Za-z0-9_])', re.I), "not reachable", "plain"),
+    (re.compile(r'(?<![A-Za-z0-9_])offline(?![A-Za-z0-9_])', re.I), "offline", "plain"),
+    # down: 状态语境才算否定；排除 docs/down.md、shutdown/download 等复合/路径形态
+    (re.compile(r'(?<![A-Za-z0-9_])down(?![A-Za-z0-9_])', re.I), "down", "down"),
+    (re.compile(r'(?<![A-Za-z0-9_])503(?![A-Za-z0-9_])'), "503", "plain"),
 )
 
 # NO_CREDENTIAL 禁止支撑的能力否定子集（凭证缺失≠通道不可用）。
@@ -196,6 +207,18 @@ def resolve_anchor(aid):
     return records_by_target.get(aid)
 
 
+def leading_cols(line):
+    n = 0
+    for c in line:
+        if c == ' ':
+            n += 1
+        elif c == '\t':
+            n += 4
+        else:
+            break
+    return n
+
+
 def is_list_item(line):
     return bool(LIST_ITEM_RE.match(line))
 
@@ -203,6 +226,21 @@ def is_list_item(line):
 def list_item_indent(line):
     m = LIST_ITEM_RE.match(line)
     return len(m.group(1)) if m else -1
+
+
+def display_cols(s):
+    n = 0
+    for c in s:
+        if c == '\t':
+            n += 4 - (n % 4)
+        else:
+            n += 1
+    return n
+
+
+def list_item_content_cols(line):
+    m = LIST_ITEM_RE.match(line)
+    return display_cols(line[:m.end()]) if m else -1
 
 
 def is_indented_code(line):
@@ -224,16 +262,34 @@ def is_exempt_line(line):
     return False
 
 
+def _down_has_status_context(line):
+    # D: bare down 只在状态语境命中；路径/文件名/普通标识符不命中
+    if _DOWN_PHRASE_CTX.search(line):
+        return True
+    if not _DOWN_STATUS_CTX.search(line):
+        return False
+    # 有服务类词邻近时视为状态语境（同行窗口足够，避免 docs/down.md 误报）
+    return True
+
+
 def line_neg_hits(line):
     """返回 (hit_global, hit_block, hit_auth, hit_negation, cap_neg_hit_words).
 
-    M13: NEGATION_RE_WORDS 用词边界匹配，避免 download/shutdown 等误命中。
+    M13/D: NEGATION_RE_WORDS 用词边界匹配；down 额外要求状态语境，避免路径/标识符误命中。
     能力否定判词族 = GLOBAL_WORDS ∪ BLOCK_WORDS ∪ NEGATION_RE_WORDS 命中。
     """
     hit_global = any(w in line for w in GLOBAL_WORDS)
     hit_block = any(w in line for w in BLOCK_WORDS)
     hit_auth = any(w in line for w in AUTH_WORDS)
-    neg_re_hits = [label for rx, label in NEGATION_RE_WORDS if rx.search(line)]
+    neg_re_hits = []
+    for item in NEGATION_RE_WORDS:
+        rx, label = item[0], item[1]
+        kind = item[2] if len(item) > 2 else "plain"
+        if not rx.search(line):
+            continue
+        if kind == "down" and not _down_has_status_context(line):
+            continue
+        neg_re_hits.append(label)
     hit_negation = bool(neg_re_hits)
     cap_words = [w for w in GLOBAL_WORDS if w in line] + \
                 [w for w in BLOCK_WORDS if w in line] + \
@@ -280,7 +336,7 @@ def precompute(lines):
     n = len(lines)
     infos = [LineInfo(l) for l in lines]
 
-    # Pass 1: fence/code/exempt/anchors/claim hits
+    # Pass 1: fence detection only (code/list classification depends on list context)
     in_fence = False
     for i, info in enumerate(infos):
         raw = info.raw
@@ -292,29 +348,10 @@ def precompute(lines):
             continue
         if in_fence:
             info.in_fence = True
-            continue
-        if is_indented_code(raw):
-            info.is_code = True
-            continue
-        if is_exempt_line(raw):
-            info.is_exempt = True
-            # exempt lines can still be scanned? no - exempt means not a claim source
-            # but they also cannot be anchor source per M3
-            continue
-        # normal body line
-        info.anchors = ANCHOR_RE.findall(raw)
-        hg, hb, ha, hn, cap = line_neg_hits(raw)
-        info.hit_global, info.hit_block, info.hit_auth, info.hit_negation = hg, hb, ha, hn
-        info.cap_words = cap
-        info.is_claim = bool(hg or hb or ha or hn)
-        info.eligible_anchor_source = True
 
-    # Pass 2: list item blocks
-    # A "block" is a list item start line plus its continuation lines until:
-    # - blank line, or
-    # - a list item at same or smaller indent, or
-    # - a non-indented non-blank non-list line at indent <= start indent
+    # Pass 2: list item blocks (B: continuation indent < N+4 is list content, not code)
     block_id = 0
+    block_content_col = {}
     i = 0
     while i < n:
         info = infos[i]
@@ -322,6 +359,8 @@ def precompute(lines):
             bid = block_id
             block_id += 1
             start_indent = info.list_indent
+            content_col = list_item_content_cols(info.raw)
+            block_content_col[bid] = content_col
             infos[i].block_id = bid
             j = i + 1
             while j < n:
@@ -329,12 +368,9 @@ def precompute(lines):
                 if nxt.is_blank:
                     break
                 if nxt.in_fence:
-                    # fence line inside list - treat as continuation only if indented?
-                    # conservative: if it's a fence delimiter, allow continuation when indented or at deeper level
-                    # but easier: fences break blocks in markdown; treat as continuation if indented
-                    if nxt.raw.startswith("    ") or nxt.raw.startswith("\t"):
+                    # fence delimiter inside list: continuation when indented to list content
+                    if leading_cols(nxt.raw) >= content_col:
                         nxt.block_id = bid
-                        # consume until fence closes or block ends
                         j += 1
                         continue
                     break
@@ -360,11 +396,39 @@ def precompute(lines):
         else:
             i += 1
 
-    # Build block -> line indices map
     block_members = {}
     for idx, info in enumerate(infos):
         if info.block_id >= 0:
             block_members.setdefault(info.block_id, []).append(idx)
+
+    # Pass 3: classify code/exempt/eligible and compute claim/anchor metadata
+    for i, info in enumerate(infos):
+        if info.in_fence or info.is_exempt:
+            continue
+        raw = info.raw
+        if raw.startswith("    ") or raw.startswith("\t"):
+            bid = info.block_id
+            if bid >= 0:
+                content_col = block_content_col.get(bid, 0)
+                if leading_cols(raw) >= content_col + 4:
+                    info.is_code = True
+                    continue
+                # list continuation content: fall through to normal body
+            else:
+                # no list context: keep original 4-space/tab = code semantics
+                stripped = raw.lstrip()
+                if not LIST_ITEM_RE.match(stripped):
+                    info.is_code = True
+                    continue
+        if is_exempt_line(raw):
+            info.is_exempt = True
+            continue
+        info.anchors = ANCHOR_RE.findall(raw)
+        hg, hb, ha, hn, cap = line_neg_hits(raw)
+        info.hit_global, info.hit_block, info.hit_auth, info.hit_negation = hg, hb, ha, hn
+        info.cap_words = cap
+        info.is_claim = bool(hg or hb or ha or hn)
+        info.eligible_anchor_source = True
 
     return infos, block_members
 
@@ -419,7 +483,7 @@ for path in candidates:
         line = info.raw
 
         # M3: 锚只能来自与断言同一列表项的正常正文行；围栏/缩进代码块/豁免行不得充当锚来源。
-        # 绑定范围：同一行 ∪ 同一列表项块内的正常正文行。非列表项断言只绑定同一行。
+        # 绑定范围：同一行 ∪ 同一列表项块内的正常正文行；非列表正文按段落（C）绑定。
         anchors = []
         seen_anchors = set()
         # same line anchors (line itself is eligible since is_claim implies eligible)
@@ -437,17 +501,45 @@ for path in candidates:
                 for a in kinf.anchors:
                     if a not in seen_anchors:
                         seen_anchors.add(a); anchors.append(a)
+        else:
+            # C: non-list body - bind anchors within same paragraph (no blank/fence/exempt/list/code break)
+            def _para_peer(kinf):
+                return (kinf.block_id < 0 and not kinf.is_blank and not kinf.in_fence
+                        and not kinf.is_code and not kinf.is_exempt and not kinf.is_list)
+            k = idx0 - 1
+            while k >= 0 and _para_peer(infos[k]):
+                kinf = infos[k]
+                if kinf.eligible_anchor_source:
+                    for a in kinf.anchors:
+                        if a not in seen_anchors:
+                            seen_anchors.add(a); anchors.append(a)
+                k -= 1
+            k = idx0 + 1
+            while k < len(infos) and _para_peer(infos[k]):
+                kinf = infos[k]
+                if kinf.eligible_anchor_source:
+                    for a in kinf.anchors:
+                        if a not in seen_anchors:
+                            seen_anchors.add(a); anchors.append(a)
+                k += 1
 
         if not anchors:
             fails.append(f"{where} A1 断言无证据锚 [avail:<channel>]：「{line.strip()[:60]}」")
             continue
 
-        # window for W1: same list item block text, or just the line
+        # window for W1: same list item block text, or same paragraph for non-list body
         if bid >= 0:
             window = "\n".join(infos[k].raw for k in block_members.get(bid, []))
         else:
-            # also include adjacent eligible normal lines in same non-list context? keep simple: line itself
-            window = line
+            para_idxs = [idx0]
+            k = idx0 - 1
+            while k >= 0 and _para_peer(infos[k]):
+                para_idxs.append(k); k -= 1
+            k = idx0 + 1
+            while k < len(infos) and _para_peer(infos[k]):
+                para_idxs.append(k); k += 1
+            para_idxs.sort()
+            window = "\n".join(infos[k].raw for k in para_idxs)
 
         for aid in anchors:
             rec = resolve_anchor(aid)
@@ -493,12 +585,13 @@ for path in candidates:
             cap_neg = bool(hit_global or hit_block or hit_negation)
 
             # A5: scope 越级（session 证据 + 全局不可用判词，且无同子句/同项前置行限定）
-            if hit_global and scope == "session":
-                # only global-word negations trigger A5 per existing semantics; keep using GLOBAL_WORDS for scope check
-                if not negation_session_scoped(infos, idx0, line, list(GLOBAL_WORDS)):
+            # A: 覆盖所有否定词族（GLOBAL_WORDS ∪ NEGATION_RE 命中 ∪ BLOCK_WORDS），传命中词族标签
+            if cap_neg and scope == "session":
+                a5_hit_words = info.cap_words if info.cap_words else list(GLOBAL_WORDS)
+                if not negation_session_scoped(infos, idx0, line, a5_hit_words):
                     fails.append(
                         f"{where} A5 scope 越级：[avail:{aid}] 证据 scope=session（本会话），"
-                        f"却写出无限定的全局不可用判词「{line.strip()[:50]}」——本会话失败 ≠ 通道不可用，"
+                        f"却写出无限定的全局不可用判词「{line.strip()[:50]}」(hit={','.join(a5_hit_words[:4])})——本会话失败 ≠ 通道不可用，"
                         f"请限定为「本会话…失败」或补 global 探针"
                     )
 
