@@ -1,23 +1,43 @@
-# probe-registry.tsv — 通道探测配方注册表模板（2026-11-30 task-avail-claim-gate）
+# probe-registry.tsv — 通道探测配方注册表模板（2026-11-30 task-avail-claim-gate；2026-11-30 task-avail-hardening 加固）
 #
 # 用法：复制到项目根 `.probes.tsv`（或 `config/probes.tsv`），按项目实际通道填写。
-#       查找序：$TASK_PROBE_REGISTRY → <git-root>/.probes.tsv → <git-root>/config/probes.tsv
 #       执行：bash <skill>/scripts/probe-channel.sh --channel <id> --plan-dir <plan-dir>
+#
+# 配方来源（N1-B，2026-11-30 task-avail-hardening-20261130）：默认不自动发现。
+#   仅三种来源可执行：
+#     ① --registry <path> 显式传入
+#     ② $TASK_PROBE_REGISTRY 显式设置
+#     ③ TASK_PROBE_AUTO_REGISTRY=1 显式开启自动发现（路径仍限定 git 仓库根下 .probes.tsv/config/probes.tsv，并打印 WARN）
+#   自动发现被拒时 rc=2 + ERROR "[probe] ERROR 未指定配方来源..."，仓库内 .probes.tsv 不会被执行。
+#   TASK_PROBE_STRICT_TRUST=1 保留兼容语义：等价于强制不自动发现。
+#
+# 信任边界：注册表 probe_cmd 原样交给 bash -c 执行（可执行代码）。
+#   - 自动发现开启时（TASK_PROBE_AUTO_REGISTRY=1）会打印 WARN；仅信任你审查过的配方。
+#   - 设 TASK_PROBE_STRICT_TRUST=1 拒绝自动发现，必须用 --registry 显式指定。
 #
 # 列定义（TSV，首行必须为本表头；'#' 开头为注释）：
 #   channel      渠道标识（与交付面 [avail:<channel>] 锚同名）
 #   probe_cmd    探测命令，原样交给 bash -c 执行；可用 $CHANNEL；应做到「最小代价证明通道活着」
 #                例：健康端点 curl / CLI --version / 一次最小查询
 #   expect       期望结果的人读说明（机器不消费；判活以 probe_cmd 退出码为准）
-#   scope        证据作用域：session（默认，本会话能力）| global（宿主级通道能力）
-#                —— 只有 global 探针的成功/失败才能支撑「通道不可用」这类全局判词
+#   scope        证据作用域上限：session（默认，本会话能力）| global（宿主级通道能力）
+#                —— 注册表 scope 是上限，CLI 只能收窄（global→session），不能升格（session→global）。
+#                —— 只有 global 探针的成功/失败才能支撑「通道不可用」这类全局判词。
 #   require_env  逗号分隔的环境变量名；任一缺失即判 NO_CREDENTIAL（不执行 probe_cmd）
 #   notes        备注（含凭证出处/申请方式；禁写明文密钥）
 #
 # 判读口径（对应 check-availability-claims.sh）：
-#   probe_cmd 退出 0                → REACHABLE
-#   非 0 且输出含 401/403/token/凭证 → NO_CREDENTIAL（通道在、凭证不对）
-#   其它非 0                        → UNREACHABLE
+#   probe_cmd 退出 0                        → REACHABLE
+#   非 0 且输出含 401/403/token/凭证         → NO_CREDENTIAL（通道在、凭证不对）
+#   非 0 且 429 命中 HTTP 语境（HTTP 状态行含 429，或 429 token 同行/邻行有 too many/rate limit/throttl/retry-after/quota）
+#                                            → UNVERIFIED reason=throttled（限流≠不可用，Rule 75.10；纯数字 429 不命中）
+#   退出 124（timeout）                     → UNVERIFIED reason=timeout（超时≠不可用）
+#   其它非 0                                → UNREACHABLE
+#
+# 环境变量：
+#   PROBE_TIMEOUT            探针总超时秒数，默认 20；仅接受正整数，0/负数/非数字 WARN 后回退 20；有 timeout 命令时强制执行，超时判 UNVERIFIED reason=timeout
+#   TASK_PROBE_STRICT_TRUST  设为 1 时拒绝自动发现的仓库级注册表，要求 --registry 显式指定
+#   TASK_PROBE_REGISTRY      显式指定注册表路径（优先于自动发现）
 #
 # 示例行（按需替换；机制零写死渠道，删掉示例不影响门）：
 # channel	probe_cmd	expect	scope	require_env	notes

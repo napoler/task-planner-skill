@@ -14,7 +14,267 @@
 # 门控失败时 exit 1 (Batch Report Rule 18.6 / Aggregator Rule 23.6 / 3-File Gate Rule 19.5 / Learning Gate Rule 31.5)
 # Used by Stop hook to report task completion status
 
-PLAN_FILE="${1:-task_plan.md}"
+PLAN_ARG="${1:-}"
+PLAN_FILE="${PLAN_ARG:-task_plan.md}"
+
+# ─── stdin 单次读取（总期限 ≤2s、≤64KB；禁止二次读 stdin）────────────────────
+# [2026-11-30 task-avail-hardening-20261130] 缺陷3: 原逐行 read -t 1 无总上限，慢速分片可无限延长；
+#   改为 SECONDS 总预算 2s + 64KB 上限 + EOF/超时即停。
+# [2026-11-30 task-avail-hardening-20261130] 缺陷1: Stop hook 无参调用时 stdin 携带 cwd/session_id，
+#   需先读 stdin 再解析计划路径；同一份 _stdin_payload 供回复面扫描复用，不得二次读。
+# [2026-11-30 task-avail-hardening-20261130 N2] 三态: none(零字节)/invalid(有字节但JSON非法或不完整)/ok；
+#   去掉 read -t 0 预判；对非 tty stdin 直接做一次有界读（首行 read -r -t 2 + 总预算 ≤2s、≤64KB），
+#   超时/EOF 才判 none/invalid；read -t 超时(rc>128)时保留已读到的部分内容，不丢弃。
+_stdin_payload=""
+_stdin_bytes=0
+_stdin_cwd=""
+_stdin_sid=""
+_stdin_state="none"   # none | invalid | ok
+if [ ! -t 0 ]; then
+    _stdin_t0=$SECONDS
+    _stdin_first=1
+    while [ $(( SECONDS - _stdin_t0 )) -lt 2 ] && [ "${_stdin_bytes:-0}" -lt 65536 ]; do
+        _stdin_rrc=0
+        _stdin_line=""
+        # N2: 首次读用 -t 2（有界等待首字节），后续用 -t 1 但受总预算约束
+        _stdin_tmo=1
+        [ "$_stdin_first" -eq 1 ] && _stdin_tmo=2
+        IFS= read -r -t "$_stdin_tmo" _stdin_line 2>/dev/null || _stdin_rrc=$?
+        _stdin_first=0
+        if [ "$_stdin_rrc" -eq 0 ]; then
+            _stdin_payload="${_stdin_payload}${_stdin_line}"$'\n'
+            _stdin_bytes=$(( _stdin_bytes + ${#_stdin_line} + 1 ))
+        elif [ "$_stdin_rrc" -gt 128 ]; then
+            # N2: 超时也要保留已读到的部分内容（read 可能已将部分数据写入 _stdin_line）
+            if [ -n "$_stdin_line" ]; then
+                _stdin_payload="${_stdin_payload}${_stdin_line}"
+                _stdin_bytes=$(( _stdin_bytes + ${#_stdin_line} ))
+            fi
+            [ $(( SECONDS - _stdin_t0 )) -ge 2 ] && break
+            # 首字节超时(2s已耗尽) 或 总预算已到 → 停止
+            break
+        else
+            # EOF (rc=1): read 仍可能填充了无换行尾的最后一行
+            if [ -n "$_stdin_line" ]; then
+                _stdin_payload="${_stdin_payload}${_stdin_line}"
+                _stdin_bytes=$(( _stdin_bytes + ${#_stdin_line} ))
+            fi
+            break
+        fi
+    done
+fi
+if [ "${_stdin_bytes:-0}" -gt 0 ]; then
+    if command -v jq >/dev/null 2>&1; then
+        if printf '%s' "$_stdin_payload" | jq -e 'type == "object"' >/dev/null 2>&1; then
+            _stdin_state="ok"
+            _stdin_cwd="$(printf '%s' "$_stdin_payload" | jq -r '.cwd // empty' 2>/dev/null)" || _stdin_cwd=""
+            _stdin_sid="$(printf '%s' "$_stdin_payload" | jq -r '.session_id // .sessionId // empty' 2>/dev/null)" || _stdin_sid=""
+        else
+            _stdin_state="invalid"
+        fi
+    else
+        # 无 jq 时无法判定 JSON 合法性：保守按 invalid 处理，避免不完整载荷误导计划解析
+        _stdin_state="invalid"
+    fi
+else
+    _stdin_state="none"
+fi
+
+# ─── probe 无条件写（stdin 非 tty 时，N1+N2：先于计划解析/早退）────────────
+# [2026-11-30 task-avail-hardening-20261130] probe 与计划解析/路径匹配解耦：只要 stdin 非 tty 即写 TMPDIR。
+# 路径: ${TMPDIR:-/tmp}/task-planner-stop-probe[-<uid>]/<sid>.probe
+# <sid> 优先 CLAUDE_SESSION_ID，其次 ZCODE_SESSION_ID，否则 default；只保留 [A-Za-z0-9_-]。
+# 内容 v2: stdin=<字节数> keys=<顶层键> shape=<k:type,...> key=<候选名> len=<n>；禁止写回复正文/用户内容。
+# [N1] umask 077 + mkdir -p + owner/mode 校验；拒绝 symlink/非常规目标；mktemp 同目录 + mv 原子替换。
+# [N1-A] 目录存在时 stat（不带 -L）判型：symlink/非常规目录拒绝；mkdir 后二次 lstat；chmod 前确认真实目录；
+#        父目录全局可写且不属当前用户时目录名加 uid 后缀降低碰撞。
+# [N2] probe 必须在 invalid-stdin 早退前写入，否则诊断证据丢失。
+_rsp_sid_raw="${CLAUDE_SESSION_ID:-${ZCODE_SESSION_ID:-default}}"
+_rsp_sid="$(printf '%s' "$_rsp_sid_raw" | tr -cd 'A-Za-z0-9_-')"
+[ -n "$_rsp_sid" ] || _rsp_sid="default"
+_rsp_tmpbase="${TMPDIR:-/tmp}"
+_rsp_probe_dname="task-planner-stop-probe"
+# N1-A req4: 父目录全局可写且不属于当前用户 → 加 uid 后缀降低碰撞
+_rsp_p_uid="$(stat -c %u "$_rsp_tmpbase" 2>/dev/null || stat -f %u "$_rsp_tmpbase" 2>/dev/null || echo "")"
+_rsp_p_mode="$(stat -c %a "$_rsp_tmpbase" 2>/dev/null || stat -f %Lp "$_rsp_tmpbase" 2>/dev/null || echo "")"
+_rsp_my_uid="$(id -u 2>/dev/null || echo "")"
+case "$_rsp_p_mode" in
+  *[2367])
+    if [ -n "$_rsp_p_uid" ] && [ -n "$_rsp_my_uid" ] && [ "$_rsp_p_uid" != "$_rsp_my_uid" ]; then
+      _rsp_probe_dname="task-planner-stop-probe-${_rsp_my_uid}"
+    fi
+    ;;
+esac
+_rsp_probe_dir="${_rsp_tmpbase}/${_rsp_probe_dname}"
+_rsp_probe_file="$_rsp_probe_dir/${_rsp_sid}.probe"
+_rsp_key="none"; _rsp_text=""; _rsp_len=0
+_rsp_stdin_bytes="${_stdin_bytes:-0}"; _rsp_keys=""; _rsp_shape=""
+_rsp_probe_dir_ready=0
+_rsp_probe_dir_prepare() {
+    # N1: 目录创建/校验（只做一次）；不符则 WARN 并放弃写入
+    # N1-A: 目录存在时 stat（不带 -L）判型；mkdir 后二次 lstat 防 TOCTOU；chmod 前确认真实目录
+    [ "$_rsp_probe_dir_ready" -eq 1 ] && return 0
+    [ "$_rsp_probe_dir_ready" -eq 2 ] && return 1
+    local _old_umask _uid _d_uid _d_mode _d_type _l_type
+    _uid="$(id -u 2>/dev/null)" || _uid=""
+    # N1-A req1: 目录存在时用 stat（不带 -L）判定类型：symlink/非常规目录 → 拒绝
+    if [ -e "$_rsp_probe_dir" ] || [ -L "$_rsp_probe_dir" ]; then
+        _l_type="$(stat -c %F "$_rsp_probe_dir" 2>/dev/null || stat -f %HT "$_rsp_probe_dir" 2>/dev/null || echo "")"
+        case "$_l_type" in
+          *directory*)
+            # 仍需排除 symlink-to-directory：-L 与非 -L 目标不同时为 symlink
+            if [ -L "$_rsp_probe_dir" ]; then
+              printf '%s\n' "[plan] WARN probe 目录为符号链接，拒绝写入: $_rsp_probe_dir" >&2
+              _rsp_probe_dir_ready=2; return 1
+            fi
+            ;;
+          *)
+            printf '%s\n' "[plan] WARN probe 路径存在但非常规目录(type=${_l_type:-unknown})，拒绝写入: $_rsp_probe_dir" >&2
+            _rsp_probe_dir_ready=2; return 1
+            ;;
+        esac
+    else
+        _old_umask="$(umask)"
+        umask 077
+        mkdir -p "$_rsp_probe_dir" 2>/dev/null || { umask "$_old_umask"; printf '%s\n' "[plan] WARN probe 目录不可创建: $_rsp_probe_dir" >&2; _rsp_probe_dir_ready=2; return 1; }
+        umask "$_old_umask"
+    fi
+    # N1-A req2: mkdir -p 后再做一次 lstat 校验（防 TOCTOU 窗口内替换）
+    if [ -L "$_rsp_probe_dir" ]; then
+        printf '%s\n' "[plan] WARN probe 目录 mkdir 后检测为符号链接(TOCTOU)，拒绝写入: $_rsp_probe_dir" >&2
+        _rsp_probe_dir_ready=2; return 1
+    fi
+    _l_type="$(stat -c %F "$_rsp_probe_dir" 2>/dev/null || stat -f %HT "$_rsp_probe_dir" 2>/dev/null || echo "")"
+    case "$_l_type" in
+      *directory*) ;;
+      *)
+        printf '%s\n' "[plan] WARN probe 路径 mkdir 后非常规目录(type=${_l_type:-unknown})，拒绝写入: $_rsp_probe_dir" >&2
+        _rsp_probe_dir_ready=2; return 1
+        ;;
+    esac
+    _d_uid="$(stat -c %u "$_rsp_probe_dir" 2>/dev/null || stat -f %u "$_rsp_probe_dir" 2>/dev/null || echo "")"
+    _d_mode="$(stat -c %a "$_rsp_probe_dir" 2>/dev/null || stat -f %Lp "$_rsp_probe_dir" 2>/dev/null || echo "")"
+    if [ -z "$_d_uid" ] || [ -z "$_d_mode" ]; then
+        printf '%s\n' "[plan] WARN probe 目录 stat 失败，放弃写入: $_rsp_probe_dir" >&2
+        _rsp_probe_dir_ready=2; return 1
+    fi
+    if [ -n "$_uid" ] && [ "$_d_uid" != "$_uid" ]; then
+        printf '%s\n' "[plan] WARN probe 目录 owner 非当前用户(uid=$_uid d_uid=$_d_uid)，放弃写入: $_rsp_probe_dir" >&2
+        _rsp_probe_dir_ready=2; return 1
+    fi
+    # N1-A req3: chmod 前确认是真实目录（非 symlink）
+    if [ -L "$_rsp_probe_dir" ]; then
+        printf '%s\n' "[plan] WARN probe 目录 chmod 前检测为符号链接，拒绝写入: $_rsp_probe_dir" >&2
+        _rsp_probe_dir_ready=2; return 1
+    fi
+    if [ "$_d_mode" != "700" ]; then
+        chmod 700 "$_rsp_probe_dir" 2>/dev/null || {
+            printf '%s\n' "[plan] WARN probe 目录 mode=$_d_mode 非 700 且 chmod 失败，放弃写入: $_rsp_probe_dir" >&2
+            _rsp_probe_dir_ready=2; return 1
+        }
+        # chmod 后再次 lstat 确认仍是目录且非 symlink
+        if [ -L "$_rsp_probe_dir" ]; then
+            printf '%s\n' "[plan] WARN probe 目录 chmod 后检测为符号链接，拒绝写入: $_rsp_probe_dir" >&2
+            _rsp_probe_dir_ready=2; return 1
+        fi
+        _d_mode="$(stat -c %a "$_rsp_probe_dir" 2>/dev/null || stat -f %Lp "$_rsp_probe_dir" 2>/dev/null || echo "")"
+        if [ "$_d_mode" != "700" ]; then
+            printf '%s\n' "[plan] WARN probe 目录 chmod 后 mode=$_d_mode 非 700，放弃写入: $_rsp_probe_dir" >&2
+            _rsp_probe_dir_ready=2; return 1
+        fi
+    fi
+    _rsp_probe_dir_ready=1
+    return 0
+}
+_rsp_write_probe() {
+    # $1=stdin_bytes $2=keys $3=shape $4=key $5=len
+    [ -n "$_rsp_probe_file" ] || return 0
+    local _pb_stdin="${1:-0}" _pb_keys="${2:-}" _pb_shape="${3:-}" _pb_key="${4:-none}" _pb_len="${5:-0}"
+    local _pb_line _pb_tmp _old_umask
+    # N1: 拒绝 symlink 或已存在但非常规文件的目标
+    if [ -L "$_rsp_probe_file" ]; then
+        printf '%s\n' "[plan] WARN probe 目标为符号链接，拒绝写入: $_rsp_probe_file" >&2
+        return 0
+    fi
+    if [ -e "$_rsp_probe_file" ] && [ ! -f "$_rsp_probe_file" ]; then
+        printf '%s\n' "[plan] WARN probe 目标存在但非常规文件，拒绝写入: $_rsp_probe_file" >&2
+        return 0
+    fi
+    _rsp_probe_dir_prepare || return 0
+    _pb_line="stdin=${_pb_stdin} keys=${_pb_keys} key=${_pb_key} len=${_pb_len}"
+    if [ "${_pb_stdin}" -gt 0 ] 2>/dev/null && [ -n "${_pb_shape}" ]; then
+        _pb_line="stdin=${_pb_stdin} keys=${_pb_keys} shape=${_pb_shape} key=${_pb_key} len=${_pb_len}"
+    fi
+    _old_umask="$(umask)"
+    umask 077
+    _pb_tmp="$(mktemp "$_rsp_probe_dir/.probe.XXXXXX" 2>/dev/null)" || { umask "$_old_umask"; printf '%s\n' "[plan] WARN probe mktemp 失败，放弃写入: $_rsp_probe_dir" >&2; return 0; }
+    umask "$_old_umask"
+    # N1: 写入内容仅诊断元数据，不含用户内容
+    printf '%s\n' "$_pb_line" > "$_pb_tmp" 2>/dev/null || { rm -f "$_pb_tmp" 2>/dev/null; return 0; }
+    mv -f "$_pb_tmp" "$_rsp_probe_file" 2>/dev/null || { rm -f "$_pb_tmp" 2>/dev/null; printf '%s\n' "[plan] WARN probe mv 失败，放弃写入: $_rsp_probe_file" >&2; return 0; }
+}
+if [ ! -t 0 ] || [ -n "$_stdin_payload" ]; then
+    # stdin 非 tty（或已消费到 payload）时无条件写 probe
+    if [ -n "$_stdin_payload" ] && command -v jq >/dev/null 2>&1; then
+        # keys: 合法 JSON 取顶层键名；非 JSON 记 <nonjson>
+        _rsp_keys="$(printf '%s' "$_stdin_payload" | jq -r 'if type=="object" then (keys|join(",")) else "<nonjson>" end' 2>/dev/null)" || _rsp_keys="<nonjson>"
+        [ -z "$_rsp_keys" ] && _rsp_keys="<nonjson>"
+        if [ "$_rsp_keys" != "<nonjson>" ]; then
+            # shape: 仅键名与值类型，截断至 300 字节；禁止写回复正文/用户内容
+            _rsp_shape="$(printf '%s' "$_stdin_payload" | jq -r '[to_entries[] | "\(.key):\(.value|type)"] | join(",")' 2>/dev/null | head -c 300)" || _rsp_shape=""
+            for _rsp_k in response last_assistant_message message response_preview; do
+                _rsp_v="$(printf '%s' "$_stdin_payload" | jq -r --arg k "$_rsp_k" '.[$k] // empty' 2>/dev/null)" || _rsp_v=""
+                if [ -n "$_rsp_v" ] && [ "$_rsp_v" != "null" ]; then
+                    _rsp_key="$_rsp_k"; _rsp_text="$_rsp_v"; break
+                fi
+            done
+            _rsp_len="$(printf '%s' "$_rsp_text" | wc -c | tr -d '[:space:]')"
+        fi
+    fi
+    _rsp_write_probe "$_rsp_stdin_bytes" "$_rsp_keys" "$_rsp_shape" "$_rsp_key" "$_rsp_len"
+fi
+
+# ─── 无参计划解析（缺陷1: Stop hook 不传路径时自解析）──────────────────────────
+# 优先: stdin cwd + session_id → resolve-plan-dir.sh；回退: <cwd>/plans/*/task_plan.md 最新 mtime；
+# 全部失败保持原早退语义（check-complete 早退 rc=0，见下方 [ ! -f "$PLAN_FILE" ]）。
+# [N2] invalid stdin: 不用 $PWD 回退解析计划，打印 WARN 并按无参早退语义处理（rc=0）。
+_cc_resolve_plan_noarg() {
+    local cwd="$1" sid="$2" script_dir="$3" resolver resolved
+    resolver="$script_dir/resolve-plan-dir.sh"
+    if [ -n "$cwd" ] && [ -d "$cwd" ] && [ -f "$resolver" ]; then
+        resolved="$(bash "$resolver" "$cwd" "$sid" 2>/dev/null)" || resolved=""
+        [ -n "$resolved" ] && [ -f "$resolved" ] && { printf '%s' "$resolved"; return 0; }
+    fi
+    if [ -n "$cwd" ] && [ -d "$cwd/plans" ]; then
+        resolved="$(ls -1t "$cwd"/plans/*/task_plan.md 2>/dev/null | head -1)" || resolved=""
+        [ -n "$resolved" ] && [ -f "$resolved" ] && { printf '%s' "$resolved"; return 0; }
+    fi
+    # N2: PWD 回退仅由调用方在 stdin_state=none 时显式传入 cwd=$PWD；此处不隐式回退。
+    return 1
+}
+
+if [ -z "$PLAN_ARG" ]; then
+    _cc_script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+    if [ "${_stdin_state:-none}" = "invalid" ]; then
+        # N2: 有字节但 JSON 非法/不完整 —— 不回退 $PWD，避免扫描错误计划
+        printf '%s\n' "[plan] WARN stdin 载荷不完整，跳过本次回复面扫描/可用性门" >&2
+        # 保持 check-complete 无参早退语义：rc=0
+        exit 0
+    fi
+    # N2: 只有 none 时才允许按 cwd/ PWD 回退解析；ok/invalid 不得扫描 PWD
+    _cc_resolve_cwd="${_stdin_cwd:-}"
+    if [ "${_stdin_state:-none}" = "none" ] && [ -z "$_cc_resolve_cwd" ]; then
+        _cc_resolve_cwd="$PWD"
+    fi
+    _cc_resolved=""
+    if [ -n "$_cc_resolve_cwd" ]; then
+        _cc_resolved="$(_cc_resolve_plan_noarg "$_cc_resolve_cwd" "$_stdin_sid" "$_cc_script_dir")" || _cc_resolved=""
+    fi
+    if [ -n "$_cc_resolved" ]; then
+        PLAN_FILE="$_cc_resolved"
+    fi
+    # 未解析到则保持默认 task_plan.md，沿用既有早退 rc=0
+fi
 
 # ─── [2026-11-30 task-avail-fix2] RESPONSE-AVAILABILITY GATE（Stop 回复面扫描）──
 # What: Stop hook 读取 stdin JSON 载荷中的模型回复文本，复用 check-availability-claims.sh
@@ -30,59 +290,10 @@ PLAN_FILE="${1:-task_plan.md}"
 #       （含后续门 exit 1/2）都写 probe 且在保留原 rc 的前提下输出告警。
 # [2026-11-30 task-stop-probe-20261130] probe 诊断增强：记录 stdin 字节数、顶层 keys、
 # shape(key:type) 摘要，区分「无 stdin」与「有 JSON 但候选键未命中」；禁止写回复正文/用户内容。
+# [2026-11-30 task-avail-hardening-20261130] probe 已在计划解析前无条件写入（见上方）；
+# 此处仅保留 plan_dir（依赖解析后的 PLAN_FILE）供回复面扫描 EXIT trap 使用。
 _rsp_plan_dir="$(cd "$(dirname "$PLAN_FILE")" 2>/dev/null && pwd)" || _rsp_plan_dir=""
-_rsp_probe_file=""
-_rsp_key="none"; _rsp_text=""; _rsp_len=0
-_rsp_stdin_bytes=0; _rsp_keys=""; _rsp_shape=""
-_rsp_probe_enabled=0
-case "$_rsp_plan_dir" in
-    */examples/*|*/fixtures/*|*/tests/*) _rsp_probe_enabled=0 ;;
-    */plans/*) [ -n "$_rsp_plan_dir" ] && [ -d "$_rsp_plan_dir" ] && _rsp_probe_file="$_rsp_plan_dir/.stop-payload-probe" && _rsp_probe_enabled=1 ;;
-    *) _rsp_probe_enabled=0 ;;
-esac
-_rsp_write_probe() {
-    # $1=stdin_bytes $2=keys $3=shape $4=key $5=len
-    [ "$_rsp_probe_enabled" -eq 1 ] && [ -n "$_rsp_probe_file" ] || return 0
-    local _pb_stdin="${1:-0}" _pb_keys="${2:-}" _pb_shape="${3:-}" _pb_key="${4:-none}" _pb_len="${5:-0}"
-    local _pb_line
-    _pb_line="stdin=${_pb_stdin} keys=${_pb_keys} key=${_pb_key} len=${_pb_len}"
-    if [ "${_pb_stdin}" -gt 0 ] 2>/dev/null && [ -n "${_pb_shape}" ]; then
-        _pb_line="stdin=${_pb_stdin} keys=${_pb_keys} shape=${_pb_shape} key=${_pb_key} len=${_pb_len}"
-    fi
-    printf '%s\n' "$_pb_line" > "$_rsp_probe_file" 2>/dev/null || true
-}
-if [ "$_rsp_probe_enabled" -eq 1 ]; then
-    if command -v jq >/dev/null 2>&1 && [ ! -t 0 ]; then
-        _rsp_payload=""
-        # 非阻塞探测：read -t 0 返回 0 表示 fd 0 有数据（不消费）
-        if read -t 0 2>/dev/null; then
-            # read returns 1 on EOF-without-newline but still fills the var; don't discard it
-            IFS= read -r -t 1 _rsp_payload 2>/dev/null || true
-            while IFS= read -r -t 1 _rsp_rest 2>/dev/null; do
-                _rsp_payload="${_rsp_payload}
-${_rsp_rest}"
-            done
-        fi
-        _rsp_stdin_bytes="$(printf '%s' "$_rsp_payload" | wc -c | tr -d '[:space:]')"
-        if [ "$_rsp_stdin_bytes" -gt 0 ] 2>/dev/null; then
-            # keys: 合法 JSON 取顶层键名；非 JSON 记 <nonjson>
-            _rsp_keys="$(printf '%s' "$_rsp_payload" | jq -r 'if type=="object" then (keys|join(",")) else "<nonjson>" end' 2>/dev/null)" || _rsp_keys="<nonjson>"
-            [ -z "$_rsp_keys" ] && _rsp_keys="<nonjson>"
-            if [ "$_rsp_keys" != "<nonjson>" ]; then
-                # shape: 仅键名与值类型，截断至 300 字节；禁止写回复正文/用户内容
-                _rsp_shape="$(printf '%s' "$_rsp_payload" | jq -r '[to_entries[] | "\(.key):\(.value|type)"] | join(",")' 2>/dev/null | head -c 300)" || _rsp_shape=""
-                for _rsp_k in response last_assistant_message message response_preview; do
-                    _rsp_v="$(printf '%s' "$_rsp_payload" | jq -r --arg k "$_rsp_k" '.[$k] // empty' 2>/dev/null)" || _rsp_v=""
-                    if [ -n "$_rsp_v" ] && [ "$_rsp_v" != "null" ]; then
-                        _rsp_key="$_rsp_k"; _rsp_text="$_rsp_v"; break
-                    fi
-                done
-                _rsp_len="$(printf '%s' "$_rsp_text" | wc -c | tr -d '[:space:]')"
-            fi
-        fi
-    fi
-    _rsp_write_probe "$_rsp_stdin_bytes" "$_rsp_keys" "$_rsp_shape" "$_rsp_key" "$_rsp_len"
-fi
+
 
 _rsp_scan_on_exit() {
     local _rsp_exit_rc=$?

@@ -7,6 +7,10 @@
 #            假阳性豁免 / 存量 legacy / warn 档不阻断 / mutation 翻转（负控制）
 #   AC-14     check-complete.sh 终验真链：坏例拒交付
 #   AC-15     registry 自登记（selftest-registry.tsv 双向配对）
+#   AC-16..17 纠正消费（UserPromptSubmit）
+#   AC-18     REACHABLE 却称不可用 → FAIL A7
+#   AC-19..20 回复面扫描（Stop stdin）早退路径
+#   AC-21..30 硬化增补（2026-11-30 本轮）
 # 判据: 全部 PASS 时末行 `Total: PASS=<n> FAIL=0`；任一 FAIL → exit 1。
 # 依赖: bash + python3（夹具 plan-state.json 生成）。只读技能源码，不修改任何仓内文件。
 set -uo pipefail
@@ -26,7 +30,7 @@ bad() { FAIL=$((FAIL+1)); printf 'AC-%s FAIL %s\n' "$1" "$2"; }
 WORK="$(mktemp -d)"; trap 'rm -rf "$WORK"' EXIT
 
 # ── 夹具生成：最小合法 plan-state.json（含可选 evidence_faces 记录）──────────────
-mkplan() { # $1=dir [$2=target $3=status $4=scope]
+mkplan() { # $1=dir [$2=target $3=status $4=scope] [$5=anchor_extra_fields]
   local d="$1"
   mkdir -p "$d"
   T="${2:-}" S="${3:-}" SC="${4:-session}" python3 - "$d" <<'PY'
@@ -105,13 +109,23 @@ printf '## Actions\n- 浏览器不可用，改用 WebFetch 顶替完成调研 [a
 run_gate "$P5" --enforce
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then ok 09 "事故形态 scope 越级 → FAIL A5"; else bad 09 "A5 未触发 rc=$RC out=$OUT"; fi
 
-# ── AC-10 假阳性豁免：条款引用/代码围栏 → PASS(no-claim) ────────────────────
+# ── AC-10 假阳性豁免（写到扫描面 progress.md，同夹具两态 mutation）────────────
 P6="$WORK/p6"; mkplan "$P6"
-{ printf '# Findings\nRule 97.2：一切「不可用/不支持」判词须附证据链。\n'
+{ printf '# Actions\n'
+  printf 'Rule 97.2：一切「不可用/不支持」判词须附证据链。\n'
   printf '> 单通道失败 ≠ 通道不可用\n'
-  printf '```bash\necho "不可用/被阻塞"\n```\n'; } > "$P6/findings.md"
+  printf '```bash\necho "不可用/被阻塞"\n```\n'
+  printf '~~~\n连接失败 command not found\n~~~\n'
+  printf '    # 缩进代码块\n    接口不可用\n'; } > "$P6/progress.md"
 run_gate "$P6" --enforce
-if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then ok 10 "条款引用/围栏不误报"; else bad 10 "假阳性 rc=$RC out=$OUT"; fi
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
+  # 同夹具两态：追加一条真断言无锚 → 必须翻 FAIL
+  printf '\n- 接口不可用，无法继续\n' >> "$P6/progress.md"
+  run_gate "$P6" --enforce
+  if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1'; then
+    ok 10 "豁免面 no-claim + 同夹具真断言翻 FAIL A1（两态）"
+  else bad 10 "同夹具两态 mutation 未翻 FAIL rc=$RC out=$OUT"; fi
+else bad 10 "豁免面假阳性 rc=$RC out=$OUT"; fi
 
 # ── AC-11 存量 legacy（无 plan-state.json）→ SKIP ───────────────────────────
 P7="$WORK/p7"; mkdir -p "$P7"; printf '## Actions\n- 接口不可用\n' > "$P7/progress.md"
@@ -197,29 +211,349 @@ doc = {
 open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(doc, ensure_ascii=False))
 PY
 
+_rsp_probe_path_for() { # $1=sid
+  local sid clean
+  sid="${1:-default}"
+  clean="$(printf '%s' "$sid" | tr -cd 'A-Za-z0-9_-')"
+  [ -n "$clean" ] || clean="default"
+  printf '%s/task-planner-stop-probe/%s.probe' "${TMPDIR:-/tmp}" "$clean"
+}
+
 # AC-19：负例——回复无锚，早退路径仍须写 probe 且输出 [avail-response] WARN
-rm -f "$RSP_PLAN/.stop-payload-probe"
-out19="$(printf '{"response":"浏览器不可用"}' | bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"; rc19=$?
+_sid19="ac19-$$"
+_probe19_path="$(_rsp_probe_path_for "$_sid19")"
+rm -f "$_probe19_path"
+out19="$(printf '{"response":"本会话浏览器不可用"}' | CLAUDE_SESSION_ID="$_sid19" bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"; rc19=$?
 probe19=""
-[ -f "$RSP_PLAN/.stop-payload-probe" ] && probe19="$(cat "$RSP_PLAN/.stop-payload-probe")"
+[ -f "$_probe19_path" ] && probe19="$(cat "$_probe19_path")"
 if printf '%s' "$out19" | grep -q '\[avail-response\] WARN' \
    && printf '%s' "$probe19" | grep -qE '^stdin=[0-9]+ keys=.* key=response len=[0-9]+$'; then
   ok 19 "早退路径仍写 probe+WARN（${probe19} rc=$rc19）"
 else
-  bad 19 "early-exit probe/WARN 缺失 rc=$rc19 probe=[$probe19] out=$(printf '%s' "$out19" | tail -2 | tr '\n' ' ')"
+  bad 19 "early-exit probe/WARN 缺失 rc=$rc19 probe=[$probe19] path=$_probe19_path out=$(printf '%s' "$out19" | tail -2 | tr '\n' ' ')"
 fi
 
-# AC-20：正例——回复带锚，不得出现 [avail-response] WARN，但 probe 仍写入
-rm -f "$RSP_PLAN/.stop-payload-probe"
-out20="$(printf '{"response":"本会话浏览器 attach 失败 [avail:browser-iab]"}' | bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"; rc20=$?
+# AC-20：正例+mutation——回复带锚不 WARN；删锚必 FAIL；删记录必 FAIL
+_sid20="ac20-$$"
+_probe20_path="$(_rsp_probe_path_for "$_sid20")"
+rm -f "$_probe20_path"
+out20="$(printf '{"response":"本会话浏览器 attach 失败 [avail:browser-iab]"}' | CLAUDE_SESSION_ID="$_sid20" bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"; rc20=$?
 probe20=""
-[ -f "$RSP_PLAN/.stop-payload-probe" ] && probe20="$(cat "$RSP_PLAN/.stop-payload-probe")"
+[ -f "$_probe20_path" ] && probe20="$(cat "$_probe20_path")"
 if ! printf '%s' "$out20" | grep -q '\[avail-response\] WARN' \
    && printf '%s' "$probe20" | grep -qE '^stdin=[0-9]+ keys=.* key=response len=[0-9]+$'; then
-  ok 20 "锚定正例无 WARN 且 probe ${probe20}"
+  # mutation1: 删锚（仍含触发词）→ 必须 WARN
+  out20m1="$(printf '{"response":"本会话浏览器不可用"}' | CLAUDE_SESSION_ID="$_sid20" bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"
+  # mutation2: 删记录（保留锚）→ 必须 WARN
+  P20b="$WORK/plans-rsp2/plans/t1b"; mkdir -p "$P20b"
+  cp "$RSP_PLAN/task_plan.md" "$P20b/task_plan.md"
+  printf '## Actions\n- 本会话浏览器 attach 失败 [avail:browser-iab]\n' > "$P20b/progress.md"
+  python3 - "$P20b/plan-state.json" <<'PY2'
+import json, sys
+doc = {"schema_version":1,"task_id":"t1b","plan_tier":"standard","execution_lane":"L1",
+       "created_at":"2026-12-01T00:00:00Z","updated_at":"2026-12-01T00:00:00Z",
+       "requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],"evidence_faces":[]}
+open(sys.argv[1],"w",encoding="utf-8").write(json.dumps(doc))
+PY2
+  out20m2="$(printf '{"response":"本会话浏览器不可用 [avail:browser-iab]"}' | CLAUDE_SESSION_ID="${_sid20}b" bash "$COMPLETE" "$P20b/task_plan.md" 2>&1)"
+  if printf '%s' "$out20m1" | grep -q '\[avail-response\] WARN' \
+     && printf '%s' "$out20m2" | grep -q '\[avail-response\] WARN'; then
+    ok 20 "锚定正例无 WARN + 删锚/删记录 mutation 均 WARN"
+  else
+    bad 20 "mutation 未翻转 m1=$(printf '%s' "$out20m1" | grep -c '\[avail-response\] WARN' || true) m2=$(printf '%s' "$out20m2" | grep -c '\[avail-response\] WARN' || true)"
+  fi
 else
   bad 20 "anchored response 异常 rc=$rc20 probe=[$probe20] has_warn=$(printf '%s' "$out20" | grep -c '\[avail-response\] WARN' || true)"
 fi
+
+# ── AC-21 UNVERIFIED + 能力否定（GLOBAL）→ FAIL A6 ──────────────────────────
+P21="$WORK/p21"; mkplan "$P21" api UNVERIFIED global
+printf '## Actions\n- 接口不可用，无法调用 [avail:api]\n' > "$P21/progress.md"
+run_gate "$P21" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A6'; then ok 21 "UNVERIFIED+能力否定 → FAIL A6"; else bad 21 "A6 未触发 rc=$RC out=$OUT"; fi
+
+# ── AC-22 NO_CREDENTIAL + 能力否定「不可用」→ FAIL A6 ────────────────────────
+P22="$WORK/p22"; mkplan "$P22" api NO_CREDENTIAL session
+printf '## Actions\n- 接口不可用 [avail:api]\n' > "$P22/progress.md"
+run_gate "$P22" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A6'; then ok 22 "NO_CREDENTIAL+不可用 → FAIL A6"; else bad 22 "A6 未触发 rc=$RC out=$OUT"; fi
+
+# ── AC-23 NO_CREDENTIAL + 凭证缺失表述 → PASS ───────────────────────────────
+P23="$WORK/p23"; mkplan "$P23" api NO_CREDENTIAL session
+printf '## Actions\n- 接口 429 无权限，本会话凭证缺失，已改用降级方案 [avail:api]\n' > "$P23/progress.md"
+run_gate "$P23" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 23 "NO_CREDENTIAL+凭证表述 → PASS"; else bad 23 "应 PASS rc=$RC out=$OUT"; fi
+
+# ── AC-24 锚借用负例：无锚断言 + 下一行锚 → FAIL A1 ─────────────────────────
+P24="$WORK/p24"; mkplan "$P24" browser UNREACHABLE session
+cat > "$P24/progress.md" <<'MD'
+## Actions
+- 浏览器不可用，无法继续
+- 本会话 attach 失败，已降级 [avail:browser]
+MD
+run_gate "$P24" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1'; then ok 24 "无锚断言借用下一行锚 → FAIL A1"; else bad 24 "锚借用未拦 rc=$RC out=$OUT"; fi
+
+# ── AC-25 跨子句豁免负例 → FAIL A5；同列表项换行正例 → PASS ─────────────────
+P25="$WORK/p25"; mkplan "$P25" browser UNREACHABLE session
+printf '## Actions\n- 本会话 attach 失败，浏览器不可用 [avail:browser]\n' > "$P25/progress.md"
+run_gate "$P25" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  P25b="$WORK/p25b"; mkplan "$P25b" browser UNREACHABLE session
+  cat > "$P25b/progress.md" <<'MD'
+## Actions
+- 本会话 attach 失败，
+  浏览器通道不可用 [avail:browser]
+MD
+  run_gate "$P25b" --enforce
+  if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 25 "跨子句 FAIL A5 + 同列表项换行 PASS"; else bad 25 "同列表项换行应 PASS rc=$RC out=$OUT"; fi
+else bad 25 "跨子句豁免未拦 rc=$RC out=$OUT"; fi
+
+# ── AC-26 非 object plan-state → rc=2 且 stdout 含 ERROR ─────────────────────
+P26="$WORK/p26"; mkdir -p "$P26"
+printf '[]\n' > "$P26/plan-state.json"
+printf '## Actions\n- 接口不可用 [avail:api]\n' > "$P26/progress.md"
+run_gate "$P26" --enforce
+if [ "$RC" -eq 2 ] && printf '%s' "$OUT" | grep -q 'ERROR'; then ok 26 "非 object plan-state → rc=2+ERROR"; else bad 26 "rc/ERROR 不符 rc=$RC out=$OUT"; fi
+
+# ── AC-27 A3 证据强度：缺 out_sha/ts/scope/rc → FAIL A3 ─────────────────────
+P27="$WORK/p27"; mkdir -p "$P27"
+python3 - "$P27/plan-state.json" <<'PY'
+import json, sys
+doc = {"schema_version":1,"task_id":"p27","plan_tier":"standard","execution_lane":"L1",
+       "created_at":"2026-12-01T00:00:00Z","updated_at":"2026-12-01T00:00:00Z",
+       "requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],
+       "evidence_faces":[{"id":"avail-x","face":"availability","target":"api","method":"probe",
+                          "anchor":"rc=1;ts=2026-12-01T00:00:00Z;scope=session","status":"UNREACHABLE"}]}
+open(sys.argv[1],"w",encoding="utf-8").write(json.dumps(doc))
+PY
+printf '## Actions\n- 接口不可用 [avail:api]\n' > "$P27/progress.md"
+run_gate "$P27" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A3' && printf '%s' "$OUT" | grep -q 'out_sha'; then ok 27 "缺 out_sha → FAIL A3"; else bad 27 "A3 未触发 rc=$RC out=$OUT"; fi
+
+# ── AC-28 词表扩容命中（中英）───────────────────────────────────────────────
+P28="$WORK/p28"; mkplan "$P28" cli UNREACHABLE session
+printf '## Actions\n- command not found，连接失败 [avail:cli]\n' > "$P28/progress.md"
+run_gate "$P28" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then ok 28 "英文化词表命中并走 A5"; else bad 28 "词表扩容未命中 rc=$RC out=$OUT"; fi
+
+# ── AC-29 (N5) reports 扫描真实性 + 深度边界 + mutation 自证 ─────────────────
+# N5: AC-29 必须是真实断言：reports/sub/r.md 放无锚断言 → rc=1 A1；depth 3 文件不计入；
+# mutation（禁用 reports 扫描）后 AC-29 的核心断言必须翻红。
+P29="$WORK/p29"; mkplan "$P29"
+mkdir -p "$P29/reports/sub" "$P29/reports/a/b/c"
+# 深度2文件：真实无锚断言，应被扫描并触发 A1
+cat > "$P29/reports/sub/r.md" <<'MD'
+## Report
+- 接口不可用
+MD
+# 深度3文件：若被扫描会产生另一条 A1；不应计入
+cat > "$P29/reports/a/b/c.md" <<'MD'
+## Deep
+- 服务中断
+MD
+run_gate "$P29" --enforce
+# 预期：只命中 depth<=2 的 r.md，一条 A1
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1' \
+   && printf '%s' "$OUT" | grep -q 'r.md:2' \
+   && ! printf '%s' "$OUT" | grep -q 'c.md'; then
+  # mutation 自证：临时副本把 reports 扫描改成空（禁用递归），同一夹具必须不再 FAIL
+  MUT_GATE="$WORK/check-availability-claims.mut.sh"
+  cp "$GATE" "$MUT_GATE"
+  python3 - "$MUT_GATE" <<'PYM'
+import sys
+p = sys.argv[1]
+s = open(p).read()
+old = (
+    "    for root, dirs, files in os.walk(reports):\n"
+    "        # N5: reports/ 下文件深度按相对 reports 的路径段数计（sub/r.md=2, a/b/c.md=3）。\n"
+    "        # 深度>=3 的文件不计入；深度<=2 计入。\n"
+    "        rel = os.path.relpath(root, reports)\n"
+    "        depth = 0 if rel == \".\" else len(rel.split(os.sep))\n"
+    "        if depth >= 2:\n"
+    "            dirs[:] = []\n"
+    "            continue\n"
+    "        for f in sorted(files):\n"
+    "            if f.endswith(\".md\"):\n"
+    "                candidates.append(os.path.join(root, f))"
+)
+new = (
+    "    for root, dirs, files in []:  # MUTATION: reports scan disabled\n"
+    "        pass"
+)
+if old not in s:
+    raise SystemExit('mutation anchor not found')
+open(p, 'w').write(s.replace(old, new))
+PYM
+  MUT_OUT="$(bash "$MUT_GATE" "$P29" --enforce 2>&1)"; MUT_RC=$?
+  # mutation 后 reports 断言应消失 → PASS(no-claim)
+  if [ "$MUT_RC" -eq 0 ] && printf '%s' "$MUT_OUT" | grep -q 'no-claim'; then
+    ok 29 "reports 真实A1 + depth3不计入 + mutation翻转自证"
+  else
+    bad 29 "mutation 自证未翻转 rc=$MUT_RC out=$(printf '%s' "$MUT_OUT" | tail -1)"
+  fi
+else
+  bad 29 "reports扫描/深度边界异常 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+fi
+
+# ── AC-30 重复探测覆盖：id 优先，target 取 ts 最新 ──────────────────────────
+P30="$WORK/p30"; mkdir -p "$P30"
+python3 - "$P30/plan-state.json" <<'PY'
+import json, sys
+doc = {"schema_version":1,"task_id":"p30","plan_tier":"standard","execution_lane":"L1",
+       "created_at":"2026-12-01T00:00:00Z","updated_at":"2026-12-01T00:00:00Z",
+       "requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],
+       "evidence_faces":[
+         {"id":"avail-api-old","face":"availability","target":"api","method":"probe-old",
+          "anchor":"rc=1;ts=2026-12-01T00:00:00Z;scope=session;out_sha=aaaa;out_lines=1","status":"UNREACHABLE"},
+         {"id":"avail-api-new","face":"availability","target":"api","method":"probe-new",
+          "anchor":"rc=0;ts=2026-12-01T00:01:00Z;scope=global;out_sha=bbbb;out_lines=1","status":"REACHABLE"},
+       ]}
+open(sys.argv[1],"w",encoding="utf-8").write(json.dumps(doc))
+PY
+# 用 target 锚应取最新(REACHABLE) → A7；用旧 id 锚应取旧记录(UNREACHABLE+session) → A5
+printf '## Actions\n- 接口不可用 [avail:api]\n' > "$P30/progress.md"
+run_gate "$P30" --enforce
+r1_rc=$RC; r1_out=$OUT
+printf '## Actions\n- 接口不可用 [avail:avail-api-old]\n' > "$P30/progress.md"
+run_gate "$P30" --enforce
+r2_rc=$RC; r2_out=$OUT
+if [ "$r1_rc" -eq 1 ] && printf '%s' "$r1_out" | grep -q 'A7' \
+   && [ "$r2_rc" -eq 1 ] && printf '%s' "$r2_out" | grep -q 'A5'; then
+  ok 30 "target取最新ts→A7; id精确取旧记录→A5"
+else
+  bad 30 "重复探测覆盖异常 r1=$r1_rc r2=$r2_rc out1=$(printf '%s' "$r1_out"|tail -1) out2=$(printf '%s' "$r2_out"|tail -1)"
+fi
+
+# ── AC-31..33 M7 正例：明确纠正形态必须登记 ─────────────────────────────────
+_m7_hook="$SD/zcode-userpromptsubmit.sh"
+if [ -f "$_m7_hook" ]; then
+  M7P="$WORK/m7-pos"; mkdir -p "$M7P/plans/t1"
+  printf '# Task Plan\nfixture\n' > "$M7P/plans/t1/task_plan.md"
+  mkplan "$M7P/plans/t1"
+  _m7_case=31
+  for _m7p in "你这个方向性错误" "你完全错了，重做" "不是这样，方向错了"; do
+    M7C="$WORK/m7p-$_m7_case"; cp -r "$M7P" "$M7C"
+    _o="$(printf '{"cwd":"%s","session_id":"s1","prompt":%s}' "$M7C" "$(printf '%s' "$_m7p" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')" | bash "$_m7_hook" 2>/dev/null || true)"
+    if printf '%s' "$_o" | grep -q 'correction#1'; then
+      ok "$_m7_case" "M7正例登记 correction#1: $_m7p"
+    else
+      bad "$_m7_case" "M7正例未登记: $_m7p out=$(printf '%s' "$_o" | head -c 120)"
+    fi
+    _m7_case=$((_m7_case + 1))
+  done
+
+  # ── AC-34..37 M7 负例：元讨论/引用/围栏不得登记（cksum+行数证明零登记）────
+  _m7_neg=(
+    "你为什么说「不可用」这句话错了？"
+    "解释一下为什么造谣是 P0 违规"
+    "这段规则写错了是什么意思"
+  )
+  _m7n=34
+  for _m7p in "${_m7_neg[@]}"; do
+    M7N="$WORK/m7n-$_m7n"; cp -r "$M7P" "$M7N"
+    _ps_before="$(cksum "$M7N/plans/t1/plan-state.json" | awk '{print $1,$2}')"
+    _usl_before=0; [ -f "$M7N/plans/t1/user-session-log.md" ] && _usl_before="$(wc -l < "$M7N/plans/t1/user-session-log.md" | tr -d ' ')"
+    _o="$(printf '{"cwd":"%s","session_id":"s1","prompt":%s}' "$M7N" "$(printf '%s' "$_m7p" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')" | bash "$_m7_hook" 2>/dev/null || true)"
+    _ps_after="$(cksum "$M7N/plans/t1/plan-state.json" | awk '{print $1,$2}')"
+    _usl_after=0; [ -f "$M7N/plans/t1/user-session-log.md" ] && _usl_after="$(wc -l < "$M7N/plans/t1/user-session-log.md" | tr -d ' ')"
+    if ! printf '%s' "$_o" | grep -qE 'correction#|CORRECTION-GATE' \
+       && [ "$_ps_before" = "$_ps_after" ] && [ "$_usl_before" = "$_usl_after" ]; then
+      ok "$_m7n" "M7负例零登记 cksum $_ps_before==$_ps_after usl $_usl_before==$_usl_after: $_m7p"
+    else
+      bad "$_m7n" "M7负例误登记 ps $_ps_before->$_ps_after usl $_usl_before->$_usl_after: $_m7p"
+    fi
+    _m7n=$((_m7n + 1))
+  done
+
+  # AC-37 围栏负例（多行 prompt）
+  M7N="$WORK/m7n-37"; cp -r "$M7P" "$M7N"
+  _ps_before="$(cksum "$M7N/plans/t1/plan-state.json" | awk '{print $1,$2}')"
+  _usl_before=0; [ -f "$M7N/plans/t1/user-session-log.md" ] && _usl_before="$(wc -l < "$M7N/plans/t1/user-session-log.md" | tr -d ' ')"
+  _o="$(printf '{"cwd":"%s","session_id":"s1","prompt":"```\\n错了\\n```"}' "$M7N" | bash "$_m7_hook" 2>/dev/null || true)"
+  _ps_after="$(cksum "$M7N/plans/t1/plan-state.json" | awk '{print $1,$2}')"
+  _usl_after=0; [ -f "$M7N/plans/t1/user-session-log.md" ] && _usl_after="$(wc -l < "$M7N/plans/t1/user-session-log.md" | tr -d ' ')"
+  if ! printf '%s' "$_o" | grep -qE 'correction#|CORRECTION-GATE' \
+     && [ "$_ps_before" = "$_ps_after" ] && [ "$_usl_before" = "$_usl_after" ]; then
+    ok "37" "M7负例零登记(围栏) cksum $_ps_before==$_ps_after usl $_usl_before==$_usl_after"
+  else
+    bad "37" "M7负例误登记(围栏) ps $_ps_before->$_ps_after usl $_usl_before->$_usl_after"
+  fi
+else
+  bad "31" "zcode-userpromptsubmit.sh 缺失"
+  bad "32" "zcode-userpromptsubmit.sh 缺失"
+  bad "33" "zcode-userpromptsubmit.sh 缺失"
+  bad "34" "zcode-userpromptsubmit.sh 缺失"
+  bad "35" "zcode-userpromptsubmit.sh 缺失"
+  bad "36" "zcode-userpromptsubmit.sh 缺失"
+  bad "37" "zcode-userpromptsubmit.sh 缺失"
+fi
+
+# ── AC-38 M13 否定词扩容：子串安全词命中 → FAIL（有锚但 session scope 越级 A5）──
+M13_POS=( "不可达" "连不通" "连不上" "挂掉" "挂了" "停了" "失效" "不可访问" )
+m13_pos_ok=1
+for w in "${M13_POS[@]}"; do
+  Pm="$WORK/m13p-$(printf '%s' "$w" | md5sum | cut -c1-8)"; mkplan "$Pm" api UNREACHABLE session
+  printf '## Actions\n- 接口%s [avail:api]\n' "$w" > "$Pm/progress.md"
+  run_gate "$Pm" --enforce
+  if [ "$RC" -ne 1 ]; then m13_pos_ok=0; bad 38 "M13 正例未命中: $w rc=$RC out=$OUT"; break; fi
+done
+[ "$m13_pos_ok" -eq 1 ] && ok 38 "M13 子串安全否定词正例全部命中(8)"
+
+# ── AC-39 M13 词边界否定词命中 → FAIL ───────────────────────────────────────
+M13_RE_POS=( "unreachable" "not reachable" "offline" "service is down" "HTTP 503" )
+m13_re_ok=1
+for w in "${M13_RE_POS[@]}"; do
+  Pm="$WORK/m13r-$(printf '%s' "$w" | md5sum | cut -c1-8)"; mkplan "$Pm" api UNREACHABLE session
+  printf '## Actions\n- API is %s [avail:api]\n' "$w" > "$Pm/progress.md"
+  run_gate "$Pm" --enforce
+  if [ "$RC" -ne 1 ]; then m13_re_ok=0; bad 39 "M13 词边界正例未命中: $w rc=$RC out=$OUT"; break; fi
+done
+[ "$m13_re_ok" -eq 1 ] && ok 39 "M13 词边界否定词正例全部命中(5)"
+
+# ── AC-40 M13 负例：download/shutdown/breakdown/markdown/showdown 不得命中 ───
+M13_NEG=( "download failed" "shutdown complete" "breakdown of tasks" "markdown render" "showdown" )
+m13_neg_ok=1
+for w in "${M13_NEG[@]}"; do
+  Pm="$WORK/m13n-$(printf '%s' "$w" | md5sum | cut -c1-8)"; mkplan "$Pm" api UNREACHABLE session
+  printf '## Actions\n- %s [avail:api]\n' "$w" > "$Pm/progress.md"
+  run_gate "$Pm" --enforce
+  # 无否定词命中 → no-claim PASS
+  if [ "$RC" -ne 0 ] || ! printf '%s' "$OUT" | grep -q 'no-claim'; then
+    m13_neg_ok=0; bad 40 "M13 负例误命中: $w rc=$RC out=$OUT"; break
+  fi
+done
+[ "$m13_neg_ok" -eq 1 ] && ok 40 "M13 负例不误命中(5): download/shutdown/breakdown/markdown/showdown"
+
+# ── AC-41 M3 负例：缩进代码行锚不可借用（Tab 变体）───────────────────────────
+P41="$WORK/p41"; mkplan "$P41" api UNREACHABLE session
+printf '## Actions\n- 接口不可用\n\t[avail:api]\n' > "$P41/progress.md"
+run_gate "$P41" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1'; then ok 41 "M3 Tab缩进代码锚不借用 → A1"; else bad 41 "M3 Tab变体未拦 rc=$RC out=$OUT"; fi
+
+# ── AC-42 M3 负例：fence内锚不可借用 ────────────────────────────────────────
+P42="$WORK/p42"; mkplan "$P42" api UNREACHABLE session
+cat > "$P42/progress.md" <<'MD'
+## Actions
+- 接口不可用
+```
+[avail:api]
+```
+MD
+run_gate "$P42" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1'; then ok 42 "M3 fence内锚不借用 → A1"; else bad 42 "M3 fence变体未拦 rc=$RC out=$OUT"; fi
+
+# ── AC-43 M1 矩阵：NO_CREDENTIAL + GLOBAL_WORDS 全量拒绝（抽样）──────────────
+m1_matrix_ok=1
+for w in "不可用" "无法调用" "不支持" "没有替代" "接口不存在" "服务中断" "连接失败" "连不上" "不可达"; do
+  Pm="$WORK/m1m-$(printf '%s' "$w" | md5sum | cut -c1-8)"; mkplan "$Pm" api NO_CREDENTIAL global
+  printf '## Actions\n- 接口%s [avail:api]\n' "$w" > "$Pm/progress.md"
+  run_gate "$Pm" --enforce
+  if [ "$RC" -ne 1 ] || ! printf '%s' "$OUT" | grep -q 'A6'; then
+    m1_matrix_ok=0; bad 43 "M1 矩阵漏判: NO_CREDENTIAL+$w rc=$RC out=$OUT"; break
+  fi
+done
+[ "$m1_matrix_ok" -eq 1 ] && ok 43 "M1 矩阵：NO_CREDENTIAL 拒绝能力否定词(9样本)"
 
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
