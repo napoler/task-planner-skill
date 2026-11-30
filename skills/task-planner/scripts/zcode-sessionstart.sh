@@ -60,7 +60,12 @@ fi
 # 仅处理 ① .session-owner 存在且 mtime >6h（无活会话持有）② 计划未全 complete ③ 脏文件 1..30 个 的计划，
 # 每个会话最多处理 1 个（硬上限，防 hook 超时），单次 commit 用 timeout 2 秒包裹；任何失败静默放行（fail-open）。
 # 注释锚：Why=用户 2026-12-01 「每次乱七八糟的改完之后不提交，Git 管控我也没有办法恢复」。
-_carryover_note=""
+# [2026-12-01 task-git-wip-branch-20261201] 两段化（用户「不方便进主分支，就进临时分支」）：
+#   第一段（无条件）：只要工作树有脏改动，就把整树零侵入快照到 wip/carryover/<日期>-<会话前8位> 临时分支；
+#     活会话在途也不跳过——快照不改 HEAD/index/工作树，可安全执行；失败静默留档（fail-open）。
+#   第二段（保持既有）：仅 owner 已过期的计划才在主分支补真实提交，活会话继续跳过主分支提交。
+_carryover_note=""        # 第二段：主分支补提交说明
+_carryover_note_snap=""   # 第一段：wip 临时分支留档说明
 if command -v git >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
   _co_dir="$PWD"; _co_root=""; _co_i=0
   while [ "$_co_i" -lt 10 ]; do
@@ -69,6 +74,22 @@ if command -v git >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
     [ "$_co_next" = "$_co_dir" ] && break
     _co_dir="$_co_next"; _co_i=$(( _co_i + 1 ))
   done
+  # ── 第一段（无条件）：脏树 → wip 临时分支零侵入快照；timeout 3 秒 ──
+  if [ -n "$_co_root" ] && [ -f "$_SCRIPTS_DIR/git-baseline.sh" ]; then
+    _co_dirty_any="$(git -C "$_co_root" status --porcelain -uall 2>/dev/null | wc -l | tr -d ' ')"
+    if [ "${_co_dirty_any:-0}" -ge 1 ] 2>/dev/null; then
+      _co_branch="wip/carryover/$(date +%Y%m%d)-$(printf '%s' "$sid" | cut -c1-8)"
+      _co_snap="$(timeout 3 bash "$_SCRIPTS_DIR/git-baseline.sh" branch-snapshot --all \
+        --branch "$_co_branch" --label "session-start" --repo "$_co_root" 2>/dev/null)" || _co_snap=""
+      case "$_co_snap" in
+        *BRANCH*)
+          _co_bline="$(printf '%s\n' "$_co_snap" | grep -m1 '\[git-snapshot\] BRANCH')"
+          _co_bsha="$(printf '%s' "$_co_bline" | sed -n 's/.*sha=\([0-9a-f][0-9a-f]*\).*/\1/p')"
+          _carryover_note_snap="[git-carryover] 已在临时分支留档：$_co_branch sha=${_co_bsha:-}" ;;
+      esac
+    fi
+  fi
+  # ── 第二段（保持既有）：owner 已过期的计划才在主分支补真实提交 ──
   if [ -n "$_co_root" ] && [ -f "$_SCRIPTS_DIR/plan-commit.sh" ]; then
     _co_done=0
     for _owner in "$_co_root"/plans/*/.session-owner; do
@@ -227,8 +248,10 @@ if [ -n "$_stage2_probe_out" ]; then
 ${_stage2_probe_out}"
 fi
 
-if [ -n "${_carryover_note:-}" ]; then
-  out="${out}
+if [ -n "${_carryover_note_snap:-}" ] || [ -n "${_carryover_note:-}" ]; then
+  [ -n "${_carryover_note_snap:-}" ] && out="${out}
+${_carryover_note_snap}"
+  [ -n "${_carryover_note:-}" ] && out="${out}
 ${_carryover_note}"
 fi
 

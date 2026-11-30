@@ -23,6 +23,9 @@
 #   git-baseline.sh dispose   <plan-dir> --file <path> --state retained|authorized|restored|fixed|volatile --evidence "<text>" [--repo <path>]
 #   git-baseline.sh restore   <plan-dir> (--file <path> | --all) [--from <sha>] [--repo <path>]
 #   git-baseline.sh status    <plan-dir> [--repo <path>]
+#   git-baseline.sh branch-snapshot --all [--branch <wip/...>] [--label <text>] [--repo <path>]
+#       [2026-12-01 task-git-wip-branch-20261201] 把当前整树（含未跟踪）快照到 wip/ 前缀临时分支：
+#       零侵入（不改真实 index/HEAD/工作树），分支只作记录、不自动合并。
 #
 # 档位: env TASK_PLANNER_GIT_BASELINE_ENFORCE=off → diff 打印 SKIP off 且 rc=0；
 #       =warn → diff 照常打印 PASS/FAIL 但 rc 恒 0；其它/缺省 =strict。
@@ -39,7 +42,7 @@ die() { # die <rc> <message...> — 统一错误出口（stdout 保持契约字�
 
 usage() {
   printf '%s\n' \
-    'usage: git-baseline.sh <snapshot|checkpoint|diff|manifest|dispose|restore|anchor-auth|anchor-preexisting|status|commit|recover> <plan-dir> [options]' \
+    'usage: git-baseline.sh <snapshot|checkpoint|diff|manifest|dispose|restore|anchor-auth|anchor-preexisting|status|commit|recover|branch-snapshot> [<plan-dir>] [options]' \
     '  snapshot   [--force] [--late]' \
     '  anchor-auth          只刷新授权锚（sidecar.auth_anchor），不动 baseline/checkpoint' \
     '  anchor-preexisting   只刷新存量脏文件锚（sidecar.preexisting_dirty）' \
@@ -50,7 +53,9 @@ usage() {
     '  restore    (--file <path> | --all) [--from <sha>]' \
     '  status' \
     '  commit     --label <id> [--path <p>]...' \
-    '  recover    [--list] [--restore <sha|tag|ref>] [--path <p>]...' >&2
+    '  recover    [--list] [--restore <sha|tag|ref>] [--path <p>]...' \
+    '  branch-snapshot --all [--branch <wip/...>] [--label <text>] [--repo <path>]' \
+    '                省略 <plan-dir>；把整树快照到 wip/ 临时分支（零侵入，不改 HEAD/index/工作树）' >&2
   exit 1
 }
 
@@ -70,7 +75,7 @@ trap cleanup_all EXIT
 cmd="${1:-}"
 [ $# -ge 1 ] && shift || true
 case "$cmd" in
-  snapshot|checkpoint|diff|manifest|dispose|restore|anchor-auth|anchor-preexisting|status|commit|recover) ;;
+  snapshot|checkpoint|diff|manifest|dispose|restore|anchor-auth|anchor-preexisting|status|commit|recover|branch-snapshot) ;;
   -h|--help) usage ;;
   *) usage ;;
 esac
@@ -90,6 +95,7 @@ RESTORE_FILES=()
 list_flag=0
 restore_ref=""
 COMMIT_PATHS=()
+branch_opt=""   # [2026-12-01 task-git-wip-branch-20261201] branch-snapshot 目标分支
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -121,6 +127,9 @@ while [ $# -gt 0 ]; do
       [ $# -ge 2 ] || die 1 "--evidence 缺值"
       evidence_arg="$2"; shift 2 ;;
     --all) all_flag=1; shift ;;
+    --branch)
+      [ $# -ge 2 ] || die 1 "--branch 缺值"
+      branch_opt="$2"; shift 2 ;;
     --list) list_flag=1; shift ;;
     --restore)
       [ $# -ge 2 ] || die 1 "--restore 缺值"
@@ -131,16 +140,27 @@ while [ $# -gt 0 ]; do
   esac
 done
 
-[ -n "$plan_dir_arg" ] || die 1 "缺少 <plan-dir>"
-[ -d "$plan_dir_arg" ] || die 1 "<plan-dir> 不是目录: $plan_dir_arg"
-plan_dir="$(cd -- "$plan_dir_arg" && pwd -P)"
-sidecar="${plan_dir}/.git-baseline.json"
-report="${plan_dir}/.git-baseline-report.md"
-now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+# [2026-12-01 task-git-wip-branch-20261201] branch-snapshot 对整树快照，不绑计划目录：
+# plan_dir 置空（task_id=all）、sidecar 置空，保证不读写任何计划 sidecar；其余子命令保持 plan-dir 必填。
+if [ "$cmd" = branch-snapshot ]; then
+  [ "$all_flag" -eq 1 ] || die 1 "branch-snapshot 需要 --all"
+  plan_dir=""
+  sidecar=""
+  report=""
+  task_id="all"
+  now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+else
+  [ -n "$plan_dir_arg" ] || die 1 "缺少 <plan-dir>"
+  [ -d "$plan_dir_arg" ] || die 1 "<plan-dir> 不是目录: $plan_dir_arg"
+  plan_dir="$(cd -- "$plan_dir_arg" && pwd -P)"
+  sidecar="${plan_dir}/.git-baseline.json"
+  report="${plan_dir}/.git-baseline-report.md"
+  now="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
-# task-id = plan-dir basename，仅保留白名单字符（git ref 组件安全）
-task_id="$(basename -- "$plan_dir" | tr -cd 'A-Za-z0-9._-')"
-[ -n "$task_id" ] || die 1 "task-id 白名单过滤后为空: $(basename -- "$plan_dir")"
+  # task-id = plan-dir basename，仅保留白名单字符（git ref 组件安全）
+  task_id="$(basename -- "$plan_dir" | tr -cd 'A-Za-z0-9._-')"
+  [ -n "$task_id" ] || die 1 "task-id 白名单过滤后为空: $(basename -- "$plan_dir")"
+fi
 
 # 档位：off 只影响 diff（门据此跳过），且不依赖 jq/git 环境
 enforce="${TASK_PLANNER_GIT_BASELINE_ENFORCE:-strict}"
@@ -164,7 +184,11 @@ resolve_repo() {
   else
     # 第 3 级: 计划声明的工作树。必须同时满足「非空 + 目录存在 + git 顶层等于自身」，
     # 否则按契约打印 note 并落回第 4 级（当前目录），绝不静默猜树。
-    declared="$(jq -r '.config.worktree_path // ""' "${plan_dir}/plan-state.json" 2>/dev/null || true)"
+    # [2026-12-01 task-git-wip-branch-20261201] branch-snapshot 无 plan_dir：跳过计划声明级，直接落 cwd/--repo。
+    declared=""
+    if [ -n "$plan_dir" ]; then
+      declared="$(jq -r '.config.worktree_path // ""' "${plan_dir}/plan-state.json" 2>/dev/null || true)"
+    fi
     # 降噪（2026-11-24 实测反馈）：未声明时静默落回当前目录；只有「声明了但失效」才打印 note。
     declared_present=0
     [ -n "$declared" ] && declared_present=1
@@ -1757,7 +1781,20 @@ cmd_recover() {
     fi
     local script_path
     script_path="$(readlink -f -- "$0" 2>/dev/null || printf '%s' "$0")"
+    # [2026-12-01 task-git-wip-branch-20261201] WIP 列：列出所有 wip/carryover/* 临时分支（branch-snapshot 产物）
+    # 数据源 for-each-ref 带 creatordate，无分支时输出 WIP none；取第一条给 RECOVER-HINT 作为示例分支。
+    local wref wsha wdate wip_first=""
+    while read -r wref wsha wdate; do
+      [ -n "$wref" ] || continue
+      printf 'WIP %s %s %s\n' "$wref" "$wsha" "$wdate"
+      [ -n "$wip_first" ] || wip_first="$wref"
+    done < <(git -C "$repo" for-each-ref --format='%(refname:short) %(objectname:short) %(creatordate:short)' refs/heads/wip/carryover 2>/dev/null || true)
+    [ -n "$wip_first" ] || printf 'WIP none\n'
     printf 'RECOVER-HINT %s recover %s --restore <sha>\n' "$script_path" "$plan_dir"
+    if [ -n "$wip_first" ]; then
+      printf 'RECOVER-HINT git diff HEAD..%s\n' "$wip_first"
+      printf 'RECOVER-HINT git checkout %s -- <path>\n' "$wip_first"
+    fi
     return 0
   fi
 
@@ -1861,6 +1898,60 @@ cmd_recover() {
   return 0
 }
 
+# ─────────────────────────── branch-snapshot（整树快照到 wip/ 临时分支） ───────────────────────────
+# [2026-12-01 task-git-wip-branch-20261201] What: 把当前工作树整树（含未跟踪、含其他会话在途改动）快照成
+#       wip/ 前缀临时分支：临时索引 write-tree + commit-tree + update-ref，真实 index/HEAD/工作树逐字节不变。
+# Why: 用户 2026-12-01「不方便进主分支，就进临时分支；临时分支必须有完整修改记录」。活会话的脏改动此前被
+#       carryover 直接跳过，连无风险快照都不做，会话断链即丢整段工作。临时分支只作记录，不自动合并。
+cmd_branch_snapshot() {
+  local br="${branch_opt:-wip/carryover/$(date +%Y%m%d)-all}"
+  local lbl="${label:-auto}"
+  local saved_excl=("${EXCLUDE_PATHSPECS[@]}")
+  # 分支名纪律：必须 wip/ 前缀，且拒绝会破坏 ref 语法的字符
+  case "$br" in
+    wip/*) ;;
+    *) die 1 "分支名必须以 wip/ 开头: $br" ;;
+  esac
+  case "$br" in
+    *' '*|*'..'*|*'~'*|*'^'*|*':'*|*'?'*|*'*'*|*'['*|*'\'*)
+      die 1 "分支名含非法字符: $br" ;;
+  esac
+
+  # 整树快照：临时清空排除路径（调试记录、机器自产物也要完整留档），生成后恢复原值
+  EXCLUDE_PATHSPECS=()
+  local rc=0
+  make_tree || rc=$?
+  EXCLUDE_PATHSPECS=("${saved_excl[@]}")
+  [ "$rc" -eq 0 ] || die 2 "生成整树失败（make_tree rc=$rc）"
+
+  local head_sha="" head_tree=""
+  head_sha="$(git -C "$repo" rev-parse --verify --quiet HEAD 2>/dev/null || true)"
+  if [ -n "$head_sha" ]; then
+    head_tree="$(git -C "$repo" rev-parse --verify --quiet 'HEAD^{tree}' 2>/dev/null || true)"
+  fi
+
+  # 无变化：不建新提交，避免 wip 分支制造空提交噪音
+  if [ -n "$head_tree" ] && [ "$CUR_TREE" = "$head_tree" ]; then
+    printf '[git-snapshot] NOCHANGE branch=%s\n' "$br"
+    return 0
+  fi
+
+  local sha files
+  sha="$(commit_tree "$CUR_TREE" "wip-snapshot $br $lbl $now" "$head_sha")" || die 2 "commit-tree 失败"
+  git -C "$repo" update-ref "refs/heads/$br" "$sha" || die 2 "update-ref refs/heads/$br 失败"
+
+  if [ -n "$head_tree" ]; then
+    files="$(git -C "$repo" diff --name-only "$head_tree" "$CUR_TREE" 2>/dev/null | wc -l | tr -d ' ')"
+  else
+    files="$(count_tree_files "$CUR_TREE")"
+  fi
+
+  printf '[git-snapshot] BRANCH %s sha=%s files=%s\n' "$br" "$sha" "$files"
+  printf '[git-snapshot] VIEW git diff --stat HEAD..%s\n' "$br"
+  printf '[git-snapshot] RESTORE git checkout %s -- <path>\n' "$br"
+  return 0
+}
+
 # ─────────────────────────── 派发 ───────────────────────────
 
 case "$cmd" in
@@ -1875,4 +1966,5 @@ case "$cmd" in
   status) cmd_status ;;
   commit) cmd_commit ;;
   recover) cmd_recover ;;
+  branch-snapshot) cmd_branch_snapshot ;;
 esac
