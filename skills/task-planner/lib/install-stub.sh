@@ -89,7 +89,6 @@ user-invocable: true
 > 本薄壳只声明 Claude Code 平台特定的 hook 配置 + 路径解析契约。
 
 ${TOP0_BLOCK}
-
 ${ENGINE_BLOCK}
 
 ## Hooks（Claude Code settings.json 风格）
@@ -167,7 +166,6 @@ model: opus
 > 本薄壳只声明 ZCode 平台特定的 hook 配置（通过 SKILL.md frontmatter）。
 
 ${TOP0_BLOCK}
-
 ${ENGINE_BLOCK}
 
 ## 内容引用
@@ -230,7 +228,6 @@ model: opus
 > 本薄壳通过 SKILL.md frontmatter hooks 块声明 ${tool_name} 平台特定的 hook 配置。
 
 ${TOP0_BLOCK}
-
 ${ENGINE_BLOCK}
 
 ## 内容引用
