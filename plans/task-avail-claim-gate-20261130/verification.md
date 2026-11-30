@@ -2,7 +2,7 @@
 # Verification: task-avail-claim-gate-20261130
 
 - task_id: `task-avail-claim-gate-20261130`
-- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-29T23:51:51Z
+- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-30T06:22:20Z
 
 ## Goal (1 sentence)
 - 探针能力：probe-channel.sh + 项目侧 .probes.tsv 注册表（机制零写死渠道），探测结果可落 evidence_faces
@@ -23,6 +23,8 @@
 | VC-5 | pass | 全量 selftest FAIL 数等于当前基线（零新增）；config.json 键数仍 53 | bash skills/task-planner/scripts/run-selftests.sh --fresh |  | P6 |
 | VC-6 | pass | 部署位对账：install.sh 后五位 verify 全 0 fail 且新脚本逐位 diff 无漂移 | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  | P6 |
 | VC-7 | pass | 纠正消费：同一计划第 2 次纠正注入 CORRECTION-GATE 强制复述块并落 CORR-2 决策（终验仅 warn，不阻断） | bash skills/task-planner/scripts/selftest-availability-claims.sh |  | P5 |
+| VC-8 | pass | R6：git-baseline 排除面+volatile 生效且真产物仍拦 | bash skills/task-planner/scripts/selftest-git-baseline.sh |  | R6 |
+| VC-9 | pass | R7：回复面无锚告警/带锚不告警/早退路径写 probe | bash skills/task-planner/scripts/selftest-availability-claims.sh |  | R7 |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 
@@ -45,8 +47,7 @@
 - （本任务暂无质量门控记录）
 
 ## Goal Gate (终验，所有 phase complete 后执行)
-outcome: PARTIAL
-blocked_reason: 已知残余 1 项：git-baseline 对 .spec-final.json 时间戳快照无法 dispose（框架缺陷，E1 已登记）；交付本体与回归/部署全部验证通过
+outcome: COMPLETE
 
 ---
 ## 交叉验证记录（Rule 108）

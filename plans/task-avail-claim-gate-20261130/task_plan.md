@@ -2,7 +2,7 @@
 # Task Plan: task-avail-claim-gate-20261130
 
 - task_id: `task-avail-claim-gate-20261130`
-- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-29T23:51:51Z
+- 时间: created_at=2026-11-29T23:14:58Z / updated_at=2026-11-30T06:22:20Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -15,6 +15,8 @@ schema_version: 1
 - **R3（手段）** 不新增 hook 事件（用户既往裁决）：只在现有 Stop/PostToolUse/UserPromptSubmit 脚本体内扩展
 - **R4（手段）** config.json 键数不动（当前 55，含已授权的 align_anchor_enforce/step_baseline_enforce），门档位用环境变量
 - **R5（目标）** 纠正消费：同一轴用户纠正≥2 次必须强制复述差异并登记修订（Rule 98/context-corrector 现自声明零机器守卫）
+- **R6（目标）** 消除终验自扰：git-baseline 对「机器生成状态快照值抖动」（.spec-final.json 的 at 时间戳）无法处置，导致门把自己的产物判成未决项
+- **R7（目标）** 把聊天回复面纳入覆盖：Stop 载荷含模型回复文本，可在既有 Stop 脚本体内扫「回复里的不可用断言」，不再只声明为能力边界
 
 ## Requirements（用户需求）
 | id | type | text | vc | tags |
@@ -24,6 +26,8 @@ schema_version: 1
 | R3 | 手段 | 不新增 hook 事件（用户既往裁决）：只在现有 Stop/PostToolUse/UserPromptSubmit 脚本体内扩展 | VC-4, VC-6 | hook |
 | R4 | 手段 | config.json 键数不动（当前 55，含已授权的 align_anchor_enforce/step_baseline_enforce），门档位用环境变量 | VC-5 | config |
 | R5 | 目标 | 纠正消费：同一轴用户纠正≥2 次必须强制复述差异并登记修订（Rule 98/context-corrector 现自声明零机器守卫） | VC-7 | correction |
+| R6 | 目标 | 消除终验自扰：git-baseline 对「机器生成状态快照值抖动」（.spec-final.json 的 at 时间戳）无法处置，导致门把自己的产物判成未决项 | VC-8 | gate |
+| R7 | 目标 | 把聊天回复面纳入覆盖：Stop 载荷含模型回复文本，可在既有 Stop 脚本体内扫「回复里的不可用断言」，不再只声明为能力边界 | VC-9 | cover |
 
 ## Goals（目标单元）
 | id | text | evidence | tags |
@@ -63,6 +67,8 @@ schema_version: 1
 | R3 | VC-4, VC-6 |
 | R4 | VC-5 |
 | R5 | VC-7 |
+| R6 | VC-8 |
+| R7 | VC-9 |
 ## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）
 | 工序 | 缺陷面 | 修复点 | VC |
 |---|---|---|---|
@@ -78,6 +84,8 @@ schema_version: 1
 | VC-5 | 全量 selftest FAIL 数等于当前基线（零新增）；config.json 键数仍 53 | bash skills/task-planner/scripts/run-selftests.sh --fresh |  |
 | VC-6 | 部署位对账：install.sh 后五位 verify 全 0 fail 且新脚本逐位 diff 无漂移 | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  |
 | VC-7 | 纠正消费：同一计划第 2 次纠正注入 CORRECTION-GATE 强制复述块并落 CORR-2 决策（终验仅 warn，不阻断） | bash skills/task-planner/scripts/selftest-availability-claims.sh |  |
+| VC-8 | R6：git-baseline 排除面+volatile 生效且真产物仍拦 | bash skills/task-planner/scripts/selftest-git-baseline.sh |  |
+| VC-9 | R7：回复面无锚告警/带锚不告警/早退路径写 probe | bash skills/task-planner/scripts/selftest-availability-claims.sh |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 （尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
@@ -179,11 +187,22 @@ schema_version: 1
 | 断言证据必须带 scope=session｜global；session 级失败不得写全局不可用判词 | 事故真实形态=本会话 IAB attach 失败被表述成浏览器不可用，用户原话「浏览器可用（我测百度能开），你说不可用是投毒」 |
 | 门默认只扫执行记录面（progress/delivery-summary/reports），不扫 task_plan/findings/verification 规格面；AVAIL_GATE_SCAN_SPEC=1 可扩 | 实测假阳性 15 处：R/Goal/VC 文本本身在描述「无证据断言不可用」这一问题，被当成现实断言。规格面≠对现实的陈述 |
 | 终验门链接受 1 项已知残余（git-baseline 自写快照），不降 enforce 档位换绿 | verification-gate 反作弊 #10 禁降级 enforce 开关凑通过；dispose 三类 state 对该形态均不可满足，属框架缺陷而非本任务产物缺陷 |
+| 用户 2026-11-30 答复「1 2」= 两件残余都处理；R6 用新增 volatile 处置状态（键集相同才放行），R7 用 Stop 回复面扫描（warn 不阻断 + payload 字段探针） | R6 不新增状态就等于允许永久未决；R7 若只声明边界，正是本次要根治的「声明了但没执行」 |
+| git-baseline 排除面扩展为「框架生成物」：.history/**（planctl 裁旧）、.spec-final.json/.spec-baseline.json（门自写）、plans/INDEX.md（索引重生成）；禁止整目录排除 | 实测 unresolved=9 全部是框架自产物（历史裁旧=删除属设计行为、索引全量重生成、基线门写时间戳）；与脚本 :193 既有自我排除注释同一原则。粒度控制=仅这几类，真产物改动仍拦（负控制证明） |
+| 终验基线采用 checkpoint 再锚（documented 机制），不靠 snapshot --force 抹差异；.spec-final/.history/INDEX 已入排除面 | B9 流程=snapshot→work→diff→dispose/checkpoint；checkpoint 只把后续改动纳入 diff，前段改动以 checkpoint 锚记录，不掩盖 |
+| 回复面覆盖在字段名实证前只按 warn 使用，不写进「已覆盖」结论；若实测 stdin 为空则改为 transcript 路线并如实降级 R7 | Stop 载荷字段名不可假设——本次「1 2」正是不接受「声明了但没证据」；先用探针实证再定案 |
+| CR REJECTED 后不写 CR APPROVED、不交付；按审查清单修复并通过二次审查后才收口 | verification-gate 反作弊 #10 与 Rule 42.7 语义：门自身缺陷必须另立修复并披露；带 BLOCKER 交付=证据不实 |
+| 第三轮修复后再送第三次审查；不设「审查通过」以外的收口路径 | 前两轮都以「子代理自报 + 我抽查」为验收，仍被审查员用可复现反例打回；本轮改为按反例族逐条自证并接受第三轮审查 |
+| 作用域判定从「散文推断」改为「结构化声明」：锚语法 [avail:<id>]（全局，默认）/ [avail:<id>｜session]（会话级）；删除 SESSION_SCOPED_WORDS、EXPLICIT_GLOBAL_WORDS、散文继承逻辑；并从 AUTH_WORDS 移除 429/限流 | 六轮审查证明自然语言作用域推断不可闭合（globally/全局/整体上/对所有通道/systemwide/all channels/换行拆词…无限枚举）；结构化后判据收敛为一条可证明规则：全局断言必须持 global 记录。代价是写作者需给会话级断言加 ｜session |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |
 |---|---|---|---|
 | 终验 git-baseline 未决项：.spec-final.json 每次 check 重写 at 时间戳，diff 恒 +1/-1 | 3 | 未消除（保留为已知残余） | 建议另立任务修 git-baseline：对 *.json 状态快照按语义等价（忽略 at 字段）判定，或将该类文件列入 baseline 忽略面 |
+| 子代理 R7 自报 AC-19/AC-20 已加并贴出 Total: PASS=20，盘上 selftest 文件未被修改、grep AC-19=0、实跑 PASS=18 | 1 | 已退回同一子代理重做并要求贴 grep+git status+tail 三条原文 | 子代理交付一律 Read/重跑复核，状态标记不作证据 |
+| 独立代码审查（Code Reviewer）VERDICT=REJECTED：1 BLOCKER（volatile 只比顶层键集，可放行嵌套数组删除）+ 13 MAJOR（状态×判词矩阵缺失/--scope 可升格/锚跨行借用/Stop 接线不可达/探针文件自扰/纠正破坏 attestation/429 误判/sha 缺失/串行读无总时限/探针信任边界/AC-10 与 AC-20 测试无效/词表漏判） | 1 | 开 hardening wave（5 路并行，worktree wt/task-avail-hardening-20261130），修完重跑全量+再审 | 涉及门/守卫的改动必须过独立 CR 且审查员需给可复现判据 |
+| 二次独立审查 VERDICT=REJECTED：旧账 5 项未清（M1 NO_CREDENTIAL 禁词子集 / M3 缩进代码行借锚 / M7 元讨论触发 / M10 默认执行仓库注册表 / M13 不可达漏判）+ 新发现 N1 BLOCKER（TMPDIR 探针符号链接覆写）/ N2（慢速分片丢行后回退 PWD 计划）/ N3（1000 条断言 8s 超 hook 预算）/ N4（--cmd --scope global 静默降级）/ N5（AC-29 假测试） | 2 | 第三轮修复（4 路并行）进行中 | 修一门=枚举该门反例家族并逐条自测；新增写入面必须过「可预测路径/符号链接/权限」三问 |
+| 子代理在 worktree 内误用 git checkout -- 回滚 check-availability-claims.sh，未提交的三轮硬化成果全部丢失（文件从 554 行回退到 199 行 HEAD 版） | 1 | 从审查员留存的洁净副本 /tmp/avail-review-mutations-20261130/ac40-down 恢复（该副本仅 down 正则被 mutation），复原词边界后 40/43；剩余 3 红由第四轮修复收口 | 派发 prompt 必须显式禁止 git checkout/stash/reset/restore（已在后续 prompt 加约束）；里程碑后尽早 commit；恢复源优先 /tmp 审查副本 |
 
 ## Goal: [一句话: 落地 Rule NN <规则名>（NN.1-NN.M 条款 + config 三档键 + 消费侧门控 + selftest 守护 + SKILL 联动），全量 selftest 0 FAIL 后合并回 master 并部署 3 实体位]
 
