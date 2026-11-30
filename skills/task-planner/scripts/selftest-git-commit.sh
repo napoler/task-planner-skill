@@ -202,6 +202,26 @@ PY
   fi
 }
 
+# ── T9 .history / .attest-cache 等机器自产物不入任务提交 ─────────────────────
+{
+  B="$(mk_fixture t9)"
+  mkdir -p "$B/repo/plans" && mv "$B/plan" "$B/repo/plans/px"
+  mkdir -p "$B/repo/plans/px/.history"
+  printf '{"x":1}\n' > "$B/repo/plans/px/.history/plan-state-20261201T000000-01.json"
+  printf 'n2\n' > "$B/repo/plans/px/notes.md"
+  git -C "$B/repo" add -A >/dev/null 2>&1
+  git -C "$B/repo" commit -qm "add plan" >/dev/null 2>&1
+  printf 'dirty\n' > "$B/repo/plans/px/notes.md"
+  printf '{"x":2}\n' > "$B/repo/plans/px/.history/plan-state-20261201T000001-01.json"
+  run bash "$GB" commit "$B/repo/plans/px" --label "phase-9" --repo "$B/repo"
+  if [ "$RC" -eq 0 ] && ! git -C "$B/repo" show --pretty=format: --name-only HEAD | grep -q '/.history/'; then
+    ok "T9 .history 机器自产物不入任务提交"
+  else
+    OUT="$OUT"$'\n'"history leaked or commit failed"
+    bad "T9 .history 机器自产物不入任务提交"
+  fi
+}
+
 # ── T8 SessionStart carryover：过期 owner + 脏计划 → 自动真实提交 ─────────────
 {
   B="$(mk_fixture t8)"
