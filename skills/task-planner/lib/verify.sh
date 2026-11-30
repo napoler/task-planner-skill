@@ -194,8 +194,11 @@ verify_installation() {
   done
 
   # 5. check-complete.sh runs OK
+  # Why (2026-12-01 G-03 stopgap): verify 在 hook 上下文会被仓库内未完成计划污染（session env
+  #   自动解析到活跃计划 → 39/1 假红）。显式隔离会话 env + stdin，使 check-complete 走“无计划/
+  #   no-probe”边界，不污染 verify 基线；业务判定仍由 check-complete 自身退出码决定。
   if [ -x "$TASK_PLANNER_ROOT/scripts/check-complete.sh" ]; then
-    if bash "$TASK_PLANNER_ROOT/scripts/check-complete.sh" >/dev/null 2>&1; then
+    if ( unset CLAUDE_SESSION_ID ZCODE_SESSION_ID; bash "$TASK_PLANNER_ROOT/scripts/check-complete.sh" < /dev/null ) >/dev/null 2>&1; then
       pass "check-complete.sh runs OK"
     else
       fail "check-complete.sh returned non-zero"

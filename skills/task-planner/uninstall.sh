@@ -33,7 +33,7 @@ done
 
 log() { echo "[uninstall $(date +%H:%M:%S)] $*"; }
 dry() { if [ "$DRY_RUN" -eq 1 ]; then echo "[dry-run] $*"; fi; }
-run() { dry "$*"; [ "$DRY_RUN" -eq 0 ] && eval "$*"; }
+run_cmd() { dry "$*"; [ "$DRY_RUN" -eq 0 ] && "$@"; }
 
 log "starting uninstall. canonical: $TASK_PLANNER_ROOT"
 
@@ -51,7 +51,7 @@ log "Phase 1: remove per-tool stubs"
 for tool in "${TOOLS_DETECTED[@]}"; do
   stub="${TOOL_STUB_ROOT[$tool]}"
   if [ -d "$stub" ]; then
-    run "rm -rf '$stub'"
+    run_cmd rm -rf -- "$stub"
     log "  $tool stub removed: $stub"
   fi
 done
@@ -60,7 +60,7 @@ done
 if [ "$KEEP_CANONICAL" -eq 0 ]; then
   if [ -d "$TASK_PLANNER_ROOT" ]; then
     log "Phase 2: remove canonical source"
-    run "rm -rf '$TASK_PLANNER_ROOT'"
+    run_cmd rm -rf -- "$TASK_PLANNER_ROOT"
     log "  canonical removed: $TASK_PLANNER_ROOT"
   fi
 else
@@ -70,7 +70,7 @@ fi
 # Phase 3: Backups
 if [ "$KEEP_BACKUPS" -eq 0 ] && [ -d "$TASK_PLANNER_ROOT/.backup" ]; then
   log "Phase 3: remove backups"
-  run "rm -rf '$TASK_PLANNER_ROOT/.backup'"
+  run_cmd rm -rf -- "$TASK_PLANNER_ROOT/.backup"
 fi
 
 log "uninstall complete"

@@ -66,11 +66,13 @@ log "git + bash OK"
 log "Phase 1: canonical source"
 if [ -d "$TASK_PLANNER_ROOT/.git" ]; then
   log "  existing canonical at $TASK_PLANNER_ROOT"
-  cd "$TASK_PLANNER_ROOT"
+  cd "$TASK_PLANNER_ROOT" || { log "ERROR: 无法进入 $TASK_PLANNER_ROOT"; exit 2; }
   if [ -z "$(git status --porcelain 2>/dev/null)" ]; then
     log "  git pull (clean working tree)"
     dry "git pull"
-    [ "$DRY_RUN" -eq 0 ] && git pull --quiet 2>&1 || true
+    if [ "$DRY_RUN" -eq 0 ]; then
+      if ! git pull --quiet 2>&1; then log "WARN: git pull 失败（继续安装）"; fi
+    fi
   else
     log "  WARNING: working tree dirty, skipping git pull"
   fi
@@ -87,7 +89,7 @@ else
   dry "git init $TASK_PLANNER_ROOT"
   if [ "$DRY_RUN" -eq 0 ]; then
     mkdir -p "$TASK_PLANNER_ROOT"
-    cd "$TASK_PLANNER_ROOT"
+    cd "$TASK_PLANNER_ROOT" || { log "ERROR: 无法进入 $TASK_PLANNER_ROOT"; exit 2; }
     git init --quiet
   fi
 fi

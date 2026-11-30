@@ -81,5 +81,5 @@ Rules 1-121 全集索引：核心 25 条全文见 `references/critical-rules.md`
 | `completion-gate.md`、`goal-gate.md`、`todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：done/VC/Todo/Spec 时 |
 | `methodology.md`、`review-prohibitions.md`、`review-report-template.md`、`skill-step-baseline.md` | 触发：解构/审查/报告时 |
 | `longform-continuity-methodology.md` | 触发：长篇连续性时 |
-| `references/critical-rules-part01.md`、`critical-rules-part02.md`、`critical-rules-part03.md`、`critical-rules-part04.md`、`critical-rules-part05.md`（Rule 1-51…101-121 区间） | 触发：查规则分卷时 |
+| `references/critical-rules-part01.md`…`critical-rules-part05.md`（实际覆盖：part01 1,2,3,5,19,20,26；part02 51,62,66；part03 80-83；part04 109,111-113；part05 115-121；权威索引见 `critical-rules.md`） | 触发：查规则分卷时 |
 | `references/plan-workflow-part01.md`、`plan-workflow-part02.md`、`plan-workflow-part03.md`、`plan-workflow-part04.md` | 触发：查工作流分卷时 |

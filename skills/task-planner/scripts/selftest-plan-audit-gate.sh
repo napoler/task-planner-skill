@@ -2,7 +2,7 @@
 # [2026-11-17 task-auditgate-machine-20261116] selftest-plan-audit-gate.sh — 计划审计门自测（CA-9, Rule 57/84 迭代留痕纪律）
 # 覆盖: checker（check-plan-audit-gate.sh）静态/行为断言 16 项 + attest [audit-gate] 接线行为断言（enforce 拒锁不写锁/放行写锁/缓存隔离）
 # 权威用例清单: plans/task-auditgate-machine-20261116/verification.md VC-3（R7/R8 增补 r5/r6/r7/legacy SKIP/中间态/fixture a b）; 规格=findings.md D3。
-# fixture 纪律（kb §4-64）: 全部 /tmp（mktemp+trap 清理）; 正负例独立 task_plan 内容; attest 用例每例前清 /tmp/attest-cache-*（缓存隔离）。
+# fixture 纪律（kb §4-64）: 全部 /tmp（mktemp+trap 清理）; 正负例独立 task_plan 内容; attest 用例每例前清计划目录 .attest-cache/（缓存隔离，2026-12-01 G-01 止血迁移出 /tmp）。
 # attest 用例注: fixture 走真门链需过 51.1 四锚（requirement-gate 无逃生）——fixture task_plan 内建四锚最小合规体;
 #   其余门（dispatch/template/fmea/goal/vc）以既有 --skip-* 旗标跳过（本 selftest 只证审计门交互, 披露于此）;
 #   tier-consistency 默认 warn 档（fixture 体量不达 standard 不阻断）。
@@ -19,7 +19,7 @@ bad() { FAIL=$((FAIL+1)); printf 'PAG-%s FAIL %s\n' "$1" "$2"; }
 
 ROOT="$(mktemp -d)"
 trap 'rm -rf "$ROOT"' EXIT
-clear_cache() { rm -f /tmp/attest-cache-*.result; }
+clear_cache() { find "$ROOT" -type f -path '*/.attest-cache/*.result' -delete 2>/dev/null || true; rm -f /tmp/attest-cache-*.result 2>/dev/null || true; }
 
 # [2026-11-26 task-spec-consumption-chain 回归修复 C 段] What: 为走 attest 真门链的 PAG 夹具补规范基线契约
 #   （9 列基线表 1 条 SPEC + 真实来源锚 sha + 零 must 收据 + plan-state.json 同构 + 核验表 PASS + 正文点名）。
