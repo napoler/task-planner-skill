@@ -65,4 +65,28 @@
 1. 机器层只能保证「探测动作发生过且证据形状完整」，**不能**证明结论一定正确；结论合理性仍归 Rule 84.7 语义审查。
 2. 伪造记录（手写 `evidence_faces`）技术上可行，靠 Rule 97.8 反作弊条款 + 84.7 交叉验证兜底，不在本门能力范围内。
 3. 词表判定存在漏检：模糊措辞（"暂时不太行"）不在词表内；后续可按判例扩表（数据侧改动，不改机制）。
-4. 本门不读取会话 transcript（Stop 载荷字段未证实），因此只覆盖**落盘交付面**，不覆盖聊天里的一句话断言。
+4. 回复面覆盖范围见 §6：走 Stop 载荷，**字段名以 `.stop-payload-probe` 实测为准**；probe 仅在 `*/plans/*` 目录写入（examples/fixtures/tests 不写）。
+
+## 6. v2 增补（2026-11-30，task-avail-fix2）：回复面覆盖 + 终验自扰消除
+
+### 6.1 回复面（聊天里的一句话断言）
+
+`check-complete.sh`（现有 Stop hook 体）在**所有门之前**捕获 stdin 载荷里的回复文本，按同一词表/锚语义扫描；**只告警不阻断**（`[avail-response] WARN`，rc 不变），并在计划目录写 `.stop-payload-probe`（`key=<字段名> len=<n>`）。字段候选：`response` / `last_assistant_message` / `message` / `response_preview`。
+
+| # | 命令（worktree 内实跑） | 预期 | 实测 |
+|---|---|---|---|
+| C15 | `printf '{"response":"浏览器不可用，跳过"}' \| check-complete.sh <mktemp plans/t1>/task_plan.md` | 出现 WARN 且 probe 写入 | `[avail-response] WARN [avail-gate] FAIL progress.md:2 A1 断言无证据锚…`；`probe: key=response len=27` |
+| C16 | 同夹具，回复改为 `…attach 失败 [avail:browser-iab]` | 无 WARN，probe 仍写 | selftest AC-20 PASS（`probe key=response len=52`，无 WARN） |
+| C17 | 对 `examples/availability-claim-gate/fixtures/case-bad` 跑（非 plans 路径） | 零副作用 | `git status --short examples/` 空；无 probe 文件 |
+| C18 | 手动无管道调用 | 不阻塞、rc 不变 | rc=1（与改动前一致），无 `[avail-response]` |
+
+### 6.2 终验自扰消除（git-baseline）
+
+两类改动，均有负控制：
+
+| # | 改动 | 实测 |
+|---|---|---|
+| C19 | `dispose --state volatile`：仅 `*.json` + evidence 逐字等于被删原文 + 新旧**顶层键集相同**才放行 | `selftest-git-baseline.sh` T15a-d PASS；增键结构变化 → `DISPOSE REJECT … 顶层键集不同` |
+| C20 | 排除面扩展为框架自产物：`.history/**`（planctl 裁旧）、`.spec-final.json`/`.spec-baseline.json`（门自写）、`plans/INDEX.md`（索引重生成）；且 diff 层真正带 pathspec | 框架自产物抖动 → `PASS unresolved=0`；改业务文件 → `FAIL unresolved=1` 且总表含该文件；同目录 `task_plan.md` 改动仍被计入 |
+
+> 终验基线仍按 B9 流程走 `snapshot → checkpoint → diff`：checkpoint 只重锚「此后」的改动，不抹除前段记录。
