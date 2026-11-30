@@ -19,7 +19,7 @@ task-planner-skill/
 │   ├── scripts/               # 现有脚本（新增脚本前请先评审）
 │   ├── templates/
 │   └── references/
-└── plans/                     # 规划工作区（已 gitignore）
+└── plans/                     # 任务运行记录（受 git 管理；运行态子目录由 .gitignore 局部排除）
 ```
 
 **规则：** Skill 逻辑改动在 `skills/task-planner/` 中；打包/安装/验证改动在 `skills/task-planner/install.sh` / `uninstall.sh` / `lib/verify.sh` 与仓库根的 Markdown 文件中。
@@ -104,6 +104,19 @@ chore: 更新 README 快速上手代码块
 ```
 
 作用域可选值：`install`、`validate`、`uninstall`、`skill`、`templates`、`docs`。
+
+### 任务运行期间的提交（2026-12-01 起）
+
+跑 task-planner 计划时不再手工攒批：
+
+```bash
+# 每个 Phase / S-unit 收尾：render + 真实提交 + tag
+bash skills/task-planner/scripts/plan-commit.sh plans/<task-id> --label phase-2
+```
+
+- 提交信息固定为 `wip(<task-id>): <label>`，tag 为 `task/<task-id>/<NNN>-<label>`。
+- `planctl.py phase-done` 在 scope 内仍有未提交改动时会拒绝翻转（`config.json#git_commit_gate`）。
+- 回滚：`git-baseline.sh recover plans/<task-id> --list` / `--restore <sha|tag>`。
 
 ---
 

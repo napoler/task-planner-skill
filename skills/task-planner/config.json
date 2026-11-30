@@ -68,6 +68,16 @@
       "default": "enforce",
       "description": "Agent() 派发契约守卫档位（Rule 22.4c，scripts/check-dispatch.sh）：enforce=prompt 缺当前计划三文件绝对路径/返回字段名(status:/acceptance:/checkpoint:)/subagent-state 检查点路径时 exit 2 阻断并列出缺项；warn=放行+告警计数；off=跳过。无活跃计划或解析异常一律放行（fail-open）"
     },
+    "git_commit_gate": {
+      "type": "string",
+      "enum": [
+        "enforce",
+        "warn",
+        "off"
+      ],
+      "default": "enforce",
+      "description": "Phase-done 真实提交门档位（Rule/2026-12-01 git version control）：enforce=scope 内有未提交改动时拒绝 phase-done；warn=仅告警放行；off=跳过。档位解析优先级: env TASK_PLANNER_GIT_COMMIT_GATE > 本键 > 默认 enforce"
+    },
     "content_quality_enforce": {
       "type": "string",
       "enum": [
