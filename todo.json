@@ -1,5 +1,62 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-11-26T14:13:34Z",
-  "items": []
+  "updated_at": "2026-11-26T21:05:21Z",
+  "items": [
+    {
+      "id": "TODO-0001",
+      "status": "open",
+      "priority": "normal",
+      "title": "蒸馏 Comet Eval 双 Agent 评估机制（被测 Agent+用户模拟 Agent 决策点回放，隔离环境跑真实任务评分）进 task-planner",
+      "detail": "来源 task-boundary-advance-20261127 D4 裁决：核心对标已落地（边界门+推进门），Eval 属独立任务；锚 docs.comet.rpamis.com/zh/eval/quickstart",
+      "source": {
+        "type": "task",
+        "plan_id": "",
+        "ref": "",
+        "session_id": ""
+      },
+      "tags": [
+        "comet-backlog"
+      ],
+      "created_at": "2026-11-26T21:05:20Z",
+      "updated_at": "2026-11-26T21:05:20Z",
+      "resolved_at": null,
+      "resolution": null
+    },
+    {
+      "id": "TODO-0002",
+      "status": "open",
+      "priority": "normal",
+      "title": "蒸馏 Comet Supervisor Change（DAG 并行拆子变更+隔离工作区+集成验收）进 task-planner",
+      "detail": "来源 task-boundary-advance-20261127 D4 裁决；与现有并行 executor 机制重叠度高须先对齐再动；锚 /zh/native/supervisor-change",
+      "source": {
+        "type": "task",
+        "plan_id": "",
+        "ref": "",
+        "session_id": ""
+      },
+      "tags": [],
+      "created_at": "2026-11-26T21:05:21Z",
+      "updated_at": "2026-11-26T21:05:21Z",
+      "resolved_at": null,
+      "resolution": null
+    },
+    {
+      "id": "TODO-0003",
+      "status": "open",
+      "priority": "normal",
+      "title": "蒸馏 Comet 自进化记忆（个人记忆+项目知识+来源变化自动停用）对齐 task-planner knowledge_use 消费锚",
+      "detail": "来源 task-boundary-advance-20261127 D4 裁决；锚 /zh/plugins/agent-learning-loop",
+      "source": {
+        "type": "task",
+        "plan_id": "",
+        "ref": "",
+        "session_id": ""
+      },
+      "tags": [],
+      "created_at": "2026-11-26T21:05:21Z",
+      "updated_at": "2026-11-26T21:05:21Z",
+      "resolved_at": null,
+      "resolution": null
+    }
+  ]
 }
