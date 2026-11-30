@@ -235,7 +235,7 @@ plans/
 
 - **任务开始**：`git-baseline.sh snapshot <plan-dir>` 建基线（影子 ref，含 sidecar 证据）。
 - **每个 Phase / S-unit 收尾**：`plan-commit.sh <plan-dir> --label <phase-N>` —— 先 `render` 再产生**真实 git 提交**（`wip(<task-id>): <label>`）并打 tag `task/<task-id>/<NNN>-<label>`；`git log` 里直接可见。
-- **Phase 翻转门**：scope 内仍有未提交改动时 `planctl.py phase-done` 会拒绝翻转（`config.json#git_commit_gate` 可设 `enforce|warn|off`）。
+- **Phase 翻转门**：scope 内仍有未提交改动时 `planctl.py phase-done` 会拒绝翻转（env `TASK_PLANNER_GIT_COMMIT_GATE` 可设 `enforce|warn|off`（默认 enforce））。
 - **会话收尾兜底**：ZCode 无 Stop 事件，改由下一次 SessionStart 自动补提交上一会话遗留的本任务脏改动（跳过仍有活会话在用的计划）。
 - **回滚**：
 

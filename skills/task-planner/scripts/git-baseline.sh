@@ -1490,7 +1490,10 @@ collect_commit_scope() { # 输出 NUL 分隔的 repo 相对路径候选（去重
   local p rel abs
   # a) plan-dir 若在 repo 内
   case "$plan_dir" in
-    "$repo") printf '.\0' ;;
+    # [2026-12-01 CR P1 修正] plan-dir 恰为仓库根时不能用 "." scope：git status -- . 会把整个仓库
+    # 的脏文件都纳入本任务提交（实测会带上 scope 外文件）。此场景只允许 plan-state.json 里的
+    # scope_files / 显式 --path 决定提交面；无 scope 则 NOCHANGE。
+    "$repo") : ;;
     "$repo"/*) printf '%s\0' "${plan_dir#$repo/}" ;;
   esac
 
@@ -1551,6 +1554,11 @@ cmd_commit() {
   local safe
   safe="$(printf '%s' "$label" | tr -cd 'A-Za-z0-9._-')"
   [ -n "$safe" ] || die 1 "--label 白名单过滤后为空"
+  # [2026-12-01 CR P2 修正] 先按 git ref 规则拦非法 label 再提交：否则会先落真实提交、
+  # 到 git tag 才失败（非原子，留下无 tag 的 wip 提交且 sidecar 无记录）。
+  case "$safe" in
+    .*|*..*|*.lock) die 1 "非法 --label（ref 规则）：$safe" ;;
+  esac
 
   # 收集 scope，去重、过滤不存在/仓外
   local -A seen_scope=()
@@ -1561,7 +1569,9 @@ cmd_commit() {
     # 规范化 ./ 前缀和尾部 /
     while [ "${cand#./}" != "$cand" ]; do cand="${cand#./}"; done
     cand="${cand%/}"
-    [ -n "$cand" ] && [ "$cand" != "." ] || cand="."
+    # [2026-12-01 CR P1 修正] 拒绝 "." scope（整仓口径会把 scope 外文件带进本任务提交）
+    [ -n "$cand" ] || continue
+    [ "$cand" = "." ] && continue
     # 拒绝穿越
     case "/${cand}/" in */../*) continue ;; esac
     # 绝对路径不应出现，但防御
@@ -1603,7 +1613,7 @@ cmd_commit() {
     # [2026-12-01 评审修正] 机器自产物不入本任务提交（与 git-baseline diff 的 EXCLUDE_PATHSPECS 同源口径）：
     # planctl .history 自动备份（每写一次多一份，提交会制造噪音/膨胀）、attest 缓存、基线报告与 manifest。
     case "$fp" in
-      */.history/*|*/.attest-cache/*|*/.git-baseline.json|*/.git-baseline-report.md|*/.diff-manifest.json) continue ;;
+      */.history/*|.history/*|*/.attest-cache/*|.attest-cache/*|*/.git-baseline.json|.git-baseline.json|*/.git-baseline-report.md|.git-baseline-report.md|*/.diff-manifest.json|.diff-manifest.json) continue ;;
     esac
     # 目录条目（未跟踪目录以 / 结尾）展开
     case "$fp" in
@@ -1611,7 +1621,7 @@ cmd_commit() {
         while IFS= read -r -d '' f; do
           [ -n "$f" ] || continue
           case "$f" in
-            */.history/*|*/.attest-cache/*|*/.git-baseline.json|*/.git-baseline-report.md|*/.diff-manifest.json) continue ;;
+            */.history/*|.history/*|*/.attest-cache/*|.attest-cache/*|*/.git-baseline.json|.git-baseline.json|*/.git-baseline-report.md|.git-baseline-report.md|*/.diff-manifest.json|.diff-manifest.json) continue ;;
           esac
           if [ -z "${seen_changed[$f]:-}" ]; then
             seen_changed["$f"]=1
@@ -1821,13 +1831,33 @@ cmd_recover() {
     return 0
   fi
 
-  # git restore --source=<sha> --worktree -- <files>
-  if ! git -C "$repo" restore --source="$target_sha" --worktree -- "${uniq_paths[@]}" 2>/dev/null; then
-    printf '[git-recover] ERROR git restore failed for %s\n' "$target_sha" >&2
+  # [2026-12-01 CR P1 修正] 逐文件 restore：git restore 对「提交中含删除路径」是整批失败（全或无），
+  # 会让其余文件一个都还原不了。改为逐文件：目标提交中不存在该路径（该提交里是删除）→ 跳过并计数，
+  # 不擅自删除工作树文件；存在则单独 restore，单个失败累计后统一 rc=2 并列出失败路径。
+  local restored=0 skipped=0 failed=0
+  local -a failed_paths=()
+  for p in "${uniq_paths[@]}"; do
+    if ! git -C "$repo" cat-file -e "${target_sha}^{commit}:${p}" 2>/dev/null; then
+      skipped=$(( skipped + 1 ))
+      continue
+    fi
+    if git -C "$repo" restore --source="$target_sha" --worktree -- "$p" 2>/dev/null; then
+      restored=$(( restored + 1 ))
+    else
+      failed=$(( failed + 1 ))
+      failed_paths+=("$p")
+    fi
+  done
+  if [ "$failed" -gt 0 ]; then
+    printf '[git-recover] ERROR git restore failed for %s: %s\n' "$target_sha" "${failed_paths[*]}" >&2
     return 2
   fi
+  if [ "$restored" -eq 0 ]; then
+    printf '[git-recover] NOCHANGE (skipped=%s, 目标提交中这些路径均为删除)\n' "$skipped"
+    return 0
+  fi
 
-  printf '[git-recover] RESTORED %s files from %s\n' "${#uniq_paths[@]}" "$restore_ref"
+  printf '[git-recover] RESTORED %s files from %s (skipped=%s)\n' "$restored" "$restore_ref" "$skipped"
   return 0
 }
 

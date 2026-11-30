@@ -1676,22 +1676,12 @@ def _git_commit_gate_check(plan: Path, doc: dict, phase_id: str) -> int:
     Why: 用户反馈改完不提交/git log 不可见/无法回滚；门控把“先真实提交”变成强制动作。
     Returns: 0=通过/跳过, 1=阻断。
     """
-    # 档位：env 优先，否则 config.git_commit_gate，默认 enforce
+    # 档位：env TASK_PLANNER_GIT_COMMIT_GATE（enforce/warn/off，默认 enforce）。
+    # [2026-12-01 CR P2 修正] 不再新增 config.json 键（该文件有 5 处 selftest 固化
+    # 「零新 config 键」断言；新增属性会把 55 键断言全部打红），档位只走 env。
     mode = os.environ.get("TASK_PLANNER_GIT_COMMIT_GATE", "").strip().lower()
     if mode not in ("enforce", "warn", "off"):
-        cfg_mode = "enforce"
-        try:
-            cfg_path = SKILL_DIR / "config.json"
-            if cfg_path.is_file():
-                cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
-                v = cfg.get("git_commit_gate")
-                if v is None:
-                    v = ((cfg.get("properties") or {}).get("git_commit_gate") or {}).get("default")
-                if isinstance(v, str) and v in ("enforce", "warn", "off"):
-                    cfg_mode = v
-        except Exception:
-            cfg_mode = "enforce"
-        mode = cfg_mode
+        mode = "enforce"
     if mode == "off":
         return 0
 
@@ -1708,7 +1698,9 @@ def _git_commit_gate_check(plan: Path, doc: dict, phase_id: str) -> int:
                 )
                 if r.returncode == 0 and r.stdout.strip():
                     repo = Path(r.stdout.strip())
-            except Exception:
+            except Exception as e:
+                # [2026-12-01 CR P2] 不静默吞错：降级必须说明原因（宪法 §五 错误必须曝光）
+                print(f"planctl: [git-commit-gate] WARN: worktree_path 探测失败: {e}", file=sys.stderr)
                 repo = None
     if repo is None:
         try:
@@ -1718,7 +1710,8 @@ def _git_commit_gate_check(plan: Path, doc: dict, phase_id: str) -> int:
             )
             if r.returncode == 0 and r.stdout.strip():
                 repo = Path(r.stdout.strip())
-        except Exception:
+        except Exception as e:
+            print(f"planctl: [git-commit-gate] WARN: git toplevel 探测失败: {e}", file=sys.stderr)
             repo = None
     if repo is None:
         print("planctl: [git-commit-gate] SKIP: 无法解析 git 仓库根，跳过提交门检查", file=sys.stderr)
@@ -1743,12 +1736,15 @@ def _git_commit_gate_check(plan: Path, doc: dict, phase_id: str) -> int:
         repo_resolved = repo.resolve()
         try:
             rel = plan_resolved.relative_to(repo_resolved)
-            _add_scope(str(rel))
+            # [2026-12-01 CR P1] plan-dir==repo 根时 rel="."，会把整仓都算 scope；
+            # 此处跳过，只由 scope_files 决定检查面（与 git-baseline commit 同口径）。
+            if str(rel) != ".":
+                _add_scope(str(rel))
         except ValueError:
             # plan-dir 不在 repo 内：不加入 scope（避免误检）
             pass
-    except Exception:
-        pass
+    except Exception as e:
+        print(f"planctl: [git-commit-gate] WARN: plan-dir 相对化失败: {e}", file=sys.stderr)
 
     for item in _git_commit_gate_scope_files(doc):
         item = item.strip()
@@ -1809,7 +1805,7 @@ def _git_commit_gate_check(plan: Path, doc: dict, phase_id: str) -> int:
     msg = (
         f"planctl: [git-commit-gate] {'FAIL' if mode == 'enforce' else 'WARN'} "
         f"phase-done 拒绝：scope 内仍有未提交改动（{n} 个）。"
-        f"先运行：bash {script} {plan} --label {phase_id}"
+        f"先运行：bash {script} {plan} --label {phase_id} --repo {repo}"
     )
     print(msg, file=sys.stderr)
     if mode == "enforce":
