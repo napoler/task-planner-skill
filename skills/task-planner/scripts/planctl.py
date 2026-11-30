@@ -29,6 +29,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import tempfile
 from pathlib import Path
@@ -1649,6 +1650,156 @@ def _blocking_unconfirmed_ids(doc: dict[str, Any]) -> list[str]:
     return pending
 
 
+def _git_commit_gate_scope_files(doc: dict) -> list:
+    """[2026-12-01 task-git-version-control] 解析 scope_files：支持数组或逗号/空格分隔字符串。"""
+    raw = (doc.get("config") or {}).get("scope_files")
+    if raw is None:
+        return []
+    items = []
+    if isinstance(raw, list):
+        for x in raw:
+            if isinstance(x, str):
+                items.append(x)
+    elif isinstance(raw, str):
+        # 逗号/空白分隔
+        for part in re.split(r"[,\s]+", raw):
+            part = part.strip()
+            if part:
+                items.append(part)
+    return items
+
+
+def _git_commit_gate_check(plan: Path, doc: dict, phase_id: str) -> int:
+    """[2026-12-01 task-git-version-control] phase-done 真实提交门。
+
+    What: phase-done 前检查 scope 内是否有未提交改动；enforce 阻断，warn 放行。
+    Why: 用户反馈改完不提交/git log 不可见/无法回滚；门控把“先真实提交”变成强制动作。
+    Returns: 0=通过/跳过, 1=阻断。
+    """
+    # 档位：env 优先，否则 config.git_commit_gate，默认 enforce
+    mode = os.environ.get("TASK_PLANNER_GIT_COMMIT_GATE", "").strip().lower()
+    if mode not in ("enforce", "warn", "off"):
+        cfg_mode = "enforce"
+        try:
+            cfg_path = SKILL_DIR / "config.json"
+            if cfg_path.is_file():
+                cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+                v = cfg.get("git_commit_gate")
+                if v is None:
+                    v = ((cfg.get("properties") or {}).get("git_commit_gate") or {}).get("default")
+                if isinstance(v, str) and v in ("enforce", "warn", "off"):
+                    cfg_mode = v
+        except Exception:
+            cfg_mode = "enforce"
+        mode = cfg_mode
+    if mode == "off":
+        return 0
+
+    # 解析仓库根：worktree_path（目录）优先，否则 git toplevel from plan-dir
+    repo = None
+    wt = (doc.get("config") or {}).get("worktree_path")
+    if isinstance(wt, str) and wt.strip():
+        wt_path = Path(wt.strip())
+        if wt_path.is_dir():
+            try:
+                r = subprocess.run(
+                    ["git", "-C", str(wt_path), "rev-parse", "--show-toplevel"],
+                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                )
+                if r.returncode == 0 and r.stdout.strip():
+                    repo = Path(r.stdout.strip())
+            except Exception:
+                repo = None
+    if repo is None:
+        try:
+            r = subprocess.run(
+                ["git", "-C", str(plan), "rev-parse", "--show-toplevel"],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            )
+            if r.returncode == 0 and r.stdout.strip():
+                repo = Path(r.stdout.strip())
+        except Exception:
+            repo = None
+    if repo is None:
+        print("planctl: [git-commit-gate] SKIP: 无法解析 git 仓库根，跳过提交门检查", file=sys.stderr)
+        return 0
+
+    # scope：plan-dir 本身 + scope_files
+    scopes = []
+    seen = set()
+
+    def _add_scope(p):
+        if p is None:
+            return
+        s = str(p)
+        if not s or s in seen:
+            return
+        seen.add(s)
+        scopes.append(s)
+
+    # plan-dir：若在 repo 内用相对路径，否则用绝对路径（git -C repo 能处理 repo 内绝对路径）
+    try:
+        plan_resolved = plan.resolve()
+        repo_resolved = repo.resolve()
+        try:
+            rel = plan_resolved.relative_to(repo_resolved)
+            _add_scope(str(rel))
+        except ValueError:
+            # plan-dir 不在 repo 内：不加入 scope（避免误检）
+            pass
+    except Exception:
+        pass
+
+    for item in _git_commit_gate_scope_files(doc):
+        item = item.strip()
+        if not item:
+            continue
+        p = Path(item)
+        if p.is_absolute():
+            try:
+                p_resolved = p.resolve()
+                p_resolved.relative_to(repo.resolve())
+                _add_scope(str(p_resolved))
+            except Exception:
+                # 绝对路径不在 repo 内，忽略
+                continue
+        else:
+            _add_scope(item)
+
+    if not scopes:
+        # 无可检查 scope，跳过
+        print("planctl: [git-commit-gate] SKIP: scope 为空，跳过提交门检查", file=sys.stderr)
+        return 0
+
+    try:
+        r = subprocess.run(
+            ["git", "-C", str(repo), "status", "--porcelain", "-uall", "--"] + scopes,
+            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+        )
+    except Exception as e:
+        print(f"planctl: [git-commit-gate] SKIP: git status 执行失败: {e}", file=sys.stderr)
+        return 0
+    if r.returncode != 0:
+        print(f"planctl: [git-commit-gate] SKIP: git status rc={r.returncode}", file=sys.stderr)
+        return 0
+
+    dirty_lines = [ln for ln in r.stdout.splitlines() if ln.strip()]
+    if not dirty_lines:
+        return 0
+
+    n = len(dirty_lines)
+    script = SKILL_DIR / "scripts" / "plan-commit.sh"
+    msg = (
+        f"planctl: [git-commit-gate] {'FAIL' if mode == 'enforce' else 'WARN'} "
+        f"phase-done 拒绝：scope 内仍有未提交改动（{n} 个）。"
+        f"先运行：bash {script} {plan} --label {phase_id}"
+    )
+    print(msg, file=sys.stderr)
+    if mode == "enforce":
+        return 1
+    return 0
+
+
 def cmd_phase_done(args: argparse.Namespace) -> int:
     """Phase 状态流转 → complete，自动刷新 updated_at；用户门未决时 rc=3 拒锁。"""
     plan = check_plan_dir(args.plan_dir)
@@ -1661,6 +1812,9 @@ def cmd_phase_done(args: argparse.Namespace) -> int:
     hit = find_entry(doc, "phases", args.id)
     if hit is None:
         raise PlanctlError(f"phases 中未找到 id={args.id!r}")
+    gate_rc = _git_commit_gate_check(plan, doc, str(args.id))
+    if gate_rc != 0:
+        return gate_rc
     hit[1]["status"] = "complete"
     commit_state(plan, doc)
     emit({"id": args.id, "status": "complete", "updated_at": doc["updated_at"]})

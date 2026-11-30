@@ -39,7 +39,7 @@ die() { # die <rc> <message...> — 统一错误出口（stdout 保持契约字�
 
 usage() {
   printf '%s\n' \
-    'usage: git-baseline.sh <snapshot|checkpoint|diff|manifest|dispose|restore|anchor-auth|anchor-preexisting|status> <plan-dir> [options]' \
+    'usage: git-baseline.sh <snapshot|checkpoint|diff|manifest|dispose|restore|anchor-auth|anchor-preexisting|status|commit|recover> <plan-dir> [options]' \
     '  snapshot   [--force] [--late]' \
     '  anchor-auth          只刷新授权锚（sidecar.auth_anchor），不动 baseline/checkpoint' \
     '  anchor-preexisting   只刷新存量脏文件锚（sidecar.preexisting_dirty）' \
@@ -48,7 +48,9 @@ usage() {
     '  manifest   (只读输出/重生成 .diff-manifest.json，等价 diff --final 的 manifest 部分)' \
     '  dispose    --file <path> --state retained|authorized|restored|fixed|volatile --evidence "<text>"  (volatile: 机器生成状态快照值抖动的窄口)' \
     '  restore    (--file <path> | --all) [--from <sha>]' \
-    '  status' >&2
+    '  status' \
+    '  commit     --label <id> [--path <p>]...' \
+    '  recover    [--list] [--restore <sha|tag|ref>] [--path <p>]...' >&2
   exit 1
 }
 
@@ -68,7 +70,7 @@ trap cleanup_all EXIT
 cmd="${1:-}"
 [ $# -ge 1 ] && shift || true
 case "$cmd" in
-  snapshot|checkpoint|diff|manifest|dispose|restore|anchor-auth|anchor-preexisting|status) ;;
+  snapshot|checkpoint|diff|manifest|dispose|restore|anchor-auth|anchor-preexisting|status|commit|recover) ;;
   -h|--help) usage ;;
   *) usage ;;
 esac
@@ -85,6 +87,9 @@ evidence_arg=""
 state_arg=""
 all_flag=0
 RESTORE_FILES=()
+list_flag=0
+restore_ref=""
+COMMIT_PATHS=()
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -106,6 +111,9 @@ while [ $# -gt 0 ]; do
     --file)
       [ $# -ge 2 ] || die 1 "--file 缺值"
       RESTORE_FILES+=("$2"); shift 2 ;;
+    --path)
+      [ $# -ge 2 ] || die 1 "--path 缺值"
+      COMMIT_PATHS+=("$2"); shift 2 ;;
     --state)
       [ $# -ge 2 ] || die 1 "--state 缺值"
       state_arg="$2"; shift 2 ;;
@@ -113,6 +121,10 @@ while [ $# -gt 0 ]; do
       [ $# -ge 2 ] || die 1 "--evidence 缺值"
       evidence_arg="$2"; shift 2 ;;
     --all) all_flag=1; shift ;;
+    --list) list_flag=1; shift ;;
+    --restore)
+      [ $# -ge 2 ] || die 1 "--restore 缺值"
+      restore_ref="$2"; shift 2 ;;
     *)
       [ -z "$plan_dir_arg" ] || die 1 "未知参数: $1"
       plan_dir_arg="$1"; shift ;;
@@ -223,7 +235,7 @@ sc_ensure() { # 首次建立完整骨架（所有契约字段齐全）
       baseline_tree:"",created_at:$at,file_count:0,seed:"real-index-copy",late:false,
       mustkeep:{count:0,empty:true,source:"missing"},checkpoints:[],files:[],
       last_diff:{at:"",from_ref:"",report:"",added:0,modified:0,deleted:0,out_of_scope:0,
-                 deleted_lines:0,unresolved:0,mustkeep_lost:0,items:[]},disposal:[]}' > "$tmp"; then
+                 deleted_lines:0,unresolved:0,mustkeep_lost:0,items:[]},disposal:[],real_commits:[]}' > "$tmp"; then
     mv -f -- "$tmp" "$sidecar"
   else
     rm -f -- "$tmp"; return 2
@@ -1469,6 +1481,356 @@ cmd_status() {
   [ "$u" = 0 ] && return 0 || return 1
 }
 
+# ─────────────────────────── commit（真实 git commit，供 Phase 翻转门调用） ───────────────────────────
+# [2026-12-01 task-git-version-control] What: 生成真实 git commit + tag，git log 可见，可回滚。
+# Why: 原 git-baseline 仅用 commit-tree/update-ref 写 refs/task-baseline|checkpoint 的影子提交，
+#      git log 看不到，用户无法回滚；本命令补齐真实提交能力并把证据记入 sidecar.real_commits。
+
+collect_commit_scope() { # 输出 NUL 分隔的 repo 相对路径候选（去重由调用方处理）
+  local p rel abs
+  # a) plan-dir 若在 repo 内
+  case "$plan_dir" in
+    "$repo") printf '.\0' ;;
+    "$repo"/*) printf '%s\0' "${plan_dir#$repo/}" ;;
+  esac
+
+  # b) plan-state.json .config.scope_files：数组或逗号/空格分隔字符串
+  local ps="${plan_dir}/plan-state.json"
+  if [ -f "$ps" ]; then
+    local raw scope_item
+    raw="$(jq -r '
+      .config.scope_files as $s
+      | if ($s|type)=="array" then $s[]
+        elif ($s|type)=="string" then $s
+        else empty end
+    ' "$ps" 2>/dev/null || true)"
+    if [ -n "$raw" ]; then
+      # 数组元素逐行输出；字符串可能是逗号/空格分隔
+      while IFS= read -r scope_item || [ -n "$scope_item" ]; do
+        scope_item="${scope_item%$'\r'}"
+        # 对字符串元素再按逗号/空白切分
+        local IFS_SAVE="$IFS"
+        IFS=$', \t\n'
+        local -a parts=()
+        read -ra parts <<< "$scope_item"
+        IFS="$IFS_SAVE"
+        local part
+        for part in "${parts[@]}"; do
+          [ -n "$part" ] || continue
+          # 绝对路径须在 repo 内才转相对
+          case "$part" in
+            /*)
+              abs="$(cd -- "$(dirname -- "$part")" 2>/dev/null && pwd -P)/$(basename -- "$part")" || continue
+              case "$abs" in
+                "$repo") printf '.\0' ;;
+                "$repo"/*) printf '%s\0' "${abs#$repo/}" ;;
+              esac ;;
+            *) printf '%s\0' "$part" ;;
+          esac
+        done
+      done <<< "$raw"
+    fi
+  fi
+
+  # c) --path 参数
+  for p in "${COMMIT_PATHS[@]}"; do
+    case "$p" in
+      /*)
+        abs="$(cd -- "$(dirname -- "$p")" 2>/dev/null && pwd -P)/$(basename -- "$p")" || continue
+        case "$abs" in
+          "$repo") printf '.\0' ;;
+          "$repo"/*) printf '%s\0' "${abs#$repo/}" ;;
+        esac ;;
+      *) printf '%s\0' "$p" ;;
+    esac
+  done
+}
+
+cmd_commit() {
+  [ -n "$label" ] || die 1 "commit 需 --label <id>"
+  local safe
+  safe="$(printf '%s' "$label" | tr -cd 'A-Za-z0-9._-')"
+  [ -n "$safe" ] || die 1 "--label 白名单过滤后为空"
+
+  # 收集 scope，去重、过滤不存在/仓外
+  local -A seen_scope=()
+  local -a scopes=()
+  local cand rel
+  while IFS= read -r -d '' cand; do
+    [ -n "$cand" ] || continue
+    # 规范化 ./ 前缀和尾部 /
+    while [ "${cand#./}" != "$cand" ]; do cand="${cand#./}"; done
+    cand="${cand%/}"
+    [ -n "$cand" ] && [ "$cand" != "." ] || cand="."
+    # 拒绝穿越
+    case "/${cand}/" in */../*) continue ;; esac
+    # 绝对路径不应出现，但防御
+    case "$cand" in /*) continue ;; esac
+    [ -n "${seen_scope[$cand]:-}" ] && continue
+    # 存在性检查：文件或目录存在于 repo 内（也允许已删除但 git 跟踪的路径? status 会报告；这里按存在或 git ls-files）
+    if [ "$cand" = "." ] || [ -e "${repo}/${cand}" ] || git -C "$repo" ls-files --error-unmatch -- "$cand" >/dev/null 2>&1 \
+       || git -C "$repo" ls-files --others --exclude-standard -- "$cand" | grep -q . 2>/dev/null; then
+      seen_scope["$cand"]=1
+      scopes+=("$cand")
+    fi
+  done < <(collect_commit_scope)
+
+  if [ ${#scopes[@]} -eq 0 ]; then
+    printf '[git-commit] NOCHANGE task=%s label=%s\n' "$task_id" "$label"
+    return 0
+  fi
+
+  # 取实际有改动的文件（NUL 分隔，解析 rename R  new\0old）
+  local -a changed_files=()
+  local -a add_files=()
+  local -A seen_changed=()
+  local -A seen_add=()
+  local rec st p oldp fp
+  while IFS= read -r -d '' rec; do
+    [ -n "$rec" ] || continue
+    st="${rec:0:2}"
+    p="${rec:3}"
+    oldp=""
+    case "$st" in R*|C*)
+      IFS= read -r -d '' oldp || oldp=""
+      fp="$p"   # new path
+      ;;
+    *)
+      fp="$p"
+      ;;
+    esac
+    [ -n "$fp" ] || continue
+    # [2026-12-01 评审修正] 机器自产物不入本任务提交（与 git-baseline diff 的 EXCLUDE_PATHSPECS 同源口径）：
+    # planctl .history 自动备份（每写一次多一份，提交会制造噪音/膨胀）、attest 缓存、基线报告与 manifest。
+    case "$fp" in
+      */.history/*|*/.attest-cache/*|*/.git-baseline-report.md|*/.diff-manifest.json) continue ;;
+    esac
+    # 目录条目（未跟踪目录以 / 结尾）展开
+    case "$fp" in
+      */)
+        while IFS= read -r -d '' f; do
+          [ -n "$f" ] || continue
+          case "$f" in
+            */.history/*|*/.attest-cache/*|*/.git-baseline-report.md|*/.diff-manifest.json) continue ;;
+          esac
+          if [ -z "${seen_changed[$f]:-}" ]; then
+            seen_changed["$f"]=1
+            changed_files+=("$f")
+          fi
+          if [ -z "${seen_add[$f]:-}" ]; then
+            seen_add["$f"]=1
+            add_files+=("$f")
+          fi
+        done < <(git -C "$repo" ls-files --others --exclude-standard -z -- "$fp" 2>/dev/null || true)
+        ;;
+      *)
+        if [ -z "${seen_changed[$fp]:-}" ]; then
+          seen_changed["$fp"]=1
+          changed_files+=("$fp")
+        fi
+        if [ -z "${seen_add[$fp]:-}" ]; then
+          seen_add["$fp"]=1
+          add_files+=("$fp")
+        fi
+        if [ -n "$oldp" ] && [ -z "${seen_add[$oldp]:-}" ]; then
+          seen_add["$oldp"]=1
+          add_files+=("$oldp")
+        fi
+        ;;
+    esac
+  done < <(git -C "$repo" status --porcelain -z -uall -- "${scopes[@]}" 2>/dev/null || true)
+
+  if [ ${#changed_files[@]} -eq 0 ]; then
+    printf '[git-commit] NOCHANGE task=%s label=%s\n' "$task_id" "$label"
+    return 0
+  fi
+
+  # git add（不加 -A；rename 时把 old/new 都交给 git add 以记录删除）
+  if ! git -C "$repo" add -- "${add_files[@]}" >/dev/null 2>&1; then
+    printf '[git-commit] ERROR git add failed\n' >&2
+    return 2
+  fi
+
+  # commit（不加 -a，不加 --no-verify）
+  # [2026-12-01 评审修正] 必须带 pathspec：索引里可能已有其他会话/他人 staged 的改动，
+  # 裸 `git commit` 会全量提交索引、越出本任务 scope。带 pathspec 后只提交本任务文件。
+  local commit_msg="wip(${task_id}): ${label}"
+  local commit_out rc=0
+  commit_out="$(git -C "$repo" commit -m "$commit_msg" -- "${add_files[@]}" 2>&1)" || rc=$?
+  if [ "$rc" -ne 0 ]; then
+    printf '[git-commit] ERROR git commit failed: %s\n' "$commit_out" >&2
+    return 2
+  fi
+
+  local sha
+  sha="$(git -C "$repo" rev-parse HEAD 2>/dev/null || true)"
+  [ -n "$sha" ] || { printf '[git-commit] ERROR rev-parse HEAD failed\n' >&2; return 2; }
+
+  # sidecar 骨架与 real_commits
+  sc_ensure || { printf '[git-commit] ERROR sidecar init failed\n' >&2; return 2; }
+  # 兼容旧 sidecar 无 real_commits 字段
+  if ! jq -e '.real_commits | type == "array"' "$sidecar" >/dev/null 2>&1; then
+    sc_apply '.real_commits = (.real_commits // [])' || { printf '[git-commit] ERROR sidecar real_commits init failed\n' >&2; return 2; }
+  fi
+
+  local n
+  n="$(jq -r '(.real_commits|length) + 1' "$sidecar" 2>/dev/null || printf '1')"
+  local nnn tag_name
+  nnn="$(printf '%03d' "$n")"
+  tag_name="task/${task_id}/${nnn}-${safe}"
+
+  if ! git -C "$repo" tag -f "$tag_name" "$sha" >/dev/null 2>&1; then
+    printf '[git-commit] ERROR git tag failed\n' >&2
+    return 2
+  fi
+
+  # files JSON 数组
+  local files_json
+  files_json="$(printf '%s\n' "${changed_files[@]}" | jq -R . | jq -s .)" || files_json='[]'
+
+  sc_apply '(.real_commits += [{n:$n,label:$label,sha:$sha,tag:$tag,at:$at,files:$files}])' \
+    --argjson n "$n" --arg label "$label" --arg sha "$sha" --arg tag "$tag_name" \
+    --arg at "$now" --argjson files "$files_json" \
+    || { printf '[git-commit] ERROR sidecar write failed\n' >&2; return 2; }
+
+  local fcount=${#changed_files[@]}
+  local script_path
+  script_path="$(readlink -f -- "$0" 2>/dev/null || printf '%s' "$0")"
+  printf '[git-commit] COMMIT %s tag=%s files=%s\n' "$sha" "$tag_name" "$fcount"
+  printf '[git-commit] RECOVER bash %s recover %s --restore %s\n' "$script_path" "$plan_dir" "$sha"
+  return 0
+}
+
+# ─────────────────────────── recover（真实提交/检查点恢复入口） ───────────────────────────
+# [2026-12-01 task-git-version-control] What: 列出 baseline/checkpoint/real_commits 并按 sha/tag/ref 恢复文件。
+# Why: 真实提交落地后需要可发现、可回滚的恢复入口，避免用户只能手工翻 git reflog。
+
+cmd_recover() {
+  if [ "$list_flag" -eq 1 ] || { [ -z "$restore_ref" ] && [ "$list_flag" -eq 0 ]; }; then
+    # 默认 --list
+    if [ -f "$sidecar" ]; then
+      local bref bsha
+      bref="$(sc_get '.baseline_ref // ""')"
+      bsha="$(sc_get '.baseline_sha // ""')"
+      if [ -n "$bref" ] || [ -n "$bsha" ]; then
+        printf 'BASELINE %s sha=%s\n' "${bref:-none}" "${bsha:-}"
+      else
+        printf 'BASELINE none\n'
+      fi
+      # checkpoints
+      local ck_count i cn cl cr cs
+      ck_count="$(jq -r '.checkpoints|length' "$sidecar" 2>/dev/null || printf '0')"
+      i=0
+      while [ "$i" -lt "$ck_count" ]; do
+        cn="$(jq -r --argjson i "$i" '.checkpoints[$i].n // ($i+1)' "$sidecar")"
+        cl="$(jq -r --argjson i "$i" '.checkpoints[$i].label // ""' "$sidecar")"
+        cr="$(jq -r --argjson i "$i" '.checkpoints[$i].ref // ""' "$sidecar")"
+        cs="$(jq -r --argjson i "$i" '.checkpoints[$i].sha // ""' "$sidecar")"
+        printf 'CKPT %s %s %s %s\n' "$cn" "$cl" "$cr" "$cs"
+        i=$((i + 1))
+      done
+      # real_commits
+      local rc_count rn rl rs rt rf
+      rc_count="$(jq -r '(.real_commits // [])|length' "$sidecar" 2>/dev/null || printf '0')"
+      i=0
+      while [ "$i" -lt "$rc_count" ]; do
+        rn="$(jq -r --argjson i "$i" '.real_commits[$i].n // ($i+1)' "$sidecar")"
+        rl="$(jq -r --argjson i "$i" '.real_commits[$i].label // ""' "$sidecar")"
+        rs="$(jq -r --argjson i "$i" '.real_commits[$i].sha // ""' "$sidecar")"
+        rt="$(jq -r --argjson i "$i" '.real_commits[$i].tag // ""' "$sidecar")"
+        rf="$(jq -r --argjson i "$i" '(.real_commits[$i].files // [])|length' "$sidecar")"
+        printf 'REAL %s %s %s tag=%s files=%s\n' "$rn" "$rl" "$rs" "$rt" "$rf"
+        i=$((i + 1))
+      done
+    else
+      printf 'BASELINE none\n'
+    fi
+    local script_path
+    script_path="$(readlink -f -- "$0" 2>/dev/null || printf '%s' "$0")"
+    printf 'RECOVER-HINT %s recover %s --restore <sha>\n' "$script_path" "$plan_dir"
+    return 0
+  fi
+
+  # --restore <ref>
+  [ -n "$restore_ref" ] || die 1 "recover 需 --list 或 --restore <ref>"
+
+  # 先写 pre-restore checkpoint（有 sidecar 才写）
+  if [ -f "$sidecar" ]; then
+    # write_checkpoint 需要 sidecar 存在且 repo_root 匹配
+    local sr
+    sr="$(sc_get '.repo_root // ""')"
+    if [ -n "$sr" ] && [ "$sr" = "$repo" ]; then
+      write_checkpoint "pre-restore" "pre-restore" || printf '[git-recover] WARN pre-restore checkpoint failed\n' >&2
+    fi
+  fi
+
+  # 解析目标：优先在 real_commits 中按 sha 或 tag 匹配
+  local target_sha="" target_files_json="[]"
+  if [ -f "$sidecar" ]; then
+    target_sha="$(jq -r --arg r "$restore_ref" '
+      (.real_commits // [])[] | select(.sha==$r or .tag==$r or (.sha|startswith($r)) or ($r != "" and (.tag|endswith($r)))) | .sha
+    ' "$sidecar" 2>/dev/null | head -n1 || true)"
+    if [ -n "$target_sha" ]; then
+      target_files_json="$(jq -c --arg r "$restore_ref" '
+        [(.real_commits // [])[] | select(.sha==$r or .tag==$r or (.sha|startswith($r)) or ($r != "" and (.tag|endswith($r)))) | (.files // [])[]] | unique
+      ' "$sidecar" 2>/dev/null || printf '[]')"
+    fi
+  fi
+
+  # 不在 real_commits：要求 --path；目标 sha 用 git rev-parse
+  if [ -z "$target_sha" ]; then
+    if [ ${#COMMIT_PATHS[@]} -eq 0 ] && [ ${#RESTORE_FILES[@]} -eq 0 ]; then
+      die 1 "recover --restore 未匹配 real_commits，需提供 --path"
+    fi
+    target_sha="$(git -C "$repo" rev-parse --verify "${restore_ref}^{commit}" 2>/dev/null || true)"
+    [ -n "$target_sha" ] || die 2 "无法解析 restore ref: $restore_ref"
+  fi
+
+  # 确定要恢复的文件：real_commits 命中用其 files；否则/补充用 --path/--file
+  local -a restore_paths=()
+  if [ "$target_files_json" != "[]" ] && [ -n "$target_files_json" ]; then
+    local fp
+    while IFS= read -r fp; do
+      [ -n "$fp" ] || continue
+      restore_paths+=("$fp")
+    done < <(jq -r '.[]' <<<"$target_files_json" 2>/dev/null || true)
+  fi
+  local p
+  for p in "${COMMIT_PATHS[@]}" "${RESTORE_FILES[@]}"; do
+    [ -n "$p" ] || continue
+    restore_paths+=("$p")
+  done
+
+  # 去重并规范化
+  local -A seen_rp=()
+  local -a uniq_paths=()
+  local rp
+  for rp in "${restore_paths[@]}"; do
+    [ -n "$rp" ] || continue
+    case "$rp" in /*) continue ;; esac
+    case "/${rp}/" in */../*) continue ;; esac
+    while [ "${rp#./}" != "$rp" ]; do rp="${rp#./}"; done
+    [ -n "$rp" ] || continue
+    [ -n "${seen_rp[$rp]:-}" ] && continue
+    seen_rp["$rp"]=1
+    uniq_paths+=("$rp")
+  done
+
+  if [ ${#uniq_paths[@]} -eq 0 ]; then
+    printf '[git-recover] NOCHANGE\n'
+    return 0
+  fi
+
+  # git restore --source=<sha> --worktree -- <files>
+  if ! git -C "$repo" restore --source="$target_sha" --worktree -- "${uniq_paths[@]}" 2>/dev/null; then
+    printf '[git-recover] ERROR git restore failed for %s\n' "$target_sha" >&2
+    return 2
+  fi
+
+  printf '[git-recover] RESTORED %s files from %s\n' "${#uniq_paths[@]}" "$restore_ref"
+  return 0
+}
+
 # ─────────────────────────── 派发 ───────────────────────────
 
 case "$cmd" in
@@ -1481,4 +1843,6 @@ case "$cmd" in
   anchor-auth) cmd_anchor_auth ;;
   anchor-preexisting) cmd_anchor_preexisting ;;
   status) cmd_status ;;
+  commit) cmd_commit ;;
+  recover) cmd_recover ;;
 esac

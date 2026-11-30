@@ -55,6 +55,47 @@ if [ -f "$RECOVERY_LIB" ]; then
   fi
 fi
 
+# [2026-12-01 task-git-version-control-20261201] 会话收尾兜底（Rule 90.8）：
+# ZCode 无 Stop/SessionEnd 事件，关窗瞬间无法提交。等价实现=每次 SessionStart 检查「上一会话遗留的本任务脏改动」：
+# 仅处理 ① .session-owner 存在且 mtime >6h（无活会话持有）② 计划未全 complete ③ 脏文件 1..30 个 的计划，
+# 每个会话最多处理 1 个（硬上限，防 hook 超时），单次 commit 用 timeout 2 秒包裹；任何失败静默放行（fail-open）。
+# 注释锚：Why=用户 2026-12-01 「每次乱七八糟的改完之后不提交，Git 管控我也没有办法恢复」。
+_carryover_note=""
+if command -v git >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
+  _co_dir="$PWD"; _co_root=""; _co_i=0
+  while [ "$_co_i" -lt 10 ]; do
+    if [ -d "$_co_dir/plans" ]; then _co_root="$_co_dir"; break; fi
+    _co_next="$(cd "$_co_dir/.." 2>/dev/null && pwd)" || break
+    [ "$_co_next" = "$_co_dir" ] && break
+    _co_dir="$_co_next"; _co_i=$(( _co_i + 1 ))
+  done
+  if [ -n "$_co_root" ] && [ -f "$_SCRIPTS_DIR/plan-commit.sh" ]; then
+    _co_done=0
+    for _owner in "$_co_root"/plans/*/.session-owner; do
+      [ "$_co_done" -eq 0 ] || break
+      [ -f "$_owner" ] || continue
+      _co_pd="$(dirname "$_owner")"; _co_name="$(basename "$_co_pd")"
+      _co_sid_owner="$(head -c 200 "$_owner" 2>/dev/null)"
+      case "$_co_sid_owner" in *"$sid"*) [ -n "$sid" ] && continue ;; esac
+      _co_mt="$(stat -c %Y "$_owner" 2>/dev/null || printf '0')"
+      _co_now="$(date +%s)"
+      [ $(( _co_now - _co_mt )) -ge 21600 ] || continue
+      [ -f "$_co_pd/plan-state.json" ] || continue
+      jq -e '((.phases // []) | length) > 0 and (([.phases[].status] | all(. == "complete")) | not)' \
+        "$_co_pd/plan-state.json" >/dev/null 2>&1 || continue
+      _co_dirty="$(git -C "$_co_root" status --porcelain -uall -- "plans/$_co_name" 2>/dev/null | wc -l | tr -d ' ')"
+      [ "${_co_dirty:-0}" -ge 1 ] 2>/dev/null && [ "${_co_dirty:-0}" -le 30 ] 2>/dev/null || continue
+      _co_res="$(timeout 2 bash "$_SCRIPTS_DIR/plan-commit.sh" "$_co_pd" --label carryover --repo "$_co_root" 2>/dev/null)" || _co_res=""
+      case "$_co_res" in
+        *"[git-commit] COMMIT"*)
+          _co_line="$(printf '%s\n' "$_co_res" | grep -m1 '\[git-commit\] COMMIT')"
+          _carryover_note="[git-carryover] 上一会话遗留已自动补提交：$_co_name — ${_co_line}"
+          _co_done=1 ;;
+      esac
+    done
+  fi
+fi
+
 if [ -z "$recovery_plan" ]; then
 # ↓↓↓ 现状 task-resume 段整体保留（仅包入跳过分支；未命中恢复包时行为逐字节不变）
 # [2026-08-28] 未完成任务恢复提醒:读 CWD/plans/INDEX.md 待处理区,有欠账则追加 [task-resume] 段
@@ -184,6 +225,11 @@ PYPROBE
 if [ -n "$_stage2_probe_out" ]; then
   out="${out}
 ${_stage2_probe_out}"
+fi
+
+if [ -n "${_carryover_note:-}" ]; then
+  out="${out}
+${_carryover_note}"
 fi
 
 if [ "$rc" -eq 0 ] && [ -n "$out" ]; then

@@ -229,6 +229,29 @@ plans/
 
 ---
 
+## 版本控制与恢复（Git）
+
+本 Skill 把「改完必须提交」做成机制，而不是靠记忆：
+
+- **任务开始**：`git-baseline.sh snapshot <plan-dir>` 建基线（影子 ref，含 sidecar 证据）。
+- **每个 Phase / S-unit 收尾**：`plan-commit.sh <plan-dir> --label <phase-N>` —— 先 `render` 再产生**真实 git 提交**（`wip(<task-id>): <label>`）并打 tag `task/<task-id>/<NNN>-<label>`；`git log` 里直接可见。
+- **Phase 翻转门**：scope 内仍有未提交改动时 `planctl.py phase-done` 会拒绝翻转（`config.json#git_commit_gate` 可设 `enforce|warn|off`）。
+- **会话收尾兜底**：ZCode 无 Stop 事件，改由下一次 SessionStart 自动补提交上一会话遗留的本任务脏改动（跳过仍有活会话在用的计划）。
+- **回滚**：
+
+```bash
+# 看本任务提交与快照
+bash skills/task-planner/scripts/git-baseline.sh recover plans/<task-id> --list
+
+# 回到某个提交（只还原该提交涉及的文件，并自动先打 pre-restore 检查点）
+bash skills/task-planner/scripts/git-baseline.sh recover plans/<task-id> --restore <sha|tag>
+```
+
+- 常规 Git 操作同样可用：`git log --oneline`、`git show`、`git restore --source=<sha> -- <file>`。
+- 影子基线/检查点（`refs/task-baseline/*`、`refs/task-checkpoint/*`）仍然保留，用于差异审计；它们不出现在 `git log`，日常回滚优先用真实提交与 tag。
+
+---
+
 ## 英文文档
 
 Skill 包内英文文档：`skills/task-planner/INSTALL.md`（英文安装说明）与 `skills/task-planner/README.md`（英文说明）。英文贡献流程见 `CONTRIBUTING.md`；安装与说明以 `INSTALL_zh.md` / 本文件为主（内含英文术语）。
