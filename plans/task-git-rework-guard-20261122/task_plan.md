@@ -1,4 +1,67 @@
-# Task Plan: Git返工找回纪律固化
+<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->
+# Task Plan: task-git-rework-guard-20261122
+
+- task_id: `task-git-rework-guard-20261122`
+- 时间: created_at=2026-11-22T13:20:55Z / updated_at=2026-11-30T22:24:38Z
+plan_tier: standard
+execution_lane: L1
+schema_version: 1
+- 顶层 tags: （无）
+- 验收: awaiting
+
+## 🎯 用户需求原文
+
+## Requirements（用户需求）
+| id | type | text | vc | tags |
+|---|---|---|---|---|
+
+## Goals（目标单元）
+| id | text | evidence | tags |
+|---|---|---|---|
+
+## 🎯 Goal 单元表
+| goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
+|---|---|---|---|---|---|
+
+## Phases（阶段状态）
+| id | status | s_units | v_checks | name | started | tags |
+|---|---|---|---|---|---|---|
+
+## R→VC 映射
+| requirement | vcs |
+|---|---|
+## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）
+| 工序 | 缺陷面 | 修复点 | VC |
+|---|---|---|---|
+| （root_causes 未登记） | 结果级需求须 planctl add --section root_causes 逐工序补登；非结果级任务在本行写「不适用（非结果级）」+定性理由 | - | - |
+
+## ✅ Verification Contract（VC 状态与判据）
+| # | 判定标准 | 验证方式 | 证据路径/命令 |
+|---|---|---|---|
+
+## 🧩 输出示例与格式契约（Rule 113）
+（尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
+
+## 🔍 调研需求与检索计划
+| unit | 三态(LOCAL-ONLY/NET-RESEARCH/NET-DATA-DEPENDENT) | 检索关键词 | 渠道 | 预期产出形态 |
+|---|---|---|---|---|
+| 全局 | LOCAL-ONLY | （无 NET-* 检索项；执行期新增外部调研须先 planctl set --section research_status 补登） | - | - |
+
+## 🧹 收尾对齐与清理（交付前必填）
+| 类别 | 检查项 | 判据 | 证据 |
+|---|---|---|---|
+| 对齐 | 口径计数 / 冲突条款 / 行数快照 | 冲突锚 grep 无本任务新增命中 | progress `[align-final]` 行 |
+| 清理 | Skill 说明 Markdown 中的历史旁注 / 过期注 / 残留物；代码文件注释不在清理范围、受保护 | 本任务新增痕迹注为 0（代码注释不计入） | progress `[cleanup-final]` 行 |
+
+范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## Decisions Made
+| Decision | Rationale |
+|---|---|
+| SUPERSEDED by task-git-version-control-20261201（2026-12-01）：本计划仅 init 空模板、从未执行；Git 机制缺口由新计划承接 | 避免误把空计划当在途任务；不删除目录以保留历史锚 |
+
+## 📎 领域模板原文附录（仅供参考；权威判据以 JSON 结构化段+机器门为准）
+> # Task Plan: Git返工找回纪律固化
 <!-- 渲染契约(task-tplrender-20261024)：{{VAR}} token 由 init-session.sh render_template() 脚本渲染（task-id/任务名/日期/路径）；planctl 派生口径(task-planctl-exec-surface-20261122)：本骨架仅供 init，正式数据经 planctl add/set 写入 plan-state.json 后 render 派生本视图——直接填写会在首次 render 被覆盖；领域段(task-template-json-compat-20261122)：init 所选 variant 模板正文原文写入 plan-state.json 的 template_body 可选字段，render 在 task_plan.md 以标题降级附录吐出（仅供参考，权威判据=JSON+机器门）-->
 <!-- template-lineage: level=base spec_version=1 -->
 <!-- ===== frontmatter 头（Rule 16 选模板 + Rule 34.1 门控 + Rule 38.7 执行通道分级）=====
@@ -15,33 +78,33 @@ execution_lane: L1
   WHEN: Create this FIRST, before starting any work. Update after each phase completes.
 -->
 
-## 🎯 用户需求原文（Rule 51.1 — 逐条抄录，禁转译/缩写/合并）
+> ## 🎯 用户需求原文（Rule 51.1 — 逐条抄录，禁转译/缩写/合并）
 <!-- 2026-10-05 task-v131：Rule 51.1 计划侧载体（审计 H-3 清账）。R 行=用户原话逐条编号抄录；映射=每条核心需求 ≥1 VC；缺区块或缺映射=计划无效先回炉（51.1/51.2） -->
 <!-- 2026-10-07 task-v143：Rule 58.4 手段/目标二分——每条 R 行末尾标注 [手段] 或 [目标]；[目标] 行必须映射 ≥1 条「问题解决判据」VC（核心问题的可观察解决证据，非手段产物完成）；目标型任务终验必填「🎯 核心目标达成裁决」区块（58.5） -->
 
 - **R1**: 「<用户原话第 1 条，逐字抄录，禁转译>」<sub>（[手段]/[目标]）</sub>
 - **R2**: 「<按需增行>」<sub>（[手段]/[目标]）</sub>
 
-### R→VC 映射（Rule 51.2 验证机制先行）
+> ### R→VC 映射（Rule 51.2 验证机制先行）
 | R | 映射 VC | 覆盖判据（可观察证据形态） |
 |---|---------|---------------------------|
 | R1 | VC-1 | <判据：计数=0/文件在位+绝对路径/命令输出形态> |
 
-### 🗣️ 用户会话逐字记录（Rule 80 — 只写不改专档指针）
+> ### 🗣️ 用户会话逐字记录（Rule 80 — 只写不改专档指针）
 <!-- 2026-10-11 task-v169（Rule 80 落地）：用户会话逐字记录专档指针区块——用户需求与对话内容逐字落档 plans/task-git-rework-guard-20261122/user-session-log.md（只写不改，append-only）；本区块纯静态（专档路径+铁律+恢复协议，禁条目计数/首末条目标记类需随记录更新的可变内容——改 task_plan.md 即 [PLAN TAMPERED] 与 attest 哈希锁冲突） -->
 - **专档路径**：`plans/task-git-rework-guard-20261122/user-session-log.md`（模板 = /mnt/data/dev/task-planner-skill/skills/task-planner/templates/user-session-log.md）
 - **只写不改铁律**：条目 append-only；已写条目冻结，禁修订/删除/改写（Rule 80.2）
 - **恢复协议**：会话恢复/上下文压缩后先读专档（#1 至最新条目），再读 task_plan.md（目标/验收/下一步）
 - **理解镜像**：每条逐字条目后同号配对「理解镜像」块（Rule 80.7；非权威对照面，冲突以逐字原文为准）
 
-## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
+> ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 <!-- 3-4轮：用于暴露理解与方向、便于早纠偏；明确任务不因本模块新增阻塞确认，歧义/多候选(典型3-4)才选项确认（28.3）；与28.2.1执行思路复述分工 -->
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>
 - **② 模型理解（理解1）**：目标/对象/范围/约束/验收期望；**不做什么**：<排除项>
 - **③ 思路与候选（思路2）**：推导与可选路径；**歧义门控**：`明确-按默认路径` / `歧义-待确认`（列 2-4 选项+推荐+理由）
 - **④ 大体执行方向（思路3/4）**：阶段/步骤预判与验收口径（草稿，非计划外承诺；后续以计划/VC 为准）
 
-## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）
+> ## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）
 <!-- 2026-10-05 task-v131：Rule 53.1 载体。结果级需求（确保质量/性能/可靠类）必须分解生产管线逐工序审计缺陷面；
      非结果级（单点动作）任务须写「不适用（非结果级需求）」+ 一句定性理由（53.1 禁裸豁免，attest/终验可核；
      与 init-session.sh 注入版脚手架注释同口径） -->
@@ -52,7 +115,7 @@ execution_lane: L1
 
 <!-- plan_tier: standard -->
 
-## 🔒 不变量声明区（Rule 73.3 — 声明后改动须走 73.2 对齐三问）
+> ## 🔒 不变量声明区（Rule 73.3 — 声明后改动须走 73.2 对齐三问）
 <!-- WHAT: 任务要素显式分三态——不变量(锁)/可变量(自主调+登记)/学得量(只入 findings、禁反写不变量)。
      WHY: 用户 R2「强化四文件，确保哪些不变/哪些可变/哪些学得」；无声明=执行期风格/范围漂移无对照物（R1 实证）。 -->
 | 三态 | 条目 | 来源锚 |
@@ -61,13 +124,13 @@ execution_lane: L1
 | 🔀 可变量 | <执行细节/工序排期/工具选型/S-unit 拆分> | - |
 | 📈 学得量 | <执行期新事实/教训/锚点→findings.md/notepad-learnings.md；禁反向改写不变量> | findings.md |
 
-## 🔒 规范基线（Spec-Baseline，Rule 51.15 — 含已确立硬约束时必填）
+> ## 🔒 规范基线（Spec-Baseline，Rule 51.15 — 含已确立硬约束时必填）
 <!-- 2026-11-19 task-spec-baseline-freeze-20261119：把「已确立且影响验收的业务硬约束」登记为受管基线。本区块随 task_plan.md 纳入 attest SHA-256 锁（Rule 20.1），修改/放宽/删除=[SPEC-BASELINE TAMPERED] P0。区间型必须同时登记上下界（如 4s≤单镜≤12s），禁只写单边——单边口径=无下限，是 3s 过审的机制根因。无硬约束的任务填一行「none（经确认本任务无已确立硬约束）」。四环消费：派发携带 22.4e / 复检回归 103.3b / 返工续写回归 106.7 / 终验门 84.15。 -->
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 |
 |---------|-------------------|------------------|-----------|------------|
 | <如 SPEC-DUR-01> | <如 单镜头时长 4-12s> | <弧规格:5 / skill:53> | <4s≤单镜≤12s；越界即FAIL，禁NOTE豁免> | <sha256 或 n/a(文本片段)> |
 
-## 📦 进度产出基线（Rule 111 进度产出防倒退）
+> ## 📦 进度产出基线（Rule 111 进度产出防倒退）
 <!-- Rule 111（2026-11-20 task-antiregress-tplgov-20261120）：存在项目级进度/产出基线候选时计划期必登，禁止拆东墙补西墙。来源=对项目关键产出/能力面盘点（如模板数与结构、规则编号面、selftest 基线、部署位状态、核心流程可用性）。本区块随 task_plan.md 纳入 Rule 20.1 SHA-256 attestation 锁定面（同 51.15 口径）；执行期修改/放宽/删除已登记项须 STOP→用户显式授权→Decisions Made 登记→更新基线→重跑 attest 重锁。无候选须显式填写 none-justified（附理由），禁静默遗漏。 -->
 | 基线项 | 动工前快照 | 关键产出/指标 | 禁倒退清单 | 状态 |
 |--------|------------|---------------|------------|------|
@@ -75,7 +138,7 @@ execution_lane: L1
 
 > 无候选时：在上表填一行 `none-justified | <理由> | n/a | n/a | 已登记`（禁止留空/静默省略）。
 
-## Goal
+> ## Goal
 <!-- 
   WHAT: One clear sentence describing what you're trying to achieve.
   WHY: This is your north star. Re-reading this keeps you focused on the end state.
@@ -83,7 +146,7 @@ execution_lane: L1
 -->
 [One sentence describing the end state]
 
-## 🔍 Code Review 配置
+> ## 🔍 Code Review 配置
 
 <!--
   设计代码修改类任务：将下方值改为 required
@@ -102,7 +165,7 @@ execution_lane: L1
 | `new_rule` | `<NN>` / 留空 | Rule 20.6：本任务新增 Rule 编号时填写（attest 自动预留+查重；无则留空） |
 | `质量审查工具` | `[检测结论]` | Rule 42 消费登记（42.4）：任务涉及质量审查面时按 42.2 四级检测（含内置 review-library 兜底池）,填 技能名/既有 agent 名/待补充 S-unit 指针;缺口按 42.3 补建并登记 S-unit;执行期必须用登记工具;mini 档豁免（42.5） |
 
-## ✅ Verification Contract（目标完成判定标准 — 全部通过 = 完成）
+> ## ✅ Verification Contract（目标完成判定标准 — 全部通过 = 完成）
 
 <!--
   WHAT: 任务执行完毕 ≠ 目标完成。此表确保每一步有可验证证据。
@@ -132,7 +195,7 @@ execution_lane: L1
 
 > **注意**：若 `code_review: required`，终验前必须先通过 Code Review Gate（详见 SKILL.md），否则不得标记 COMPLETE。
 
-## 🛡 双轮质检与同步完整性声明（Rule 103 — 计划期设计位，standard/full 必填，mini 豁免）
+> ## 🛡 双轮质检与同步完整性声明（Rule 103 — 计划期设计位，standard/full 必填，mini 豁免）
 <!-- task-dualqc-20261104 新增：双轮质检机制在计划阶段显式设计——派发型实质产出 S-unit 默认两道检核（第一轮执行体自审 103.2 checkpoint 自审段；第二轮主代理派全新子代理独立复检 103.3，档位升一档 103.4、复检任务书简洁五要素 103.5）；多文件变更集（≥2 受管文件）Phase 翻转前过 103.6 同步完整性审查（关联面推导四族→同步核对清单全绿）。豁免面=103.7，逐 S-unit 登记理由；mini 档整体豁免。 -->
 | 登记项 | 值 |
 |--------|-----|
@@ -141,7 +204,7 @@ execution_lane: L1
 | 多文件变更集预判 | （预判触发 103.6 核对清单的 Phase/S-unit；无则写 none） |
 
 
-## 🎯 核心目标达成裁决（Rule 58.5 — 含目标型需求([目标]标注)的任务终验必填）
+> ## 🎯 核心目标达成裁决（Rule 58.5 — 含目标型需求([目标]标注)的任务终验必填）
 <!--
   WHEN: 终验时填写;含 [目标] 标注需求（下方 R 行）的任务必须在交付前出三态裁决
   WHY: Rule 58.5 完成裁决门——「分析报告已交付」不等于「问题解决了」;not-solved/partial 禁止标 COMPLETE
@@ -158,7 +221,7 @@ execution_lane: L1
 
 > 纯手段型任务（用户只要动作/产物，无问题待解）可填 `n/a（纯手段型任务）`——须与需求区标注一致，禁裸豁免。
 
-## 🎯 Goal 单元表（Rule 66.1 — 规划获批后任务单元固化；standard/full 必填，mini 档豁免）
+> ## 🎯 Goal 单元表（Rule 66.1 — 规划获批后任务单元固化；standard/full 必填，mini 档豁免）
 <!--
   WHEN: attest 获批后立即填写（自动分解：S-unit/Phase → goal 单元映射）
   WHY: 用户 2026-10-09 裁决——任务分解后逐格固定为「任务名+目标+完整验证方式」，
@@ -170,7 +233,7 @@ execution_lane: L1
 |---------|--------|--------------|------------------------|------------------|------|
 | G1 | <示例> | | <命令+判据 或 路径+关键行> | S1/Phase 1 | pending |
 
-## ⚠️ 执行范围限制（强制 - 只操作列表内的文件）
+> ## ⚠️ 执行范围限制（强制 - 只操作列表内的文件）
 
 <!-- 
   🚫 禁止发散规则:
@@ -191,7 +254,7 @@ execution_lane: L1
 - [ ] 用户明确要求我做这个修改吗？
 - 全部 Yes → 可以执行 | 任一 No → 先问用户（问询按 Rule 70 四要素）
 
-## 📋 变更标注表（Rule 74.3 — 修订方案必填，无表=无效方案）
+> ## 📋 变更标注表（Rule 74.3 — 修订方案必填，无表=无效方案）
 
 <!--
   WHAT: Rule 74.3 变更标注表 — 任何对既有文件/条目的变更，制定方案时逐条登记（编号/对象+锚点/类型/吸收判定/依据/执行动作）。
@@ -205,7 +268,7 @@ execution_lane: L1
 |------|------------------|---------------------------|-----------|----------------|------------------------|---------|
 | CA-1 | <示例: 文件:锚点> | 新增 | 增量 | <用户原话> | <证据> | <执行动作> |
 
-## 📚 必要知识储备（任务知识库对齐 — 开工前必填）
+> ## 📚 必要知识储备（任务知识库对齐 — 开工前必填）
 
 <!--
   WHAT: 本任务依赖的知识源清单(规范/官方文档/内部知识库/文献/图书)。
@@ -224,7 +287,7 @@ execution_lane: L1
 
 **填写规则**：① `定位` 必须可唯一定位（绝对路径/URL+版本）；② `必读` 项缺失 → 停止执行并在 Errors Encountered 登记；③ 引用格式对齐 SKILL.md「调研类操作·强制引用格式」。
 
-## ⚠️ 核心问题定义（强制 - 任务开始前必须回答）
+> ## ⚠️ 核心问题定义（强制 - 任务开始前必须回答）
 
 <!-- 
   在开始任何任务前，必须明确回答以下问题：
@@ -241,7 +304,7 @@ execution_lane: L1
 
 **如果无法回答核心问题，禁止开始任务！**
 
-## 🔍 调研需求与检索计划（Rule 75.1 — 计划期调研需求三态分析）
+> ## 🔍 调研需求与检索计划（Rule 75.1 — 计划期调研需求三态分析）
 <!-- Rule 75.1 载体：计划期为每个子目标/S-unit 强制标注调研三态之一。NET-* 条目必登记关键词+渠道+产出形态。
      豁免：mini 档任务整体豁免（Rule 38.3 区块白名单同口径）；纯机械 S-unit 默认 LOCAL-ONLY 无需逐行标注 -->
 
@@ -251,7 +314,7 @@ execution_lane: L1
 
 > 三态判定：LOCAL-ONLY=本地数据可完全解决（纯机械/簿记/既定步骤）；NET-RESEARCH=需网络调研补充知识/方案/报错解法；NET-DATA-DEPENDENT=必须接入网络数据（实时信息/外部 API/媒体参考/现成实现）。无 NET-* 条目且无豁免声明=计划不完整（check-plan-dispatch 机器校验）。
 
-## 🔍 证据面清单（Rule 58.1 — 调研/分析/评估/归因类任务计划期必填）
+> ## 🔍 证据面清单（Rule 58.1 — 调研/分析/评估/归因类任务计划期必填）
 <!--
   WHEN: 计划创建时填写（适用判定:产出=结论/判断/建议/原因解释的任务）
   WHY: Rule 58.1 证据面清单——下结论前三类基线证据面缺一不可,防「无对标就下结论」(用户 2026-10-07 判例:竞品分析没做就归因流量问题)
@@ -265,14 +328,14 @@ execution_lane: L1
 
 > 归因类结论（为什么没流量/为什么不如人）在 ② 未完成第一手取证前禁止产出（58.2 无对标取证=无据结论）。
 
-## Current Phase
+> ## Current Phase
 <!-- 
   WHAT: Which phase you're currently working on (e.g., "Phase 1", "Phase 3").
   WHY: Quick reference for where you are in the task. Update this as you progress.
 -->
 Phase 1
 
-## Next Step
+> ## Next Step
 <!-- 
   WHAT: 单一下一步动作(一句话,可执行)。
   WHY: 恢复会话/上下文压缩后无需推断"接下来干嘛";5Q 第 6 问的答案源;smart 注入块每轮携带本字段。
@@ -281,7 +344,7 @@ Phase 1
 -->
 [一句话下一步动作]
 
-## 🧰 工具选择与编排（Rule 40 — 计划期主动分析）
+> ## 🧰 工具选择与编排（Rule 40 — 计划期主动分析）
 <!--
   WHAT: 逐 Phase 登记命中的 harness 执行工具面与选择理由（Rule 40.1 六类: /workflow 动态工作流、/goal 会话目标、Agent 子代理、卫星技能、MCP/平台工具、机械守卫脚本）。
   WHY: 计划期显式选择最合适的执行工具,替代"默认只有串行 Agent 派发一条路"的隐式决策;记录工具选择的可追溯依据。
@@ -295,7 +358,7 @@ Phase 1
 **workflow 编排判定（Rule 40.4）**: [命中 39.8 激活条件（独立并行 ≥3 S-unit 可 fan-out / 长链编排型 / 用户点名）→ 登记『CreateWorkflow 路由（39.8 条件命中）』并执行期按 39.8 三件套主动创建；未命中 → Rule 21.4 独立性守门调度（并行默认+声明制）]
 **/goal 对齐（Rule 40.3）**: [本计划 Goal+VC 即 session goal 的证据源;如用户已用 /goal 锚定本任务,在执行范围或 Goal 段注明映射;/goal 为用户侧 harness 命令,技能层不可代调]
 
-## Phases
+> ## Phases
 <!-- 
   WHAT: Break your task into 3-7 logical phases. Each phase should be completable.
   WHY: Breaking work into phases prevents overwhelm and makes progress visible.
@@ -303,7 +366,7 @@ Phase 1
   Executor 字段(Rule 25.1):每个 Phase 必须声明执行体;主进程直做必须写例外理由;选型按 SKILL.md §子代理路由与模型分级路由表;Executor≠主进程的 Phase 必附 S-unit 派发单元表(Rule 22.6,示范见 Phase 3);S-unit 表「执行体」列:默认写"继承"(= Phase Executor),混用模型时逐行写具体 subagent_type(model);check-plan-dispatch.sh 在计划批准时校验(22.6/25.1)
 -->
 
-### Phase 1: Requirements & Discovery
+> ### Phase 1: Requirements & Discovery
 <!-- 
   WHAT: Understand what needs to be done and gather initial information.
   WHY: Starting without understanding leads to wasted effort. This phase prevents that.
@@ -322,7 +385,7 @@ Phase 1
   - complete: Finished this phase
 -->
 
-### Phase 2: Planning & Structure
+> ### Phase 2: Planning & Structure
 <!-- 
   WHAT: Decide how you'll approach the problem and what structure you'll use.
   WHY: Good planning prevents rework. Document decisions so you remember why you chose them.
@@ -334,7 +397,7 @@ Phase 1
 - **Status:** pending
 - **Executor:** 主进程（例外理由:② 计划系统文件维护——Rule 25.3 白名单）
 
-### Phase 3: Implementation
+> ### Phase 3: Implementation
 <!-- 
   WHAT: Actually build/create/write the solution.
   WHY: This is where the work happens. Break into smaller sub-tasks if needed.
@@ -367,7 +430,7 @@ Phase 1
 | S1 | (A6) | 继承 | | | ≤15min | 1f/30l/15min | 无(示例) | - | pending |
 | S2 | (A7) | 继承 | | | ≤15min | 1f/30l/15min | 无(示例) | - | pending |
 
-### Phase 4: Testing & Verification
+> ### Phase 4: Testing & Verification
 <!-- 
   WHAT: Verify everything works and meets requirements.
   WHY: Catching issues early saves time. Document test results in progress.md.
@@ -384,7 +447,7 @@ Phase 1
 |----|------------|------------------------|-------------|---------|------|------|------|------|------|
 | S1 | (A6) <示例> | 继承 | | | ≤15min | 1f/30l/15min | 无 | - | pending |
 
-### Phase 5: Delivery
+> ### Phase 5: Delivery
 <!-- 
   WHAT: Final review and handoff to user.
   WHY: Ensures nothing is forgotten and deliverables are complete.
@@ -400,7 +463,7 @@ Phase 1
 - **Status:** pending
 - **Executor:** 主进程（例外理由:① git 编排+② 簿记——Rule 25.3 白名单）
 
-## 🛡 防倒退终检（交付/合并前强制）
+> ## 🛡 防倒退终检（交付/合并前强制）
 <!-- Rule 111（2026-11-20 task-antiregress-tplgov-20261120）：交付/合并前对照「📦 进度产出基线」逐项判定。对既有产出的删除/降级/替换须登记消费方影响评估且净效果≥0，否则 BLOCK（禁止拆东墙补西墙，[PROGRESS-REGRESSION] P0）。 -->
 | 检查项 | 判定方法（机器/可复核） | 证据锚 | 结果 |
 |--------|-------------------------|--------|------|
@@ -412,14 +475,14 @@ Phase 1
 
 > 净效果判据（Rule 111）：既有产出的删除/降级/替换须登记消费方影响评估且**净效果≥0**，否则 `BLOCK`（禁止拆东墙补西墙，`[PROGRESS-REGRESSION]`）。
 
-## 🔁 收尾回读梳理记录（Rule 84.14 — 迭代环留痕，交付前必填）
+> ## 🔁 收尾回读梳理记录（Rule 84.14 — 迭代环留痕，交付前必填）
 <!-- 每轮一行：轮次/发现/处置；连续一轮零新发现才可出 outcome（收敛出口，轮次不设上限）；
      发现面=需求↔目标↔执行↔验证↔知识五维互洽（偏移/遗漏/未利用知识） -->
 | 轮次 | 发现（偏移/遗漏/未利用知识） | 处置（修复动作+证据） |
 |------|------------------------------|----------------------|
 | 1    |                              |                      |
 
-## 🔀 隔离决策（冲突分析 — 实现类默认首选 worktree）
+> ## 🔀 隔离决策（冲突分析 — 实现类默认首选 worktree）
 <!-- 
   WHAT: check-conflicts.sh 扫描结果与工作树隔离决策。
   WHY: 本仓多为运行中基础设施(skills/hooks/config 被所有会话实时使用),直接改动可能使功能工作期间半残;
@@ -436,7 +499,7 @@ Phase 1
 
 > 契约详见 `/mnt/data/dev/task-planner-skill/skills/task-planner/references/worktree-isolation.md`（决策矩阵/生命周期/合并回合约/反模式）。
 
-## 📊 FMEA 预演（规划期 — v063 方法论引入，指针 /mnt/data/dev/task-planner-skill/skills/task-planner/references/methodology.md §R2）
+> ## 📊 FMEA 预演（规划期 — v063 方法论引入，指针 /mnt/data/dev/task-planner-skill/skills/task-planner/references/methodology.md §R2）
 
 <!--
   WHAT: 对每个 Phase 枚举失败模式，打 S(严重度)/O(频度)/D(探测难度) 各 1-10 分，RPN=S×O×D。
@@ -451,7 +514,7 @@ Phase 1
 
 **填写规则**：RPN>100 的 Phase → 兜底动作列必填（写清走 22.3 哪一档：改派/拆细/降档/主进程接管/AskUserQuestion）；RPN≤100 可留空。本表是规划期预演，执行期实际失败仍走 Rule 22.3 完整兜底链，两者不互相替代。（AskUser/呈报按 Rule 70 四要素）
 
-## 🔁 原生 Todo 同步（S1–S5 强制）
+> ## 🔁 原生 Todo 同步（S1–S5 强制）
 <!-- 
   WHAT: 计划文档 ↔ 原生 Todo（TodoWrite / Task 系统）的同步状态追踪。
   WHY: 计划文档是唯一事实源，Todo 是执行视图；不同步 = 执行视图丢失目标。
@@ -467,7 +530,7 @@ Phase 1
 
 > 契约详见 `/mnt/data/dev/task-planner-skill/skills/task-planner/references/todo-sync.md`（映射规则/工具选择/hook 响应协议/反模式）。
 
-## Key Questions
+> ## Key Questions
 <!-- 
   WHAT: Important questions you need to answer during the task.
   WHY: These guide your research and decision-making. Answer them as you go.
@@ -478,7 +541,7 @@ Phase 1
 1. [Question to answer]
 2. [Question to answer]
 
-## Decisions Made
+> ## Decisions Made
 <!-- 
   WHAT: Technical and design decisions you've made, with the reasoning behind them.
   WHY: You'll forget why you made choices. This table helps you remember and justify decisions.
@@ -490,7 +553,7 @@ Phase 1
 |----------|-----------|
 |          |           |
 
-## Errors Encountered
+> ## Errors Encountered
 <!-- 
   WHAT: Every error you encounter, what attempt number it was, and how you resolved it.
   WHY: Logging errors prevents repeating the same mistakes. This is critical for learning.
@@ -503,7 +566,7 @@ Phase 1
 |-------|---------|------------|---------------------------|
 |       | 1       |            | → progress.md Error Log   |
 
-## Notes
+> ## Notes
 <!-- 
   REMINDERS:
   - Update phase status as you progress: pending → in_progress → complete
@@ -515,7 +578,7 @@ Phase 1
 - Re-read this plan before major decisions (attention manipulation)
 - Log ALL errors - they help avoid repetition
 
-## 🚨 Drift Log（漂移检测记录）
+> ## 🚨 Drift Log（漂移检测记录）
 <!-- 
   WHEN: 每次派发 drift-checker 偏移检查（Rule 61 载体）后追加一行记录
   FORMAT: | timestamp | 结果 | VC条目 | 结论 |
@@ -524,7 +587,7 @@ Phase 1
 |------|---------|--------|------|
 |      |             |        |      |
 
-## 📦 Batch Report（批量处理质量门控 — Rule 18.6,批量任务必填）
+> ## 📦 Batch Report（批量处理质量门控 — Rule 18.6,批量任务必填）
 <!-- 
   WHEN: chain_mode: fan-out 或 批量操作 ≥5 单元时必填;纯单次任务可删除整个区块
   WHY: 批量操作禁止以牺牲质量/准确性为代价(Rule 18);前置 3 问 + 双采样抽检 + 失败率熔断的落盘证据
@@ -543,7 +606,7 @@ Phase 1
 | `pre_check` | n/a（非批量任务；批量时填 Q1:否/Q2:有/Q3:能） |
 | `rollback_point` | n/a（非批量任务；批量时填回滚点，为空 → 禁止批量） |
 
-## 📊 委派统计（Rule 25.4 — 终验前必填）
+> ## 📊 委派统计（Rule 25.4 — 终验前必填）
 <!-- 
   WHAT: 本计划子代理 vs 主进程的执行分布统计。
   WHY: 子代理占比需要可见反馈闭环;委派率 < config.json#delegation_rate_floor(默认 0.7)或含白名单外理由 → outcome 最高 PARTIAL(白名单见 critical-rules.md Rule 25.3)。
@@ -558,7 +621,7 @@ Phase 1
 | 最大并行宽度（Rule 96.5） | （并行组数 / 最宽组宽,如 2 组 / 最宽 3） |
 | 串行化例外理由（Rule 96.4） | （逐组一句话;无则写 none） |
 
-## 🔗 Subagent Handoff 登记表（Rule 22.5 必填）
+> ## 🔗 Subagent Handoff 登记表（Rule 22.5 必填）
 <!--
   WHEN: 每次 Agent() 派发前填一行;子代理返回 30s 内主进程必须 Read 实际产出 + 紧邻 Edit findings.md 回填结论(「findings 落点」列记段落锚点),两动作完成才在「备注」列勾 verify_done;failed/timeout 行必须回填 checkpoint 路径列(Rule 22.8.4)
   WHY: 子代理规模限制 + 交接文件保障(Rule 22);findings 回填绑定(Rule 19.1/22.5)防止结论只留会话记忆
@@ -574,11 +637,11 @@ Phase 1
 | 2 | | | | | | | | | - / 0 / ☐ |
 | 3 | | | | | | | | | - / 0 / ☐ |
 
-## 🔗 Chain 区块交接配置（可选）
+> ## 🔗 Chain 区块交接配置（可选）
 
 <!-- 仅多 skill 接力任务填写（如：调研→创作→发布）。单 skill 任务可删除此整个区块。 -->
 
-### Chain 模式
+> ### Chain 模式
 
 | 字段 | 值 |
 |------|-----|
@@ -586,7 +649,7 @@ Phase 1
 | **current_block** | Block 1 |
 | **handoff_on_complete** | ✅ 是 / ❌ 否 |
 
-### Block 1: [本块名称]（当前块）
+> ### Block 1: [本块名称]（当前块）
 
 | 字段 | 值 |
 |------|-----|
@@ -595,7 +658,7 @@ Phase 1
 | **passes_to** | Block 2: `[交接产物路径]` |
 | **status** | in_progress / pending / complete |
 
-### Block 2: [下游块名称]
+> ### Block 2: [下游块名称]
 
 | 字段 | 值 |
 |------|-----|
@@ -606,7 +669,7 @@ Phase 1
 
 <!-- 追加 Block N 时使用相同结构 -->
 
-### 🔗 Handoff 追踪表
+> ### 🔗 Handoff 追踪表
 
 | Block | 状态 | 交接产物路径 | 验证命令 | 实际完成时间 |
 |-------|------|------------|---------|-------------|
@@ -616,15 +679,15 @@ Phase 1
 ---
 <!-- ★ Block 分隔符：每个独立交接区块下方用 --- 分隔，格式如下 -->
 <!--
-### Block 2: [名称]
-## Goal
+> ### Block 2: [名称]
+> ## Goal
 ...
-## Phases
+> ## Phases
 ...
 （复制完整 task_plan 结构，仅包含本 block 的 Phase 和 VC）
 -->
 
-## 🔁 模板感知
+> ## 🔁 模板感知
 <!-- template_type: general -->
 <!-- task-v096 P2-S2: 运行时追加区块（非模板本体）; unknown=显式类型 mini 不在白名单, 落 general 兜底; 已知 16 类类型不产生本区块;
      上方注释行为 check-template-type 第三形态机读标记（general 恒合法, gate exit 0）, 同时完成 Rule 34.3② 预登记 -->
