@@ -20,7 +20,7 @@
 #   git-baseline.sh snapshot  <plan-dir> [--force] [--late] [--repo <path>]
 #   git-baseline.sh checkpoint <plan-dir> --label <id> [--repo <path>]
 #   git-baseline.sh diff      <plan-dir> [--final] [--from <sha|label>] [--scope <file>] [--repo <path>]
-#   git-baseline.sh dispose   <plan-dir> --file <path> --state retained|authorized|restored|fixed --evidence "<text>" [--repo <path>]
+#   git-baseline.sh dispose   <plan-dir> --file <path> --state retained|authorized|restored|fixed|volatile --evidence "<text>" [--repo <path>]
 #   git-baseline.sh restore   <plan-dir> (--file <path> | --all) [--from <sha>] [--repo <path>]
 #   git-baseline.sh status    <plan-dir> [--repo <path>]
 #
@@ -46,7 +46,7 @@ usage() {
     '  checkpoint --label <id>' \
     '  diff       [--final] [--from <sha|label>] [--scope <file>]' \
     '  manifest   (只读输出/重生成 .diff-manifest.json，等价 diff --final 的 manifest 部分)' \
-    '  dispose    --file <path> --state retained|authorized|restored|fixed --evidence "<text>"' \
+    '  dispose    --file <path> --state retained|authorized|restored|fixed|volatile --evidence "<text>"  (volatile: 机器生成状态快照值抖动的窄口)' \
     '  restore    (--file <path> | --all) [--from <sha>]' \
     '  status' >&2
   exit 1
@@ -192,13 +192,19 @@ fi
 
 # 本工具自己的机器证据（sidecar/报告）不参与基线/差异比对：它们由本命令反复改写，
 # 若纳入 diff 会self-referential 产生无意义的删除行并让每次 diff 恒 FAIL。
+# [2026-11-30] 扩面：框架自产物（planctl .history/** 分卷裁旧、规范基线门重写 .spec-*final/baseline.json、
+# sync-todos --index 全量重生成 plans/INDEX.md）属同类 self-referential 噪音，按相同原则排除；
+# 粒度只限这几类，禁止排除 plans/** 整目录。
 EXCLUDE_PATHSPECS=()
 case "$plan_dir" in
   "$repo")
-    EXCLUDE_PATHSPECS+=(':(exclude).git-baseline.json' ':(exclude).git-baseline-report.md' ':(exclude).diff-manifest.json') ;;
+    EXCLUDE_PATHSPECS+=(':(exclude).git-baseline.json' ':(exclude).git-baseline-report.md' ':(exclude).diff-manifest.json' ':(exclude).history/**' ':(exclude).spec-final.json' ':(exclude).spec-baseline.json') ;;
   "$repo"/*)
     rel_plan="${plan_dir#$repo/}"
-    EXCLUDE_PATHSPECS+=(":(exclude)${rel_plan}/.git-baseline.json" ":(exclude)${rel_plan}/.git-baseline-report.md" ":(exclude)${rel_plan}/.diff-manifest.json") ;;
+    EXCLUDE_PATHSPECS+=(":(exclude)${rel_plan}/.git-baseline.json" ":(exclude)${rel_plan}/.git-baseline-report.md" ":(exclude)${rel_plan}/.diff-manifest.json" ":(exclude)${rel_plan}/.history/**" ":(exclude)${rel_plan}/.spec-final.json" ":(exclude)${rel_plan}/.spec-baseline.json")
+    case "$rel_plan" in
+      plans/*) EXCLUDE_PATHSPECS+=(':(exclude)plans/INDEX.md') ;;
+    esac ;;
 esac
 
 # ─────────────────────────── sidecar 原子写入 ───────────────────────────
@@ -540,6 +546,28 @@ validate_disposal() { # validate_disposal <path> <state> <evidence> [mkitems: �
       git -C "$repo" diff --quiet "$sha" -- "$p" 2>/dev/null || rc=$?
       [ "$rc" -eq 0 ] || { DREASON="当前内容与基线不一致"; return 1; }
       return 0 ;;
+    volatile)
+      # 窄口：仅用于机器生成状态快照（如 .spec-final.json）的值抖动。四条同时满足才放行：
+      # (1) 路径 .json；(2) evidence 逐字等于该 path 某条 deleted verbatim；(3) 旧内容 jq -S keys 可解析；
+      # (4) 当前文件 jq -S keys 可解析且顶层键集完全相同（值抖动放行，增删字段拒绝）。
+      local dverbs vmatch old_keys new_keys
+      case "$p" in *.json) ;; *) DREASON="volatile 仅允许 .json 路径"; return 1 ;; esac
+      [ -n "$evidence" ] || { DREASON="evidence 为空"; return 1; }
+      dverbs="$(jq -r --arg p "$p" '.last_diff.items[]? | select(.kind=="deleted" and .path==$p) | .verbatim' "$sidecar" 2>/dev/null || true)"
+      [ -n "$dverbs" ] || { DREASON="无 deleted verbatim 可匹配"; return 1; }
+      vmatch=0
+      while IFS= read -r seg2; do
+        [ -n "$seg2" ] || continue
+        if [ "$evidence" = "$seg2" ]; then vmatch=1; break; fi
+      done <<< "$dverbs"
+      [ "$vmatch" -eq 1 ] || { DREASON="evidence 未逐字命中 deleted verbatim"; return 1; }
+      old_keys="$(printf '%s' "$evidence" | jq -S -c 'keys' 2>/dev/null)" \
+        || { DREASON="旧内容 jq -S keys 解析失败"; return 1; }
+      [ -f "${repo}/${p}" ] || { DREASON="当前文件不存在: $p"; return 1; }
+      new_keys="$(jq -S -c 'keys' "${repo}/${p}" 2>/dev/null)" \
+        || { DREASON="当前文件 jq -S keys 解析失败"; return 1; }
+      [ "$old_keys" = "$new_keys" ] || { DREASON="顶层键集不同: old=${old_keys} new=${new_keys}"; return 1; }
+      return 0 ;;
     *) DREASON="非法 state: $state"; return 1 ;;
   esac
 }
@@ -679,8 +707,8 @@ emit_diff_audit_manifest() {
     numf="$(mktemp "${TMPDIR:-/tmp}/git-baseline-mnum.XXXXXX")" || numf=""
     if [ -n "$nsf" ] && [ -n "$numf" ]; then
       CLEANUP_DIRS+=("$nsf" "$numf")
-      git -C "$rr" diff --name-status -M -z "$ft" "$ct" > "$nsf" 2>/dev/null || true
-      git -C "$rr" diff --numstat -M -z "$ft" "$ct" > "$numf" 2>/dev/null || true
+      git -C "$rr" diff --name-status -M -z "$ft" "$ct" -- . "${EXCLUDE_PATHSPECS[@]}" > "$nsf" 2>/dev/null || true
+      git -C "$rr" diff --numstat -M -z "$ft" "$ct" -- . "${EXCLUDE_PATHSPECS[@]}" > "$numf" 2>/dev/null || true
       local -A _MA=() _MD=() _MB=()
       local rec a d p rest oldp
       while IFS= read -r -d '' rec; do
@@ -748,7 +776,7 @@ emit_diff_audit_manifest() {
   # Collect deleted lines from diff (unified=0, only - lines excluding ---)
   # We scan per-file deleted text; easier to use git diff -U0 and parse.
   local raw_del
-  raw_del="$(git -C "$rr" diff -U0 -M "$ft" "$ct" -- 2>/dev/null || true)"
+  raw_del="$(git -C "$rr" diff -U0 -M "$ft" "$ct" -- . "${EXCLUDE_PATHSPECS[@]}" 2>/dev/null || true)"
 
   local -a HIT_KW=() HIT_SRC=() HIT_EX=()
   local -A HIT_SEEN=()  # dedupe by kw@src@excerpt
@@ -937,8 +965,8 @@ cmd_diff() {
   td="$(mktemp -d "${TMPDIR:-/tmp}/git-baseline-diff.XXXXXX")" || die 2 "mktemp 失败"
   CLEANUP_DIRS+=("$td")
   ns="${td}/ns"; num="${td}/num"
-  git -C "$repo" diff --name-status -M -z "$FROM_TREE" "$cur_tree" > "$ns" || die 2 "git diff --name-status 失败"
-  git -C "$repo" diff --numstat -M -z "$FROM_TREE" "$cur_tree" > "$num" || die 2 "git diff --numstat 失败"
+  git -C "$repo" diff --name-status -M -z "$FROM_TREE" "$cur_tree" -- . "${EXCLUDE_PATHSPECS[@]}" > "$ns" || die 2 "git diff --name-status 失败"
+  git -C "$repo" diff --numstat -M -z "$FROM_TREE" "$cur_tree" -- . "${EXCLUDE_PATHSPECS[@]}" > "$num" || die 2 "git diff --numstat 失败"
 
   declare -a F_STATUS=() F_PATH=() F_OLD=() F_ADD=() F_DEL=() F_BIN=() F_DL=() F_OOS=() F_OK=()
   declare -A N_ADD=() N_DEL=() N_BIN=()
@@ -1262,7 +1290,7 @@ cmd_manifest() {
 cmd_dispose() {
   require_sidecar_repo
   [ -n "$state_arg" ] || die 1 "dispose 需 --state"
-  case "$state_arg" in retained|authorized|restored|fixed) ;; *) die 1 "非法 --state: $state_arg" ;; esac
+  case "$state_arg" in retained|authorized|restored|fixed|volatile) ;; *) die 1 "非法 --state: $state_arg" ;; esac
   [ -n "$evidence_arg" ] || die 1 "dispose 需 --evidence"
   [ "${#RESTORE_FILES[@]}" -gt 0 ] || die 1 "dispose 需 --file"
   local p

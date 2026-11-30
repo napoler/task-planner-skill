@@ -166,5 +166,60 @@ printf '## Actions\n- 接口不可用，跳过 [avail:api]\n' > "$P12/progress.m
 run_gate "$P12" --enforce
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A7'; then ok 18 "REACHABLE 却称不可用 → FAIL A7"; else bad 18 "A7 未触发 rc=$RC"; fi
 
+# ── AC-19/20 回复面扫描（Stop stdin 早捕获 + EXIT trap，早退路径回归）──────────
+# 约束：夹具必须位于 mktemp 下的 plans/<task>/ 形态（触发 probe 写入），不得写仓库 examples/。
+RSP_ROOT="$WORK/plans-rsp"
+RSP_PLAN="$RSP_ROOT/plans/t1"
+mkdir -p "$RSP_PLAN"
+cat > "$RSP_PLAN/task_plan.md" <<'MD'
+# Task Plan
+## Phase 1: fixture
+- **Status:** complete
+MD
+cat > "$RSP_PLAN/progress.md" <<'MD'
+## Actions
+- 本会话浏览器 attach 失败，已改用 WebFetch 替代 [avail:browser-iab]
+MD
+python3 - "$RSP_PLAN/plan-state.json" <<'PY'
+import json, sys
+doc = {
+  "schema_version": 1, "task_id": "t1", "plan_tier": "standard", "execution_lane": "L1",
+  "created_at": "2026-12-01T00:00:00Z", "updated_at": "2026-12-01T00:00:00Z",
+  "requirements": [], "goals": [], "vcs": [], "phases": [], "findings": [], "audits": [],
+  "delegations": [], "tags": [],
+  "evidence_faces": [{
+    "face": "availability", "target": "browser-iab",
+    "method": "playwright attach --check",
+    "anchor": "rc=1;ts=2026-12-01T00:00:00Z;scope=session;out_sha=deadbeef;out_lines=1",
+    "status": "UNREACHABLE"
+  }]
+}
+open(sys.argv[1], "w", encoding="utf-8").write(json.dumps(doc, ensure_ascii=False))
+PY
+
+# AC-19：负例——回复无锚，早退路径仍须写 probe 且输出 [avail-response] WARN
+rm -f "$RSP_PLAN/.stop-payload-probe"
+out19="$(printf '{"response":"浏览器不可用"}' | bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"; rc19=$?
+probe19=""
+[ -f "$RSP_PLAN/.stop-payload-probe" ] && probe19="$(cat "$RSP_PLAN/.stop-payload-probe")"
+if printf '%s' "$out19" | grep -q '\[avail-response\] WARN' \
+   && printf '%s' "$probe19" | grep -qE '^key=response len=[0-9]+'; then
+  ok 19 "早退路径仍写 probe+WARN（${probe19} rc=$rc19）"
+else
+  bad 19 "early-exit probe/WARN 缺失 rc=$rc19 probe=[$probe19] out=$(printf '%s' "$out19" | tail -2 | tr '\n' ' ')"
+fi
+
+# AC-20：正例——回复带锚，不得出现 [avail-response] WARN，但 probe 仍写入
+rm -f "$RSP_PLAN/.stop-payload-probe"
+out20="$(printf '{"response":"本会话浏览器 attach 失败 [avail:browser-iab]"}' | bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"; rc20=$?
+probe20=""
+[ -f "$RSP_PLAN/.stop-payload-probe" ] && probe20="$(cat "$RSP_PLAN/.stop-payload-probe")"
+if ! printf '%s' "$out20" | grep -q '\[avail-response\] WARN' \
+   && printf '%s' "$probe20" | grep -qE '^key=response len=[0-9]+'; then
+  ok 20 "锚定正例无 WARN 且 probe ${probe20}"
+else
+  bad 20 "anchored response 异常 rc=$rc20 probe=[$probe20] has_warn=$(printf '%s' "$out20" | grep -c '\[avail-response\] WARN' || true)"
+fi
+
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
