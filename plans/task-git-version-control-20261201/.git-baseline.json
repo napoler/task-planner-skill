@@ -18,19 +18,474 @@
   "checkpoints": [],
   "files": [],
   "last_diff": {
-    "at": "",
-    "from_ref": "",
-    "report": "",
-    "added": 0,
-    "modified": 0,
-    "deleted": 0,
-    "out_of_scope": 0,
-    "deleted_lines": 0,
+    "at": "2026-11-30T21:55:58Z",
+    "from_ref": "baseline",
+    "report": "/mnt/data/dev/task-planner-skill/plans/task-git-version-control-20261201/.git-baseline-report.md",
+    "added": 4,
+    "modified": 14,
+    "deleted": 2,
+    "out_of_scope": 2,
+    "deleted_lines": 6858,
     "unresolved": 0,
     "mustkeep_lost": 0,
-    "items": []
+    "items": [
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": ".claude/settings.local.json\t382\t2026-08-08 12:11\tjson"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": ".gitignore\t1231\t2026-11-05 09:48\t"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": ".inventory.tsv.tmp.Be3hGF\t0\t1970-01-01 00:00\tBe3hGF"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": ".inventory.tsv.tmp.xhei8G\t0\t2026-11-26 16:15\txhei8G"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": ".video_agent/plugin_root\t81\t2026-11-09 06:01\t"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "AGENTS.md\t11376\t2026-11-26 12:33\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "CHANGELOG.md\t58672\t2026-11-25 23:32\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "CLAUDE.md\t6972\t2026-11-24 23:33\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "CONTRIBUTING.md\t6738\t2026-10-06 04:51\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "CONTRIBUTING_zh.md\t6699\t2026-10-06 04:51\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "INSTALL_zh.md\t14315\t2026-10-19 00:37\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "LICENSE\t35149\t2026-08-08 11:21\t"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "README_zh.md\t17058\t2026-11-24 23:33\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "RETRIEVAL_EXCLUDE.md\t1339\t2026-11-22 19:49\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "docs/context-engineering-gap-analysis-20261124.md\t28504\t2026-11-24 08:03\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "docs/frontmatter-linter-skill-tier-proposal.md\t4869\t2026-11-22 18:36\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "docs/langchain-finetune-context-research-20261124.md\t24103\t2026-11-24 08:04\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "docs/planning-with-files-comparison-20261124.md\t45785\t2026-11-24 07:02\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "docs/superpowers/specs/2026-11-25-task-cleanup-alignment-design.md\t5659\t2026-11-24 21:12\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": ".inventory.tsv",
+        "verbatim": "examples/full-workflow.md\t6702\t2026-10-08 23:33\tmd"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/findings.md",
+        "verbatim": "- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T21:43:27Z"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/plan-state.json",
+        "verbatim": "  \"updated_at\": \"2026-11-30T21:43:27Z\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/progress.md",
+        "verbatim": "- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T21:43:27Z"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/task_plan.md",
+        "verbatim": "- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T21:43:27Z"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-canon-lock-option-legality-20261201/verification.md",
+        "verbatim": "- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T21:43:27Z"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/.plan-attestation",
+        "verbatim": "plan_sha256=a0c616178e7b30628fcb15c7d1b89275c3f2e7e3dbd90779c691c551ec5c74a2"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/.plan-attestation",
+        "verbatim": "attested_at=2026-12-01T05:44:59+08:00"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/.plan-attestation",
+        "verbatim": "state_sha256=ed105638fcf401aaf5c2626986413e8e917bdb5e0d0e460f049a9b6773df0b14"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/findings.md",
+        "verbatim": "- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:43:58Z"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/plan-state.json",
+        "verbatim": "  \"updated_at\": \"2026-11-30T21:43:58Z\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/plan-state.json",
+        "verbatim": "      \"status\": \"pending\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/plan-state.json",
+        "verbatim": "      \"started\": \"\""
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/plan-state.json",
+        "verbatim": "      \"status\": \"pending\","
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/plan-state.json",
+        "verbatim": "      \"started\": \"\""
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:43:58Z"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "| P0 | pending |  |"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "| P1 | pending |  |"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "- **Status:** pending"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "- **Started:** "
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "  - （本任务暂无动作记录）"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "- **Status:** pending"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "- **Started:** "
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/progress.md",
+        "verbatim": "  - （本任务暂无动作记录）"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/task_plan.md",
+        "verbatim": "- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:43:58Z"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/task_plan.md",
+        "verbatim": "| P0 | pending | S1, S2 | VC1, VC2 | 安全网与可恢复性盘点 |  |  |"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/task_plan.md",
+        "verbatim": "| P1 | pending | S3, S4, S5, S6 | VC1, VC8 | 存量分批提交 |  |  |"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/task_plan.md",
+        "verbatim": "- **Status:** pending"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/task_plan.md",
+        "verbatim": "- **Started:** "
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/task_plan.md",
+        "verbatim": "- **Status:** pending"
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/task_plan.md",
+        "verbatim": "- **Started:** "
+      },
+      {
+        "kind": "deleted",
+        "path": "plans/task-git-version-control-20261201/verification.md",
+        "verbatim": "- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:43:58Z"
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "{"
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "  \"schema_version\": 1,"
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "  \"updated_at\": \"2026-11-26T21:05:21Z\","
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "  \"items\": ["
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "    {"
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "      \"id\": \"TODO-0001\","
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "      \"status\": \"open\","
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "      \"priority\": \"normal\","
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "      \"title\": \"蒸馏 Comet Eval 双 Agent 评估机制（被测 Agent+用户模拟 Agent 决策点回放，隔离环境跑真实任务评分）进 task-planner\","
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "      \"detail\": \"来源 task-boundary-advance-20261127 D4 裁决：核心对标已落地（边界门+推进门），Eval 属独立任务；锚 docs.comet.rpamis.com/zh/eval/quickstart\","
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "      \"source\": {"
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "        \"type\": \"task\","
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "        \"plan_id\": \"\","
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "        \"ref\": \"\","
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "        \"session_id\": \"\""
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "      },"
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "      \"tags\": ["
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "        \"comet-backlog\""
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "      ],"
+      },
+      {
+        "kind": "deleted",
+        "path": "todo.json.bak",
+        "verbatim": "      \"created_at\": \"2026-11-26T21:05:20Z\","
+      }
+    ]
   },
-  "disposal": [],
+  "disposal": [
+    {
+      "path": ".inventory.tsv",
+      "state": "authorized",
+      "evidence": "decisions:D3|用户原话:乱七八糟的改完之后不提交",
+      "at": "2026-11-30T21:52:55Z",
+      "ok": true
+    },
+    {
+      "path": "todo.json.bak",
+      "state": "authorized",
+      "evidence": "decisions:D3|用户原话:乱七八糟的改完之后不提交",
+      "at": "2026-11-30T21:52:55Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-git-version-control-20261201/.plan-attestation",
+      "state": "authorized",
+      "evidence": "decisions:D1|用户原话:通过Git遇到问题修改",
+      "at": "2026-11-30T21:52:56Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-git-version-control-20261201/findings.md",
+      "state": "authorized",
+      "evidence": "decisions:D1|用户原话:通过Git遇到问题修改",
+      "at": "2026-11-30T21:52:56Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-git-version-control-20261201/plan-state.json",
+      "state": "authorized",
+      "evidence": "decisions:D1|用户原话:通过Git遇到问题修改",
+      "at": "2026-11-30T21:52:56Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-git-version-control-20261201/progress.md",
+      "state": "authorized",
+      "evidence": "decisions:D1|用户原话:通过Git遇到问题修改",
+      "at": "2026-11-30T21:52:57Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-git-version-control-20261201/task_plan.md",
+      "state": "authorized",
+      "evidence": "decisions:D1|用户原话:通过Git遇到问题修改",
+      "at": "2026-11-30T21:52:57Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-git-version-control-20261201/verification.md",
+      "state": "authorized",
+      "evidence": "decisions:D1|用户原话:通过Git遇到问题修改",
+      "at": "2026-11-30T21:52:57Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-git-version-control-20261201/.git-baseline.json",
+      "state": "authorized",
+      "evidence": "decisions:D1|用户原话:通过Git遇到问题修改",
+      "at": "2026-11-30T21:52:57Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-canon-lock-option-legality-20261201/findings.md",
+      "state": "authorized",
+      "evidence": "decisions:D3|用户原话:乱七八糟的改完之后不提交",
+      "at": "2026-11-30T21:53:47Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-canon-lock-option-legality-20261201/plan-state.json",
+      "state": "authorized",
+      "evidence": "decisions:D3|用户原话:乱七八糟的改完之后不提交",
+      "at": "2026-11-30T21:53:53Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-canon-lock-option-legality-20261201/progress.md",
+      "state": "authorized",
+      "evidence": "decisions:D3|用户原话:乱七八糟的改完之后不提交",
+      "at": "2026-11-30T21:53:53Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-canon-lock-option-legality-20261201/task_plan.md",
+      "state": "authorized",
+      "evidence": "decisions:D3|用户原话:乱七八糟的改完之后不提交",
+      "at": "2026-11-30T21:53:53Z",
+      "ok": true
+    },
+    {
+      "path": "plans/task-canon-lock-option-legality-20261201/verification.md",
+      "state": "authorized",
+      "evidence": "decisions:D3|用户原话:乱七八糟的改完之后不提交",
+      "at": "2026-11-30T21:53:54Z",
+      "ok": true
+    }
+  ],
   "auth_anchor": {
     "at": "2026-11-30T21:45:12Z",
     "decisions": [

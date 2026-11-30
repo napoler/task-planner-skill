@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-11-30T21:15:01Z",
-  "updated_at": "2026-11-30T21:41:31Z",
+  "updated_at": "2026-11-30T22:07:20Z",
   "requirements": [
     {
       "id": "R1",
@@ -161,7 +161,7 @@
     {
       "id": "P0",
       "name": "安全网与可恢复性盘点",
-      "status": "pending",
+      "status": "complete",
       "s_units": [
         "S1",
         "S2"
@@ -171,12 +171,12 @@
         "VC2"
       ],
       "tags": [],
-      "started": ""
+      "started": "2026-11-30T21:45:49Z"
     },
     {
       "id": "P1",
       "name": "存量分批提交",
-      "status": "pending",
+      "status": "complete",
       "s_units": [
         "S3",
         "S4",
@@ -188,12 +188,12 @@
         "VC8"
       ],
       "tags": [],
-      "started": ""
+      "started": "2026-11-30T21:55:15Z"
     },
     {
       "id": "P2",
       "name": "机制固化",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S7",
         "S8",
@@ -210,7 +210,7 @@
         "VC8"
       ],
       "tags": [],
-      "started": ""
+      "started": "2026-11-30T22:07:17Z"
     },
     {
       "id": "P3",
@@ -230,7 +230,38 @@
       "started": ""
     }
   ],
-  "findings": [],
+  "findings": [
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=27 must=2 ref=25 at=2026-11-30T21:41:31Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F1",
+      "text": "工作树未提交 47 条（34 plans / 10 .zcode / todo.json+bak / .inventory.tsv）；plans 96M、6192 文件；.history 46 目录且其中 547 文件已被 git 跟踪，故不做忽略/untrack（避免半口径），维持原状入库。",
+      "source": "git status --porcelain; find/du; git ls-files plans/*/.history/*",
+      "tags": []
+    },
+    {
+      "id": "F2",
+      "text": "已有影子基线 17 条 refs/task-baseline、6 条 refs/task-checkpoint，均可用 git show/restore 恢复；但无入口文档，用户不可发现。git fsck --unreachable 90s 超时未完成（96MB 仓）。",
+      "source": "git for-each-ref refs/task-baseline refs/task-checkpoint; timeouts",
+      "tags": []
+    },
+    {
+      "id": "F3",
+      "text": "制度文本其实齐全：Rule 27（Phase 级提交、禁 add -A）、Rule 90（首尾双提交）、Rule 101（开工基线+合并收口）、workflow 步骤 4.5 已写 S-unit 即 commit；11-22 task-git-rework-guard 也已 COMPLETE 并提交 95 文件。缺口是运行时无强制/无真实提交动作，新的 100+ 计划又堆积。",
+      "source": "critical-rules-discipline-part05/08/11; plan-workflow-part02:5-7; memory git-rework-guard-20261122",
+      "tags": []
+    },
+    {
+      "id": "F4",
+      "text": "分批提交后 git status 仅剩他会话写入的 1 个 .history 临时文件（plans/task-canon-lock-.../.plan-state-*.tmp），非本任务范围，不提交不删除。",
+      "source": "git status --porcelain",
+      "tags": []
+    }
+  ],
   "audits": [],
   "delegations": [],
   "tags": [],
@@ -287,6 +318,11 @@
       "id": "D6",
       "decision": "SPEC-01 消费：所有新增提交/回滚机制以真实 git 提交为判据，影子 ref 不计入交付证据",
       "rationale": "用户 R1-R5 要求可回退、可管理；影子提交 git log 不可见，不能满足"
+    },
+    {
+      "id": "D7",
+      "decision": "drift_exempt：P1 仅执行用户已裁决的分批提交（纯 Git 操作、无新增实现），漂移风险面为零；P2 完成后统一再跑 drift-checker",
+      "rationale": "Rule 64.2 允许登记 drift_exempt；P0 已由 drift-checker 判定 ALIGNED（subagent-state/001-drift-checker.md）"
     }
   ],
   "spec_baseline": [
@@ -319,26 +355,26 @@
       "id": "SRC-1",
       "verbatim": "AGENTS.md",
       "anchor": "agents",
-      "rule": "pending",
       "cls": "must",
       "origin": "agents",
       "sha": "2196c995ded1",
+      "disposition": "na",
+      "fallback_reason": "AGENTS.md 为项目指令载体；本任务不修改其条款，仅新增 Git 提交机制，故不设 SPEC 断言",
+      "rule": "",
       "dimension": "",
-      "disposition": "pending",
-      "fallback_reason": "",
       "tags": []
     },
     {
       "id": "SRC-2",
       "verbatim": "CLAUDE.md",
-      "anchor": "agents",
-      "rule": "pending",
+      "anchor": "claude",
       "cls": "must",
-      "origin": "agents",
-      "sha": "98fa7516b74c",
+      "origin": "claude",
+      "sha": "",
+      "disposition": "na",
+      "fallback_reason": "CLAUDE.md 为机制说明；本任务不改其内容，无新增硬约束",
+      "rule": "",
       "dimension": "",
-      "disposition": "pending",
-      "fallback_reason": "",
       "tags": []
     },
     {
@@ -665,6 +701,30 @@
       "disposition": "pending",
       "fallback_reason": "",
       "tags": []
+    },
+    {
+      "id": "NA-01",
+      "verbatim": "AGENTS.md 不适用于本任务：未修改项目指令条款，仅新增 Git 提交/恢复机制",
+      "anchor": "AGENTS.md",
+      "disposition": "na",
+      "fallback_reason": "未修改 AGENTS.md 条款，无对应硬约束需断言",
+      "src": "SRC-1",
+      "rule": "",
+      "sha": "",
+      "dimension": "",
+      "tags": []
+    },
+    {
+      "id": "NA-02",
+      "verbatim": "CLAUDE.md 不适用于本任务：未修改机制说明内容，无新增硬约束",
+      "anchor": "CLAUDE.md",
+      "disposition": "na",
+      "fallback_reason": "未修改 CLAUDE.md 内容，无对应硬约束需断言",
+      "src": "SRC-2",
+      "rule": "",
+      "sha": "",
+      "dimension": "",
+      "tags": []
     }
   ],
   "progress_baseline": [
@@ -910,6 +970,32 @@
         "VC3"
       ],
       "tags": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "phase": "P0",
+      "text": "打安全锚 tag/branch backup/pre-git-sync-20261201 @8138ef9e；完成可恢复性盘点 recovery-inventory.md（17 基线+6 检查点+46 .history+fsck 未完成声明）",
+      "at": "2026-12-01T05:45:00+08:00"
+    },
+    {
+      "id": "A2",
+      "phase": "P1",
+      "text": "存量分批提交：批1 d31acf6d plans/ 810 文件 + tag sync/20261201-plans；批2 d76152b7 .zcode/plans+todo.json + tag sync/20261201-runtime；批3 .inventory.tsv/todo.json.bak 移入 trash/20261201-git-sync（不破坏性删除）",
+      "at": "2026-12-01T05:58:00+08:00"
+    },
+    {
+      "id": "A3",
+      "phase": "P1",
+      "text": "B11 复核 PASS（unresolved=0）：difference 含他会话在途文件 5 个，已按授权锚登记为 authorized（不提交不改写）；本计划自身簿记按 D1 授权",
+      "at": "2026-12-01T06:10:00+08:00"
+    },
+    {
+      "id": "A4",
+      "phase": "P2",
+      "text": "worktree wt/task-git-version-control-20261201 内实现：git-baseline commit/recover、plan-commit.sh、planctl phase-done 提交门、config.git_commit_gate、SessionStart carryover、Rule 27.7/90.8、todo-sync B10、README/CONTRIBUTING、selftest-git-commit.sh",
+      "at": "2026-12-01T06:30:00+08:00"
     }
   ]
 }

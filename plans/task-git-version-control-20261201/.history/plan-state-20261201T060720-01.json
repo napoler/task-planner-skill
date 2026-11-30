@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-11-30T21:15:01Z",
-  "updated_at": "2026-11-30T21:38:42Z",
+  "updated_at": "2026-11-30T22:07:17Z",
   "requirements": [
     {
       "id": "R1",
@@ -161,7 +161,7 @@
     {
       "id": "P0",
       "name": "安全网与可恢复性盘点",
-      "status": "pending",
+      "status": "complete",
       "s_units": [
         "S1",
         "S2"
@@ -171,12 +171,12 @@
         "VC2"
       ],
       "tags": [],
-      "started": ""
+      "started": "2026-11-30T21:45:49Z"
     },
     {
       "id": "P1",
       "name": "存量分批提交",
-      "status": "pending",
+      "status": "complete",
       "s_units": [
         "S3",
         "S4",
@@ -188,12 +188,12 @@
         "VC8"
       ],
       "tags": [],
-      "started": ""
+      "started": "2026-11-30T21:55:15Z"
     },
     {
       "id": "P2",
       "name": "机制固化",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S7",
         "S8",
@@ -210,7 +210,7 @@
         "VC8"
       ],
       "tags": [],
-      "started": ""
+      "started": "2026-11-30T22:07:17Z"
     },
     {
       "id": "P3",
@@ -230,7 +230,38 @@
       "started": ""
     }
   ],
-  "findings": [],
+  "findings": [
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=27 must=2 ref=25 at=2026-11-30T21:41:31Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F1",
+      "text": "工作树未提交 47 条（34 plans / 10 .zcode / todo.json+bak / .inventory.tsv）；plans 96M、6192 文件；.history 46 目录且其中 547 文件已被 git 跟踪，故不做忽略/untrack（避免半口径），维持原状入库。",
+      "source": "git status --porcelain; find/du; git ls-files plans/*/.history/*",
+      "tags": []
+    },
+    {
+      "id": "F2",
+      "text": "已有影子基线 17 条 refs/task-baseline、6 条 refs/task-checkpoint，均可用 git show/restore 恢复；但无入口文档，用户不可发现。git fsck --unreachable 90s 超时未完成（96MB 仓）。",
+      "source": "git for-each-ref refs/task-baseline refs/task-checkpoint; timeouts",
+      "tags": []
+    },
+    {
+      "id": "F3",
+      "text": "制度文本其实齐全：Rule 27（Phase 级提交、禁 add -A）、Rule 90（首尾双提交）、Rule 101（开工基线+合并收口）、workflow 步骤 4.5 已写 S-unit 即 commit；11-22 task-git-rework-guard 也已 COMPLETE 并提交 95 文件。缺口是运行时无强制/无真实提交动作，新的 100+ 计划又堆积。",
+      "source": "critical-rules-discipline-part05/08/11; plan-workflow-part02:5-7; memory git-rework-guard-20261122",
+      "tags": []
+    },
+    {
+      "id": "F4",
+      "text": "分批提交后 git status 仅剩他会话写入的 1 个 .history 临时文件（plans/task-canon-lock-.../.plan-state-*.tmp），非本任务范围，不提交不删除。",
+      "source": "git status --porcelain",
+      "tags": []
+    }
+  ],
   "audits": [],
   "delegations": [],
   "tags": [],
@@ -282,6 +313,16 @@
       "id": "D5",
       "decision": "[template-select] general：本任务为 Git 提交/恢复机制改造，无匹配专用 variant，按 Rule 34.1 通用回退",
       "rationale": "项目级模板存在但无 infrastructure 类变体；general 恒合法"
+    },
+    {
+      "id": "D6",
+      "decision": "SPEC-01 消费：所有新增提交/回滚机制以真实 git 提交为判据，影子 ref 不计入交付证据",
+      "rationale": "用户 R1-R5 要求可回退、可管理；影子提交 git log 不可见，不能满足"
+    },
+    {
+      "id": "D7",
+      "decision": "drift_exempt：P1 仅执行用户已裁决的分批提交（纯 Git 操作、无新增实现），漂移风险面为零；P2 完成后统一再跑 drift-checker",
+      "rationale": "Rule 64.2 允许登记 drift_exempt；P0 已由 drift-checker 判定 ALIGNED（subagent-state/001-drift-checker.md）"
     }
   ],
   "spec_baseline": [
@@ -294,6 +335,395 @@
       "dimension": "",
       "disposition": "pending",
       "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SPEC-01",
+      "verbatim": "所有任务/阶段产物必须形成真实 git 提交并可回滚（用户裁决 2026-12-01）",
+      "anchor": "plans/task-git-version-control-20261201/user-session-log.md:42",
+      "check": "git log 含 wip(<task-id>) 提交且 scope 内 git status --porcelain 为空",
+      "rule": "scope 内未提交条目数=0 且 本任务 wip 提交数≥1；缺一即 FAIL",
+      "sha": "21480340ebc0",
+      "applies": "*",
+      "disposition": "must",
+      "kind": "logic",
+      "dimension": "",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "agents",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "2196c995ded1",
+      "disposition": "na",
+      "fallback_reason": "AGENTS.md 为项目指令载体；本任务不修改其条款，仅新增 Git 提交机制，故不设 SPEC 断言",
+      "rule": "",
+      "dimension": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "claude",
+      "cls": "must",
+      "origin": "claude",
+      "sha": "",
+      "disposition": "na",
+      "fallback_reason": "CLAUDE.md 为机制说明；本任务不改其内容，无新增硬约束",
+      "rule": "",
+      "dimension": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-3",
+      "verbatim": ".zcode/plan-templates/README.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "de0171ab28d0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-4",
+      "verbatim": ".zcode/plan-templates/knowledge-brief.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-5",
+      "verbatim": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "33b903318d6b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-6",
+      "verbatim": "CHANGELOG.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7230e1afb0c7",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-7",
+      "verbatim": "CONTRIBUTING_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3f7004d3c7ec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-8",
+      "verbatim": "INSTALL_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e82fdcf72ecb",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-9",
+      "verbatim": "README_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ef26f04fc4b7",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-10",
+      "verbatim": "RETRIEVAL_EXCLUDE.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-11",
+      "verbatim": "examples/json-template-upgrade/review.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-12",
+      "verbatim": "plans/INDEX.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c2a2af8be426",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-13",
+      "verbatim": "plans/task-git-version-control-20261201/findings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "25163469049e",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-14",
+      "verbatim": "plans/task-git-version-control-20261201/knowledge-brief.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4ca59b70ee12",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-15",
+      "verbatim": "plans/task-git-version-control-20261201/notepad-learnings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "da145e298afc",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-16",
+      "verbatim": "plans/task-git-version-control-20261201/plan-state.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07afeabac47a",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-17",
+      "verbatim": "plans/task-git-version-control-20261201/task_plan.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "45e9ce64963b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-18",
+      "verbatim": "plans/task-git-version-control-20261201/verification.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "5d4a9b5c71c8",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-19",
+      "verbatim": "progress.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-20",
+      "verbatim": "skills/plan-cost-guard/references/billing.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-21",
+      "verbatim": "skills/task-planner/config.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "877c0a20b354",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-22",
+      "verbatim": "skills/task-planner/install.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e35ac779d743",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-23",
+      "verbatim": "skills/task-planner/lib/verify.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1cf2056e15d0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-24",
+      "verbatim": "skills/task-planner/references/critical-rules.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b968d20f0d10",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-25",
+      "verbatim": "skills/task-planner/scripts/check-drift.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-26",
+      "verbatim": "skills/task-planner/scripts/run-selftests.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "884fa0a2c9d4",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-27",
+      "verbatim": "skills/task-planner/scripts/session-catchup.ts",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "NA-01",
+      "verbatim": "AGENTS.md 不适用于本任务：未修改项目指令条款，仅新增 Git 提交/恢复机制",
+      "anchor": "AGENTS.md",
+      "disposition": "na",
+      "fallback_reason": "未修改 AGENTS.md 条款，无对应硬约束需断言",
+      "src": "SRC-1",
+      "rule": "",
+      "sha": "",
+      "dimension": "",
+      "tags": []
+    },
+    {
+      "id": "NA-02",
+      "verbatim": "CLAUDE.md 不适用于本任务：未修改机制说明内容，无新增硬约束",
+      "anchor": "CLAUDE.md",
+      "disposition": "na",
+      "fallback_reason": "未修改 CLAUDE.md 内容，无对应硬约束需断言",
+      "src": "SRC-2",
+      "rule": "",
+      "sha": "",
+      "dimension": "",
       "tags": []
     }
   ],
@@ -540,6 +970,26 @@
         "VC3"
       ],
       "tags": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "phase": "P0",
+      "text": "打安全锚 tag/branch backup/pre-git-sync-20261201 @8138ef9e；完成可恢复性盘点 recovery-inventory.md（17 基线+6 检查点+46 .history+fsck 未完成声明）",
+      "at": "2026-12-01T05:45:00+08:00"
+    },
+    {
+      "id": "A2",
+      "phase": "P1",
+      "text": "存量分批提交：批1 d31acf6d plans/ 810 文件 + tag sync/20261201-plans；批2 d76152b7 .zcode/plans+todo.json + tag sync/20261201-runtime；批3 .inventory.tsv/todo.json.bak 移入 trash/20261201-git-sync（不破坏性删除）",
+      "at": "2026-12-01T05:58:00+08:00"
+    },
+    {
+      "id": "A3",
+      "phase": "P1",
+      "text": "B11 复核 PASS（unresolved=0）：difference 含他会话在途文件 5 个，已按授权锚登记为 authorized（不提交不改写）；本计划自身簿记按 D1 授权",
+      "at": "2026-12-01T06:10:00+08:00"
     }
   ]
 }
