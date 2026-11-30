@@ -547,11 +547,18 @@ validate_disposal() { # validate_disposal <path> <state> <evidence> [mkitems: �
       [ "$rc" -eq 0 ] || { DREASON="当前内容与基线不一致"; return 1; }
       return 0 ;;
     volatile)
-      # 窄口：仅用于机器生成状态快照（如 .spec-final.json）的值抖动。四条同时满足才放行：
-      # (1) 路径 .json；(2) evidence 逐字等于该 path 某条 deleted verbatim；(3) 旧内容 jq -S keys 可解析；
-      # (4) 当前文件 jq -S keys 可解析且顶层键集完全相同（值抖动放行，增删字段拒绝）。
-      local dverbs vmatch old_keys new_keys
-      case "$p" in *.json) ;; *) DREASON="volatile 仅允许 .json 路径"; return 1 ;; esac
+      # 窄口硬化（2026-11-30）：volatile 仅用于机器生成的明确状态快照值抖动。
+      # 路径白名单：文件名必须匹配 *.spec-final.json 或 *.spec-baseline.json（含以点开头
+      # 的同族如 .spec-final.json）。其它任何 .json（业务 data.json / plan-state.json 等）
+      # 一律拒绝，防止业务数据借 volatile 绕过防倒退门。
+      # 结构化比较：允许差异仅限白名单易变字段值（at/updated_at/generated_at/timestamp/ts）。
+      # 数组长度须相同且逐元素递归比较；对象键集任意层级须相同；值类型须相同；数组项/键增删拒绝。
+      local dverbs vmatch vcmp_rc vcmp_out base
+      base="$(basename -- "$p")"
+      case "$base" in
+        *.spec-final.json|*.spec-baseline.json) ;;
+        *) DREASON="volatile 路径白名单拒绝: 仅允许 *.spec-final.json / *.spec-baseline.json（机器生成快照），拒绝 $p"; return 1 ;;
+      esac
       [ -n "$evidence" ] || { DREASON="evidence 为空"; return 1; }
       dverbs="$(jq -r --arg p "$p" '.last_diff.items[]? | select(.kind=="deleted" and .path==$p) | .verbatim' "$sidecar" 2>/dev/null || true)"
       [ -n "$dverbs" ] || { DREASON="无 deleted verbatim 可匹配"; return 1; }
@@ -561,12 +568,90 @@ validate_disposal() { # validate_disposal <path> <state> <evidence> [mkitems: �
         if [ "$evidence" = "$seg2" ]; then vmatch=1; break; fi
       done <<< "$dverbs"
       [ "$vmatch" -eq 1 ] || { DREASON="evidence 未逐字命中 deleted verbatim"; return 1; }
-      old_keys="$(printf '%s' "$evidence" | jq -S -c 'keys' 2>/dev/null)" \
-        || { DREASON="旧内容 jq -S keys 解析失败"; return 1; }
       [ -f "${repo}/${p}" ] || { DREASON="当前文件不存在: $p"; return 1; }
-      new_keys="$(jq -S -c 'keys' "${repo}/${p}" 2>/dev/null)" \
-        || { DREASON="当前文件 jq -S keys 解析失败"; return 1; }
-      [ "$old_keys" = "$new_keys" ] || { DREASON="顶层键集不同: old=${old_keys} new=${new_keys}"; return 1; }
+      # 结构化递归比较：旧内容来自 evidence(deleted verbatim)，新内容为当前文件。
+      # Why：白名单是「时间戳抖动」，不是「子树放行」。
+      # 规则：白名单字段(at/updated_at/generated_at/timestamp/ts)仅当其值为标量时豁免该标量值比较；
+      # 若白名单字段值为 object/array，必须 allow_val=False 递归严格比较（键集/数组长度/类型/值全部严格）。
+      # 非白名单字段一律严格比较；allow_val 不向容器子树传播。
+      vcmp_out="$(printf '%s' "$evidence" | python3 -c '
+import json, sys
+path_new = sys.argv[1]
+ALLOW = {"at","updated_at","generated_at","timestamp","ts"}
+try:
+    old = json.load(sys.stdin)
+except Exception as e:
+    print("旧内容 JSON 解析失败: %s" % e)
+    sys.exit(2)
+try:
+    with open(path_new, "r", encoding="utf-8") as f:
+        new = json.load(f)
+except Exception as e:
+    print("当前文件 JSON 解析失败: %s" % e)
+    sys.exit(2)
+
+def typ(v):
+    if isinstance(v, dict): return "object"
+    if isinstance(v, list): return "array"
+    if isinstance(v, bool): return "bool"
+    if isinstance(v, int) and not isinstance(v, bool): return "int"
+    if isinstance(v, float): return "float"
+    if isinstance(v, str): return "str"
+    if v is None: return "null"
+    return type(v).__name__
+
+def is_scalar(v):
+    # 标量：可作为“时间戳抖动”值豁免的叶子；容器(object/array)不豁免。
+    return not isinstance(v, (dict, list))
+
+def walk(o, n, p, allow_val=False):
+    # 结构不变量在任意层级强制：类型相同、对象键集相同、数组长度相同。
+    # allow_val=True 仅豁免当前标量节点的值比较；它绝不向容器子树传播。
+    # Why：白名单是“时间戳抖动”，不是“子树放行”——白名单字段值为 object/array 时必须严格递归比较。
+    to, tn = typ(o), typ(n)
+    if to != tn:
+        return "%s 类型变化: %s -> %s" % (p, to, tn)
+    if isinstance(o, dict):
+        ko, kn = list(o.keys()), list(n.keys())
+        so, sn = set(ko), set(kn)
+        for k in ko:
+            if k not in sn:
+                return "%s.%s 丢失" % (p, k) if p != "$" else "%s 丢失" % k
+        for k in kn:
+            if k not in so:
+                return "%s.%s 新增" % (p, k) if p != "$" else "%s 新增" % k
+        for k in ko:
+            child = "%s.%s" % (p, k) if p != "$" else k
+            # 白名单字段仅在值为标量时豁免值比较；object/array 值强制 allow_val=False 严格递归。
+            child_allow = (k in ALLOW) and is_scalar(o[k]) and is_scalar(n[k])
+            r = walk(o[k], n[k], child, child_allow)
+            if r:
+                return r
+        return None
+    if isinstance(o, list):
+        if len(o) != len(n):
+            return "%s 数组长度变化: %d -> %d" % (p, len(o), len(n))
+        for i, (oi, ni) in enumerate(zip(o, n)):
+            # 数组元素不继承 allow_val：白名单豁免只针对命名字段的标量值，不是子树放行。
+            r = walk(oi, ni, "%s[%d]" % (p, i), False)
+            if r:
+                return r
+        return None
+    # 标量：非白名单字段值必须完全相同；白名单标量字段仅豁免值变化。
+    if (not allow_val) and o != n:
+        return "%s 值变化" % p
+    return None
+
+err = walk(old, new, "$")
+if err:
+    print(err)
+    sys.exit(1)
+sys.exit(0)
+' "$repo/$p" 2>&1)" && vcmp_rc=0 || vcmp_rc=$?
+      if [ "$vcmp_rc" -ne 0 ]; then
+        DREASON="volatile 结构化比较拒绝: ${vcmp_out:-python3 比较失败 rc=$vcmp_rc}"
+        return 1
+      fi
       return 0 ;;
     *) DREASON="非法 state: $state"; return 1 ;;
   esac

@@ -173,19 +173,23 @@ EOF
 printf 'x\ny\nz\nw\n' > "$C5C/plan/findings.md"
 printf 'a\nb\nc\nd\n' > "$C5C/plan/progress.md"
 : > "$C5C/plan/subagent-state/01-explore.md"
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn bash "$CC" "$C5C/plan/task_plan.md"
+# [2026-11-30 T5 隔离] AVAIL_GATE_SKIP=1：check-complete 现已接入可用性断言门（Rule 97.8），
+# T5 夹具 plan 文本命中词表且无探测证据会被该门抢先 exit 1，污染 git-baseline 3-file 门断言。
+# T5 系列只验证 git-baseline 门语义，故注入官方逃生口隔离跨门耦合；可用性门本体由
+# selftest-availability-claims.sh 单独覆盖，此处不改门实现。
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn AVAIL_GATE_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'B9' && ok "T5e check-complete 无侧车 → rc=1 + B9 提示" || bad "T5e check-complete 无侧车 (rc=$RC)"
 run bash "$GB" snapshot "$C5C/plan" --repo "$C5C/repo"
 del_line "$C5C/repo/facts.md" '数据库使用 PostgreSQL 15'
 run bash "$GB" diff "$C5C/plan" --final --repo "$C5C/repo"
 # 先确认夹具本体会过全门链（关掉 GIT 门 rc=0），避免把其它门失败误算到 GIT 门上
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off bash "$CC" "$C5C/plan/task_plan.md"
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off AVAIL_GATE_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 0 ] && ok "T5f check-complete 夹具本体门链通过（GIT 门 off 对照）" || bad "T5f check-complete 夹具本体 (rc=$RC)"
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn bash "$CC" "$C5C/plan/task_plan.md"
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn AVAIL_GATE_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 1 ] && ok "T5g check-complete 有未处置 rc=1 → 终验 exit 1" || bad "T5g check-complete 未处置 (rc=$RC)"
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=warn bash "$CC" "$C5C/plan/task_plan.md"
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=warn AVAIL_GATE_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 0 ] && ok "T5h check-complete warn 档不阻断" || bad "T5h check-complete warn 档 (rc=$RC)"
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off bash "$CC" "$C5C/plan/task_plan.md"
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off AVAIL_GATE_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q 'SKIP off' && ok "T5i check-complete off 档 SKIP" || bad "T5i check-complete off 档 (rc=$RC)"
 
 # ── T6 restore：逐字节还原 / 真索引与 HEAD 不变 / 自动 pre-restore 检查点 ────
@@ -416,8 +420,65 @@ printf '{"status":"PASS","at":"2026-11-30T11:00:00Z","extra":1}\n' > "$C15B/repo
 run bash "$GB" diff "$C15B/plan" --final --repo "$C15B/repo"
 OLD15B='{"status":"PASS","at":"2026-11-30T10:00:00Z"}'
 run bash "$GB" dispose "$C15B/plan" --file plan/.spec-final.json --state volatile --evidence "$OLD15B" --repo "$C15B/repo"
-[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE REJECT' && printf '%s\n' "$OUT" | grep -q '顶层键集不同' \
+[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE REJECT' && printf '%s\n' "$OUT" | grep -Eq 'extra 新增|顶层键集不同' \
   && ok "T15d 负控制：增键结构变化 → volatile REJECT" || bad "T15d 结构变化负控制 (rc=$RC)"
+
+# T15e 正例：白名单快照仅 at 变化（路径白名单 *.spec-final.json）
+C15E="$(mkcase t15e)"
+mkdir -p "$C15E/repo/plan"
+printf '{"status":"PASS","at":"2026-11-30T10:00:00Z"}\n' > "$C15E/repo/plan/.spec-final.json"
+git -C "$C15E/repo" add -A && git -C "$C15E/repo" commit -qm 'add spec-final'
+run bash "$GB" snapshot "$C15E/plan" --repo "$C15E/repo"
+printf '{"status":"PASS","at":"2026-11-30T11:00:00Z"}\n' > "$C15E/repo/plan/.spec-final.json"
+run bash "$GB" diff "$C15E/plan" --final --repo "$C15E/repo"
+OLD15E='{"status":"PASS","at":"2026-11-30T10:00:00Z"}'
+run bash "$GB" dispose "$C15E/plan" --file plan/.spec-final.json --state volatile --evidence "$OLD15E" --repo "$C15E/repo"
+[ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE OK path=plan/.spec-final.json state=volatile' \
+  && ok "T15e 白名单快照仅 at 变化 → volatile 接受" || bad "T15e 白名单正例 (rc=$RC)"
+run bash "$GB" diff "$C15E/plan" --final --repo "$C15E/repo"
+[ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q 'PASS unresolved=0 mustkeep_lost=0' \
+  && ok "T15e2 volatile 处置后 diff PASS" || bad "T15e2 volatile 后 PASS (rc=$RC)"
+
+# T15f 负控制：嵌套删除（数组清空）在白名单快照内也必须 REJECT
+C15F="$(mkcase t15f)"
+mkdir -p "$C15F/repo/plan"
+printf '{"requirements":[{"id":"R1"}],"status":"PASS"}\n' > "$C15F/repo/plan/.spec-final.json"
+git -C "$C15F/repo" add -A && git -C "$C15F/repo" commit -qm 'add spec-final nested'
+run bash "$GB" snapshot "$C15F/plan" --repo "$C15F/repo"
+printf '{"requirements":[],"status":"PASS"}\n' > "$C15F/repo/plan/.spec-final.json"
+run bash "$GB" diff "$C15F/plan" --final --repo "$C15F/repo"
+[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'FAIL unresolved=1' \
+  && ok "T15f 嵌套删除复现 → diff FAIL unresolved=1" || bad "T15f 嵌套删除复现 (rc=$RC)"
+OLD15F='{"requirements":[{"id":"R1"}],"status":"PASS"}'
+run bash "$GB" dispose "$C15F/plan" --file plan/.spec-final.json --state volatile --evidence "$OLD15F" --repo "$C15F/repo"
+[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE REJECT' && printf '%s\n' "$OUT" | grep -q 'requirements' \
+  && ok "T15f2 嵌套数组清空 → volatile REJECT 且 DREASON 含 requirements" || bad "T15f2 嵌套删除负控制 (rc=$RC out=$OUT)"
+
+# T15g 负控制：业务 data.json（顶层键不变、嵌套改值）→ 路径白名单 REJECT
+C15G="$(mkcase t15g)"
+mkdir -p "$C15G/repo/plan"
+printf '{"requirements":[{"id":"R1"}],"status":"PASS"}\n' > "$C15G/repo/plan/data.json"
+git -C "$C15G/repo" add -A && git -C "$C15G/repo" commit -qm 'add business data'
+run bash "$GB" snapshot "$C15G/plan" --repo "$C15G/repo"
+printf '{"requirements":[],"status":"PASS"}\n' > "$C15G/repo/plan/data.json"
+run bash "$GB" diff "$C15G/plan" --final --repo "$C15G/repo"
+OLD15G='{"requirements":[{"id":"R1"}],"status":"PASS"}'
+run bash "$GB" dispose "$C15G/plan" --file plan/data.json --state volatile --evidence "$OLD15G" --repo "$C15G/repo"
+[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE REJECT' && printf '%s\n' "$OUT" | grep -q '路径白名单拒绝' \
+  && ok "T15g 业务 data.json → volatile 路径白名单 REJECT" || bad "T15g 路径白名单负控制 (rc=$RC out=$OUT)"
+
+# T15h 负控制：at 与 status 同时变 → status 不在白名单，REJECT
+C15H="$(mkcase t15h)"
+mkdir -p "$C15H/repo/plan"
+printf '{"status":"PASS","at":"2026-11-30T10:00:00Z"}\n' > "$C15H/repo/plan/.spec-final.json"
+git -C "$C15H/repo" add -A && git -C "$C15H/repo" commit -qm 'add spec-final'
+run bash "$GB" snapshot "$C15H/plan" --repo "$C15H/repo"
+printf '{"status":"FAIL","at":"2026-11-30T11:00:00Z"}\n' > "$C15H/repo/plan/.spec-final.json"
+run bash "$GB" diff "$C15H/plan" --final --repo "$C15H/repo"
+OLD15H='{"status":"PASS","at":"2026-11-30T10:00:00Z"}'
+run bash "$GB" dispose "$C15H/plan" --file plan/.spec-final.json --state volatile --evidence "$OLD15H" --repo "$C15H/repo"
+[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE REJECT' && printf '%s\n' "$OUT" | grep -q 'status' \
+  && ok "T15h at+status 同时变 → volatile REJECT 且 DREASON 含 status" || bad "T15h status 非白名单负控制 (rc=$RC out=$OUT)"
 
 # ── T16 框架生成物排除面：.history/.spec-*.json/plans/INDEX.md 自扰不计入 ─────────
 C16="$T/t16"; mkdir -p "$C16/repo/plans/p1/.history" "$C16/repo/skills/pkg"
@@ -452,6 +513,66 @@ printf '\n## Extra\n- changed\n' >> "$C16/repo/plans/p1/task_plan.md"
 run bash "$GB" diff "$C16/repo/plans/p1" --final --repo "$C16/repo"
 grep -qF '| plans/p1/task_plan.md | M |' "$R16" \
   && ok "T16c plans/p1/task_plan.md 改动仍被计入总表（INDEX 排除不漏同目录产物）" || bad "T16c 排除粒度 (rc=$RC)"
+
+# ── T17 volatile 白名单字段值为容器时必须严格递归（第三次独立审查 MAJOR 复现）──────
+# Why：白名单是“时间戳抖动”，不是“子树放行”；at 为 object/array 时 allow_val 不得传播。
+
+# T17a 反例：at 为对象且内部标量值 PASS→FAIL → dispose --state volatile 必须 REJECT
+C17="$(mkcase t17a)"
+mkdir -p "$C17/repo/plan"
+printf '{"status":"PASS","at":{"result":"PASS"}}\n' > "$C17/repo/plan/.spec-final.json"
+git -C "$C17/repo" add -A && git -C "$C17/repo" commit -qm 'add spec-final obj-at'
+run bash "$GB" snapshot "$C17/plan" --repo "$C17/repo"
+printf '{"status":"PASS","at":{"result":"FAIL"}}\n' > "$C17/repo/plan/.spec-final.json"
+run bash "$GB" diff "$C17/plan" --final --repo "$C17/repo"
+[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'FAIL unresolved=1' \
+  && ok "T17a at 为对象内部值变化 → diff FAIL unresolved=1" || bad "T17a 复现 diff (rc=$RC)"
+OLD17A='{"status":"PASS","at":{"result":"PASS"}}'
+run bash "$GB" dispose "$C17/plan" --file plan/.spec-final.json --state volatile --evidence "$OLD17A" --repo "$C17/repo"
+[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE REJECT' && printf '%s\n' "$OUT" | grep -q 'at.result' \
+  && ok "T17a2 at 为对象且内部 PASS→FAIL → volatile REJECT 且 DREASON 指明 at.result" || bad "T17a2 MAJOR 回归 (rc=$RC out=$OUT)"
+
+# T17b 正例：at 为字符串时间戳变化 → DISPOSE OK 且 diff 后 PASS
+C17B="$(mkcase t17b)"
+mkdir -p "$C17B/repo/plan"
+printf '{"status":"PASS","at":"2026-11-30T10:00:00Z"}\n' > "$C17B/repo/plan/.spec-final.json"
+git -C "$C17B/repo" add -A && git -C "$C17B/repo" commit -qm 'add spec-final str-at'
+run bash "$GB" snapshot "$C17B/plan" --repo "$C17B/repo"
+printf '{"status":"PASS","at":"2026-11-30T11:00:00Z"}\n' > "$C17B/repo/plan/.spec-final.json"
+run bash "$GB" diff "$C17B/plan" --final --repo "$C17B/repo"
+OLD17B='{"status":"PASS","at":"2026-11-30T10:00:00Z"}'
+run bash "$GB" dispose "$C17B/plan" --file plan/.spec-final.json --state volatile --evidence "$OLD17B" --repo "$C17B/repo"
+[ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE OK path=plan/.spec-final.json state=volatile' \
+  && ok "T17b at 字符串时间戳变化 → DISPOSE OK" || bad "T17b 正例 (rc=$RC out=$OUT)"
+run bash "$GB" diff "$C17B/plan" --final --repo "$C17B/repo"
+[ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q 'PASS unresolved=0 mustkeep_lost=0' \
+  && ok "T17b2 at 字符串时间戳变化 dispose 后 diff PASS" || bad "T17b2 diff 后 PASS (rc=$RC)"
+
+# T17c 正例：updated_at 字符串变化 → OK
+C17C="$(mkcase t17c)"
+mkdir -p "$C17C/repo/plan"
+printf '{"status":"PASS","updated_at":"2026-11-30T10:00:00Z"}\n' > "$C17C/repo/plan/.spec-final.json"
+git -C "$C17C/repo" add -A && git -C "$C17C/repo" commit -qm 'add spec-final updated_at'
+run bash "$GB" snapshot "$C17C/plan" --repo "$C17C/repo"
+printf '{"status":"PASS","updated_at":"2026-11-30T12:00:00Z"}\n' > "$C17C/repo/plan/.spec-final.json"
+run bash "$GB" diff "$C17C/plan" --final --repo "$C17C/repo"
+OLD17C='{"status":"PASS","updated_at":"2026-11-30T10:00:00Z"}'
+run bash "$GB" dispose "$C17C/plan" --file plan/.spec-final.json --state volatile --evidence "$OLD17C" --repo "$C17C/repo"
+[ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE OK path=plan/.spec-final.json state=volatile' \
+  && ok "T17c updated_at 字符串变化 → DISPOSE OK" || bad "T17c 正例 (rc=$RC out=$OUT)"
+
+# T17d 负控制：at 为数组且元素数变化 → REJECT
+C17D="$(mkcase t17d)"
+mkdir -p "$C17D/repo/plan"
+printf '{"status":"PASS","at":["2026-11-30T10:00:00Z"]}\n' > "$C17D/repo/plan/.spec-final.json"
+git -C "$C17D/repo" add -A && git -C "$C17D/repo" commit -qm 'add spec-final arr-at'
+run bash "$GB" snapshot "$C17D/plan" --repo "$C17D/repo"
+printf '{"status":"PASS","at":["2026-11-30T10:00:00Z","2026-11-30T11:00:00Z"]}\n' > "$C17D/repo/plan/.spec-final.json"
+run bash "$GB" diff "$C17D/plan" --final --repo "$C17D/repo"
+OLD17D='{"status":"PASS","at":["2026-11-30T10:00:00Z"]}'
+run bash "$GB" dispose "$C17D/plan" --file plan/.spec-final.json --state volatile --evidence "$OLD17D" --repo "$C17D/repo"
+[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE REJECT' && printf '%s\n' "$OUT" | grep -Eq 'at 数组长度变化|at\[1\] 新增|at\.1' \
+  && ok "T17d at 为数组且元素数变化 → volatile REJECT" || bad "T17d 数组负控制 (rc=$RC out=$OUT)"
 
 TOTAL=$((PASS+FAIL))
 echo "Total: $TOTAL  PASS=$PASS  FAIL=$FAIL"

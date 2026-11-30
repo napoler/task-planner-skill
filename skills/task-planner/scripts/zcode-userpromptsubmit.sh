@@ -329,29 +329,170 @@ fi
 rm -f /tmp/task-planner-conflict-$$
 [ -n "$conflict_msg" ] && conflict_msg="\n[并行冲突记录·仅合并期处理·执行不打断(勿就此询问/暂停)]\n${conflict_msg}"
 
-# ─── [2026-11-30 task-avail-claim-gate] 纠正消费（同一轴纠正计数，复用本 hook 不新增事件）──
-# What: 入站 prompt 命中否定/纠正词表 → 在 plan-state decisions 落一条 [correction#N]（只记 prompt_sha8，
-#       不回显原话，遵守本文件「注入块内不回显用户 prompt」约束）；N≥2 时注入强制复述块。
-# Why:  Rule 98/context-corrector 自声明零机器守卫，「同一问题纠正≥2 次」无人计数——判例 sess_9a35ee07
-#       用户连纠三轮仍按原方向推进。计数+强制复述是这条纪律唯一能落地的机械形态。
-correction_msg=""
-if [ -n "$plan_dir" ] && [ -f "$plan_dir/plan-state.json" ] && command -v jq >/dev/null 2>&1; then
-  _corr_prompt="$(printf '%s' "$input" | jq -r '.prompt // .user_prompt // .message // empty' 2>/dev/null || true)"
-  case "$_corr_prompt" in
-    *错了*|*不对*|*还是不行*|*又错*|*方向性错误*|*完全错误*|*造谣*|*投毒*)
-      _corr_n="$(grep -o '\[correction#[0-9]*\]' "$plan_dir/plan-state.json" 2>/dev/null | wc -l | tr -d ' ')"
-      _corr_next=$(( ${_corr_n:-0} + 1 ))
-      _corr_sha="$(printf '%s' "$_corr_prompt" | sha256sum | cut -c1-8)"
-      python3 "$SKILL_ROOT/planctl.py" add --plan-dir "$plan_dir" --section decisions \
-        --json "{\"id\":\"CORR-${_corr_next}\",\"decision\":\"[correction#${_corr_next}] 用户纠正（原话不回显）\",\"rationale\":\"prompt_sha=${_corr_sha}；须先复述差异再执行\",\"blocking\":false}" >/dev/null 2>&1 \
-        && python3 "$SKILL_ROOT/planctl.py" render --plan-dir "$plan_dir" >/dev/null 2>&1 || true
+	# [2026-11-30 task-avail-claim-gate] 纠正消费（同一轴纠正计数，复用本 hook 不新增事件）──
+	# What: 入站 prompt 命中意图判据 → 登记纠正（只记 prompt_sha8，不回显原话）；
+	#       N>=2 时注入强制复述块。Why: Rule 98 零机器守卫，连续纠正无人计数（判例 sess_9a35ee07）。
+	# [2026-11-30 task-avail-hardening] M7: "明确纠正意图"判据（宁漏不误）。
+	#   顺序判定，全部满足才登记：
+	#   1) 排除元讨论/引用：成对引号引用+疑问词；解释/说明/什么是/为什么/怎么理解开头；
+	#      含意思是/指什么/这句话/这段规则/文档/条款；含代码围栏 ```。
+	#   2) 明确纠正形态：你(说|讲|理解|做|写|搞)错 / 你(这|的).{0,4}(错了|不对|有问题) /
+	#      你(完全|根本|明显)?错 / 不是(这样|这么) / (方向|结论|判断|做法)错。
+	#   3) 且含纠正词（错了/不对/还是不行/又错/方向性错误/完全错误/造谣/投毒）。
+	correction_msg=""
+	if [ -n "$plan_dir" ] && { [ -f "$plan_dir/plan-state.json" ] || [ -f "$plan_dir/.plan-attestation" ]; } && command -v jq >/dev/null 2>&1; then
+	  _corr_prompt="$(printf '%s' "$input" | jq -r '.prompt // .user_prompt // .message // empty' 2>/dev/null || true)"
+	  _is_correction=0
+	  if [ -n "$_corr_prompt" ]; then
+	    # 1) 元讨论/引用排除（任一命中即不登记）
+	    _meta_discuss=0
+	    case "$_corr_prompt" in
+	      *'```'*)
+	        _meta_discuss=1
+	        ;;
+	      *)
+	        # 成对引号引用 + 疑问词 → 元讨论/引用
+	        _has_paired_quote=0
+	        case "$_corr_prompt" in
+	          *「*」*|*『*』*|*“*”*|*‘*’*) _has_paired_quote=1 ;;
+	        esac
+	        # 直引号 "..." / '...' 成对检测（bash case 难以精确配对，用计数近似）
+	        if [ "$_has_paired_quote" = "0" ]; then
+	          _dq_cnt="$(printf '%s' "$_corr_prompt" | awk -F'"' '{print NF-1}')"
+	          case "$_dq_cnt" in ''|*[!0-9]*) _dq_cnt=0 ;; esac
+	          [ "$_dq_cnt" -ge 2 ] && _has_paired_quote=1
+	        fi
+	        if [ "$_has_paired_quote" = "0" ]; then
+	          _sq_cnt="$(printf '%s' "$_corr_prompt" | awk -F"'" '{print NF-1}')"
+	          case "$_sq_cnt" in ''|*[!0-9]*) _sq_cnt=0 ;; esac
+	          [ "$_sq_cnt" -ge 2 ] && _has_paired_quote=1
+	        fi
+	        if [ "$_has_paired_quote" = "1" ]; then
+	          case "$_corr_prompt" in
+	            *为什么*|*为何*|*怎么*|*什么叫*|*吗*|*'？'*|*'?') _meta_discuss=1 ;;
+	          esac
+	        fi
+	        # 解释/说明/什么是/为什么/怎么理解 开头
+	        if [ "$_meta_discuss" = "0" ]; then
+	          case "$_corr_prompt" in
+	            解释*|说明*|什么是*|为什么*|怎么理解*) _meta_discuss=1 ;;
+	          esac
+	        fi
+	        # 含 意思是/指什么/这句话/这段规则/文档/条款
+	        if [ "$_meta_discuss" = "0" ]; then
+	          case "$_corr_prompt" in
+	            *意思是*|*指什么*|*这句话*|*这段规则*|*文档*|*条款*) _meta_discuss=1 ;;
+	          esac
+	        fi
+	        ;;
+	    esac
+
+	    if [ "$_meta_discuss" = "0" ]; then
+	      # 3) 纠正词（错了/不对/还是不行/又错/方向性错误/完全错误/造谣/投毒）
+	      _has_corr_word=0
+	      case "$_corr_prompt" in
+	        *错了*|*不对*|*还是不行*|*又错*|*方向性错误*|*完全错误*|*造谣*|*投毒*) _has_corr_word=1 ;;
+	      esac
+	      # 2) 明确纠正形态（满足任一）
+	      _has_shape=0
+	      if [ "$_has_corr_word" = "1" ]; then
+	        # 你(说|讲|理解|做|写|搞)错  (+窄扩展: 你又/还/都/也X错，保持“明确纠正”)
+	        case "$_corr_prompt" in
+	          *你说错*|*你讲错*|*你理解错*|*你做错*|*你写错*|*你搞错*|	          *你又说错*|*你又讲错*|*你又理解错*|*你又做错*|*你又写错*|*你又搞错*|	          *你还说错*|*你还讲错*|*你还理解错*|*你还做错*|*你还写错*|*你还搞错*) _has_shape=1 ;;
+	        esac
+	        # 你(完全|根本|明显)?错  (含 你错 / 你完全错 / ...)
+	        if [ "$_has_shape" = "0" ]; then
+	          case "$_corr_prompt" in
+	            *你错*|*你完全错*|*你根本错*|*你明显错*|*你又错*|*你还错*|*你都错*|*你也错*) _has_shape=1 ;;
+	          esac
+	        fi
+	        # 你(这|的).{0,4}(错了|不对|有问题)
+	        if [ "$_has_shape" = "0" ]; then
+	          if printf '%s' "$_corr_prompt" | grep -qE '你(这|的).{0,4}(错了|不对|有问题)'; then
+	            _has_shape=1
+	          fi
+	        fi
+	        # 不是(这样|这么)
+	        if [ "$_has_shape" = "0" ]; then
+	          case "$_corr_prompt" in
+	            *不是这样*|*不是这么*) _has_shape=1 ;;
+	          esac
+	        fi
+	        # (方向|结论|判断|做法)错  (含 方向性错)
+	        if [ "$_has_shape" = "0" ]; then
+	          if printf '%s' "$_corr_prompt" | grep -qE '(方向|结论|判断|做法)(性)?错'; then
+	            _has_shape=1
+	          fi
+	        fi
+	      fi
+	      if [ "$_has_corr_word" = "1" ] && [ "$_has_shape" = "1" ]; then
+	        _is_correction=1
+	      fi
+	    fi
+	  fi
+  if [ "$_is_correction" = "1" ]; then
+    _corr_sha="$(printf '%s' "$_corr_prompt" | sha256sum | cut -c1-8)"
+    _corr_date="$(date -u +%Y-%m-%d)"
+    # 合并计数：plan-state decisions 中 [correction#N] + user-session-log 中 "来源：用户纠正（自动登记）"
+    _corr_n_ps=0
+    if [ -f "$plan_dir/plan-state.json" ]; then
+      _corr_n_ps="$(grep -o '\[correction#[0-9]*\]' "$plan_dir/plan-state.json" 2>/dev/null | wc -l | tr -d ' ')"
+    fi
+    _corr_n_log=0
+    if [ -f "$plan_dir/user-session-log.md" ]; then
+      _corr_n_log="$(grep -c '来源：用户纠正（自动登记）' "$plan_dir/user-session-log.md" 2>/dev/null || true)"
+      _corr_n_log="$(printf '%s' "$_corr_n_log" | tr -d '[:space:]')"
+    fi
+    case "$_corr_n_ps" in ''|*[!0-9]*) _corr_n_ps=0 ;; esac
+    case "$_corr_n_log" in ''|*[!0-9]*) _corr_n_log=0 ;; esac
+    _corr_next=$(( _corr_n_ps + _corr_n_log + 1 ))
+
+    if [ -f "$plan_dir/.plan-attestation" ]; then
+      # 已锁定：不得写 plan-state/render，只追加 user-session-log.md（append-only, Rule 80）
+      _usl="$plan_dir/user-session-log.md"
+      if [ ! -f "$_usl" ]; then
+        printf '# 用户会话逐字记录（自动补建）\n\n' > "$_usl" 2>/dev/null || true
+      fi
+      _usl_n="$(grep -cE '^## #[0-9]+ \|' "$_usl" 2>/dev/null || true)"
+      _usl_n="$(printf '%s' "$_usl_n" | tr -d '[:space:]')"
+      case "$_usl_n" in ''|*[!0-9]*) _usl_n=0 ;; esac
+      _usl_next=$(( _usl_n + 1 ))
+      if ! {
+        printf '\n## #%s | %s | 来源：用户纠正（自动登记）\n' "$_usl_next" "$_corr_date"
+        printf '> prompt_sha=%s\n' "$_corr_sha"
+      } >> "$_usl" 2>/dev/null; then
+        echo "[ups] WARN correction 登记失败: user-session-log append failed (plan_dir=$plan_dir)" >&2
+      fi
+      correction_msg="[correction#${_corr_next}] 已登记本轮纠正（locked: 仅追加 user-session-log，未写 plan-state；prompt_sha=${_corr_sha}）：先确认差异再执行。"
+      if [ "$_corr_next" -ge 2 ]; then
+        correction_msg="[CORRECTION-GATE] 本计划已累计 ${_corr_next} 次用户纠正（含锁定期登记）：本轮禁止直接开干——① 用 3 行复述「用户原话 vs 当前做法」的差异并落 user-session-log；② 把失准方向/结论改写进 decisions（[correction-handled]）；③ 再动手。连续被纠正仍按原方向推进=Rule 98/97.8 违规。"
+      fi
+    else
+      # 未锁定：维持原行为（planctl add + render），失败显式 WARN 不静默
+      _corr_err=""
+      if [ -f "$plan_dir/plan-state.json" ]; then
+        _corr_err="$(python3 "$SKILL_ROOT/planctl.py" add --plan-dir "$plan_dir" --section decisions \
+          --json "{\"id\":\"CORR-${_corr_next}\",\"decision\":\"[correction#${_corr_next}] 用户纠正（原话不回显）\",\"rationale\":\"prompt_sha=${_corr_sha}；须先复述差异再执行\",\"blocking\":false}" 2>&1 >/dev/null)" || {
+          _corr_err_line="$(printf '%s' "$_corr_err" | tr '\n' ' ' | head -c 200)"
+          echo "[ups] WARN correction 登记失败: ${_corr_err_line:-planctl add failed}" >&2
+          _corr_err="__FAIL__"
+        }
+        if [ "$_corr_err" != "__FAIL__" ]; then
+          _render_err="$(python3 "$SKILL_ROOT/planctl.py" render --plan-dir "$plan_dir" 2>&1 >/dev/null)" || {
+            _render_err_line="$(printf '%s' "$_render_err" | tr '\n' ' ' | head -c 200)"
+            echo "[ups] WARN correction 登记失败: ${_render_err_line:-planctl render failed}" >&2
+          }
+        fi
+      else
+        echo "[ups] WARN correction 登记失败: plan-state.json missing (plan_dir=$plan_dir)" >&2
+      fi
       if [ "$_corr_next" -ge 2 ]; then
         correction_msg="[CORRECTION-GATE] 本计划已累计 ${_corr_next} 次用户纠正：本轮禁止直接开干——① 用 3 行复述「用户原话 vs 当前做法」的差异并落 user-session-log；② 把失准方向/结论改写进 decisions（[correction-handled]）；③ 再动手。连续被纠正仍按原方向推进=Rule 98/97.8 违规。"
       else
         correction_msg="[correction#${_corr_next}] 已登记本轮纠正（prompt_sha=${_corr_sha}）：先确认差异再执行。"
       fi
-      ;;
-  esac
+    fi
+  fi
 fi
 
 # ─── 组装输出(JSON,additionalContext)─────────────────────────────────────
