@@ -931,5 +931,25 @@ printf '## Actions\n- 接口不可用 [avail:api]\n' > "$P73/progress.md"
 run_gate "$P73" --enforce
 if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 73 "全局锚+global记录 → PASS"; else bad 73 "应PASS rc=$RC out=$OUT"; fi
 
+# ── AC-74 冲突声明：同一aid同时global+session（session-first）→ A5 FAIL ─────
+P74="$WORK/p74"; mkplan "$P74" api UNREACHABLE session
+printf '## Actions\n- 接口不可用 [avail:api|session] [avail:api]\n' > "$P74/progress.md"
+run_gate "$P74" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5' && printf '%s' "$OUT" | grep -q '冲突声明'; then
+  ok 74 "冲突声明(session-first) → A5 FAIL"
+else
+  bad 74 "应A5冲突 rc=$RC out=$OUT"
+fi
+
+# ── AC-75 冲突声明：同一aid同时global+session（global-first）→ A5 FAIL（顺序无关）
+P75="$WORK/p75"; mkplan "$P75" api UNREACHABLE session
+printf '## Actions\n- 接口不可用 [avail:api] [avail:api|session]\n' > "$P75/progress.md"
+run_gate "$P75" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5' && printf '%s' "$OUT" | grep -q '冲突声明'; then
+  ok 75 "冲突声明(global-first) → A5 FAIL（顺序无关）"
+else
+  bad 75 "应A5冲突 rc=$RC out=$OUT"
+fi
+
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

@@ -491,12 +491,26 @@ for path in candidates:
         # M3: 锚只能来自与断言同一列表项的正常正文行；围栏/缩进代码块/豁免行不得充当锚来源。
         # 绑定范围：同一行 ∪ 同一列表项块内的正常正文行；非列表正文按段落（C）绑定。
         # 2026-11-30 结构化重构：锚元组 (aid, scope_decl)；scope_decl=None → 全局断言，"session" → 会话断言。
+        # 去重键=(aid,scope_decl)；同一 aid 若同时出现 global 与 session 声明 → 冲突 A5 FAIL（顺序无关）。
         anchors = []
-        seen_anchors = set()
+        seen_pairs = set()       # (aid, scope_decl)
+        seen_by_aid = {}         # aid -> set(scope_decl)
+        conflict_aids = set()
+
+        def _collect_anchor(a, sdecl):
+            norm = "session" if sdecl == "session" else "global"
+            prev = seen_by_aid.setdefault(a, set())
+            prev.add(norm)
+            if len(prev) > 1:
+                conflict_aids.add(a)
+            pair = (a, "session" if norm == "session" else None)
+            if pair not in seen_pairs:
+                seen_pairs.add(pair)
+                anchors.append(pair)
+
         # same line anchors (line itself is eligible since is_claim implies eligible)
         for a, sdecl in info.anchors:
-            if a not in seen_anchors:
-                seen_anchors.add(a); anchors.append((a, sdecl))
+            _collect_anchor(a, sdecl)
         bid = info.block_id
         if bid >= 0:
             for k in block_members.get(bid, []):
@@ -506,8 +520,7 @@ for path in candidates:
                 if not kinf.eligible_anchor_source:
                     continue
                 for a, sdecl in kinf.anchors:
-                    if a not in seen_anchors:
-                        seen_anchors.add(a); anchors.append((a, sdecl))
+                    _collect_anchor(a, sdecl)
         else:
             # C: non-list body - bind anchors within same paragraph (no blank/fence/exempt/list/code break)
             def _para_peer(kinf):
@@ -518,20 +531,26 @@ for path in candidates:
                 kinf = infos[k]
                 if kinf.eligible_anchor_source:
                     for a, sdecl in kinf.anchors:
-                        if a not in seen_anchors:
-                            seen_anchors.add(a); anchors.append((a, sdecl))
+                        _collect_anchor(a, sdecl)
                 k -= 1
             k = idx0 + 1
             while k < len(infos) and _para_peer(infos[k]):
                 kinf = infos[k]
                 if kinf.eligible_anchor_source:
                     for a, sdecl in kinf.anchors:
-                        if a not in seen_anchors:
-                            seen_anchors.add(a); anchors.append((a, sdecl))
+                        _collect_anchor(a, sdecl)
                 k += 1
 
         if not anchors:
             fails.append(f"{where} A1 断言无证据锚 [avail:<channel>]：「{line.strip()[:60]}」")
+            continue
+
+        if conflict_aids:
+            for aid in sorted(conflict_aids):
+                fails.append(
+                    f"{where} A5 冲突声明：同一锚 [avail:{aid}] 在同一绑定窗口同时声明了全局与会话级作用域"
+                    f"（既有 [avail:{aid}] 又有 [avail:{aid}|session]），无法判定；请只保留一种"
+                )
             continue
 
         # window for W1: same list item block text, or same paragraph for non-list body
