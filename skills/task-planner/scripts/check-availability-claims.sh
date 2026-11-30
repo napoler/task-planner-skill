@@ -1,22 +1,38 @@
 #!/usr/bin/env bash
-# check-availability-claims.sh — 可用性断言证据门（2026-11-30 task-avail-claim-gate）
+# check-availability-claims.sh — 可用性断言证据门（2026-11-30 task-avail-claim-gate，2026-11-30 结构化声明重构）
 #
 # What: 扫描计划交付面的「不可用/无法调用/被阻塞」类断言，要求每条命中都有
-#       `[avail:<channel>]` 锚 + 对应 evidence_faces(face=availability) 记录（由 probe-channel.sh 实际执行产生）。
+#       `[avail:<id>]` 或 `[avail:<id>|session]` 锚 + 对应 evidence_faces(face=availability)
+#       记录（由 probe-channel.sh 实际执行产生）。
 # Why:  Rule 35（task-v076 能力否定三关）与 Rule 97（task-lazy-escalation 不可用判词证据门）已各做过一次
 #       纯文本治理，两次都复发——条款在位、判定面却是「LLM 行为 + 静态 selftest 只 grep 词面」。
 #       事故 sess_9a35ee07：本会话 IAB attach 失败被写成「浏览器不可用」，用户原话
 #       「浏览器可用（我测百度能开），你说不可用是投毒」。文本层无法证明「探测动作发生过」，
-#       所以本条门只认结构化记录（method+anchor 非空且来自 probe-channel.sh）。
+#       所以本门只认结构化记录（method+anchor 非空且来自 probe-channel.sh）。
+#
+# 为什么放弃散文推断（2026-11-30 重构）:
+#   澄清式"从自然语言推断作用域"被六轮审查证明不可闭合（globally/全局/整体上/对所有通道/
+#   systemwide/all channels… 无限枚举，子句/段落继承与全局标记否决互相缠绕）。
+#   改为结构化声明：作用域由锚自身声明，不再读散文。作者必须显式写 [avail:x|session]，
+#   机器只做结构校验，不猜意图。
+#
+# 锚语法:
+#   [avail:<record-id>]           → 全局断言（默认）
+#   [avail:<channel-target>]      → 全局断言（默认，target 兼容）
+#   [avail:<id>|session]          → 会话级断言（显式限定）
 #
 # 判据（任一条 FAIL 即整门 FAIL，enforce 档拒交付）:
-#   A1 断言无任何 [avail:<id>] 锚（同一列表项内正常正文行绑定；围栏/缩进代码/豁免行不得借锚）
+#   A1 断言无任何 [avail:<id>] 锚（同一列表项/同段落内正常正文行绑定；围栏/缩进代码/豁免行不得借锚）
 #   A2 锚指向的 evidence_faces 记录不存在
-#   A3 记录 method 为空，或 anchor 缺 rc=/ts= 结构 → 不是探测产物
+#   A3 记录 method 为空，或 anchor 缺 rc=/ts=/scope=/out_sha= 结构 → 不是探测产物
 #   A4 状态非法（只允许 REACHABLE/UNREACHABLE/NO_CREDENTIAL/UNVERIFIED）
-#   A5 scope 越级：记录 scope=session 却写出全局不可用判词（不可用/不支持/没有替代/接口不存在）
+#   A5 scope 越级（唯一规则，纯结构判定，无散文推断）:
+#      - 全局断言 [avail:x]        + 记录 scope=session → FAIL（修法：改 [avail:x|session] 或补 global 探针）
+#      - 全局断言 [avail:x]        + 记录 scope=global  → 允许
+#      - 会话断言 [avail:x|session]+ 记录 scope=session → 允许
+#      - 会话断言 [avail:x|session]+ 记录 scope=global  → 允许（全局探针可支撑会话级陈述）
 #   A6 能力否定无据：状态 × 判词族矩阵（见下方 STATE_VERDICT_MATRIX 注释）
-#   A7 判词与证据矛盾：REACHABLE 证据却写不可用/阻塞
+#   A7 判词与证据矛盾：REACHABLE 证据却写能力否定判词
 # 只告警不拦（W 档）:
 #   W1 记录 status 为 UNREACHABLE/NO_CREDENTIAL 且同段用了替代手段（WebFetch/curl/wget/requests）
 #      却没有「替代/降级/fallback」字样 → 替代手段冒名风险
@@ -40,7 +56,7 @@
 #   UNREACHABLE     | 允许                      | 允许(有证据)                    | N/A
 #   NO_CREDENTIAL   | 允许                      | FAIL A6（凭证缺失≠能力不可用）  | N/A
 #   UNVERIFIED      | FAIL A6                   | FAIL A6（未验证≠不可用/阻塞）   | N/A
-#   说明: "能力否定"判词族 = GLOBAL_WORDS ∪ BLOCK_WORDS ∪ NEGATION_WORDS。
+#   说明: "能力否定"判词族 = GLOBAL_WORDS ∪ BLOCK_WORDS ∪ NEGATION_RE_WORDS 命中。
 #         NO_CREDENTIAL 只放行凭证/权限类表述；任何能力否定词命中即 A6。
 
 set -uo pipefail
@@ -105,10 +121,10 @@ GLOBAL_WORDS = (
 # BLOCK_WORDS: 阻塞/无法推进类判词
 BLOCK_WORDS = ("阻塞", "无法继续", "不能继续", "任务无法推进", "卡住", "拿不到")
 # AUTH_WORDS: 凭证/权限类判词（NO_CREDENTIAL 可支撑这类表述）
-# M-D (2026-11-30): 裸 "429" 移除，改为 HTTP/限流语境正则（见 _429_auth_hit）；
-# 与 probe-channel.sh 保持一致，避免 "processed 429 records" 假阳性。
+# 2026-11-30 结构化重构：移除 "429" 与 "限流" —— 它们是状态码/流控现象，不是能力否定；
+# 若正文写「接口不可用」等能力否定，由 GLOBAL/BLOCK/NEGATION 词族命中并走 A5/A6/A7。
 AUTH_WORDS = (
-    "无权限", "没有权限", "凭证缺失", "未配置凭证", "认证失败", "限流",
+    "无权限", "没有权限", "凭证缺失", "未配置凭证", "认证失败",
     # 2026-11-30 扩容：英文化权限拒绝
     "permission denied", "unauthorized", "forbidden",
 )
@@ -155,30 +171,13 @@ NO_CRED_FORBIDDEN = (
     "unavailable", "not available",
 )
 
-# 会话级限定词：出现在同子句/同列表项前置行才视为限定（禁跨子句豁免）。
-# M-A (2026-11-30): 补充英文等价词，大小写不敏感。
-SESSION_SCOPED_WORDS = (
-    "本会话", "本次会话", "该会话", "此会话", "本窗口", "当前会话",
-    "this session", "in this session", "current session", "this window",
-)
-# G1 (2026-11-30): 显式全局标记 —— 同子句/同断言内出现时，session 限定不能豁免，直接视为 unscoped。
-EXPLICIT_GLOBAL_WORDS = (
-    "globally", "全局", "所有会话", "all sessions", "every session", "全局性",
-)
-
-def _has_session_scope(text):
-    low = text.lower()
-    return any(w in low for w in (sw.lower() for sw in SESSION_SCOPED_WORDS))
-
-def _has_explicit_global(text):
-    low = text.lower()
-    return any(w in low for w in (gw.lower() for gw in EXPLICIT_GLOBAL_WORDS))
-
 SUBSTITUTE_WORDS = ("替代", "降级", "回退", "fallback", "绕过")
 SUBSTITUTE_TOOLS = ("WebFetch", "webfetch", "curl", "wget", "requests", "urllib")
 ALLOWED_STATUS = {"REACHABLE", "UNREACHABLE", "NO_CREDENTIAL", "UNVERIFIED"}
 ALLOWED_SCOPES = {"session", "global"}
-ANCHOR_RE = re.compile(r"\[avail:([A-Za-z0-9._\-]+)\]")
+# 锚语法：[avail:<id>]（全局断言，默认）或 [avail:<id>|session]（会话级断言）。
+# 作用域由锚声明，不从散文推断。|session 是结构化限定，不与 evidence 多片段语法冲突（dispose 侧）。
+ANCHOR_RE = re.compile(r"\[avail:([A-Za-z0-9._\-]+)(?:\|(session))?\]")
 LIST_ITEM_RE = re.compile(r'^(\s*)([-*+]|\d+\.)\s+')
 EXEMPT_PREFIXES = ("#", ">", "Rule ", "- Rule", "|Rule", "| Rule", "<!--")
 
@@ -293,40 +292,6 @@ def is_exempt_line(line):
     return False
 
 
-_429_HTTP_RE = re.compile(r'HTTP/[0-9.]+\s+429\b', re.I)
-_429_TOKEN_RE = re.compile(r'(?<![0-9])429(?![0-9])')
-_429_CTX_RE = re.compile(r'too many|rate[ _-]?limit|throttl|retry-after|quota|限流|请求过于频繁|频率限制', re.I)
-# G2 (2026-11-30): 429 邻行语境仅在 429 所在行自身带状态语义且不带计数语境时才认可。
-_429_STATUS_CTX_RE = re.compile(
-    r'HTTP|API|request|response|status|returned|received|error',
-    re.I,
-)
-_429_COUNT_CTX_RE = re.compile(
-    r'(?<![A-Za-z0-9_])(?:records|rows|items|count|entries)(?![A-Za-z0-9_])',
-    re.I,
-)
-
-def _429_auth_hit(line, prev_line="", next_line=""):
-    # M-D/G2: 429 仅在 HTTP/限流语境命中；裸 "processed 429 records" 不算。
-    # 同行：HTTP/…429 或同行有限流语境词。
-    # 邻行：仅当 429 所在行自身含状态语义词且不含计数语境词，并且邻行有限流语境词。
-    if not _429_TOKEN_RE.search(line):
-        return False
-    if _429_HTTP_RE.search(line):
-        return True
-    if _429_CTX_RE.search(line):
-        return True
-    # 邻行污染防护：429 行本身是计数/非状态语义时，不借邻行限流语境。
-    if _429_COUNT_CTX_RE.search(line):
-        return False
-    if not _429_STATUS_CTX_RE.search(line):
-        return False
-    for src in (prev_line or "", next_line or ""):
-        if _429_CTX_RE.search(src):
-            return True
-    return False
-
-
 def _down_has_status_context(line):
     # D/M-C: bare down 只在状态语境命中；路径/文件名/普通标识符不命中。
     # 先剥离路径/URL/文件名 token，再判服务词邻接，避免 docs/service/down.md 误命中。
@@ -343,12 +308,13 @@ def line_neg_hits(line, prev_line="", next_line=""):
     """返回 (hit_global, hit_block, hit_auth, hit_negation, cap_neg_hit_words).
 
     M13/D: NEGATION_RE_WORDS 用词边界匹配；down 额外要求状态语境，避免路径/标识符误命中。
-    M-D: 429 仅在 HTTP/限流语境命中（同行/邻行），与 probe-channel.sh 一致。
     能力否定判词族 = GLOBAL_WORDS ∪ BLOCK_WORDS ∪ NEGATION_RE_WORDS 命中。
+    2026-11-30 结构化重构：移除 429/限流 语境正则与 AUTH_WORDS 中的限流类词——
+    状态码/流控现象不是能力否定；写「不可用」才由否定词族命中。
     """
     hit_global = any(w in line for w in GLOBAL_WORDS)
     hit_block = any(w in line for w in BLOCK_WORDS)
-    hit_auth = any(w in line for w in AUTH_WORDS) or _429_auth_hit(line, prev_line, next_line)
+    hit_auth = any(w in line for w in AUTH_WORDS)
     neg_re_hits = []
     for item in NEGATION_RE_WORDS:
         rx, label = item[0], item[1]
@@ -362,8 +328,6 @@ def line_neg_hits(line, prev_line="", next_line=""):
     cap_words = [w for w in GLOBAL_WORDS if w in line] + \
                 [w for w in BLOCK_WORDS if w in line] + \
                 neg_re_hits
-    if hit_auth and _429_auth_hit(line, prev_line, next_line) and "429" not in cap_words:
-        cap_words = cap_words + ["429"]
     # 去重保序
     seen = set()
     cap_dedup = []
@@ -504,90 +468,6 @@ def precompute(lines):
 
     return infos, block_members
 
-
-def _line_has_session_scope(line):
-    return _has_session_scope(line)
-
-
-def negation_session_scoped(infos, idx0, line, hit_words):
-    """判定命中的否定词是否被 session 限定词豁免。
-    规则：限定词必须与否定词在同子句；或限定词在同一列表项的前置行（续行继承）。
-    M-B: 非列表正文按同段落前置行继承（空行/标题/围栏/列表/代码块为界）；空行后不继承。
-    禁止同一行跨子句豁免。
-    G1: 同一子句/同一断言内出现显式全局标记 → 直接视为 unscoped（session 限定无法豁免）。
-        覆盖同子句与段落继承两条路径：断言窗口（同列表项块 / 同段落）内任一处出现
-        显式全局标记时，session 限定不能豁免。
-    """
-    parts = re.split(r'[，。；：,;:]', line)
-    part_flags = [_line_has_session_scope(p) for p in parts]
-    part_global = [_has_explicit_global(p) for p in parts]
-    neg_in_part = []
-    for p in parts:
-        p_low = p.lower()
-        neg_in_part.append(any((w.lower() in p_low) for w in hit_words))
-
-    # G1: 断言窗口内显式全局标记 → session 限定无法豁免（同子句+段落继承两路径）
-    def _assertion_window_has_global():
-        if any(part_global):
-            return True
-        bid = infos[idx0].block_id
-        if bid >= 0:
-            for k in range(len(infos)):
-                if infos[k].block_id != bid or k == idx0:
-                    continue
-                kinf = infos[k]
-                if not kinf.is_blank and not kinf.in_fence and not kinf.is_code and not kinf.is_exempt:
-                    if _has_explicit_global(kinf.raw):
-                        return True
-            return False
-        def _para_peer(kinf):
-            return (kinf.block_id < 0 and not kinf.is_blank and not kinf.in_fence
-                    and not kinf.is_code and not kinf.is_exempt and not kinf.is_list)
-        k = idx0 - 1
-        while k >= 0 and _para_peer(infos[k]):
-            if _has_explicit_global(infos[k].raw):
-                return True
-            k -= 1
-        k = idx0 + 1
-        while k < len(infos) and _para_peer(infos[k]):
-            if _has_explicit_global(infos[k].raw):
-                return True
-            k += 1
-        return False
-
-    if _assertion_window_has_global():
-        return False
-
-    unscoped = False
-    for i, has_neg in enumerate(neg_in_part):
-        if not has_neg:
-            continue
-        if part_flags[i]:
-            continue
-        unscoped = True
-        break
-    if not unscoped:
-        return True
-    # 同一列表项前置行继承
-    bid = infos[idx0].block_id
-    if bid >= 0:
-        for k in range(idx0 - 1, -1, -1):
-            if infos[k].block_id != bid:
-                break
-            if _line_has_session_scope(infos[k].raw):
-                return True
-        return False
-    # M-B: 非列表正文段落前置行继承（复用段落边界）
-    def _para_peer(kinf):
-        return (kinf.block_id < 0 and not kinf.is_blank and not kinf.in_fence
-                and not kinf.is_code and not kinf.is_exempt and not kinf.is_list)
-    k = idx0 - 1
-    while k >= 0 and _para_peer(infos[k]):
-        if _line_has_session_scope(infos[k].raw):
-            return True
-        k -= 1
-    return False
-
 fails, warns, claims = [], [], 0
 
 for path in candidates:
@@ -610,12 +490,13 @@ for path in candidates:
 
         # M3: 锚只能来自与断言同一列表项的正常正文行；围栏/缩进代码块/豁免行不得充当锚来源。
         # 绑定范围：同一行 ∪ 同一列表项块内的正常正文行；非列表正文按段落（C）绑定。
+        # 2026-11-30 结构化重构：锚元组 (aid, scope_decl)；scope_decl=None → 全局断言，"session" → 会话断言。
         anchors = []
         seen_anchors = set()
         # same line anchors (line itself is eligible since is_claim implies eligible)
-        for a in info.anchors:
+        for a, sdecl in info.anchors:
             if a not in seen_anchors:
-                seen_anchors.add(a); anchors.append(a)
+                seen_anchors.add(a); anchors.append((a, sdecl))
         bid = info.block_id
         if bid >= 0:
             for k in block_members.get(bid, []):
@@ -624,9 +505,9 @@ for path in candidates:
                 kinf = infos[k]
                 if not kinf.eligible_anchor_source:
                     continue
-                for a in kinf.anchors:
+                for a, sdecl in kinf.anchors:
                     if a not in seen_anchors:
-                        seen_anchors.add(a); anchors.append(a)
+                        seen_anchors.add(a); anchors.append((a, sdecl))
         else:
             # C: non-list body - bind anchors within same paragraph (no blank/fence/exempt/list/code break)
             def _para_peer(kinf):
@@ -636,17 +517,17 @@ for path in candidates:
             while k >= 0 and _para_peer(infos[k]):
                 kinf = infos[k]
                 if kinf.eligible_anchor_source:
-                    for a in kinf.anchors:
+                    for a, sdecl in kinf.anchors:
                         if a not in seen_anchors:
-                            seen_anchors.add(a); anchors.append(a)
+                            seen_anchors.add(a); anchors.append((a, sdecl))
                 k -= 1
             k = idx0 + 1
             while k < len(infos) and _para_peer(infos[k]):
                 kinf = infos[k]
                 if kinf.eligible_anchor_source:
-                    for a in kinf.anchors:
+                    for a, sdecl in kinf.anchors:
                         if a not in seen_anchors:
-                            seen_anchors.add(a); anchors.append(a)
+                            seen_anchors.add(a); anchors.append((a, sdecl))
                 k += 1
 
         if not anchors:
@@ -667,7 +548,7 @@ for path in candidates:
             para_idxs.sort()
             window = "\n".join(infos[k].raw for k in para_idxs)
 
-        for aid in anchors:
+        for aid, scope_decl in anchors:
             rec = resolve_anchor(aid)
             if rec is None:
                 fails.append(f"{where} A2 锚 [avail:{aid}] 无对应 evidence_faces 记录（未执行过探测）")
@@ -703,25 +584,26 @@ for path in candidates:
                 fails.append(f"{where} A4 记录 [avail:{aid}] 状态非法: {status!r}")
                 continue
 
-            scope = scope_val
+            rec_scope = scope_val
             hit_global = info.hit_global
             hit_block = info.hit_block
             hit_auth = info.hit_auth
             hit_negation = info.hit_negation
             cap_neg = bool(hit_global or hit_block or hit_negation)
 
-            # A5: scope 越级（session 证据 + 全局不可用判词，且无同子句/同项前置行限定）
-            # A: 覆盖所有否定词族（GLOBAL_WORDS ∪ NEGATION_RE 命中 ∪ BLOCK_WORDS），传命中词族标签
-            # M-D: 429 限流语境也属可用性断言，session 证据下同样需要限定。
-            a5_claim = cap_neg or (hit_auth and _429_auth_hit(line, infos[idx0 - 1].raw if idx0 > 0 else "", infos[idx0 + 1].raw if idx0 + 1 < len(infos) else ""))
-            if a5_claim and scope == "session":
-                a5_hit_words = info.cap_words if info.cap_words else (["429"] if hit_auth else list(GLOBAL_WORDS))
-                if not negation_session_scoped(infos, idx0, line, a5_hit_words):
-                    fails.append(
-                        f"{where} A5 scope 越级：[avail:{aid}] 证据 scope=session（本会话），"
-                        f"却写出无限定的全局不可用判词「{line.strip()[:50]}」(hit={','.join(a5_hit_words[:4])})——本会话失败 ≠ 通道不可用，"
-                        f"请限定为「本会话…失败」或补 global 探针"
-                    )
+            # A5: scope 越级（结构化唯一规则，无散文推断）
+            #   全局断言 [avail:x]         + record scope=session → FAIL
+            #   全局断言 [avail:x]         + record scope=global  → OK
+            #   会话断言 [avail:x|session] + record scope=session → OK
+            #   会话断言 [avail:x|session] + record scope=global  → OK
+            if cap_neg and scope_decl != "session" and rec_scope == "session":
+                a5_hit_words = info.cap_words if info.cap_words else list(GLOBAL_WORDS)
+                anchor_disp = f"[avail:{aid}|session]" if scope_decl == "session" else f"[avail:{aid}]"
+                fails.append(
+                    f"{where} A5 scope 越级：全局断言 {anchor_disp} 绑定 session 证据（scope=session），"
+                    f"却写出能力否定判词「{line.strip()[:50]}」(hit={','.join(a5_hit_words[:4])})——"
+                    f"本会话失败 ≠ 通道不可用；修法：改写为 [avail:{aid}|session] 或补 global 探针"
+                )
 
             # A6: 状态×判词族矩阵（M1）
             # UNVERIFIED: 任何能力否定/凭证否定命中即 FAIL

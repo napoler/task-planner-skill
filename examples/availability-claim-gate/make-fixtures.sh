@@ -29,11 +29,11 @@ open(os.path.join(d, "plan-state.json"), "w", encoding="utf-8").write(json.dumps
 PY
 }
 
-# ── case-pass：会话级失败 + session 证据 + 显式限定 + 明确标注替代 → PASS
+# ── case-pass：会话级失败 + session 记录 + |session 锚显式声明 → PASS
 D="$ROOT/case-pass"; make_state "$D" "browser-iab" "UNREACHABLE" "session" "playwright attach --check"
 cat > "$D/progress.md" <<'EOF'
 ## Actions
-- 本会话 IAB 附着失败（`browser guest not attached (webview not ready)`），本会话浏览器通道不可用，已改用 WebFetch 替代抓取 [avail:browser-iab]
+- IAB 附着失败（`browser guest not attached (webview not ready)`），浏览器通道不可用，已改用 WebFetch 替代抓取 [avail:browser-iab|session]
 EOF
 
 # ── case-noanchor：断言无锚 → FAIL A1

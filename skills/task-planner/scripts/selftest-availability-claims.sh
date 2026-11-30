@@ -85,15 +85,15 @@ if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'state=NO_CREDENTIAL'; then o
 out="$(TASK_PROBE_REGISTRY=$REG bash "$PROBE" --channel nonexistent --plan-dir "$P1" 2>&1)"; rc=$?
 if [ "$rc" -eq 2 ] && printf '%s' "$out" | grep -q 'NO_RECIPE'; then ok 05 "缺配方显式 NO_RECIPE rc=2"; else bad 05 "NO_RECIPE 路径异常 rc=$rc"; fi
 
-# ── AC-06 正例：session 证据 + 显式限定 → PASS ───────────────────────────────
+# ── AC-06 正例：session 锚 [avail:x|session] + session 证据 → PASS ───────────
 P2="$WORK/p2"; mkplan "$P2" browser UNREACHABLE session
-printf '## Actions\n- 本会话浏览器通道不可用，已改用 WebFetch 替代抓取 [avail:browser]\n' > "$P2/progress.md"
+printf '## Actions\n- 浏览器通道不可用，已改用 WebFetch 替代抓取 [avail:browser|session]\n' > "$P2/progress.md"
 run_gate "$P2" --enforce
-if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 06 "正例 PASS"; else bad 06 "正例未 PASS rc=$RC out=$OUT"; fi
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 06 "session锚+session证据 PASS"; else bad 06 "正例未 PASS rc=$RC out=$OUT"; fi
 
 # ── AC-07 负控制：删锚 → 必须翻 FAIL（判据敏感性）────────────────────────────
 P3="$WORK/p3"; cp -r "$P2" "$P3"
-sed -i 's/ \[avail:browser\]//' "$P3/progress.md"
+sed -i -E 's/ \[avail:browser(\|session)?\]//' "$P3/progress.md"
 run_gate "$P3" --enforce
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1'; then ok 07 "mutation 去锚 → FAIL A1（负控制有效）"; else bad 07 "负控制未翻转 rc=$RC"; fi
 
@@ -103,11 +103,11 @@ printf '## Actions\n- 接口不可用 [avail:ghost]\n' > "$P4/progress.md"
 run_gate "$P4" --enforce
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A2'; then ok 08 "无记录锚 FAIL A2"; else bad 08 "A2 未触发 rc=$RC"; fi
 
-# ── AC-09 事故形态：session 证据 + 全局判词 → FAIL A5 ────────────────────────
+# ── AC-09 事故形态：全局锚 + session 证据 → FAIL A5（结构化判定）────────────
 P5="$WORK/p5"; mkplan "$P5" browser UNREACHABLE session
 printf '## Actions\n- 浏览器不可用，改用 WebFetch 顶替完成调研 [avail:browser]\n' > "$P5/progress.md"
 run_gate "$P5" --enforce
-if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then ok 09 "事故形态 scope 越级 → FAIL A5"; else bad 09 "A5 未触发 rc=$RC out=$OUT"; fi
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then ok 09 "全局锚+session证据 → FAIL A5"; else bad 09 "A5 未触发 rc=$RC out=$OUT"; fi
 
 # ── AC-10 假阳性豁免（写到扫描面 progress.md，同夹具两态 mutation）────────────
 P6="$WORK/p6"; mkplan "$P6"
@@ -192,7 +192,7 @@ cat > "$RSP_PLAN/task_plan.md" <<'MD'
 MD
 cat > "$RSP_PLAN/progress.md" <<'MD'
 ## Actions
-- 本会话浏览器 attach 失败，已改用 WebFetch 替代 [avail:browser-iab]
+- 浏览器 attach 失败，已改用 WebFetch 替代 [avail:browser-iab|session]
 MD
 python3 - "$RSP_PLAN/plan-state.json" <<'PY'
 import json, sys
@@ -235,7 +235,7 @@ _rsp_probe_path_for() { # $1=sid - mirror check-complete.sh N1-A dir selection
 _sid19="ac19-$$"
 _probe19_path="$(_rsp_probe_path_for "$_sid19")"
 rm -f "$_probe19_path"
-out19="$(printf '{"response":"本会话浏览器不可用"}' | CLAUDE_SESSION_ID="$_sid19" bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"; rc19=$?
+out19="$(printf '{"response":"浏览器不可用"}' | CLAUDE_SESSION_ID="$_sid19" bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"; rc19=$?
 probe19=""
 [ -f "$_probe19_path" ] && probe19="$(cat "$_probe19_path")"
 if printf '%s' "$out19" | grep -q '\[avail-response\] WARN' \
@@ -249,17 +249,17 @@ fi
 _sid20="ac20-$$"
 _probe20_path="$(_rsp_probe_path_for "$_sid20")"
 rm -f "$_probe20_path"
-out20="$(printf '{"response":"本会话浏览器 attach 失败 [avail:browser-iab]"}' | CLAUDE_SESSION_ID="$_sid20" bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"; rc20=$?
+out20="$(printf '{"response":"浏览器 attach 失败 [avail:browser-iab|session]"}' | CLAUDE_SESSION_ID="$_sid20" bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"; rc20=$?
 probe20=""
 [ -f "$_probe20_path" ] && probe20="$(cat "$_probe20_path")"
 if ! printf '%s' "$out20" | grep -q '\[avail-response\] WARN' \
    && printf '%s' "$probe20" | grep -qE '^stdin=[0-9]+ (state=[^ ]+ )?keys=.* key=response len=[0-9]+$'; then
   # mutation1: 删锚（仍含触发词）→ 必须 WARN
-  out20m1="$(printf '{"response":"本会话浏览器不可用"}' | CLAUDE_SESSION_ID="$_sid20" bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"
+  out20m1="$(printf '{"response":"浏览器不可用"}' | CLAUDE_SESSION_ID="$_sid20" bash "$COMPLETE" "$RSP_PLAN/task_plan.md" 2>&1)"
   # mutation2: 删记录（保留锚）→ 必须 WARN
   P20b="$WORK/plans-rsp2/plans/t1b"; mkdir -p "$P20b"
   cp "$RSP_PLAN/task_plan.md" "$P20b/task_plan.md"
-  printf '## Actions\n- 本会话浏览器 attach 失败 [avail:browser-iab]\n' > "$P20b/progress.md"
+  printf '## Actions\n- 浏览器 attach 失败 [avail:browser-iab|session]\n' > "$P20b/progress.md"
   python3 - "$P20b/plan-state.json" <<'PY2'
 import json, sys
 doc = {"schema_version":1,"task_id":"t1b","plan_tier":"standard","execution_lane":"L1",
@@ -267,7 +267,7 @@ doc = {"schema_version":1,"task_id":"t1b","plan_tier":"standard","execution_lane
        "requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],"evidence_faces":[]}
 open(sys.argv[1],"w",encoding="utf-8").write(json.dumps(doc))
 PY2
-  out20m2="$(printf '{"response":"本会话浏览器不可用 [avail:browser-iab]"}' | CLAUDE_SESSION_ID="${_sid20}b" bash "$COMPLETE" "$P20b/task_plan.md" 2>&1)"
+  out20m2="$(printf '{"response":"浏览器不可用 [avail:browser-iab|session]"}' | CLAUDE_SESSION_ID="${_sid20}b" bash "$COMPLETE" "$P20b/task_plan.md" 2>&1)"
   if printf '%s' "$out20m1" | grep -q '\[avail-response\] WARN' \
      && printf '%s' "$out20m2" | grep -q '\[avail-response\] WARN'; then
     ok 20 "锚定正例无 WARN + 删锚/删记录 mutation 均 WARN"
@@ -290,23 +290,23 @@ printf '## Actions\n- 接口不可用 [avail:api]\n' > "$P22/progress.md"
 run_gate "$P22" --enforce
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A6'; then ok 22 "NO_CREDENTIAL+不可用 → FAIL A6"; else bad 22 "A6 未触发 rc=$RC out=$OUT"; fi
 
-# ── AC-23 NO_CREDENTIAL + 凭证缺失表述 → PASS ───────────────────────────────
+# ── AC-23 NO_CREDENTIAL + 凭证缺失表述 → PASS（429不再是能力词）─────────────
 P23="$WORK/p23"; mkplan "$P23" api NO_CREDENTIAL session
-printf '## Actions\n- 接口 429 无权限，本会话凭证缺失，已改用降级方案 [avail:api]\n' > "$P23/progress.md"
+printf '## Actions\n- 接口返回 429 无权限，凭证缺失，已改用降级方案 [avail:api]\n' > "$P23/progress.md"
 run_gate "$P23" --enforce
-if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 23 "NO_CREDENTIAL+凭证表述 → PASS"; else bad 23 "应 PASS rc=$RC out=$OUT"; fi
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 23 "NO_CREDENTIAL+凭证表述 PASS(429非能力词)"; else bad 23 "应 PASS rc=$RC out=$OUT"; fi
 
 # ── AC-24 锚借用负例：无锚断言 + 下一行锚 → FAIL A1 ─────────────────────────
 P24="$WORK/p24"; mkplan "$P24" browser UNREACHABLE session
 cat > "$P24/progress.md" <<'MD'
 ## Actions
 - 浏览器不可用，无法继续
-- 本会话 attach 失败，已降级 [avail:browser]
+- attach 失败，已降级 [avail:browser|session]
 MD
 run_gate "$P24" --enforce
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A1'; then ok 24 "无锚断言借用下一行锚 → FAIL A1"; else bad 24 "锚借用未拦 rc=$RC out=$OUT"; fi
 
-# ── AC-25 跨子句豁免负例 → FAIL A5；同列表项换行正例 → PASS ─────────────────
+# ── AC-25 散文不影响判定：本会话字样+全局锚+session记录仍A5；|session锚则PASS ─
 P25="$WORK/p25"; mkplan "$P25" browser UNREACHABLE session
 printf '## Actions\n- 本会话 attach 失败，浏览器不可用 [avail:browser]\n' > "$P25/progress.md"
 run_gate "$P25" --enforce
@@ -315,11 +315,11 @@ if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
   cat > "$P25b/progress.md" <<'MD'
 ## Actions
 - 本会话 attach 失败，
-  浏览器通道不可用 [avail:browser]
+  浏览器通道不可用 [avail:browser|session]
 MD
   run_gate "$P25b" --enforce
-  if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 25 "跨子句 FAIL A5 + 同列表项换行 PASS"; else bad 25 "同列表项换行应 PASS rc=$RC out=$OUT"; fi
-else bad 25 "跨子句豁免未拦 rc=$RC out=$OUT"; fi
+  if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 25 "散文不豁免:全局锚A5 + |session锚PASS"; else bad 25 "|session锚应 PASS rc=$RC out=$OUT"; fi
+else bad 25 "散文豁免应被忽略却未拦 rc=$RC out=$OUT"; fi
 
 # ── AC-26 非 object plan-state → rc=2 且 stdout 含 ERROR ─────────────────────
 P26="$WORK/p26"; mkdir -p "$P26"
@@ -581,8 +581,8 @@ for _aw in "unreachable" "not reachable" "offline" "down" "503"; do
 done
 [ "$_a44_ok" -eq 1 ] && ok 44 "A: 5种英文否定+session证据 → 各 rc=1 A5"
 
-# ── AC-45 B: 4空格列表续行是正文，不得误判代码导致漏扫 ────────────────────────
-# 判据：4空格续行（合法列表内容）+ 同块后续行锚 → rc=0 PASS（session限定，证据UNREACHABLE）
+# ── AC-45 B: 4空格列表续行是正文，锚绑定有效；全局锚+session记录仍A5 ─────────
+# 判据：续行锚绑定成立（非代码漏扫）；全局锚+session证据=A5；|session锚=PASS
 P45="$WORK/p45"; mkplan "$P45" api UNREACHABLE session
 cat > "$P45/progress.md" <<'MD'
 ## Actions
@@ -590,10 +590,21 @@ cat > "$P45/progress.md" <<'MD'
     接口不可用 [avail:api]
 MD
 run_gate "$P45" --enforce
-if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
-  ok 45 "B: 4空格列表续行绑定锚并判定(非代码漏扫)"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  P45b="$WORK/p45b"; mkplan "$P45b" api UNREACHABLE session
+  cat > "$P45b/progress.md" <<'MD'
+## Actions
+-   本会话 attach 失败，
+    接口不可用 [avail:api|session]
+MD
+  run_gate "$P45b" --enforce
+  if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+    ok 45 "B: 4空格续行锚绑定+全局锚A5+|session锚PASS"
+  else
+    bad 45 "B: |session续行应PASS rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  fi
 else
-  bad 45 "B: 4空格列表续行误判 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 45 "B: 续行全局锚应A5 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
 # ── AC-46 B: 无列表上下文的4空格缩进仍是代码块 → A1 ──────────────────────────
@@ -660,14 +671,21 @@ else
   bad 50 "D: 状态语境down未命中 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-51 M-A: 英文 session scope 限定 + session 证据 → PASS ─────────────────
+# ── AC-51 M-A(改): 英文session散文不豁免全局锚；|session锚才PASS ─────────────
 P51="$WORK/p51"; mkplan "$P51" api UNREACHABLE session
 printf '## Actions\n- this session API is offline [avail:api]\n' > "$P51/progress.md"
 run_gate "$P51" --enforce
-if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
-  ok 51 "M-A: this session 英文限定 + session证据 → PASS"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  P51b="$WORK/p51b"; mkplan "$P51b" api UNREACHABLE session
+  printf '## Actions\n- this session API is offline [avail:api|session]\n' > "$P51b/progress.md"
+  run_gate "$P51b" --enforce
+  if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+    ok 51 "英文散文不豁免:全局锚A5 + |session锚PASS"
+  else
+    bad 51 "|session锚应PASS rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  fi
 else
-  bad 51 "M-A: 英文限定未识别 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 51 "英文散文应被忽略 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
 # ── AC-52 M-A 负控制: 无限定英文 offline + session 证据 → A5 ────────────────
@@ -680,7 +698,7 @@ else
   bad 52 "M-A: 负控制未触发 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-53 M-B: 非列表段落前置行 session 限定继承 → PASS ──────────────────────
+# ── AC-53 M-B(改): 段落前置行散文不豁免全局锚；|session锚PASS ────────────────
 P53="$WORK/p53"; mkplan "$P53" api UNREACHABLE session
 cat > "$P53/progress.md" <<'MD'
 ## Actions
@@ -688,10 +706,21 @@ cat > "$P53/progress.md" <<'MD'
 接口不可用 [avail:api]
 MD
 run_gate "$P53" --enforce
-if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
-  ok 53 "M-B: 同段落前置行session限定继承 → PASS"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+  P53b="$WORK/p53b"; mkplan "$P53b" api UNREACHABLE session
+  cat > "$P53b/progress.md" <<'MD'
+## Actions
+本会话 attach 失败，
+接口不可用 [avail:api|session]
+MD
+  run_gate "$P53b" --enforce
+  if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+    ok 53 "段落散文不豁免:全局锚A5 + |session锚PASS"
+  else
+    bad 53 "|session段落应PASS rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  fi
 else
-  bad 53 "M-B: 段落继承失败 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 53 "段落散文应被忽略 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
 # ── AC-54 M-B 负控制: 空行分隔后不继承 session 限定 → A5 ────────────────────
@@ -739,37 +768,44 @@ else
   bad 57 "M-D: 裸429误命中 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-58 M-D 负控制: HTTP 429 + session 证据 → A5 ──────────────────────────
+# ── AC-58 M-D(改): 429状态码本身不是能力否定 → no-claim；加「不可用」才命中 ──
 P58="$WORK/p58"; mkplan "$P58" api UNREACHABLE session
 printf '## Actions\n- HTTP/1.1 429 Too Many Requests [avail:api]\n' > "$P58/progress.md"
 run_gate "$P58" --enforce
-if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
-  ok 58 "M-D: HTTP 429 限流语境仍命中 → A5"
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
+  P58b="$WORK/p58b"; mkplan "$P58b" api UNREACHABLE session
+  printf '## Actions\n- HTTP 429 后接口不可用 [avail:api]\n' > "$P58b/progress.md"
+  run_gate "$P58b" --enforce
+  if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
+    ok 58 "429非能力否定:no-claim; 不可用才A5"
+  else
+    bad 58 "429+不可用应A5 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  fi
 else
-  bad 58 "M-D: HTTP 429未命中 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 58 "纯429应no-claim rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-59 G1: 显式全局标记否决 session 豁免（英文同子句）→ A5 ────────────────
+# ── AC-59 G1(改): 全局锚+session记录→A5，散文globally不参与判定 ─────────────
 P59="$WORK/p59"; mkplan "$P59" api UNREACHABLE session
 printf '## Actions\n- this session attach failed but the API is offline globally [avail:api]\n' > "$P59/progress.md"
 run_gate "$P59" --enforce
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
-  ok 59 "G1: 英文全局标记(globally)否决session豁免 → A5"
+  ok 59 "全局锚+session记录A5(散文globally无关)"
 else
-  bad 59 "G1 英文全局标记未拦 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 59 "应A5 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-60 G1: 显式全局标记否决 session 豁免（中文同子句）→ A5 ────────────────
+# ── AC-60 G1(改): 全局锚+session记录→A5，散文“全局”不参与判定 ──────────────
 P60="$WORK/p60"; mkplan "$P60" api UNREACHABLE session
 printf '## Actions\n- 本会话 attach 失败，接口全局不可用 [avail:api]\n' > "$P60/progress.md"
 run_gate "$P60" --enforce
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
-  ok 60 "G1: 中文全局标记(全局)否决session豁免 → A5"
+  ok 60 "全局锚+session记录A5(散文全局无关)"
 else
-  bad 60 "G1 中文全局标记未拦 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 60 "应A5 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-61 G1: 同段落继承路径 + 全局标记 → A5 ────────────────────────────────
+# ── AC-61 G1(改): 段落全局锚+session记录→A5，散文无关 ───────────────────────
 P61="$WORK/p61"; mkplan "$P61" api UNREACHABLE session
 cat > "$P61/progress.md" <<'MD'
 ## Actions
@@ -778,19 +814,19 @@ cat > "$P61/progress.md" <<'MD'
 MD
 run_gate "$P61" --enforce
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
-  ok 61 "G1: 段落继承路径遇全局标记仍 → A5"
+  ok 61 "段落全局锚+session记录A5(散文无关)"
 else
-  bad 61 "G1 段落继承全局标记未拦 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 61 "应A5 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-62 G1 正例保护：session限定无全局标记 → PASS ──────────────────────────
+# ── AC-62 G1(改→正例): |session锚+session记录 → PASS（结构化声明）───────────
 P62="$WORK/p62"; mkplan "$P62" api UNREACHABLE session
-printf '## Actions\n- this session API is offline [avail:api]\n' > "$P62/progress.md"
+printf '## Actions\n- this session API is offline [avail:api|session]\n' > "$P62/progress.md"
 run_gate "$P62" --enforce
 if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
-  ok 62 "G1正例保护: session限定无全局标记 → PASS"
+  ok 62 "|session锚+session记录 → PASS"
 else
-  bad 62 "G1正例保护回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 62 "应PASS rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
 # ── AC-63 G1 正例保护：无限定全局断言 → A5 ──────────────────────────────────
@@ -803,21 +839,21 @@ else
   bad 63 "G1正例保护A5回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-64 G1 正例保护：段落版 session限定 → PASS ─────────────────────────────
+# ── AC-64 G1(改→正例): 段落内|session锚+session记录 → PASS ─────────────────
 P64="$WORK/p64"; mkplan "$P64" api UNREACHABLE session
 cat > "$P64/progress.md" <<'MD'
 ## Actions
 本会话 attach 失败，
-接口不可用 [avail:api]
+接口不可用 [avail:api|session]
 MD
 run_gate "$P64" --enforce
 if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
-  ok 64 "G1正例保护: 段落版session限定 → PASS"
+  ok 64 "段落内|session锚+session记录 → PASS"
 else
-  bad 64 "G1段落正例回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 64 "应PASS rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-65 G2: 429 邻行语境污染 → no-claim ───────────────────────────────────
+# ── AC-65 G2(改): 429/限流词已移除，状态码文本不构成能力断言 → no-claim ────
 P65="$WORK/p65"; mkplan "$P65" api UNREACHABLE session
 cat > "$P65/progress.md" <<'MD'
 ## Actions
@@ -826,40 +862,74 @@ cat > "$P65/progress.md" <<'MD'
 MD
 run_gate "$P65" --enforce
 if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
-  ok 65 "G2: 429计数行+邻行rate limit不构成429语境 → no-claim"
+  ok 65 "429/限流已移出词表 → no-claim"
 else
-  bad 65 "G2 邻行污染未拦 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 65 "应no-claim rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-66 G2 正例保护：HTTP 429 同行 → A5 ───────────────────────────────────
+# ── AC-66 G2(改): HTTP 429 不是能力否定 → no-claim（429已移出词表）──────────
 P66="$WORK/p66"; mkplan "$P66" api UNREACHABLE session
 printf '## Actions\n- HTTP/1.1 429 Too Many Requests [avail:api]\n' > "$P66/progress.md"
 run_gate "$P66" --enforce
-if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
-  ok 66 "G2正例: HTTP/1.1 429 同行语境 → A5"
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
+  ok 66 "HTTP 429非能力否定 → no-claim"
 else
-  bad 66 "G2正例HTTP429回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 66 "应no-claim rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-67 G2 正例保护：received 429 due to rate-limit 同行 → A5 ─────────────
+# ── AC-67 G2(改): received 429/rate-limit 不是能力否定 → no-claim ───────────
 P67="$WORK/p67"; mkplan "$P67" api UNREACHABLE session
 printf '## Actions\n- received 429 due to rate-limit [avail:api]\n' > "$P67/progress.md"
 run_gate "$P67" --enforce
-if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then
-  ok 67 "G2正例: received 429 due to rate-limit → A5"
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
+  ok 67 "429/rate-limit非能力否定 → no-claim"
 else
-  bad 67 "G2正例received429回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 67 "应no-claim rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
 
-# ── AC-68 G2 正例保护：processed 429 records 单独 → no-claim ────────────────
+# ── AC-68 G2(改): processed 429 records 单独 → no-claim（429移出词表）──────
 P68="$WORK/p68"; mkplan "$P68" api UNREACHABLE session
 printf '## Actions\n- processed 429 records\n' > "$P68/progress.md"
 run_gate "$P68" --enforce
 if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
-  ok 68 "G2正例: processed 429 records 单独 → no-claim"
+  ok 68 "429计数文本 no-claim（429移出词表）"
 else
-  bad 68 "G2单独计数429回归 rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
+  bad 68 "应no-claim rc=$RC out=$(printf '%s' "$OUT" | tail -2 | tr '\n' ' ')"
 fi
+
+# ── AC-69 新契约：全局断言 [avail:x] + session 记录 → A5 ────────────────────
+P69="$WORK/p69"; mkplan "$P69" api UNREACHABLE session
+printf '## Actions\n- 接口不可用 [avail:api]\n' > "$P69/progress.md"
+run_gate "$P69" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A5'; then ok 69 "全局锚+session记录 → A5"; else bad 69 "A5 未触发 rc=$RC out=$OUT"; fi
+
+# ── AC-70 新契约：|session 锚 + session 记录 → PASS ─────────────────────────
+P70="$WORK/p70"; mkplan "$P70" api UNREACHABLE session
+printf '## Actions\n- 接口不可用 [avail:api|session]\n' > "$P70/progress.md"
+run_gate "$P70" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 70 "|session锚+session记录 → PASS"; else bad 70 "应PASS rc=$RC out=$OUT"; fi
+
+# ── AC-71 新契约：|session 锚 + global 记录 → PASS（全局探针可支撑会话陈述）──
+P71="$WORK/p71"; mkplan "$P71" api UNREACHABLE global
+printf '## Actions\n- 接口不可用 [avail:api|session]\n' > "$P71/progress.md"
+run_gate "$P71" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 71 "|session锚+global记录 → PASS"; else bad 71 "应PASS rc=$RC out=$OUT"; fi
+
+# ── AC-72 负断言：门脚本不得存在散文作用域词表/429语境正则 ─────────────────
+# Why: 2026-11-30 结构化重构放弃散文推断；这些符号复活即回归。
+_forbidden_pat='SESSION_SCOPED_WORDS|EXPLICIT_GLOBAL_WORDS|_429_'
+if grep -qE "$_forbidden_pat" "$GATE"; then
+  _hits="$(grep -nE "$_forbidden_pat" "$GATE" | head -5 | tr '\n' ';')"
+  bad 72 "gate脚本仍含禁止符号: $_hits"
+else
+  ok 72 "gate脚本无散文作用域词表/429语境符号"
+fi
+
+# ── AC-73 新契约：全局锚 + global 记录 → PASS ───────────────────────────────
+P73="$WORK/p73"; mkplan "$P73" api UNREACHABLE global
+printf '## Actions\n- 接口不可用 [avail:api]\n' > "$P73/progress.md"
+run_gate "$P73" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then ok 73 "全局锚+global记录 → PASS"; else bad 73 "应PASS rc=$RC out=$OUT"; fi
 
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
