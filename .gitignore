@@ -28,3 +28,13 @@ tmp/
 
 # 垃圾桶：废弃数据/媒体落选稿判废移入目录（Rule 100.6，跨任务保留可找回，区别于 tmp/ 随任务清理）
 trash/
+
+# 计划机器自产物（2026-12-01 task-git-version-control-20261201）：
+# 这些文件由 planctl/git-baseline 每次写入再生，纳入 git 会造成「永远脏」并淹没真实改动。
+# 计划本体（plan-state.json + 4 个 MD 派生视图 + user-session-log）仍然入库；
+# 机器自产物用 git 历史/refs 或磁盘本身承载，不参与提交。
+plans/**/.history/
+plans/**/.attest-cache/
+plans/**/.git-baseline.json
+plans/**/.git-baseline-report.md
+plans/**/.diff-manifest.json
