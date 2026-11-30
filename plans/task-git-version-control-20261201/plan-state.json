@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-11-30T21:15:01Z",
-  "updated_at": "2026-11-30T22:55:39Z",
+  "updated_at": "2026-11-30T23:01:47Z",
   "requirements": [
     {
       "id": "R1",
@@ -59,36 +59,36 @@
       "text": "每次任务/阶段收尾都产生 git log 可见的真实提交并打 tag",
       "name": "真实提交",
       "verify": "git log --oneline 与 git tag -l 可见 task/* 标签",
-      "status": "pending",
+      "status": "complete",
       "tags": [],
-      "evidence": ""
+      "evidence": "git log: 3e93078a/05f6923f/d3161de9/6654b832/23b4a649；tags task/task-git-version-control-20261201/001..004"
     },
     {
       "id": "G2",
       "text": "任意任务/阶段可一条命令回滚到指定提交",
       "name": "可回滚",
       "verify": "git-baseline.sh recover --restore <sha|tag> 成功还原并留 pre-restore 检查点",
-      "status": "pending",
+      "status": "complete",
       "tags": [],
-      "evidence": ""
+      "evidence": "git-baseline.sh recover --list 输出 REAL 1-4；selftest-git-commit T4 restore PASS"
     },
     {
       "id": "G3",
       "text": "遗留脏改动自动补提交，不阻塞用户",
       "name": "不卡死",
       "verify": "SessionStart 对无活会话计划的脏改动自动 carryover 提交",
-      "status": "pending",
+      "status": "complete",
       "tags": [],
-      "evidence": ""
+      "evidence": "SessionStart carryover 实测（部署位夹具）生成 wip(px): carryover + task/px/001-carryover"
     },
     {
       "id": "G4",
       "text": "存量积压清零并保留安全备份",
       "name": "存量清零",
       "verify": "git status --porcelain 为空且 backup/pre-git-sync-20261201 tag 存在",
-      "status": "pending",
+      "status": "complete",
       "tags": [],
-      "evidence": ""
+      "evidence": "backup/pre-git-sync-20261201 + 两批提交 + 897 机器产物脱管；非他会话文件 git status=0"
     }
   ],
   "vcs": [
@@ -171,7 +171,8 @@
         "VC2"
       ],
       "tags": [],
-      "started": "2026-11-30T21:45:49Z"
+      "started": "2026-11-30T21:45:49Z",
+      "r_anchor": "R1/R3（版本控制失效/无法恢复）→ VC1/VC2"
     },
     {
       "id": "P1",
@@ -188,7 +189,8 @@
         "VC8"
       ],
       "tags": [],
-      "started": "2026-11-30T21:55:15Z"
+      "started": "2026-11-30T21:55:15Z",
+      "r_anchor": "R1/R2（改完不提交）→ VC1"
     },
     {
       "id": "P2",
@@ -210,7 +212,8 @@
         "VC8"
       ],
       "tags": [],
-      "started": "2026-11-30T22:07:17Z"
+      "started": "2026-11-30T22:07:17Z",
+      "r_anchor": "R1/R2/R5（主动维护不卡死）→ VC2/VC3/VC4/VC5"
     },
     {
       "id": "P3",
@@ -227,7 +230,8 @@
         "VC7"
       ],
       "tags": [],
-      "started": "2026-11-30T22:20:35Z"
+      "started": "2026-11-30T22:20:35Z",
+      "r_anchor": "R4/R5（可自助回退）→ VC6/VC7/VC8"
     }
   ],
   "findings": [
@@ -1073,6 +1077,18 @@
       "phase": "P3",
       "text": "CR 双轮：round1 CHANGES_REQUESTED（P1×3+P2×4）→ 整改 commit 4a58d240 → round2 APPROVED（复审实测 P1 全清；仅剩 1 条边角 P2 已修）",
       "at": "2026-12-01T06:55:00+08:00"
+    },
+    {
+      "id": "A8",
+      "phase": "P3",
+      "text": "CR APPROVED（round2，Code Reviewer 独立复审；round1 CHANGES_REQUESTED 已按 4a58d240 整改）",
+      "at": "2026-12-01T06:58:00+08:00"
+    },
+    {
+      "id": "A9",
+      "phase": "P3",
+      "text": "[judge] 变更决策点评判：真实提交/恢复机制与用户裁决 D1-D3 一致（master wip+tag、阶段门+carryover、先 tag 再分批）；新增 render 的 R 锚定/goal 证据仅为门链派生，不改既有字段语义",
+      "at": "2026-12-01T07:05:00+08:00"
     }
   ],
   "scope_limits": [
@@ -1108,5 +1124,17 @@
     "sampled_fail": 0,
     "pre_check": "不适用（无批量生成单元）",
     "rollback": "无"
-  }
+  },
+  "errors": [
+    {
+      "id": "E1",
+      "timestamp": "2026-12-01T06:40:00+08:00",
+      "error": "全量 run-selftests --fresh 出现 23 个 FAIL，但逐用例单跑全部 PASS",
+      "attempt": 1,
+      "resolution": "确认与另一会话并发 fresh 运行互相污染；改为独占运行",
+      "root_cause": "并发 fresh 共享 /tmp 固定名夹具与缓存目录，互相覆盖中间态（类别：测试环境隔离）",
+      "prevention": "全量回归独占运行；失败集必须逐用例单跑复核后再定性",
+      "trigger": "run-selftests.sh --fresh（并发）"
+    }
+  ]
 }

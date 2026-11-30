@@ -2,7 +2,7 @@
 # Task Plan: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:55:39Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T23:01:47Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -28,18 +28,18 @@ schema_version: 1
 ## Goals（目标单元）
 | id | text | evidence | tags |
 |---|---|---|---|
-| G1 | 每次任务/阶段收尾都产生 git log 可见的真实提交并打 tag |  |  |
-| G2 | 任意任务/阶段可一条命令回滚到指定提交 |  |  |
-| G3 | 遗留脏改动自动补提交，不阻塞用户 |  |  |
-| G4 | 存量积压清零并保留安全备份 |  |  |
+| G1 | 每次任务/阶段收尾都产生 git log 可见的真实提交并打 tag | git log: 3e93078a/05f6923f/d3161de9/6654b832/23b4a649；tags task/task-git-version-control-20261201/001..004 |  |
+| G2 | 任意任务/阶段可一条命令回滚到指定提交 | git-baseline.sh recover --list 输出 REAL 1-4；selftest-git-commit T4 restore PASS |  |
+| G3 | 遗留脏改动自动补提交，不阻塞用户 | SessionStart carryover 实测（部署位夹具）生成 wip(px): carryover + task/px/001-carryover |  |
+| G4 | 存量积压清零并保留安全备份 | backup/pre-git-sync-20261201 + 两批提交 + 897 机器产物脱管；非他会话文件 git status=0 |  |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
 |---|---|---|---|---|---|
-| G1 | 真实提交 | 每次任务/阶段收尾都产生 git log 可见的真实提交并打 tag | git log --oneline 与 git tag -l 可见 task/* 标签 | - | pending |
-| G2 | 可回滚 | 任意任务/阶段可一条命令回滚到指定提交 | git-baseline.sh recover --restore <sha｜tag> 成功还原并留 pre-restore 检查点 | - | pending |
-| G3 | 不卡死 | 遗留脏改动自动补提交，不阻塞用户 | SessionStart 对无活会话计划的脏改动自动 carryover 提交 | - | pending |
-| G4 | 存量清零 | 存量积压清零并保留安全备份 | git status --porcelain 为空且 backup/pre-git-sync-20261201 tag 存在 | - | pending |
+| G1 | 真实提交 | 每次任务/阶段收尾都产生 git log 可见的真实提交并打 tag | git log --oneline 与 git tag -l 可见 task/* 标签 | - | complete |
+| G2 | 可回滚 | 任意任务/阶段可一条命令回滚到指定提交 | git-baseline.sh recover --restore <sha｜tag> 成功还原并留 pre-restore 检查点 | - | complete |
+| G3 | 不卡死 | 遗留脏改动自动补提交，不阻塞用户 | SessionStart 对无活会话计划的脏改动自动 carryover 提交 | - | complete |
+| G4 | 存量清零 | 存量积压清零并保留安全备份 | git status --porcelain 为空且 backup/pre-git-sync-20261201 tag 存在 | - | complete |
 
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
@@ -115,6 +115,7 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 - **Status:** complete
 - **Started:** 2026-11-30T21:45:49Z
 - **Executor:** executor
+- **R 锚定**：R1/R3（版本控制失效/无法恢复）→ VC1/VC2
 - [ ] V-0.1: VC1（Phase 0 验证契约映射）
 - [ ] V-0.2: VC2（Phase 0 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -126,6 +127,7 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 - **Status:** complete
 - **Started:** 2026-11-30T21:55:15Z
 - **Executor:** executor
+- **R 锚定**：R1/R2（改完不提交）→ VC1
 - [ ] V-1.1: VC1（Phase 1 验证契约映射）
 - [ ] V-1.2: VC8（Phase 1 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -139,6 +141,7 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 - **Status:** complete
 - **Started:** 2026-11-30T22:07:17Z
 - **Executor:** general-coder
+- **R 锚定**：R1/R2/R5（主动维护不卡死）→ VC2/VC3/VC4/VC5
 - [ ] V-2.1: VC2（Phase 2 验证契约映射）
 - [ ] V-2.2: VC3（Phase 2 验证契约映射）
 - [ ] V-2.3: VC4（Phase 2 验证契约映射）
@@ -157,6 +160,7 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 - **Status:** complete
 - **Started:** 2026-11-30T22:20:35Z
 - **Executor:** executor
+- **R 锚定**：R4/R5（可自助回退）→ VC6/VC7/VC8
 - [ ] V-3.1: VC6（Phase 3 验证契约映射）
 - [ ] V-3.2: VC7（Phase 3 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -243,6 +247,11 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 | [template-select] general：本任务为 Git 提交/恢复机制改造，无匹配专用 variant，按 Rule 34.1 通用回退 | 项目级模板存在但无 infrastructure 类变体；general 恒合法 |
 | SPEC-01 消费：所有新增提交/回滚机制以真实 git 提交为判据，影子 ref 不计入交付证据 | 用户 R1-R5 要求可回退、可管理；影子提交 git log 不可见，不能满足 |
 | drift_exempt：P1 仅执行用户已裁决的分批提交（纯 Git 操作、无新增实现），漂移风险面为零；P2 完成后统一再跑 drift-checker | Rule 64.2 允许登记 drift_exempt；P0 已由 drift-checker 判定 ALIGNED（subagent-state/001-drift-checker.md） |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| 全量 run-selftests --fresh 出现 23 个 FAIL，但逐用例单跑全部 PASS | 1 | 确认与另一会话并发 fresh 运行互相污染；改为独占运行 | 全量回归独占运行；失败集必须逐用例单跑复核后再定性 |
 
 ## 📦 Batch Report
 | 字段 | 值 |
