@@ -9,12 +9,14 @@
 #
 # 判据:
 #   F1 计划期权威来源清单:
-#      - 工程面任务（requirements/goals/phases 文本命中工程关键词）要求 resources[] 至少 1 条
-#        且 locator 可解析（http(s):// 或 path:line 文件存在且行号在界）；否则 FAIL F1。
+#      - 工程面任务要求 resources[] 至少 1 条且 locator 可解析（http(s):// 或 path:line 文件存在且行号在界）；否则 FAIL F1。
 #      - 非工程面任务 → SKIP（打印一行）。
+#      - 分类优先级（显式声明 > 关键词）：RESEARCH_FOOTING_CLASS=engineering|non-engineering
+#        或 tags 含 engineering/non-engineering → 直接定类；否则由 is_engineering_task() 关键词判定。
 #   F2 重复失败必须先调研:
-#      - errors[] 按 trigger(非空) 或 root_cause(非空) 归一化分组，同组 >=2 次 →
+#      - errors[] 分别按 trigger 与 root_cause 归一化分组（各自独立统计），任一组 >=2 次 →
 #        要求 research[] 至少 1 条 source 含可解析锚（http(s):// 或有效 path:line）；否则 FAIL F2。
+#        命中信息打印是 trigger 还是 root_cause 分组。
 #
 # 兼容与 rc:
 #   created_at < 2026-12-01 → 整门 SKIP
@@ -59,9 +61,26 @@ import json, os, re, sys
 
 plan_dir, state_path, mode = sys.argv[1], sys.argv[2], sys.argv[3]
 
-ENGINEERING_KEYWORDS = (
-    "接口", "api", "sdk", "依赖", "库", "服务", "端口", "协议", "schema",
-    "endpoint", "cli", "webhook", "oauth", "鉴权", "认证",
+# ASCII 词表：词边界匹配，避免 "capital" 命中 "api" 等裸子串误判。
+# What: 仅在 token 前后非 [a-z0-9] 时命中（大小写不敏感）。
+# Why:  裸子串 "api" 会误伤 capital；词边界确保只匹配独立技术 token。
+ASCII_ENGINEERING_TOKENS = (
+    "api", "sdk", "cli", "endpoint", "webhook", "oauth", "graphql",
+    "http", "https", "json", "yaml", "sql", "docker", "k8s", "git",
+    "npm", "pip", "ssh", "tcp", "udp",
+)
+ASCII_ENGINEERING_RES = [
+    re.compile(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", re.I)
+    for t in ASCII_ENGINEERING_TOKENS
+]
+
+# 中文/复合词表：去掉裸 "库"/"服务"，改为复合词，避免 "社区养老服务" 误判。
+# Why: 裸 "库"/"服务" 在通用中文语境高频误命中；复合词保留工程语义。
+CJK_ENGINEERING_KEYWORDS = (
+    "接口", "依赖", "端口", "协议", "鉴权", "认证", "脚本", "部署",
+    "构建", "编译", "代码", "函数", "模块", "数据库", "微服务",
+    "服务端", "服务器", "环境变量", "日志", "配置文件", "依赖库",
+    "类型系统", "单元测试", "集成测试",
 )
 
 URL_RE = re.compile(r'https?://[^\s<>"\'`)\]}>,;]+', re.I)
@@ -116,6 +135,7 @@ phases = ensure_list_field("phases")
 resources = ensure_list_field("resources")
 research = ensure_list_field("research")
 errors = ensure_list_field("errors")
+tags = ensure_list_field("tags")
 
 # Type-check elements for fields we inspect deeply: they must be objects where accessed.
 for i, it in enumerate(requirements):
@@ -136,6 +156,9 @@ for i, it in enumerate(research):
 for i, it in enumerate(errors):
     if not isinstance(it, dict):
         err(f"errors[{i}] 类型非法: 期望 object，实际为 {type(it).__name__}")
+for i, it in enumerate(tags):
+    if not isinstance(it, (str, dict)):
+        err(f"tags[{i}] 类型非法: 期望 str/object，实际为 {type(it).__name__}")
 
 
 def has_http_url(text):
@@ -209,6 +232,61 @@ def norm_group_key(s):
     return t
 
 
+def _tag_texts(tag_items):
+    out = []
+    for it in tag_items:
+        if isinstance(it, str):
+            out.append(it)
+        elif isinstance(it, dict):
+            # common shapes: {"name":"engineering"} / {"tag":"engineering"} / {"value":"..."}
+            for k in ("name", "tag", "value", "label", "id"):
+                v = it.get(k)
+                if isinstance(v, str) and v.strip():
+                    out.append(v)
+    return out
+
+
+def explicit_task_class(env_val, tag_items):
+    """Return 'engineering'|'non-engineering'|None from explicit declaration.
+
+    What: env RESEARCH_FOOTING_CLASS 优先；其次 tags 含 engineering/non-engineering。
+    Why:  关键词启发式存在误判/漏判（capital/api 子串、"社区养老服务"、"修复部署脚本..."），
+          显式声明提供数据驱动逃生口，优先于关键词。
+    """
+    v = str(env_val or "").strip().lower()
+    if v in ("engineering", "eng"):
+        return "engineering"
+    if v in ("non-engineering", "non_engineering", "nonengineering", "writing", "doc", "non-eng"):
+        return "non-engineering"
+    tag_norm = {norm_group_key(t) for t in _tag_texts(tag_items)}
+    has_eng = "engineering" in tag_norm
+    has_non = "non-engineering" in tag_norm or "non_engineering" in tag_norm or "nonengineering" in tag_norm
+    if has_non and not has_eng:
+        return "non-engineering"
+    if has_eng and not has_non:
+        return "engineering"
+    # ambiguous both present -> no forced override, fall back to keyword heuristic
+    return None
+
+
+def is_engineering_task(text):
+    """Keyword heuristic for engineering-surface task classification.
+
+    What: ASCII token 用词边界正则匹配；中文用复合词子串匹配（已移除裸 "库"/"服务"）。
+    Why:  误判判例——"capital" 含 "api" 子串曾误判为工程；"社区养老服务" 含裸 "服务" 误判；
+          漏判判例——"修复部署脚本的退出码错误并补测试" 应判工程。词边界 + 复合词修正两类偏差。
+    """
+    s = str(text or "")
+    lower = s.lower()
+    for rx in ASCII_ENGINEERING_RES:
+        if rx.search(lower):
+            return True
+    for k in CJK_ENGINEERING_KEYWORDS:
+        if k in s:
+            return True
+    return False
+
+
 fails = []
 
 # F1: engineering-surface task requires resolvable authority resources
@@ -221,9 +299,17 @@ for g in goals:
 for p in phases:
     task_chunks.append(str(p.get("name") or ""))
 task_text = "\n".join(task_chunks)
-task_text_lower = task_text.lower()
 
-is_engineering = any(k.lower() in task_text_lower for k in ENGINEERING_KEYWORDS)
+explicit_class = explicit_task_class(os.environ.get("RESEARCH_FOOTING_CLASS"), tags)
+if explicit_class == "engineering":
+    is_engineering = True
+    class_reason = "explicit"
+elif explicit_class == "non-engineering":
+    is_engineering = False
+    class_reason = "explicit-non-engineering"
+else:
+    is_engineering = is_engineering_task(task_text)
+    class_reason = "keyword"
 
 f1_status = "SKIP"
 if is_engineering:
@@ -244,44 +330,51 @@ if is_engineering:
         f1_status = "FAIL"
     else:
         f1_status = "PASS"
-        print(f"[research-gate] PASS F1: 工程面任务存在可解析权威来源（resources checked={checked}）")
+        print(f"[research-gate] PASS F1: 工程面任务存在可解析权威来源（resources checked={checked}, class={class_reason}）")
 else:
-    print("[research-gate] SKIP F1: 非工程面任务，不强制权威来源清单")
+    why = "显式声明non-engineering" if class_reason == "explicit-non-engineering" else "关键词未命中工程面"
+    print(f"[research-gate] SKIP F1: 非工程面任务，不强制权威来源清单（{why}）")
 
 # F2: repeated failure requires anchored research
-# Group errors by trigger(non-empty) or root_cause(non-empty)
-groups = {}
+# What: 分别按 trigger 与 root_cause 归组计数，任一组 >=2 即触发 F2。
+# Why:  旧实现用 `key = trigger if trigger else root`（root 仅兜底），当同 root_cause 以不同
+#       trigger 复现时漏判；分别归组可覆盖「同根因不同触发面」的重复失败模式。
+trigger_groups = {}
+root_groups = {}
 for i, e in enumerate(errors):
     trigger = str(e.get("trigger") or "").strip()
     root = str(e.get("root_cause") or "").strip()
-    key_raw = trigger if trigger else root
-    key = norm_group_key(key_raw)
-    if not key:
-        continue
-    g = groups.setdefault(key, {"count": 0, "label": key_raw, "indices": []})
-    g["count"] += 1
-    g["indices"].append(i)
+    tkey = norm_group_key(trigger)
+    rkey = norm_group_key(root)
+    if tkey:
+        g = trigger_groups.setdefault(tkey, {"count": 0, "label": trigger, "indices": []})
+        g["count"] += 1
+        g["indices"].append(i)
+    if rkey:
+        g = root_groups.setdefault(rkey, {"count": 0, "label": root, "indices": []})
+        g["count"] += 1
+        g["indices"].append(i)
 
 f2_triggered = False
-for key, g in groups.items():
-    if g["count"] < 2:
-        continue
-    f2_triggered = True
-    # require at least one research entry with resolvable anchor in source
-    has_research_anchor = False
-    for r in research:
-        src = r.get("source")
-        if source_has_anchor(src):
-            has_research_anchor = True
-            break
-    if not has_research_anchor:
-        label = g["label"]
-        fail("F2", f"同一失败已重复 {g['count']} 次（trigger/root_cause={label}）但仍无带锚调研记录：先查文档/资料再试，禁继续换法子乱试")
-    else:
-        print(f"[research-gate] PASS F2: 重复失败组（{g['label']}, count={g['count']}）已有带锚调研记录")
+
+def _check_f2_groups(groups, kind):
+    global f2_triggered
+    for _k, g in groups.items():
+        if g["count"] < 2:
+            continue
+        f2_triggered = True
+        has_research_anchor = any(source_has_anchor(r.get("source")) for r in research)
+        if not has_research_anchor:
+            label = g["label"]
+            fail("F2", f"同一失败已重复 {g['count']} 次（按 {kind} 分组: {label}）但仍无带锚调研记录：先查文档/资料再试，禁继续换法子乱试")
+        else:
+            print(f"[research-gate] PASS F2: 重复失败组（按 {kind} 分组: {g['label']}, count={g['count']}）已有带锚调研记录")
+
+_check_f2_groups(trigger_groups, "trigger")
+_check_f2_groups(root_groups, "root_cause")
 
 if not f2_triggered:
-    print("[research-gate] SKIP F2: 无重复失败组（同 trigger/root_cause < 2）")
+    print("[research-gate] SKIP F2: 无重复失败组（trigger/root_cause 各自分组均 < 2）")
 
 if fails:
     for code, msg in fails:

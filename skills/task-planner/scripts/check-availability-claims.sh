@@ -89,12 +89,12 @@ import json, os, re, sys
 plan_dir, mode = sys.argv[1], sys.argv[2]
 
 # 扫描面 = 「关于现实世界的陈述」所在载体：执行记录（progress）、交付报告（delivery-summary）、
-# 任务内报告（reports/，有界递归深度<=2）。Why: task_plan/findings/verification 里的 R/Goal/VC
-# 是「计划规格」，描述问题本身不是对现实的断言——把规格面算进来会大面积误报（本任务自测实测 15 处假阳性）。
-# 需要连规格面一起扫时用 AVAIL_GATE_SCAN_SPEC=1。
-_targets = ["progress.md", "delivery-summary.md"]
+# 调研发现（findings.md）、任务内报告（reports/，有界递归深度<=2）。
+# Why: findings.md 记录调研结论，也可能写出未锚定的“不可用”断言；默认纳入扫描面。
+# task_plan/verification 仍是规格面，默认不扫；需要连规格面一起扫时用 AVAIL_GATE_SCAN_SPEC=1。
+_targets = ["progress.md", "delivery-summary.md", "findings.md"]
 if os.environ.get("AVAIL_GATE_SCAN_SPEC", "0") == "1":
-    _targets += ["task_plan.md", "findings.md", "verification.md"]
+    _targets += ["task_plan.md", "verification.md"]
 candidates = [os.path.join(plan_dir, n) for n in _targets]
 reports = os.path.join(plan_dir, "reports")
 if os.path.isdir(reports) and os.environ.get("AVAIL_GATE_SCAN_REPORTS", "1") != "0":
@@ -241,13 +241,19 @@ def _parse_class(anchor_str):
 
 
 def _parse_verified(anchor_str):
+    """Parse verified field from anchor.
+
+    What: only accepts literal '1' as verified=True; '0'/other/absent as not verified.
+    Why:  A8 要求权威来源证据必须明确 verified=1；接受 true/yes 会弱化证据契约，
+          让未按 cite-source 规范写入的记录混入。
+    """
     m = re.search(r"(?:^|;)verified=([^;]*)", str(anchor_str or ""))
     if not m:
         return None
     v = m.group(1).strip().lower()
-    if v in ("1", "true", "yes"):
+    if v == "1":
         return True
-    if v in ("0", "false", "no"):
+    if v in ("0", "false", "no", "true", "yes"):
         return False
     return None
 
@@ -665,7 +671,8 @@ for path in candidates:
             cap_neg_claim = info.cap_neg_words  # A8: 能力否定词命中
 
             # A8: 能力否定（接口不存在/不支持/未实现等）须有权威来源证据。
-            # 同 target 至少一条 class=doc|spec 且 verified=1 的 evidence_faces 记录。
+            # 同 target 至少一条 class=doc|spec 且 verified=1 的 evidence_faces 记录；
+            # 且 method 非空并含 "doc:" 前缀（cite-source 写入形态 method=doc:<src>）。
             # 运行时 probe-only 不足以证明能力不存在。运行时不可用类（不可用/失败/超时/被阻塞）不受 A8 约束。
             if cap_neg_claim:
                 tgt_records = records_by_target_all.get(rec_target, [])
@@ -674,7 +681,9 @@ for path in candidates:
                     tr_anchor = str(tr.get("anchor") or "")
                     tr_class = _parse_class(tr_anchor)
                     tr_verified = _parse_verified(tr_anchor)
-                    if tr_class in ("doc", "spec") and tr_verified is True:
+                    tr_method = str(tr.get("method") or "").strip()
+                    method_ok = bool(tr_method) and tr_method.startswith("doc:")
+                    if tr_class in ("doc", "spec") and tr_verified is True and method_ok:
                         has_authoritative = True
                         break
                 if not has_authoritative:
@@ -682,7 +691,7 @@ for path in candidates:
                         f"{where} A8 能力否定须持权威来源（官方文档/接口规范）证据；"
                         f"一次运行时失败不足以证明能力不存在。"
                         f"修法：cite-source.sh --class doc --src <文档:行|URL> "
-                        f"(target={rec_target}, hit={','.join(cap_neg_claim[:4])})"
+                        f"(target={rec_target}, hit={','.join(cap_neg_claim[:4])}, requires verified=1+method=doc:<src>)"
                     )
 
             # A5: scope 越级（结构化唯一规则，无散文推断）

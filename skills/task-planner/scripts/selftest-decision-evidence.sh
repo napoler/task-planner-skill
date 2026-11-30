@@ -11,11 +11,15 @@
 #   DE-07 [ev:] 指向不存在记录 → FAIL D2
 #   DE-08 方向决策仅 file:line → FAIL D3
 #   DE-09 方向决策 + [ev:availability] → PASS
-#   DE-10 CORR-* 豁免 → 不触发 D1/D2
+#   DE-10 CORR-* 豁免（含 [correction# 标记 + rationale 非空）→ 不触发 D1/D2
 #   DE-11 legacy created_at < 2026-12-01 → SKIP rc0
 #   DE-12 DECISION_GATE_SKIP=1 → SKIP rc0
 #   DE-13 非 object decision 条目 → rc2
 #   DE-14 mutation 负控制：有效 file:line 决策被篡改为无锚后必须翻 FAIL
+#   DE-15 CORR-* 无 [correction#] 标记 + 空 rationale → FAIL D1（豁免收紧）
+#   DE-16 CORR-* 含 [correction#1] + rationale → PASS
+#   DE-17 "替代配色方案" + 有效 file:line → PASS（D3 不命中）
+#   DE-18 "改用备用通道" 仅 file:line → FAIL D3
 #
 # 判据: 全部 PASS 时末行 `Total: PASS=<n> FAIL=0`；任一 FAIL → exit 1。
 set -uo pipefail
@@ -188,14 +192,14 @@ else
   bad "09" "期望 rc=0+PASS, got rc=$RC out=$OUT"
 fi
 
-# ── DE-10 CORR-* 豁免 → 不触发 D1/D2 ────────────────────────────────────────
+# ── DE-10 CORR-* 豁免（结构化：含 correction# 标记 + rationale 非空）→ PASS ──
 P10="$WORK/p10"
-mk_doc "$P10" '[{"id":"CORR-1","decision":"自动纠正","rationale":""}]'
+mk_doc "$P10" '[{"id":"CORR-1","decision":"自动纠正","rationale":"[correction#1] 用户指出方向错误，已登记纠正"}]'
 run_gate "$P10"
-if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
-  ok "10" "CORR-* 豁免 → PASS"
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS' && printf '%s' "$OUT" | grep -q 'exempted=1'; then
+  ok "10" "CORR-* 结构化豁免 → PASS"
 else
-  bad "10" "期望 rc=0+PASS, got rc=$RC out=$OUT"
+  bad "10" "期望 rc=0+PASS+exempted=1, got rc=$RC out=$OUT"
 fi
 
 # ── DE-11 legacy created_at < 2026-12-01 → SKIP rc0 ────────────────────────
@@ -255,6 +259,46 @@ if [ "$RC_BEFORE" -eq 0 ] && [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'D2
   ok "14" "mutation 负控制：去锚后翻 FAIL D2"
 else
   bad "14" "期望 before=0 after=1+D2, got before=$RC_BEFORE after=$RC out=$OUT"
+fi
+
+# ── DE-15 CORR-* 无 [correction#] 标记 + 空 rationale → FAIL D1 ──────────────
+P15="$WORK/p15"
+mk_doc "$P15" '[{"id":"CORR-99","decision":"改用备用方案","rationale":""}]'
+run_gate "$P15"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'D1' && printf '%s' "$OUT" | grep -q 'CORR-99'; then
+  ok "15" "CORR-99 无correction标记+空rationale → FAIL D1"
+else
+  bad "15" "期望 rc=1+D1+CORR-99, got rc=$RC out=$OUT"
+fi
+
+# ── DE-16 CORR-* 含 [correction#1] + rationale → PASS ────────────────────────
+P16="$WORK/p16"
+mk_doc "$P16" '[{"id":"CORR-1","decision":"自动纠正方向","rationale":"[correction#1] 已按用户反馈纠正，见记录"}]'
+run_gate "$P16"
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS' && printf '%s' "$OUT" | grep -q 'exempted=1'; then
+  ok "16" "CORR-1 含correction标记+rationale → PASS"
+else
+  bad "16" "期望 rc=0+PASS+exempted=1, got rc=$RC out=$OUT"
+fi
+
+# ── DE-17 "替代配色方案" + 有效 file:line → PASS（D3 不命中）──────────────────
+P17="$WORK/p17"
+mk_doc "$P17" "[{\"id\":\"D-17\",\"decision\":\"选择替代配色方案\",\"rationale\":\"依据设计稿 $ANCHOR_FILE:2 采用新配色\"}]"
+run_gate "$P17"
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS'; then
+  ok "17" "替代配色方案+有效file:line → PASS（D3不误伤）"
+else
+  bad "17" "期望 rc=0+PASS, got rc=$RC out=$OUT"
+fi
+
+# ── DE-18 "改用备用通道" 仅 file:line → FAIL D3 ──────────────────────────────
+P18="$WORK/p18"
+mk_doc "$P18" "[{\"id\":\"D-18\",\"decision\":\"改用备用通道\",\"rationale\":\"参考现状 $ANCHOR_FILE:2 决定切换\"}]"
+run_gate "$P18"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'D3' && printf '%s' "$OUT" | grep -q 'D-18'; then
+  ok "18" "改用备用通道+仅file:line → FAIL D3"
+else
+  bad "18" "期望 rc=1+D3, got rc=$RC out=$OUT"
 fi
 
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"

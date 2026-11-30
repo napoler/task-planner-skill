@@ -486,7 +486,7 @@ run_source() {
                     if printf '%s' "$ev" | grep -qE "$NEG_RE"; then
                         FAILS=$((FAILS + 1))
                         printf '[evidence-anchor] ✗ %s:%s <否定字面证据> — covered/partial 行证据区 trim 后为否定字面(%s)=无证据锚 ｜ 原文: %s\n' \
-                            "$file" "$ln" "$ev" "$(printf '%s' "$ev" | cut -c1-121)"
+                            "$file" "$ln" "$ev" "$(printf '%s' "$ev" | cut -c1-120)"
                     fi
                     COV_N=$((COV_N + 1))
                 else
@@ -508,7 +508,7 @@ run_source() {
             [ -e "$PLAN_DIR/$payload" ] || continue
         fi
         TOK_N=$((TOK_N + 1))
-        excerpt="$(sed -n "${ln}p" "$file" 2>/dev/null | tr -d '\t' | cut -c1-121)"
+        excerpt="$(sed -n "${ln}p" "$file" 2>/dev/null | tr -d '\t' | cut -c1-120)"
         judge_token "$file" "$ln" "$payload" "$lineno" "$excerpt"
     done <<< "$rows"
 }

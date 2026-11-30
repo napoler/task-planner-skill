@@ -17,7 +17,8 @@
 #      关键词：改方向|换方向|改方案|换方案|放弃|降级|替代|回退|改用|切换|pivot|fallback|alternative|workaround
 #
 # 豁免:
-#   - decision.id 以 CORR- 开头 → 豁免（自动纠正登记，非选择）
+#   - decision.id 以 CORR- 开头，且 decision/rationale 含 `[correction#` 标记，且 rationale 去空白非空 → 豁免（自动纠正登记，非选择）
+#     判例：`{"id":"CORR-99","decision":"改用备用方案","rationale":""}` 无 correction# 且空 rationale → 不豁免，走 D1。
 #   - created_at < 2026-12-01 → 整门 SKIP（存量兼容）
 #   - DECISION_GATE_SKIP=1 → 整门 SKIP
 #
@@ -66,9 +67,13 @@ import json, os, re, sys
 
 state_file, mode, repo_root = sys.argv[1], sys.argv[2], sys.argv[3]
 
+# D3 方向性关键词：带方向语境的短语集，避免 "替代配色方案" 误伤。
+# What: 只命中明确方向变更/降级/回退语境；裸 "替代/切换/降级/放弃" 不再单独触发。
+# Why:  判例——"替代配色方案" 含裸"替代"但非方向变更，应 PASS；"改用备用通道" 应触发 D3。
 DIRECTIONAL_RE = re.compile(
-    r"改方向|换方向|改方案|换方案|放弃|降级|替代|回退|改用|切换|"
-    r"pivot|fallback|alternative|workaround",
+    r"改方向|换方向|改变方向|改方案|换方案|放弃方案|放弃该方案|放弃原方案|"
+    r"降级为|降级到|降级通道|改用|切换为|切换到|换用|回退到|回退为|替换为|替代方案|换个思路|"
+    r"pivot|fallback|workaround|alternative plan",
     re.IGNORECASE,
 )
 EV_RE = re.compile(r"\[ev:([^\]\s]+)\]")
@@ -255,15 +260,23 @@ for idx, item in enumerate(decisions):
         sys.exit(2)
     did = item.get("id")
     did_str = str(did).strip() if isinstance(did, str) else f"<index:{idx}>"
-    if isinstance(did, str) and did.strip().startswith("CORR-"):
-        exempted += 1
-        continue
-
-    checked += 1
     decision_text = str(item.get("decision") or "")
     rationale_raw = item.get("rationale")
     rationale = rationale_raw if isinstance(rationale_raw, str) else ""
     rationale_stripped = rationale.strip()
+
+    # CORR-* 豁免收紧：必须是结构化纠正来源（含 [correction# 标记）且 rationale 非空。
+    # What: 防止用 CORR-* 前缀整门绕过；真实自动纠正登记应携带 correction 标记与理由。
+    # Why:  判例——CORR-99 空 rationale 无 correction 标记曾被豁免 PASS，这是证据门失效。
+    if isinstance(did, str) and did.strip().startswith("CORR-"):
+        combined_corr = f"{decision_text}\n{rationale_stripped}"
+        has_corr_marker = "[correction#" in combined_corr
+        if has_corr_marker and rationale_stripped:
+            exempted += 1
+            continue
+        # 不满足结构化来源条件：照常走 D1/D2/D3
+
+    checked += 1
 
     # D1: rationale 为空或去空白后 < 8 字符
     if len(rationale_stripped) < 8:

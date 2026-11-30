@@ -151,8 +151,10 @@ python3 - "$MUT" <<'PY'
 import sys
 p = sys.argv[1]
 s = open(p, encoding='utf-8').read()
-old = 'is_engineering = any(k.lower() in task_text_lower for k in ENGINEERING_KEYWORDS)'
-new = 'is_engineering = False  # MUTATION'
+old = '''    is_engineering = is_engineering_task(task_text)
+    class_reason = "keyword"'''
+new = '''    is_engineering = False  # MUTATION
+    class_reason = "keyword"'''
 if old not in s:
     raise SystemExit('mutation anchor not found')
 open(p, 'w', encoding='utf-8').write(s.replace(old, new))
@@ -163,6 +165,72 @@ if [ "$MUT_RC" -eq 0 ] && printf '%s' "$MUT_OUT" | grep -q 'SKIP F1'; then
   ok 12 "mutation(工程面判定恒False) 使 RF-01 翻转为 SKIP → 负控制有效"
 else
   bad 12 "mutation 负控制未翻转 rc=$MUT_RC out=$MUT_OUT"
+fi
+
+# RF-13 capital 非工程写作 → SKIP F1（"api" 子串不应误命中）
+P13="$WORK/p13"; mkplan "$P13" "2026-12-01T00:00:00Z" \
+  '[{"id":"R1","text":"Compute the capital of France and summarize","type":"目标","vc":[],"tags":[]}]' \
+  "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+run_gate "$P13"
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'SKIP F1'; then
+  ok 13 "capital含api子串 → SKIP F1（词边界生效）"
+else
+  bad 13 "期望 SKIP F1 rc=0, got rc=$RC out=$OUT"
+fi
+
+# RF-14 社区养老服务 → SKIP F1（裸"服务"不应误命中）
+P14="$WORK/p14"; mkplan "$P14" "2026-12-01T00:00:00Z" \
+  '[{"id":"R1","text":"撰写社区养老服务调研报告","type":"目标","vc":[],"tags":[]}]' \
+  "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+run_gate "$P14"
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'SKIP F1'; then
+  ok 14 "社区养老服务 → SKIP F1（裸服务已移除）"
+else
+  bad 14 "期望 SKIP F1 rc=0, got rc=$RC out=$OUT"
+fi
+
+# RF-15 修复部署脚本… → FAIL F1（应判工程）
+P15="$WORK/p15"; mkplan "$P15" "2026-12-01T00:00:00Z" \
+  '[{"id":"R1","text":"修复部署脚本的退出码错误并补测试","type":"目标","vc":[],"tags":[]}]' \
+  "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+run_gate "$P15"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F1'; then
+  ok 15 "修复部署脚本… → FAIL F1（工程面命中）"
+else
+  bad 15 "期望 FAIL F1 rc=1, got rc=$RC out=$OUT"
+fi
+
+# RF-16 同 root_cause 不同 trigger 两条 → FAIL F2
+P16="$WORK/p16"; mkplan "$P16" "2026-12-01T00:00:00Z" "$NONENG_REQ" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" \
+  '[{"id":"E1","trigger":"npm ci failed","root_cause":"registry timeout"},{"id":"E2","trigger":"pnpm install failed","root_cause":"registry timeout"}]'
+run_gate "$P16"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F2' && printf '%s' "$OUT" | grep -q 'root_cause'; then
+  ok 16 "同root_cause不同trigger → FAIL F2（root_cause分组）"
+else
+  bad 16 "期望 FAIL F2 按root_cause分组 rc=1, got rc=$RC out=$OUT"
+fi
+
+# RF-17 RESEARCH_FOOTING_CLASS=non-engineering 强制 SKIP（即使任务看似工程）
+P17="$WORK/p17"; mkplan "$P17" "2026-12-01T00:00:00Z" "$ENG_REQ" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+OUT="$(RESEARCH_FOOTING_CLASS=non-engineering bash "$GATE" "$P17" --enforce 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'SKIP F1' && printf '%s' "$OUT" | grep -q '显式声明non-engineering'; then
+  ok 17 "RESEARCH_FOOTING_CLASS=non-engineering → SKIP F1"
+else
+  bad 17 "期望 SKIP F1 显式声明, got rc=$RC out=$OUT"
+fi
+
+# RF-18 tags 含 non-engineering → SKIP
+P18="$WORK/p18"; mkplan "$P18" "2026-12-01T00:00:00Z" "$ENG_REQ" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+python3 - "$P18/plan-state.json" <<'PY'
+import json, sys
+p=sys.argv[1]; d=json.load(open(p)); d['tags']=['non-engineering']
+json.dump(d,open(p,'w',encoding='utf-8'),ensure_ascii=False)
+PY
+run_gate "$P18"
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'SKIP F1' && printf '%s' "$OUT" | grep -q '显式声明non-engineering'; then
+  ok 18 "tags含non-engineering → SKIP F1"
+else
+  bad 18 "期望 SKIP F1 显式声明, got rc=$RC out=$OUT"
 fi
 
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
