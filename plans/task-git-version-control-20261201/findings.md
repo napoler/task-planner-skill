@@ -2,7 +2,7 @@
 # Findings: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:23:41Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:55:39Z
 
 ## Requirements
 - 我发现当前项目在整个执行过程中积压大量的Git提交。就是导致的问题就是所谓的使用Git的版本控制严重失效。
@@ -22,6 +22,10 @@
 | F5 | 既有制度已含 Rule 27 逐 Phase 提交 / Rule 90 首尾双提交 / Rule 101 基线+合并；本次不新增规则编号，只补 27.7 真实提交载体与 90.8 会话收尾兜底，避免规则膨胀与编号冲突（max=122 被 task-canon-lock 占用）。 | critical-rules-discipline part05/part08; plans/.rule-reservations.jsonl |  |
 | F6 | skill-modify-warn 告警说明：本任务修改 skills/** 属用户 2026-12-01 明确要求的机制改造，已登记 scope_limits（SL-1）与 S-unit 文件清单；告警源于 check-skill-modify.sh 只认「执行范围限制」段反引号 token（模板渲染未消费 scope_limits），非越权。 | zcode-pretooluse 告警 + check-skill-modify.sh:71-89 + plan-state.scope_limits |  |
 | F7 | 实弹发现并修复两个真缺陷：①commit 裸 git commit 会带上他人 staged 改动（已改 pathspec，T7 断言）；②门与 commit 排除口径不一致导致 .history/.attest-cache/.git-baseline.json 假脏死锁（两处同口径修正，T9 断言）。 | selftest-git-commit T7/T9；planctl phase-done 实测三次拒绝 |  |
+| F8 | 机器自产物脱管：.history（855 跟踪）/attest-cache/基线侧车共 897 文件移出 index（git rm --cached，磁盘与历史均保留），.gitignore 增 5 条；否则 planctl 每次写入都会制造脏文件，工作树永远无法干净（实测 plan-commit 后仍 8~10 项）。 | git rm --cached 897 files; commit 7045064a |  |
+| F9 | 终验门链实测补齐：Batch Report（本任务无批量单元→不适用声明）、spec-final 观测/PASS、Delegations 登记（executor/general-coder）、去除 deprecated template_body（其 >### Phase 伪段导致终验 3/4）。 | check-complete 连续 6 轮输出 |  |
+| F10 | CR 复审边角：scope_files 含 "." 时门判脏而 plan-commit 拒 "." 返回 NOCHANGE（自锁）；已在 gate 侧跳过并告警，删除 commit 侧不可达死分支。 | CR round2 file:line + 修复 planctl.py/git-baseline.sh |  |
+| F11 | 首轮全量 selftest 107/130 FAIL=23 系与他会话并发 fresh 运行互相污染（单跑各用例均 PASS；他会话干净跑 130/130）。结论：全量回归必须独占运行，失败集不可与并发跑混算。 | run-selftests 输出 + 逐用例单独复跑 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -37,6 +41,10 @@
 - 既有制度已含 Rule 27 逐 Phase 提交 / Rule 90 首尾双提交 / Rule 101 基线+合并；本次不新增规则编号，只补 27.7 真实提交载体与 90.8 会话收尾兜底，避免规则膨胀与编号冲突（max=122 被 task-canon-lock 占用）。 — critical-rules-discipline part05/part08; plans/.rule-reservations.jsonl
 - skill-modify-warn 告警说明：本任务修改 skills/** 属用户 2026-12-01 明确要求的机制改造，已登记 scope_limits（SL-1）与 S-unit 文件清单；告警源于 check-skill-modify.sh 只认「执行范围限制」段反引号 token（模板渲染未消费 scope_limits），非越权。 — zcode-pretooluse 告警 + check-skill-modify.sh:71-89 + plan-state.scope_limits
 - 实弹发现并修复两个真缺陷：①commit 裸 git commit 会带上他人 staged 改动（已改 pathspec，T7 断言）；②门与 commit 排除口径不一致导致 .history/.attest-cache/.git-baseline.json 假脏死锁（两处同口径修正，T9 断言）。 — selftest-git-commit T7/T9；planctl phase-done 实测三次拒绝
+- 机器自产物脱管：.history（855 跟踪）/attest-cache/基线侧车共 897 文件移出 index（git rm --cached，磁盘与历史均保留），.gitignore 增 5 条；否则 planctl 每次写入都会制造脏文件，工作树永远无法干净（实测 plan-commit 后仍 8~10 项）。 — git rm --cached 897 files; commit 7045064a
+- 终验门链实测补齐：Batch Report（本任务无批量单元→不适用声明）、spec-final 观测/PASS、Delegations 登记（executor/general-coder）、去除 deprecated template_body（其 >### Phase 伪段导致终验 3/4）。 — check-complete 连续 6 轮输出
+- CR 复审边角：scope_files 含 "." 时门判脏而 plan-commit 拒 "." 返回 NOCHANGE（自锁）；已在 gate 侧跳过并告警，删除 commit 侧不可达死分支。 — CR round2 file:line + 修复 planctl.py/git-baseline.sh
+- 首轮全量 selftest 107/130 FAIL=23 系与他会话并发 fresh 运行互相污染（单跑各用例均 PASS；他会话干净跑 130/130）。结论：全量回归必须独占运行，失败集不可与并发跑混算。 — run-selftests 输出 + 逐用例单独复跑
 
 ## Technical Decisions
 | Decision | Rationale |

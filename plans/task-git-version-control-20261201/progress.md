@@ -2,7 +2,7 @@
 # Progress: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:23:41Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:55:39Z
 
 ## Phase 状态
 | id | status | tags |
@@ -22,6 +22,8 @@
 ## Delegations（派发登记）
 | id | agent | scope | status | tags |
 |---|---|---|---|---|
+| DG1 | executor | P0/P1/P3 执行与验证 | done |  |
+| DG2 | general-coder | P2 代码实现（git-baseline/planctl/selftest） | done |  |
 
 ## Phase 执行明细
 ### Phase 0: 安全网与可恢复性盘点
@@ -67,6 +69,7 @@
 - **Started:** 2026-11-30T22:20:35Z
 - Actions taken:
   - 实弹闭环：phase-done 被门拒绝（13 脏）→ plan-commit d3161de 真实提交+tag → 仍剩 8 机器自产物 → 修门口径（b617aba6/…）→ 再拒绝 1（planctl.py 自身未提交）→ 提交后放行；门确实拦住未提交改动
+  - CR 双轮：round1 CHANGES_REQUESTED（P1×3+P2×4）→ 整改 commit 4a58d240 → round2 APPROVED（复审实测 P1 全清；仅剩 1 条边角 P2 已修）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

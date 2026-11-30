@@ -2,7 +2,7 @@
 # Verification: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:23:41Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T22:55:39Z
 
 ## Goal (1 sentence)
 - 每次任务/阶段收尾都产生 git log 可见的真实提交并打 tag
@@ -60,4 +60,4 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-01 | scope 内未提交条目数=0 且 本任务 wip 提交数≥1；缺一即 FAIL | git log 含 wip(<task-id>) 提交且 scope 内 git status --porcelain 为空 | 待终验 | plans/task-git-version-control-20261201/user-session-log.md:42 | 待终验 |
+| SPEC-01 | scope 内未提交条目数=0 且 本任务 wip 提交数≥1；缺一即 FAIL | git log 含 wip(<task-id>) 提交且 scope 内 git status --porcelain 为空 | wip 提交 05f6923f/d3161de9/6654b832 可见并带 task tag；recover --list 有 REAL 行；scope 内未提交=0（仅他会话文件） | plans/task-git-version-control-20261201/user-session-log.md:42 | PASS |
