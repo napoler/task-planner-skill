@@ -28,16 +28,29 @@ PLAN_FILE="${1:-task_plan.md}"
 #       手动 `bash check-complete.sh <file>` 不阻塞（read -t 0 探测）。
 # 位置: PLAN_FILE 解析之后、所有门之前；stdin 只读一次；EXIT trap 保证任何早退路径
 #       （含后续门 exit 1/2）都写 probe 且在保留原 rc 的前提下输出告警。
+# [2026-11-30 task-stop-probe-20261130] probe 诊断增强：记录 stdin 字节数、顶层 keys、
+# shape(key:type) 摘要，区分「无 stdin」与「有 JSON 但候选键未命中」；禁止写回复正文/用户内容。
 _rsp_plan_dir="$(cd "$(dirname "$PLAN_FILE")" 2>/dev/null && pwd)" || _rsp_plan_dir=""
 _rsp_probe_file=""
 _rsp_key="none"; _rsp_text=""; _rsp_len=0
+_rsp_stdin_bytes=0; _rsp_keys=""; _rsp_shape=""
 _rsp_probe_enabled=0
 case "$_rsp_plan_dir" in
     */examples/*|*/fixtures/*|*/tests/*) _rsp_probe_enabled=0 ;;
     */plans/*) [ -n "$_rsp_plan_dir" ] && [ -d "$_rsp_plan_dir" ] && _rsp_probe_file="$_rsp_plan_dir/.stop-payload-probe" && _rsp_probe_enabled=1 ;;
     *) _rsp_probe_enabled=0 ;;
 esac
-_rsp_write_probe() { [ "$_rsp_probe_enabled" -eq 1 ] && [ -n "$_rsp_probe_file" ] && printf 'key=%s len=%s\n' "${1:-none}" "${2:-0}" > "$_rsp_probe_file" 2>/dev/null || true; }
+_rsp_write_probe() {
+    # $1=stdin_bytes $2=keys $3=shape $4=key $5=len
+    [ "$_rsp_probe_enabled" -eq 1 ] && [ -n "$_rsp_probe_file" ] || return 0
+    local _pb_stdin="${1:-0}" _pb_keys="${2:-}" _pb_shape="${3:-}" _pb_key="${4:-none}" _pb_len="${5:-0}"
+    local _pb_line
+    _pb_line="stdin=${_pb_stdin} keys=${_pb_keys} key=${_pb_key} len=${_pb_len}"
+    if [ "${_pb_stdin}" -gt 0 ] 2>/dev/null && [ -n "${_pb_shape}" ]; then
+        _pb_line="stdin=${_pb_stdin} keys=${_pb_keys} shape=${_pb_shape} key=${_pb_key} len=${_pb_len}"
+    fi
+    printf '%s\n' "$_pb_line" > "$_rsp_probe_file" 2>/dev/null || true
+}
 if [ "$_rsp_probe_enabled" -eq 1 ]; then
     if command -v jq >/dev/null 2>&1 && [ ! -t 0 ]; then
         _rsp_payload=""
@@ -50,17 +63,25 @@ if [ "$_rsp_probe_enabled" -eq 1 ]; then
 ${_rsp_rest}"
             done
         fi
-        if [ -n "$(printf '%s' "$_rsp_payload" | tr -d '[:space:]')" ]; then
-            for _rsp_k in response last_assistant_message message response_preview; do
-                _rsp_v="$(printf '%s' "$_rsp_payload" | jq -r --arg k "$_rsp_k" '.[$k] // empty' 2>/dev/null)" || _rsp_v=""
-                if [ -n "$_rsp_v" ] && [ "$_rsp_v" != "null" ]; then
-                    _rsp_key="$_rsp_k"; _rsp_text="$_rsp_v"; break
-                fi
-            done
-            _rsp_len="$(printf '%s' "$_rsp_text" | wc -c | tr -d '[:space:]')"
+        _rsp_stdin_bytes="$(printf '%s' "$_rsp_payload" | wc -c | tr -d '[:space:]')"
+        if [ "$_rsp_stdin_bytes" -gt 0 ] 2>/dev/null; then
+            # keys: 合法 JSON 取顶层键名；非 JSON 记 <nonjson>
+            _rsp_keys="$(printf '%s' "$_rsp_payload" | jq -r 'if type=="object" then (keys|join(",")) else "<nonjson>" end' 2>/dev/null)" || _rsp_keys="<nonjson>"
+            [ -z "$_rsp_keys" ] && _rsp_keys="<nonjson>"
+            if [ "$_rsp_keys" != "<nonjson>" ]; then
+                # shape: 仅键名与值类型，截断至 300 字节；禁止写回复正文/用户内容
+                _rsp_shape="$(printf '%s' "$_rsp_payload" | jq -r '[to_entries[] | "\(.key):\(.value|type)"] | join(",")' 2>/dev/null | head -c 300)" || _rsp_shape=""
+                for _rsp_k in response last_assistant_message message response_preview; do
+                    _rsp_v="$(printf '%s' "$_rsp_payload" | jq -r --arg k "$_rsp_k" '.[$k] // empty' 2>/dev/null)" || _rsp_v=""
+                    if [ -n "$_rsp_v" ] && [ "$_rsp_v" != "null" ]; then
+                        _rsp_key="$_rsp_k"; _rsp_text="$_rsp_v"; break
+                    fi
+                done
+                _rsp_len="$(printf '%s' "$_rsp_text" | wc -c | tr -d '[:space:]')"
+            fi
         fi
     fi
-    _rsp_write_probe "$_rsp_key" "$_rsp_len"
+    _rsp_write_probe "$_rsp_stdin_bytes" "$_rsp_keys" "$_rsp_shape" "$_rsp_key" "$_rsp_len"
 fi
 
 _rsp_scan_on_exit() {

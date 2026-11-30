@@ -203,7 +203,7 @@ out19="$(printf '{"response":"浏览器不可用"}' | bash "$COMPLETE" "$RSP_PLA
 probe19=""
 [ -f "$RSP_PLAN/.stop-payload-probe" ] && probe19="$(cat "$RSP_PLAN/.stop-payload-probe")"
 if printf '%s' "$out19" | grep -q '\[avail-response\] WARN' \
-   && printf '%s' "$probe19" | grep -qE '^key=response len=[0-9]+'; then
+   && printf '%s' "$probe19" | grep -qE '^stdin=[0-9]+ keys=.* key=response len=[0-9]+$'; then
   ok 19 "早退路径仍写 probe+WARN（${probe19} rc=$rc19）"
 else
   bad 19 "early-exit probe/WARN 缺失 rc=$rc19 probe=[$probe19] out=$(printf '%s' "$out19" | tail -2 | tr '\n' ' ')"
@@ -215,7 +215,7 @@ out20="$(printf '{"response":"本会话浏览器 attach 失败 [avail:browser-ia
 probe20=""
 [ -f "$RSP_PLAN/.stop-payload-probe" ] && probe20="$(cat "$RSP_PLAN/.stop-payload-probe")"
 if ! printf '%s' "$out20" | grep -q '\[avail-response\] WARN' \
-   && printf '%s' "$probe20" | grep -qE '^key=response len=[0-9]+'; then
+   && printf '%s' "$probe20" | grep -qE '^stdin=[0-9]+ keys=.* key=response len=[0-9]+$'; then
   ok 20 "锚定正例无 WARN 且 probe ${probe20}"
 else
   bad 20 "anchored response 异常 rc=$rc20 probe=[$probe20] has_warn=$(printf '%s' "$out20" | grep -c '\[avail-response\] WARN' || true)"
