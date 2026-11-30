@@ -243,11 +243,21 @@ if [ ! -t 0 ] || [ -n "$_stdin_payload" ]; then
     _rsp_write_probe "$_rsp_stdin_bytes" "${_stdin_state:-none}" "$_rsp_keys" "$_rsp_shape" "$_rsp_key" "$_rsp_len"
 fi
 
-# ─── 无参计划解析（缺陷1: Stop hook 不传路径时自解析）──────────────────────────
+# ─── 无参计划解析（仅 hook 上下文启用）──────────────────────────────────────────
+# [2026-11-30 fix(hooks): verify.sh/手动调用回归] Why: 无参自动解析原本在任何非 tty stdin 场景
+#   都会按 cwd/plans/*/task_plan.md 最新 mtime 回退，导致 verify.sh、手动调用等非 hook 上下文
+#   在仓库根被误解析到未完成计划 → 跑全部门链 → 非零退出（check-complete rc=1 / check-doc-sync rc=1）。
+#   旧语义是「无 task_plan.md → exit 0 / exit 2」。自动解析只对 Stop/PostToolUse hook 有意义，
+#   因此仅在 hook 上下文启用：判据 = CLAUDE_SESSION_ID 或 ZCODE_SESSION_ID 非空（ZCode/Claude hook 注入）。
+#   两变量皆空时完全恢复旧行为（保持 PLAN_FILE 默认 task_plan.md）。
+# hook 上下文内行为不变：stdin 四态 ok/invalid/indeterminate/none 语义保持原样。
 # 优先: stdin cwd + session_id → resolve-plan-dir.sh；回退: <cwd>/plans/*/task_plan.md 最新 mtime；
 # 全部失败保持原早退语义（check-complete 早退 rc=0，见下方 [ ! -f "$PLAN_FILE" ]）。
 # [N2] invalid stdin: 不用 $PWD 回退解析计划，打印 WARN 并按无参早退语义处理（rc=0）。
 # [OLD-3] indeterminate (超时零字节) 同 invalid：禁止 PWD 回退，避免扫描错误计划。
+_cc_in_hook_ctx=0
+[ -n "${CLAUDE_SESSION_ID:-}" ] || [ -n "${ZCODE_SESSION_ID:-}" ] && _cc_in_hook_ctx=1
+
 _cc_resolve_plan_noarg() {
     local cwd="$1" sid="$2" script_dir="$3" resolver resolved
     resolver="$script_dir/resolve-plan-dir.sh"
@@ -263,7 +273,7 @@ _cc_resolve_plan_noarg() {
     return 1
 }
 
-if [ -z "$PLAN_ARG" ]; then
+if [ -z "$PLAN_ARG" ] && [ "$_cc_in_hook_ctx" -eq 1 ]; then
     _cc_script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
     if [ "${_stdin_state:-none}" = "indeterminate" ]; then
         # OLD-3: 非TTY stdin 读取超时且零字节 —— 不回退 $PWD，避免扫描错误计划
