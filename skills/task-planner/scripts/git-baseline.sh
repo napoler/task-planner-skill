@@ -1578,7 +1578,7 @@ cmd_commit() {
     case "$cand" in /*) continue ;; esac
     [ -n "${seen_scope[$cand]:-}" ] && continue
     # 存在性检查：文件或目录存在于 repo 内（也允许已删除但 git 跟踪的路径? status 会报告；这里按存在或 git ls-files）
-    if [ "$cand" = "." ] || [ -e "${repo}/${cand}" ] || git -C "$repo" ls-files --error-unmatch -- "$cand" >/dev/null 2>&1 \
+    if [ -e "${repo}/${cand}" ] || git -C "$repo" ls-files --error-unmatch -- "$cand" >/dev/null 2>&1 \
        || git -C "$repo" ls-files --others --exclude-standard -- "$cand" | grep -q . 2>/dev/null; then
       seen_scope["$cand"]=1
       scopes+=("$cand")

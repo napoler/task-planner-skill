@@ -1760,6 +1760,11 @@ def _git_commit_gate_check(plan: Path, doc: dict, phase_id: str) -> int:
                 # 绝对路径不在 repo 内，忽略
                 continue
         else:
+            # [2026-12-01 CR 复审 P2] 与 git-baseline commit 同口径：scope_files 里的 "." 跳过，
+            # 否则门会判整仓脏、而门提示的 plan-commit 因拒 "." 返回 NOCHANGE（自锁）。
+            if item in (".", "./"):
+                print("planctl: [git-commit-gate] WARN: scope_files 含 '.'，已按提交口径跳过（不检查整仓）", file=sys.stderr)
+                continue
             _add_scope(item)
 
     if not scopes:
