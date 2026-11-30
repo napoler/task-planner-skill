@@ -1603,7 +1603,7 @@ cmd_commit() {
     # [2026-12-01 评审修正] 机器自产物不入本任务提交（与 git-baseline diff 的 EXCLUDE_PATHSPECS 同源口径）：
     # planctl .history 自动备份（每写一次多一份，提交会制造噪音/膨胀）、attest 缓存、基线报告与 manifest。
     case "$fp" in
-      */.history/*|*/.attest-cache/*|*/.git-baseline-report.md|*/.diff-manifest.json) continue ;;
+      */.history/*|*/.attest-cache/*|*/.git-baseline.json|*/.git-baseline-report.md|*/.diff-manifest.json) continue ;;
     esac
     # 目录条目（未跟踪目录以 / 结尾）展开
     case "$fp" in
@@ -1611,7 +1611,7 @@ cmd_commit() {
         while IFS= read -r -d '' f; do
           [ -n "$f" ] || continue
           case "$f" in
-            */.history/*|*/.attest-cache/*|*/.git-baseline-report.md|*/.diff-manifest.json) continue ;;
+            */.history/*|*/.attest-cache/*|*/.git-baseline.json|*/.git-baseline-report.md|*/.diff-manifest.json) continue ;;
           esac
           if [ -z "${seen_changed[$f]:-}" ]; then
             seen_changed["$f"]=1

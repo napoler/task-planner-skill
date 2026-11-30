@@ -1793,7 +1793,8 @@ def _git_commit_gate_check(plan: Path, doc: dict, phase_id: str) -> int:
         return (
             "/.history/" in p or p.startswith(".history/")
             or "/.attest-cache/" in p or p.startswith(".attest-cache/")
-            or p.endswith("/.git-baseline-report.md") or p.endswith("/.diff-manifest.json")
+            or p.endswith("/.git-baseline.json") or p.endswith("/.git-baseline-report.md")
+            or p.endswith("/.diff-manifest.json")
         )
 
     dirty_lines = [
