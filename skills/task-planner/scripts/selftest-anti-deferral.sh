@@ -85,7 +85,7 @@ fi
 ad08="$(cnt '94,95,97' "$SKILLMD")"
 if [ "${ad08:-0}" -ge 1 ]; then ok 08 "SKILL.md task-discipline 路由枚举 94,95,97=${ad08:-0} 处（≥1）"; else bad 08 "SKILL.md 缺 94,95,97 路由枚举（=0，需 ≥1: frontmatter 卫星行+正文路由表）"; fi
 # AD-09 SKILL.md 纪元窗 1-(8x|9x|10x) ≥3
-ad09="$(cntE "$(plan_epoch_regex)([^0-9]|\$)" "$SKILLMD")"  # [task-skill-step-baseline-20261129] 纪元 1-120：追加 12x 窗口
+ad09="$(cntE "$(plan_epoch_regex)([^0-9]|\$)" "$SKILLMD")"  # [task-skill-step-baseline-20261129] 纪元 1-121：追加 12x 窗口
 if [ "${ad09:-0}" -ge 3 ]; then ok 09 "SKILL.md 纪元窗 1-(8x|9x|10x)=${ad09:-0} 处（≥3）"; else bad 09 "SKILL.md 纪元窗 1-(8x|9x|10x) 仅 ${ad09:-0} 处（需 ≥3: 指针行/全集索引/References 表）"; fi
 # AD-10 SKILL.md 其余 8x 条 ≥2
 ad10="$(cntE '其余 [89][0-9] 条' "$SKILLMD")"

@@ -1,0 +1,315 @@
+#!/usr/bin/env bash
+# check-decision-evidence.sh — 决策证据门（2026-11-30 task-decision-evidence）
+#
+# What: 扫描 plan-state.json decisions[]，要求每个选择可追溯（有依据+可解析锚）；
+#       方向性决策还必须引用第一手证据（[ev:<id>] face=availability 或 [err:<id>]）。
+# Why:  决策缺锚/缺证据会让“为什么这么选”不可审计；方向变更仅凭 file:line 不能证明
+#       当时探测/失败事实，易复发“凭感觉改方向”。本门将决策证据结构化为机器可判定契约。
+#
+# 判据:
+#   D1 rationale 为空或去空白后 < 8 字符 → FAIL（无依据）
+#   D2 rationale 不含任何可解析锚 → FAIL（锚不可解析）
+#      可解析锚形态：
+#        - file:line  path/to/file.ext:123（相对 repo 根或绝对路径），文件存在且行号 ≤ 实际行数
+#        - [ev:<record-id>]  指向 evidence_faces[] 中 id 匹配记录，且 method 与 anchor 均非空
+#        - [err:<error-id>] 指向 errors[] 中 id 匹配条目，且 error 非空
+#   D3 方向性决策（decision+rationale 命中关键词）仅 file:line、不含有效 [ev:](face=availability)/[err:] → FAIL
+#      关键词：改方向|换方向|改方案|换方案|放弃|降级|替代|回退|改用|切换|pivot|fallback|alternative|workaround
+#
+# 豁免:
+#   - decision.id 以 CORR- 开头 → 豁免（自动纠正登记，非选择）
+#   - created_at < 2026-12-01 → 整门 SKIP（存量兼容）
+#   - DECISION_GATE_SKIP=1 → 整门 SKIP
+#
+# rc 契约:
+#   0 = PASS / SKIP
+#   1 = 有 FAIL（enforce 档拒交付）
+#   2 = 输入/环境错误（plan-state 不可读、根非 object、decisions 非 list、某条非 object）
+#
+# 用法:
+#   check-decision-evidence.sh <plan-dir> [--enforce|--warn]
+#   默认 --enforce。plan-dir 下读取 plan-state.json。
+
+set -uo pipefail
+
+PLAN_DIR="${1:-}"
+MODE="${2:---enforce}"
+
+if [ -z "$PLAN_DIR" ]; then
+  echo "[decision-gate] FAIL 输入错误：缺少 <plan-dir>" >&2
+  exit 2
+fi
+if [ "$MODE" != "--enforce" ] && [ "$MODE" != "--warn" ]; then
+  echo "[decision-gate] FAIL 输入错误：mode 仅支持 --enforce|--warn，实际=$MODE" >&2
+  exit 2
+fi
+
+if [ "${DECISION_GATE_SKIP:-0}" = "1" ]; then
+  echo "[decision-gate] SKIP: DECISION_GATE_SKIP=1"
+  exit 0
+fi
+
+STATE_FILE="$PLAN_DIR/plan-state.json"
+if [ ! -f "$STATE_FILE" ]; then
+  echo "[decision-gate] SKIP: legacy plan（无 plan-state.json）"
+  exit 0
+fi
+
+# repo root：优先 git top-level；失败则回退 plan-dir
+REPO_ROOT="$(git -C "$PLAN_DIR" rev-parse --show-toplevel 2>/dev/null || true)"
+if [ -z "$REPO_ROOT" ]; then
+  REPO_ROOT="$(cd "$PLAN_DIR" && pwd)"
+fi
+
+python3 - "$STATE_FILE" "$MODE" "$REPO_ROOT" <<'PY'
+import json, os, re, sys
+
+state_file, mode, repo_root = sys.argv[1], sys.argv[2], sys.argv[3]
+
+DIRECTIONAL_RE = re.compile(
+    r"改方向|换方向|改方案|换方案|放弃|降级|替代|回退|改用|切换|"
+    r"pivot|fallback|alternative|workaround",
+    re.IGNORECASE,
+)
+EV_RE = re.compile(r"\[ev:([^\]\s]+)\]")
+ERR_RE = re.compile(r"\[err:([^\]\s]+)\]")
+# file:line: capture path-like token ending with extension followed by :digits
+# Allow absolute or relative paths, common filename chars, slashes, dots, hyphens, underscores.
+FILELINE_RE = re.compile(
+    r"(?<![A-Za-z0-9_\[\]])"
+    r"((?:/)?(?:[A-Za-z0-9_.\-]+/)*[A-Za-z0-9_.\-]+\.[A-Za-z0-9][A-Za-z0-9_.\-]*):(\d+)"
+)
+
+
+def load_json(path):
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            return json.load(f), None
+    except Exception as e:
+        return None, str(e)
+
+
+def is_nonempty_str(v):
+    return isinstance(v, str) and v.strip() != ""
+
+
+doc, err = load_json(state_file)
+if err is not None:
+    print(f"[decision-gate] FAIL 输入错误：plan-state.json 不可读（{err}）")
+    sys.exit(2)
+if not isinstance(doc, dict):
+    print("[decision-gate] FAIL 输入错误：plan-state.json 根必须是 object")
+    sys.exit(2)
+
+created_at = doc.get("created_at")
+if isinstance(created_at, str) and created_at.strip() < "2026-12-01":
+    print(f"[decision-gate] SKIP: legacy plan（created_at={created_at.strip()} < 2026-12-01）")
+    sys.exit(0)
+
+decisions = doc.get("decisions")
+if decisions is None:
+    print("[decision-gate] PASS: decisions 为空（无决策条目）")
+    sys.exit(0)
+if not isinstance(decisions, list):
+    print("[decision-gate] FAIL 输入错误：decisions 必须是 list")
+    sys.exit(2)
+
+evidence_faces = doc.get("evidence_faces")
+if evidence_faces is None:
+    evidence_faces = []
+if not isinstance(evidence_faces, list):
+    print("[decision-gate] FAIL 输入错误：evidence_faces 必须是 list")
+    sys.exit(2)
+
+errors = doc.get("errors")
+if errors is None:
+    errors = []
+if not isinstance(errors, list):
+    print("[decision-gate] FAIL 输入错误：errors 必须是 list")
+    sys.exit(2)
+
+ev_by_id = {}
+for item in evidence_faces:
+    if isinstance(item, dict):
+        eid = item.get("id")
+        if isinstance(eid, str) and eid.strip():
+            ev_by_id[eid.strip()] = item
+
+err_by_id = {}
+for item in errors:
+    if isinstance(item, dict):
+        eid = item.get("id")
+        if isinstance(eid, str) and eid.strip():
+            err_by_id[eid.strip()] = item
+
+
+def resolve_fileline(path_str, line_no):
+    # absolute or relative to repo root
+    candidates = []
+    if os.path.isabs(path_str):
+        candidates.append(path_str)
+    else:
+        candidates.append(os.path.join(repo_root, path_str))
+    for p in candidates:
+        if os.path.isfile(p):
+            try:
+                with open(p, "r", encoding="utf-8", errors="replace") as f:
+                    # count lines efficiently
+                    n = 0
+                    for n, _ in enumerate(f, 1):
+                        pass
+                return True, n, p
+            except Exception:
+                return False, 0, p
+    return False, 0, candidates[0] if candidates else path_str
+
+
+def has_valid_ev_anchor(rationale, require_availability=False):
+    valid = []
+    for m in EV_RE.finditer(rationale):
+        rid = m.group(1).strip()
+        rec = ev_by_id.get(rid)
+        if rec is None:
+            continue
+        if not is_nonempty_str(rec.get("method")) or not is_nonempty_str(rec.get("anchor")):
+            continue
+        if require_availability and str(rec.get("face", "")).strip() != "availability":
+            continue
+        valid.append(rid)
+    return valid
+
+
+def has_valid_err_anchor(rationale):
+    valid = []
+    for m in ERR_RE.finditer(rationale):
+        rid = m.group(1).strip()
+        rec = err_by_id.get(rid)
+        if rec is None:
+            continue
+        if not is_nonempty_str(rec.get("error")):
+            continue
+        valid.append(rid)
+    return valid
+
+
+def collect_anchor_status(rationale):
+    """Return (valid_any, any_anchor_token_present, invalid_messages)."""
+    invalid = []
+    valid_any = False
+    any_token = False
+
+    for m in EV_RE.finditer(rationale):
+        any_token = True
+        rid = m.group(1).strip()
+        rec = ev_by_id.get(rid)
+        if rec is None:
+            invalid.append(f"[ev:{rid}] 记录不存在于 evidence_faces[]")
+            continue
+        if not is_nonempty_str(rec.get("method")) or not is_nonempty_str(rec.get("anchor")):
+            invalid.append(f"[ev:{rid}] evidence_faces 记录 method/anchor 为空")
+            continue
+        valid_any = True
+
+    for m in ERR_RE.finditer(rationale):
+        any_token = True
+        rid = m.group(1).strip()
+        rec = err_by_id.get(rid)
+        if rec is None:
+            invalid.append(f"[err:{rid}] 记录不存在于 errors[]")
+            continue
+        if not is_nonempty_str(rec.get("error")):
+            invalid.append(f"[err:{rid}] errors 记录 error 为空")
+            continue
+        valid_any = True
+
+    for m in FILELINE_RE.finditer(rationale):
+        any_token = True
+        path_str, ln_str = m.group(1), m.group(2)
+        try:
+            ln = int(ln_str)
+        except Exception:
+            invalid.append(f"{path_str}:{ln_str} 行号不可解析")
+            continue
+        if ln <= 0:
+            invalid.append(f"{path_str}:{ln_str} 行号必须 >= 1")
+            continue
+        exists, actual, resolved = resolve_fileline(path_str, ln)
+        if not exists:
+            invalid.append(f"{path_str}:{ln} 文件不存在（解析为 {resolved}）")
+            continue
+        if ln > actual:
+            invalid.append(f"{path_str}:{ln} 行号越界（文件实际 {actual} 行）")
+            continue
+        valid_any = True
+
+    return valid_any, any_token, invalid
+
+
+fails = []
+checked = 0
+exempted = 0
+
+for idx, item in enumerate(decisions):
+    if not isinstance(item, dict):
+        print(f"[decision-gate] FAIL 输入错误：decisions[{idx}] 必须是 object")
+        sys.exit(2)
+    did = item.get("id")
+    did_str = str(did).strip() if isinstance(did, str) else f"<index:{idx}>"
+    if isinstance(did, str) and did.strip().startswith("CORR-"):
+        exempted += 1
+        continue
+
+    checked += 1
+    decision_text = str(item.get("decision") or "")
+    rationale_raw = item.get("rationale")
+    rationale = rationale_raw if isinstance(rationale_raw, str) else ""
+    rationale_stripped = rationale.strip()
+
+    # D1: rationale 为空或去空白后 < 8 字符
+    if len(rationale_stripped) < 8:
+        fails.append(
+            f"[decision-gate] FAIL {did_str} D1 无依据：rationale 为空或去空白后 < 8 字符；"
+            f"修法：补充 >=8 字符的依据，并附可解析锚（file:line / [ev:<id>] / [err:<id>]）"
+        )
+        continue
+
+    valid_any, any_token, invalid_msgs = collect_anchor_status(rationale_stripped)
+
+    # D2: 无锚或锚不可解析
+    if not valid_any:
+        if any_token:
+            detail = "；".join(invalid_msgs[:4])
+            fails.append(
+                f"[decision-gate] FAIL {did_str} D2 锚不可解析：{detail}；"
+                f"修法：使用存在文件的 file:line，或指向 evidence_faces/errors 的有效 [ev:<id>]/[err:<id>]"
+            )
+        else:
+            fails.append(
+                f"[decision-gate] FAIL {did_str} D2 锚不可解析：rationale 未包含任何锚（file:line / [ev:<id>] / [err:<id>]）；"
+                f"修法：追加至少一个可解析锚"
+            )
+        continue
+
+    # D3: 方向性决策需第一手证据
+    combined = f"{decision_text}\n{rationale_stripped}"
+    if DIRECTIONAL_RE.search(combined):
+        has_ev_avail = bool(has_valid_ev_anchor(rationale_stripped, require_availability=True))
+        has_err = bool(has_valid_err_anchor(rationale_stripped))
+        if not (has_ev_avail or has_err):
+            fails.append(
+                f"[decision-gate] FAIL {did_str} D3 方向变更无第一手证据：命中方向性关键词，但仅 file:line 或无有效 [ev:<id>(face=availability)]/[err:<id>]；"
+                f"修法：补充 [ev:<id>]（face=availability, method/anchor 非空）或 [err:<id>]（error 非空）"
+            )
+
+if fails:
+    for f in fails:
+        print(f)
+    if mode == "--warn":
+        print(f"[decision-gate] WARN 档：{len(fails)} 项缺口未阻断（终验将 fail-closed）")
+        sys.exit(0)
+    print(f"[decision-gate] 共 {len(fails)} 项 FAIL：补齐决策依据与可解析锚后重跑")
+    sys.exit(1)
+
+print(f"[decision-gate] PASS: checked={checked} exempted={exempted} fails=0")
+sys.exit(0)
+PY

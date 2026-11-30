@@ -95,7 +95,7 @@ if [ "$a" -eq 1 ] && [ "$b" -eq 1 ]; then ok 08 "SKILL.md 卫星路由表 discip
 # [2026-10-11 task-v169 纪元演进: Rule 80 落地 SKILL.md, 括注实态「含 Rule 40-80 全集」, 字符类 40-[4567][0-9]→40-[4-8][0-9]（覆盖 40-40..40-89, B 类宽容锚演进先例）, 转义加号族 `(\+[0-9]+)?` 与 1-40 负断言均不变]
 # [2026-10-12 task-v171 分层口径切换: SKILL.md 瘦身后全集括注「含 Rule 40-80 全集」演进为「Rules 1-80 全集索引」（核心 12 条+10 卫星路由表），旧宽容锚 40-[4-8][0-9] 失配=0，随动演进为 '1-80' 全集口径锚（宽容正则优先范式延续，1-40 负断言不变）]
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚旧字面→plan_epoch_regex() 窗口（1-40 负断言不动）
-# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
+# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-121；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
 a="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
 b="$(grep -c '1-40' "$SKILLMD" || true)"
 if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 09 "SKILL.md 全集口径锚 '$(plan_epoch_regex)' $a ≥1（纪元窗由 plan_epoch_regex() 派生）且越界 1-40 =0（v171 分层口径）"; else bad 09 "SKILL.md 全集锚漂移（纪元锚=$a 应 ≥1 / 1-40=$b 应 0）"; fi

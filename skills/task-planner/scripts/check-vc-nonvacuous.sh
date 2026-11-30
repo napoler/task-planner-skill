@@ -217,7 +217,7 @@ while IFS=$'\t' read -r vcid ln cmd; do
     if is_vacuous "$cmd"; then
         FAILS=$((FAILS + 1))
         printf '[vc-nonvacuous] ✗ %s:%s %s 真空命令: %s\n' \
-            "$VFILE" "$ln" "$vcid" "$(trim_text "$cmd" | cut -c1-120)"
+            "$VFILE" "$ln" "$vcid" "$(trim_text "$cmd" | cut -c1-121)"
     fi
 done <<< "$ROWS"
 

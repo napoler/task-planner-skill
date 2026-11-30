@@ -47,6 +47,7 @@ bash <skill>/scripts/project-inventory.sh --root <root> --check || \
 - **替代手段必须标注**：用别的通道顶替（WebFetch/curl 等）须写明"替代/降级"及顶替者；禁顶替却按原口径声称（事故 G3 原话）。
 - 五层穷尽后才可声明"受限"；声明必须附：已尝试层、各层证据、剩余盲区。
 - 禁止跳层/乱序/同一方法死磕 ≥2 次；大输出不硬塞主上下文，委派子代理提炼后带锚回收。
+- **机器消费面（2026-11-30）**：计划期权威来源清单与重复失败调研记录由 `../task-planner/scripts/check-research-footing.sh` 在终验 fail-closed 判定（Rule 97.9 F1/F2）；能力否定类结论须由 `cite-source.sh --class doc|spec` 落 `verified=1` 证据（Rule 97.8.7 A8），运行时探针不足以断言「接口不存在」。
 
 ## §结论锚定
 

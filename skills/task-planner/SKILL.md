@@ -11,6 +11,9 @@ model: opus
 **[P0]** 禁止跨项目污染 · 禁止虚构 · 修改前必须 Read 并展示 diff · 技能文件修改需逐项授权。发现缺失=STOP 报告，禁止补全。
 **完成总结（S58）**：交付前输出四字段中文总结——已完成事项 / 产出文件清单 / 遗留问题 / 下一步建议（≥2 条）；字段名逐字使用，禁用「应该没问题/已成功」等模糊语。
 
+## TOP0 编码行为六原则（排序优先于一切其它规则）
+动手前先思考→简洁优先→精准改动→先定可验证成功标准再推进→交付必答（做了什么/如何验证/未完成与风险）。冲突仲裁：与任意其它规则冲突以本六原则为准；唯一例外=用户当前显式指令（P0-1）与安全红线（§五）。详见 `references/critical-rules.md` 顶部「TOP0 第一原则」区块。
+
 **Goal**：产出结构化 `task_plan.md`（含 Phases/VC/V-N），按 phase 推进，全 phase complete 后逐条复验 VC，交付 COMPLETE/PARTIAL/BLOCKED。**每轮锚定**：每次回答前先复述当前任务 Goal 与 Requirements 首条用户原话（≤2 行）；锚不明先读 plan-state.json，禁凭摘要继续。
 
 ## 定位：planctl.py 驱动的四文件罗盘（P0）
@@ -43,8 +46,8 @@ model: opus
 | verification-gate | 卫星技能 verification-gate：验证全链路（Rule 84,108） | `../verification-gate/references/critical-rules-verification.md` |
 
 ## Critical Rules 指针（核心域）
-<!-- 纪元锚 1-120 宽容 -->
-Rules 1-120 全集索引：核心 24 条全文见 `references/critical-rules.md`；其余 96 条已按域迁至上表 12 卫星（含 Rule 103 双轮质检与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a
+<!-- 纪元锚 1-121 宽容 -->
+Rules 1-121 全集索引：核心 25 条全文见 `references/critical-rules.md`；其余 96 条已按域迁至上表 12 卫星（含 Rule 103 双轮质检与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a
 - **Rule 26 质量优先于速度**：6 类降质可观察触发+确定性惩罚（回炉→PARTIAL→BLOCKED），伪造证据无豁免
 - **Rule 51 需求覆盖与完成声称**：逐字锚+R→VC；未测试禁声称完成；51.14 档位自证
 - **Rule 62 四文件罗盘数据流转**：读写契约不可收窄+调研双落盘+kb 门控
@@ -73,10 +76,10 @@ Rules 1-120 全集索引：核心 24 条全文见 `references/critical-rules.md`
 
 | 文档 | 触发 |
 |------|------|
-| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-120 全集索引；其余 96 条归 12 卫星） | 触发：查规则时 |
+| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-121 全集索引；其余 96 条归 12 卫星） | 触发：查规则时 |
 | `references/plan-workflow-details.md`（分卷索引；机器全文=`scripts/rules-lookup.sh path plan-workflow-details`） | 触发：查工作流 |
 | `completion-gate.md`、`goal-gate.md`、`todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：done/VC/Todo/Spec 时 |
 | `methodology.md`、`review-prohibitions.md`、`review-report-template.md`、`skill-step-baseline.md` | 触发：解构/审查/报告时 |
 | `longform-continuity-methodology.md` | 触发：长篇连续性时 |
-| `references/critical-rules-part01.md`、`critical-rules-part02.md`、`critical-rules-part03.md`、`critical-rules-part04.md`、`critical-rules-part05.md`（Rule 1-51…101-120 区间） | 触发：查规则分卷时 |
+| `references/critical-rules-part01.md`、`critical-rules-part02.md`、`critical-rules-part03.md`、`critical-rules-part04.md`、`critical-rules-part05.md`（Rule 1-51…101-121 区间） | 触发：查规则分卷时 |
 | `references/plan-workflow-part01.md`、`plan-workflow-part02.md`、`plan-workflow-part03.md`、`plan-workflow-part04.md` | 触发：查工作流分卷时 |

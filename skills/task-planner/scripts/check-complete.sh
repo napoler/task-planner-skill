@@ -479,8 +479,52 @@ if [ -f "$_acg_dir/plan-state.json" ]; then
     _corr_n="$(grep -o '\[correction#[0-9]*\]' "$_acg_dir/plan-state.json" 2>/dev/null | wc -l | tr -d ' ')"
     _corr_h="$(grep -o '\[correction-handled\]' "$_acg_dir/plan-state.json" 2>/dev/null | wc -l | tr -d ' ')"
     if [ "${_corr_n:-0}" -gt 0 ] && [ "${_corr_h:-0}" -eq 0 ]; then
-        printf '[correction] WARN 本计划已有 %s 次用户纠正但无 [correction-handled] 修订登记（Rule 98/97.8）\n' "$_corr_n" >&2
+        printf '[correction] WARN 本计划已有 %s 次用户纠正但无 [correction-handled] 修订登记（Rule 98/97.8)\n' "$_corr_n" >&2
     fi
+fi
+
+# ─── [2026-11-30 task-decision-evidence] DECISION-EVIDENCE GATE ─────────────────────
+# What: decisions[] 每条选择必须可追溯（rationale>=8 字符 + 可解析锚 file:line/[ev:]/[err:]）；
+#       方向性决策必须引用第一手证据（[ev:<id>] face=availability 或 [err:<id>]）。
+# Why:  决策缺依据/锚不可审计；方向变更仅凭 file:line 不能证明当时探测或失败事实。
+# 约束: 门脚本缺失/自身异常 → fail-open 但 stderr 可见（与 AVAILABILITY-CLAIM GATE 同范式）；
+#       rc=1 拒交付；rc=2 环境/输入错误 fail-open；legacy(created_at<2026-12-01)/DECISION_GATE_SKIP=1 SKIP。
+_dec_gate="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/check-decision-evidence.sh"
+_dec_dir="$(cd "$(dirname "$PLAN_FILE")" 2>/dev/null && pwd)"
+if [ -f "$_dec_gate" ] && [ -n "$_dec_dir" ]; then
+    _dec_out="$(bash "$_dec_gate" "$_dec_dir" --enforce 2>&1)"; _dec_rc=$?
+    printf '%s\n' "$_dec_out" | grep -E 'FAIL|WARN|SKIP|PASS' >&2 || true
+    if [ "$_dec_rc" -eq 1 ]; then
+        printf '[plan] DECISION-EVIDENCE GATE FAILED (决策证据缺失/锚不可解析/方向变更无第一手证据，拒交付)\n' >&2
+        exit 1
+    elif [ "$_dec_rc" -ne 0 ]; then
+        printf '[decision-gate] ⚠ 门自身异常 rc=%s（fail-open 不阻断；请检查 plan-state.json 可解析性）\n' "$_dec_rc" >&2
+    fi
+else
+    printf '[decision-gate] ⚠ 门脚本缺失或计划目录不可解析（fail-open 不阻断）\n' >&2
+fi
+
+# ─── [2026-11-30 task-decision-evidence] RESEARCH FOOTING GATE ──────────────────────
+# What: 工程面任务（文本命中 接口/API/SDK/依赖/…）必须有可解析权威来源清单（resources[].locator）；
+#       同一 trigger/root_cause 重复 >=2 次必须先有带可解析锚的 research[] 记录。
+# Why:  用户裁决——"出问题后不想着检索资料学习，只想着乱七八糟地测试；查接口查文档是最简单
+#       高效的方案，一定要提高调研与查询的权重"。全仓此前只有散文指标（research-channels/stage-advance），
+#       零机器消费 → 本门把"先查文档再动手"变成终验可判事实。
+# 约束: 门脚本缺失/自身异常 → fail-open 但 stderr 可见（与 DECISION-EVIDENCE GATE 同范式）；
+#       rc=1 拒交付；rc=2 环境/输入错误 fail-open；legacy(created_at<2026-12-01)/RESEARCH_FOOTING_SKIP=1 SKIP。
+_rf_gate="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/check-research-footing.sh"
+_rf_dir="$(cd "$(dirname "$PLAN_FILE")" 2>/dev/null && pwd)"
+if [ -f "$_rf_gate" ] && [ -n "$_rf_dir" ]; then
+    _rf_out="$(bash "$_rf_gate" "$_rf_dir" --enforce 2>&1)"; _rf_rc=$?
+    printf '%s\n' "$_rf_out" | grep -E 'FAIL|WARN|SKIP|PASS' >&2 || true
+    if [ "$_rf_rc" -eq 1 ]; then
+        printf '[plan] RESEARCH-FOOTING GATE FAILED (工程面任务缺权威来源清单/重复失败无调研记录，拒交付)\n' >&2
+        exit 1
+    elif [ "$_rf_rc" -ne 0 ]; then
+        printf '[research-gate] ⚠ 门自身异常 rc=%s（fail-open 不阻断；请检查 plan-state.json 可解析性）\n' "$_rf_rc" >&2
+    fi
+else
+    printf '[research-gate] ⚠ 门脚本缺失或计划目录不可解析（fail-open 不阻断）\n' >&2
 fi
 
 # [2026-09-06 task-v053 Rule 27.3 porcelain 预检]

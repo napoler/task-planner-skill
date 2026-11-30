@@ -42,7 +42,7 @@ chk "AD-03" "Rule 74 条文段内无硬编码行号锚（:[0-9] 引用形态）"
 #     Rule 74 全文与子条锚由 AD-01/02/03 在 CRIT_D 断 assertion，断言强度不弱化。
 # [2026-10-11 task-v169 Rule 80 纪元扩展] 保留：全集索引 1-80 三处锚阈值 ≥3 不变（前端子条件实测=3 通过）。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽]
-# [task-skill-step-baseline-20261129] 纪元/键数级联：扩 12[0-9] 窗口覆盖 1-120，保留旧窗口只扩上界
+# [task-skill-step-baseline-20261129] 纪元/键数级联：扩 12[0-9] 窗口覆盖 1-121，保留旧窗口只扩上界
 chk "AD-04" "SKILL.md 接线锚 ≥3：'1-(7x|8x|9x|10x|12x)' 三处（全集/索引段/References 表，1-70..120 宽窗）+ 新指令处理段 'Rule 74 三判门' + 卫星路由表 task-discipline 行" "test \$(grep -cE \"1-(7[0-9]|$(plan_epoch_window))\" \"\$SKILL\") -ge 3 && grep -qF 'Rule 74 三判门' \"\$SKILL\" && grep -qE '^\| task-discipline \|' \"\$SKILL\""
 # AD-05 触点锚：critical-rules 8.1/36.5/56.1 段 grep 'Rule 74' 命中 ≥3 + CRIT_D 含「可行性判别门」
 # [2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] What: SKILL.md 中旧的 '| B 扩展 |' 行及「变更吸收三判门（Rule 74」表述已迁移/改写；触点现由卫星 CRIT_D 与 SKILL 2.5d 指针承担。

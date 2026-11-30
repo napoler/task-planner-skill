@@ -126,3 +126,6 @@ selftest-softonly-gate.sh	softonly-gate	SOFT_ONLY fail-closed three-way fixture 
 selftest-verify-hooks.sh	verify-hooks	verify.sh full-copy hooks existence check for OpenCode/Cursor/Continue (DEF-05)	verify.sh;selftest-verify-hooks.sh
 selftest-skill-step-baseline.sh	Rule 120 技能交付前必要步骤基线（注册表/四锚/门判别/档位/缺失容错）	SKILL.md 步骤块、step-baseline-registry.tsv、check-complete STEP-BASELINE GATE、config step_baseline_enforce 改动	SKILL.md;config/step-baseline-registry.tsv;scripts/check-complete.sh;config.json
 selftest-availability-claims.sh	Rule 97.8 可用性断言证据门(probe-channel 三态/scope 越级/终验真链)	skills/task-planner/scripts/probe-channel.sh / check-availability-claims.sh / check-complete.sh 改动	probe-channel.sh;check-availability-claims.sh;check-complete.sh;templates/probe-registry.tsv
+selftest-decision-evidence.sh	decision-evidence	decisions[] 选择依据+锚可追溯；方向决策需[ev:availability]/[err:]第一手证据；check-complete 接线改动	check-decision-evidence.sh;check-complete.sh;selftest-decision-evidence.sh
+selftest-research-footing.sh	research-footing	Rule 97.9 调研权重门（F1 工程面任务权威来源清单可解析 / F2 重复失败先调研；legacy+SKIP 隔离；mutation 判别）	check-research-footing.sh;check-complete.sh;selftest-research-footing.sh
+selftest-rule-121-karpathy.sh	rule-121-karpathy	Rule 121 编码行为六原则 TOP0 第一原则（排序/冲突仲裁/纪元 1-121/config 键数/子条完整性）	references/critical-rules.md;references/critical-rules-part05.md;SKILL.md;scripts/plan-constants.sh

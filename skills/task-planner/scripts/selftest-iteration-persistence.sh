@@ -166,7 +166,7 @@ if [ "$n" -ge 1 ]; then ok 11 "plan-workflow-details.md G6 合规行（progress 
 #      [2026-10-12 task-v171 分层口径切换] SKILL.md 重写瘦身后全集声明演进为「Rules 1-80 全集索引」（核心 12 条+10 卫星），
 #      `40-[5-8][0-9]` 不再命中（级联漏改）；随动演进为 `1-8[0134]` 全集口径锚（task-v170 并集 max 口径覆盖 1-81）（覆盖 1-80 全集，宽容正则优先范式保持，≥1 计数语义不变）。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚旧字面→plan_epoch_regex() 窗口
-# [task-skill-step-baseline-20261129] 纪元/键数级联：扩 12[0-9] 窗口覆盖 1-120，保留旧窗口只扩上界；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
+# [task-skill-step-baseline-20261129] 纪元/键数级联：扩 12[0-9] 窗口覆盖 1-121，保留旧窗口只扩上界；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
 n="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
 if [ "$n" -ge 1 ]; then ok 12 "SKILL.md 全集声明「$(plan_epoch_regex)」口径锚 ≥1（$n，v171 分层架构口径，纪元窗由 plan_epoch_regex() 派生）"; else bad 12 "SKILL.md 全集声明纪元锚=$n（应 ≥1，级联漏改）"; fi
 

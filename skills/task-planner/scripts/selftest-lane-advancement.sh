@@ -128,7 +128,7 @@ fi
 #   修法：主锚改 '1-8[0134]'（≥1；task-v170 并集 max 口径）；'1-39'/'1-40' 负断言保持不动（旧主 label 变体仍须零残留）。
 # [2026-10-10 task-v160-v169 纪元演进史] 保留如上（1-65→1-72→宽容 7[4-9]→1-80 各阶段）；本轮为主 label 口径切换。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 主锚旧字面→plan_epoch_regex() 窗口（负断言 1-39/1-40 不动）
-# [2026-11-29 task-skill-step-baseline-20261129] 纪元 1-120（Rule 120 落地），主锚窗口追加 12[0-9]；负断言 1-39 不动；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
+# [2026-11-29 task-skill-step-baseline-20261129] 纪元 1-121（Rule 120 落地），主锚窗口追加 12[0-9]；负断言 1-39 不动；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
 n="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
 m="$(grep -c '1-39' "$SKILLMD" || true)"
 if [ "$n" -ge 1 ] && [ "$m" -eq 0 ]; then ok 12 "SKILL.md 主锚 '$(plan_epoch_regex)' 全集口径 ≥1（纪元窗由 plan_epoch_regex() 派生）且 '1-39' 变体 0（SR-07 同步演进）"; else bad 12 "SKILL.md 主锚漂移（纪元锚=$n 应 ≥1 / 1-39=$m 应 0）"; fi

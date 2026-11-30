@@ -120,7 +120,7 @@ r68="$(grep -E '^\| task-dispatch \|' "$SKILLMD" | grep -cE 'Rule [0-9,]*68' || 
 #   [2026-10-14 task-v173 对齐 1-84] Rule 84（验证技能独立化）落地，skill_max=84。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] skill_max 提取式 1-[89][0-9]→1-([89][0-9]|10[0-9]|11[0-9])（阈值 ≥84 不动）
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] core critical-rules.md 标题归一为 `### Rule 82 ...`（DEF-06），
-#   crit_max 探针改为匹配 `^### Rule 82 `；skill_max 上界接受 1-120。
+#   crit_max 探针改为匹配 `^### Rule 82 `；skill_max 上界接受 1-121。
 skill_max="$(grep -oE 'Rules 1-([89][0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" | head -1 | grep -oE '[0-9]+' | tail -1 || true)"
 crit_max="$(grep -cE '^### Rule 82 ' "$CRIT_CORE" || true)"
 if [ "$c46" -eq 1 ] && [ "$r68" -ge 1 ] && [ "${skill_max:-0}" -ge 84 ] && [ "${crit_max:-0}" -eq 1 ]; then

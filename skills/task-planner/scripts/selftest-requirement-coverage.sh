@@ -144,7 +144,7 @@ fi
 #   旧主锚 'Critical Rules 1-[7-8][0-9]'（区间字面）零命中；随动演进为 '1-8[0134]' 全集口径锚（SR-07/TS-05/LA-12 同批切换；task-v170 并集 max 口径覆盖 1-81，
 #   grep -cE 口径与四脚本统一——AD-12 pinning 机制钉 live 锚形态，防部分演进漂移），1-39 负断言保留。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 主锚旧字面→plan_epoch_regex() 窗口（1-39 负断言不动）
-# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-120；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
+# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-121；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
 n="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
 if [ "$n" -ge 1 ] && [ "$(grep -c '1-39' "$SKILLMD" || true)" -eq 0 ]; then
   ok 11 "SKILL.md 主锚 '$(plan_epoch_regex)' 全集口径 ≥1（纪元窗由 plan_epoch_regex() 派生）且 '1-39' 变体 0（SR-07 同步演进）"
