@@ -389,6 +389,70 @@ run bash "$GB" diff "$C14/plan" --final --repo "$C14/repo"
   && ! grep -qF '范围外·HEAD 干净' "$(report "$C14")" \
   && ok "T14b 范围外有本地改动 → 照常阻断 rc=1" || bad "T14b 范围外本地改动 (rc=$RC)"
 
+# ── T15 volatile: 机器生成状态快照值抖动窄口（正例 + 负控制）────────────────────
+C15="$(mkcase t15)"
+mkdir -p "$C15/repo/plan"
+printf '{"status":"PASS","at":"2026-11-30T10:00:00Z"}\n' > "$C15/repo/plan/.spec-final.json"
+git -C "$C15/repo" add -A && git -C "$C15/repo" commit -qm 'add spec-final'
+run bash "$GB" snapshot "$C15/plan" --repo "$C15/repo"
+printf '{"status":"PASS","at":"2026-11-30T11:00:00Z"}\n' > "$C15/repo/plan/.spec-final.json"
+run bash "$GB" diff "$C15/plan" --final --repo "$C15/repo"
+[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'FAIL unresolved=1' \
+  && ok "T15a .spec-final.json at 抖动 → diff FAIL unresolved=1" || bad "T15a volatile 复现 (rc=$RC)"
+OLD15='{"status":"PASS","at":"2026-11-30T10:00:00Z"}'
+run bash "$GB" dispose "$C15/plan" --file plan/.spec-final.json --state volatile --evidence "$OLD15" --repo "$C15/repo"
+[ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE OK path=plan/.spec-final.json state=volatile' \
+  && ok "T15b volatile 正例：同键值抖动 → DISPOSE OK" || bad "T15b volatile 正例 (rc=$RC)"
+run bash "$GB" diff "$C15/plan" --final --repo "$C15/repo"
+[ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q 'PASS unresolved=0 mustkeep_lost=0' \
+  && ok "T15c volatile 处置后 diff PASS" || bad "T15c volatile 后 PASS (rc=$RC)"
+
+C15B="$(mkcase t15b)"
+mkdir -p "$C15B/repo/plan"
+printf '{"status":"PASS","at":"2026-11-30T10:00:00Z"}\n' > "$C15B/repo/plan/.spec-final.json"
+git -C "$C15B/repo" add -A && git -C "$C15B/repo" commit -qm 'add spec-final'
+run bash "$GB" snapshot "$C15B/plan" --repo "$C15B/repo"
+printf '{"status":"PASS","at":"2026-11-30T11:00:00Z","extra":1}\n' > "$C15B/repo/plan/.spec-final.json"
+run bash "$GB" diff "$C15B/plan" --final --repo "$C15B/repo"
+OLD15B='{"status":"PASS","at":"2026-11-30T10:00:00Z"}'
+run bash "$GB" dispose "$C15B/plan" --file plan/.spec-final.json --state volatile --evidence "$OLD15B" --repo "$C15B/repo"
+[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'DISPOSE REJECT' && printf '%s\n' "$OUT" | grep -q '顶层键集不同' \
+  && ok "T15d 负控制：增键结构变化 → volatile REJECT" || bad "T15d 结构变化负控制 (rc=$RC)"
+
+# ── T16 框架生成物排除面：.history/.spec-*.json/plans/INDEX.md 自扰不计入 ─────────
+C16="$T/t16"; mkdir -p "$C16/repo/plans/p1/.history" "$C16/repo/skills/pkg"
+git init -q "$C16/repo"; git -C "$C16/repo" config user.name selftest; git -C "$C16/repo" config user.email selftest@localhost
+printf '# task\n## Goal\ng\n' > "$C16/repo/plans/p1/task_plan.md"
+printf '# progress\n- init\n' > "$C16/repo/plans/p1/progress.md"
+printf '{"status":"PASS","at":"2026-11-30T10:00:00Z"}\n' > "$C16/repo/plans/p1/.spec-final.json"
+printf '{"schema_version":1}\n' > "$C16/repo/plans/p1/.history/plan-state-0001.json"
+printf '# Index\n- p1\n' > "$C16/repo/plans/INDEX.md"
+printf '#!/usr/bin/env bash\necho ok\n' > "$C16/repo/skills/pkg/probe.sh"
+git -C "$C16/repo" add -A; git -C "$C16/repo" commit -qm init
+run bash "$GB" snapshot "$C16/repo/plans/p1" --repo "$C16/repo"
+# 框架自产物 churn：history 分卷被裁旧删除（基线已含）、spec-final at 重写、INDEX 全量重生成
+rm -f -- "$C16/repo/plans/p1/.history/plan-state-0001.json"
+printf '{"status":"PASS","at":"2026-11-30T11:00:00Z"}\n' > "$C16/repo/plans/p1/.spec-final.json"
+printf '# Index\n- p1 updated\n' > "$C16/repo/plans/INDEX.md"
+run bash "$GB" diff "$C16/repo/plans/p1" --final --repo "$C16/repo"
+[ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q 'PASS unresolved=0 mustkeep_lost=0' \
+  && ok "T16a 框架自产物(.history裁旧D/.spec-final重写/INDEX重生成) → PASS unresolved=0" || bad "T16a 框架生成物排除 (rc=$RC)"
+
+# 负控制：真业务/产物文件改动仍必须 FAIL
+printf '# business change\n' >> "$C16/repo/skills/pkg/probe.sh"
+run bash "$GB" diff "$C16/repo/plans/p1" --final --repo "$C16/repo"
+R16="$C16/repo/plans/p1/.git-baseline-report.md"
+[ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -q 'FAIL unresolved=' \
+  && grep -qF '| skills/pkg/probe.sh | M |' "$R16" \
+  && ok "T16b 业务文件改动仍 FAIL unresolved>=1（排除面不误伤真产物）" || bad "T16b 业务文件负控制 (rc=$RC)"
+git -C "$C16/repo" checkout -- skills/pkg/probe.sh
+
+# 排除粒度负控制：同 plan 下 task_plan.md 改动仍被计入
+printf '\n## Extra\n- changed\n' >> "$C16/repo/plans/p1/task_plan.md"
+run bash "$GB" diff "$C16/repo/plans/p1" --final --repo "$C16/repo"
+grep -qF '| plans/p1/task_plan.md | M |' "$R16" \
+  && ok "T16c plans/p1/task_plan.md 改动仍被计入总表（INDEX 排除不漏同目录产物）" || bad "T16c 排除粒度 (rc=$RC)"
+
 TOTAL=$((PASS+FAIL))
 echo "Total: $TOTAL  PASS=$PASS  FAIL=$FAIL"
 [ "$FAIL" -eq 0 ] && exit 0 || exit 1

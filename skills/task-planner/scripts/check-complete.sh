@@ -16,6 +16,108 @@
 
 PLAN_FILE="${1:-task_plan.md}"
 
+# ─── [2026-11-30 task-avail-fix2] RESPONSE-AVAILABILITY GATE（Stop 回复面扫描）──
+# What: Stop hook 读取 stdin JSON 载荷中的模型回复文本，复用 check-availability-claims.sh
+#       的同一词表/锚语义扫描「直接说给用户」的可用性断言；缺证据仅告警不阻断。
+# Why:  落盘门（后文 AVAILABILITY-CLAIM GATE）只看 progress/delivery-summary/reports。
+#       事故 sess_9a35ee07：「浏览器不可用」直接回复用户、未落盘 → 落盘门看不到。
+#       Stop matcher 看 response preview，stdin 载荷可携带回复文本；本段把回复面纳入同一
+#       证据门的 warn 观测面。
+# 约束: 只告警不阻断（stdout [avail-response] WARN），不得 exit 2、不得改既有 rc；
+#       stdin 非管道/空/无 jq/无门脚本/无 plan-state → 整段 fail-open；
+#       手动 `bash check-complete.sh <file>` 不阻塞（read -t 0 探测）。
+# 位置: PLAN_FILE 解析之后、所有门之前；stdin 只读一次；EXIT trap 保证任何早退路径
+#       （含后续门 exit 1/2）都写 probe 且在保留原 rc 的前提下输出告警。
+_rsp_plan_dir="$(cd "$(dirname "$PLAN_FILE")" 2>/dev/null && pwd)" || _rsp_plan_dir=""
+_rsp_probe_file=""
+_rsp_key="none"; _rsp_text=""; _rsp_len=0
+_rsp_probe_enabled=0
+case "$_rsp_plan_dir" in
+    */examples/*|*/fixtures/*|*/tests/*) _rsp_probe_enabled=0 ;;
+    */plans/*) [ -n "$_rsp_plan_dir" ] && [ -d "$_rsp_plan_dir" ] && _rsp_probe_file="$_rsp_plan_dir/.stop-payload-probe" && _rsp_probe_enabled=1 ;;
+    *) _rsp_probe_enabled=0 ;;
+esac
+_rsp_write_probe() { [ "$_rsp_probe_enabled" -eq 1 ] && [ -n "$_rsp_probe_file" ] && printf 'key=%s len=%s\n' "${1:-none}" "${2:-0}" > "$_rsp_probe_file" 2>/dev/null || true; }
+if [ "$_rsp_probe_enabled" -eq 1 ]; then
+    if command -v jq >/dev/null 2>&1 && [ ! -t 0 ]; then
+        _rsp_payload=""
+        # 非阻塞探测：read -t 0 返回 0 表示 fd 0 有数据（不消费）
+        if read -t 0 2>/dev/null; then
+            # read returns 1 on EOF-without-newline but still fills the var; don't discard it
+            IFS= read -r -t 1 _rsp_payload 2>/dev/null || true
+            while IFS= read -r -t 1 _rsp_rest 2>/dev/null; do
+                _rsp_payload="${_rsp_payload}
+${_rsp_rest}"
+            done
+        fi
+        if [ -n "$(printf '%s' "$_rsp_payload" | tr -d '[:space:]')" ]; then
+            for _rsp_k in response last_assistant_message message response_preview; do
+                _rsp_v="$(printf '%s' "$_rsp_payload" | jq -r --arg k "$_rsp_k" '.[$k] // empty' 2>/dev/null)" || _rsp_v=""
+                if [ -n "$_rsp_v" ] && [ "$_rsp_v" != "null" ]; then
+                    _rsp_key="$_rsp_k"; _rsp_text="$_rsp_v"; break
+                fi
+            done
+            _rsp_len="$(printf '%s' "$_rsp_text" | wc -c | tr -d '[:space:]')"
+        fi
+    fi
+    _rsp_write_probe "$_rsp_key" "$_rsp_len"
+fi
+
+_rsp_scan_on_exit() {
+    local _rsp_exit_rc=$?
+    local _rsp_skill_root _rsp_gate _rsp_ps _rsp_tmp _rsp_out _rsp_rc2 _rsp_line
+    _rsp_skill_root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/.."
+    _rsp_gate="$_rsp_skill_root/scripts/check-availability-claims.sh"
+    _rsp_ps="$_rsp_plan_dir/plan-state.json"
+    if [ "$_rsp_key" != "none" ] && [ -n "$_rsp_text" ] \
+       && [ -n "$_rsp_plan_dir" ] && [ -f "$_rsp_gate" ] && [ -f "$_rsp_ps" ] \
+       && command -v python3 >/dev/null 2>&1; then
+        _rsp_tmp="$(mktemp -d "${TMPDIR:-/tmp}/avail-rsp.XXXXXX" 2>/dev/null)" || _rsp_tmp=""
+        if [ -n "$_rsp_tmp" ] && [ -d "$_rsp_tmp" ]; then
+            _RSP_TEXT="$_rsp_text" python3 - "$_rsp_ps" "$_rsp_tmp/plan-state.json" "$_rsp_tmp/progress.md" <<'PYRSP' 2>/dev/null
+import json, os, sys
+src, dst_state, dst_prog = sys.argv[1], sys.argv[2], sys.argv[3]
+text = os.environ.get('_RSP_TEXT', '')
+try:
+    doc = json.load(open(src, encoding='utf-8'))
+except Exception:
+    doc = {}
+faces = doc.get('evidence_faces') if isinstance(doc, dict) else []
+if not isinstance(faces, list):
+    faces = []
+out = {
+    'schema_version': 1,
+    'task_id': 'stop-response-scan',
+    'plan_tier': 'standard',
+    'execution_lane': 'L1',
+    'created_at': '2026-12-01T00:00:00Z',
+    'updated_at': '2026-12-01T00:00:00Z',
+    'evidence_faces': faces,
+}
+open(dst_state, 'w', encoding='utf-8').write(json.dumps(out, ensure_ascii=False))
+open(dst_prog, 'w', encoding='utf-8').write('## Response Scan\n' + text + '\n')
+PYRSP
+            _rsp_rc2=0
+            _rsp_out="$(bash "$_rsp_gate" "$_rsp_tmp" --warn 2>&1)" || _rsp_rc2=$?
+            if printf '%s' "$_rsp_out" | grep -qE 'FAIL|WARN'; then
+                while IFS= read -r _rsp_line; do
+                    case "$_rsp_line" in
+                        *FAIL*|*WARN*)
+                            printf '[avail-response] WARN %s\n' "$_rsp_line"
+                            ;;
+                    esac
+                done <<EOF_RSP
+$_rsp_out
+EOF_RSP
+            fi
+            rm -rf "$_rsp_tmp" 2>/dev/null || true
+            : "$_rsp_rc2"
+        fi
+    fi
+    exit "$_rsp_exit_rc"
+}
+trap '_rsp_scan_on_exit' EXIT
+
 # [2026-11-27 Task 6] USER-GATE LEDGER GATE — decisions 未决用户决定拒终验
 # What: 同目录 plan-state.json 的 decisions 中只要有一条 blocking:true 且 confirmed 非 true → exit 1；
 #       confirmed:true 或存量条目无这两个字段 → 放行；权威源不可读/结构异常 → exit 2（环境错误，曝光）。
@@ -214,6 +316,7 @@ check_scope_porcelain "$PLAN_FILE" || {
     PLAN_DIR_GUESS="$(cd "$(dirname "$PLAN_FILE")" && pwd)"
     # [2026-09-13 task-v065 T-3 V-9] VC-GATE 档位解析共用 config 路径
     CONFIG_JSON="$SKILL_ROOT/config.json"
+
 
     # [2026-10-11 task-v167 Rule 38.7] 执行通道（lane）消费: 计划头解析 execution_lane: L0|L1|L2（缺省 L1=
     # 逐行执行现状，零行为变化）。lane=执行通道，与 plan_tier=模板轻重正交（同计划可并存）。
