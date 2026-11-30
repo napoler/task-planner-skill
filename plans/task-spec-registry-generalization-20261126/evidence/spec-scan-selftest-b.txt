@@ -1,0 +1,6 @@
+# at=2026-11-26T00:07:20Z
+# VC-4 证据：spec-scan 维度归纳自测 b（worldbuilding 归纳落 TSV 副本）
+id=SRC-1 cls=must origin=agents path=AGENTS.md
+id=SRC-2 cls=ref origin=agents-path path=docs/worldbuilding.md
+[spec-scan] suggest_dims: docs/worldbuilding.md → worldbuilding
+[spec-scan] n=2 must=1 ref=1 at=2026-11-25T23:14:28Z (dry-run 未落盘)

@@ -1,0 +1,1 @@
+{"id":"S14","phase":"P5","name":"派发块与核验表模板","executor":"executor","files":"skills/task-planner/templates/subagent_dispatch.md, skills/task-planner/templates/verification.md","verify":"{spec_baseline} 必填且注明来自 spec-brief；回执增逐条核验表区块","duration":"10min","granularity":"2f/85l/10min","parallel":"","escort_skills":[],"status":"pending"}

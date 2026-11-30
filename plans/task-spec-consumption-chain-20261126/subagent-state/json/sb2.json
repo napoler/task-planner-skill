@@ -1,0 +1,1 @@
+{"id":"MK2","verbatim":"固定 todo 基线组 B1-B18 与 --help 文案、同步逻辑","anchor":"skills/task-planner/scripts/sync-todos.sh:373-430,579","rule":"target=skills/task-planner/scripts/sync-todos.sh|fixed-string|retain（B1-B18 逐字保留，仅增量 B19）","sha":"2a1aa52cf7e336c09cea580627fedb440b31ab89f2599fe70d8d84e484913568"}

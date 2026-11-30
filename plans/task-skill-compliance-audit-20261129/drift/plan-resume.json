@@ -1,0 +1,177 @@
+{
+  "skill": "skills/plan-resume/",
+  "drift_issues": [
+    {
+      "type": "config_not_externalized",
+      "pattern": "@config.json",
+      "message": "SKILL.md has no @config.json reference",
+      "check": "path_patterns"
+    }
+  ],
+  "steps_extracted": [
+    {
+      "order": 1,
+      "title": "定位计划目录 [M]",
+      "position": 2103
+    },
+    {
+      "order": 2,
+      "title": "提取元数据 [M]",
+      "position": 2523
+    },
+    {
+      "order": 3,
+      "title": "判断完成度 [M]",
+      "position": 2784
+    },
+    {
+      "order": 4,
+      "title": "三维过期判定(仅未完成) [A]",
+      "position": 2903
+    },
+    {
+      "order": 5,
+      "title": "输出报告 [M]",
+      "position": 3369
+    },
+    {
+      "order": 6,
+      "title": "决策路由 [A]",
+      "position": 3711
+    }
+  ],
+  "checks": {
+    "serial_vs_parallel": [],
+    "model_overrides": [],
+    "path_patterns": [
+      {
+        "type": "config_not_externalized",
+        "pattern": "@config.json",
+        "message": "SKILL.md has no @config.json reference",
+        "check": "path_patterns"
+      }
+    ],
+    "agent_routing": []
+  },
+  "parallel_safety": {
+    "standard": 76,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-resume/scripts + /mnt/data/dev/task-planner-skill/skills/plan-resume/tools",
+    "issue_count": 0,
+    "issues": []
+  },
+  "hardcoded_paths": {
+    "standard": "75-D4",
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-resume/SKILL.md + references/ + scripts/*.ts,*.sh + tools/*.ts",
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "exempted": 0
+    }
+  },
+  "script_first_stability": {
+    "standard": 85,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-resume/SKILL.md + references/*.md",
+    "issue_count": 0,
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "by_signal": {}
+    }
+  },
+  "entry_budget": {
+    "standard": 87,
+    "skill_md_bytes": 11874,
+    "skill_md_lines": 123,
+    "budget_bytes": 10000,
+    "over_budget": true,
+    "wiring_missing": [
+      "frontmatter references / routing: standard-87-entry-budget.md",
+      "entry routing: Standard 87",
+      "entry summary: 10000-byte hard budget"
+    ],
+    "wiring_orphan": []
+  },
+  "content_purity": {
+    "standard": 88,
+    "files_scanned": 3,
+    "excluded": [],
+    "candidate_count": 2,
+    "candidates": [
+      {
+        "file": "references/autonomous-resume-detail.md",
+        "line": 95,
+        "pattern": "N1-paren-date",
+        "excerpt": "改 skill 文件；重要度优先综合加权；单次≤1；circuit-break 熔断；打分 out_degree50%+git_hits30%+失败反比20%。"
+      },
+      {
+        "file": "references/critical-rules-resume.md",
+        "line": 4,
+        "pattern": "N3-migrate",
+        "excerpt": "> 本文件为 plan-resume 卫星技能规则全文，从核心 task-planner `skills/task-planner/references/cri"
+      }
+    ],
+    "truncated": false
+  },
+  "prohibition_scan": {
+    "standard": 89,
+    "files_scanned": 3,
+    "candidates": [],
+    "candidate_count": 0
+  },
+  "lazy_pointers": {
+    "standard": 90,
+    "scan_dirs": [
+      "references",
+      "templates"
+    ],
+    "lazy_total": 2,
+    "direct": [
+      {
+        "file": "references/critical-rules-resume.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/autonomous-resume-detail.md",
+        "has_trigger_marker": true
+      }
+    ],
+    "indirect": [],
+    "unrouted": [],
+    "summary": {
+      "direct": 2,
+      "indirect": 0,
+      "unrouted": 0,
+      "frontmatter_only": 0,
+      "no_trigger_marker": 0
+    }
+  },
+  "subdoc_budget": {
+    "standard": 92,
+    "budget_bytes": 30000,
+    "scan_roots": [
+      "references",
+      "templates",
+      "assets",
+      "evals"
+    ],
+    "files_scanned": 2,
+    "files": [
+      {
+        "file": "references/autonomous-resume-detail.md",
+        "bytes": 7187,
+        "ratio": 0.24,
+        "over_budget": false
+      },
+      {
+        "file": "references/critical-rules-resume.md",
+        "bytes": 3607,
+        "ratio": 0.12,
+        "over_budget": false
+      }
+    ],
+    "over_budget": [],
+    "root_large": [],
+    "wiring_missing": []
+  },
+  "has_drift_risk": true
+}

@@ -1,0 +1,1 @@
+{"id":"MK5","verbatim":"派发前拦截门不纳入本次改动：check-dispatch.sh 零改动","anchor":"skills/task-planner/scripts/check-dispatch.sh（全文件）","rule":"target=skills/task-planner/scripts/check-dispatch.sh|sha256|retain（sha 不变=合规）","sha":"2438c4906fccdd7b077d6fed5fa53920783d9b05a48b84b2044568507bfda5fc"}

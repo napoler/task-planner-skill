@@ -1,0 +1,1 @@
+{"id":"MK4","verbatim":"非 mini 档 init 既有行为（模板选择/文件创建/渲染）逐字节不变","anchor":"skills/task-planner/scripts/init-session.sh:826-851,1216-1221","rule":"target=skills/task-planner/scripts/init-session.sh|fixed-string|retain（仅新增规范基线注入与守卫调用）","sha":"0d40b764fa9ff9ef5747e70f28f5f9701540956b7868283f304de9515d23e76c"}

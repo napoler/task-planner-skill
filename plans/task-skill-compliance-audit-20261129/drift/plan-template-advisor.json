@@ -1,0 +1,136 @@
+{
+  "skill": "skills/plan-template-advisor/",
+  "drift_issues": [
+    {
+      "type": "config_not_externalized",
+      "pattern": "@config.json",
+      "message": "SKILL.md has no @config.json reference",
+      "check": "path_patterns"
+    }
+  ],
+  "steps_extracted": [],
+  "checks": {
+    "serial_vs_parallel": [],
+    "model_overrides": [],
+    "path_patterns": [
+      {
+        "type": "config_not_externalized",
+        "pattern": "@config.json",
+        "message": "SKILL.md has no @config.json reference",
+        "check": "path_patterns"
+      }
+    ],
+    "agent_routing": []
+  },
+  "parallel_safety": {
+    "standard": 76,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-template-advisor/scripts + /mnt/data/dev/task-planner-skill/skills/plan-template-advisor/tools",
+    "issue_count": 0,
+    "issues": []
+  },
+  "hardcoded_paths": {
+    "standard": "75-D4",
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-template-advisor/SKILL.md + references/ + scripts/*.ts,*.sh + tools/*.ts",
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "exempted": 0
+    }
+  },
+  "script_first_stability": {
+    "standard": 85,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-template-advisor/SKILL.md + references/*.md",
+    "issue_count": 0,
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "by_signal": {}
+    }
+  },
+  "entry_budget": {
+    "standard": 87,
+    "skill_md_bytes": 10646,
+    "skill_md_lines": 81,
+    "budget_bytes": 10000,
+    "over_budget": true,
+    "wiring_missing": [
+      "frontmatter references / routing: standard-87-entry-budget.md",
+      "entry routing: Standard 87",
+      "entry summary: 10000-byte hard budget"
+    ],
+    "wiring_orphan": []
+  },
+  "content_purity": {
+    "standard": 88,
+    "files_scanned": 1,
+    "excluded": [],
+    "candidate_count": 4,
+    "candidates": [
+      {
+        "file": "SKILL.md",
+        "line": 14,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **示例优先硬入口（升级/转换/新增/适配模板，2026-11-25）**：命中「升级模板」「转换成 JSON 模板」「加/适配模板」等意图时，**第一动作"
+      },
+      {
+        "file": "SKILL.md",
+        "line": 14,
+        "pattern": "N2-sess-id",
+        "excerpt": "- **示例优先硬入口（升级/转换/新增/适配模板，2026-11-25）**：命中「升级模板」「转换成 JSON 模板」「加/适配模板」等意图时，**第一动作"
+      },
+      {
+        "file": "SKILL.md",
+        "line": 31,
+        "pattern": "N1-paren-date",
+        "excerpt": "- JSON 缺口判定（2026-11-25）：扫描 `templates/json/` 与项目/用户级 JSON 位——MD 已存在但缺 `<type>.te"
+      },
+      {
+        "file": "SKILL.md",
+        "line": 58,
+        "pattern": "N1-paren-date",
+        "excerpt": "> general 兜底非静默默认：选用 general 须在计划「🔁 模板感知」区块登记理由（为何无适配 variant + 数据依据），终验对照（R3，2"
+      }
+    ],
+    "truncated": false
+  },
+  "prohibition_scan": {
+    "standard": 89,
+    "files_scanned": 1,
+    "candidates": [],
+    "candidate_count": 0
+  },
+  "lazy_pointers": {
+    "standard": 90,
+    "scan_dirs": [
+      "references",
+      "templates"
+    ],
+    "lazy_total": 0,
+    "direct": [],
+    "indirect": [],
+    "unrouted": [],
+    "summary": {
+      "direct": 0,
+      "indirect": 0,
+      "unrouted": 0,
+      "frontmatter_only": 0,
+      "no_trigger_marker": 0
+    }
+  },
+  "subdoc_budget": {
+    "standard": 92,
+    "budget_bytes": 30000,
+    "scan_roots": [
+      "references",
+      "templates",
+      "assets",
+      "evals"
+    ],
+    "files_scanned": 0,
+    "files": [],
+    "over_budget": [],
+    "root_large": [],
+    "wiring_missing": []
+  },
+  "has_drift_risk": true
+}

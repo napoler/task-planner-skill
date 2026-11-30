@@ -1,0 +1,82 @@
+# at=2026-11-26T00:07:20Z
+# VC-4 证据：spec-scan 维度归纳自测 a（在途计划+StoryLab dry-run）
+id=SRC-1 cls=must origin=agents path=AGENTS.md
+[spec-scan] suggest_dims: AGENTS.md → continuity
+id=SRC-2 cls=must origin=convention path=docs/standards/collection-grid-rivet-spec.md
+[spec-scan] suggest_dims: docs/standards/collection-grid-rivet-spec.md → naming|reference|safety
+id=SRC-3 cls=must origin=convention path=docs/standards/creation-rules.md
+[spec-scan] suggest_dims: docs/standards/creation-rules.md → rhythm|logic|continuity
+id=SRC-4 cls=ref origin=template path=.zcode/plan-templates/README.md
+[spec-scan] suggest_dims: .zcode/plan-templates/README.md → naming|rhythm|reference
+id=SRC-5 cls=ref origin=template path=.zcode/plan-templates/longform-story-creation-type.md
+[spec-scan] suggest_dims: .zcode/plan-templates/longform-story-creation-type.md → rhythm|language|logic|continuity
+id=SRC-6 cls=ref origin=template path=.zcode/plan-templates/screenplay-type.md
+[spec-scan] suggest_dims: .zcode/plan-templates/screenplay-type.md → rhythm|continuity
+id=SRC-7 cls=ref origin=template path=.zcode/plan-templates/script-dev-type.md
+[spec-scan] suggest_dims: .zcode/plan-templates/script-dev-type.md → rhythm|continuity|safety
+id=SRC-8 cls=ref origin=template path=.zcode/plan-templates/storyboard-script-type.md
+[spec-scan] suggest_dims: .zcode/plan-templates/storyboard-script-type.md → continuity
+id=SRC-9 cls=ref origin=skill path=.zcode/skills/cellcog-creative-writing-cellcog/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/cellcog-creative-writing-cellcog/SKILL.md → safety
+id=SRC-10 cls=ref origin=agents-path path=.zcode/skills/creation-sop/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/creation-sop/SKILL.md → continuity|safety
+id=SRC-11 cls=ref origin=agents-path path=.zcode/skills/creation-sop/references/qc-gates.md
+[spec-scan] suggest_dims: .zcode/skills/creation-sop/references/qc-gates.md → safety
+id=SRC-12 cls=ref origin=skill path=.zcode/skills/image-storyboard/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/image-storyboard/SKILL.md → safety
+id=SRC-13 cls=ref origin=skill path=.zcode/skills/jonathandeamer-dad-jokes/SKILL.md
+id=SRC-14 cls=ref origin=skill path=.zcode/skills/script-craft/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/script-craft/SKILL.md → rhythm|logic|continuity
+id=SRC-15 cls=ref origin=agents-path path=.zcode/skills/script-craft/references/dialogue-delivery-spec.md
+[spec-scan] suggest_dims: .zcode/skills/script-craft/references/dialogue-delivery-spec.md → rhythm|language
+id=SRC-16 cls=ref origin=agents-path path=.zcode/skills/script-craft/references/env-rivet-spec.md
+[spec-scan] suggest_dims: .zcode/skills/script-craft/references/env-rivet-spec.md → logic
+id=SRC-17 cls=ref origin=agents-path path=.zcode/skills/script-craft/references/material-draw-guide.md
+[spec-scan] suggest_dims: .zcode/skills/script-craft/references/material-draw-guide.md → rhythm
+id=SRC-18 cls=ref origin=agents-path path=.zcode/skills/script-craft/references/novelization-guide.md
+[spec-scan] suggest_dims: .zcode/skills/script-craft/references/novelization-guide.md → naming|rhythm|logic|safety
+id=SRC-19 cls=ref origin=skill path=.zcode/skills/series-craft/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/series-craft/SKILL.md → rhythm|reference|continuity
+id=SRC-20 cls=ref origin=skill path=.zcode/skills/short-drama-assets/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-drama-assets/SKILL.md → reference|logic
+id=SRC-21 cls=ref origin=skill path=.zcode/skills/short-drama-breakdown/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-drama-breakdown/SKILL.md → naming|rhythm
+id=SRC-22 cls=ref origin=skill path=.zcode/skills/short-drama-develop/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-drama-develop/SKILL.md → rhythm|logic|continuity
+id=SRC-23 cls=ref origin=skill path=.zcode/skills/short-drama-edit/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-drama-edit/SKILL.md → rhythm|reference|safety
+id=SRC-24 cls=ref origin=skill path=.zcode/skills/short-drama-image-prompts/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-drama-image-prompts/SKILL.md → reference|safety
+id=SRC-25 cls=ref origin=skill path=.zcode/skills/short-drama-novel-analyze/SKILL.md
+id=SRC-26 cls=ref origin=skill path=.zcode/skills/short-drama-produce/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-drama-produce/SKILL.md → rhythm|reference|safety
+id=SRC-27 cls=ref origin=skill path=.zcode/skills/short-drama-review/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-drama-review/SKILL.md → rhythm|logic
+id=SRC-28 cls=ref origin=skill path=.zcode/skills/short-drama-storyboard/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-drama-storyboard/SKILL.md → rhythm|reference|safety
+id=SRC-29 cls=ref origin=skill path=.zcode/skills/short-drama-video-prompts/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-drama-video-prompts/SKILL.md → rhythm|reference|continuity|safety
+id=SRC-30 cls=ref origin=skill path=.zcode/skills/short-drama-write/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-drama-write/SKILL.md → naming|rhythm|language|continuity
+id=SRC-31 cls=ref origin=skill path=.zcode/skills/short-drama/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-drama/SKILL.md → reference
+id=SRC-32 cls=ref origin=skill path=.zcode/skills/short-play-writer/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/short-play-writer/SKILL.md → rhythm
+id=SRC-33 cls=ref origin=skill path=.zcode/skills/storyboard-craft/SKILL.md
+[spec-scan] suggest_dims: .zcode/skills/storyboard-craft/SKILL.md → naming|rhythm|reference|continuity|safety
+id=SRC-34 cls=ref origin=agents-path path=.zcode/skills/storyboard-craft/references/mechanical-checks.md
+[spec-scan] suggest_dims: .zcode/skills/storyboard-craft/references/mechanical-checks.md → reference
+id=SRC-35 cls=ref origin=agents-path path=.zcode/skills/storyboard-craft/references/storyboard-format.md
+[spec-scan] suggest_dims: .zcode/skills/storyboard-craft/references/storyboard-format.md → rhythm|logic|safety
+id=SRC-36 cls=ref origin=agents-path path=.zcode/skills/storyboard-craft/references/time-rivet-spec.md
+[spec-scan] suggest_dims: .zcode/skills/storyboard-craft/references/time-rivet-spec.md → naming|rhythm|logic|continuity|safety
+id=SRC-37 cls=ref origin=agents-path path=README.md
+id=SRC-38 cls=ref origin=agents-path path=docs/corpus/README.md
+[spec-scan] suggest_dims: docs/corpus/README.md → rhythm|safety
+id=SRC-39 cls=ref origin=agents-path path=docs/corpus/drama-kb/04-series-checklist.md
+[spec-scan] suggest_dims: docs/corpus/drama-kb/04-series-checklist.md → rhythm|logic
+id=SRC-40 cls=ref origin=agents-path path=docs/corpus/tropes-quotes/style-craft.md
+[spec-scan] suggest_dims: docs/corpus/tropes-quotes/style-craft.md → rhythm|language|safety
+id=SRC-41 cls=ref origin=agents-path path=docs/series/jipin-nvdiaoshou/writing-upgrade-ep33plus.md
+[spec-scan] suggest_dims: docs/series/jipin-nvdiaoshou/writing-upgrade-ep33plus.md → rhythm|logic
+[spec-scan] n=41 must=3 ref=38 at=2026-11-25T23:14:15Z (dry-run 未落盘)

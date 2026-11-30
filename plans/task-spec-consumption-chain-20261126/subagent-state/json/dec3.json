@@ -1,0 +1,1 @@
+{"id":"D3","decision":"plan-writer 仅改 prompt 正文，不动 model/frontmatter","rationale":"frontmatter 为模型路由 truth source；宪法 §六保护区要求显式授权（plan-brief.md §3 组6）"}

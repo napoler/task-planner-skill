@@ -1,0 +1,1 @@
+{"id":"F-03","source":"bash skills/task-planner/scripts/check-conflicts.sh（2026-11-25T17:25Z 实跑）","text":"冲突扫描 rc=1：11 个未提交文件均为他计划目录、3 个额外 worktree、4 个遗留 wt/*、36 个未完成任务；目标 worktree 干净且基点 86f805bd，判读=risk→隔离 worktree（主进程复核）。"}

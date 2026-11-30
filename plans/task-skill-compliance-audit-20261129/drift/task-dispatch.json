@@ -1,0 +1,325 @@
+{
+  "skill": "skills/task-dispatch/",
+  "drift_issues": [
+    {
+      "type": "config_not_externalized",
+      "pattern": "@config.json",
+      "message": "SKILL.md has no @config.json reference",
+      "check": "path_patterns"
+    },
+    {
+      "file": "references/critical-rules-dispatch.md",
+      "line": 70,
+      "snippet": "22.5 **交接登记**:每次 Agent() 派发前填 Subagent Handoff 登记表(时间/subagent_type/type/目标/状态(queued/pending/running/done/timeout/faile",
+      "signal": "T4",
+      "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+      "severity": "P1",
+      "check": "script_first"
+    }
+  ],
+  "steps_extracted": [],
+  "checks": {
+    "serial_vs_parallel": [],
+    "model_overrides": [],
+    "path_patterns": [
+      {
+        "type": "config_not_externalized",
+        "pattern": "@config.json",
+        "message": "SKILL.md has no @config.json reference",
+        "check": "path_patterns"
+      }
+    ],
+    "agent_routing": []
+  },
+  "parallel_safety": {
+    "standard": 76,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-dispatch/scripts + /mnt/data/dev/task-planner-skill/skills/task-dispatch/tools",
+    "issue_count": 0,
+    "issues": []
+  },
+  "hardcoded_paths": {
+    "standard": "75-D4",
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-dispatch/SKILL.md + references/ + scripts/*.ts,*.sh + tools/*.ts",
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "exempted": 0
+    }
+  },
+  "script_first_stability": {
+    "standard": 85,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-dispatch/SKILL.md + references/*.md",
+    "issue_count": 1,
+    "issues": [
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 70,
+        "snippet": "22.5 **交接登记**:每次 Agent() 派发前填 Subagent Handoff 登记表(时间/subagent_type/type/目标/状态(queued/pending/running/done/timeout/faile",
+        "signal": "T4",
+        "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+        "severity": "P1"
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "by_signal": {
+        "T4": 1
+      }
+    }
+  },
+  "entry_budget": {
+    "standard": 87,
+    "skill_md_bytes": 4642,
+    "skill_md_lines": 74,
+    "budget_bytes": 10000,
+    "over_budget": false,
+    "wiring_missing": [
+      "frontmatter references / routing: standard-87-entry-budget.md",
+      "entry routing: Standard 87",
+      "entry summary: 10000-byte hard budget"
+    ],
+    "wiring_orphan": []
+  },
+  "content_purity": {
+    "standard": 88,
+    "files_scanned": 5,
+    "excluded": [],
+    "candidate_count": 22,
+    "candidates": [
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 32,
+        "pattern": "N2-sess-id",
+        "excerpt": "**Why 锚(保留)**:09-12 实证 sess_1316c7f8(16 编辑批并行→千级机械残迹)确立质量优先于速度(Rule 26 同源);10-02"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 66,
+        "pattern": "N2-task-session",
+        "excerpt": "22.4e **规范基线强制携带（Spec-Baseline，Rule 51.15 派发面承载，2026-11-19 task-spec-baseline-fr"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 66,
+        "pattern": "N2-sess-id",
+        "excerpt": "22.4e **规范基线强制携带（Spec-Baseline，Rule 51.15 派发面承载，2026-11-19 task-spec-baseline-fr"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 129,
+        "pattern": "N2-sess-id",
+        "excerpt": "46.6 **单子代理生产单元上限表（数值硬上限 — 2026-10-21 task-v194，用户裁决源：sess_f74fc164 msg62「后续派发粒度"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 153,
+        "pattern": "N1-date-tag",
+        "excerpt": "<!-- Rule 59 (task-v144 2026-10-08): 纯增量新增；判例=用户 R1-R6 五条缺陷原话（拆分不细致/子代理无技能/上下文叠加"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 175,
+        "pattern": "N1-date-tag",
+        "excerpt": "<!-- Rule 63 (task-v147 2026-10-08): 纯增量新增；判例=用户 2026-10-08 会话原话 R1-R5（逐字抄录于 pla"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 193,
+        "pattern": "N1-date-tag",
+        "excerpt": "<!-- Rule 96 (task-subagent-boost-20261023 2026-10-24): 纯增量新增；判例=用户 2026-10-23 两"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 225,
+        "pattern": "N2-sess-id",
+        "excerpt": "96.7 **全局子代理预算与长序列分批 checkpoint（P0，2026-11-18 task-skill-loop-guard-20261118，判例 "
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 228,
+        "pattern": "N1-date-tag",
+        "excerpt": "<!-- Rule 103 (task-dualqc-20261104 2026-11-04): 纯增量新增；判例=用户 2026-11-04 四点诉求原话（抄"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 243,
+        "pattern": "N2-sess-id",
+        "excerpt": "**103.3b 规范基线逐条回归门（Spec-Baseline，Rule 51.15 复检面承载，2026-11-19 task-spec-baseline-"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 257,
+        "pattern": "N1-date-tag",
+        "excerpt": "<!-- Rule 104 (task-subagent-markup-20261105 2026-11-05): 纯增量新增；判例=session_83f64"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 266,
+        "pattern": "N1-paren-date",
+        "excerpt": "2. **标注强度=默认建议（P1 软档，用户 2026-11-05 裁决）**：标注是\"建议直接派子代理\"，**允许根据具体情况微调**——偏离标注须一句话登"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 312,
+        "pattern": "N1-paren-date",
+        "excerpt": "### 110 任务分级×模型档位强制匹配（P0, 2026-11-19 task-model-tier-dispatch-20261119，目标：把「任务类别"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 314,
+        "pattern": "N1-paren-date",
+        "excerpt": "> **Why（判例锚 sess_a7eb0603-cbcc-4be1-9072-03d1692b7073，2026-11-19 用户裁决）**：agent_4"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 314,
+        "pattern": "N2-sess-id",
+        "excerpt": "> **Why（判例锚 sess_a7eb0603-cbcc-4be1-9072-03d1692b7073，2026-11-19 用户裁决）**：agent_4"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 319,
+        "pattern": "N1-date-tag",
+        "excerpt": "- **创作类（creative）**：产出物为新增或修改自然语言文字语义——撰写正文/改写重构表达/润色/翻译/AI 痕迹净化/按审查意见逐条改写既有文字（用"
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "line": 319,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **创作类（creative）**：产出物为新增或修改自然语言文字语义——撰写正文/改写重构表达/润色/翻译/AI 痕迹净化/按审查意见逐条改写既有文字（用"
+      },
+      {
+        "file": "references/dispatch-examples.md",
+        "line": 1,
+        "pattern": "N1-paren-date",
+        "excerpt": "# dispatch-examples.md — 派发示例与参考段（B-1 外置，task-v091 [2026-09-27]）"
+      },
+      {
+        "file": "references/split-pattern-library.md",
+        "line": 107,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **来源**：task-v150 用户判例（2026-10-09）+ 本体 Rule 63.2 检索优先联动"
+      },
+      {
+        "file": "references/split-pattern-library.md",
+        "line": 110,
+        "pattern": "N1-date-tag",
+        "excerpt": "### P12 依赖分批并行（fan-out→join→串行链）（2026-10-09 Rule 68 配套新增）"
+      },
+      {
+        "file": "references/split-pattern-library.md",
+        "line": 110,
+        "pattern": "N1-paren-date",
+        "excerpt": "### P12 依赖分批并行（fan-out→join→串行链）（2026-10-09 Rule 68 配套新增）"
+      },
+      {
+        "file": "references/split-pattern-library.md",
+        "line": 126,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **来源**：user-session-log #1（2026-11-24）"
+      }
+    ],
+    "truncated": false
+  },
+  "prohibition_scan": {
+    "standard": 89,
+    "files_scanned": 5,
+    "candidates": [
+      {
+        "file": "SKILL.md",
+        "action_hits": 12
+      },
+      {
+        "file": "references/agent-coverage.md",
+        "action_hits": 19
+      },
+      {
+        "file": "references/split-pattern-library.md",
+        "action_hits": 56
+      }
+    ],
+    "candidate_count": 3
+  },
+  "lazy_pointers": {
+    "standard": 90,
+    "scan_dirs": [
+      "references",
+      "templates"
+    ],
+    "lazy_total": 4,
+    "direct": [
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/split-pattern-library.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/agent-coverage.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/dispatch-examples.md",
+        "has_trigger_marker": true
+      }
+    ],
+    "indirect": [],
+    "unrouted": [],
+    "summary": {
+      "direct": 4,
+      "indirect": 0,
+      "unrouted": 0,
+      "frontmatter_only": 0,
+      "no_trigger_marker": 0
+    }
+  },
+  "subdoc_budget": {
+    "standard": 92,
+    "budget_bytes": 30000,
+    "scan_roots": [
+      "references",
+      "templates",
+      "assets",
+      "evals"
+    ],
+    "files_scanned": 4,
+    "files": [
+      {
+        "file": "references/agent-coverage.md",
+        "bytes": 14943,
+        "ratio": 0.5,
+        "over_budget": false
+      },
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "bytes": 109238,
+        "ratio": 3.64,
+        "over_budget": true
+      },
+      {
+        "file": "references/dispatch-examples.md",
+        "bytes": 7693,
+        "ratio": 0.26,
+        "over_budget": false
+      },
+      {
+        "file": "references/split-pattern-library.md",
+        "bytes": 14333,
+        "ratio": 0.48,
+        "over_budget": false
+      }
+    ],
+    "over_budget": [
+      {
+        "file": "references/critical-rules-dispatch.md",
+        "bytes": 109238,
+        "ratio": 3.64
+      }
+    ],
+    "root_large": [],
+    "wiring_missing": []
+  },
+  "has_drift_risk": true
+}

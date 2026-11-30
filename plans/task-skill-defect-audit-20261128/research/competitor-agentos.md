@@ -1,0 +1,11 @@
+# Agent OS 竞品档案
+
+- 定位/适用面：Brian Casel（Builder Methods）的轻量"编码标准 + 规范塑造"系统，"helps you shape better specs, keeps agents aligned in a lightweight system"；强调从遗留代码库抽取隐性约定，主打 standards 管理而非任务执行本身。[来源1][来源2]
+- 规划与任务状态机制：核心循环 Discover→Inject→Build→Refine；状态=项目内 `agent-os/` 文件树：standards/（带 index.yml 匹配索引）、specs/<日期-slug>/（plan.md/shape.md/standards.md/references.md/visuals）、product/（mission/roadmap/tech-stack）；/shape-spec 在 plan mode 下把决策"persist beyond the conversation"。[来源2][来源3][来源4] 无 JSON 状态机。
+- 上下文工程（如何保持 prompt/skill 精简）：这是其最强项——standards（声明式约定，显式 /inject-standards 注入）与 skills（过程式、Claude 自动探测）严格分工；inject 支持按对话上下文自动推荐或显式按目录注入，并在"写入 skill 时"让用户选择嵌入标准内容还是文件引用（保持 skill 精简且随标准更新）。[来源2][来源5]
+- 验证/质量门：以 standards vs skills 的规则划分与 plan-mode 结构化提问作"对齐门"；未见类似 attest/check-*.sh 的独立机器门链或 selftest；质量更多依赖标准一致性与人审阅。[来源2][来源3]
+- 执行与委派（子代理/编排）：命令集 /discover-standards、/index-standards、/inject-standards、/plan-product、/shape-spec；issues 中出现 date-checker subagent（#70），说明有子代理实践但非核心；编排围绕"标准注入 → 用既有 AI 工具构建"。[来源2][来源6]
+- 安装/分发/多平台：安装脚本 + profiles（default/rails，支持继承与 config.yml），base 装在 `~/agent-os/`，项目装 `<project>/agent-os/`；主要为 Claude Code slash commands，因输出全是 Markdown，也兼容 Cursor/Windsurf/Codex 等任意能读文件的工具；官网主入口需留邮箱获取安装指令，Pro 会员制。[来源1][来源2][来源3]
+- 已知短板（社区反馈/issues，带 URL）：① 安装脚本脆弱——#312 "3.0 install not actually installing anything"、#319 `((variable++))`+set -e 挂起、#317 算术崩溃、#320 Windows Git Bash 静默失败，甚至有 #195 提议用 TypeScript CLI 替换 bash；② 升级会丢失用户改动（#50）；③ Claude.md 缺失（#78）、子代理返回错误日期（#70）；④ 官网获取安装需邮箱，非完全即取即用。[来源6]
+- 对本项目启示（task-planner 家族）：Agent OS 的"standards（声明式）/skills（过程式）分类 + 按上下文注入 + 嵌入还是引用文件的取舍"是一套可直接借鉴的上下文工程方法论，可用来审视本项目 references/config 与 SKILL.md 的加载边界；其 specs 目录按日期分文件夹、plan/shape/standards 分文件的持久化形态也值得参考。反面教训：bash 安装脚本跨平台脆弱，印证本项目多平台部署必须做形态实测与 verify 对账。
+- 来源：1. https://github.com/buildermethods/agent-os （README.md，raw: https://raw.githubusercontent.com/buildermethods/agent-os/main/README.md，curl 抓取 2026-11-28）；2. https://buildermethods.com/agent-os （官网正文，curl 抓取）；3. https://buildermethods.com/agent-os/file-structure ；4. https://buildermethods.com/agent-os/workflow ；5. https://buildermethods.com/agent-os/standards-vs-skills 与 https://buildermethods.com/agent-os/inject-standards ；6. https://api.github.com/repos/buildermethods/agent-os/issues?state=all&per_page=60&sort=comments （issues 列表，curl 抓取）。WebFetch 通道此前超时，改用 WebSearch+curl 直抓。

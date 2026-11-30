@@ -1,0 +1,1 @@
+{"id":"F3","phase":"P7","mode":"部署位与源仓不一致","severity":8,"occurrence":3,"detection":5,"rpn":120,"fallback":"部署前逐位备份 + 逐文件 diff 判向；发现漂移立即 git restore 部署位并停止对账，交主进程裁决"}

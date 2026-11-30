@@ -1,0 +1,1 @@
+{"id":"S12","phase":"P4","name":"B19 基线 todo 与裁剪例外","executor":"general-coder","files":"skills/task-planner/scripts/sync-todos.sh","verify":"B19 证据串与命令列；:579 裁剪表 mini 不裁；--help 文案同步","duration":"12min","granularity":"1f/85l/12min","parallel":"","escort_skills":[],"status":"pending"}

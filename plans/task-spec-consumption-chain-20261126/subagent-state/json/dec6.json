@@ -1,0 +1,1 @@
+{"id":"D6","decision":"验收只做机制级验证，不做 StoryLab 剧集重放","rationale":"user-session-log.md:56 原话裁决；StoryLab 仅只读 dry-run 取证（plan-brief.md §3 验证 5）"}

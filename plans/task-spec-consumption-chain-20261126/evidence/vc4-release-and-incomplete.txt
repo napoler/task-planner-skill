@@ -1,0 +1,3 @@
+# VC-4 放行与未完成判定证据指针（2026-11-26T04:21:54+0800）
+R2 放行第一手输出：本计划经工作树 attest 复锁输出行 [spec-baseline] OK (Rule 51.15) + SHA ef86e453（本会话 04:0x 捕获；最终重锁后将追加新 SHA）
+R3 未完成判定=S11b 检查点14 B/B2（剥核验表→[spec-gate] FAILED rc=1）+ S22 F2/F3/F4 终验负例 20/20（修复后仍过）——见 subagent-state/14-wiring-s11b.md 与 20-selftest-s22.md

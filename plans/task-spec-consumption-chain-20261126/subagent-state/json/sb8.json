@@ -1,0 +1,1 @@
+{"id":"SPEC-3","verbatim":"实现类任务必须 worktree 隔离（tmp/worktrees/<task-id>，分支 wt/<task-id>），完成后合并回 master 并清理","anchor":"/home/terry/.zcode/AGENTS.md §十一 + AGENTS.md:95","rule":"git -C <repo> worktree list 含目标路径 ∧ 合并后该路径不存在 ∧ wt/ 分支已删除","sha":"基线 commit 86f805bd"}

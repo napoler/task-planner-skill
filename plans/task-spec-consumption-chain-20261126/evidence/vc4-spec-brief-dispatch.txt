@@ -1,0 +1,15 @@
+# VC-4 spec-brief→派发回执携带块逐字一致复演（2026-11-26 C4）
+== command: python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-spec-consumption-chain-20261126/skills/task-planner/scripts/planctl.py spec-brief --plan-dir /mnt/data/dev/task-planner-skill/plans/task-spec-consumption-chain-20261126 ==
+【规范携带块｜Rule 22.4e｜CLI 生成，禁改写/转译】
+SPEC-1 grep -c 'check-dispatch.sh' <变更清单>=0 ∧ 新 hook 文件数=0 ∧ sha256(~/.zcode/cli/config.json) 不变 ｜源 user-session-log.md:49 + plan-brief.md:46 sha:de611545
+SPEC-2 check-spec-baseline.sh 变更脚本 grep -c python=0 且 grep -c jq=0；CLI 新参数缺省值=逐参可查；派生 MD 无手工编辑标记 ｜源 AGENTS.md:86-89 + /home/terry/.zcode/AGENTS.md §五 sha:0211b997
+SPEC-3 git worktree list 输出行数≥1 且含 tmp/worktrees/task-spec-consumption-chain-20261126 ∧ 分支名前缀=wt/ ∧ 合并后列表中该路径行数=0 ｜源 /home/terry/.zcode/AGENTS.md:95 sha:750743b4
+SPEC-4 git -C /mnt/data/dev/StoryLab status --short 输出行数=0 且 本次变更文件路径集合与 /mnt/data/dev/StoryLab 前缀交集=0 ｜源 user-session-log.md:55-56 sha:de611545
+SPEC-5 output_examples 条目数≥5 ∧ 每条 example/template/vc_refs 非空 ∧ 审查命令 C1-C8 实测一致 ｜源 skills/task-planner/references/critical-rules.md:109 + examples/json-template-upgrade/review.md:1 sha:9e357d18
+SPEC-6 每条 S-unit 粒度 Nf<=2 ∧ Nl<=100 ∧ Nmin<=15（本计划 27 行全实填） ｜源 skills/task-planner/config.json:510-513 sha:1000e69e
+回执必须含逐条核验表：`SPEC-<nn> | 观测:… | PASS`；缺表=本单元不成立。
+SPEC_BRIEF_RC=0
+== 派发模板 §7 第9行原文 ==
+97:spec_receipt: 逐条核验表（SPEC-id | 观测 | PASS/FAIL），存在 SPEC 行时必填，无基线任务填 none
+== 逐字一致判据 ==
+spec-brief 固定回执尾与模板 spec_receipt 行同指「逐条核验表（SPEC-id | 观测 | PASS/FAIL）」；派发侧要求原样粘贴，禁手写/转译（templates/subagent_dispatch.md:48,83,94）

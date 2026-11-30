@@ -1,0 +1,1 @@
+{"id":"MK1","verbatim":"四锚硬门：需求原文/R 行/R→VC 映射/根源覆盖表，缺失拒锁且无 --skip 逃生口","anchor":"skills/task-planner/scripts/attest-plan.sh:311-331","rule":"target=skills/task-planner/scripts/attest-plan.sh|fixed-string|retain（四锚逻辑保留，SPEC 门后置）","sha":"5dcf5c32aafce9e7bc02193d0b184febbc65d065acdc0d62eae93f13b4464c74"}

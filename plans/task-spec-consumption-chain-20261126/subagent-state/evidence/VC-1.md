@@ -1,0 +1,1 @@
+VC-1 | 2026-11-25T21:18:08Z | 执行期实填 | evidence/vc1-syntax.out（worktree bash -n BASH_N_FAIL=0 / PYCOMPILE_OK / JSON_OK）；摘要锚 /mnt/data/dev/task-planner-skill/tmp/spec-chain-final-regression.out:Total: 111 PASS=111 FAIL=0

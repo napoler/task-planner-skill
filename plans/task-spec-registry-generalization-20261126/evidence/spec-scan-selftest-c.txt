@@ -1,0 +1,4 @@
+# at=2026-11-26T00:07:20Z
+# VC-4 证据：spec-scan 维度归纳自测 c（负例：无关联候选不归纳）
+id=SRC-1 cls=ref origin=skill path=.zcode/skills/plain-tool/SKILL.md
+[spec-scan] n=1 must=0 ref=1 at=2026-11-25T23:14:38Z (dry-run 未落盘)

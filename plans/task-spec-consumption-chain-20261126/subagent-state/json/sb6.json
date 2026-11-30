@@ -1,0 +1,1 @@
+{"id":"SPEC-1","verbatim":"不加派发前拦截、不新增 hook、不改 ~/.zcode/cli/config.json（用户 2026-11-23 裁决，material §3）","anchor":"user-session-log.md:49 + plan-brief.md:46","rule":"grep -c 'check-dispatch.sh' <变更清单>=0 ∧ 新 hook 文件数=0 ∧ sha256(~/.zcode/cli/config.json) 不变","sha":"1000e69e865363d2f3004c93dd6d9858ac379b0fac0b5ffa9d13996524a2874b（仓库 config.json 参照）"}

@@ -1,0 +1,1 @@
+{"id":"F2","phase":"P6","mode":"selftest pin 大面积漂移","severity":6,"occurrence":4,"detection":4,"rpn":96,"fallback":"按 selftest-registry.tsv 分组定位，先恢复 master 基线 FAIL 集合，再逐 pin 增量修复"}

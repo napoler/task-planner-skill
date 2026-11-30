@@ -1,0 +1,1 @@
+{"id":"S27","phase":"P7","name":"合并回 master + 部署对账 + worktree 清理","executor":"主进程（白名单①② git/部署编排）","files":"skills/task-planner/scripts/smart-merge-back.sh","verify":"merge --no-ff wt/分支 → verify.sh → 5 位 diff=0 → worktree remove + branch -d；plan merge_back 回填","duration":"12min","granularity":"1f/45l/12min","parallel":"","escort_skills":[],"status":"pending"}

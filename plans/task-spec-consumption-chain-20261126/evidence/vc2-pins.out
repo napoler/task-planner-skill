@@ -1,0 +1,40 @@
+# 受影响 pin 逐条复跑（2026-11-26 C4；C1-C4 修复后）
+== selftest-dispatch.sh ==
+Total: 31 PASS=31 FAIL=0
+RC=0
+== selftest-dispatch-grain.sh ==
+Total: 10 PASS=10 FAIL=0
+RC=0
+== selftest-subagent-return.sh ==
+A16 PASS 基线模式缺 spec_receipt rc=1+点名
+A17 PASS 基线模式含 spec_receipt rc=0+PASS
+Total: 17 PASS=17 FAIL=0
+RC=0
+== selftest-plan-tier.sh ==
+Total: 32 PASS=32 FAIL=0
+RC=0
+== selftest-plan-dispatch.sh ==
+Total: 12 PASS=12 FAIL=0
+RC=0
+== selftest-git-baseline.sh ==
+Total: 53  PASS=53  FAIL=0
+RC=0
+== selftest-template-json.sh ==
+RC=0
+== selftest-template-lifecycle.sh ==
+Total: 24 PASS=24 FAIL=0
+RC=0
+== selftest-template-principles.sh ==
+Total: 8 PASS=8 FAIL=0
+RC=0
+== selftest-template-retrofit.sh ==
+Total: 8 PASS=8 FAIL=0
+RC=0
+== selftest-template-sense.sh ==
+Total: 8 PASS=8 FAIL=0
+RC=0
+== selftest-spec-baseline.sh ==
+SB-25 PASS 内容类零 SPEC 未落 .spec-final.json
+SB-20 PASS registry 含 selftest-spec-baseline.sh 行 = 1（T02 无缺失）
+Total: 28  PASS=28  FAIL=0
+RC=0

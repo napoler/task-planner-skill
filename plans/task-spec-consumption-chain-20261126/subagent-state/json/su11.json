@@ -1,0 +1,1 @@
+{"id":"S11","phase":"P4","name":"attest 与 check-complete 接线","executor":"Code Assistant","files":"skills/task-planner/scripts/attest-plan.sh, skills/task-planner/scripts/check-complete.sh","verify":"四锚后 shell-out spec 门，不过不锁；VC-GATE 后 SPEC-GATE；--skip-spec-gate 须披露","duration":"12min","granularity":"2f/90l/12min","parallel":"","escort_skills":[],"status":"pending"}

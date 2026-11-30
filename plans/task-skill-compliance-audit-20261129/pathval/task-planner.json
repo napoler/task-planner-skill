@@ -1,0 +1,340 @@
+{
+  "skill": "task-planner",
+  "skill_dir": "skills/task-planner/",
+  "scan_time": "2026-11-28 22:25:15Z",
+  "dimensions": {
+    "tools": {
+      "total": 0,
+      "missing": 0,
+      "findings": []
+    },
+    "tools_bare": {
+      "total": 0,
+      "missing": 0,
+      "findings": []
+    },
+    "references": {
+      "total": 49,
+      "missing": 0,
+      "ambiguous": 12,
+      "findings": [
+        {
+          "path": "../task-dispatch/references/critical-rules-dispatch.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "../task-discipline/references/critical-rules-discipline.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "../media-planner/references/critical-rules-media.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "../plan-research-router/references/critical-rules-research.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "../plan-template-kit/references/critical-rules-template.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "../plan-collab-router/references/critical-rules-collab.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "../plan-cost-guard/references/critical-rules-cost.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "../plan-resume/references/critical-rules-resume.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "../progress-tracker/references/critical-rules-progress.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "../task-drift-guard/references/critical-rules-drift.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "../verification-gate/references/critical-rules-verification.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/critical-rules-dispatch.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/task-dispatch/references/critical-rules-dispatch.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/critical-rules-discipline.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/task-discipline/references/critical-rules-discipline.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/critical-rules-media.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/media-planner/references/critical-rules-media.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/critical-rules-research.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/plan-research-router/references/critical-rules-research.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/critical-rules-template.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/plan-template-kit/references/critical-rules-template.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/critical-rules-collab.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/plan-collab-router/references/critical-rules-collab.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/critical-rules-cost.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/plan-cost-guard/references/critical-rules-cost.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/critical-rules-resume.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/plan-resume/references/critical-rules-resume.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/critical-rules-progress.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/progress-tracker/references/critical-rules-progress.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/critical-rules-drift.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/task-drift-guard/references/critical-rules-drift.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/critical-rules-verification.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/critical-rules.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/skill-collaboration.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/plan-collab-router/references/skill-collaboration.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/plan-workflow-details.md",
+          "status": "OK",
+          "severity": null
+        }
+      ]
+    },
+    "scripts": {
+      "total": 6,
+      "missing": 0,
+      "findings": [
+        {
+          "path": "scripts/session-catchup.ts",
+          "status": "OK",
+          "severity": null,
+          "actual_path": ".zcode/skills/task-planner/scripts/session-catchup.ts"
+        },
+        {
+          "path": "scripts/init-session.sh",
+          "status": "OK",
+          "severity": null,
+          "actual_path": ".zcode/skills/task-planner/scripts/init-session.sh"
+        },
+        {
+          "path": "scripts/check-conflicts.sh",
+          "status": "OK",
+          "severity": null,
+          "actual_path": ".zcode/skills/task-planner/scripts/check-conflicts.sh"
+        },
+        {
+          "path": "scripts/archive-plan.sh",
+          "status": "OK",
+          "severity": null,
+          "actual_path": ".zcode/skills/task-planner/scripts/archive-plan.sh"
+        },
+        {
+          "path": "scripts/init-session.sh",
+          "status": "OK",
+          "severity": null,
+          "actual_path": ".zcode/skills/task-planner/scripts/init-session.sh"
+        },
+        {
+          "path": "scripts/check-complete.sh",
+          "status": "OK",
+          "severity": null,
+          "actual_path": ".zcode/skills/task-planner/scripts/check-complete.sh"
+        }
+      ]
+    }
+  },
+  "severity_summary": {
+    "P0": 0,
+    "P1": 12
+  },
+  "verdict": "WARN_P1"
+}

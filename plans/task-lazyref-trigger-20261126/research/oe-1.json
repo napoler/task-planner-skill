@@ -1,0 +1,11 @@
+{
+  "id": "OE-1",
+  "deliverable": "惰性指针规范形态",
+  "format": "Markdown",
+  "example": "# 惰性指针规范形态 — 完整示例（Rule 113.2 example 件）\n\n## OE-1 修复后指针行实物（真实文件 skills/task-planner/SKILL.md:60 的目标形态，D1 批准）\n\n```\n  → 详细步骤/表格/示例按需 Read references/plan-workflow-details.md §template-catalog；触发：制作/审计计划需要模板选型细则、template-catalog 操作或 JSON 模板 SOP 时；关键词：模板选型 template-catalog 变体 render JSON\n```\n\n## OE-2 死文件收编指针行（D2 类实锤判例文件，修复后形态）\n\n```\n- 长篇连续性方法论（T1-T5 应用于长文/连载创作）→ 详见 references/longform-continuity-methodology.md；触发：长篇/连载/多章节内容创作任务需要创作连续性方法论支撑时；关键词：长篇 连载 章节 连续性 方法论\n```\n\n## OE-3 机器门输出形态（L4 可达性 FAIL 真实输出，2026-11-26 实测）\n\n```\n[lazyref] FAIL [L4] skills/task-planner/SKILL.md 未指向 references/longform-continuity-methodology.md（常载面零指针=不可达死文件）\n[lazyref] summary: N pass / 1 fail, rc=1\n```\n",
+  "template": "# 惰性指针规范形态 — 同结构占位模板（Rule 113.2 template 件）\n\n行内形态：\n\n```\n<原语义>（按需加载）→ 详见 <路径>；触发：<何时必须加载的场景条件句>；关键词：<3-6 个可 grep 触发词>\n```\n\n表格形态：\n\n```\n| 路径 | 一句话简介 | 触发条件+关键词 |\n|---|---|---|\n| `<路径>` | <说明该文件是什么/解决什么> | <场景条件句>；关键词：w1 w2 w3 |\n```\n\n判定口径（机器门 L1-L4）：\n\n```\nL1 路径存在：指针行提取路径 → test -f（多基解析：技能根/文件目录/仓根）\nL2 触发标记：SKILL.md 常载面指针行含 `触发：` token（全角/半角冒号均认）\nL3 简介存在：行内剥离路径与触发段后实质描述字符 ≥6\nL4 可达性：references/**/*.md 惰性文件须有来自同技能 SKILL.md 的带触发指针；无 = 不可达死文件 FAIL\n```\n\nL4 判定面=references/**（templates/scripts/config=机器路由豁免，116.3 条款声明）。\n合格=rc 0；缺触发/死路径/不可达=各自 rc 1。\n",
+  "vc_refs": [
+    "VC7"
+  ],
+  "tags": []
+}

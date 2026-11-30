@@ -1,0 +1,1 @@
+{"id":"S1","phase":"P1","name":"worktree 与基线快照","executor":"主进程（白名单① git 编排）","files":"skills/task-planner/scripts/run-selftests.sh（基线输出写 plan 目录 tmp/forensics）","verify":"check-conflicts.sh rc=1 判读留痕；目标 worktree clean，基点 86f805bd","duration":"10min","granularity":"0f/20l/10min","parallel":"","escort_skills":[],"status":"pending"}

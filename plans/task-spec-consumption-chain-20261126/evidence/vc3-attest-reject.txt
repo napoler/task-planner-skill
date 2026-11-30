@@ -1,0 +1,22 @@
+# VC-3 拒锁证据（第一手输出，2026-11-26T04:21:36+0800 重建持久化）
+== 事故形态（mini-lite ref + 无基线）：工作树 attest
+[spec-baseline] ✗ C1(①) task_plan.md 缺「## 🔒 规范基线」标题行（render 产物）
+[spec-baseline] ✗ C2(②) 扫描未执行：.spec-scan.json 与 task_plan.md/findings.md 均无 [spec-scan] 收据
+[spec-baseline] ✗ 2 项检查不通过（mode=plan）
+[attest] ✗ [spec-baseline] 拒绝锁定（Rule 51.15）: [spec-baseline] ✗ C1(①) task_plan.md 缺「## 🔒 规范基线」标题行（render 产物）
+[plan-dispatch] legacy plan(无 `- \*\*Executor:\*\*` 行),跳过门控
+[template-gate] OK: template_type=mini-lite
+[attest] [template-gate] OK (Rule 34.1)
+[example-gate] OK (Rule 113.10: OK 1 条可审查示例)
+[tier-consistency] ✓ 档位声明与体量一致（plan_tier=mini execution_lane=<无>; lines=18 phases=0 vc=1 sunit=0 scope=0）
+[requirement-gate] INFO: plan_tier: mini 豁免(Rule 51.1 mini 档不要求需求原文区块, 同 FMEA mini 先例)
+rc=1
+== 反向错配变体（standard + mini-lite ref）
+[attest] ✗ [tier-consistency] 档位声明与体量不符（plan_tier 降档但体量达 standard 级），拒绝锁定(P-09/task-v184；降档 env TASK_PLANNER_TIER_CONSISTENCY_ENFORCE=warn)
+[plan-dispatch] legacy plan(无 `- \*\*Executor:\*\*` 行),跳过门控
+[template-gate] OK: template_type=mini-lite
+[attest] [template-gate] OK (Rule 34.1)
+[example-gate] OK (Rule 113.10: OK 1 条可审查示例)
+[tier-consistency] ✗ template_ref=mini-lite(.template.json) 但 plan_tier=standard（反向错配，不受 warn 默认影响）
+[tier-consistency] ✗ 1 项档位/体量不一致（plan_tier=standard execution_lane=<无>; lines=18 phases=0 vc=1 sunit=0 scope=0）— 改回 standard/L1 或按真实档位重列计划
+rc=1

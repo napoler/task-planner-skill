@@ -1,0 +1,56 @@
+{
+  "skill": "plan-research-router",
+  "skill_dir": "skills/plan-research-router/",
+  "scan_time": "2026-11-28 22:25:13Z",
+  "dimensions": {
+    "tools": {
+      "total": 0,
+      "missing": 0,
+      "findings": []
+    },
+    "tools_bare": {
+      "total": 0,
+      "missing": 0,
+      "findings": []
+    },
+    "references": {
+      "total": 4,
+      "missing": 0,
+      "ambiguous": 1,
+      "findings": [
+        {
+          "path": "../task-planner/references/skill-step-baseline.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/research-routing.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/research-routing.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/skill-step-baseline.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/task-planner/references/skill-step-baseline.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        }
+      ]
+    },
+    "scripts": {
+      "total": 0,
+      "missing": 0,
+      "findings": []
+    }
+  },
+  "severity_summary": {
+    "P0": 0,
+    "P1": 1
+  },
+  "verdict": "WARN_P1"
+}

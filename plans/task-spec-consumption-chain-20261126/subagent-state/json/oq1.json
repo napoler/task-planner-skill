@@ -1,0 +1,1 @@
+{"id": "OQ1", "question": "open_questions: 验收口径写的是 planctl check --plan-dir <dir>（无检查项），但盘上 planctl.py:2761 将 name 设为必填 choices，裸调用报 usage/rc2（无 FAIL 行）。", "answer": "计划期已按四个具名门实跑：vc-nonvacuous/rvc/audit/evidence 全 PASS，validate PASS；请主进程裁定是否视为等价满足，或把验收口径改为具名门全 PASS。不修改已批准方案。"}

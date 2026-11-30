@@ -1,0 +1,1 @@
+{"id":"F1","phase":"P4","mode":"门过严误伤存量计划","severity":7,"occurrence":4,"detection":5,"rpn":140,"fallback":"先以存量 22 个 plan-state 抽样回归；误伤则收紧检查面为「新计划且声明 spec 块」，并记 open_questions 交主进程，禁直接关闭门"}

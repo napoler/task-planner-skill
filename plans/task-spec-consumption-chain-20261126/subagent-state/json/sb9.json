@@ -1,0 +1,1 @@
+{"id":"SPEC-4","verbatim":"只做技能层，StoryLab 不动；不用重放，只做机制级验证（用户原话 #2）","anchor":"user-session-log.md:55-56","rule":"git -C /mnt/data/dev/StoryLab status --short 输出行数=0 ∧ 变更文件路径无 /mnt/data/dev/StoryLab/ 前缀","sha":"实施前以 git status 快照"}

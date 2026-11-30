@@ -1,0 +1,455 @@
+{
+  "skill": "skills/task-discipline/",
+  "drift_issues": [
+    {
+      "type": "config_not_externalized",
+      "pattern": "@config.json",
+      "message": "SKILL.md has no @config.json reference",
+      "check": "path_patterns"
+    },
+    {
+      "file": "references/critical-rules-discipline.md",
+      "line": 626,
+      "snippet": "- **94.4 隔离处置（用户同意拆分后）**：① **旧计划原样封存**：状态/三文件/索引按 plan-resume 语义保留（禁标 superseded、禁半途改写其 Goal/VC），后续由 Rule 24 续推；② **新目标独",
+      "signal": "T4",
+      "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+      "severity": "P1",
+      "check": "script_first"
+    }
+  ],
+  "steps_extracted": [],
+  "checks": {
+    "serial_vs_parallel": [],
+    "model_overrides": [],
+    "path_patterns": [
+      {
+        "type": "config_not_externalized",
+        "pattern": "@config.json",
+        "message": "SKILL.md has no @config.json reference",
+        "check": "path_patterns"
+      }
+    ],
+    "agent_routing": []
+  },
+  "parallel_safety": {
+    "standard": 76,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-discipline/scripts + /mnt/data/dev/task-planner-skill/skills/task-discipline/tools",
+    "issue_count": 0,
+    "issues": []
+  },
+  "hardcoded_paths": {
+    "standard": "75-D4",
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-discipline/SKILL.md + references/ + scripts/*.ts,*.sh + tools/*.ts",
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "exempted": 0
+    }
+  },
+  "script_first_stability": {
+    "standard": 85,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-discipline/SKILL.md + references/*.md",
+    "issue_count": 1,
+    "issues": [
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 626,
+        "snippet": "- **94.4 隔离处置（用户同意拆分后）**：① **旧计划原样封存**：状态/三文件/索引按 plan-resume 语义保留（禁标 superseded、禁半途改写其 Goal/VC），后续由 Rule 24 续推；② **新目标独",
+        "signal": "T4",
+        "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+        "severity": "P1"
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "by_signal": {
+        "T4": 1
+      }
+    }
+  },
+  "entry_budget": {
+    "standard": 87,
+    "skill_md_bytes": 11210,
+    "skill_md_lines": 111,
+    "budget_bytes": 10000,
+    "over_budget": true,
+    "wiring_missing": [
+      "frontmatter references / routing: standard-87-entry-budget.md",
+      "entry routing: Standard 87",
+      "entry summary: 10000-byte hard budget"
+    ],
+    "wiring_orphan": []
+  },
+  "content_purity": {
+    "standard": 88,
+    "files_scanned": 5,
+    "excluded": [],
+    "candidate_count": 45,
+    "candidates": [
+      {
+        "file": "references/batch-quality-gate.md",
+        "line": 37,
+        "pattern": "N1-paren-date",
+        "excerpt": "> 零单元逃生（2026-09-16 task-v074 P9）：正文含 \"Batch Report\" 但任务无批量生成单元（如纯验证型）时，Batch Rep"
+      },
+      {
+        "file": "references/batch-quality-gate.md",
+        "line": 148,
+        "pattern": "N1-paren-date",
+        "excerpt": "> 用户训诫原文（2026-09-18）：「单个处理都做不好，还恶意批量处理，和投毒有什么区别。记住在没有十足把握之前不要轻易尝试批量处理。我接受速度慢一点，但"
+      },
+      {
+        "file": "references/batch-quality-gate.md",
+        "line": 171,
+        "pattern": "N1-paren-date",
+        "excerpt": "「为了快/省时间/任务急」在 18.9/18.10 语境下自动无效。用户明示（2026-09-18）：接受速度慢，不接受批量出错。单件串行慢速完成 > 未验证批"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 4,
+        "pattern": "N3-migrate",
+        "excerpt": "> 本文件为 task-discipline 卫星技能规则全文，从核心 task-planner `skills/task-planner/references"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 28,
+        "pattern": "N1-paren-date",
+        "excerpt": "出错 → 记 progress.md + 告诉用户 + `../../task-planner/config.json#escalation_threshold"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 55,
+        "pattern": "N2-sess-id",
+        "excerpt": "28.2.2 **指令理解迭代草稿与歧义门控(执行前方向对齐,task-intent-iter-20261117)**:复述/接收用户指令后、进入实质执行或计划"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 64,
+        "pattern": "N2-sess-id",
+        "excerpt": "28.8 **goal/目标迭代模式强制自治与禁循环询问（P0, 2026-11-17 task-goal-autonomous-20261117，目标：根治 "
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 66,
+        "pattern": "N1-paren-date",
+        "excerpt": "28.9 **goal 无人值守与续推幂等协议（P0，2026-11-24 task-goal-unattended-protocol-20261124；判例 "
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 66,
+        "pattern": "N2-sess-id",
+        "excerpt": "28.9 **goal 无人值守与续推幂等协议（P0，2026-11-24 task-goal-unattended-protocol-20261124；判例 "
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 91,
+        "pattern": "N1-paren-date",
+        "excerpt": "31.8 **诉求层级契约（制度层诉求禁降维为实例修复 — 2026-10-16 用户裁决）**：用户指令中动词的宾语层级决定交付物层级，交付层级错位 = Ru"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 92,
+        "pattern": "N1-date-tag",
+        "excerpt": "修复类请求的两段式拆分中，阶段二属用户本指令明确授权的独立任务（自带自身 Goal、独立 task-id、worktree），不构成阶段一在实例层擅自升规则；阶"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 140,
+        "pattern": "N1-paren-date",
+        "excerpt": "本条源于用户归因活例：用户点名「遇到问题不是想方设法解决而是推给用户，需要自动处理问题的能力」——盘点实证（findings.md，2026-09-30）：SK"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 142,
+        "pattern": "N1-paren-date",
+        "excerpt": "41.1 **消解优先原则（resolution-first，默认动作）**：遇到问题（执行失败/异常/阻塞/不确定）的第一反应=**自动消解**，标准消解链按"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 198,
+        "pattern": "N1-paren-date",
+        "excerpt": "45.4 **修改注明三要素（衔接宪法 §九:158，引用不重复）**：修改现有函数/条款/脚本 → 注释注明 修改原因 + 时间 + 原行为（范式: 本仓 `"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 209,
+        "pattern": "N1-date-tag",
+        "excerpt": "- **L0-T 纯文本档（2026-10-15 用户新增裁决「文本优先」，task-v177——升级链三次投诉后的结构性修法）**：规则/限制/偏好类诉求与规"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 209,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **L0-T 纯文本档（2026-10-15 用户新增裁决「文本优先」，task-v177——升级链三次投诉后的结构性修法）**：规则/限制/偏好类诉求与规"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 217,
+        "pattern": "N2-sess-id",
+        "excerpt": "27.1 **提交时机(Phase 级强制)**:实现类 Phase(产物含代码/配置/脚本/技能文档等仓内文件)在执行循环步骤 4.5 完成提交,才可翻转 c"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 234,
+        "pattern": "N1-paren-date",
+        "excerpt": "### 53 根源解决与决策管辖（P0, 2026-10-05 task-v131）"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 238,
+        "pattern": "N1-paren-date",
+        "excerpt": "53.3 **决策管辖二分（反推诿）**: 决策点管辖以 Rule 41.2 四门槛为唯一权威边界：**用户专属=G1-G4 之一**（真实偏好二选属 G4 语"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 258,
+        "pattern": "N1-date-tag",
+        "excerpt": "<!-- Rule 55 (task-v138 2026-10-05): 纯增量新增；判例=本任务 P1 四波探针（findings [sub:03]/[sub"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 287,
+        "pattern": "N1-date-tag",
+        "excerpt": "<!-- Rule 57 (task-v141 2026-10-06): 纯增量新增；判例=本任务迭代测试/迭代更新未落盘致多轮错误累积 -->"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 301,
+        "pattern": "N1-date-tag",
+        "excerpt": "<!-- Rule 58 (task-v143 2026-10-07): 纯增量新增；判例=用户 2026-10-07 调研任务反馈（无对标归因下结论+未解决即"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 304,
+        "pattern": "N1-date-tag",
+        "excerpt": "<!-- Rule 60 (task-v142 2026-10-07): 纯增量新增；判例=web_search 额度耗尽后 agent 直接停止，拥有 age"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 445,
+        "pattern": "N1-date-tag",
+        "excerpt": "71.7 **机制（mechanism）**：零新 config 键（沿用 25.4/43.4/66.6/68.7 零新键纪律）；机器面=../../task-"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 494,
+        "pattern": "N1-paren-date",
+        "excerpt": "74.4 **定稿可行性判别门（子代理隔离上下文，执行前硬门）**：(a) 时机三拍：① 新建计划 attest 锁定后、Phase 1 首次派发前；② 计划重"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 498,
+        "pattern": "N2-sess-id",
+        "excerpt": "74.7 **通用修改合规门（Modification Compliance Gate，P0，2026-11-19 task-modification-comp"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 538,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **86.7 机制（文本优先——2026-10-15 用户裁决）**：判定面=LLM 行为+本条款文本锚，**零新增守护脚本/零新 config 键**；s"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 551,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **87.8 对齐处置登记与机制（文本优先——2026-10-16 用户指令）**：对齐矩阵与差异处置锚 plans/task-v179/findings."
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 576,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **89.6 机制（文本优先 L0-T——2026-10-16 用户裁决，对齐 Rule 86.7 范式）**：判定面=LLM 行为+本条款文本锚（89.1"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 630,
+        "pattern": "N2-sess-id",
+        "excerpt": "- **94.7 对象状态分区与规模跳变确认门（范围静默扩张封堵 — task-drift-fakeqc-20261115 判例，L0-T 文本锚）**：执行中"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 631,
+        "pattern": "N1-paren-date",
+        "excerpt": "> 交叉锚（intent-switch 单入口，2026-11-16）：D 类切换的执行步骤清单与显性通告模板由 task-planner SKILL.md「用"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 632,
+        "pattern": "N1-paren-date",
+        "excerpt": "> 交叉锚（intent-switch 回切，2026-11-16）：94.4 封存待 resume 的挂起计划在插入任务（B）收口时由 task-planne"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 646,
+        "pattern": "N2-sess-id",
+        "excerpt": "- **95.7 祈使-征询区分与已下指令禁再上抛（task-skill-nopause-imperative-20261117 判例，L0-T 文本锚，零新脚"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 692,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **100.1 工作树内放生命周期**（替代 2026-08-29 仓外集中目录约定；SOP=`references/worktree-isolation."
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 729,
+        "pattern": "N1-paren-date",
+        "excerpt": "> 交叉锚（intent-switch 单入口，2026-11-16）：新指令的意图切换判定与执行序列以 task-planner SKILL.md「用户新指令"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 745,
+        "pattern": "N2-sess-id",
+        "excerpt": "### 106 文档修改复检与 todo 驱动对齐纪律（P0 — task-docmod-recheck-20261112，2026-11-13；判例=sess"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 749,
+        "pattern": "N2-sess-id",
+        "excerpt": "**106.1a 结构文件插段纪律（P0，判例=sess_30f4af3e 会话吞锚惯犯 4-7 犯）**：对多段结构文件（计划三文件/规则文/模板——以 ##"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 759,
+        "pattern": "N1-paren-date",
+        "excerpt": "106.5 **两组 todo 驱动对齐（P0，2026-11-13 用户 B 扩展指令）**：每个计划的执行视图由两组**原生 todo**（TodoWrit"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 763,
+        "pattern": "N2-task-session",
+        "excerpt": "- **B9/B10/B11 语义与门禁挂钩（2026-11-24 task-session-regression-20261124）**：B9 任务开始前备份"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 764,
+        "pattern": "N2-task-session",
+        "excerpt": "- **四态处置（2026-11-24 task-session-regression-20261124）**：`retained`/`fixed` 须以登记的"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 765,
+        "pattern": "N2-task-session",
+        "excerpt": "- **必保清单义务（2026-11-24 task-session-regression-20261124）**：修改既有文件的任务须在 `spec_base"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 766,
+        "pattern": "N2-task-session",
+        "excerpt": "- **压缩恢复（2026-11-24 task-session-regression-20261124 / task-compact-skill-always"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 767,
+        "pattern": "N2-task-session",
+        "excerpt": "- **B16 合并回主分支+合并后回归核验（2026-11-24 task-session-regression-20261124 续）**：实现类任务合并回"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 776,
+        "pattern": "N2-sess-id",
+        "excerpt": "106.7 **规范基线防倒退回归门（Spec-Baseline regression gate，Rule 51.15 返工/续写面，P0，2026-11-19"
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "line": 781,
+        "pattern": "N2-sess-id",
+        "excerpt": "> 适用：用户要求「把 X 对齐／收敛／规范到 Y 的既有结构／规范／方案」的任务，Y=参照物（既有规范、成熟项目、样例、模板），X=目标对象。判例锚 sess"
+      }
+    ],
+    "truncated": false
+  },
+  "prohibition_scan": {
+    "standard": 89,
+    "files_scanned": 5,
+    "candidates": [
+      {
+        "file": "SKILL.md",
+        "action_hits": 37
+      }
+    ],
+    "candidate_count": 1
+  },
+  "lazy_pointers": {
+    "standard": 90,
+    "scan_dirs": [
+      "references",
+      "templates"
+    ],
+    "lazy_total": 4,
+    "direct": [
+      {
+        "file": "references/batch-quality-gate.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/capability-registry.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/execution-recall-card.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "has_trigger_marker": true
+      }
+    ],
+    "indirect": [],
+    "unrouted": [],
+    "summary": {
+      "direct": 4,
+      "indirect": 0,
+      "unrouted": 0,
+      "frontmatter_only": 0,
+      "no_trigger_marker": 0
+    }
+  },
+  "subdoc_budget": {
+    "standard": 92,
+    "budget_bytes": 30000,
+    "scan_roots": [
+      "references",
+      "templates",
+      "assets",
+      "evals"
+    ],
+    "files_scanned": 4,
+    "files": [
+      {
+        "file": "references/batch-quality-gate.md",
+        "bytes": 13156,
+        "ratio": 0.44,
+        "over_budget": false
+      },
+      {
+        "file": "references/capability-registry.md",
+        "bytes": 1357,
+        "ratio": 0.05,
+        "over_budget": false
+      },
+      {
+        "file": "references/critical-rules-discipline.md",
+        "bytes": 286587,
+        "ratio": 9.55,
+        "over_budget": true
+      },
+      {
+        "file": "references/execution-recall-card.md",
+        "bytes": 5761,
+        "ratio": 0.19,
+        "over_budget": false
+      }
+    ],
+    "over_budget": [
+      {
+        "file": "references/critical-rules-discipline.md",
+        "bytes": 286587,
+        "ratio": 9.55
+      }
+    ],
+    "root_large": [],
+    "wiring_missing": []
+  },
+  "has_drift_risk": true
+}

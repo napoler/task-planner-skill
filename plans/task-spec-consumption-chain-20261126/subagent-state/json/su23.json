@@ -1,0 +1,1 @@
+{"id":"S23","phase":"P6","name":"既有 tier/template pin 更新","executor":"Test Engineer","files":"skills/task-planner/scripts/selftest-plan-tier.sh, skills/task-planner/scripts/selftest-template-json.sh","verify":"受影响 pin 与新增 spec 区块对齐，零新增 FAIL","duration":"10min","granularity":"2f/60l/10min","parallel":"","escort_skills":[],"status":"pending"}

@@ -1,0 +1,1 @@
+{"id":"F-04","source":"planctl.py:2761（check 子命令 name 为必填 choices）","text":"机器事实：planctl check 必须带具名检查项 vc-nonvacuous/rvc/audit/evidence；裸 check --plan-dir 会报 usage（rc2），已按四个具名门逐条实跑，见检查点证据行。"}

@@ -1,0 +1,1 @@
+{"id":"PB2","item":"变更文件数（组 1-7）","snapshot":"约 34（plan-brief.md §3 逐文件清单；实施前以 worktree git status --short 定数）","metric":"交付清单逐文件对账，无清单外改动","ban":"禁止扩大到 StoryLab / 31 个 MD variant / cli/config.json","status":"待执行期定数"}

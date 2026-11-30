@@ -1,0 +1,11 @@
+# claude-task-master（Taskmaster）竞品档案
+
+- 定位/适用面："A task management system for AI-driven development"，通过 MCP server / CLI 让任意 AI 聊天工具管理任务；以 PRD 为输入解析出带依赖的任务图，强调解决 context decay。[来源1][来源5]
+- 规划与任务状态机制：状态权威=`.taskmaster/tasks.json`（tasks.json 字段 id/title/description/status(pending/done/deferred)/dependencies/priority/details/testStrategy/subtasks/metadata）；支持 tags & workstreams、跨 tag 移动任务与依赖处理；metadata 字段"never overwritten by AI"可挂 GitHub/Jira 外部 ID。[来源1][来源2]
+- 上下文工程（如何保持 prompt/skill 精简）：显式做 MCP 工具按需加载——默认全 36 工具约 21,000 tokens；`TASK_MASTER_TOOLS=standard`(15 工具≈10k) / `core`(7 工具≈5k，官方称 ~70% token 缩减) / custom 按需列表；这是与本项目"渐进式加载"直接可比的量化设计。[来源1]
+- 验证/质量门：每任务带 `testStrategy` 字段作为验证口径；提供 analyze_project_complexity / complexity_report / expand_task 做复杂度分析；有 TDD 工作流文档与 best-practices；未见到类似 attest 的独立机器门链。[来源1][来源2]
+- 执行与委派（子代理/编排）：以 "next task" 驱动人/AI 逐步实现；有 loop/ralph 自动化命令做连续执行；issues 中出现"Delegate Task Master LLM calls to an MCP client"的 AgentLLM provider 提案（#933），说明委派仍在演进。[来源1][来源3]
+- 安装/分发/多平台：npm 包 `task-master-ai`，`npm i -g` 或 `npx`，MCP 配置覆盖 Cursor/Windsurf/VS Code/Q CLI/Claude Code CLI；多模型 provider（Anthropic/OpenAI/Gemini/Perplexity/xAI/OpenRouter/Ollama 等），需 API key（Claude Code CLI/Codex CLI OAuth 可免 key）；VS Code 扩展提供 kanban 看板（issue #997）。[来源1][来源3]
+- 已知短板（社区反馈/issues，带 URL）：① 依赖外部 LLM API key 与 token 花费（README Requirements 明示必须至少一 key）；② MCP 在特定终端（如 Warp Terminal）启动/连接失败（r/taskmasterai 反馈）；③ license=MIT with Commons Clause，禁止转售/托管竞品，商用有限制；④ 大量 issue 为功能请求（如 #1054 compact 输出、#1048 进度追踪），侧面反映输出冗长/进度不可见痛点。[来源1][来源4]
+- 对本项目启示（task-planner 家族）：Taskmaster 的"tasks.json 作为权威状态 + metadata 扩展位 + 派生任务文件"与本项目 plan-state.json 思路最接近，是个强对标：其 `testStrategy` 内嵌验证口径值得本项目计划模板借鉴。其按工具集分档的 token 量化（36→7 工具省 70%）提示本项目应给"加载哪些脚本/门"提供可配置的分档模式；其依赖外部 API key/费用是本项目纯脚本零依赖的优势点，应在对比中凸显。
+- 来源：1. https://github.com/eyaltoledano/claude-task-master （README.md，raw: https://raw.githubusercontent.com/eyaltoledano/claude-task-master/main/README.md，curl 抓取 2026-11-28）；2. https://tryhamster.com/docs/taskmaster/capabilities/task-structure （Task Structure 文档正文，curl 抓取）；3. https://api.github.com/repos/eyaltoledano/claude-task-master/issues?state=all&per_page=100&sort=comments （issues 列表，curl 抓取）；4. https://www.reddit.com/r/taskmasterai ；5. https://tryhamster.com/research/taskmaster 。WebFetch 通道此前超时，改用 WebSearch+curl 直抓。

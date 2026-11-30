@@ -1,0 +1,34 @@
+# VC-2 规范基线门 selftest 第一手输出（2026-11-26 C4 复跑）
+SB-01 PASS 正例 计划期九项 rc=0 (rc=0)
+SB-02 PASS 正例 .spec-baseline.json 生成且 status=PASS
+SB-03 PASS 正例 终验四项 rc=0 (rc=0)
+SB-04 PASS 正例 .spec-final.json 生成且 status=PASS
+SB-05 PASS mini-lite 骨架 计划期 rc=1 (rc=1)
+SB-06 PASS mini-lite 骨架 stderr 含 C1
+SB-07 PASS mini-lite 骨架 stderr 含 C2
+SB-08 PASS 反向错配 tier-consistency rc=1 (rc=1)
+SB-09 PASS 反向错配 输出含「反向错配」
+SB-10 PASS 漏绑 S2 rc=1 (rc=1)
+SB-11 PASS 漏绑 S2 stderr 含 C8
+SB-12 PASS SPEC-4 未在 VC 点名 rc=1 (rc=1)
+SB-13 PASS SPEC-4 未在 VC 点名 stderr 含 C9
+SB-14 PASS 核验表缺 SPEC-3 行 rc=1 (rc=1)
+SB-15 PASS 核验表缺行 stderr 含 F2
+SB-16 PASS 观测列 TBD rc=1 (rc=1)
+SB-17 PASS 观测列 TBD stderr 含 F3
+SB-18 PASS 结论 FAIL rc=1 (rc=1)
+SB-19 PASS 结论 FAIL stderr 含 F4
+SB-21 PASS 零 SPEC 终验 SKIP rc=0 且输出指定跳过提示
+SB-22 PASS 零 SPEC 终验 .spec-final.json status=PASS spec=0
+SB-23 PASS 证据锚列空 rc=1 (rc=1)
+SB-23 PASS 证据锚列空 stderr 含 F5
+SB-24 PASS 非内容类零 SPEC SKIP rc=0（收紧未误伤 legacy）
+SB-25 PASS 内容类零 SPEC rc=1 (rc=1)
+SB-25 PASS 内容类零 SPEC stderr 含 F6
+SB-25 PASS 内容类零 SPEC 未落 .spec-final.json
+SB-20 PASS registry 含 selftest-spec-baseline.sh 行 = 1（T02 无缺失）
+----------------------------------------
+Total: 28  PASS=28  FAIL=0
+SELFT_SPEC_RC=0
+== registry ==
+112:selftest-spec-baseline.sh	规范基线计划期九项/终验四项机器门(正向/事故形态/绑定/终验负例)	check-spec-baseline.sh 或 planctl spec-scan/spec-brief 或 attest SPEC 接线改动	../task-planner/scripts/check-spec-baseline.sh;../task-planner/scripts/planctl.py;../task-planner/scripts/attest-plan.sh

@@ -1,0 +1,152 @@
+{
+  "skill": "skills/plan-collab-router/",
+  "drift_issues": [
+    {
+      "type": "config_not_externalized",
+      "pattern": "@config.json",
+      "message": "SKILL.md has no @config.json reference",
+      "check": "path_patterns"
+    }
+  ],
+  "steps_extracted": [],
+  "checks": {
+    "serial_vs_parallel": [],
+    "model_overrides": [],
+    "path_patterns": [
+      {
+        "type": "config_not_externalized",
+        "pattern": "@config.json",
+        "message": "SKILL.md has no @config.json reference",
+        "check": "path_patterns"
+      }
+    ],
+    "agent_routing": []
+  },
+  "parallel_safety": {
+    "standard": 76,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-collab-router/scripts + /mnt/data/dev/task-planner-skill/skills/plan-collab-router/tools",
+    "issue_count": 0,
+    "issues": []
+  },
+  "hardcoded_paths": {
+    "standard": "75-D4",
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-collab-router/SKILL.md + references/ + scripts/*.ts,*.sh + tools/*.ts",
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "exempted": 0
+    }
+  },
+  "script_first_stability": {
+    "standard": 85,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-collab-router/SKILL.md + references/*.md",
+    "issue_count": 0,
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "by_signal": {}
+    }
+  },
+  "entry_budget": {
+    "standard": 87,
+    "skill_md_bytes": 5354,
+    "skill_md_lines": 54,
+    "budget_bytes": 10000,
+    "over_budget": false,
+    "wiring_missing": [
+      "frontmatter references / routing: standard-87-entry-budget.md",
+      "entry routing: Standard 87",
+      "entry summary: 10000-byte hard budget"
+    ],
+    "wiring_orphan": []
+  },
+  "content_purity": {
+    "standard": 88,
+    "files_scanned": 3,
+    "excluded": [],
+    "candidate_count": 3,
+    "candidates": [
+      {
+        "file": "references/critical-rules-collab.md",
+        "line": 33,
+        "pattern": "N1-paren-date",
+        "excerpt": "40.4 **workflow 编排计划期路径（[EVOLVED 2026-10-18 task-v187] 建议登记面→主动路由义务）**：计划期工具分析命中"
+      },
+      {
+        "file": "references/skill-collaboration.md",
+        "line": 60,
+        "pattern": "N1-paren-date",
+        "excerpt": "| OpenSpec | 需求模糊需 spec 化（proposal/design/specs/tasks 产物有留存价值）/ 项目已有 `openspec/`"
+      },
+      {
+        "file": "references/skill-collaboration.md",
+        "line": 68,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **CLI 缺失降级（2026-11-24 方案A/H2 升级为运行时步骤）**：OpenSpec 探针统一调用 `bash <task-planner>/"
+      }
+    ],
+    "truncated": false
+  },
+  "prohibition_scan": {
+    "standard": 89,
+    "files_scanned": 3,
+    "candidates": [],
+    "candidate_count": 0
+  },
+  "lazy_pointers": {
+    "standard": 90,
+    "scan_dirs": [
+      "references",
+      "templates"
+    ],
+    "lazy_total": 2,
+    "direct": [
+      {
+        "file": "references/critical-rules-collab.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/skill-collaboration.md",
+        "has_trigger_marker": true
+      }
+    ],
+    "indirect": [],
+    "unrouted": [],
+    "summary": {
+      "direct": 2,
+      "indirect": 0,
+      "unrouted": 0,
+      "frontmatter_only": 0,
+      "no_trigger_marker": 0
+    }
+  },
+  "subdoc_budget": {
+    "standard": 92,
+    "budget_bytes": 30000,
+    "scan_roots": [
+      "references",
+      "templates",
+      "assets",
+      "evals"
+    ],
+    "files_scanned": 2,
+    "files": [
+      {
+        "file": "references/critical-rules-collab.md",
+        "bytes": 25745,
+        "ratio": 0.86,
+        "over_budget": false
+      },
+      {
+        "file": "references/skill-collaboration.md",
+        "bytes": 14037,
+        "ratio": 0.47,
+        "over_budget": false
+      }
+    ],
+    "over_budget": [],
+    "root_large": [],
+    "wiring_missing": []
+  },
+  "has_drift_risk": true
+}

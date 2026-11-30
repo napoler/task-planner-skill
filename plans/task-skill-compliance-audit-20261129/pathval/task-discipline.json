@@ -1,0 +1,60 @@
+{
+  "skill": "task-discipline",
+  "skill_dir": "skills/task-discipline/",
+  "scan_time": "2026-11-28 22:25:14Z",
+  "dimensions": {
+    "tools": {
+      "total": 0,
+      "missing": 0,
+      "findings": []
+    },
+    "tools_bare": {
+      "total": 0,
+      "missing": 0,
+      "findings": []
+    },
+    "references": {
+      "total": 2,
+      "missing": 0,
+      "ambiguous": 1,
+      "findings": [
+        {
+          "path": "../task-planner/references/skill-step-baseline.md",
+          "status": "OK",
+          "severity": null
+        },
+        {
+          "path": "references/skill-step-baseline.md",
+          "status": "AMBIGUOUS",
+          "severity": "P1",
+          "actual": "/home/terry/.zcode/skills/task-planner/references/skill-step-baseline.md",
+          "hint": "存在于 sibling，建议加 ../references 前缀"
+        }
+      ]
+    },
+    "scripts": {
+      "total": 2,
+      "missing": 1,
+      "findings": [
+        {
+          "path": "scripts/plan-hygiene.sh",
+          "status": "OK",
+          "severity": null,
+          "actual_path": ".zcode/skills/task-discipline/scripts/plan-hygiene.sh"
+        },
+        {
+          "path": "scripts/run-selftests.sh",
+          "status": "MISSING",
+          "severity": "P0",
+          "actual": null,
+          "hint": "文件在根目录和 skill 子目录均不存在"
+        }
+      ]
+    }
+  },
+  "severity_summary": {
+    "P0": 1,
+    "P1": 1
+  },
+  "verdict": "FAIL_P0"
+}

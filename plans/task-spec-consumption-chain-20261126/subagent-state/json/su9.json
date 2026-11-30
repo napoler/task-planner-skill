@@ -1,0 +1,1 @@
+{"id":"S9","phase":"P3","name":"writing 与 script-dev JSON 模板","executor":"executor","files":"skills/task-planner/templates/json/writing.template.json, skills/task-planner/templates/json/script-dev.template.json","verify":"两模板加全量 sec-spec-baseline 并从 pruned 移除规范基线","duration":"10min","granularity":"2f/70l/10min","parallel":"","escort_skills":[],"status":"pending"}

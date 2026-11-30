@@ -1,0 +1,13 @@
+# VC-6 交集断言口径（2026-11-26 C4；替代原 test -z 字面判据）
+SPEC-4 原文口径：git -C /mnt/data/dev/StoryLab status --short 输出行数=0 且本次变更路径集合与 StoryLab 前缀交集=0
+实测：StoryLab status --short 既有脏态 744 行（24-verifier.md:18 两次采样 743/744，快照 diff=0），非本次变更造成 → 原字面判据不适用，按任务口径改用交集断言
+== 工作树变更路径清单（24-verifier /tmp/vc6-wt-paths.txt，共 35 行）==
+== 与 /mnt/data/dev/StoryLab 前缀交集 ==
+INTERSECTION=0
+== 本次 C1-C4 修复写入路径清单（全部落在 WT skills/ 与 PLAN evidence/，无 StoryLab）==
+/mnt/data/dev/task-planner-skill/tmp/worktrees/task-spec-consumption-chain-20261126/skills/task-dispatch/scripts/check-subagent-return.sh
+/mnt/data/dev/task-planner-skill/tmp/worktrees/task-spec-consumption-chain-20261126/skills/task-planner/templates/subagent_dispatch.md
+/mnt/data/dev/task-planner-skill/tmp/worktrees/task-spec-consumption-chain-20261126/skills/task-planner/scripts/selftest-subagent-return.sh
+/mnt/data/dev/task-planner-skill/tmp/worktrees/task-spec-consumption-chain-20261126/skills/task-planner/scripts/check-spec-baseline.sh
+/mnt/data/dev/task-planner-skill/tmp/worktrees/task-spec-consumption-chain-20261126/skills/task-planner/scripts/selftest-spec-baseline.sh
+/mnt/data/dev/task-planner-skill/plans/task-spec-consumption-chain-20261126/evidence/*.txt, /mnt/data/dev/task-planner-skill/plans/task-spec-consumption-chain-20261126/plan-state.json, /mnt/data/dev/task-planner-skill/plans/task-spec-consumption-chain-20261126/subagent-state/evidence/VC-*.md, /mnt/data/dev/task-planner-skill/plans/task-spec-consumption-chain-20261126/subagent-state/27-cfix.md

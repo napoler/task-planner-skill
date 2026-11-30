@@ -1,0 +1,1430 @@
+{
+  "skill": "skills/task-planner/",
+  "drift_issues": [
+    {
+      "type": "config_not_externalized",
+      "pattern": "@config.json",
+      "message": "SKILL.md has no @config.json reference",
+      "check": "path_patterns"
+    },
+    {
+      "type": "state_rmw_no_lock",
+      "file": "scripts/register-hooks-cj.ts",
+      "message": "State read-modify-write without lockfile/wx/O_EXCL",
+      "severity": "P1",
+      "check": "parallel_safety"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 37,
+      "snippet": "> **核心定位**：本技能 = **四文件罗盘的唯一管理域**，而罗盘的**唯一执行引擎与唯一写入口 = `scripts/planctl.py`**（P0：一切计划状态/语义变更必须经 `python3 <skill>/scripts/",
+      "signal": "T4",
+      "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+      "severity": "P1",
+      "check": "script_first"
+    },
+    {
+      "file": "SKILL.md",
+      "line": 40,
+      "snippet": "**四文件写入分流铁律（写入动作本体 = planctl 子命令）**：状态与指针→`planctl set/add --section …`（→task_plan.md 派生视图；控制面板：只放目标/Phase 状态/VC/范围/一行摘要",
+      "signal": "T4",
+      "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+      "severity": "P1",
+      "check": "script_first"
+    },
+    {
+      "file": "references/methodology.md",
+      "line": 99,
+      "snippet": "- **可操作动作**：三问自检（答完才许进入方案设计）——①这个问题到底是什么（用自己的话复述，原话复述或等价改写）②解决到什么程度算好（可观察的验收标准）③不解决/解决错的代价是什么（爆炸半径与回滚面）；三问答案落 findings.m",
+      "signal": "T4",
+      "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+      "severity": "P1",
+      "check": "script_first"
+    },
+    {
+      "file": "references/plan-workflow-details.md",
+      "line": 70,
+      "snippet": "1. [M] **开启 Phase**：`planctl phase-start --id P<n>` 后 `render`（task_plan.md=派生视图，禁手工 Edit）；**R 锚定复诵**（v168）：Read「🎯 用户需求",
+      "signal": "T4",
+      "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+      "severity": "P1",
+      "check": "script_first"
+    }
+  ],
+  "steps_extracted": [],
+  "checks": {
+    "serial_vs_parallel": [],
+    "model_overrides": [],
+    "path_patterns": [
+      {
+        "type": "config_not_externalized",
+        "pattern": "@config.json",
+        "message": "SKILL.md has no @config.json reference",
+        "check": "path_patterns"
+      }
+    ],
+    "agent_routing": []
+  },
+  "parallel_safety": {
+    "standard": 76,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-planner/scripts + /mnt/data/dev/task-planner-skill/skills/task-planner/tools",
+    "issue_count": 1,
+    "issues": [
+      {
+        "type": "state_rmw_no_lock",
+        "file": "scripts/register-hooks-cj.ts",
+        "message": "State read-modify-write without lockfile/wx/O_EXCL",
+        "severity": "P1",
+        "check": "parallel_safety"
+      }
+    ]
+  },
+  "hardcoded_paths": {
+    "standard": "75-D4",
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-planner/SKILL.md + references/ + scripts/*.ts,*.sh + tools/*.ts",
+    "issues": [
+      {
+        "file": "scripts/selftest-stage-advance.sh",
+        "line": 287,
+        "snippet": "local _p3='/mnt/data/dev/task-planner-skill'",
+        "type": "hardcoded_data_disk",
+        "fix_suggestion": "用环境变量或 @configurable CONFIG 区登记替代写死的 /mnt 数据盘路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/check-spec-route.sh",
+        "line": 86,
+        "snippet": "if [[ -z \"$candidate\" && -x \"/home/terry/.npm-global/bin/openspec\" ]]; then",
+        "type": "hardcoded_user_home",
+        "fix_suggestion": "用 process.cwd() / fs.realpathSync(process.argv[1]) / readlink -f / 环境变量($HOME) 替代写死路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/check-spec-route.sh",
+        "line": 87,
+        "snippet": "candidate=\"/home/terry/.npm-global/bin/openspec\"",
+        "type": "hardcoded_user_home",
+        "fix_suggestion": "用 process.cwd() / fs.realpathSync(process.argv[1]) / readlink -f / 环境变量($HOME) 替代写死路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/selftest-research-channels.sh",
+        "line": 75,
+        "snippet": "# ── RC-05 references 零写死项目目录（grep -nE '/home/|/mnt/data' 无命中）──",
+        "type": "hardcoded_data_disk",
+        "fix_suggestion": "用环境变量或 @configurable CONFIG 区登记替代写死的 /mnt 数据盘路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/selftest-research-channels.sh",
+        "line": 76,
+        "snippet": "if grep -nE '/home/|/mnt/data' \"$RC_REF\" >/dev/null 2>&1; then",
+        "type": "hardcoded_data_disk",
+        "fix_suggestion": "用环境变量或 @configurable CONFIG 区登记替代写死的 /mnt 数据盘路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/selftest-research-channels.sh",
+        "line": 77,
+        "snippet": "bad \"05\" \"references 含写死路径 /home/ 或 /mnt/data\"",
+        "type": "hardcoded_data_disk",
+        "fix_suggestion": "用环境变量或 @configurable CONFIG 区登记替代写死的 /mnt 数据盘路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/selftest-research-channels.sh",
+        "line": 79,
+        "snippet": "ok \"05\" \"references 无 /home/|/mnt/data 写死路径\"",
+        "type": "hardcoded_data_disk",
+        "fix_suggestion": "用环境变量或 @configurable CONFIG 区登记替代写死的 /mnt 数据盘路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/check-dispatch.sh",
+        "line": 23,
+        "snippet": "#   ② prompt 自声明(三文件路径同目录三件齐 且 task_plan.md 真实存在,兼容 /home 与 /mnt/data",
+        "type": "hardcoded_data_disk",
+        "fix_suggestion": "用环境变量或 @configurable CONFIG 区登记替代写死的 /mnt 数据盘路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/check-dispatch.sh",
+        "line": 33,
+        "snippet": "#   现象 = 混拼写 prompt(task_plan 行 /home、findings 行 /mnt/data、progress 行 /home)在 en",
+        "type": "hardcoded_data_disk",
+        "fix_suggestion": "用环境变量或 @configurable CONFIG 区登记替代写死的 /mnt 数据盘路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/check-dispatch.sh",
+        "line": 148,
+        "snippet": "# 取舍=身份类缺项须免疫 /home 与 /mnt/data 双视图拼写（bind mount 不折叠路径），",
+        "type": "hardcoded_data_disk",
+        "fix_suggestion": "用环境变量或 @configurable CONFIG 区登记替代写死的 /mnt 数据盘路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/check-dispatch.sh",
+        "line": 307,
+        "snippet": "# 且该目录 task_plan.md 真实存在,取首个命中拼写,兼容 /home 与 /mnt/data 双视图) → enforce;",
+        "type": "hardcoded_data_disk",
+        "fix_suggestion": "用环境变量或 @configurable CONFIG 区登记替代写死的 /mnt 数据盘路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/selftest-scope-boundary.sh",
+        "line": 174,
+        "snippet": "_p3='/mnt/data/dev/task-planner-skill'",
+        "type": "hardcoded_data_disk",
+        "fix_suggestion": "用环境变量或 @configurable CONFIG 区登记替代写死的 /mnt 数据盘路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/register-hooks-cj.ts",
+        "line": 113,
+        "snippet": "// 该 fallback 路径在实盘不存在（/home/terry/dev/task-planner 无 scripts/ 子目录），",
+        "type": "hardcoded_user_home",
+        "fix_suggestion": "用 process.cwd() / fs.realpathSync(process.argv[1]) / readlink -f / 环境变量($HOME) 替代写死路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/selftest-smart-merge.sh",
+        "line": 347,
+        "snippet": "# [2026-09-12 R3] 相对推导替代硬编码任务 worktree 路径(原 /mnt/data/... 仅本任务成立)",
+        "type": "hardcoded_data_disk",
+        "fix_suggestion": "用环境变量或 @configurable CONFIG 区登记替代写死的 /mnt 数据盘路径",
+        "severity": "P1"
+      },
+      {
+        "file": "scripts/selftest-todoctl.sh",
+        "line": 177,
+        "snippet": "if grep -Eq '/mnt/data|/home/terry' \"$CLI\"; then",
+        "type": "hardcoded_user_home",
+        "fix_suggestion": "用 process.cwd() / fs.realpathSync(process.argv[1]) / readlink -f / 环境变量($HOME) 替代写死路径",
+        "severity": "P1"
+      }
+    ],
+    "summary": {
+      "total": 15,
+      "exempted": 1
+    }
+  },
+  "script_first_stability": {
+    "standard": 85,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-planner/SKILL.md + references/*.md",
+    "issue_count": 4,
+    "issues": [
+      {
+        "file": "SKILL.md",
+        "line": 37,
+        "snippet": "> **核心定位**：本技能 = **四文件罗盘的唯一管理域**，而罗盘的**唯一执行引擎与唯一写入口 = `scripts/planctl.py`**（P0：一切计划状态/语义变更必须经 `python3 <skill>/scripts/",
+        "signal": "T4",
+        "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+        "severity": "P1"
+      },
+      {
+        "file": "SKILL.md",
+        "line": 40,
+        "snippet": "**四文件写入分流铁律（写入动作本体 = planctl 子命令）**：状态与指针→`planctl set/add --section …`（→task_plan.md 派生视图；控制面板：只放目标/Phase 状态/VC/范围/一行摘要",
+        "signal": "T4",
+        "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+        "severity": "P1"
+      },
+      {
+        "file": "references/methodology.md",
+        "line": 99,
+        "snippet": "- **可操作动作**：三问自检（答完才许进入方案设计）——①这个问题到底是什么（用自己的话复述，原话复述或等价改写）②解决到什么程度算好（可观察的验收标准）③不解决/解决错的代价是什么（爆炸半径与回滚面）；三问答案落 findings.m",
+        "signal": "T4",
+        "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+        "severity": "P1"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 70,
+        "snippet": "1. [M] **开启 Phase**：`planctl phase-start --id P<n>` 后 `render`（task_plan.md=派生视图，禁手工 Edit）；**R 锚定复诵**（v168）：Read「🎯 用户需求",
+        "signal": "T4",
+        "fix_suggestion": "P1：多字段回填改为脚本 CLI 一次事务写 JSON 真值，Markdown 由脚本渲染，避免逐处 Edit 漏改",
+        "severity": "P1"
+      }
+    ],
+    "summary": {
+      "total": 4,
+      "by_signal": {
+        "T4": 4
+      }
+    }
+  },
+  "entry_budget": {
+    "standard": 87,
+    "skill_md_bytes": 28696,
+    "skill_md_lines": 185,
+    "budget_bytes": 10000,
+    "over_budget": true,
+    "wiring_missing": [
+      "frontmatter references / routing: standard-87-entry-budget.md",
+      "entry routing: Standard 87",
+      "entry summary: 10000-byte hard budget"
+    ],
+    "wiring_orphan": []
+  },
+  "content_purity": {
+    "standard": 88,
+    "files_scanned": 26,
+    "excluded": [],
+    "candidate_count": 50,
+    "candidates": [
+      {
+        "file": "SKILL.md",
+        "line": 36,
+        "pattern": "N1-paren-date",
+        "excerpt": "<!-- [2026-11-25 task-planctl-trigger-20261125] What: 定位段权重修复——原标题「核心 = 四文件罗盘管理」"
+      },
+      {
+        "file": "SKILL.md",
+        "line": 41,
+        "pattern": "N1-paren-date",
+        "excerpt": "**范围边界指针（2026-11-27 Rule 118）**：计划锁定时用 `planctl scope-set` 声明 `scope_boundary`（i"
+      },
+      {
+        "file": "SKILL.md",
+        "line": 103,
+        "pattern": "N1-paren-date",
+        "excerpt": "## 投诉响应协议与 L0 边界审查（[task-perf-opt 2026-10-13 Change #10]）"
+      },
+      {
+        "file": "references/completion-gate.md",
+        "line": 3,
+        "pattern": "N1-date-tag",
+        "excerpt": "> 本文件内容已于 2026-10-14 task-v173 迁移至卫星 `../../verification-gate/references/critica"
+      },
+      {
+        "file": "references/critical-rules.md",
+        "line": 85,
+        "pattern": "N1-paren-date",
+        "excerpt": "> 判例源：videop1 mvlock 虚假执行（2026-10-04）——声称\"停线完成\"但核心需求仅 2/18+自挂起+17 次零需求生成；用户定性「流程"
+      },
+      {
+        "file": "references/critical-rules.md",
+        "line": 109,
+        "pattern": "N2-sess-id",
+        "excerpt": "51.15 **规范基线冻结与防倒退（Spec-Baseline Freeze，P0，2026-11-19 task-spec-baseline-freeze-"
+      },
+      {
+        "file": "references/critical-rules.md",
+        "line": 111,
+        "pattern": "N1-date-tag",
+        "excerpt": "<!-- Rule 62 (task-v145 2026-10-08): 纯增量新增；判例=videop1 调研派发 prompt 手写「findings.md"
+      },
+      {
+        "file": "references/critical-rules.md",
+        "line": 124,
+        "pattern": "N2-sess-id",
+        "excerpt": "62.4b **公共上下文一次读取与引用传递（创作/QC 型扩展，P1，2026-11-18 task-skill-loop-guard-20261118，判例"
+      },
+      {
+        "file": "references/critical-rules.md",
+        "line": 134,
+        "pattern": "N2-sess-id",
+        "excerpt": "66.2 **/goal 内置命令口径（built-in /goal semantics）**：/goal = ZCode 用户侧 harness 内置命令（输"
+      },
+      {
+        "file": "references/critical-rules.md",
+        "line": 140,
+        "pattern": "N1-paren-date",
+        "excerpt": "66.5 **模板区块承载与 mini 豁免（template carriage）**：「🎯 Goal 单元表」=general 模板区块（插入位=「🎯 核"
+      },
+      {
+        "file": "references/critical-rules.md",
+        "line": 165,
+        "pattern": "N1-date-tag",
+        "excerpt": "<!-- [2026-10-12 task-v170 S4 追加] 新增 Rule 81；原因=用户判定 plans/ 堆积为严重缺陷（R2 需求锚「这是严重缺"
+      },
+      {
+        "file": "references/critical-rules.md",
+        "line": 284,
+        "pattern": "N1-paren-date",
+        "excerpt": "113.9 **脚本化产出（2026-11-25 用户追加显式授权）**：`output_examples` 条目 JSON 一律经 `scripts/rend"
+      },
+      {
+        "file": "references/critical-rules.md",
+        "line": 286,
+        "pattern": "N1-paren-date",
+        "excerpt": "113.10 **展示义务与项目级强制（2026-11-25 晚用户裁决；先实物后条款）**：本条把「必须展示示例」从「计划内有条目」升级为**项目级强制、所有"
+      },
+      {
+        "file": "references/critical-rules.md",
+        "line": 310,
+        "pattern": "N1-paren-date",
+        "excerpt": "116.0 **公理（P0）**：触发判定信息必须可见于执行期必经面（常载面=各技能 SKILL.md 入口）；写在惰性文件内部的自述不作首载依据，仅作二级导航"
+      },
+      {
+        "file": "references/goal-gate.md",
+        "line": 3,
+        "pattern": "N1-date-tag",
+        "excerpt": "> 本文件内容已于 2026-10-14 task-v173 迁移至卫星 `../../verification-gate/references/critica"
+      },
+      {
+        "file": "references/methodology.md",
+        "line": 92,
+        "pattern": "N1-paren-date",
+        "excerpt": "> 本节落地用户思维纪律（2026-09-18）：「解决问题前先思考问题，多问几个为什么——问题是什么、本质是什么、解决方案是什么、执行方案是什么；不少于五个为"
+      },
+      {
+        "file": "references/methodology.md",
+        "line": 97,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **出处**：用户思维纪律（2026-09-18 指令）；Polya,《How to Solve It》(Princeton UP, 1945) 第一阶段「"
+      },
+      {
+        "file": "references/methodology.md",
+        "line": 107,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **出处**：用户思维纪律（2026-09-18 指令）；5 Whys = Toyota 生产系统根因分析法（大野耐一）——**与 R4/Rule 31.2"
+      },
+      {
+        "file": "references/methodology.md",
+        "line": 132,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **出处**：用户思维纪律（2026-09-18 指令）；形式逻辑论证链（前提→推理→结论）；MECE（Minto 金字塔姊妹法）"
+      },
+      {
+        "file": "references/methodology.md",
+        "line": 236,
+        "pattern": "N1-paren-date",
+        "excerpt": "> **task-v075 P5 出处待补登记**（v063 遗留②，2026-09-16 泛化改写，原始出处待补，不瞎编）：① Q4 五维内容评分卡（:137"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 25,
+        "pattern": "N2-task-session",
+        "excerpt": "- **会话隔离指针**：活跃计划经 `resolve-plan-dir.sh [root] [sid]` 双参解析（side 指针优先于全局 fallback"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 45,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **审计体（独立上下文，只读）**：首选 critic（「审查计划/review 文档」触发在位）；不可用降级链=critic 失败→重试 1 次→deci"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 60,
+        "pattern": "N1-date-tag",
+        "excerpt": "- **专业技能协同路由**：协同路由权威源=`plan-collab-router/references/skill-collaboration.md`；触发"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 61,
+        "pattern": "N1-date-tag",
+        "excerpt": "→ 拆分模式库（按需加载）→ 详见 `../task-dispatch/references/split-pattern-library.md`；触发：计划期拆"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 94,
+        "pattern": "N2-task-session",
+        "excerpt": "4. [M] **回写计划**：Phase→`complete`+勾选+证据路径；**⚠️ 3-File 回填门控（19.2）**：翻转前 progress P"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 96,
+        "pattern": "N2-task-session",
+        "excerpt": "4.5 [M] **提交工作产物（Rule 27 / git-rework-guard）**：实现类 Phase 翻转 complete 前 commit 本 "
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 104,
+        "pattern": "N2-task-session",
+        "excerpt": "- **3-File Gate（19.5）/GIT-BASELINE GATE（2026-11-24 task-session-regression-20261"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 114,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **全文档收尾回读梳理（Rule 84.14，P0 迭代门）**：全部 Phase complete 后、outcome 判定前，主进程全量回读六文档体系（"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 118,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **委派率统计（Rule 25，细则→task-dispatch）**：子代理执行 Phase 占比 < `config.json#delegation_r"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 152,
+        "pattern": "N1-paren-date",
+        "excerpt": "> **mini 缺省档最小流程（2026-11-24 缺省 mini 后的常置口径）**：init 产物即 mini → 免计划独立审计体（Rule 75 轻"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 156,
+        "pattern": "N2-task-session",
+        "excerpt": "计划文档=唯一事实源，原生 Todo（`TodoWrite`/Task）=执行视图。五个强制同步时机：**S1** 计划创建后建映射→**S2** Phase "
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 177,
+        "pattern": "N1-paren-date",
+        "excerpt": "**目标切换判定（E 类，P0 铁律）**：用户指令命中以下任一**可判定**条件 = 目标切换 = **scope 扩张动作** → **禁止自行归类为 D/"
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "line": 181,
+        "pattern": "N1-paren-date",
+        "excerpt": "**实现类任务一律首选 git worktree 隔离**——本仓多为运行中基础设施（skills/hooks/config 被所有会话实时使用），直接改动有半"
+      },
+      {
+        "file": "references/spec-mode.md",
+        "line": 3,
+        "pattern": "N1-paren-date",
+        "excerpt": "> **定位（2026-11-15 用户 /goal 锚定）**：任务整理阶段（需求分析/目标澄清/规格产出）是用户目标偏移高发区 → 显性路由给专业 Spec"
+      },
+      {
+        "file": "references/spec-mode.md",
+        "line": 10,
+        "pattern": "N1-paren-date",
+        "excerpt": "**运行时判定（2026-11-24 方案A/H2）**：本节路由表（含 §1b 决策表）是 `scripts/check-spec-route.sh` 判定「"
+      },
+      {
+        "file": "references/spec-mode.md",
+        "line": 25,
+        "pattern": "N1-paren-date",
+        "excerpt": "> 判据裁决（用户 2026-11-16 双选）：载体=既有条款扩展（零新文件零脚本）；判据=复杂度主轴（沿用体量分级）+信号修正。本表与 plan-colla"
+      },
+      {
+        "file": "references/spec-mode.md",
+        "line": 58,
+        "pattern": "N1-paren-date",
+        "excerpt": "## 5. 验证前置定位（2026-11-16 用户 /goal 锚定：目标驱动/测试驱动）"
+      },
+      {
+        "file": "references/spec-mode.md",
+        "line": 72,
+        "pattern": "N1-paren-date",
+        "excerpt": "**反作弊（判据编写期）**：验证判据编写的严禁清单/负控制/盲探针规约，权威源=卫星 `verification-gate`「验证反作弊规约」段（2026-1"
+      },
+      {
+        "file": "references/todo-sync.md",
+        "line": 36,
+        "pattern": "N1-paren-date",
+        "excerpt": "2. 基线组生命周期：B1 持续项（开启即 in_progress，终验翻 complete，判据=progress 全部 [recheck] 行）；B2 每 "
+      },
+      {
+        "file": "references/todo-sync.md",
+        "line": 36,
+        "pattern": "N2-task-session",
+        "excerpt": "2. 基线组生命周期：B1 持续项（开启即 in_progress，终验翻 complete，判据=progress 全部 [recheck] 行）；B2 每 "
+      },
+      {
+        "file": "references/todo-sync.md",
+        "line": 37,
+        "pattern": "N1-paren-date",
+        "excerpt": "3. 门禁挂钩（对齐 Rule 106.5）：B1 未完成留痕=该修改步禁声称完成；B2 未勾=Phase 禁 complete；B3/B4 未勾=禁出 out"
+      },
+      {
+        "file": "references/todo-sync.md",
+        "line": 37,
+        "pattern": "N2-task-session",
+        "excerpt": "3. 门禁挂钩（对齐 Rule 106.5）：B1 未完成留痕=该修改步禁声称完成；B2 未勾=Phase 禁 complete；B3/B4 未勾=禁出 out"
+      },
+      {
+        "file": "references/todo-sync.md",
+        "line": 38,
+        "pattern": "N1-date-tag",
+        "excerpt": "4. S3 `[plan-sync]` 回写协议：两组均回写；发现基线组条目丢失（含 B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B"
+      },
+      {
+        "file": "references/todo-sync.md",
+        "line": 38,
+        "pattern": "N2-task-session",
+        "excerpt": "4. S3 `[plan-sync]` 回写协议：两组均回写；发现基线组条目丢失（含 B6/B7/B8/B9/B10/B11/B12/B13/B14/B15/B"
+      },
+      {
+        "file": "references/todo-sync.md",
+        "line": 41,
+        "pattern": "N2-task-session",
+        "excerpt": "7. B9-B11 同属基线组固定清单，唯一事实源=本文件、语义锚=Rule 106.5（task-discipline）；措辞漂移同样以本文件为契约面、规则文"
+      },
+      {
+        "file": "references/todo-sync.md",
+        "line": 42,
+        "pattern": "N2-task-session",
+        "excerpt": "8. B9-B11 完成判据=`git-baseline.sh` 写入的 sidecar 证据 `<plan-dir>/.git-baseline.json`，"
+      },
+      {
+        "file": "references/todo-sync.md",
+        "line": 46,
+        "pattern": "N1-paren-date",
+        "excerpt": "9. B12/B13 同属基线组固定清单，唯一事实源=本文件、语义锚=Rule 106.5（task-discipline）；路由判定的文本事实源=`spec-"
+      },
+      {
+        "file": "references/todo-sync.md",
+        "line": 57,
+        "pattern": "N2-task-session",
+        "excerpt": "12. B16 完成判据与可复制命令（2026-11-24 task-session-regression-20261124 续；证据由 `sync-todos"
+      },
+      {
+        "file": "references/worktree-isolation.md",
+        "line": 3,
+        "pattern": "N1-paren-date",
+        "excerpt": "> **强制策略（AGENTS.md §十一 P0，2026-08-29 升格）**：实现类任务（代码/配置/基础设施/技能）**必须**在 git workt"
+      },
+      {
+        "file": "references/worktree-isolation.md",
+        "line": 35,
+        "pattern": "N1-paren-date",
+        "excerpt": "## 3. 路径规范（消除散落 — 2026-08-29 立；2026-11-04 修订为 Rule 100 内放）"
+      }
+    ],
+    "truncated": true
+  },
+  "prohibition_scan": {
+    "standard": 89,
+    "files_scanned": 26,
+    "candidates": [
+      {
+        "file": "references/skill-step-baseline.md",
+        "action_hits": 11
+      },
+      {
+        "file": "templates/decision-point.md",
+        "action_hits": 3
+      },
+      {
+        "file": "templates/user-session-log.md",
+        "action_hits": 8
+      }
+    ],
+    "candidate_count": 3
+  },
+  "lazy_pointers": {
+    "standard": 90,
+    "scan_dirs": [
+      "references",
+      "templates"
+    ],
+    "lazy_total": 93,
+    "direct": [
+      {
+        "file": "references/worktree-isolation.md",
+        "has_trigger_marker": false
+      },
+      {
+        "file": "references/todo-sync.md",
+        "has_trigger_marker": false
+      },
+      {
+        "file": "references/spec-mode.md",
+        "has_trigger_marker": false
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/methodology.md",
+        "has_trigger_marker": false
+      },
+      {
+        "file": "references/critical-rules.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/skill-step-baseline.md",
+        "has_trigger_marker": false
+      },
+      {
+        "file": "templates/plan-state.json",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "templates/verification.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "templates/knowledge-brief.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "templates/progress.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "templates/findings.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "templates/user-session-log.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "templates/task_plan.md",
+        "has_trigger_marker": true
+      }
+    ],
+    "indirect": [
+      {
+        "file": "references/longform-continuity-methodology.md",
+        "via": [
+          {
+            "index": "SKILL.md",
+            "has_trigger_marker": true
+          }
+        ]
+      },
+      {
+        "file": "references/completion-gate.md",
+        "via": [
+          {
+            "index": "references/critical-rules.md",
+            "has_trigger_marker": true
+          },
+          {
+            "index": "SKILL.md",
+            "has_trigger_marker": false
+          }
+        ]
+      },
+      {
+        "file": "references/goal-gate.md",
+        "via": [
+          {
+            "index": "references/critical-rules.md",
+            "has_trigger_marker": true
+          },
+          {
+            "index": "templates/task_plan.md",
+            "has_trigger_marker": false
+          },
+          {
+            "index": "SKILL.md",
+            "has_trigger_marker": false
+          }
+        ]
+      },
+      {
+        "file": "templates/output-example.template.json",
+        "via": [
+          {
+            "index": "references/critical-rules.md",
+            "has_trigger_marker": false
+          }
+        ]
+      },
+      {
+        "file": "templates/delivery-summary.md",
+        "via": [
+          {
+            "index": "references/plan-workflow-details.md",
+            "has_trigger_marker": true
+          },
+          {
+            "index": "references/critical-rules.md",
+            "has_trigger_marker": false
+          }
+        ]
+      },
+      {
+        "file": "templates/notepad-learnings.md",
+        "via": [
+          {
+            "index": "templates/task_plan.md",
+            "has_trigger_marker": false
+          }
+        ]
+      },
+      {
+        "file": "templates/subagent_dispatch.md",
+        "via": [
+          {
+            "index": "references/critical-rules.md",
+            "has_trigger_marker": true
+          },
+          {
+            "index": "templates/task_plan.md",
+            "has_trigger_marker": false
+          }
+        ]
+      },
+      {
+        "file": "templates/variant/writing-type.md",
+        "via": [
+          {
+            "index": "references/methodology.md",
+            "has_trigger_marker": true
+          }
+        ]
+      },
+      {
+        "file": "templates/json/task_plan.template.json",
+        "via": [
+          {
+            "index": "templates/task_plan.md",
+            "has_trigger_marker": false
+          }
+        ]
+      },
+      {
+        "file": "templates/batch_report.md",
+        "via": [
+          {
+            "index": "templates/task_plan.md",
+            "has_trigger_marker": false
+          }
+        ]
+      }
+    ],
+    "unrouted": [
+      {
+        "file": "templates/deprecated.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/dirty-worktree.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/shared-tracker.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/character-design-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/memory-hygiene-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/video-prompt-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/research-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/l0-lite-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/video-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/schema-migration-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/motion-camera-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/image-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/code-edit-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/migration-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/deployment-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/mini-lite-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/final-assembly-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/multiview-ref-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/script-dev-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/audio-voice-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/prompt-struct-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/physics-compliance-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/storyboard-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/longform-continuity-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/qc-defect-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/diagnostic-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/refactor-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/test-writing-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/rule-enhancement-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/bugfix-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/video-fix-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/publish-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/variant/performance-tuning-type.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/diagnostic.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/video.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/motion-camera.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/decision-point.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/dirty-worktree.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/bugfix.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/rule-clause-cascade.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/writing.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/deployment.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/refactor.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/memory-hygiene.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/physics-compliance.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/migration.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/storyboard.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/rule-enhancement.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/research.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/code-edit.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/test-writing.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/video-prompt.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/script-dev.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/image.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/qc-defect.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/schema-migration.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/multiview-ref.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/audio-voice.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/l0-lite.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/mini-lite.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/longform-continuity.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/prompt-struct.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/video-fix.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/final-assembly.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/performance-tuning.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/publish.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/json/character-design.template.json",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/session-handoff.md",
+        "frontmatter_declared": false
+      },
+      {
+        "file": "templates/decision-point.md",
+        "frontmatter_declared": false
+      }
+    ],
+    "summary": {
+      "direct": 14,
+      "indirect": 10,
+      "unrouted": 69,
+      "frontmatter_only": 0,
+      "no_trigger_marker": 9
+    }
+  },
+  "subdoc_budget": {
+    "standard": 92,
+    "budget_bytes": 30000,
+    "scan_roots": [
+      "references",
+      "templates",
+      "assets",
+      "evals"
+    ],
+    "files_scanned": 56,
+    "files": [
+      {
+        "file": "references/completion-gate.md",
+        "bytes": 564,
+        "ratio": 0.02,
+        "over_budget": false
+      },
+      {
+        "file": "references/critical-rules.md",
+        "bytes": 105240,
+        "ratio": 3.51,
+        "over_budget": true
+      },
+      {
+        "file": "references/goal-gate.md",
+        "bytes": 579,
+        "ratio": 0.02,
+        "over_budget": false
+      },
+      {
+        "file": "references/longform-continuity-methodology.md",
+        "bytes": 5971,
+        "ratio": 0.2,
+        "over_budget": false
+      },
+      {
+        "file": "references/methodology.md",
+        "bytes": 25156,
+        "ratio": 0.84,
+        "over_budget": false
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "bytes": 53187,
+        "ratio": 1.77,
+        "over_budget": true
+      },
+      {
+        "file": "references/skill-step-baseline.md",
+        "bytes": 3085,
+        "ratio": 0.1,
+        "over_budget": false
+      },
+      {
+        "file": "references/spec-mode.md",
+        "bytes": 10977,
+        "ratio": 0.37,
+        "over_budget": false
+      },
+      {
+        "file": "references/todo-sync.md",
+        "bytes": 16620,
+        "ratio": 0.55,
+        "over_budget": false
+      },
+      {
+        "file": "references/worktree-isolation.md",
+        "bytes": 23860,
+        "ratio": 0.8,
+        "over_budget": false
+      },
+      {
+        "file": "templates/batch_report.md",
+        "bytes": 3579,
+        "ratio": 0.12,
+        "over_budget": false
+      },
+      {
+        "file": "templates/decision-point.md",
+        "bytes": 1542,
+        "ratio": 0.05,
+        "over_budget": false
+      },
+      {
+        "file": "templates/delivery-summary.md",
+        "bytes": 9104,
+        "ratio": 0.3,
+        "over_budget": false
+      },
+      {
+        "file": "templates/deprecated.md",
+        "bytes": 4597,
+        "ratio": 0.15,
+        "over_budget": false
+      },
+      {
+        "file": "templates/dirty-worktree.md",
+        "bytes": 1585,
+        "ratio": 0.05,
+        "over_budget": false
+      },
+      {
+        "file": "templates/findings.md",
+        "bytes": 2587,
+        "ratio": 0.09,
+        "over_budget": false
+      },
+      {
+        "file": "templates/knowledge-brief.md",
+        "bytes": 7629,
+        "ratio": 0.25,
+        "over_budget": false
+      },
+      {
+        "file": "templates/notepad-learnings.md",
+        "bytes": 2189,
+        "ratio": 0.07,
+        "over_budget": false
+      },
+      {
+        "file": "templates/progress.md",
+        "bytes": 4629,
+        "ratio": 0.15,
+        "over_budget": false
+      },
+      {
+        "file": "templates/session-handoff.md",
+        "bytes": 2252,
+        "ratio": 0.08,
+        "over_budget": false
+      },
+      {
+        "file": "templates/shared-tracker.md",
+        "bytes": 1890,
+        "ratio": 0.06,
+        "over_budget": false
+      },
+      {
+        "file": "templates/subagent_dispatch.md",
+        "bytes": 20696,
+        "ratio": 0.69,
+        "over_budget": false
+      },
+      {
+        "file": "templates/task_plan.md",
+        "bytes": 52680,
+        "ratio": 1.76,
+        "over_budget": true
+      },
+      {
+        "file": "templates/user-session-log.md",
+        "bytes": 4597,
+        "ratio": 0.15,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/audio-voice-type.md",
+        "bytes": 12383,
+        "ratio": 0.41,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/bugfix-type.md",
+        "bytes": 13316,
+        "ratio": 0.44,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/character-design-type.md",
+        "bytes": 13570,
+        "ratio": 0.45,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/code-edit-type.md",
+        "bytes": 12260,
+        "ratio": 0.41,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/deployment-type.md",
+        "bytes": 9728,
+        "ratio": 0.32,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/diagnostic-type.md",
+        "bytes": 9576,
+        "ratio": 0.32,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/final-assembly-type.md",
+        "bytes": 12530,
+        "ratio": 0.42,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/image-type.md",
+        "bytes": 19569,
+        "ratio": 0.65,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/l0-lite-type.md",
+        "bytes": 3046,
+        "ratio": 0.1,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/longform-continuity-type.md",
+        "bytes": 9102,
+        "ratio": 0.3,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/memory-hygiene-type.md",
+        "bytes": 14825,
+        "ratio": 0.49,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/migration-type.md",
+        "bytes": 9532,
+        "ratio": 0.32,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/mini-lite-type.md",
+        "bytes": 4719,
+        "ratio": 0.16,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/motion-camera-type.md",
+        "bytes": 12584,
+        "ratio": 0.42,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/multiview-ref-type.md",
+        "bytes": 13873,
+        "ratio": 0.46,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/performance-tuning-type.md",
+        "bytes": 13274,
+        "ratio": 0.44,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/physics-compliance-type.md",
+        "bytes": 13445,
+        "ratio": 0.45,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/prompt-struct-type.md",
+        "bytes": 12675,
+        "ratio": 0.42,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/publish-type.md",
+        "bytes": 11533,
+        "ratio": 0.38,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/qc-defect-type.md",
+        "bytes": 14404,
+        "ratio": 0.48,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/refactor-type.md",
+        "bytes": 13402,
+        "ratio": 0.45,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/research-type.md",
+        "bytes": 10510,
+        "ratio": 0.35,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/rule-enhancement-type.md",
+        "bytes": 11404,
+        "ratio": 0.38,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/schema-migration-type.md",
+        "bytes": 13494,
+        "ratio": 0.45,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/script-dev-type.md",
+        "bytes": 13218,
+        "ratio": 0.44,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/storyboard-type.md",
+        "bytes": 12642,
+        "ratio": 0.42,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/test-writing-type.md",
+        "bytes": 12847,
+        "ratio": 0.43,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/video-fix-type.md",
+        "bytes": 17659,
+        "ratio": 0.59,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/video-prompt-type.md",
+        "bytes": 12756,
+        "ratio": 0.43,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/video-type.md",
+        "bytes": 13828,
+        "ratio": 0.46,
+        "over_budget": false
+      },
+      {
+        "file": "templates/variant/writing-type.md",
+        "bytes": 12066,
+        "ratio": 0.4,
+        "over_budget": false
+      },
+      {
+        "file": "templates/verification.md",
+        "bytes": 8153,
+        "ratio": 0.27,
+        "over_budget": false
+      }
+    ],
+    "over_budget": [
+      {
+        "file": "references/critical-rules.md",
+        "bytes": 105240,
+        "ratio": 3.51
+      },
+      {
+        "file": "references/plan-workflow-details.md",
+        "bytes": 53187,
+        "ratio": 1.77
+      },
+      {
+        "file": "templates/task_plan.md",
+        "bytes": 52680,
+        "ratio": 1.76
+      }
+    ],
+    "root_large": [],
+    "wiring_missing": []
+  },
+  "has_drift_risk": true
+}

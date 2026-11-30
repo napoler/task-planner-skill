@@ -1,0 +1,1 @@
+{"id":"SL2","category":"deny","allow":[],"deny":["/mnt/data/dev/StoryLab/**","/home/terry/.zcode/cli/config.json","skills/task-planner/scripts/check-dispatch.sh","skills/task-planner/templates/variant/*.md（31 个 MD variant）","其他 worktree 与主仓受管文件","事故会话 sess_8ef5b202 产物","新增 hook / 派发前拦截"]}

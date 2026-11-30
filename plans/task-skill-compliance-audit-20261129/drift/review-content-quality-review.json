@@ -1,0 +1,111 @@
+{
+  "skill": "skills/task-planner/review-library/content-quality-review/",
+  "drift_issues": [
+    {
+      "type": "config_not_externalized",
+      "pattern": "@config.json",
+      "message": "SKILL.md has no @config.json reference",
+      "check": "path_patterns"
+    }
+  ],
+  "steps_extracted": [],
+  "checks": {
+    "serial_vs_parallel": [],
+    "model_overrides": [],
+    "path_patterns": [
+      {
+        "type": "config_not_externalized",
+        "pattern": "@config.json",
+        "message": "SKILL.md has no @config.json reference",
+        "check": "path_patterns"
+      }
+    ],
+    "agent_routing": []
+  },
+  "parallel_safety": {
+    "standard": 76,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-planner/review-library/content-quality-review/scripts + /mnt/data/dev/task-planner-skill/skills/task-planner/review-library/content-quality-review/tools",
+    "issue_count": 0,
+    "issues": []
+  },
+  "hardcoded_paths": {
+    "standard": "75-D4",
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-planner/review-library/content-quality-review/SKILL.md + references/ + scripts/*.ts,*.sh + tools/*.ts",
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "exempted": 0
+    }
+  },
+  "script_first_stability": {
+    "standard": 85,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/task-planner/review-library/content-quality-review/SKILL.md + references/*.md",
+    "issue_count": 0,
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "by_signal": {}
+    }
+  },
+  "entry_budget": {
+    "standard": 87,
+    "skill_md_bytes": 9419,
+    "skill_md_lines": 100,
+    "budget_bytes": 10000,
+    "over_budget": false,
+    "wiring_missing": [
+      "frontmatter references / routing: standard-87-entry-budget.md",
+      "entry routing: Standard 87",
+      "entry summary: 10000-byte hard budget"
+    ],
+    "wiring_orphan": []
+  },
+  "content_purity": {
+    "standard": 88,
+    "files_scanned": 1,
+    "excluded": [],
+    "candidate_count": 0,
+    "candidates": [],
+    "truncated": false
+  },
+  "prohibition_scan": {
+    "standard": 89,
+    "files_scanned": 1,
+    "candidates": [],
+    "candidate_count": 0
+  },
+  "lazy_pointers": {
+    "standard": 90,
+    "scan_dirs": [
+      "references",
+      "templates"
+    ],
+    "lazy_total": 0,
+    "direct": [],
+    "indirect": [],
+    "unrouted": [],
+    "summary": {
+      "direct": 0,
+      "indirect": 0,
+      "unrouted": 0,
+      "frontmatter_only": 0,
+      "no_trigger_marker": 0
+    }
+  },
+  "subdoc_budget": {
+    "standard": 92,
+    "budget_bytes": 30000,
+    "scan_roots": [
+      "references",
+      "templates",
+      "assets",
+      "evals"
+    ],
+    "files_scanned": 0,
+    "files": [],
+    "over_budget": [],
+    "root_large": [],
+    "wiring_missing": []
+  },
+  "has_drift_risk": true
+}

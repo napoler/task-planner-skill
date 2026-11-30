@@ -1,0 +1,1 @@
+{"id":"G1","name":"规范基线一等公民化","text":"把规范基线做成与用户需求原文同级的一等公民，全链路（init→CLI→attest→todo→派发→终验）可机器核验","verify":"按 VC-1 至 VC-7 的 Verify command 逐条执行并留原始输出；规范基线表/派发块/核验表形态与 output_examples 一致","s_units":["S2","S4","S11","S14"],"status":"pending"}

@@ -1,0 +1,1 @@
+{"id":"G3","name":"零回归与部署同源","text":"全量 selftest 零新增 FAIL 且 5 部署位与源仓逐文件 diff=0，StoryLab 零改动","verify":"VC-5/VC-6/VC-7 的 Verify command 与 forensics 原始输出；合并回 master 后 worktree 清理","s_units":["S22","S27"],"status":"pending"}

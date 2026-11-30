@@ -1,0 +1,164 @@
+{
+  "skill": "skills/verification-gate/",
+  "drift_issues": [
+    {
+      "type": "config_not_externalized",
+      "pattern": "@config.json",
+      "message": "SKILL.md has no @config.json reference",
+      "check": "path_patterns"
+    }
+  ],
+  "steps_extracted": [],
+  "checks": {
+    "serial_vs_parallel": [],
+    "model_overrides": [],
+    "path_patterns": [
+      {
+        "type": "config_not_externalized",
+        "pattern": "@config.json",
+        "message": "SKILL.md has no @config.json reference",
+        "check": "path_patterns"
+      }
+    ],
+    "agent_routing": []
+  },
+  "parallel_safety": {
+    "standard": 76,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/verification-gate/scripts + /mnt/data/dev/task-planner-skill/skills/verification-gate/tools",
+    "issue_count": 0,
+    "issues": []
+  },
+  "hardcoded_paths": {
+    "standard": "75-D4",
+    "scope": "/mnt/data/dev/task-planner-skill/skills/verification-gate/SKILL.md + references/ + scripts/*.ts,*.sh + tools/*.ts",
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "exempted": 0
+    }
+  },
+  "script_first_stability": {
+    "standard": 85,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/verification-gate/SKILL.md + references/*.md",
+    "issue_count": 0,
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "by_signal": {}
+    }
+  },
+  "entry_budget": {
+    "standard": 87,
+    "skill_md_bytes": 13040,
+    "skill_md_lines": 133,
+    "budget_bytes": 10000,
+    "over_budget": true,
+    "wiring_missing": [
+      "frontmatter references / routing: standard-87-entry-budget.md",
+      "entry routing: Standard 87",
+      "entry summary: 10000-byte hard budget"
+    ],
+    "wiring_orphan": []
+  },
+  "content_purity": {
+    "standard": 88,
+    "files_scanned": 3,
+    "excluded": [],
+    "candidate_count": 5,
+    "candidates": [
+      {
+        "file": "SKILL.md",
+        "line": 77,
+        "pattern": "N1-paren-date",
+        "excerpt": "## 验证反作弊规约（VC 编写严禁清单 — 2026-11-16 用户 /goal 增补：压制作弊行为）"
+      },
+      {
+        "file": "SKILL.md",
+        "line": 99,
+        "pattern": "N1-paren-date",
+        "excerpt": "**判据冻结协议（执行期篡改防线，2026-11-16 用户 /goal 增补）**：verification.md 的行分两类——①状态行（checkbox "
+      },
+      {
+        "file": "references/critical-rules-verification.md",
+        "line": 48,
+        "pattern": "N1-paren-date",
+        "excerpt": "84.7 **内容审查门（task-v184，2026-10-17，R3 载体；P0）**：既有机器检查（84.6 机制面）止于格式/计数/存在性/词法/路径层"
+      },
+      {
+        "file": "references/critical-rules-verification.md",
+        "line": 60,
+        "pattern": "N2-sess-id",
+        "excerpt": "84.15 **规范基线终验门（Spec-Baseline final gate，Rule 51.15 终验面承载，P0，2026-11-19 task-spe"
+      },
+      {
+        "file": "templates/verification.md",
+        "line": 136,
+        "pattern": "N1-paren-date",
+        "excerpt": "> **验证独立性**：终验核查动作（回归/抽查/对齐审查）由全新独立子代理执行，主进程仅编排与簿记——禁止以主进程既有上下文自测替代验收（Rule 33.3 "
+      }
+    ],
+    "truncated": false
+  },
+  "prohibition_scan": {
+    "standard": 89,
+    "files_scanned": 3,
+    "candidates": [],
+    "candidate_count": 0
+  },
+  "lazy_pointers": {
+    "standard": 90,
+    "scan_dirs": [
+      "references",
+      "templates"
+    ],
+    "lazy_total": 2,
+    "direct": [
+      {
+        "file": "references/critical-rules-verification.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "templates/verification.md",
+        "has_trigger_marker": true
+      }
+    ],
+    "indirect": [],
+    "unrouted": [],
+    "summary": {
+      "direct": 2,
+      "indirect": 0,
+      "unrouted": 0,
+      "frontmatter_only": 0,
+      "no_trigger_marker": 0
+    }
+  },
+  "subdoc_budget": {
+    "standard": 92,
+    "budget_bytes": 30000,
+    "scan_roots": [
+      "references",
+      "templates",
+      "assets",
+      "evals"
+    ],
+    "files_scanned": 2,
+    "files": [
+      {
+        "file": "references/critical-rules-verification.md",
+        "bytes": 17497,
+        "ratio": 0.58,
+        "over_budget": false
+      },
+      {
+        "file": "templates/verification.md",
+        "bytes": 5683,
+        "ratio": 0.19,
+        "over_budget": false
+      }
+    ],
+    "over_budget": [],
+    "root_large": [],
+    "wiring_missing": []
+  },
+  "has_drift_risk": true
+}

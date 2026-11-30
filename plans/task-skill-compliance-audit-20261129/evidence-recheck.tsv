@@ -1,0 +1,6 @@
+id	command	observed	verdict
+E1	du -sh skills/task-planner/.backup	138M	REPRODUCED
+E2	wc -c skills/task-discipline/references/critical-rules-discipline.md	286587	REPRODUCED
+E3	wc -c skills/task-planner/SKILL.md	28696	REPRODUCED
+E4	check-lazy-refs.sh rc after 106 pass/28 fail	rc=1	REPRODUCED
+E5	tail -n +2 deploy-reconciliation.tsv | wc -l	165	REPRODUCED

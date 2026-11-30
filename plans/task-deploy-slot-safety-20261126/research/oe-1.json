@@ -1,0 +1,11 @@
+{
+  "id": "OE-1",
+  "deliverable": "slot-safety-验收形态",
+  "format": "Markdown",
+  "example": "# 修复后判定式与负例输出（用户裁决修正版：暂存/备份在 ~/.cache）\n\n```\nslot   = ~/.zcode/skills/task-planner                    → OK\nslot   = ~/.zcode/skills                                 → REJECTED [slot-identity]: basename≠task-planner\nstage  = ~/.cache/task-planner-deploy/stage.<pid>        （skills 扫描根外）\nbackup = ~/.cache/task-planner-deploy/backup.<pid>       （skills 扫描根外）\nswap前: mv <slot> → <backup>   # 旧技能立即退出扫描根\nswap后: mv <stage> → <slot> → post-verify PASS → rm <backup>\n失败: mv <backup> → <slot>    # 回位，备份保留\nTEST-ACC-01 parent_slot_rejected → rc=1 REJECTED\nTEST-ACC-02 backup_swap_reversible → PASS（旧目录回位，且回位期间不在 skills 扫描根）\nTEST-ACC-03 postverify_identity → IDENTITY-MISMATCH（非假绿）\nTEST-ACC-04 cache_root_outside_git_and_scan → PASS（~/.cache 非 git 仓且非 skills 子路径）\n```\n",
+  "template": "# 同结构占位模板\n\n```\nslot   = <skill 部署根>/<skill-name>  → OK / REJECTED [slot-identity]: <原因>\nstage  = ~/.cache/task-planner-deploy/stage.<pid>   （扫描根外）\nbackup = ~/.cache/task-planner-deploy/backup.<pid>  （扫描根外）\nswap前: mv <slot> → <backup>；swap后: mv <stage> → <slot>；PASS → rm <backup>；FAIL → 回位\nTEST-ACC-<N> <case>: rc=<N> (<判定>)\n```\n",
+  "vc_refs": [
+    "VC1"
+  ],
+  "tags": []
+}

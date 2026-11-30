@@ -1,0 +1,11 @@
+# OpenSpec 竞品档案
+
+- 定位/适用面：Fission-AI 的轻量规格变更管理框架，哲学="fluid not rigid / iterative not waterfall / easy not complex / built for brownfield / scalable"；每个变更一个文件夹（proposal.md、specs/、design.md、tasks.md），先就规格达成一致再写代码。[来源1]
+- 规划与任务状态机制：状态=文件目录 `openspec/changes/<slug>/` + 归档 `changes/archive/<date>-<slug>/`，规格用纯 Markdown SHALL/WHEN-THEN 场景语法（"no special syntax to learn"）；流程 explore→propose→apply-change→archive-change；archive 时把 spec 变更合并进 specs/；团队版 Stores（beta）把 openspec/ 独立成仓做跨仓单一事实源。[来源1] 无 JSON 状态机。
+- 上下文工程（如何保持 prompt/skill 精简）：以 skills 形式分发（/openspec-explore/propose/apply/archive），默认 profile 精简、扩展 workflow（new/continue/ff/verify/bulk-archive/onboard）需 `openspec config profile` 切换；README 明说 "benefits from a clean context window—clear your context before starting implementation"，靠上下文卫生而非复杂加载门。[来源1]
+- 验证/质量门：轻量——/openspec-verify-change 属扩展 profile（可选），无强制阶段门；README 自称与 Spec Kit 区别是 "lets you iterate freely"、"update any artifact anytime, no rigid phase gates"；质量主要靠人审阅 proposal/spec 后再 apply。[来源1]
+- 执行与委派（子代理/编排）：/openspec-apply-change 按 tasks.md 清单逐条实现；无强子代理编排叙事；变更组织可按 approval 分层（issue #1826）；支持 bulk-archive 批量归档（扩展 skill）。[来源1][来源2]
+- 安装/分发/多平台：多安装方式——curl install.sh / PowerShell install.ps1 / npm `@fission-ai/openspec`（需 Node 22.20+）/ Homebrew / pnpm/yarn/bun/Nix；支持 30+ AI 工具（skill 形式，Claude 用 /、Codex 用 $），`openspec init` 按工具打印正确调用形式；`openspec update` 刷新 skills；遥测可选关闭。[来源1]
+- 已知短板（社区反馈/issues，带 URL）：① 无强制门既是卖点也是短板——质量依赖人自律；② 安装形态碎片化：issue #2137 要求"standalone binaries for installs without Node.js"、#753 要求 init --global、#719 抱怨 skill 安装需 profiles/smart defaults、#2241 要求统一 skills package 安装；③ Stores 仍 beta（README 明示）；④ 需高推理模型（推荐 Codex 5.5/Opus 4.7）且要求干净上下文窗口。[来源1][来源2]
+- 对本项目启示（task-planner 家族）：OpenSpec 的"每变更一目录 + archive 时把增量合并回主规格"是变更管理的干净范式，可与本项目 plan-state JSON 互补（JSON 管状态、目录管审计轨迹）；其 30+ 工具 skill 分发 + 默认/扩展双 profile 的形态实测经验值得本项目多平台部署借鉴。反面：其刻意无阶段门，对比凸显本项目 attest 门链+selftest 的确定性优势；其安装碎片化 issue 群提醒本项目 install.sh 需持续做多形态验证。
+- 来源：1. https://github.com/Fission-AI/OpenSpec （README.md，raw: https://raw.githubusercontent.com/Fission-AI/OpenSpec/main/README.md，curl 抓取 2026-11-28）；2. https://api.github.com/repos/Fission-AI/OpenSpec/issues?state=all&per_page=80&sort=comments （issues 列表，curl 抓取）；文档 https://openspec.dev/docs 。WebFetch 通道此前超时，改用 WebSearch+curl 直抓。

@@ -1,0 +1,1 @@
+{"id":"S26","phase":"P6","name":"计划审计","executor":"critic","files":"subagent-state/01-plan-writer.md（只读审计）","verify":"计划完整性与已批准方案一致性审计，0C/0I 才 APPROVED","duration":"8min","granularity":"0f/35l/8min","parallel":"","escort_skills":[],"status":"pending"}

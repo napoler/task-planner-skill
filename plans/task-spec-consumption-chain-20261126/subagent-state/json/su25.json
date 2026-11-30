@@ -1,0 +1,1 @@
+{"id":"S25","phase":"P6","name":"独立复核（验证独立性）","executor":"Verifier","files":"verification.md（只读复核）","verify":"VC-1..VC-7 逐条机械面+语义面复核，交叉验证记录落 findings","duration":"8min","granularity":"0f/30l/8min","parallel":"","escort_skills":[],"status":"pending"}

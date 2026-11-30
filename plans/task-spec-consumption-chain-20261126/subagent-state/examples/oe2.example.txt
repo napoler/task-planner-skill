@@ -1,0 +1,3 @@
+[spec-baseline] ✗ SPEC-3 无适用 VC 行（事故形态：VC 全为计数）
+[spec-baseline] ✗ 内容类四槽缺 rhythm/references
+[attest] ✗ 规范基线门未通过,拒绝锁定(Rule 51.15)

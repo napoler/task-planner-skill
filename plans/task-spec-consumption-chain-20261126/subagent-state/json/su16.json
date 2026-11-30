@@ -1,0 +1,1 @@
+{"id":"S16","phase":"P5","name":"模板 kit 与 advisor 同步","executor":"executor","files":"skills/plan-template-kit/references/critical-rules-template.md, skills/plan-template-advisor/SKILL.md","verify":"38.3 mini 白名单加规范基线；38.6 内容类不自动降档；advisor 口径同步","duration":"12min","granularity":"2f/80l/12min","parallel":"","escort_skills":[],"status":"pending"}

@@ -1,0 +1,1 @@
+{"id":"S20","phase":"P5","name":"卫星技能机器面口径","executor":"executor","files":"skills/task-dispatch/references/critical-rules-dispatch.md, skills/verification-gate/references/critical-rules-verification.md","verify":"22.4e/84.15/84.7 写明计数型判据不得单独充当 SPEC 覆盖","duration":"10min","granularity":"2f/80l/10min","parallel":"","escort_skills":[],"status":"pending"}

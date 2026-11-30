@@ -1,0 +1,11 @@
+{
+  "id": "OE-4",
+  "deliverable": "spec-brief-dispatch-block.txt",
+  "format": "Text",
+  "example": "【规范携带块｜Rule 22.4e｜CLI 生成，禁改写/转译】\nSPEC-01 命名 ≤12 字 ｜源 AGENTS.md:12 sha:1a2b3c4d\n回执必须含逐条核验表：`SPEC-01 | 观测:… | PASS`；缺表=本单元不成立。\n",
+  "template": "【规范携带块｜Rule 22.4e｜CLI 生成，禁改写/转译】\nSPEC-<nn> <判定式> ｜源 <anchor> sha:<前8>\n回执必须含逐条核验表：`SPEC-<nn> | 观测:… | PASS`；缺表=本单元不成立。\n",
+  "vc_refs": [
+    "VC-2"
+  ],
+  "tags": []
+}

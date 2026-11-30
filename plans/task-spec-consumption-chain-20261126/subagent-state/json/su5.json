@@ -1,0 +1,1 @@
+{"id":"S5","phase":"P3","name":"init 注入骨架与档位单一化","executor":"general-coder","files":"skills/task-planner/scripts/init-session.sh","verify":"所有档位注入规范基线骨架；mini 不豁免；档位与 JSON 模板同源","duration":"13min","granularity":"1f/95l/13min","parallel":"","escort_skills":[],"status":"pending"}

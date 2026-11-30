@@ -1,0 +1,1 @@
+{"id":"S13","phase":"P4","name":"恢复 mustkeep 与 hook 回放","executor":"general-coder","files":"skills/task-planner/scripts/lib/plan-recovery.sh, skills/task-planner/scripts/zcode-userpromptsubmit.sh","verify":"mustkeep 增 SPEC 行；回放块增规范基线行且 ≤8 行","duration":"10min","granularity":"2f/60l/10min","parallel":"","escort_skills":[],"status":"pending"}

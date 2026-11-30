@@ -1,0 +1,12 @@
+mutation-fail expected_rc!=0 actual_rc=1 ts=2026-11-27T02:30:21+08:00
+--- selftest-template-sense.sh output ---
+case-1 PASS general 空缺 → 输出含 [template-sense] 且 task_plan.md 含「🔁 模板感知」
+case-2 PASS unknown 类型 foobar → 输出含 [template-sense] 且 task_plan.md 含「🔁 模板感知」
+case-3 PASS known 类型 bugfix → [template-sense] 计 0（输出与产物区块均零触发）
+case-4 FAIL 条款锚缺失/漂移: 34.7 条数=1, kit=- **研究前置/审后落盘合约（34.7）**：终验 outcome=COMPLETE 且命中 34.3 任一条件 → 按 34.4 执行：先网络调研并记录依据，再生成/派生候选至 `template-candidate/`（可派 plan-writer/code-assistant 产出候选，但**不得**直接写入持久模板库）；候选须过 34.5 双闸门与 34.8 对应门禁；**必须向用户展示候选并询问是否保存/保存位置，获用户明确审核授权后才可落盘**到项目级/用户级/官方库（禁 silent 自动落盘）。一次性/不可泛化任务 → 登记「不沉淀理由」收场而非硬生成, old_silent_hits=1
+case-5 PASS 含区块且无登记 → [template-sense] warn; 无区块计划 → 零 [template-sense] 输出
+case-6 PASS selftest-registry.tsv 含本脚本登记行且 dep_anchors 覆盖 init/check-complete/critical-rules-template/kit/advisor
+case-7 PASS mini 档空类型 → mini-lite 产物带标记, 无感知区块、无 general 注释（CR P1-1 负例通过）
+case-8 PASS bugfix 后空类型重跑 → 产物标记仍 bugfix 且无感知区块（CR P1-2 负例通过）
+case-9 PASS Rule16 35/39 验收句保留; 34.1 三层; 研究前置/用户明确审核授权覆盖 kit/advisor/critical-rules-template
+Total: 9 PASS=8 FAIL=1

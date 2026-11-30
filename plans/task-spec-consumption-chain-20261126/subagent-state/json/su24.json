@@ -1,0 +1,1 @@
+{"id":"S24","phase":"P6","name":"dispatch pin 更新","executor":"Test Engineer","files":"skills/task-planner/scripts/selftest-dispatch.sh","verify":"派发块 CLI 生成与回执核验表断言同步","duration":"8min","granularity":"1f/40l/8min","parallel":"","escort_skills":[],"status":"pending"}

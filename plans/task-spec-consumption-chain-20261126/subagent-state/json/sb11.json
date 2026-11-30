@@ -1,0 +1,1 @@
+{"id":"SPEC-6","verbatim":"S-unit 粒度三值上限：step_max_files=2 / step_max_lines=100 / step_max_minutes=15","anchor":"skills/task-planner/config.json:510-513","rule":"每条 S-unit 粒度 Nf<=2 ∧ Nl<=100 ∧ Nmin<=15（本计划 27 行全实填）","sha":"1000e69e865363d2f3004c93dd6d9858ac379b0fac0b5ffa9d13996524a2874b"}

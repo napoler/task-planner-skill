@@ -1,0 +1,1 @@
+{"id":"PB3","item":"master selftest FAIL 集合","snapshot":"待 P1 由 run-selftests.sh --fresh 采集到 tmp/forensics/master-fail-set.txt","metric":"改后 FAIL 集合与基线 diff=0","ban":"禁止以跳过/缓存复用冒充零新增","status":"待执行期采集"}

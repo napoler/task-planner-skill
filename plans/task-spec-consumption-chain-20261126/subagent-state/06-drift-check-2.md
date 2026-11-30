@@ -1,0 +1,1 @@
+2026-11-26T? drift-check-2 | trigger=post-P2 | ALIGNED | evidence: plan P1/P2=complete, worktree diff=3 files(planctl.py,schema,check-spec-baseline.sh), check-dispatch.sh/config.json/hooks untouched, StoryLab dirty pre-existing(729) no task writes; scope within G1/G2/P1-P2 | 建议:继续P3

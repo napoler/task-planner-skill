@@ -1,0 +1,1 @@
+{"id":"S19","phase":"P5","name":"仓库 AGENTS 规则区间","executor":"executor","files":"AGENTS.md","verify":"Rules 1-113 区间与规范基线导航对齐，不改其他条款","duration":"5min","granularity":"1f/15l/5min","parallel":"","escort_skills":[],"status":"pending"}

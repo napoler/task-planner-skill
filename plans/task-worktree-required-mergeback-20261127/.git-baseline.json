@@ -1,0 +1,208 @@
+{
+  "schema": 1,
+  "task_id": "task-worktree-required-mergeback-20261127",
+  "repo_root": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-worktree-required-mergeback-20261127",
+  "mode": "worktree",
+  "baseline_ref": "refs/task-baseline/task-worktree-required-mergeback-20261127",
+  "baseline_sha": "e26f75756032a734bfa9a09b915124eaf6212345",
+  "baseline_tree": "cb140af88181d190a6f110a619ee1b6394b9754a",
+  "created_at": "2026-11-26T17:51:17Z",
+  "file_count": 5220,
+  "seed": "real-index-copy",
+  "late": true,
+  "mustkeep": {
+    "count": 0,
+    "empty": true,
+    "source": "lib"
+  },
+  "checkpoints": [],
+  "files": [],
+  "last_diff": {
+    "at": "2026-11-26T18:25:36Z",
+    "from_ref": "baseline",
+    "report": "/mnt/data/dev/task-planner-skill/plans/task-worktree-required-mergeback-20261127/.git-baseline-report.md",
+    "added": 0,
+    "modified": 2,
+    "deleted": 0,
+    "out_of_scope": 2,
+    "deleted_lines": 18,
+    "unresolved": 0,
+    "mustkeep_lost": 0,
+    "items": [
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "_wt_check_script=”$SCRIPT_DIR/check-worktree-required.sh”"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "if [ -x “$_wt_check_script” ] || [ -f “$_wt_check_script” ]; then"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "  _wt_delivery=”0”"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "  case “$abs_path” in"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "      _wt_delivery=”1”"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "      _wt_delivery=”0”"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "  _wt_out=”$(bash “$_wt_check_script” --files “$abs_path” --lines 3 --delivery “$_wt_delivery” --cwd “$ROOT” 2>&1 || true)”"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "  if printf '%s\\n' “$_wt_out” | grep -q '^REQUIRED worktree'; then"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "    echo “[PLAN-GUARD] [worktree-required] 🚫 需要在 git worktree 中进行隔离开发后再写入受管文件。” >&2"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "    echo “  Tool: $TOOL” >&2"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "    echo “  File: $FILE_PATH” >&2"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "    echo “  判定: $_wt_out” >&2"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "    echo “” >&2"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "    echo “  请先创建/进入 worktree（参考 skills/task-planner/references/worktree-isolation.md §2/§4），” >&2"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "    echo “  例如: git worktree add <project-root>/tmp/worktrees/<task-id> -b wt/<task-id> master” >&2"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/check-scope.sh",
+        "verbatim": "    echo “  若确属 AGENTS.md §11.5 豁免（纯非交付型且≤2行 trivial 等），需在计划中登记豁免理由后再操作。” >&2"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/selftest-deploy-all-skills.sh",
+        "verbatim": "    HOME=\"$HOME_DIR\" bash \"$FIXTURE_SCRIPT\" \"$WT\" --deploy 2>&1)\"; then"
+      },
+      {
+        "kind": "deleted",
+        "path": "skills/task-planner/scripts/selftest-deploy-all-skills.sh",
+        "verbatim": "    bash \"$FIXTURE_SCRIPT\" \"$WT\" --deploy 2>&1)\"; then"
+      }
+    ]
+  },
+  "disposal": [
+    {
+      "path": "skills/task-planner/scripts/check-scope.sh",
+      "state": "authorized",
+      "evidence": "decisions:D-6|用户原话:很有必要隔离在工作树才是最安全的",
+      "at": "2026-11-26T18:05:41Z",
+      "ok": true
+    }
+  ],
+  "auth_anchor": {
+    "at": "2026-11-26T18:05:41Z",
+    "decisions": [
+      {
+        "id": "D-1",
+        "text": "工作树判定依据=改动行数/影响面，不按文件扩展名；写作/小说等多行 Markdown 强制 worktree，仅≤2 行 trivial 可豁免 用户 2026-11-27 原话：写作任务不是一两行，隔离才安全；纯 markdown 不是豁免理由"
+      },
+      {
+        "id": "D-2",
+        "text": "任务完成必须主动 merge --no-ff 回 master 并 remove worktree + branch -d；主仓同范围脏文件时 STOP 报告，禁止静默搁置 用户原话：工作树结束却不合并导致搁置非常错误；正确是完成后主动合并"
+      },
+      {
+        "id": "D-3",
+        "text": "[template-select] 本计划选 general JSON 权威模板 task_plan.template.json，standard/L1 体量 规则+门+脚本改造属通用机制任务，非创作类模板；对齐 tier-consistency 与项目级模板登记要求"
+      },
+      {
+        "id": "D-4",
+        "text": "合并回收改为强制终验门：隔离任务必须 merge_back=merged(<commit>) + worktree remove + branch -d；smart-merge-back.sh 默认执行清理，仅在显式 --no-cleanup 时保留现场 用户原话：工作树结束却不合并导致搁置非常错误；Explore 证据 B1/B2/B4 显示现有门把保留当 PASS 且 check-complete 无强制门"
+      },
+      {
+        "id": "D-5",
+        "text": "PLAN TAMPERED 恢复方式=补录合法簿记与 Git 基线后 render+attest 重锁，不修改 D-1..D-4 裁决语义 实测 .plan-attestation 的 plan_sha256=4b9fd4bb 与 task_plan.md 当前哈希一致；state_sha256=6e7365c1 与 plan-state.json 当前 a1210e08 不一致，说明是上次锁定后通过 planctl 合法追加权威源，而非计划正文被篡改；按 Rule 51.7 登记决策再重锁，禁止改正文伪造一致"
+      },
+      {
+        "id": "D-6",
+        "text": "授权在隔离 worktree 内修复 check-scope.sh worktree-required 接线的 Unicode 弯引号：用等价 ASCII 双引号替换，门控语义不变；该删除行属收口复核缺陷修复而非范围删减 drift-checker 实证原接线不可执行；用户原话要求大改动必须在 worktree 隔离，接线失效直接破坏该安全诉求；修复后主仓 cwd 阻断/worktree cwd 放行均已实测"
+      }
+    ],
+    "userlog": [
+      "<用户任务需求或对话内容的逐字原文，禁转译/缩写/合并，多段则逐段续引用块>",
+      "<引用块续行：每段需求一行「>」，保持原文标点与措辞不变>",
+      "<模型对该条请求的整理理解，要点化 ≤10 行：任务对象/范围边界/验收期望/约束假设；理解演进时追加「### #N 理解镜像更正」新块注明改判要点与依据，禁改旧镜像块>",
+      "<!-- Rule 28.2.2（理解迭代草稿，粗稿非定稿）：可在本镜像或同号追加块中记录 3-4 轮要点——①原始指令锚 ②理解(目标/范围/约束/不做什么) ③思路与候选+歧义判定(无歧义则默认路径/有歧义则候选与推荐) ④大体方向；明确任务不因展示新增确认，歧义/多候选才确认；仍须以逐字原文为准，禁计划外承诺 -->",
+      "/task-planner 我发现当前的项目在解决纯markdown时候 恶意存在 导致没有使用工作树问题,但是实际  比如  写作 小说之类任务时候 也是巨大任务 而不可以只因为纯markdown 就抛弃工作树  , 这是严重的缺陷 工作树的存在目的就是为了避免大的修改时候互相干预 ,除非任务是只修改一两行 但是写作任务可不是一两行  很有必要隔离在工作树才是最安全的, 当前存在另一个缺陷  就是  比如 工作树结束后  却没有主动合并回到主分支导致 被搁置 这是非常错误的 正确的才是任务完成后主动合并 这非常有必要",
+      "缺陷①=工作树判定按文件类型（纯 Markdown）错误豁免，必须按改动量/影响面判定：写作/小说等多行/大任务强制 worktree，仅一两行 trivial 可豁免；缺陷②=任务完成后 worktree 被保留/搁置而非主动合并回主分支，必须在收尾流程强制合并+清理，冲突时 STOP 报告而非静默搁置。交付=规则+机器门+selftest 判别+真实合并闭环；实现须在 worktree 隔离，完成后合并回 master。"
+    ]
+  },
+  "preexisting_dirty": [
+    {
+      "path": "skills/task-planner/SKILL.md",
+      "blob": "c5c4d2c7ca9ed791ce2f398bddae597d99d48e21"
+    },
+    {
+      "path": "skills/task-planner/references/worktree-isolation.md",
+      "blob": "0f586006da1d216d01141cd8ecf9947dd43a0c63"
+    },
+    {
+      "path": "skills/task-planner/scripts/check-complete.sh",
+      "blob": "a0bfa888c94df8189d7c0faaa8a0832e38d29811"
+    },
+    {
+      "path": "skills/task-planner/scripts/check-scope.sh",
+      "blob": "45d4240df99cd072526db30cef86e7f10a423755"
+    },
+    {
+      "path": "skills/task-planner/scripts/selftest-registry.tsv",
+      "blob": "b1cf12ee26bca1ec15900bd4bc99dcf9b49cbbfa"
+    },
+    {
+      "path": "skills/task-planner/scripts/selftest-smart-merge.sh",
+      "blob": "223b4e0540d6411e53399758bbd11ec153357691"
+    },
+    {
+      "path": "skills/task-planner/scripts/smart-merge-back.sh",
+      "blob": "79a1a6d4e39e74467ec54a14061e4c5116efbfbe"
+    },
+    {
+      "path": "skills/task-planner/scripts/check-worktree-required.sh",
+      "blob": "be14144959f86416ddf956a0fd2280cab4eaefe3"
+    },
+    {
+      "path": "skills/task-planner/scripts/selftest-worktree-required.sh",
+      "blob": "185e63976eae943f350aed89dd46d8fbd417ec68"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+# VC-6 StoryLab 只读取证（2026-11-26 C4；原输出 /tmp/vc6-storylab-dryrun.txt，24-verifier.md:18 第一手）
+== planctl spec-scan --dry-run 四目标命中行 ==
+id=SRC-2 cls=must origin=agents path=AGENTS.md
+id=SRC-3 cls=must origin=asset path=docs/series/diaoyou-qingjiuwei/bible.md
+id=SRC-4 cls=must origin=asset path=docs/series/diaoyou-qingjiuwei/cards/collection-grid-map.md
+id=SRC-10 cls=must origin=convention path=docs/standards/creation-rules.md
+== dry-run 前后 StoryLab status 指纹 ==
+BEFORE_AFTER_FINGERPRINT_EQUAL rc=0

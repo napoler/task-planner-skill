@@ -1,0 +1,1 @@
+{"id":"S2","phase":"P2","name":"planctl spec-scan 扫描与 sidecar","executor":"general-coder","files":"skills/task-planner/scripts/planctl.py","verify":"spec-scan --dry-run 不落盘；--write 写 .spec-scan.json 与 findings 回执","duration":"12min","granularity":"1f/90l/12min","parallel":"","escort_skills":["/mnt/data/dev/task-planner-skill/skills/task-planner/SKILL.md"],"status":"pending"}

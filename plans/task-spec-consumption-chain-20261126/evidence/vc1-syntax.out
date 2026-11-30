@@ -1,0 +1,10 @@
+# VC-1 语法门第一手输出（2026-11-26 C4 复跑）
+worktree=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-spec-consumption-chain-20261126
+== bash -n (skills/task-planner/scripts/*.sh) ==
+BASH_N_FAIL=0
+== bash -n (changed task-dispatch check-subagent-return.sh) ==
+OK check-subagent-return.sh
+== py_compile ==
+PYCOMPILE_OK
+== json.tool config ==
+JSON_OK

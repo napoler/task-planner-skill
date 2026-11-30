@@ -1,0 +1,1 @@
+{"id":"F4","phase":"P4","mode":"hook 回放块超长（>8 行）","severity":5,"occurrence":3,"detection":4,"rpn":60,"fallback":"回放块只放一行摘要 + 路径；采用 sed 行数断言守护，超限回退为路径引用"}

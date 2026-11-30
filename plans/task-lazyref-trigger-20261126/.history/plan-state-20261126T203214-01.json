@@ -1,0 +1,1117 @@
+{
+  "schema_version": 1,
+  "task_id": "task-lazyref-trigger-20261126",
+  "plan_tier": "standard",
+  "execution_lane": "L1",
+  "created_at": "2026-11-26T10:29:08Z",
+  "updated_at": "2026-11-26T12:30:36Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "用户原话：惰性引入的文件没有能够在有效执行任务期间被引入；希望制定规范要求所有技能对惰性文件引入做优化，提供更有效的简介或触发关键词",
+      "type": "目标",
+      "vc": [
+        "VC1",
+        "VC4"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R2",
+      "text": "用户裁决（D1 评审批评）：触发条件写在惰性文件内部无意义——文件自身不被加载就永远不可见；触发判定信息必须挂常载面（SKILL.md 入口）",
+      "type": "目标",
+      "vc": [
+        "VC1",
+        "VC7"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R3",
+      "text": "项目铁律 AGENTS.md §2.6：第一交付物=通用机制（条款+机器门+selftest+部署位实测+通用面三问），禁单一任务特化",
+      "type": "手段",
+      "vc": [
+        "VC2",
+        "VC3",
+        "VC5",
+        "VC6"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R4",
+      "text": "用户已批准形态（AskUserQuestion D1）：修正版全量 enforce（常载面判定原则+四判定门 fail-closed）+存量修复+部署闭环",
+      "type": "手段",
+      "vc": [
+        "VC2",
+        "VC3",
+        "VC4",
+        "VC5",
+        "VC6"
+      ],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "Rule 116 惰性文件引入规范落地：core critical-rules.md ### 116（116.1 常载面判定原则+116.3 四判定门）+discipline 卫星接线指针+规则索引区间更新至 1-116",
+      "evidence": "VC1",
+      "tags": []
+    },
+    {
+      "id": "G2",
+      "text": "机器门 check-lazy-refs.sh 上线：L1 路径存在/L2 常载面触发标记/L3 简介存在/L4 可达性，fail-closed enforce+fixtures+selftest 含 mutation 判别",
+      "evidence": "VC2 VC3",
+      "tags": []
+    },
+    {
+      "id": "G3",
+      "text": "存量修复完成：census 66 指针（50 缺触发/36 缺简介）逐条补触发+简介；D2 死文件收编（longform-continuity-methodology.md 等常载面零指针文件）；门实跑 0 FAIL",
+      "evidence": "VC4 VC7",
+      "tags": []
+    },
+    {
+      "id": "G4",
+      "text": "部署闭环：install 后四位 verify 对账 diff=0、部署位跑门 PASS、全量 selftest 回归零新增 FAIL",
+      "evidence": "VC5 VC6",
+      "tags": []
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC1",
+      "criterion": "core critical-rules.md 存在 ### 116 且含 116.1 常载面判定原则与 116.3 四判定门条款；discipline 卫星存在引用 core Rule 116 的接线指针条款；SKILL.md 规则索引行区间更新至 1-116；SPEC-1/SPEC-2 声明源已按处置行消费（AGENTS.md 仅区间行级更新、CLAUDE.md 零改动）",
+      "command": "grep -n \"### 116\" skills/task-planner/references/critical-rules.md 与 grep -n \"core Rule 116\" skills/task-discipline/references/critical-rules-discipline.md 与 grep -n \"1-116\" skills/task-planner/SKILL.md 三者各命中 ≥1；git diff master...wt 分支仅三文件区间行级差异",
+      "status": "pending",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC2",
+      "criterion": "门四判定实弹：合格 fixture PASS rc=0；缺触发/死路径/不可达 fixture 各自 FAIL rc=1；默认 enforce（非 warn）",
+      "command": "在 selftest 沙箱 fixtures 上实跑 bash skills/task-planner/scripts/check-lazy-refs.sh --root <fixture 各形态>，逐形态核对 rc 与 [lazyref] 输出",
+      "status": "pass",
+      "evidence": "selftest 沙箱四形态实跑 good rc=0/missing-trigger rc=1/dead-path rc=1/unreachable rc=1/exempt rc=0+mutation 判别 PASS；主进程亲跑复核",
+      "tags": []
+    },
+    {
+      "id": "VC3",
+      "criterion": "selftest-lazy-refs.sh 全 PASS，且含 mutation 判别：删除合格 fixture 的触发标记后门必须转 FAIL（防判据可骗）",
+      "command": "bash skills/task-planner/scripts/selftest-lazy-refs.sh，退出码 0 且输出含 mutation 判别 PASS",
+      "status": "pass",
+      "evidence": "selftest 20 PASS=20 FAIL=0 rc=0（含 LR-18/19/20 文案二分断言+mutation 判别）；主进程亲跑复核",
+      "tags": []
+    },
+    {
+      "id": "VC4",
+      "criterion": "存量修复后对真实 skills 树实跑门：0 FAIL；L4 不可达清单=0",
+      "command": "bash skills/task-planner/scripts/check-lazy-refs.sh --root skills；rc=0 且输出 0 fail",
+      "status": "pass",
+      "evidence": "门真树终态 172 pass/0 fail rc=0（主进程实跑 worktree skills 树）；L1-L4 全绿；exempt=0",
+      "tags": []
+    },
+    {
+      "id": "VC5",
+      "criterion": "部署后各部署位 verify 对账 diff=0，且在部署位实跑门 PASS（部署位形态实测）",
+      "command": "部署同步后 TASK_PLANNER_ROOT=<部署位> bash <部署位>/task-planner/lib/verify.sh 对账；部署位跑 check-lazy-refs.sh rc=0",
+      "status": "pending",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC6",
+      "criterion": "全量 selftest 回归 FAIL 集与改动前基线一致（零新增 FAIL）；出现 FAIL 时与 master 对照归因",
+      "command": "bash skills/task-planner/scripts/run-selftests.sh；FAIL 清单与基线差集=空",
+      "status": "pending",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC7",
+      "criterion": "判例回放：longform-continuity-methodology.md 在 task-planner/SKILL.md 常载面获得带触发指针行，L4 判定对该文件由不可达转可达",
+      "command": "grep -n \"longform-continuity-methodology\" skills/task-planner/SKILL.md 命中且同行含 触发：；门输出不可达清单不含该文件",
+      "status": "pass",
+      "evidence": "SKILL.md:16/:323 两处指针行含 触发：；门 L4 reachable 含该文件；用户批评形态真数据回放闭环",
+      "tags": []
+    }
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "status": "complete",
+      "name": "计划锁定+worktree 隔离区创建",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-11-26T10:46:27Z"
+    },
+    {
+      "id": "P2",
+      "status": "in_progress",
+      "name": "Rule 116 条款落地（core ### 116+discipline 接线+区间更新）",
+      "s_units": [],
+      "v_checks": [
+        "VC1"
+      ],
+      "tags": [],
+      "started": "2026-11-26T11:18:15Z"
+    },
+    {
+      "id": "P3",
+      "status": "in_progress",
+      "name": "机器门 check-lazy-refs.sh+fixtures+selftest（L1-L4 fail-closed）",
+      "s_units": [],
+      "v_checks": [
+        "VC2",
+        "VC3"
+      ],
+      "tags": [],
+      "started": "2026-11-26T11:18:37Z"
+    },
+    {
+      "id": "P4",
+      "status": "in_progress",
+      "name": "存量修复 66 指针+死文件收编+过时引用纠正",
+      "s_units": [],
+      "v_checks": [
+        "VC4",
+        "VC7"
+      ],
+      "tags": [],
+      "started": "2026-11-26T11:18:38Z"
+    },
+    {
+      "id": "P5",
+      "status": "pending",
+      "name": "部署四位+verify 对账+部署位跑门+全量回归",
+      "s_units": [],
+      "v_checks": [
+        "VC5",
+        "VC6"
+      ],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P6",
+      "status": "pending",
+      "name": "merge back master+清理 worktree+归档+簿记",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-1",
+      "source": "主进程判定式实测+grep 普查",
+      "tags": [
+        "lazyref",
+        "census"
+      ],
+      "text": "调研确认问题存在：①初版判定式实测 skills/**.md 惰性指针行（按需加载/按需 Read/详见/需要时读/需要时加载）缺触发标记者 85 条；②早期口径 43 条指针行同行含触发条件者为 0；③活判例=discipline critical-rules-discipline.md:711 交叉引用仍写 core Rule 114（核心已改号 115），指针过时致惰性加载找不到权威语义；④目标形态先例=用户宪法 AGENTS.md 惰性指针均带「；触发：」标记，skills 源内 0 处遵循；⑤新条款编号定 Rule 116（114=discipline 卫星已占、115=core 声明源消费已占、116 实测未占用）"
+    },
+    {
+      "id": "F-2",
+      "source": "census 子代理普查+主进程复核",
+      "tags": [
+        "lazyref",
+        "census"
+      ],
+      "text": "census 明细落盘 research/lazyref-inventory.md（119 行，已 Read 验证存在）：指针总数 66｜有简介 30｜有触发 16｜三要素齐备 13｜死路径 0｜无触发 50（76%）。缺口 top3：task-planner 39/49、plan-cost-guard 3/3、task-dispatch 3/3。主进程复核新增 D2 类实锤：task-planner/references/longform-continuity-methodology.md 在 SKILL.md 常载面提及 0 次=不可达死文件。缺陷两分类：D1 有指针无触发（85 行形态）、D2 常载面零指针（结构性不可达）。"
+    },
+    {
+      "id": "F-3",
+      "source": "用户裁决 2026-11-26（AskUserQuestion 答复原话意涵）",
+      "tags": [
+        "lazyref",
+        "user-ruling",
+        "architecture"
+      ],
+      "text": "用户批评成立：触发条件写在惰性文件内部=无意义——该文件自身不被加载，内部触发描述永远不可见（「这个文件根本都不知道什么时候需要加载，如果这个文件都不加载，如何确保里面的事例会被加载」）。设计修正：触发判定信息必须挂常载面（技能 SKILL.md 入口=执行期必经判定点）；惰性文件内部描述降级为二级导航；机器门必须含 L4 可达性判定（每个惰性文件须有来自 SKILL.md 的带触发指针，否则=不可达 FAIL）。"
+    },
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=27 must=2 ref=25 at=2026-11-26T10:45:13Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F-4",
+      "source": "check-lazy-refs.sh 真树首跑+decision-arbiter 更正 2026-11-26",
+      "tags": [
+        "lazyref",
+        "gate-first-run",
+        "arbiter-corrected"
+      ],
+      "text": "门首跑 52 FAIL 更正后分桶：21 处门 L1 误报（已由 B 续单校准清零，selftest 17/17）；31 处=既有指针行缺同行 触发： 标记（arbiter 逐条 grep 证实 31/31 在自家 SKILL.md 已有指针行、文件全存在；门文案把零指针与缺触发两态合并为一句——门文案二分列 B 续单 C3 条件）；此前「常载面零指针死文件」表述不成立，予以更正。修复口径=既有行内补标记（Rule 116.2 形态），禁新增重复指针行、禁 lazyref-exempt 清账"
+    }
+  ],
+  "audits": [],
+  "delegations": [
+    {
+      "id": "DEL-1",
+      "agent": "executor(A)",
+      "scope": "S2+S3+S4: core ### 116 + discipline 接线 + AGENTS.md 区间行",
+      "status": "done",
+      "tags": [
+        "lazyref",
+        "verified-on-disk",
+        "residue:116.0-116.1 尾部重复短语+AGENTS 注释归属待微修"
+      ]
+    },
+    {
+      "id": "DEL-2",
+      "agent": "executor(B)",
+      "scope": "S5+S6: check-lazy-refs.sh + selftest-lazy-refs.sh + run-selftests 注册",
+      "status": "done",
+      "tags": [
+        "lazyref",
+        "verified-main-rerun-13-13"
+      ]
+    },
+    {
+      "id": "DEL-3",
+      "agent": "executor(C1)",
+      "scope": "S7-S10: task-planner 面 census 修复（7 文件）",
+      "status": "done",
+      "tags": [
+        "lazyref",
+        "verified-on-disk",
+        "39-gap-rows-closed"
+      ]
+    },
+    {
+      "id": "DEL-4",
+      "agent": "executor(C2)",
+      "scope": "S11: 六卫星技能 census 修复",
+      "status": "done",
+      "tags": [
+        "lazyref",
+        "verified-on-disk"
+      ]
+    }
+  ],
+  "tags": [],
+  "template_ref": "skills/task-planner/templates/json/task_plan.template.json",
+  "template_doc": {
+    "schema_version": 1,
+    "meta": {
+      "template_type": "mini-lite",
+      "name": "轻量任务",
+      "summary": "轻量任务（≤5 文件（缺省 mini 缺省档；task-perf-default-mini 2026-11-24）且≤15min 且单模块），跳过中/重仪式区块，单 Phase 实施加验收合一。",
+      "scenarios": [
+        "轻量任务",
+        "单文件小改",
+        "快修/微调",
+        "15 分钟内小任务",
+        "白名单内免派发任务"
+      ],
+      "features": [
+        "Goal",
+        "Verification Contract",
+        "执行范围限制",
+        "单 Phase 实施加验收合一",
+        "Subagent Handoff 表"
+      ],
+      "lineage": {
+        "level": "derived",
+        "parent": "../task_plan.md",
+        "base": "../task_plan.md",
+        "spec_version": 1,
+        "pruned": [],
+        "pruned_reason": ""
+      }
+    },
+    "sections": [
+      {
+        "id": "sec-goal",
+        "anchor": "## Goal",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "goals",
+          "renderer": "goal_statement"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-spec-baseline",
+        "anchor": "## 🔒 规范基线（Rule 51.15 — 全档位必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "spec_id",
+              "约束原文(verbatim)",
+              "来源锚(path:line)",
+              "双向判定式",
+              "来源 sha256"
+            ],
+            "rows": [
+              [
+                "<SPEC-ID>",
+                "<约束原文>",
+                "<来源锚 path:line>",
+                "<上下界齐全的判定式，如 4s≤单镜≤12s>",
+                "<sha256 或 n/a(文本片段)>"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "填写规则（全档位必填）：无候选写 `none-justified（理由）`，禁留空；区间型硬约束的双向判定式必须同时写上下界（如 `4s≤单镜≤12s`），禁单边；登记后任何放宽/删除须按 Rule 51.15 STOP→用户授权→Decisions Made 登记→重锁 attest。"
+          }
+        ]
+      },
+      {
+        "id": "sec-vc",
+        "anchor": "## ✅ Verification Contract",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "vcs",
+          "renderer": "vc_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-scope-limits",
+        "anchor": "## ⚠️ 执行范围限制",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "scope_limits",
+          "renderer": "scope_limits_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-phases",
+        "anchor": "## Phases（固定 1：实施+验收合一，[task-v094 T-B2]；3-File 双条件在本 Phase 照常一次，Rule 19.2 降档）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "phases",
+          "renderer": "phases_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-handoff",
+        "anchor": "## 🔗 Subagent Handoff 登记表（Rule 22.5）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "#",
+              "subagent_type",
+              "任务目标(≤1 句)",
+              "状态",
+              "结论摘要",
+              "checkpoint 路径"
+            ],
+            "rows": [
+              [
+                "1",
+                "（派发时填写；全程主进程填「无」）",
+                "",
+                "pending",
+                "",
+                ""
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-s06",
+        "anchor": "## 🧩 输出示例与格式契约（Rule 113 · 极简档）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 本档至少 1 条：完整示例 + 同结构模板（字段可最小化，但结构必须真实可模仿）。\n- 交付物 / 格式：article.json / JSON\n- 完整示例：`{\"title\":\"示例标题\",\"count\":3}`\n- 可复用模板：`{\"title\":\"<TITLE>\",\"count\":<INT>}`\n- 对应 VC：VC-1"
+          }
+        ]
+      }
+    ]
+  },
+  "template_checks": [],
+  "decisions": [
+    {
+      "id": "D-1",
+      "decision": "计划档位保持 init auto-tier=mini（6 Phase 用 phases 承载，S-unit 粒度由派发契约携带；超时由 hook 自动升级 standard）",
+      "rationale": "规避 standard 档 attest S-unit 硬门；检查面由 hook 按超时自动恢复"
+    },
+    {
+      "id": "D-2",
+      "decision": "L4 可达性判定面=各技能 references/**/*.md；templates/scripts/config 豁免（机器路由消费非 agent 惰性 Read），豁免以 116.3 条款文本声明",
+      "rationale": "避免误伤模板族与脚本调用面；与 census 口径一致"
+    },
+    {
+      "id": "TU-1",
+      "decision": "[tier-upgrade] 运行 16 分钟，触发原因：步骤门：findings/research（软阈值 15min / 硬阈值 45min），自动升级 standard 检查面",
+      "rationale": "用户 2026-11-24/25 裁决：软阈值15min须联合步骤门(phase complete/findings/delegations) 或 硬阈值45min兜底，零主观判断"
+    },
+    {
+      "id": "D-3",
+      "decision": "tier-consistency 修复口径：planctl set 切 template_ref=task_plan.template.json+type=general+lane L1；template_doc 内嵌对象保留 mini-lite 结构（render 语义视图已由 phases/VC/s_units 数据驱动，嵌入对象仅影响骨架段注释，不影响门判定面；直写 state 违反 planctl 唯一写入口故不走）",
+      "rationale": "hook 升档不迁移 template 三件套=平台缝隙；P0 写入口纪律优先，登记分歧面"
+    },
+    {
+      "id": "D-4",
+      "decision": "[template-select] 选 general 模板理由：本任务为通用机制改造（规则条款+门脚本+存量行级修复），非创作类任务；项目模板族（创作模板）不适用",
+      "rationale": "check-tier-consistency 项目模板存在性提示的豁免锚（Rule 34.1/38.1）"
+    },
+    {
+      "id": "D-5",
+      "decision": "[audit-converge] decision-arbiter 终裁 2026-11-26=APPROVE 附放行条件：①audit-cap 拦截真根因=主会话 cwd 迁入 worktree 致 resolve-plan-dir.sh 解析到 worktree 携带的无关历史计划 task-two-stage-fix-20261124（其 2 REJECTED 触发 cap），非守卫计数缺陷、守卫归因修正已登记 F-4；cwd 已恢复主仓根并验证解析归位 ②D 批次按纠偏契约派发（31 处=既有指针行内补触发标记，禁新增行/禁 exempt）③P5 入场条件=VC4/VC7 worktree 实证+门文案二分落地。遗留清单：①hook 计划解析根跟随 cwd=通用缝隙（另立任务）②Rule 116.5 案例细节入条款正文与 AGENTS §2.6 张力（终验 critic 过）③DEL-1 残留（116.0/116.1 尾部重复短语+AGENTS skill-fix 注释归属）待微修批次",
+      "rationale": "裁决全文见 subagent 会话消息；按条件逐项执行中"
+    }
+  ],
+  "spec_baseline": [
+    {
+      "id": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "AGENTS.md:29",
+      "rule": "AGENTS.md 改动行可 diff 追溯且逐字保留用户裁决原话（§2.5/§2.6 区间行更新），diff 行数 ≤5 且不动其它区块",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "4c664ee58c74",
+      "dimension": "",
+      "disposition": "must",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "CLAUDE.md:1",
+      "rule": "CLAUDE.md 未动（本任务零 CLAUDE.md 改动）；终验 diff 对账无 CLAUDE.md 差异行",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "7b4f8ef5a526",
+      "dimension": "",
+      "disposition": "must",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-3",
+      "verbatim": ".zcode/plan-templates/README.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "de0171ab28d0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-4",
+      "verbatim": ".zcode/plan-templates/knowledge-brief.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-5",
+      "verbatim": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "33b903318d6b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-6",
+      "verbatim": "CHANGELOG.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7230e1afb0c7",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-7",
+      "verbatim": "CONTRIBUTING_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3f7004d3c7ec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-8",
+      "verbatim": "INSTALL_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e82fdcf72ecb",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-9",
+      "verbatim": "README_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1c563a6dc0df",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-10",
+      "verbatim": "RETRIEVAL_EXCLUDE.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-11",
+      "verbatim": "examples/json-template-upgrade/review.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-12",
+      "verbatim": "plans/INDEX.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1947043a2764",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-13",
+      "verbatim": "plans/task-lazyref-trigger-20261126/findings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c9cb0281e3f4",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-14",
+      "verbatim": "plans/task-lazyref-trigger-20261126/knowledge-brief.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "00456b67cd36",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-15",
+      "verbatim": "plans/task-lazyref-trigger-20261126/notepad-learnings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "539a29c6f9ae",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-16",
+      "verbatim": "plans/task-lazyref-trigger-20261126/plan-state.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "75dd1119d049",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-17",
+      "verbatim": "plans/task-lazyref-trigger-20261126/task_plan.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7d6013aab047",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-18",
+      "verbatim": "plans/task-lazyref-trigger-20261126/verification.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4f95c4628ac1",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-19",
+      "verbatim": "progress.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-20",
+      "verbatim": "skills/plan-cost-guard/references/billing.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "fd4fdc3216ff",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-21",
+      "verbatim": "skills/task-planner/config.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1000e69e8653",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-22",
+      "verbatim": "skills/task-planner/install.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "31c956745fa3",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-23",
+      "verbatim": "skills/task-planner/lib/verify.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e986626c1bdc",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-24",
+      "verbatim": "skills/task-planner/references/critical-rules.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "79b5071f4531",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-25",
+      "verbatim": "skills/task-planner/scripts/check-drift.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-26",
+      "verbatim": "skills/task-planner/scripts/run-selftests.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c238ef9dbf86",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-27",
+      "verbatim": "skills/task-planner/scripts/session-catchup.ts",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SPEC-1",
+      "src": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "AGENTS.md:29",
+      "rule": "AGENTS.md 改动行可 diff 追溯且逐字保留用户裁决原话（§2.5/§2.6 区间行更新），diff 行数 ≤5 且不动其它区块",
+      "sha": "4c664ee58c74",
+      "kind": "",
+      "check": "",
+      "applies": "S2,S3,S4,S5,S6,S7,S8,S9,S10,S11",
+      "result": "",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": "",
+      "dimension": "",
+      "tags": []
+    },
+    {
+      "id": "SPEC-2",
+      "src": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "CLAUDE.md:1",
+      "rule": "CLAUDE.md未动；终验 diff 对账无 CLAUDE.md 差异行",
+      "sha": "7b4f8ef5a526",
+      "kind": "",
+      "check": "",
+      "applies": "S2,S3,S4,S5,S6,S7,S8,S9,S10,S11",
+      "result": "",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": "",
+      "dimension": "",
+      "tags": []
+    }
+  ],
+  "output_examples": [
+    {
+      "id": "OE-1",
+      "deliverable": "惰性指针规范形态",
+      "format": "Markdown",
+      "example": "# 惰性指针规范形态 — 完整示例（Rule 113.2 example 件）\n\n## OE-1 修复后指针行实物（真实文件 skills/task-planner/SKILL.md:60 的目标形态，D1 批准）\n\n```\n  → 详细步骤/表格/示例按需 Read references/plan-workflow-details.md §template-catalog；触发：制作/审计计划需要模板选型细则、template-catalog 操作或 JSON 模板 SOP 时；关键词：模板选型 template-catalog 变体 render JSON\n```\n\n## OE-2 死文件收编指针行（D2 类实锤判例文件，修复后形态）\n\n```\n- 长篇连续性方法论（T1-T5 应用于长文/连载创作）→ 详见 references/longform-continuity-methodology.md；触发：长篇/连载/多章节内容创作任务需要创作连续性方法论支撑时；关键词：长篇 连载 章节 连续性 方法论\n```\n\n## OE-3 机器门输出形态（L4 可达性 FAIL 真实输出，2026-11-26 实测）\n\n```\n[lazyref] FAIL [L4] skills/task-planner/SKILL.md 未指向 references/longform-continuity-methodology.md（常载面零指针=不可达死文件）\n[lazyref] summary: N pass / 1 fail, rc=1\n```\n",
+      "template": "# 惰性指针规范形态 — 同结构占位模板（Rule 113.2 template 件）\n\n行内形态：\n\n```\n<原语义>（按需加载）→ 详见 <路径>；触发：<何时必须加载的场景条件句>；关键词：<3-6 个可 grep 触发词>\n```\n\n表格形态：\n\n```\n| 路径 | 一句话简介 | 触发条件+关键词 |\n|---|---|---|\n| `<路径>` | <说明该文件是什么/解决什么> | <场景条件句>；关键词：w1 w2 w3 |\n```\n\n判定口径（机器门 L1-L4）：\n\n```\nL1 路径存在：指针行提取路径 → test -f（多基解析：技能根/文件目录/仓根）\nL2 触发标记：SKILL.md 常载面指针行含 `触发：` token（全角/半角冒号均认）\nL3 简介存在：行内剥离路径与触发段后实质描述字符 ≥6\nL4 可达性：references/**/*.md 惰性文件须有来自同技能 SKILL.md 的带触发指针；无 = 不可达死文件 FAIL\n```\n\nL4 判定面=references/**（templates/scripts/config=机器路由豁免，116.3 条款声明）。\n合格=rc 0；缺触发/死路径/不可达=各自 rc 1。\n",
+      "vc_refs": [
+        "VC7"
+      ],
+      "tags": []
+    },
+    {
+      "id": "OE-2",
+      "deliverable": "惰性指针普查明细",
+      "format": "Markdown表格",
+      "example": "# 惰性引入指针普查清单（lazyref-inventory）\n\n> 普查日期：2026-11-26 ｜ 分析对象：`/mnt/data/dev/task-planner-skill/skills/` 下全部 `*.md`\n> 口径：排除 `review-library/`、`*/.backup/*`、`.git`、`node_modules`；排除纯文件清单（无按需语义）、install 链路清单、脚本调用、指向本文件章节的跳转、glob 通配、运行时产物（plans 下生成文件）与元说明自指行。\n> 惰性指针判定：指向**另一文件**、语义为按需/延后读取（含「按需 Read / 详见 / → 见 / 需要时读 / 触发时加载」等标记）的行。\n\n## 一、汇总统计\n\n| 指标 | 数值 |\n|---|---|\n| 指针总数 | 66 |\n| 有简介（③） | 30 |\n| 有触发（④） | 16 |\n| 三要素齐备（③④⑤，死路径不计齐备） | 13 |\n| 死路径（⑤，仓库内不可定位） | 0 |\n| 无简介 | 36 |\n| 无触发 | 50 |\n\n### 按技能分组缺口排序（缺口 = 三要素不齐备数）top5\n\n| 排名 | 技能 | 指针总数 | 有简介 | 有触发 | 齐备 | 缺口 |\n|---|---|---|---|---|---|---|\n| 1 | task-planner | 49 | 17 | 12 | 10 | 39 |\n| 2 | plan-cost-guard | 3 | 1 | 0 | 0 | 3 |\n| 3 | task-dispatch | 3 | 3 | 0 | 0 | 3 |\n| 4 | task-discipline | 4 | 3 | 3 | 2 | 2 |\n| 5 | plan-resume | 3 | 2 | 1 | 1 | 2 |\n\n### 全技能缺口一览（完整）\n\n| 技能 | 指针总数 | 有简介 | 有触发 | 齐备 | 缺口 |\n|---|---|---|---|---|---|\n| task-planner | 49 | 17 | 12 | 10 | 39 |\n| plan-cost-guard | 3 | 1 | 0 | 0 | 3 |\n| task-dispatch | 3 | 3 | 0 | 0 | 3 |\n| task-discipline | 4 | 3 | 3 | 2 | 2 |\n| plan-resume | 3 | 2 | 1 | 1 | 2 |\n| plan-template-kit | 2 | 2 | 0 | 0 | 2 |\n| progress-tracker | 1 | 1 | 0 | 0 | 1 |\n| todo-skill | 1 | 1 | 0 | 0 | 1 |\n\n## 二、逐条明细（一行一指针）\n\n| ①源文件:行号 | ②目标路径 | ③简介 | ④触发 | ⑤存在 | ⑥形态 |\n|---|---|---|---|---|---|\n| skills/plan-cost-guard/references/cost_log.md:7 | references/cost-control.md ; ../../task-planner/references/critical-rules.md | 无 | 无 | 是 | 散文行 |\n| skills/plan-cost-guard/references/billing.md:35 | references/cost-control.md（完整成本控制策略） | 有 | 无 | 是 | 散文行 |\n| skills/plan-cost-guard/references/critical-rules-cost.md:9 | cost-control.md | 无 | 无 | 是 | 散文行 |\n| skills/plan-resume/references/critical-rules-resume.md:8 | plan-resume SKILL.md §7（自主推进模式） | 有 | 有 | 是 | 散文行 |\n| skills/plan-resume/SKILL.md:16 | references/autonomous-resume-detail.md | 无 | 无 | 是 | 散文行 |\n| skills/plan-resume/SKILL.md:85 | references/autonomous-resume-detail.md | 有 | 无 | 是 | 区块标题 |\n| skills/progress-tracker/references/critical-rules-progress.md:16 | ../../plan-collab-router/references/skill-collaboration.md | 有 | 无 | 是 | 散文行 |\n| skills/plan-template-kit/references/template-guide.md:92 | references/template-mapping.md（决策树） | 有 | 无 | 是 | 散文行 |\n| skills/plan-template-kit/references/template-guide.md:203 | references/template-mapping.md §7.1 | 有 | 无 | 是 | 列表行 |\n| skills/task-dispatch/references/critical-rules-dispatch.md:14 | SKILL.md §代码编辑强制隔离 | 有 | 无 | 是 | 散文行 |\n| skills/task-dispatch/references/critical-rules-dispatch.md:49 | SKILL.md §子代理路由与模型分级 / §超时与失败兜底 | 有 | 无 | 是 | 散文行 |\n| skills/task-dispatch/references/dispatch-examples.md:28 | templates/subagent_dispatch.md §7 ; references/critical-rules.md 22.4b | 有 | 无 | 是 | 散文行 |\n| skills/task-discipline/references/critical-rules-discipline.md:16 | reference.md §三击协议（跨技能→task-planner） | 有 | 无 | 是 | 散文行 |\n| skills/task-discipline/references/critical-rules-discipline.md:19 | SKILL.md §用户新指令处理 | 有 | 有 | 是 | 散文行 |\n| skills/task-discipline/references/critical-rules-discipline.md:31 | reference.md §Chain Handoff Contract（跨技能→task-planner） | 有 | 有 | 是 | 散文行 |\n| skills/task-discipline/references/critical-rules-discipline.md:34 | references/batch-quality-gate.md | 无 | 有 | 是 | 散文行 |\n| skills/task-planner/templates/batch_report.md:5 | ../task-discipline/references/batch-quality-gate.md §三/§四 | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/templates/subagent_dispatch.md:2 | ../task-dispatch/references/dispatch-examples.md | 有 | 无 | 是 | 散文行 |\n| skills/todo-skill/WORKFLOW.md:35 | SKILL.md §工作流 | 有 | 无 | 是 | 散文行 |\n| skills/task-planner/companion/agents/plan-writer.md:22 | SKILL.md §任务模板库 | 有 | 无 | 是 | 散文行 |\n| skills/task-planner/companion/agents/plan-writer.md:105 | references/batch-quality-gate.md（跨技能→task-discipline） | 无 | 有 | 是 | 散文行 |\n| skills/task-planner/README.md:224 | INSTALL.md | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/README.md:282 | INSTALL.md §5 故障排查 | 有 | 无 | 是 | 散文行 |\n| skills/task-planner/docs/ARCHITECTURE.md:80 | ../../plan-template-advisor/（技能目录） | 有 | 无 | 是（目录，非文件） | 散文行 |\n| skills/task-planner/references/plan-workflow-details.md:73 | references/spec-mode.md §2/§1b/§5 | 有 | 有 | 是 | 列表行 |\n| skills/task-planner/references/plan-workflow-details.md:121 | task-discipline/references/critical-rules-discipline.md Rule 74.7（跨技能） | 有 | 有 | 是 | 列表行 |\n| skills/task-planner/templates/task_plan.md:138 | SKILL.md | 无 | 有 | 是 | 散文行 |\n| skills/task-planner/templates/task_plan.md:500 | {{TASK_PLANNER_ROOT}}/references/worktree-isolation.md | 有 | 无 | 是 | 散文行 |\n| skills/task-planner/templates/task_plan.md:536 | {{TASK_PLANNER_ROOT}}/references/todo-sync.md | 有 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:21 | references/plan-workflow-details.md | 有 | 无 | 是 | 列表行 |\n| skills/task-planner/SKILL.md:60 | references/plan-workflow-details.md §template-catalog | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:64 | references/critical-rules.md Rule 112 | 有 | 有 | 是 | 列表行 |\n| skills/task-planner/SKILL.md:67 | references/plan-workflow-details.md §init-delegation | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:72 | references/plan-workflow-details.md §conflict-isolation-options | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:79 | references/plan-workflow-details.md §audit-gate-details | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:82 | verification-gate/SKILL.md（卫星技能） | 有 | 有 | 是 | 列表行 |\n| skills/task-planner/SKILL.md:84 | references/plan-workflow-details.md §plan-confirm-alignment | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:93 | references/plan-workflow-details.md §methodology-t1-t5 | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:97 | references/plan-workflow-details.md §shared-tracker-options | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:104 | references/plan-workflow-details.md §execution-agent-quickref | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:111 | references/plan-workflow-details.md §change-type-compliance-gate | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:113 | references/plan-workflow-details.md §agent-failure-ledger-details | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:121 | references/plan-workflow-details.md §phase-context-recall | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:130 | references/plan-workflow-details.md §drift-check-options | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:136 | references/plan-workflow-details.md §final-verification-mechanical | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:139 | references/critical-rules.md Rule 81 | 有 | 有 | 是 | 列表行 |\n| skills/task-planner/SKILL.md:152 | references/plan-workflow-details.md §final-verification-options | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:158 | references/plan-workflow-details.md §output-mapping-table | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:161 | references/plan-workflow-details.md §read-write-matrix | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:166 | references/plan-workflow-details.md §compliance-table-a | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:185 | references/todo-sync.md | 有 | 有 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:191 | references/plan-workflow-details.md §inbound-instruction-screen | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:202 | references/plan-workflow-details.md §intent-switch-templates | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:210 | references/worktree-isolation.md | 有 | 有 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:214 | references/plan-workflow-details.md §complaint-protocol-a | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:216 | references/plan-workflow-details.md §complaint-protocol-b | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:239 | references/plan-workflow-details.md §critical-rules-summary-a | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:245 | references/critical-rules.md Rule 81 | 有 | 有 | 是 | 列表行 |\n| skills/task-planner/SKILL.md:250 | ../verification-gate/references/critical-rules-verification.md Rule 84.4 | 有 | 有 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:255 | ../verification-gate/references/critical-rules-verification.md Rule 84.3 | 有 | 有 | 是 | 列表行 |\n| skills/task-planner/SKILL.md:291 | references/plan-workflow-details.md §planctl-json-examples | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:297 | references/plan-workflow-details.md §planctl-four-piece | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:312 | references/plan-workflow-details.md §script-index | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:317 | references/plan-workflow-details.md §references-table | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:319 | references/plan-workflow-details.md §references-table | 无 | 无 | 是 | 散文行 |\n| skills/task-planner/SKILL.md:321 | references/plan-workflow-details.md §references-table | 无 | 无 | 是 | 散文行 |\n\n## 三、判定说明与不确定性\n\n- ⑤存在性：按「相对当前技能根 → 仓库根全局定位」综合实测（test -f）。标记「是（跨技能）」者为省略 `../<skill>/` 前缀的跨技能引用，仓库内可定位但依赖技能间相对位置；标记「是（目录）」者目标为技能目录而非文件。\n- ③简介：路径旁有「该文件是什么/解决什么问题」的实质描述记「有」；仅「详见 X §锚」「详细步骤/表格/示例」等通用限定词记「无」。\n- ④触发：行内有明确「何时必须加载」的条件句/关键词记「有」；仅「按需 Read / 按需加载 / 详见」字样记「无」。多处 `→ …按需 Read …§锚` 属后者，是本次普查最主要的缺口形态。\n- 反例（不计入缺口）：`plan-resume/SKILL.md:85` 区块标题含摘要式简介且上下文有明确模式触发；`task-planner/SKILL.md:64/139/210/245/250/255` 等行含条件句，简介与触发齐备。\n- 未验证：跨技能裸相对引用（`reference.md`、`references/batch-quality-gate.md`）在**部署位**（thin-shell/全量副本）是否仍可解析，本次仅对源码仓实测，未做部署位形态回放。\n",
+      "template": "# 惰性指针规范形态 — 同结构占位模板（Rule 113.2 template 件）\n\n行内形态：\n\n```\n<原语义>（按需加载）→ 详见 <路径>；触发：<何时必须加载的场景条件句>；关键词：<3-6 个可 grep 触发词>\n```\n\n表格形态：\n\n```\n| 路径 | 一句话简介 | 触发条件+关键词 |\n|---|---|---|\n| `<路径>` | <说明该文件是什么/解决什么> | <场景条件句>；关键词：w1 w2 w3 |\n```\n\n判定口径（机器门 L1-L4）：\n\n```\nL1 路径存在：指针行提取路径 → test -f（多基解析：技能根/文件目录/仓根）\nL2 触发标记：SKILL.md 常载面指针行含 `触发：` token（全角/半角冒号均认）\nL3 简介存在：行内剥离路径与触发段后实质描述字符 ≥6\nL4 可达性：references/**/*.md 惰性文件须有来自同技能 SKILL.md 的带触发指针；无 = 不可达死文件 FAIL\n```\n\nL4 判定面=references/**（templates/scripts/config=机器路由豁免，116.3 条款声明）。\n合格=rc 0；缺触发/死路径/不可达=各自 rc 1。\n",
+      "vc_refs": [
+        "VC4"
+      ],
+      "tags": []
+    }
+  ],
+  "s_units": [
+    {
+      "id": "P5-S1",
+      "phase": "P5",
+      "name": "部署四位+verify 对账+部署位跑门+全量回归",
+      "executor": "主进程",
+      "files": "部署位 ~/.zcode ~/.agents ~/.claude ~/.cursor skills/ + run-selftests",
+      "actions": "install.sh 同步→逐位 verify.sh 对账→部署位实跑 check-lazy-refs.sh→run-selftests 回归与基线差集=空",
+      "verify": "VC5+VC6",
+      "duration": "30min",
+      "granularity": "部署对账+回归（零源码改动）",
+      "parallel": "P6 前置",
+      "escort_skills": []
+    },
+    {
+      "id": "P6-S1",
+      "phase": "P6",
+      "name": "merge back+清理+归档+簿记",
+      "executor": "主进程",
+      "files": "master 分支, tmp/worktrees/, plans/task-lazyref-trigger-20261126/",
+      "actions": "worktree 合并回 master（--no-ff）+Read 复验+worktree remove+branch -d+计划 attest 终态+归档+簿记 commit",
+      "verify": "git log 复验+worktree 遗留=0+归档守卫通过",
+      "duration": "20min",
+      "granularity": "git 操作+簿记",
+      "parallel": "P5 完成+VC 全 pass 后",
+      "escort_skills": []
+    },
+    {
+      "id": "S1",
+      "phase": "P1",
+      "name": "计划锁定+worktree 创建",
+      "executor": "主进程",
+      "files": "plans/ + tmp/worktrees/",
+      "actions": "planctl 填充+spec-scan+OE 双件套+attest+worktree add",
+      "verify": "attest SHA+git worktree list 命中",
+      "duration": "10min",
+      "granularity": "1f/40l/10min",
+      "parallel": "否",
+      "escort_skills": []
+    },
+    {
+      "id": "S2",
+      "phase": "P2",
+      "name": "core ### 116 写入",
+      "executor": "executor(A)",
+      "files": "skills/task-planner/references/critical-rules.md",
+      "actions": "写入 116.0-116.7 全文（含常载面判定原则+四判定门）",
+      "verify": "VC1 grep 命中",
+      "duration": "15min",
+      "granularity": "1f/90l/15min",
+      "parallel": "与 S3-S5 并行",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "phase": "P2",
+      "name": "discipline 接线+修复",
+      "executor": "executor(A)",
+      "files": "skills/task-discipline/references/critical-rules-discipline.md",
+      "actions": "116 接线条款（对齐 101.5 先例）+711 过时引用 114→115 纠正+16/19/31/34 指针补触发",
+      "verify": "VC1 discipline grep 命中",
+      "duration": "15min",
+      "granularity": "1f/70l/15min",
+      "parallel": "与 S2/S4 并行",
+      "escort_skills": [
+        "task-discipline"
+      ]
+    },
+    {
+      "id": "S4",
+      "phase": "P2",
+      "name": "AGENTS.md 区间行",
+      "executor": "executor(A)",
+      "files": "AGENTS.md",
+      "actions": "规则区间 1-113→1-116 两处行级更新",
+      "verify": "grep 1-116 命中",
+      "duration": "5min",
+      "granularity": "1f/3l/5min",
+      "parallel": "与 S2/S3 并行",
+      "escort_skills": []
+    },
+    {
+      "id": "S5",
+      "phase": "P3",
+      "name": "check-lazy-refs.sh 实现",
+      "executor": "executor(B)",
+      "files": "check-lazy-refs.sh（新）",
+      "actions": "L1-L4 四判定+沙箱兼容+多基路径解析+豁免 token lazyref-exempt",
+      "verify": "VC2 四形态 rc 核对",
+      "duration": "15min",
+      "granularity": "1f/240l/15min 例外登记（门脚本单文件体量不可拆）",
+      "parallel": "与 S6 并行",
+      "escort_skills": []
+    },
+    {
+      "id": "S6",
+      "phase": "P3",
+      "name": "selftest-lazy-refs.sh+注册",
+      "executor": "executor(B)",
+      "files": "selftest-lazy-refs.sh（新）+run-selftests.sh（注册 1 行）",
+      "actions": "五 fixture 形态断言+mutation 判别+run-selftests 注册",
+      "verify": "VC3 rc=0",
+      "duration": "15min",
+      "granularity": "2f/180l/15min 例外登记（selftest 体量）",
+      "parallel": "与 S5 并行",
+      "escort_skills": []
+    },
+    {
+      "id": "S7",
+      "phase": "P4",
+      "name": "SKILL.md 常载面修复",
+      "executor": "executor(C1)",
+      "files": "skills/task-planner/SKILL.md",
+      "actions": "census 驱动：全指针补触发 token+死文件收编+索引区间 1-113→1-116",
+      "verify": "39 缺口行处置+VC7 双命中",
+      "duration": "15min",
+      "granularity": "1f/60l/15min",
+      "parallel": "与 S8-S11 并行",
+      "escort_skills": []
+    },
+    {
+      "id": "S8",
+      "phase": "P4",
+      "name": "plan-workflow-details 修复",
+      "executor": "executor(C1)",
+      "files": "skills/task-planner/references/plan-workflow-details.md",
+      "actions": "census 2 行指针补触发+简介",
+      "verify": "census 行处置",
+      "duration": "10min",
+      "granularity": "1f/40l/10min",
+      "parallel": "与 S7/S9-S11 并行",
+      "escort_skills": []
+    },
+    {
+      "id": "S9",
+      "phase": "P4",
+      "name": "模板与伴生 agent 指针修复",
+      "executor": "executor(C1)",
+      "files": "templates/batch_report.md + templates/subagent_dispatch.md + companion/agents/plan-writer.md",
+      "actions": "census 3 行指针补触发+简介",
+      "verify": "census 行处置",
+      "duration": "15min",
+      "granularity": "3f/50l/15min 例外登记（同质行级修复跨 3 文件）",
+      "parallel": "与 S7/S8/S10/S11 并行",
+      "escort_skills": []
+    },
+    {
+      "id": "S10",
+      "phase": "P4",
+      "name": "README+ARCHITECTURE 指针修复",
+      "executor": "executor(C1)",
+      "files": "README.md + docs/ARCHITECTURE.md",
+      "actions": "census 3 行指针补触发+简介",
+      "verify": "census 行处置",
+      "duration": "10min",
+      "granularity": "2f/30l/10min",
+      "parallel": "与 S7-S9/S11 并行",
+      "escort_skills": []
+    },
+    {
+      "id": "S11",
+      "phase": "P4",
+      "name": "六卫星技能 census 修复",
+      "executor": "executor(C2)",
+      "files": "plan-cost-guard + plan-resume + progress-tracker + plan-template-kit + task-dispatch + todo-skill",
+      "actions": "census 逐条补触发+简介（10 文件行级修复）",
+      "verify": "缺口行全处置",
+      "duration": "15min",
+      "granularity": "10f/80l/15min 例外登记（census 同质行级修复）",
+      "parallel": "与 S2-S10 并行",
+      "escort_skills": []
+    },
+    {
+      "id": "S12",
+      "phase": "P5",
+      "name": "部署+对账+回归",
+      "executor": "主进程",
+      "files": "部署位与 run-selftests",
+      "actions": "install 同步→逐位 verify 对账→部署位跑门→回归差集=空",
+      "verify": "VC5+VC6",
+      "duration": "30min",
+      "granularity": "0f/30l/30min 例外登记（部署与回归验证工序）",
+      "parallel": "P6 前置",
+      "escort_skills": []
+    },
+    {
+      "id": "S13",
+      "phase": "P6",
+      "name": "merge back+清理+归档+簿记",
+      "executor": "主进程",
+      "files": "master + worktree + plans/",
+      "actions": "--no-ff 合并+Read 复验+worktree remove+branch -d+归档+簿记 commit",
+      "verify": "git log 复验+worktree 遗留=0+归档守卫通过",
+      "duration": "20min",
+      "granularity": "0f/20l/20min 例外登记（git 收尾工序）",
+      "parallel": "S12 后",
+      "escort_skills": []
+    }
+  ],
+  "template_type": "general",
+  "actions": [
+    {
+      "id": "A-1",
+      "phase": "P4",
+      "text": "D 批次完成：31 处既有指针行内补触发标记（14 个 SKILL.md），主进程亲验门真树 172 pass/0 fail rc=0；B3 门文案二分+selftest 20/20 亲验；drift-checker 判定 ALIGNED；Rule 80 原话三条补录",
+      "at": "2026-11-26T12:29:44Z"
+    }
+  ],
+  "test_results": [
+    {
+      "id": "T-1",
+      "phase": "P4",
+      "test": "check-lazy-refs.sh 真树门+selftest-lazy-refs.sh",
+      "input": "--root skills（worktree 真树）",
+      "expected": "0 fail rc=0；selftest 全 PASS 含 mutation",
+      "actual": "172 pass/0 fail rc=0；selftest 20 PASS=20 FAIL=0",
+      "status": "pass"
+    }
+  ]
+}

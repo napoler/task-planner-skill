@@ -1,0 +1,151 @@
+{
+  "skill": "skills/progress-tracker/",
+  "drift_issues": [
+    {
+      "type": "config_not_externalized",
+      "pattern": "@config.json",
+      "message": "SKILL.md has no @config.json reference",
+      "check": "path_patterns"
+    }
+  ],
+  "steps_extracted": [],
+  "checks": {
+    "serial_vs_parallel": [],
+    "model_overrides": [],
+    "path_patterns": [
+      {
+        "type": "config_not_externalized",
+        "pattern": "@config.json",
+        "message": "SKILL.md has no @config.json reference",
+        "check": "path_patterns"
+      }
+    ],
+    "agent_routing": []
+  },
+  "parallel_safety": {
+    "standard": 76,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/progress-tracker/scripts + /mnt/data/dev/task-planner-skill/skills/progress-tracker/tools",
+    "issue_count": 0,
+    "issues": []
+  },
+  "hardcoded_paths": {
+    "standard": "75-D4",
+    "scope": "/mnt/data/dev/task-planner-skill/skills/progress-tracker/SKILL.md + references/ + scripts/*.ts,*.sh + tools/*.ts",
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "exempted": 1
+    }
+  },
+  "script_first_stability": {
+    "standard": 85,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/progress-tracker/SKILL.md + references/*.md",
+    "issue_count": 0,
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "by_signal": {}
+    }
+  },
+  "entry_budget": {
+    "standard": 87,
+    "skill_md_bytes": 10189,
+    "skill_md_lines": 209,
+    "budget_bytes": 10000,
+    "over_budget": true,
+    "wiring_missing": [
+      "frontmatter references / routing: standard-87-entry-budget.md",
+      "entry routing: Standard 87",
+      "entry summary: 10000-byte hard budget"
+    ],
+    "wiring_orphan": []
+  },
+  "content_purity": {
+    "standard": 88,
+    "files_scanned": 3,
+    "excluded": [],
+    "candidate_count": 2,
+    "candidates": [
+      {
+        "file": "SKILL.md",
+        "line": 23,
+        "pattern": "N1-paren-date",
+        "excerpt": "**平台配置目录选取规则（2026-09-14 多平台通用化）**：项目根已存在 `.zcode/` 或 `.claude/` 任一目录时，账本 ledger/"
+      },
+      {
+        "file": "references/critical-rules-progress.md",
+        "line": 4,
+        "pattern": "N3-migrate",
+        "excerpt": "> 本文件为 progress-tracker 卫星技能规则全文，从核心 task-planner `skills/task-planner/reference"
+      }
+    ],
+    "truncated": false
+  },
+  "prohibition_scan": {
+    "standard": 89,
+    "files_scanned": 3,
+    "candidates": [
+      {
+        "file": "references/ledger-format.md",
+        "action_hits": 5
+      }
+    ],
+    "candidate_count": 1
+  },
+  "lazy_pointers": {
+    "standard": 90,
+    "scan_dirs": [
+      "references",
+      "templates"
+    ],
+    "lazy_total": 2,
+    "direct": [
+      {
+        "file": "references/ledger-format.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/critical-rules-progress.md",
+        "has_trigger_marker": true
+      }
+    ],
+    "indirect": [],
+    "unrouted": [],
+    "summary": {
+      "direct": 2,
+      "indirect": 0,
+      "unrouted": 0,
+      "frontmatter_only": 0,
+      "no_trigger_marker": 0
+    }
+  },
+  "subdoc_budget": {
+    "standard": 92,
+    "budget_bytes": 30000,
+    "scan_roots": [
+      "references",
+      "templates",
+      "assets",
+      "evals"
+    ],
+    "files_scanned": 2,
+    "files": [
+      {
+        "file": "references/critical-rules-progress.md",
+        "bytes": 3506,
+        "ratio": 0.12,
+        "over_budget": false
+      },
+      {
+        "file": "references/ledger-format.md",
+        "bytes": 7423,
+        "ratio": 0.25,
+        "over_budget": false
+      }
+    ],
+    "over_budget": [],
+    "root_large": [],
+    "wiring_missing": []
+  },
+  "has_drift_risk": true
+}

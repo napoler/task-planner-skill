@@ -1,0 +1,56 @@
+<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->
+# Findings: task-git-version-control-20261201
+
+- task_id: `task-git-version-control-20261201`
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T21:46:28Z
+
+## Requirements
+- 我发现当前项目在整个执行过程中积压大量的Git提交。就是导致的问题就是所谓的使用Git的版本控制严重失效。
+- 比如说单次提交，就是修改完内容之后完全不做提交，或者是不做备份，那么完全失去版本控制的意义。
+- 导致了改错之后，很多内容很多内容无法恢复，这是严重的问题。
+- 那之前我已经优化过，要求过当前项目必须优化Git的管理，就是版本控制。是实际上实际实实际工作中，你有没有做到？
+- 我想要的就是通过Git遇到问题修改，这些都可以通过Git管理，然后修改完之后然后合并提交，这些都可以主动帮我维护，而不是给我卡死，或者说每次乱七八糟的改完之后不提交
+
+## Findings
+| id | text | source | tags |
+|---|---|---|---|
+| F-SPEC-SCAN | [spec-scan] n=27 must=2 ref=25 at=2026-11-30T21:41:31Z | spec-scan |  |
+| F1 | 工作树未提交 47 条（34 plans / 10 .zcode / todo.json+bak / .inventory.tsv）；plans 96M、6192 文件；.history 46 目录且其中 547 文件已被 git 跟踪，故不做忽略/untrack（避免半口径），维持原状入库。 | git status --porcelain; find/du; git ls-files plans/*/.history/* |  |
+| F2 | 已有影子基线 17 条 refs/task-baseline、6 条 refs/task-checkpoint，均可用 git show/restore 恢复；但无入口文档，用户不可发现。git fsck --unreachable 90s 超时未完成（96MB 仓）。 | git for-each-ref refs/task-baseline refs/task-checkpoint; timeouts |  |
+| F3 | 制度文本其实齐全：Rule 27（Phase 级提交、禁 add -A）、Rule 90（首尾双提交）、Rule 101（开工基线+合并收口）、workflow 步骤 4.5 已写 S-unit 即 commit；11-22 task-git-rework-guard 也已 COMPLETE 并提交 95 文件。缺口是运行时无强制/无真实提交动作，新的 100+ 计划又堆积。 | critical-rules-discipline-part05/08/11; plan-workflow-part02:5-7; memory git-rework-guard-20261122 |  |
+
+## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
+| 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
+|---|---|---|---|
+| （本任务暂无知识对齐记录） |  |  |  |
+
+## Research Findings
+- [spec-scan] n=27 must=2 ref=25 at=2026-11-30T21:41:31Z — spec-scan
+- 工作树未提交 47 条（34 plans / 10 .zcode / todo.json+bak / .inventory.tsv）；plans 96M、6192 文件；.history 46 目录且其中 547 文件已被 git 跟踪，故不做忽略/untrack（避免半口径），维持原状入库。 — git status --porcelain; find/du; git ls-files plans/*/.history/*
+- 已有影子基线 17 条 refs/task-baseline、6 条 refs/task-checkpoint，均可用 git show/restore 恢复；但无入口文档，用户不可发现。git fsck --unreachable 90s 超时未完成（96MB 仓）。 — git for-each-ref refs/task-baseline refs/task-checkpoint; timeouts
+- 制度文本其实齐全：Rule 27（Phase 级提交、禁 add -A）、Rule 90（首尾双提交）、Rule 101（开工基线+合并收口）、workflow 步骤 4.5 已写 S-unit 即 commit；11-22 task-git-rework-guard 也已 COMPLETE 并提交 95 文件。缺口是运行时无强制/无真实提交动作，新的 100+ 计划又堆积。 — critical-rules-discipline-part05/08/11; plan-workflow-part02:5-7; memory git-rework-guard-20261122
+
+## Technical Decisions
+| Decision | Rationale |
+|---|---|
+| 自动提交落 master，按任务前缀 wip(<task-id>): <label> 并打 tag | 用户裁决：git log 必须一眼可见、git restore 随时可回退；不引入分支合并成本 |
+| 触发点=Phase 翻转门 + 会话收尾等价实现（SessionStart 补提交） | 用户裁决阶段门+会话收尾；ZCode 无 Stop 事件（plan-doctor.sh:125），故收尾以已注册 SessionStart 的 carryover 补提交落地，不改 cli/config.json |
+| 存量先打 backup/pre-git-sync-20261201 tag，再按 plans/runtime/杂项三批提交 | 用户裁决；每批独立可回滚，拒绝 git add -A 一把梭 |
+| plans/**/.history/ 入库前先判定；若未跟踪则写入 .gitignore | planctl 的 20 版备份在每阶段真提交后属冗余，且是 96M 体积主要来源 |
+| [template-select] general：本任务为 Git 提交/恢复机制改造，无匹配专用 variant，按 Rule 34.1 通用回退 | 项目级模板存在但无 infrastructure 类变体；general 恒合法 |
+| SPEC-01 消费：所有新增提交/回滚机制以真实 git 提交为判据，影子 ref 不计入交付证据 | 用户 R1-R5 要求可回退、可管理；影子提交 git log 不可见，不能满足 |
+
+## Issues Encountered
+| Issue | Resolution |
+|---|---|
+| （本任务暂无问题记录） |  |
+
+## Resources
+- （本任务暂无资源引用）
+
+## Visual/Browser Findings
+- （本任务暂无多模态发现——未产生截图/PDF/网页证据）
+
+---
+## 本任务 tag 倒排引用
+- （本任务暂无tag 引用）

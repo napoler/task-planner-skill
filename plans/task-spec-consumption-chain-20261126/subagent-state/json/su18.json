@@ -1,0 +1,1 @@
+{"id":"S18","phase":"P5","name":"plan-writer prompt 正文与 CHANGELOG","executor":"executor","files":"skills/task-planner/companion/agents/plan-writer.md, CHANGELOG.md","verify":"仅改 plan-writer prompt 正文（不动 model/frontmatter）；新增必填逐条处置与四槽","duration":"8min","granularity":"2f/65l/8min","parallel":"","escort_skills":[],"status":"pending"}

@@ -1,0 +1,1 @@
+{"id":"S22","phase":"P6","name":"新 selftest 与注册表","executor":"Test Engineer","files":"skills/task-planner/scripts/selftest-spec-baseline.sh, skills/task-planner/scripts/selftest-registry.tsv","verify":"正例/负例 + 事故形态夹具；≤6 用例/步，登记注册表","duration":"14min","granularity":"2f/95l/14min","parallel":"","escort_skills":[],"status":"pending"}

@@ -1,0 +1,1 @@
+{"id":"SPEC-5","verbatim":"计划创建/审核第一动作=展示完整产出示例实物（真实路径 + 同结构占位模板 + 审查命令），再写条款（Rule 113.10）","anchor":"critical-rules.md:286 + examples/json-template-upgrade/review.md:1-73","rule":"output_examples 条目数≥5 ∧ 每条 example/template/vc_refs 非空 ∧ 审查命令 C1-C8 实测一致","sha":"实施前以 review.md 实物为准"}

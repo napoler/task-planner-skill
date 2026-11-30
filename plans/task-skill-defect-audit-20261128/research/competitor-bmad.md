@@ -1,0 +1,11 @@
+# BMAD-METHOD 竞品档案
+
+- 定位/适用面："Agile AI Driven Development"，把想法/变更请求变成可运行软件；覆盖 Clarify→Plan→Build&verify→Learn&adjust 四阶段，按工作规模"right-sized process"裁剪（小改动直接 Build，复杂工作才深规划）。仓库现迁至 bmad-code-org/BMAD-METHOD（bmadcode 为旧地址）。[来源1][来源2]
+- 规划与任务状态机制：核心是把决策存进"ticket tree"（项目内文件夹结构，承载 initiative/epic/story 及链接的计划文档），"keeps what you decide in one place, the ticket, so every new coding session builds from the same specification"；epic 采用 just-in-time 细化（epic inception），故事按序准备。[来源2] 状态=文件树，非 JSON 状态机。
+- 上下文工程（如何保持 prompt/skill 精简）：强调"Durable context—carry product and technical decisions forward instead of re-explaining them in every chat"；通过角色化 agent（Mary/John/Sofia/Sally/Winston/Amelia）和专业技能分工，文档模板化，把上下文落到文件而非长聊。[来源1][来源2]
+- 验证/质量门：Build and verify 阶段含 bmad-code-review、bmad-walkthrough、bmad-qa-generate-e2e-tests；code review 强制"每轮找 3-10 个具体问题、禁止 lazy 'looks good'"（社区引用工作流原文）；epic 完成需标 story done + 跑 retrospective + Sofia 校验关闭。[来源2][来源5]
+- 执行与委派（子代理/编排）：多角色专家 agent + 多 agent 讨论（Run Multi-Agent Discussions）；bmad-build-auto 无人值守构建，BMad Loop 模块可"builds, verifies, and retros a whole epic unattended"；有 Autonomous Loop Orchestrator Contract。[来源1][来源2]
+- 安装/分发/多平台：npm installer（`npx bmad-method install`，稳定 v6.12）；v7 走 `npx skills add ... --skill '*'` 模块化安装（core-tools/method/toolsmith/founder 等），安装时询问目标编码工具；依赖 Node 20.12+/Python 3.10+ 与 uv。[来源1]
+- 已知短板（社区反馈/issues，带 URL）：① v7 处于 preview alpha，"breaking changes between updates"、安装路径与文档频繁变动（README 明示）；② 依赖 Node+Python+uv 多运行时，安装门槛高；③ 社区反馈"context pollution —— 单一长聊会让早期决策变模糊"，需靠分段工作流规避。[来源1][来源3]
+- 对本项目启示（task-planner 家族）：BMad 的"ticket tree 作为跨会话持久规格"与本项目的"JSON 权威源+派生视图"理念同源，但其状态是自由文本目录、无机器可校验的状态机。可借鉴其"按变更规模裁剪流程"（小改动直接执行、大改动深规划）修正本项目流程僵化风险，以及角色化 agent + 无人值守 epic loop 的编排形态；其 v7 频繁破坏性变更反证本项目"版本号+向后兼容+selftest 回归"机制的价值。
+- 来源：1. https://github.com/bmadcode/BMAD-METHOD （README.md，raw: https://raw.githubusercontent.com/bmadcode/BMAD-METHOD/main/README.md，curl 抓取 2026-11-28）；2. https://docs.bmad-method.org/start/how-bmad-works/ （How BMad Works 文档正文，curl 抓取）；3. https://docs.bmad-method.org/plan/choose-a-planning-path/ （已 301 至 /start/how-bmad-works/）；4. https://api.github.com/repos/bmad-code-org/BMAD-METHOD/issues （100 条 issues 列表，curl 抓取）；5. https://www.reddit.com/r/BMAD_Method/comments/1riw33p/i_need_help_with_code_security_issues （社区引用 review 规则）。WebFetch 通道本轮未用（前例超时），改用 WebSearch+curl 直抓。

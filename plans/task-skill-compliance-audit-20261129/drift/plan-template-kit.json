@@ -1,0 +1,268 @@
+{
+  "skill": "skills/plan-template-kit/",
+  "drift_issues": [
+    {
+      "type": "config_not_externalized",
+      "pattern": "@config.json",
+      "message": "SKILL.md has no @config.json reference",
+      "check": "path_patterns"
+    },
+    {
+      "file": "references/template-mapping.md",
+      "line": 276,
+      "snippet": "awk '/^## ⚠️ 执行范围限制/{f=1; next} /^## /{f=0} f && /\\|.*\\|.*\\|/ && NF>2' task_plan.md | grep -c '^|'",
+      "signal": "T2",
+      "fix_suggestion": "P1：禁止用 sed/awk 正则改结构化 .md；统一走脚本 CLI 写 JSON/JSONL 真值并重渲染 Markdown",
+      "severity": "P1",
+      "check": "script_first"
+    }
+  ],
+  "steps_extracted": [],
+  "checks": {
+    "serial_vs_parallel": [],
+    "model_overrides": [],
+    "path_patterns": [
+      {
+        "type": "config_not_externalized",
+        "pattern": "@config.json",
+        "message": "SKILL.md has no @config.json reference",
+        "check": "path_patterns"
+      }
+    ],
+    "agent_routing": []
+  },
+  "parallel_safety": {
+    "standard": 76,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-template-kit/scripts + /mnt/data/dev/task-planner-skill/skills/plan-template-kit/tools",
+    "issue_count": 0,
+    "issues": []
+  },
+  "hardcoded_paths": {
+    "standard": "75-D4",
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-template-kit/SKILL.md + references/ + scripts/*.ts,*.sh + tools/*.ts",
+    "issues": [],
+    "summary": {
+      "total": 0,
+      "exempted": 0
+    }
+  },
+  "script_first_stability": {
+    "standard": 85,
+    "scope": "/mnt/data/dev/task-planner-skill/skills/plan-template-kit/SKILL.md + references/*.md",
+    "issue_count": 1,
+    "issues": [
+      {
+        "file": "references/template-mapping.md",
+        "line": 276,
+        "snippet": "awk '/^## ⚠️ 执行范围限制/{f=1; next} /^## /{f=0} f && /\\|.*\\|.*\\|/ && NF>2' task_plan.md | grep -c '^|'",
+        "signal": "T2",
+        "fix_suggestion": "P1：禁止用 sed/awk 正则改结构化 .md；统一走脚本 CLI 写 JSON/JSONL 真值并重渲染 Markdown",
+        "severity": "P1"
+      }
+    ],
+    "summary": {
+      "total": 1,
+      "by_signal": {
+        "T2": 1
+      }
+    }
+  },
+  "entry_budget": {
+    "standard": 87,
+    "skill_md_bytes": 10737,
+    "skill_md_lines": 68,
+    "budget_bytes": 10000,
+    "over_budget": true,
+    "wiring_missing": [
+      "frontmatter references / routing: standard-87-entry-budget.md",
+      "entry routing: Standard 87",
+      "entry summary: 10000-byte hard budget"
+    ],
+    "wiring_orphan": []
+  },
+  "content_purity": {
+    "standard": 88,
+    "files_scanned": 6,
+    "excluded": [],
+    "candidate_count": 13,
+    "candidates": [
+      {
+        "file": "SKILL.md",
+        "line": 40,
+        "pattern": "N1-paren-date",
+        "excerpt": "- Rule 34.3 触发条件命中（同类任务第 2 次 / 新类型可泛化 / 用户点名）→ 按 34.4 **研究前置与生成/沉淀流程**执行：先任务分析+项"
+      },
+      {
+        "file": "references/critical-rules-template.md",
+        "line": 4,
+        "pattern": "N3-migrate",
+        "excerpt": "> 本文件为 plan-template-kit 卫星技能规则全文，从核心 task-planner `skills/task-planner/referenc"
+      },
+      {
+        "file": "references/critical-rules-template.md",
+        "line": 8,
+        "pattern": "N1-paren-date",
+        "excerpt": "禁止用通用 `task_plan.md` 套用所有任务。任务开启期**先分析任务再选模板**：明确任务目标/领域/约束后，按当前 Agent 对应目录扫描匹配（"
+      },
+      {
+        "file": "references/critical-rules-template.md",
+        "line": 15,
+        "pattern": "N1-paren-date",
+        "excerpt": "34.1 **选取门控与扫描优先级（task-tplsys-upgrade 2026-11-17）**：执行/选型前先分析任务，再按**当前 Agent 对应目"
+      },
+      {
+        "file": "references/critical-rules-template.md",
+        "line": 24,
+        "pattern": "N1-paren-date",
+        "excerpt": "34.10 **JSON 原生优先（升级/转换/新增/适配，2026-11-25；示例优先）**：产出形态一律 JSON 权威源 `templates/json"
+      },
+      {
+        "file": "references/critical-rules-template.md",
+        "line": 24,
+        "pattern": "N2-sess-id",
+        "excerpt": "34.10 **JSON 原生优先（升级/转换/新增/适配，2026-11-25；示例优先）**：产出形态一律 JSON 权威源 `templates/json"
+      },
+      {
+        "file": "references/critical-rules-template.md",
+        "line": 52,
+        "pattern": "N1-date-tag",
+        "excerpt": "- **L0-T 纯文本档（2026-10-15 用户新增裁决「文本优先」，task-v177——升级链三次投诉后的结构性修法）**：规则/限制/偏好类诉求与规"
+      },
+      {
+        "file": "references/critical-rules-template.md",
+        "line": 52,
+        "pattern": "N1-paren-date",
+        "excerpt": "- **L0-T 纯文本档（2026-10-15 用户新增裁决「文本优先」，task-v177——升级链三次投诉后的结构性修法）**：规则/限制/偏好类诉求与规"
+      },
+      {
+        "file": "references/template-guide.md",
+        "line": 35,
+        "pattern": "N1-paren-date",
+        "excerpt": "### 1.2 产出实物示例与审查清单（示例优先，2026-11-25）"
+      },
+      {
+        "file": "references/template-guide.md",
+        "line": 63,
+        "pattern": "N1-date-tag",
+        "excerpt": "### 2.2 Variant 模板（30 个 — 任务开启期选其一；2026-09-29 task-v095 由 13 修正，mini-lite d6a0f7"
+      },
+      {
+        "file": "references/template-guide.md",
+        "line": 108,
+        "pattern": "N1-paren-date",
+        "excerpt": "> 注：`cost_log.md`（原 v2.1 入清单第 3 辅助，Rule 17 配套）已随后续版本移除——templates/ 现存 `ls` 无此文件（"
+      },
+      {
+        "file": "references/template-mapping.md",
+        "line": 52,
+        "pattern": "N1-paren-date",
+        "excerpt": "> **升级=JSON 原生优先（示例优先铁律，2026-11-25）**：「升级/转换/适配既有模板」的推荐必须先打开 `../../../examples/"
+      },
+      {
+        "file": "references/template-mapping.md",
+        "line": 52,
+        "pattern": "N2-sess-id",
+        "excerpt": "> **升级=JSON 原生优先（示例优先铁律，2026-11-25）**：「升级/转换/适配既有模板」的推荐必须先打开 `../../../examples/"
+      }
+    ],
+    "truncated": false
+  },
+  "prohibition_scan": {
+    "standard": 89,
+    "files_scanned": 6,
+    "candidates": [],
+    "candidate_count": 0
+  },
+  "lazy_pointers": {
+    "standard": 90,
+    "scan_dirs": [
+      "references",
+      "templates"
+    ],
+    "lazy_total": 5,
+    "direct": [
+      {
+        "file": "references/principle-template-registry.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/template-mapping.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/critical-rules-template.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/retrofit-sop.md",
+        "has_trigger_marker": true
+      },
+      {
+        "file": "references/template-guide.md",
+        "has_trigger_marker": true
+      }
+    ],
+    "indirect": [],
+    "unrouted": [],
+    "summary": {
+      "direct": 5,
+      "indirect": 0,
+      "unrouted": 0,
+      "frontmatter_only": 0,
+      "no_trigger_marker": 0
+    }
+  },
+  "subdoc_budget": {
+    "standard": 92,
+    "budget_bytes": 30000,
+    "scan_roots": [
+      "references",
+      "templates",
+      "assets",
+      "evals"
+    ],
+    "files_scanned": 5,
+    "files": [
+      {
+        "file": "references/critical-rules-template.md",
+        "bytes": 27513,
+        "ratio": 0.92,
+        "over_budget": false
+      },
+      {
+        "file": "references/principle-template-registry.md",
+        "bytes": 7344,
+        "ratio": 0.24,
+        "over_budget": false
+      },
+      {
+        "file": "references/retrofit-sop.md",
+        "bytes": 2032,
+        "ratio": 0.07,
+        "over_budget": false
+      },
+      {
+        "file": "references/template-guide.md",
+        "bytes": 24820,
+        "ratio": 0.83,
+        "over_budget": false
+      },
+      {
+        "file": "references/template-mapping.md",
+        "bytes": 33559,
+        "ratio": 1.12,
+        "over_budget": true
+      }
+    ],
+    "over_budget": [
+      {
+        "file": "references/template-mapping.md",
+        "bytes": 33559,
+        "ratio": 1.12
+      }
+    ],
+    "root_large": [],
+    "wiring_missing": []
+  },
+  "has_drift_risk": true
+}

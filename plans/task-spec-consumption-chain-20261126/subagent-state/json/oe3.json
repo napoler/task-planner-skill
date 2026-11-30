@@ -1,0 +1,11 @@
+{
+  "id": "OE-3",
+  "deliverable": "B19-todo-line.txt",
+  "format": "Text",
+  "example": "spec-scan=3(must:2/ref:1) baseline=PASS(spec:6) final=PASS(6/6)\n",
+  "template": "spec-scan=<k>(must:<a>/ref:<b>) baseline=PASS(spec:<m>) final=PASS(<p>/<m>)\n",
+  "vc_refs": [
+    "VC-4"
+  ],
+  "tags": []
+}

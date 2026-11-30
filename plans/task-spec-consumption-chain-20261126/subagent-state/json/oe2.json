@@ -1,0 +1,11 @@
+{
+  "id": "OE-2",
+  "deliverable": "attest-reject-output.txt",
+  "format": "Text",
+  "example": "[spec-baseline] ✗ SPEC-3 无适用 VC 行（事故形态：VC 全为计数）\n[spec-baseline] ✗ 内容类四槽缺 rhythm/references\n[attest] ✗ 规范基线门未通过,拒绝锁定(Rule 51.15)\n",
+  "template": "[spec-baseline] ✗ <spec_id> <失败原因>\n[spec-baseline] ✗ <槽位/检查项> <失败原因>\n[attest] ✗ 规范基线门未通过,拒绝锁定(Rule 51.15)\n",
+  "vc_refs": [
+    "VC-3"
+  ],
+  "tags": []
+}

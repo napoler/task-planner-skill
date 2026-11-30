@@ -1,0 +1,1 @@
+{"id":"PB4","item":"冲突扫描信号与 worktree 洁净度","snapshot":"check-conflicts.sh rc=1：11 未提交文件（均为他计划）、3 额外 worktree、4 遗留 wt/*、36 未完成任务；目标 worktree clean 于 86f805bd","metric":"目标 worktree 内改动全部属于组 1-7 清单","ban":"禁止在主仓或其他 worktree 写受管文件","status":"已核（2026-11-25T17:25Z）"}

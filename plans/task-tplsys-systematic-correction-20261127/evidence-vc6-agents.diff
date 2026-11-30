@@ -1,0 +1,32 @@
+Only in skills/task-planner: .backup
+Files skills/task-planner/companion/agents/plan-writer.md and /home/terry/.agents/skills/task-planner/companion/agents/plan-writer.md differ
+Files skills/task-planner/config.json and /home/terry/.agents/skills/task-planner/config.json differ
+Files skills/task-planner/docs/ARCHITECTURE.md and /home/terry/.agents/skills/task-planner/docs/ARCHITECTURE.md differ
+Files skills/task-planner/install.log and /home/terry/.agents/skills/task-planner/install.log differ
+Files skills/task-planner/lib/install-companion.sh and /home/terry/.agents/skills/task-planner/lib/install-companion.sh differ
+Files skills/task-planner/README.md and /home/terry/.agents/skills/task-planner/README.md differ
+Files skills/task-planner/references/critical-rules.md and /home/terry/.agents/skills/task-planner/references/critical-rules.md differ
+Files skills/task-planner/references/plan-workflow-details.md and /home/terry/.agents/skills/task-planner/references/plan-workflow-details.md differ
+Files skills/task-planner/references/worktree-isolation.md and /home/terry/.agents/skills/task-planner/references/worktree-isolation.md differ
+Files skills/task-planner/scripts/check-complete.sh and /home/terry/.agents/skills/task-planner/scripts/check-complete.sh differ
+Only in skills/task-planner/scripts: check-lazy-refs.sh
+Files skills/task-planner/scripts/check-scope.sh and /home/terry/.agents/skills/task-planner/scripts/check-scope.sh differ
+Files skills/task-planner/scripts/check-template-type.sh and /home/terry/.agents/skills/task-planner/scripts/check-template-type.sh differ
+Only in skills/task-planner/scripts: check-worktree-required.sh
+Files skills/task-planner/scripts/init-session.sh and /home/terry/.agents/skills/task-planner/scripts/init-session.sh differ
+Only in /home/terry/.agents/skills/task-planner/scripts: plan-state.schema.json
+Files skills/task-planner/scripts/__pycache__/planctl.cpython-312.pyc and /home/terry/.agents/skills/task-planner/scripts/__pycache__/planctl.cpython-312.pyc differ
+Only in /home/terry/.agents/skills/task-planner/scripts/__pycache__: selftest-planctl.cpython-312.pyc
+Only in skills/task-planner/scripts: selftest-deploy-all-skills.sh
+Only in skills/task-planner/scripts: selftest-lazy-refs.sh
+Files skills/task-planner/scripts/selftest-registry.tsv and /home/terry/.agents/skills/task-planner/scripts/selftest-registry.tsv differ
+Files skills/task-planner/scripts/selftest-smart-merge.sh and /home/terry/.agents/skills/task-planner/scripts/selftest-smart-merge.sh differ
+Files skills/task-planner/scripts/selftest-template-sense.sh and /home/terry/.agents/skills/task-planner/scripts/selftest-template-sense.sh differ
+Only in skills/task-planner/scripts: selftest-todoctl.sh
+Only in skills/task-planner/scripts: selftest-worktree-required.sh
+Files skills/task-planner/scripts/smart-merge-back.sh and /home/terry/.agents/skills/task-planner/scripts/smart-merge-back.sh differ
+Only in skills/task-planner/scripts: todoctl.py
+Files skills/task-planner/SKILL.md and /home/terry/.agents/skills/task-planner/SKILL.md differ
+Files skills/task-planner/templates/batch_report.md and /home/terry/.agents/skills/task-planner/templates/batch_report.md differ
+Files skills/task-planner/templates/subagent_dispatch.md and /home/terry/.agents/skills/task-planner/templates/subagent_dispatch.md differ
+Files skills/task-planner/templates/task_plan.md and /home/terry/.agents/skills/task-planner/templates/task_plan.md differ

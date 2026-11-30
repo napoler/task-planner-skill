@@ -1,0 +1,1 @@
+{"id":"S7","phase":"P3","name":"粒度三值未填违规化","executor":"Code Assistant","files":"skills/task-planner/scripts/check-plan-dispatch.sh","verify":"JSON 原生计划粒度三值未填/不可解析不再 SKIPPED，改为违规","duration":"8min","granularity":"1f/45l/8min","parallel":"","escort_skills":[],"status":"pending"}

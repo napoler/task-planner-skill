@@ -1,0 +1,1 @@
+{"id":"MK3","verbatim":"general 模板恒合法，项目级模板白名单判定口径","anchor":"skills/task-planner/scripts/check-template-type.sh:20-40","rule":"target=skills/task-planner/scripts/check-template-type.sh|fixed-string|retain（general 恒合法不改）","sha":"b14096d5d33509d622c9f233e39b650d8156c3a2628b3e23da4c2cbb66ea8f97"}

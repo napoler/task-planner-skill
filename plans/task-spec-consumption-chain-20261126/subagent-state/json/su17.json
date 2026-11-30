@@ -1,0 +1,1 @@
+{"id":"S17","phase":"P5","name":"纪律条款与 SKILL 联动","executor":"executor","files":"skills/task-discipline/references/critical-rules-discipline.md, skills/task-planner/SKILL.md","verify":"106.7 与 Rule 85 输入素材入 reference 槽；SKILL 增 spec-scan/spec-brief 两行调用","duration":"10min","granularity":"2f/75l/10min","parallel":"","escort_skills":[],"status":"pending"}

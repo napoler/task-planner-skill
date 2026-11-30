@@ -1,0 +1,1 @@
+{"id":"S10","phase":"P3","name":"storyboard JSON 模板","executor":"executor","files":"skills/task-planner/templates/json/storyboard.template.json","verify":"全量 sec-spec-baseline、pruned 移除规范基线；31 个 MD variant 不动","duration":"8min","granularity":"1f/50l/8min","parallel":"","escort_skills":[],"status":"pending"}

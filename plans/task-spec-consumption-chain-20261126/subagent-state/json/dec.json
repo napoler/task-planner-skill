@@ -1,0 +1,1 @@
+{"id":"D1","decision":"[intent-switch] 旧=task-tier-deadzone-fix-20261125（他会话所有，4/4 Phase complete）新=task-spec-consumption-chain-20261126 触发=原话#1 判定=D 确认=ExitPlanMode批准 时间=2026-11-25T17:25:37Z","rationale":"user-session-log.md #1/#3；旧任务已完成且属另一会话，本任务按新意图独立立项，不继承其执行态"}

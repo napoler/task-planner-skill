@@ -2,7 +2,7 @@
 # Findings: task-comet-trust-learning-20261127
 
 - task_id: `task-comet-trust-learning-20261127`
-- 时间: created_at=2026-11-26T22:41:31Z / updated_at=2026-11-27T04:30:23Z
+- 时间: created_at=2026-11-26T22:41:31Z / updated_at=2026-11-27T20:07:24Z
 
 ## Requirements
 - 从 Comet 提炼可信度机制并按地基→入口→出口融合进 task-planner
@@ -28,6 +28,7 @@
 - Task6 用户门账本落地：decisions blocking/confirmed 双注册、check-complete 拒锁+fail-closed（修复5种权威源损坏形态rc2）、存量兼容；RED2/1→GREEN4/0，全量120/117/FAIL3零新增 — worktree commits 00636c3e/5f9059c6 + task-6 review
 - 终审3必修由单 fixer 一次性修复：7b824116 verdict 跳模板字面行取末条真实 outcome；b47c85db 证据绑定按 recorded_at/version 选当前条目+planctl (path,version) 审计追加；115dea34 缓存 p=f=0 时实跑取真实输出供断言守卫。主进程复跑：verdict 模板+BLOCKED 未确认 rc1/已确认 rc0；针对性 selftest 4/0、6/0、9/0；bash -n 与 py_compile OK — worktree d44ca180..115dea34 diff + 主进程复跑
 - 修复后复审 READY TO MERGE（三必修判别探针全通过、无新增假绿）；最终通读 PARTIAL→审查实物同步修订 dfac9677（verdict/evidence-binding review 计数与判别口径对齐代码）；merged 74bab18f；install.sh --no-backup 后默认 4 位 verify 27 pass/4 fail（4 项 hardcoded paths 为既有基线），22 变更文件中 19 个 skills 文件在 4 位逐字节 IDENTICAL — re-review agent_02b6448a + readthrough agent_25d55a82 + git log + verify log /tmp/comet-install.log + 全文件 cmp 循环
+- 用户质疑证据链后主进程第一手复验（2026-11-28）：Read 部署位 check-verdict.sh/check-evidence-binding.sh 全文（修复注释与末条 outcome/current-version 逻辑在盘）；部署位实弹探针——verdict 模板字面行+BLOCKED 未确认 rc1/已确认 rc0；evidence 旧 hash rc1/无绑定 rc1/当前 hash rc0；check-scope 派生 MD rc1；check-complete 未确认 blocking rc1、已确认 user-gate OK（首次探针 rc=0 是管道取 tail rc 的测量错误，已用命令替换重测纠正）；config.json:36-85 确认 hook 命令全部指向 /home/terry/.zcode/skills/task-planner/scripts/ 部署位 — 部署位 Read + 部署位实弹探针 stdout + ~/.zcode/cli/config.json grep
 
 ## Technical Decisions
 | Decision | Rationale |

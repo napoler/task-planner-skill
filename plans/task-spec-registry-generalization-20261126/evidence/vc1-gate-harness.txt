@@ -1,0 +1,44 @@
+# at=2026-11-26T00:07:20Z
+# VC-1/VC-3/VC-4 证据：门脚本五腿 harness 全量输出（零代码扩展/fallback/归纳强制）
+FIXTURE_ROOT=/tmp/spec-reg-fixture.DDx4L2
+=== a_main rc=0 ===
+--- stdout ---
+[spec-baseline] ✓ 计划期九项全过（spec=6 na=1 src=27）→ /mnt/data/dev/task-planner-skill/plans/task-spec-registry-generalization-20261126/.spec-baseline.json
+--- stderr ---
+=== plain_before rc=0 ===
+--- stdout ---
+[spec-baseline] ✓ 计划期九项全过（spec=4 na=0 src=0）→ /tmp/spec-reg-fixture.DDx4L2/plain/repo/plans/fixture/.spec-baseline.json
+--- stderr ---
+=== b_project rc=1 ===
+--- stdout ---
+[spec-baseline] ✗ C7(⑦) 维度覆盖缺 worldbuilding（需 SPEC kind=worldbuilding 或 NA 理由；注册表: /tmp/spec-reg-fixture.DDx4L2/proj/repo/.spec-registry.tsv:2）
+--- stderr ---
+[spec-baseline] ✗ C7(⑦) 维度覆盖缺 worldbuilding（需 SPEC kind=worldbuilding 或 NA 理由；注册表: /tmp/spec-reg-fixture.DDx4L2/proj/repo/.spec-registry.tsv:2）
+[spec-baseline] ✗ 1 项检查不通过（mode=plan）
+=== d_induced rc=1 ===
+--- stdout ---
+[spec-baseline] ✗ C7(⑦) 维度覆盖缺 logic（需 SPEC kind=logic 或 NA 理由；注册表: /tmp/spec-reg-fixture.DDx4L2/scan/repo/plans/fixture/.spec-scan.tsv:1）
+--- stderr ---
+[spec-baseline] ✗ C7(⑦) 维度覆盖缺 logic（需 SPEC kind=logic 或 NA 理由；注册表: /tmp/spec-reg-fixture.DDx4L2/scan/repo/plans/fixture/.spec-scan.tsv:1）
+[spec-baseline] ✗ 1 项检查不通过（mode=plan）
+=== c_seed_absent_main rc=0 ===
+--- stdout ---
+[spec-baseline] ✓ 计划期九项全过（spec=6 na=1 src=27）→ /mnt/data/dev/task-planner-skill/plans/task-spec-registry-generalization-20261126/.spec-baseline.json
+--- stderr ---
+=== c_seed_absent_plain rc=0 ===
+--- stdout ---
+[spec-baseline] ✓ 计划期九项全过（spec=4 na=0 src=0）→ /tmp/spec-reg-fixture.DDx4L2/plain/repo/plans/fixture/.spec-baseline.json
+--- stderr ---
+SEED_RESTORED=yes
+=== c_seed_restored_plain rc=0 ===
+--- stdout ---
+[spec-baseline] ✓ 计划期九项全过（spec=4 na=0 src=0）→ /tmp/spec-reg-fixture.DDx4L2/plain/repo/plans/fixture/.spec-baseline.json
+--- stderr ---
+=== e_badlines rc=1 ===
+--- stdout ---
+[spec-baseline] ✗ C7(⑦) 维度覆盖缺 badopt（需 SPEC kind=badopt 或 NA 理由；注册表: /tmp/spec-reg-fixture.DDx4L2/edge/.spec-registry.tsv:2）
+--- stderr ---
+[spec-baseline] WARN: 注册表template名非法（跳过）/tmp/spec-reg-fixture.DDx4L2/edge/.spec-registry.tsv:3: manga|evil
+[spec-baseline] WARN: 注册表坏行跳过（列数≠5）/tmp/spec-reg-fixture.DDx4L2/edge/.spec-registry.tsv:4
+[spec-baseline] ✗ C7(⑦) 维度覆盖缺 badopt（需 SPEC kind=badopt 或 NA 理由；注册表: /tmp/spec-reg-fixture.DDx4L2/edge/.spec-registry.tsv:2）
+[spec-baseline] ✗ 1 项检查不通过（mode=plan）

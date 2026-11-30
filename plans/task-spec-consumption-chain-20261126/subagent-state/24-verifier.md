@@ -1,0 +1,32 @@
+# 24-verifier — VC-1..VC-7 独立交叉验证（只读复核）
+
+- 执行体：Verifier（宿主降级通道 general-purpose 承载）
+- 时间：2026-11-26
+- WT：`/mnt/data/dev/task-planner-skill/tmp/worktrees/task-spec-consumption-chain-20261126`（分支 `wt/task-spec-consumption-chain-20261126`，HEAD 86f805bd）
+- PLAN：`/mnt/data/dev/task-planner-skill/plans/task-spec-consumption-chain-20261126`
+- 唯一写文件：本检查点；未改写任何产物、派生视图、worktree 源文件或 StoryLab 文件。
+
+## 八字段结论
+
+- **status**：completed-with-blockers（独立复核完成，VC-5 判 FAIL，VC-3/VC-4 证据链判不完整）
+- **acceptance**：
+  - VC-1 **PASS（机械复跑）**：WT 内 `find scripts -name '*.sh'` 全量逐文件 `bash -n`（含 check-spec-baseline.sh / selftest-spec-baseline.sh / init-session.sh / attest-plan.sh / check-complete.sh / sync-todos.sh / lib/plan-recovery.sh / zcode-userpromptsubmit.sh / check-tier-consistency.sh / check-template-type.sh / check-plan-dispatch.sh 等）全部 OK，BASH_N_FAIL=0；`PYTHONPYCACHEPREFIX=/tmp/vc1-pycache python3 -m py_compile` 对 planctl.py / render-output-example.py / selftest-planctl.py → PYCOMPILE_OK；`python3 -m json.tool` 对 5 个改动模板（longform-continuity/mini-lite/script-dev/storyboard/writing）+ config.json + plan-state.schema.json 全 OK。
+  - VC-2 **PASS（机械复跑）**：`bash selftest-spec-baseline.sh` → RC=0，`Total: 20 PASS=20 FAIL=0`（SB-01..20 逐条 PASS）；`bash selftest-registry.sh` → RC=0，`Total: 5 PASS=5 FAIL=0 (registry rows=111, actual selftest=111)`；registry 第 112 行存在 `selftest-spec-baseline.sh`；`/tmp/spec-baseline-selftest.*` 无残留。与检查点 20 声称完全一致。
+  - VC-3 **证据不完整（BLOCKER-2）**：检查点 13 B/C 夹具实跑（B_RC=1，输出含 `[attest] ✗ [spec-baseline] 拒绝锁定…`，无 `.plan-attestation`；C `--skip-spec-gate` RC=0 并 WARN）与检查点 20 SB-05..09（mini-lite 骨架 rc=1 + C1/C2；反向错配 rc=1 + 字面「反向错配」）构成拒锁语义面的在案证据；但 VC-3 判据要求的「VC 全计数」「S3 粒度未填」两腿在 SB-01..20 断言与检查点 13/20 中均无对应断言/原始输出，且 VC-3 command 指向的 `$PLAN/tmp/forensics/task-spec-consumption-chain-20261126/fixture-accident` 与 `attest-reject.log` 不存在（`$PLAN/tmp` 目录本身未创建），`subagent-state/evidence/VC-3.md` 仍是 106 字节计划期占位「待执行期回填」。T-MR「R1 第一手输出在案」仅覆盖部分事故形态，判为证据缺口。
+  - VC-4 **证据不完整（BLOCKER-2）**：检查点 14 A_RC=0+`[spec-gate] OK` / B、B2_RC=1+`FAILED` / C l0-lite SKIP，与检查点 20 SB-01..04、SB-14..19（F2/F3/F4）语义一致；但 VC-4 command 要求的 `fixture-fixed`、`fixture-no-final`、`spec-brief-block.txt`、`dispatch-receipt-block.txt` 均不存在，spec-brief→dispatch 回执逐字一致腿在五个检查点与 plan 目录 `*.md` 中无任何在案证据；`subagent-state/evidence/VC-4.md` 仍为占位。T-MR PASS 属部分腿通过而非判据全通过。
+  - VC-5 **FAIL（BLOCKER-1，新增 FAIL 实证）**：受影响子集用 `--fresh` 独立复跑——template 5/5、tier 3/3、dispatch 4/4、plan-dispatch 1/1、plan-tier 1/1、compact-recovery 1/1 全 PASS；**git-baseline 1/1 脚本 FAIL**：WT 版 `bash selftest-git-baseline.sh` → RC=1，`Total: 53 PASS=49 FAIL=4`，失败项 T5e/T5f/T5h/T5i（check-complete 无侧车 / 夹具本体 / warn 档 / off 档），输出均终止于 `[spec-gate] FAILED (Rule 84.15: 基线-产物核验表缺行/观测空/结论非 PASS)`；master 基线同脚本 → RC=0 `Total: 53 PASS=53 FAIL=0`，且 `/mnt/data/dev/task-planner-skill/tmp/spec-chain-baseline-selftest.out` 记 `Total: 110 PASS=110 FAIL=0 (run=110 reused=0)`、`[run] selftest-git-baseline (rc=0 PASS=53 FAIL=0)`。对照结论：新增 SPEC-GATE 对缺少 verification.md 的 legacy t5cc 夹具 fail-closed，造成 4 条新增 FAIL，违反「零新增 FAIL」。全量 fresh 由主进程另跑，本项仅报子集结果。
+  - VC-6 **条件通过（原判据字面 FAIL，按任务指定的交集断言 PASS）**：`planctl.py spec-scan --plan-dir $PLAN --project-root /mnt/data/dev/StoryLab --scope <三目标路径> --dry-run` → RC=0，n=48 must=10 ref=38，四目标均命中：AGENTS.md(SRC-2)、docs/series/diaoyou-qingjiuwei/bible.md(SRC-3)、…/cards/collection-grid-map.md(SRC-4)、docs/standards/creation-rules.md(SRC-10)；前后 plan 关键文件与 StoryLab status 指纹一致 → dry-run 未落盘（NO_WRITES）。`git -C /mnt/data/dev/StoryLab status --short` 为 **744 行既有脏态**（首读 743 行，并发采样差 1 行；两次快照 diff=0），含 AGENTS.md 与 bible.md 修改；按原 VC-6 命令 `test -z "$(git status --short)"` 必 FAIL。按任务指定的断言：WT `git status --porcelain` 变更路径集合与 `/mnt/data/dev/StoryLab` 前缀交集 = 0（`grep -c` = 0），无本次变更落入 StoryLab；dry-run 前后 StoryLab status 指纹不变。目标文件 mtime：AGENTS.md 02:41:47、creation-rules.md 02:45:46、collection-grid-map.md 11-23、bible.md 11-24，均非本次 Verifier 写入。
+  - VC-7 **N/A**：部署未执行。实测 `/home/terry/.zcode/skills/task-planner/scripts/check-spec-baseline.sh` 与 `/home/terry/.agents/skills/task-planner/scripts/check-spec-baseline.sh` 均 ABSENT；`deploy-diff-before.txt` / `deploy-diff-after.txt` 亦不在案。待主进程部署后补验 verify.sh 与各部署位逐文件 diff=0。
+- **files**：`/mnt/data/dev/task-planner-skill/plans/task-spec-consumption-chain-20261126/subagent-state/24-verifier.md`（仅此 1 个新文件；跨验证检查点未改 `task_plan.md`/`findings.md`/`progress.md`/`verification.md`/`plan-state.json` 等派生视图；临时日志仅落 `/tmp/vc*`，WT `git status` 复核前后文件集合一致）
+- **evidence**：
+  - 机械面：`/tmp/vc1-bashn.err`（空）、`/tmp/vc2-spec.out`（20 PASS）、`/tmp/vc2-reg.out`（5 PASS）、`/tmp/vc5-*.log`（7 组子集）、`/tmp/vc5-gitbaseline-direct.out`（49/53，四条 FAIL 全文）、`/tmp/vc5-master-gitbaseline.out`（53/53）、`/tmp/vc6-storylab-dryrun.txt`（四目标命中 + dry-run 未落盘）、`/tmp/vc6-{before,after}.sha`（diff=0）、`/tmp/vc6-wt-paths.txt`（交集 0）。
+  - 语义面：交叉核对检查点 13（attest 拒锁 A/B/C）、14（check-complete SPEC-GATE A/B/B2/C）、20（20 条 selftest）、22（围栏/C3 修复）、23（抽取器/C4/渲染修复）、`plan-state.json` test_results T-MR 行（PASS 声称）、progress.md:35（110/110 基线）、`.plan-attestation`（plan_sha256=ef86e453…）、`.spec-baseline.json`（status=PASS spec=6 na=3 src=30）。
+  - 额外发现（时效缺口）：`.plan-attestation` attested_at=03:53:49 且 plan_sha256=ef86e453ca62…，但当前 `sha256sum task_plan.md`=2047742b5634…、mtime=03:59:04（attest 之后被 render 重写）。T-MR「R2 放行 SHA ef86e453」记录的是历史一次放行，当前计划已脱离该锁；终验前须重新 attest 并回填。
+- **checkpoint**：本文件 `/mnt/data/dev/task-planner-skill/plans/task-spec-consumption-chain-20261126/subagent-state/24-verifier.md`。**BLOCKER（3 项）**：
+  1. **BLOCKER-1（VC-5 硬失败）**：git-baseline 子集新增 4 FAIL（master 53/53 → WT 49/53），T5e/T5f/T5h/T5i 被新增 `[spec-gate] FAILED` 阻断；与 110/110 基线对照非零新增，不满足 VC-5。修法建议：legacy/无 verification.md 夹具应按既有 `gate-degraded`/l0-lite 先例 SKIP，或同步升级该夹具核验表；不得靠缓存复用掩盖。
+  2. **BLOCKER-2（VC-3/VC-4 证据缺口）**：VC 判据命令引用的 forensics 夹具/日志/回执文件全部不存在，VC-3/VC-4 evidence 文件仍为占位；「VC 全计数」「S3 粒度未填」「spec-brief→dispatch 逐字一致」三腿无在案证据。T-MR 标 PASS 覆盖不足，属部分假绿。
+  3. **BLOCKER-3（R2 锁时效）**：T-MR 中 R2 放行 SHA 已与当前 task_plan.md 不符（03:53 锁 / 03:59 重渲染），终验前必须重锁并留新回执，否则放行证据对当前产物无效。
+  - 非阻断提示：VC-6 原命令 `test -z "$(git status --short)"` 因 744 行既有脏态字面 FAIL；按任务指定的「变更文件与 StoryLab 无交集」断言为 PASS，须在终验报告中明确口径，不可写成「StoryLab 零改动」。
+- **findings_written**：yes — 仅本检查点（含 BLOCKER-1/2/3）；未写 `findings.md`（派生视图禁手工 Edit）。
+- **blockers**：BLOCKER-1 VC-5 新增 4 FAIL；BLOCKER-2 VC-3/VC-4 证据缺口（forensics 缺失 + 部分腿未在案）；BLOCKER-3 当前计划 attestation SHA 过期。VC-7 待部署后补验（N/A，不计阻断）。
+- **confidence**：high（VC-1/2/5/6 均为本会话第一手命令输出；VC-5 反证同时给出 master 与 WT 同脚本对照；VC-3/4/7 结论基于文件系统存在性 + 五个检查点逐行核对）

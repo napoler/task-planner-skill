@@ -1,0 +1,1 @@
+{"id":"S6","phase":"P3","name":"档位反向错配与项目级模板白名单","executor":"Code Assistant","files":"skills/task-planner/scripts/check-tier-consistency.sh, skills/task-planner/scripts/check-template-type.sh","verify":"轻量模板+standard 标签硬错；项目级 *-type.md 被白名单接受","duration":"12min","granularity":"2f/80l/12min","parallel":"","escort_skills":[],"status":"pending"}

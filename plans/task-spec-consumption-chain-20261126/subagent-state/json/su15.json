@@ -1,0 +1,1 @@
+{"id":"S15","phase":"P5","name":"核心条款 51.15 与模板映射","executor":"executor","files":"skills/task-planner/references/critical-rules.md, skills/plan-template-kit/references/template-mapping.md","verify":"51.15 就地增补全档位/四槽/SRC-NA/扫描回执/锁门；51.1a 锚清单；项目级模板优先","duration":"12min","granularity":"2f/95l/12min","parallel":"","escort_skills":[],"status":"pending"}

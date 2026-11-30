@@ -1,0 +1,1 @@
+{"id":"S21","phase":"P5","name":"verification-gate SKILL 同步","executor":"executor","files":"skills/verification-gate/SKILL.md","verify":"核验表消费口径与规则条款一致","duration":"6min","granularity":"1f/35l/6min","parallel":"","escort_skills":[],"status":"pending"}
