@@ -608,7 +608,10 @@ def _validate_entry(section: str, entry: Any, where: str, errs: list[str]) -> No
                       "s_units": lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v),
                       "v_checks": lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v),
                       # [2026-11-22 task-jsonderive-deploy-20261122] What: 可选 name/started; Why: 与 schema 对齐且 phase-start 写入 Started 锚点不被判未知字段。
-                      "name": STR_FIELD, "started": STR_FIELD})
+                      "name": STR_FIELD, "started": STR_FIELD,
+                      # [2026-12-01 task-git-version-control] progress.md 每 Phase 段的
+                      # `- **R 锚定**：` 行（goal-gate v168 逻辑层要求逐段在案）；由 render 派生。
+                      "r_anchor": STR_FIELD})
         required = {"id", "status", "s_units", "v_checks"}
     elif section == "findings":
         known.update({"text": lambda v: isinstance(v, str), "source": lambda v: isinstance(v, str)})
@@ -2267,6 +2270,10 @@ def _render_task_plan(doc: dict[str, Any], tid: str, stamp: str, meta: str,
                       f"- **Status:** {_cell(p.get('status', 'pending'))}",
                       f"- **Started:** {_cell(p.get('started', ''))}",
                       f"- **Executor:** {executors}"]
+            # [2026-12-01 task-git-version-control] goal-gate v168 逻辑层：每个 Phase 段须有
+            # `- **R 锚定**：` 行（逐段在案、计数对齐）。数据源=phases[].r_anchor（可选）。
+            if str(p.get("r_anchor") or "").strip():
+                lines.append(f"- **R 锚定**：{_cell(p.get('r_anchor'))}")
             # [2026-11-22 task-template-json-compat-20261122] R-1：V-N 映射行（check-complete
             #   VC-GATE 按 `^- \[[ xX]\] V-<P号>.<N>\s*[:：]` 计数且校验 VC-x ∈ VC 定义集）；
             #   数据源=phases[].v_checks（JSON 已有）。无 v_checks 时不输出（门按缺映射判缺口，
@@ -2519,8 +2526,12 @@ def _render_progress(doc: dict[str, Any], tid: str, stamp: str) -> str:
         pid = p.get("id")
         lines += [f"### Phase {_phase_no(pid)}: {_cell(p.get('name', ''))}".rstrip(),
                   f"- **Status:** {_cell(p.get('status', 'pending'))}",
-                  f"- **Started:** {_cell(p.get('started', ''))}",
-                  "- Actions taken:"]
+                  f"- **Started:** {_cell(p.get('started', ''))}"]
+        # [2026-12-01 task-git-version-control] goal-gate v168：progress 每个 Phase 段
+        # 必须有 `- **R 锚定**：` 行，数据源=phases[].r_anchor（可选；无则保持旧输出）。
+        if str(p.get("r_anchor") or "").strip():
+            lines.append(f"- **R 锚定**：{_cell(p.get('r_anchor'))}")
+        lines += ["- Actions taken:"]
         actions = [_cell(a.get("text", "")) for a in _arr(doc, "actions")
                    if _phase_match(a.get("phase", ""), pid)]
         lines += _bullets(actions, _EMPTY % "动作记录", indent="  ")

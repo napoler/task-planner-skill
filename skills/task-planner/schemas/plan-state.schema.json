@@ -645,6 +645,10 @@
         "started": {
           "type": "string",
           "description": "[2026-11-22 task-jsonderive-deploy-20261122] What: Phase 起始 ISO8601 时间; Why: check-3file-gate.sh 从 progress.md 的 **Started:** 行取 mtime 锚点,必须由 JSON 派生。"
+        },
+        "r_anchor": {
+          "type": "string",
+          "description": "[2026-12-01 task-git-version-control-20261201] What: 本 Phase 服务的需求锚（R 编号→VC）; Why: goal-gate v168 要求 progress.md 每个 Phase 段有 `- **R 锚定**：` 行，且只能由 render 从权威源派生。"
         }
       }
     },
