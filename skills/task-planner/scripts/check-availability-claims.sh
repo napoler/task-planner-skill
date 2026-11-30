@@ -253,9 +253,12 @@ if not isinstance(doc, dict):
 
 created = str(doc.get("created_at") or "")
 force_old = os.environ.get("AVAIL_GATE_FORCE_PLANS", "0") == "1"
-if created and created[:10] < AVAIL_SINCE and not force_old:
+is_legacy = bool(created and created[:10] < AVAIL_SINCE)
+if is_legacy and not force_old:
     print(f"[avail-gate] SKIP legacy(created_at={created[:10]} < {AVAIL_SINCE})；AVAIL_GATE_FORCE_PLANS=1 可强制")
     sys.exit(0)
+if is_legacy and force_old:
+    print(f"[avail-gate] WARN FORCE_PLANS=1 已解除 legacy 截止（created_at={created[:10]}），判定照常执行")
 
 
 def _parse_ts(anchor_str):

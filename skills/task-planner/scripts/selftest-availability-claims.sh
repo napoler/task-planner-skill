@@ -1135,5 +1135,35 @@ else
   bad 87 "期望 rc=0+WARN SKIP AVAIL_GATE_SKIP=1, got rc=$RC out=$OUT"
 fi
 
+# ── AC-88 legacy FORCE_PLANS：默认 SKIP 无 WARN；FORCE 后 WARN + 实际判定 PASS ─
+P88="$WORK/p88"; mkdir -p "$P88"
+python3 - "$P88" <<'PY88'
+import json, os, sys
+d = sys.argv[1]
+doc = {"schema_version": 1, "task_id": "p88-legacy", "plan_tier": "standard",
+       "execution_lane": "L1", "created_at": "2025-01-01T00:00:00Z", "updated_at": "2025-01-01T00:00:00Z",
+       "requirements": [], "goals": [], "vcs": [], "phases": [], "findings": [], "audits": [],
+       "delegations": [], "tags": [],
+       "evidence_faces": [
+         {"id": "avail-x", "face": "availability", "target": "browser",
+          "method": "fixture-probe --check",
+          "anchor": "rc=1;ts=2025-01-01T00:00:00Z;scope=session;out_sha=deadbeef;out_lines=1",
+          "status": "UNREACHABLE"}
+       ]}
+open(os.path.join(d, "plan-state.json"), "w", encoding="utf-8").write(json.dumps(doc, ensure_ascii=False))
+PY88
+printf '## Actions\n- 浏览器通道不可用，已改用 WebFetch 替代抓取 [avail:avail-x|session]\n' > "$P88/progress.md"
+OUT_DEF="$(bash "$GATE" "$P88" --enforce 2>&1)"; RC_DEF=$?
+OUT_FORCE="$(AVAIL_GATE_FORCE_PLANS=1 bash "$GATE" "$P88" --enforce 2>&1)"; RC_FORCE=$?
+if [ "$RC_DEF" -eq 0 ] && printf '%s' "$OUT_DEF" | grep -q 'SKIP legacy' \
+   && ! printf '%s' "$OUT_DEF" | grep -q 'WARN FORCE_PLANS=1 已解除 legacy 截止' \
+   && [ "$RC_FORCE" -eq 0 ] \
+   && printf '%s' "$OUT_FORCE" | grep -q 'WARN FORCE_PLANS=1 已解除 legacy 截止（created_at=2025-01-01），判定照常执行' \
+   && printf '%s' "$OUT_FORCE" | grep -q 'PASS'; then
+  ok 88 "legacy默认SKIP无WARN；FORCE后WARN+实际判定PASS（两输出有差异）"
+else
+  bad 88 "legacy FORCE_PLANS 行为异常 rc_def=$RC_DEF rc_force=$RC_FORCE out_def=$(printf '%s' "$OUT_DEF" | tr '\n' ' ') out_force=$(printf '%s' "$OUT_FORCE" | tr '\n' ' ')"
+fi
+
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
