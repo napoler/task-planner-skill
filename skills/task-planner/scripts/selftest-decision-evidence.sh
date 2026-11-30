@@ -301,5 +301,25 @@ else
   bad "18" "期望 rc=1+D3, got rc=$RC out=$OUT"
 fi
 
+# ── DE-19 "改为备用方案" + 仅 file:line → FAIL D3 ─────────────────────────────
+P19="$WORK/p19"
+mk_doc "$P19" "[{\"id\":\"D-19\",\"decision\":\"改为备用方案\",\"rationale\":\"参考现状 $ANCHOR_FILE:2 决定调整\"}]"
+run_gate "$P19"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'D3' && printf '%s' "$OUT" | grep -q 'D-19'; then
+  ok "19" "改为备用方案+仅file:line → FAIL D3"
+else
+  bad "19" "期望 rc=1+D3, got rc=$RC out=$OUT"
+fi
+
+# ── DE-20 "切换成备用通道" + 仅 file:line → FAIL D3 ───────────────────────────
+P20="$WORK/p20"
+mk_doc "$P20" "[{\"id\":\"D-20\",\"decision\":\"切换成备用通道\",\"rationale\":\"参考现状 $ANCHOR_FILE:2 决定调整\"}]"
+run_gate "$P20"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'D3' && printf '%s' "$OUT" | grep -q 'D-20'; then
+  ok "20" "切换成备用通道+仅file:line → FAIL D3"
+else
+  bad "20" "期望 rc=1+D3, got rc=$RC out=$OUT"
+fi
+
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

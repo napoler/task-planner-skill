@@ -132,24 +132,52 @@ AUTH_WORDS = (
     # 2026-11-30 扩容：英文化权限拒绝
     "permission denied", "unauthorized", "forbidden",
 )
-# CAPABILITY_NEGATION_WORDS（A8，2026-11-30）：能力否定判词——声称"接口/能力不存在或不支持"。
+# CAPABILITY_NEGATION（A8，2026-11-30）：能力否定判词——声称"接口/能力不存在或不支持"。
 # 这类断言不能仅凭一次运行时 probe 失败得出结论；必须有权威文档/规范证据（class=doc|spec, verified=1）。
 # 与"运行时不可用/超时/被阻塞"不同，后者继续只需 probe。集中常量，可扩展。
-CAPABILITY_NEGATION_WORDS = (
-    "不存在",
+#
+# 2026-11-30 修 3：拆分强/弱否定，降低“普通事实不存在”误伤。
+# - 强否定短语：无条件算能力否定（本身已带能力语义或明确否定能力）。
+# - 弱否定词：仅当与能力名词在同一列表项/段正文同现时才算能力否定。
+#   能力名词表限正文证据，不得用 target 名称（如 publish-api 含 api）充当证据。
+CAPABILITY_NEGATION_STRONG = (
+    "未实现",
+    "无此接口",
     "没有此接口",
     "没有该接口",
-    "无此接口",
-    "不支持",
     "无此能力",
     "未提供该接口",
-    "未实现",
-    "does not exist",
-    "no such endpoint",
     "not supported",
     "not implemented",
-    "not available in the api",
+    "no such endpoint",
+    "does not exist",
 )
+CAPABILITY_NEGATION_WEAK = (
+    "不存在",
+    "不支持",
+)
+CAPABILITY_NOUN_RE = re.compile(
+    r"接口|API|api|能力|endpoint|方法|功能|命令|参数|端点|SDK|协议",
+)
+
+def _capability_negation_hits(line):
+    """Return (hits, weak_without_noun). weak hits only count when co-occurring with capability noun in same text."""
+    text = str(line or "")
+    lower = text.lower()
+    hits = []
+    seen = set()
+    for w in CAPABILITY_NEGATION_STRONG:
+        lw = w.lower()
+        if lw in lower and lw not in seen:
+            seen.add(lw)
+            hits.append(w)
+    has_cap_noun = bool(CAPABILITY_NOUN_RE.search(text))
+    for w in CAPABILITY_NEGATION_WEAK:
+        lw = w.lower()
+        if lw in lower and has_cap_noun and lw not in seen:
+            seen.add(lw)
+            hits.append(w)
+    return hits
 
 # NEGATION_RE_WORDS (M13/D): 需要词边界/语境约束的否定词（避免 download/shutdown 误命中）
 # 每条: (compiled_regex, display_label, kind)
@@ -383,14 +411,7 @@ def line_neg_hits(line, prev_line="", next_line=""):
         if w not in seen:
             seen.add(w)
             cap_dedup.append(w)
-    cap_neg_words = [w for w in CAPABILITY_NEGATION_WORDS if w in line.lower()]
-    seen2 = set()
-    cap_neg_dedup = []
-    for w in cap_neg_words:
-        lw = w.lower()
-        if lw not in seen2:
-            seen2.add(lw)
-            cap_neg_dedup.append(w)
+    cap_neg_dedup = _capability_negation_hits(line)
     return hit_global, hit_block, hit_auth, hit_negation, cap_dedup, cap_neg_dedup
 
 
@@ -668,12 +689,13 @@ for path in candidates:
             hit_auth = info.hit_auth
             hit_negation = info.hit_negation
             cap_neg = bool(hit_global or hit_block or hit_negation)
-            cap_neg_claim = info.cap_neg_words  # A8: 能力否定词命中
+            cap_neg_claim = info.cap_neg_words  # A8: 能力否定词命中（强否定无条件；弱否定需同文能力名词）
 
             # A8: 能力否定（接口不存在/不支持/未实现等）须有权威来源证据。
             # 同 target 至少一条 class=doc|spec 且 verified=1 的 evidence_faces 记录；
             # 且 method 非空并含 "doc:" 前缀（cite-source 写入形态 method=doc:<src>）。
             # 运行时 probe-only 不足以证明能力不存在。运行时不可用类（不可用/失败/超时/被阻塞）不受 A8 约束。
+            # 弱否定词（不存在/不支持）仅在同文出现能力名词时才触发；target 名称不计为能力名词证据。
             if cap_neg_claim:
                 tgt_records = records_by_target_all.get(rec_target, [])
                 has_authoritative = False

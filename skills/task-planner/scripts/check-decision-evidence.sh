@@ -73,6 +73,7 @@ state_file, mode, repo_root = sys.argv[1], sys.argv[2], sys.argv[3]
 DIRECTIONAL_RE = re.compile(
     r"改方向|换方向|改变方向|改方案|换方案|放弃方案|放弃该方案|放弃原方案|"
     r"降级为|降级到|降级通道|改用|切换为|切换到|换用|回退到|回退为|替换为|替代方案|换个思路|"
+    r"(?:改|换|切|替|调)(?:为|成|到|用)[^。；\n]{0,12}(?:方案|通道|路径|实现|策略|工具|接口|库|框架|服务|端点)|"
     r"pivot|fallback|workaround|alternative plan",
     re.IGNORECASE,
 )

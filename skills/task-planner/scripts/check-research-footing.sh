@@ -62,15 +62,20 @@ import json, os, re, sys
 plan_dir, state_path, mode = sys.argv[1], sys.argv[2], sys.argv[3]
 
 # ASCII 词表：词边界匹配，避免 "capital" 命中 "api" 等裸子串误判。
-# What: 仅在 token 前后非 [a-z0-9] 时命中（大小写不敏感）。
-# Why:  裸子串 "api" 会误伤 capital；词边界确保只匹配独立技术 token。
+# What: 仅在 token 前后非 [a-z0-9] 时命中（大小写不敏感）；允许词内常见扩展
+#       (s/es/2/3/file/ignore/compose/js/py)，以覆盖 APIs/Dockerfile/OAuth2/HTTP2/gitignore。
+# Why:  裸子串 "api" 会误伤 capital；纯词边界又漏掉复数/复合词工程 token。
+#       扩展后缀白名单保持保守：扩展后仍要求右侧非 [a-z0-9]，故 "capital" 不命中。
 ASCII_ENGINEERING_TOKENS = (
     "api", "sdk", "cli", "endpoint", "webhook", "oauth", "graphql",
     "http", "https", "json", "yaml", "sql", "docker", "k8s", "git",
     "npm", "pip", "ssh", "tcp", "udp",
+    "dockerfile", "docker-compose", "kubernetes", "gitignore", "oauth2", "http2",
+    "grpc", "protobuf", "websocket",
 )
+_ASCII_TOKEN_EXT = r"(?:s|es|2|3|file|ignore|compose|js|py)?"
 ASCII_ENGINEERING_RES = [
-    re.compile(r"(?<![a-z0-9])" + re.escape(t) + r"(?![a-z0-9])", re.I)
+    re.compile(r"(?<![a-z0-9])" + re.escape(t) + _ASCII_TOKEN_EXT + r"(?![a-z0-9])", re.I)
     for t in ASCII_ENGINEERING_TOKENS
 ]
 
@@ -227,8 +232,11 @@ def source_has_anchor(source):
 
 def norm_group_key(s):
     # normalize: lowercase, strip, collapse whitespace, strip punctuation-ish edges
+    # What: 两端去常见标点，内部折叠空白；使 "registry timeout" 与 "registry timeout." 同组。
+    # Why:  F2 同因归组不能被尾标点打散，否则重复失败漏判。
     t = str(s or "").strip().lower()
     t = re.sub(r'\s+', ' ', t)
+    t = t.strip(" \t\r\n.,;:!?。；，、()（）[]【】")
     return t
 
 
@@ -311,6 +319,20 @@ else:
     is_engineering = is_engineering_task(task_text)
     class_reason = "keyword"
 
+def _has_noneng_rationale(decisions_list):
+    for d in decisions_list:
+        if not isinstance(d, dict):
+            continue
+        blob = f"{d.get('decision','')}\n{d.get('rationale','')}".lower()
+        if "non-engineering" in blob or "非工程" in blob:
+            return True
+    return False
+
+decisions = ensure_list_field("decisions")
+for i, it in enumerate(decisions):
+    if not isinstance(it, dict):
+        err(f"decisions[{i}] 类型非法: 期望 object，实际为 {type(it).__name__}")
+
 f1_status = "SKIP"
 if is_engineering:
     resolvable_any = False
@@ -332,8 +354,15 @@ if is_engineering:
         f1_status = "PASS"
         print(f"[research-gate] PASS F1: 工程面任务存在可解析权威来源（resources checked={checked}, class={class_reason}）")
 else:
-    why = "显式声明non-engineering" if class_reason == "explicit-non-engineering" else "关键词未命中工程面"
-    print(f"[research-gate] SKIP F1: 非工程面任务，不强制权威来源清单（{why}）")
+    if class_reason == "explicit-non-engineering":
+        if _has_noneng_rationale(decisions):
+            print("[research-gate] SKIP F1: 非工程面任务，不强制权威来源清单（显式声明non-engineering，已登记理由）")
+            print("[research-gate] WARN 显式声明 non-engineering（已登记理由）")
+        else:
+            fail("F1", "显式声明 non-engineering 但 decisions[] 未登记理由（须 add --section decisions 写明为何非工程面）")
+            f1_status = "FAIL"
+    else:
+        print("[research-gate] SKIP F1: 非工程面任务，不强制权威来源清单（关键词未命中工程面）")
 
 # F2: repeated failure requires anchored research
 # What: 分别按 trigger 与 root_cause 归组计数，任一组 >=2 即触发 F2。

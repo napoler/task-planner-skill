@@ -210,27 +210,116 @@ else
   bad 16 "期望 FAIL F2 按root_cause分组 rc=1, got rc=$RC out=$OUT"
 fi
 
-# RF-17 RESEARCH_FOOTING_CLASS=non-engineering 强制 SKIP（即使任务看似工程）
+# RF-17 RESEARCH_FOOTING_CLASS=non-engineering 强制 SKIP（即使任务看似工程）+ decisions 已登记理由
 P17="$WORK/p17"; mkplan "$P17" "2026-12-01T00:00:00Z" "$ENG_REQ" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+python3 - "$P17/plan-state.json" <<'PY17'
+import json, sys
+p=sys.argv[1]
+d=json.load(open(p))
+d['decisions']=[{"id":"D17","decision":"标记为non-engineering","rationale":"本任务为纯文案整理，non-engineering"}]
+json.dump(d, open(p,'w', encoding='utf-8'), ensure_ascii=False)
+PY17
 OUT="$(RESEARCH_FOOTING_CLASS=non-engineering bash "$GATE" "$P17" --enforce 2>&1)"; RC=$?
 if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'SKIP F1' && printf '%s' "$OUT" | grep -q '显式声明non-engineering'; then
-  ok 17 "RESEARCH_FOOTING_CLASS=non-engineering → SKIP F1"
+  ok 17 "RESEARCH_FOOTING_CLASS=non-engineering+已登记理由 → SKIP F1"
 else
   bad 17 "期望 SKIP F1 显式声明, got rc=$RC out=$OUT"
 fi
 
-# RF-18 tags 含 non-engineering → SKIP
+# RF-18 tags 含 non-engineering → SKIP（需 decisions 登记理由）
 P18="$WORK/p18"; mkplan "$P18" "2026-12-01T00:00:00Z" "$ENG_REQ" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
-python3 - "$P18/plan-state.json" <<'PY'
+python3 - "$P18/plan-state.json" <<'PY18'
 import json, sys
-p=sys.argv[1]; d=json.load(open(p)); d['tags']=['non-engineering']
-json.dump(d,open(p,'w',encoding='utf-8'),ensure_ascii=False)
-PY
+p=sys.argv[1]
+d=json.load(open(p))
+d['tags']=['non-engineering']
+d['decisions']=[{"id":"D18","decision":"non-engineering","rationale":"内容侧写作任务，非工程面"}]
+json.dump(d, open(p,'w', encoding='utf-8'), ensure_ascii=False)
+PY18
 run_gate "$P18"
 if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'SKIP F1' && printf '%s' "$OUT" | grep -q '显式声明non-engineering'; then
-  ok 18 "tags含non-engineering → SKIP F1"
+  ok 18 "tags含non-engineering+已登记理由 → SKIP F1"
 else
   bad 18 "期望 SKIP F1 显式声明, got rc=$RC out=$OUT"
+fi
+
+# RF-19 Review APIs → FAIL F1（词边界+扩展：APIs 应命中 api）
+P19="$WORK/p19"; mkplan "$P19" "2026-12-01T00:00:00Z" \
+  '[{"id":"R1","text":"Review APIs","type":"目标","vc":[],"tags":[]}]' \
+  "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+run_gate "$P19"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F1'; then
+  ok 19 "Review APIs → FAIL F1（APIs命中api扩展）"
+else
+  bad 19 "期望 FAIL F1 rc=1, got rc=$RC out=$OUT"
+fi
+
+# RF-20 Dockerfile changes → FAIL F1
+P20="$WORK/p20"; mkplan "$P20" "2026-12-01T00:00:00Z" \
+  '[{"id":"R1","text":"Dockerfile changes","type":"目标","vc":[],"tags":[]}]' \
+  "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+run_gate "$P20"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F1'; then
+  ok 20 "Dockerfile changes → FAIL F1"
+else
+  bad 20 "期望 FAIL F1 rc=1, got rc=$RC out=$OUT"
+fi
+
+# RF-21 Fix OAuth2 callback → FAIL F1
+P21="$WORK/p21"; mkplan "$P21" "2026-12-01T00:00:00Z" \
+  '[{"id":"R1","text":"Fix OAuth2 callback","type":"目标","vc":[],"tags":[]}]' \
+  "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+run_gate "$P21"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F1'; then
+  ok 21 "Fix OAuth2 callback → FAIL F1"
+else
+  bad 21 "期望 FAIL F1 rc=1, got rc=$RC out=$OUT"
+fi
+
+# RF-22 Check gitignore rules → FAIL F1
+P22="$WORK/p22"; mkplan "$P22" "2026-12-01T00:00:00Z" \
+  '[{"id":"R1","text":"Check gitignore rules","type":"目标","vc":[],"tags":[]}]' \
+  "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+run_gate "$P22"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F1'; then
+  ok 22 "Check gitignore rules → FAIL F1"
+else
+  bad 22 "期望 FAIL F1 rc=1, got rc=$RC out=$OUT"
+fi
+
+# RF-23 env non-engineering 但无 decisions 登记 → FAIL F1
+P23="$WORK/p23"; mkplan "$P23" "2026-12-01T00:00:00Z" "$ENG_REQ" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+OUT="$(RESEARCH_FOOTING_CLASS=non-engineering bash "$GATE" "$P23" --enforce 2>&1)"; RC=$?
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F1' && printf '%s' "$OUT" | grep -q '未登记理由'; then
+  ok 23 "env non-engineering 无decisions理由 → FAIL F1"
+else
+  bad 23 "期望 FAIL F1 未登记理由 rc=1, got rc=$RC out=$OUT"
+fi
+
+# RF-24 env + decisions 含「非工程」→ SKIP+WARN
+P24="$WORK/p24"; mkplan "$P24" "2026-12-01T00:00:00Z" "$ENG_REQ" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY"
+python3 - "$P24/plan-state.json" <<'PY24'
+import json, sys
+p=sys.argv[1]
+d=json.load(open(p))
+d['decisions']=[{"id":"D24","decision":"归类","rationale":"该任务属于非工程写作，不涉及代码"}]
+json.dump(d, open(p,'w', encoding='utf-8'), ensure_ascii=False)
+PY24
+OUT="$(RESEARCH_FOOTING_CLASS=non-engineering bash "$GATE" "$P24" --enforce 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'SKIP F1' && printf '%s' "$OUT" | grep -q 'WARN 显式声明 non-engineering（已登记理由）'; then
+  ok 24 "env non-engineering+decisions含非工程 → SKIP+WARN"
+else
+  bad 24 "期望 SKIP+WARN rc=0, got rc=$RC out=$OUT"
+fi
+
+# RF-25 两条 errors root_cause `registry timeout` / `registry timeout.` 不同 trigger→FAIL F2
+P25="$WORK/p25"; mkplan "$P25" "2026-12-01T00:00:00Z" "$NONENG_REQ" "$EMPTY" "$EMPTY" "$EMPTY" "$EMPTY" \
+  '[{"id":"E1","trigger":"npm ci failed","root_cause":"registry timeout"},{"id":"E2","trigger":"pnpm install failed","root_cause":"registry timeout."}]'
+run_gate "$P25"
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F2' && printf '%s' "$OUT" | grep -q 'root_cause'; then
+  ok 25 "root_cause标点变体归组 → FAIL F2"
+else
+  bad 25 "期望 FAIL F2 root_cause rc=1, got rc=$RC out=$OUT"
 fi
 
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"

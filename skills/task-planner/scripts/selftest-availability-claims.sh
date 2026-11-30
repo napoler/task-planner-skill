@@ -1093,5 +1093,37 @@ else
   bad 83 "A8 method非doc:前缀应FAIL rc=$RC out=$OUT"
 fi
 
+# ── AC-84 A8弱否定: "sessions.json 不存在" 无能力名词 → 不触发A8（no-claim）──
+# What: "不存在" 是弱否定词，同文无能力名词；availability 探测记录仍满足 A1-A7，
+#       但该行不构成能力否定断言，整门应 no-claim PASS（而非旧版误触发 A8）。
+P84="$WORK/p84"; mkplan "$P84" session UNREACHABLE session
+printf '## Actions\n- 当前 sessions.json 不存在，无需迁移 [avail:avail-x|session]\n' > "$P84/progress.md"
+run_gate "$P84" --enforce
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'no-claim'; then
+  ok 84 "A8弱否定无能力名词(sessions.json不存在) → no-claim"
+else
+  bad 84 "应no-claim rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
+fi
+
+# ── AC-85 A8: "该 API 不支持发布" + probe-only → FAIL A8 ─────────────────────
+P85="$WORK/p85"; mkplan "$P85" publish-api UNREACHABLE session
+printf '## Actions\n- 该 API 不支持发布 [avail:avail-x|session]\n' > "$P85/progress.md"
+run_gate "$P85" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A8'; then
+  ok 85 "A8: 该API不支持发布+probe-only → FAIL A8"
+else
+  bad 85 "A8未触发 rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
+fi
+
+# ── AC-86 A8: "发布接口不存在" + probe-only → FAIL A8 ────────────────────────
+P86="$WORK/p86"; mkplan "$P86" publish-api UNREACHABLE session
+printf '## Actions\n- 发布接口不存在 [avail:avail-x|session]\n' > "$P86/progress.md"
+run_gate "$P86" --enforce
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A8'; then
+  ok 86 "A8: 发布接口不存在+probe-only → FAIL A8"
+else
+  bad 86 "A8未触发 rc=$RC out=$(printf '%s' "$OUT" | tail -3 | tr '\n' ' ')"
+fi
+
 printf 'Total: PASS=%s FAIL=%s\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]
