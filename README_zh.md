@@ -236,7 +236,7 @@ plans/
 - **任务开始**：`git-baseline.sh snapshot <plan-dir>` 建基线（影子 ref，含 sidecar 证据）。
 - **每个 Phase / S-unit 收尾**：`plan-commit.sh <plan-dir> --label <phase-N>` —— 先 `render` 再产生**真实 git 提交**（`wip(<task-id>): <label>`）并打 tag `task/<task-id>/<NNN>-<label>`；`git log` 里直接可见。
 - **Phase 翻转门**：scope 内仍有未提交改动时 `planctl.py phase-done` 会拒绝翻转（env `TASK_PLANNER_GIT_COMMIT_GATE` 可设 `enforce|warn|off`（默认 enforce））。
-- **会话收尾兜底**：ZCode 无 Stop 事件，改由下一次 SessionStart 自动补提交上一会话遗留的本任务脏改动（跳过仍有活会话在用的计划）。
+- **会话收尾兜底**：ZCode 无 Stop 事件，改由下一次 SessionStart 处理——先无条件把当前脏树快照到 `wip/carryover/<日期>-<会话>` 临时分支（活会话在途也不跳过），owner 已过期的计划再在主分支补真实提交。
 - **回滚**：
 
 ```bash
@@ -249,6 +249,26 @@ bash skills/task-planner/scripts/git-baseline.sh recover plans/<task-id> --resto
 
 - 常规 Git 操作同样可用：`git log --oneline`、`git show`、`git restore --source=<sha> -- <file>`。
 - 影子基线/检查点（`refs/task-baseline/*`、`refs/task-checkpoint/*`）仍然保留，用于差异审计；它们不出现在 `git log`，日常回滚优先用真实提交与 tag。
+
+### 临时分支保管（不方便进主分支时）
+
+原则：**记录不能丢**。若改动不宜/不能立刻进当前分支（并发会话在途、主线正在验证等），必须落到临时分支，而不是只留在工作树：
+
+```bash
+# 把当前整树（含未跟踪、含其他会话在途）快照成一个 wip 分支：零侵入，不改 HEAD/index/工作树
+bash skills/task-planner/scripts/git-baseline.sh branch-snapshot --all \
+  --branch wip/carryover/$(date +%Y%m%d)-manual --label "为什么要留档"
+
+# 查看与取回
+git log --oneline wip/carryover/<name>
+git diff --stat HEAD..wip/carryover/<name>
+git checkout wip/carryover/<name> -- <path>
+
+# 该分支只是记录，不自动合并。来源会话正常收口后可删：
+git branch -D wip/carryover/<name>
+```
+
+`recover --list` 会列出所有 `wip/carryover/*` 分支；SessionStart 每次发现有脏改动就自动做一次这样的快照。
 
 ---
 

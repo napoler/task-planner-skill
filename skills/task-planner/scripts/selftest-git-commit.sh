@@ -249,6 +249,85 @@ PY
   fi
 }
 
+# ── T10 branch-snapshot 零侵入整树快照到 wip 分支 ─────────────────────────────
+{
+  B="$(mk_fixture t10)"
+  # 先补一个 tracked 文件并提交，便于造 2 个修改
+  printf 'second\n' > "$B/repo/second.txt"
+  git -C "$B/repo" add -A >/dev/null 2>&1
+  git -C "$B/repo" commit -qm "second" >/dev/null 2>&1
+  printf 'm1\n' > "$B/repo/keep.txt"
+  printf 'm2\n' > "$B/repo/second.txt"
+  printf 'u\n' > "$B/repo/untracked.txt"
+  IDX_BEFORE="$(sha256sum "$B/repo/.git/index" | cut -d' ' -f1)"
+  HEADF_BEFORE="$(sha256sum "$B/repo/.git/HEAD" | cut -d' ' -f1)"
+  ST_BEFORE="$(GIT_OPTIONAL_LOCKS=0 git -C "$B/repo" status --porcelain -uall | sha256sum | cut -d' ' -f1)"
+  run bash "$GB" branch-snapshot --all --branch wip/carryover/test-all --repo "$B/repo"
+  IDX_AFTER="$(sha256sum "$B/repo/.git/index" | cut -d' ' -f1)"
+  HEADF_AFTER="$(sha256sum "$B/repo/.git/HEAD" | cut -d' ' -f1)"
+  ST_AFTER="$(GIT_OPTIONAL_LOCKS=0 git -C "$B/repo" status --porcelain -uall | sha256sum | cut -d' ' -f1)"
+  if [ "$RC" -eq 0 ] && git -C "$B/repo" rev-parse --verify --quiet refs/heads/wip/carryover/test-all >/dev/null; then
+    DIFFL="$(git -C "$B/repo" diff --name-only HEAD..wip/carryover/test-all)"
+    if printf '%s\n' "$DIFFL" | grep -qx 'keep.txt' && printf '%s\n' "$DIFFL" | grep -qx 'second.txt' \
+       && printf '%s\n' "$DIFFL" | grep -qx 'untracked.txt' \
+       && [ "$IDX_BEFORE" = "$IDX_AFTER" ] && [ "$HEADF_BEFORE" = "$HEADF_AFTER" ] && [ "$ST_BEFORE" = "$ST_AFTER" ]; then
+      ok "T10 branch-snapshot 零侵入快照（分支含 3 路径且 index/HEAD/status 不变）"
+    else
+      OUT="$OUT"$'\n'"diff=$DIFFL idx=$IDX_BEFORE/$IDX_AFTER head=$HEADF_BEFORE/$HEADF_AFTER st=$ST_BEFORE/$ST_AFTER"
+      bad "T10 branch-snapshot 零侵入快照（分支含 3 路径且 index/HEAD/status 不变）"
+    fi
+  else
+    bad "T10 branch-snapshot 零侵入快照（rc=$RC）"
+  fi
+  T10B="$B"
+}
+
+# ── T11 recover --list 列出 wip/carryover/* 分支（复用 T10 夹具） ──────────────
+{
+  if [ -n "${T10B:-}" ]; then
+    run bash "$GB" recover "$T10B/plan" --list --repo "$T10B/repo"
+    if [ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q '^WIP wip/carryover/test-all'; then
+      ok "T11 recover --list 列出 WIP 临时分支"
+    else
+      OUT="$OUT"$'\n'"list rc=$RC"
+      bad "T11 recover --list 列出 WIP 临时分支"
+    fi
+  else
+    bad "T11 recover --list 列出 WIP 临时分支 (T10 夹具缺失)"
+  fi
+}
+
+# ── T12 SessionStart 活 owner 也不跳过 wip 快照且主分支 HEAD 不变 ──────────────
+{
+  B="$(mk_fixture t12)"
+  SS="$SCRIPT_DIR/zcode-sessionstart.sh"
+  mkdir -p "$B/repo/plans"
+  mv "$B/plan" "$B/repo/plans/px"
+  printf 'n1\n' > "$B/repo/plans/px/notes.md"
+  git -C "$B/repo" add -A >/dev/null 2>&1
+  git -C "$B/repo" commit -qm "add plan" >/dev/null 2>&1
+  HEAD_BEFORE="$(git -C "$B/repo" rev-parse HEAD)"
+  # owner 写「当前会话 sid」且 mtime=now（不过期）→ 第二段跳过主分支提交
+  printf 'livesid12345' > "$B/repo/plans/px/.session-owner"
+  printf 'dirty\n' > "$B/repo/plans/px/notes.md"
+  if [ -f "$SS" ] && command -v node >/dev/null 2>&1; then
+    OUT="$(cd "$B/repo" && printf '%s\n' '{"session_id":"livesid12345"}' | bash "$SS" 2>&1)"
+    RC=$?
+    HEAD_AFTER="$(git -C "$B/repo" rev-parse HEAD)"
+    WIPREFS="$(git -C "$B/repo" for-each-ref --format='%(refname:short)' refs/heads/wip/carryover)"
+    if [ "$RC" -eq 0 ] && [ "$HEAD_BEFORE" = "$HEAD_AFTER" ] \
+       && printf '%s\n' "$WIPREFS" | grep -q '^wip/carryover/' \
+       && printf '%s' "$OUT" | grep -q 'git-carryover'; then
+      ok "T12 活 owner 时 SessionStart 仍落 wip 快照且主分支 HEAD 不变"
+    else
+      OUT="$OUT"$'\n'"head=$HEAD_BEFORE/$HEAD_AFTER wip=$WIPREFS"
+      bad "T12 活 owner 时 SessionStart 仍落 wip 快照且主分支 HEAD 不变 (rc=$RC)"
+    fi
+  else
+    bad "T12 活 owner 时 SessionStart 仍落 wip 快照且主分支 HEAD 不变 (missing node or script)"
+  fi
+}
+
 # ── T6 清理由 trap 负责；此处校验夹具在 /tmp 下 ───────────────────────────────
 {
   case "$T" in

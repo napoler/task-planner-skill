@@ -117,6 +117,7 @@ bash skills/task-planner/scripts/plan-commit.sh plans/<task-id> --label phase-2
 - 提交信息固定为 `wip(<task-id>): <label>`，tag 为 `task/<task-id>/<NNN>-<label>`。
 - `planctl.py phase-done` 在 scope 内仍有未提交改动时会拒绝翻转（env `TASK_PLANNER_GIT_COMMIT_GATE`，默认 enforce）。
 - 回滚：`git-baseline.sh recover plans/<task-id> --list` / `--restore <sha|tag>`。
+- 不宜进当前分支时（并发在途/主线验证中）：用 `git-baseline.sh branch-snapshot --all --branch wip/carryover/<日期>-<slug>` 落临时分支，禁止只留在工作树。
 
 ---
 
