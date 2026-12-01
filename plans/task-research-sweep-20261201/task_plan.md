@@ -2,7 +2,7 @@
 # Task Plan: task-research-sweep-20261201
 
 - task_id: `task-research-sweep-20261201`
-- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T16:42:17Z
+- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T17:31:35Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -43,6 +43,7 @@ schema_version: 1
 | P5 | complete |  |  | 机器门 A9/F4/F5/F6 | 2026-12-01T15:46:58Z |  |
 | P6 | complete |  |  | 关联面四点对齐 | 2026-12-01T15:46:59Z |  |
 | P7 | complete |  |  | selftest 与注册表 | 2026-12-01T15:47:01Z |  |
+| P9 | in_progress |  |  | 优化：F4 数据量硬门+时间校验 / F5 覆盖率口径 | 2026-12-01T16:55:50Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -63,6 +64,8 @@ schema_version: 1
 | VC-3 | 条款锚与双源一致（97.8.8/97.9.4-6 与 research-channels L4.5 同步） | bash skills/task-planner/scripts/selftest-anti-deferral.sh | selftest-anti-deferral.sh: 16 PASS 0 FAIL (AD-14/15/16) |
 | VC-4 | 全量 selftest 回归零新增 FAIL（对照 master 基线） | bash skills/task-planner/scripts/run-selftests.sh --fresh | run-selftests.sh --fresh: Total 135 PASS=135 FAIL=0 |
 | VC-5 | 判例复演实物：删除后推诿被 A9 拦、取证后放行（真实 stdout） | bash skills/task-planner/scripts/selftest-research-sufficiency.sh ｜ grep -E "AS-01｜AS-02" | AS-01 FAIL→AS-02 PASS 判例复演 |
+| VC-6 | F4 以数据量(字节)硬门+时间偏差>20pp WARN；sidecar 缺失回退条目计数 | bash skills/task-planner/scripts/selftest-research-sufficiency.sh | AS-16 数据量 80/100 PASS(条目 1/4)；AS-17 数据量 10/100 FAIL(条目 3/4) |
+| VC-7 | F5 以去重语料种类覆盖率判定；同一本重复引用不得凑数 | bash skills/task-planner/scripts/selftest-research-sufficiency.sh | AS-15 同一语料重复引 10 次 → FAIL F5；AS-08 10 种不同语料 → PASS |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 （尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
@@ -114,10 +117,18 @@ schema_version: 1
 - **Started:** 2026-12-01T15:47:01Z
 - **Executor:** -
 
+### Phase 9: 优化：F4 数据量硬门+时间校验 / F5 覆盖率口径
+- **Status:** in_progress
+- **Started:** 2026-12-01T16:55:50Z
+- **Executor:** -
+
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/research-channels/**, skills/task-planner/**, skills/task-discipline/**, skills/verification-gate/**, skills/plan-history-recall/**, plans/task-research-sweep-20261201/**, tmp/worktrees/task-research-sweep-20261201/** | AGENTS.md, ~/.zcode/**, projects/**, trash/** | plan+user | 2026-12-01T15:33:53Z |
+
+## Current Phase
+Phase 9
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -132,6 +143,7 @@ schema_version: 1
 |---|---|
 | [tier-upgrade] 运行 30 分钟，触发原因：步骤门：findings/research（软阈值 15min / 硬阈值 45min），自动升级 standard 检查面 | 用户 2026-11-24/25 裁决：软阈值15min须联合步骤门(phase complete/findings/delegations) 或 硬阈值45min兜底，零主观判断 |
 | 采纳独立审查全部 P1 与 P2：git 失败不得伪造 verified 证据；emit 失败可见并影响 rc；A9 逐 token 覆盖；F4 校验探针形状；F5 小语料阈值可满足；A9 窗口级+绝对路径；sweep 去重/控制符/信任提示 | 审查证据成立且均为可触发缺陷；选择实现对齐规则（拒收窄规则迁就实现） |
+| F4 采用数据量(字节)硬门 + 时间占比一致性校验(>20pp WARN)；F5 改为语料文件去重覆盖率 | 时间自报可造假；字节由 sweep 机器实测。去重覆盖防同一语料重复引用凑数（用户 2026-12-02 裁决） |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |

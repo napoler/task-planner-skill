@@ -2,7 +2,7 @@
 # Findings: task-research-sweep-20261201
 
 - task_id: `task-research-sweep-20261201`
-- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T16:42:17Z
+- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T17:31:35Z
 
 ## Requirements
 - 禁止以目标文件/产出物当前不存在为由中止调研或声称任务不可达；必须先做 Git 历史取证并留下结构化证据
@@ -27,6 +27,7 @@
 |---|---|
 | [tier-upgrade] 运行 30 分钟，触发原因：步骤门：findings/research（软阈值 15min / 硬阈值 45min），自动升级 standard 检查面 | 用户 2026-11-24/25 裁决：软阈值15min须联合步骤门(phase complete/findings/delegations) 或 硬阈值45min兜底，零主观判断 |
 | 采纳独立审查全部 P1 与 P2：git 失败不得伪造 verified 证据；emit 失败可见并影响 rc；A9 逐 token 覆盖；F4 校验探针形状；F5 小语料阈值可满足；A9 窗口级+绝对路径；sweep 去重/控制符/信任提示 | 审查证据成立且均为可触发缺陷；选择实现对齐规则（拒收窄规则迁就实现） |
+| F4 采用数据量(字节)硬门 + 时间占比一致性校验(>20pp WARN)；F5 改为语料文件去重覆盖率 | 时间自报可造假；字节由 sweep 机器实测。去重覆盖防同一语料重复引用凑数（用户 2026-12-02 裁决） |
 
 ## Issues Encountered
 | Issue | Resolution |
