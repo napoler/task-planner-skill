@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:18:34Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:19:49Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -136,6 +136,12 @@ schema_version: 1
 | 薄壳生成器注入 DELIVERY_BLOCK（三模板），不再依赖端点碰巧读 references | 部署位薄壳是运行时加载面（skills/task-planner/lib/install-stub.sh:68） |
 | 新增运行期门 check-lean-refine.sh，接入 check-complete，默认 warn、env 可 enforce | 规则必须有机器消费点；warn 默认避免误伤存量计划（skills/task-planner/scripts/check-complete.sh:660） |
 | 按 CR blocker 收紧方括号 SKIP 分支（同样要求冒号），env 档位非法回退 warn；仓库专属断言按形态计 SKIP | 审查实证可误放行（skills/task-planner/scripts/check-lean-refine.sh:81） |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| 门代码面正则带 $ 锚，多路径 include 漏判，本计划被误判纯文档 | 1 | 改词边界匹配；加 LR-15 多路径断言 | 范围类多值字段一律逐 token 匹配；fixture 覆盖多路径 |
+| SKIP 判定正则过宽，日志文本 [lean-refine] … SKIP 无冒号被当成已登记（CR blocker） | 1 | 两分支均要求 SKIP 后冒号；LR-19 fixture 用原 blocker 形态 | 判定形态与文档登记格式一一对应；负例用真实误报形态 |
 
 ## Goal: [一句话: 落地 Rule NN <规则名>（NN.1-NN.M 条款 + config 三档键 + 消费侧门控 + selftest 守护 + SKILL 联动），全量 selftest 0 FAIL 后合并回 master 并部署 3 实体位]
 

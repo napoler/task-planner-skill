@@ -2,7 +2,7 @@
 # Progress: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:18:34Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:19:49Z
 
 ## Phase 状态
 | id | status | tags |
@@ -92,7 +92,8 @@
 ## Error Log
 | Timestamp | Error | Attempt | Resolution | Root Cause | Prevention | 触发命令/工具 |
 |---|---|---|---|---|---|---|
-| （本任务暂无错误记录） |  |  |  |  |  |  |
+| 2026-12-02T04:00:00Z | 门代码面正则带 $ 锚，多路径 include 漏判，本计划被误判纯文档 | 1 | 改词边界匹配；加 LR-15 多路径断言 | 正则按整串末尾匹配，未按 token 判断 | 范围类多值字段一律逐 token 匹配；fixture 覆盖多路径 | self-review + 终验 SKIP 误判 |
+| 2026-12-02T04:05:00Z | SKIP 判定正则过宽，日志文本 [lean-refine] … SKIP 无冒号被当成已登记（CR blocker） | 1 | 两分支均要求 SKIP 后冒号；LR-19 fixture 用原 blocker 形态 | 只收紧了一个分支，且 fixture 未覆盖方括号前缀 | 判定形态与文档登记格式一一对应；负例用真实误报形态 | 独立代码审查 round1 |
 
 ## 5-Question Reboot Check
 | Question | Answer |
