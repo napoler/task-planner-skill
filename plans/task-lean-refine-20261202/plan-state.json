@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:52:10Z",
+  "updated_at": "2026-12-01T18:54:39Z",
   "requirements": [
     {
       "id": "R1",
@@ -42,7 +42,7 @@
     {
       "id": "G1",
       "text": "新技能 skills/lean-refine/（SKILL.md + references 分类学/协议/报告模板）",
-      "evidence": "skills/lean-refine/SKILL.md",
+      "evidence": "bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 12/12；产物 skills/lean-refine/SKILL.md",
       "tags": [],
       "status": "complete",
       "name": "新技能 lean-refine",
@@ -51,7 +51,7 @@
     {
       "id": "G2",
       "text": "task-planner 接线：Rule + SKILL.md 收尾步骤 + 模板收口检查点",
-      "evidence": "skills/task-planner/references/critical-rules.md + skills/task-planner/SKILL.md + skills/task-planner/templates/task_plan.md",
+      "evidence": "bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 12/12；产物 skills/task-planner/SKILL.md",
       "tags": [],
       "status": "complete",
       "name": "task-planner 接线",
@@ -60,7 +60,7 @@
     {
       "id": "G3",
       "text": "可审查产出实物 examples/lean-refine-demo（before/after + reduction-report）",
-      "evidence": "examples/lean-refine-demo/",
+      "evidence": "bash examples/lean-refine-demo/before/run.sh 与 after/run.sh diff → exit 0；产物 examples/lean-refine-demo/reduction-report.md",
       "tags": [],
       "status": "complete",
       "name": "可审查实物",
@@ -586,6 +586,7 @@
     "enabled": true,
     "include": [
       "skills/lean-refine/**",
+      "skills/lean-refine/SKILL.md",
       "skills/task-planner/SKILL.md",
       "skills/task-planner/references/**",
       "skills/task-planner/references/critical-rules.md",
@@ -595,6 +596,7 @@
       "skills/plan-template-kit/**",
       "skills/task-dispatch/**",
       "examples/lean-refine-demo/**",
+      "examples/lean-refine-demo/reduction-report.md",
       "plans/task-lean-refine-20261202/**",
       "tmp/worktrees/task-lean-refine-20261202/**"
     ],
@@ -602,7 +604,7 @@
       "skills/task-planner/review-library/**"
     ],
     "declared_by": "plan+user",
-    "updated_at": "2026-12-01T18:47:26Z"
+    "updated_at": "2026-12-01T18:54:39Z"
   },
   "decisions": [
     {

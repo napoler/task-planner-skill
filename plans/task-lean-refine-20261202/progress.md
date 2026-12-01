@@ -2,7 +2,7 @@
 # Progress: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:52:10Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:54:39Z
 
 ## Phase 状态
 | id | status | tags |
@@ -13,9 +13,9 @@
 | P3 | complete |  |
 
 ## Goals（证据锚）
-- [goal:G1] skills/lean-refine/SKILL.md
-- [goal:G2] skills/task-planner/references/critical-rules.md + skills/task-planner/SKILL.md + skills/task-planner/templates/task_plan.md
-- [goal:G3] examples/lean-refine-demo/
+- [goal:G1] bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 12/12；产物 skills/lean-refine/SKILL.md
+- [goal:G2] bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 12/12；产物 skills/task-planner/SKILL.md
+- [goal:G3] bash examples/lean-refine-demo/before/run.sh 与 after/run.sh diff → exit 0；产物 examples/lean-refine-demo/reduction-report.md
 
 ## 审计轮次
 | round | verdict | by | C | I | W | at | tags |
