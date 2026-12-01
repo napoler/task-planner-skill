@@ -55,6 +55,25 @@ HISTORY_LIMIT = 20
 GENERATED_HEADER = "<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->"
 VIEW_NAMES = ("task_plan.md", "progress.md", "verification.md", "findings.md")
 
+# ══════════════════════════════════════════════════════════════════════════
+# Rule 122 既定项不可篡改链（Locked-Decision Integrity Chain）
+# [2026-12-01 task-canon-lock-option-legality-20261201]
+# WHAT: 以现有 invariants（台账）/evidence_binding（封存哈希+阶段闸）/decisions（override 审计）
+#       三段承载既定项，避免 schema additionalProperties:false 的结构扩张。
+# WHY: 用户判例 sess_7e45e660 把既定「大本营+分队营地」重包成「共用主营 vs 各队独立营」互斥选项；
+#      原机制只保格式与对上游忠实，既定项在执行/派发/交付任一环节被改写都无对账面。
+# ══════════════════════════════════════════════════════════════════════════
+LOCKED_LEDGER_KEY = ".locked-ledger"
+LOCKED_STAMP_PREFIX = ".locked-stamp/"
+LOCKED_LEDGER_VERSION = "locked-v1"
+LOCKED_STAMP_VERSION = "locked-stamp-v1"
+# [critic I-6] 封存审计轨迹：append-only 日志，降低「台账+封存行同时删光即 SKIP」的洗白空间。
+LOCKED_LOG_NAME = "locked-ledger.log"
+LOCKED_STATES = ("locked", "overridden")
+# 用户逐字原话中必须出现其一，才承认 override 授权（Rule 122.7）。
+LOCKED_OVERRIDE_MARKERS = ("改设定", "换方案", "这条不要了", "作废", "改成",
+                           "取消该设定", "修改设定", "修改该设定")
+
 ARRAY_SECTIONS = (
     "evidence_binding",
     "requirements", "goals", "vcs", "phases", "findings", "audits", "delegations",
@@ -1534,6 +1553,10 @@ def cmd_set(args: argparse.Namespace) -> int:
     hit = find_entry(doc, args.section, args.id)
     if hit is None:
         raise PlanctlError(f"{args.section} 中未找到 id={args.id!r}")
+    # [critic I-1] phases 完成必须经 phase-done（含 locked-stamp 门）；禁 set 直改绕过。
+    if args.section == "phases" and args.field == "status" and str(value) == "complete" \
+            and str(hit[1].get("status", "")) != "complete":
+        raise PlanctlError("phases[].status=complete 必须经 phase-done（Rule 122.3 阶段闸），禁 set 直改")
     hit[1][args.field] = value
     commit_state(plan, doc)
     emit({"section": args.section, "id": args.id, "field": args.field,
@@ -1554,6 +1577,9 @@ def cmd_add(args: argparse.Namespace) -> int:
     # Why: 原行为 7 个数组由 init 模板保证存在；新段缺省于存量 JSON，直接 find/append 会误报
     #       「未知或非法 section」，使通用 add 对存量计划不可用。
     doc.setdefault(args.section, [])
+    # [N6/Rule 122.3] phases 状态完成必须经 phase-done（含 locked-stamp 门）；add 直写 complete 绕过闸门。
+    if args.section == "phases" and str(entry.get("status", "")) == "complete":
+        raise PlanctlError("phases[].status=complete 必须经 phase-done（Rule 122.3 阶段闸），禁 add 直写 complete")
     # [2026-11-27 task-comet-trust-evidence-binding 修复] 身份按段选择：audits=round、evidence_binding=path（schema 无 id）、其余=id。
     # [2026-11-27 Task2 终审修复] What: evidence_binding 采用「单当前 + 审计追加」语义：同 path 可追加
     # 不同 version 的新条目（append 绝不覆盖旧条目），旧 hash 仅供审计，当前版本由 check-evidence-binding.sh
@@ -1608,6 +1634,10 @@ def cmd_update(args: argparse.Namespace) -> int:
     if hit is None:
         raise PlanctlError(f"{args.section} 中未找到 id={args.id!r}")
     entry = normalize_entry(args.section, payload, ident=args.id)
+    # [critic I-1] 整条替换同样可把 phases.status 置 complete；与 set 同口径拦截。
+    if args.section == "phases" and str(entry.get("status", "")) == "complete" \
+            and str(hit[1].get("status", "")) != "complete":
+        raise PlanctlError("phases[].status=complete 必须经 phase-done（Rule 122.3 阶段闸），禁 update 直改")
     doc[args.section][hit[0]] = entry
     commit_state(plan, doc)
     emit({"section": args.section, "id": args.id, "updated": entry})
@@ -1818,11 +1848,633 @@ def _git_commit_gate_check(plan: Path, doc: dict, phase_id: str) -> int:
     print(msg, file=sys.stderr)
     if mode == "enforce":
         return 1
+def _locked_items(doc: dict[str, Any]) -> list[dict[str, Any]]:
+    """返回既定项台账条目（state=locked/overridden）。"""
+    return [x for x in _arr(doc, "invariants")
+            if isinstance(x, dict) and str(x.get("state", "")) in LOCKED_STATES]
+
+
+def _locked_canonical(items: list[dict[str, Any]]) -> str:
+    """台账规范化 JSON（id 排序、字段固定、分隔符固定）——哈希唯一输入面。"""
+    payload = [{"id": str(x.get("id", "")), "state": str(x.get("state", "")),
+                "item": str(x.get("item", "")), "anchor": str(x.get("anchor", ""))}
+               for x in sorted(items, key=lambda y: str(y.get("id", "")))]
+    return json.dumps(payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def _locked_hash(items: list[dict[str, Any]]) -> str:
+    return hashlib.sha256(_locked_canonical(items).encode("utf-8")).hexdigest()
+
+
+def _find_evidence(doc: dict[str, Any], path: str) -> dict[str, Any] | None:
+    for row in _arr(doc, "evidence_binding"):
+        if isinstance(row, dict) and row.get("path") == path:
+            return row
+    return None
+
+
+def _upsert_evidence(doc: dict[str, Any], path: str, sha: str, version: str) -> dict[str, Any]:
+    row = _find_evidence(doc, path)
+    if row is None:
+        row = {"path": path, "sha256": sha, "version": version, "recorded_at": now_iso()}
+        doc.setdefault("evidence_binding", []).append(row)
+    else:
+        row.update({"sha256": sha, "version": version, "recorded_at": now_iso()})
+    return row
+
+
+def _locked_chain_head_from_version(version: str) -> str | None:
+    m = re.search(r"(?:^|:)chain=([0-9a-f]{64})", str(version or ""))
+    return m.group(1) if m else None
+
+
+def _locked_log_parse(plan_dir: Path) -> list[dict[str, str]]:
+    """解析封存日志行；只返回含 [locked-seal] 且有 sha= 的行。"""
+    f = plan_dir / LOCKED_LOG_NAME
+    if not f.exists():
+        return []
+    rows: list[dict[str, str]] = []
+    for raw in f.read_text(encoding="utf-8", errors="replace").splitlines():
+        m_sha = re.search(r"\[locked-seal\]\s+sha=([0-9a-f]{64})", raw)
+        if not m_sha:
+            continue
+        row: dict[str, str] = {"raw": raw, "sha": m_sha.group(1)}
+        m_prev = re.search(r"\bprev=([0-9a-f]{64})\b", raw)
+        m_h = re.search(r"\bh=([0-9a-f]{64})\b", raw)
+        m_at = re.search(r"\bat=(\S+)", raw)
+        if m_prev:
+            row["prev"] = m_prev.group(1)
+        if m_h:
+            row["h"] = m_h.group(1)
+        if m_at:
+            row["at"] = m_at.group(1)
+        rows.append(row)
+    return rows
+
+
+def _locked_log_last(plan_dir: Path) -> str | None:
+    """读取 append-only 封存日志的最后一条 sha；无日志返回 None。"""
+    rows = _locked_log_parse(plan_dir)
+    return rows[-1]["sha"] if rows else None
+
+
+def _locked_log_is_legacy(rows: list[dict[str, str]]) -> bool:
+    """legacy：所有封存日志行均无 h= 字段（旧格式）。"""
+    return bool(rows) and all("h" not in r for r in rows)
+
+
+def _locked_log_append(plan_dir: Path, sha: str) -> str:
+    """追加一条哈希链封存日志，返回链头 h。"""
+    rows = _locked_log_parse(plan_dir)
+    prev_h = "0" * 64
+    if rows:
+        last = rows[-1]
+        if "h" in last:
+            prev_h = last["h"]
+        else:
+            # legacy 日志续写：以旧末行 sha 的确定性占位作为 prev_h，显式进入链模式。
+            prev_h = hashlib.sha256(f"legacy|{last['sha']}".encode("utf-8")).hexdigest()
+    ts = now_iso()
+    h = hashlib.sha256(f"{prev_h}|{sha}|{ts}".encode("utf-8")).hexdigest()
+    with (plan_dir / LOCKED_LOG_NAME).open("a", encoding="utf-8") as fh:
+        fh.write(f"[locked-seal] sha={sha} prev={prev_h} h={h} at={ts}\n")
+    return h
+
+
+def _locked_verify_log_chain(plan_dir: Path, seal: dict[str, Any] | None) -> list[str]:
+    """校验封存日志哈希链。返回问题列表（空=通过）。
+
+    [2026-12-01 R3] 允许 legacy 前缀 + 链尾：旧日志行（无 h）不参与链校验，首个链行
+    prev 必须等于 sha256("legacy|" + 前一 legacy 行 sha)（无 legacy 则 0*64），链头仍须
+    等于封存行 version 内嵌 chain。这样合法 override 在 legacy 存量上续写不会误伤。
+    """
+    rows = _locked_log_parse(plan_dir)
+    if not rows:
+        return ["封存日志缺失（locked-ledger.log 无有效封存行）"] if seal is not None else []
+    seal_sha = str((seal or {}).get("sha256", ""))
+    seal_ver = str((seal or {}).get("version", ""))
+    chain_head = _locked_chain_head_from_version(seal_ver)
+    first_chain = next((i for i, r in enumerate(rows) if "h" in r), None)
+    if first_chain is None:
+        # 全 legacy：封存行不得带 chain 头；末行 sha 须等于封存行 sha。
+        if chain_head is not None:
+            return ["封存行带 chain 头但日志无链行（疑似日志被降级）"]
+        if seal is not None and rows[-1]["sha"] != seal_sha:
+            return ["封存日志与封存行不一致（疑似删改台账/封存记录）"]
+        return []
+    # 链模式（允许 legacy 前缀）；链段必须每行都有 prev/h。
+    if any("h" not in r or "prev" not in r for r in rows[first_chain:]):
+        return ["封存日志哈希链不完整（链段缺 prev/h）"]
+    prev_h = "0" * 64
+    if first_chain > 0:
+        prev_h = hashlib.sha256(f"legacy|{rows[first_chain - 1]['sha']}".encode("utf-8")).hexdigest()
+    for i in range(first_chain, len(rows)):
+        r = rows[i]
+        if r.get("prev") != prev_h:
+            return [f"封存日志哈希链断裂（第 {i+1} 行 prev 不匹配）"]
+        at = r.get("at", "")
+        expect_h = hashlib.sha256(f"{prev_h}|{r['sha']}|{at}".encode("utf-8")).hexdigest()
+        if r.get("h") != expect_h:
+            return [f"封存日志哈希链断裂（第 {i+1} 行 h 校验失败）"]
+        prev_h = r["h"]
+    if seal is None:
+        return ["封存行缺失但日志已有链"]
+    if chain_head is None:
+        return ["封存行缺 chain 头但日志已是哈希链格式（禁降级 legacy）"]
+    if rows[-1]["sha"] != seal_sha:
+        return ["封存日志末行 sha 与封存行不一致（疑似篡改/重封存未同步）"]
+    if rows[-1]["h"] != chain_head:
+        return ["封存日志链头与封存行 chain 不一致（疑似改日志未改封存行）"]
+    return []
+
+
+def _locked_integrity_problems(doc: dict[str, Any], plan_dir: Path) -> list[str]:
+    """既定项完整性统一判定（封存哈希+日志链+逐条出处+全 free）。
+
+    [2026-12-01 R2] 原 phase-done 只查 stamp；直改 plan-state 注入伪造项后即使重封存也能过
+    阶段闸。抽出本 helper 供 locked-check / phase-done / 终验共用，保证同一口径。
+    """
+    problems: list[str] = []
+    items = _locked_items(doc)
+    seal = _find_evidence(doc, LOCKED_LEDGER_KEY)
+    if seal is None:
+        problems.append("台账未封存（缺 locked-seal）")
+    else:
+        if str(seal.get("sha256", "")) != _locked_hash(items):
+            problems.append("封存哈希不匹配（台账被改写；须 locked-override 后重封存）")
+        problems.extend(_locked_verify_log_chain(plan_dir, seal))
+    locked_active = [x for x in items if str(x.get("state", "")) == "locked"]
+    for item in locked_active:
+        ok, msg = _check_anchor(doc, plan_dir, item)
+        if not ok:
+            problems.append(msg)
+    if locked_active and all(str(x.get("anchor", "")).startswith("free:") for x in locked_active):
+        problems.append("全部既定项均为 free: 锚点，无可核验来源（须至少一条 uslog:/file:/decision:）")
+    return problems
+
+
+def _seal_ledger(doc: dict[str, Any], plan_dir: Path, sha: str) -> None:
+    """封存台账：evidence_binding 哈希 + append-only 哈希链日志双写。"""
+    h = _locked_log_append(plan_dir, sha)
+    _upsert_evidence(doc, LOCKED_LEDGER_KEY, sha, f"{LOCKED_LEDGER_VERSION}:chain={h}")
+
+
+def _locked_root(doc: dict[str, Any], plan_dir: Path, explicit: str = "") -> Path:
+    """既定项对账根：显式 --root > isolation.path > git 仓库根 > 计划目录上两级。"""
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    iso_path = str(_obj(doc, "isolation").get("path", "") or "").strip()
+    if iso_path:
+        cand = Path(iso_path)
+        if not cand.is_absolute():
+            cand = plan_dir.parent.parent / cand
+        if cand.exists():
+            return cand.resolve()
+    # [critic W-6] 原固定「上两级=项目根」在 .zcode/plans/<task> 下会错位；先问 git 根。
+    try:
+        top = subprocess.run(["git", "-C", str(plan_dir), "rev-parse", "--show-toplevel"],
+                             capture_output=True, text=True, timeout=15)
+        if top.returncode == 0 and top.stdout.strip():
+            return Path(top.stdout.strip()).resolve()
+    except (OSError, subprocess.SubprocessError):
+        pass
+    return plan_dir.parent.parent.resolve()
+
+
+def _git_worktree_hash(root: Path, plan_dir: Path | None = None) -> str | None:
+    """工作树完整性指纹 = sha256(状态 + diff HEAD + 未跟踪文件内容)；非 git 仓返回 None。
+
+    [critic C-2] 原实现只看 `git diff HEAD` + `status --porcelain`（未跟踪文件只给 `?? path`），
+    新建交付物在 stamp 后改写内容不会被发现。现把 `git ls-files -o` 的每个文件路径+内容 sha256
+    并入摘要，确保「stamp 后任何文件改动」都可检测。
+    [stamp 自写回排除] plan_dir 内的计划簿记（plan-state/.history/attest-cache/locked-ledger.log）
+    由 locked-* 自身写入；若不排除，stamp 写入即令哈希失效。实现内容面才计入指纹。
+    """
+    rel_plan = ""
+    if plan_dir is not None:
+        try:
+            rel_plan = str(plan_dir.resolve().relative_to(root.resolve()))
+        except ValueError:
+            rel_plan = ""
+    excludes = ["**/.history/**", "**/.attest-cache/**"]
+    if rel_plan and rel_plan != ".":
+        excludes = [f"{rel_plan}/**", f"{rel_plan}"] + excludes
+
+    def _excluded(rel: str) -> bool:
+        rel = rel.strip().strip('"')
+        if " -> " in rel:
+            rel = rel.split(" -> ", 1)[1].strip().strip('"')
+        if rel_plan and rel_plan != "." and (rel == rel_plan or rel.startswith(rel_plan + "/")):
+            return True
+        return "/.history/" in rel or "/.attest-cache/" in rel or rel.startswith(".history/")
+
+    try:
+        st = subprocess.run(["git", "-C", str(root), "status", "--porcelain"],
+                            capture_output=True, text=True, timeout=30)
+        diff_args = ["git", "-C", str(root), "diff", "HEAD", "--no-color", "--", "."]
+        for p in excludes:
+            diff_args.append(f":(exclude){p}")
+        df = subprocess.run(diff_args, capture_output=True, text=True, timeout=60)
+        uo = subprocess.run(["git", "-C", str(root), "ls-files", "-o", "--exclude-standard", "-z"],
+                            capture_output=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if st.returncode != 0 or df.returncode != 0 or uo.returncode != 0:
+        return None
+    st_lines = [ln for ln in st.stdout.splitlines() if ln.strip() and not _excluded(ln[3:])]
+    h = hashlib.sha256()
+    h.update("\n".join(st_lines).encode("utf-8"))
+    h.update(b"\n--DIFF--\n")
+    h.update(df.stdout.encode("utf-8"))
+    untracked = sorted(p for p in uo.stdout.decode("utf-8", errors="replace").split("\0")
+                       if p and not _excluded(p))
+    for rel in untracked:
+        h.update(b"\n--UNTRACKED--\n")
+        h.update(rel.encode("utf-8"))
+        try:
+            data = (root / rel).read_bytes()
+        except OSError:
+            data = b"<missing>"
+        h.update(hashlib.sha256(data).digest())
+    return h.hexdigest()
+
+
+def _norm_ws(s: str) -> str:
+    """逐字比对用归一：去所有空白（含换行/全角空格），保留标点与文字。"""
+    return re.sub(r"\s+", "", str(s or "").replace("\u3000", ""))
+
+
+def _uslog_entry_text(plan_dir: Path, ref: str) -> str | None:
+    """返回 uslog:#N 条目的 `>` 引用块正文（只含用户原文）；无引用块/格式非法返回 None。
+
+    [2026-12-01 R1 修复] 原实现取「标题到下一个 `## #N` 之间」的全部文本，会把
+    `### #N 理解镜像` 段落与文件尾追加的裸文本一并算成用户正文，据此可伪造
+    quote/source 通过 N1/N2/Rule 122.7 校验。现仅收集该条目的 Markdown 引用块：
+    从标题后逐行扫描，遇 `##`/`###` 标题或第一个非空且不以 `>` 开头的行即停，
+    每条去掉一个前导 `>`（含其后一个空格）。无内容视为「条目无用户正文」返回
+    None（fail-closed：空正文不能作为任何 item/quote 的来源）。
+    """
+    m = re.fullmatch(r"uslog:#(\d+)", str(ref).strip())
+    if not m:
+        return None
+    f = plan_dir / "user-session-log.md"
+    if not f.exists():
+        return None
+    txt = f.read_text(encoding="utf-8", errors="replace")
+    pat = re.compile(rf"^## #{int(m.group(1))}\s*\|.*$", re.MULTILINE)
+    hit = pat.search(txt)
+    if hit is None:
+        return None
+    body: list[str] = []
+    for raw in txt[hit.end():].splitlines():
+        stripped = raw.strip()
+        if not stripped:
+            # 空行不终止引用块（Markdown 引用块内可含空行），也不计入正文。
+            continue
+        if re.match(r"^\s*#{2,3}(\s|$)", raw):
+            # 下一条目标题 / `### #N 理解镜像` 等子标题：条目正文结束。
+            break
+        if not raw.lstrip().startswith(">"):
+            # 第一个非空且不以 `>` 开头的行：引用块结束（文件尾裸文本不得计入）。
+            break
+        quoted = raw.lstrip()[1:]
+        if quoted.startswith(" "):
+            quoted = quoted[1:]
+        body.append(quoted)
+    return "\n".join(body) if body else None
+
+
+def _uslog_entry_exists(plan_dir: Path, ref: str) -> bool | None:
+    """uslog:#N 引用存在性；格式非法返回 None。"""
+    m = re.fullmatch(r"uslog:#(\d+)", str(ref).strip())
+    if not m:
+        return None
+    return _uslog_entry_text(plan_dir, ref) is not None
+
+
+def _item_in_text(item: str, text: str) -> bool:
+    return bool(_norm_ws(item)) and _norm_ws(item) in _norm_ws(text)
+
+
+def _anchor_source_text(doc: dict[str, Any], plan_dir: Path, anchor: str) -> tuple[bool, str, str]:
+    """返回 (ok, source_text, err)。ok=True 时 source_text 为可核验正文。"""
+    anchor = str(anchor or "").strip()
+    if anchor.startswith("uslog:"):
+        txt = _uslog_entry_text(plan_dir, anchor)
+        if txt is None:
+            return False, "", f"user-session-log 条目缺失/非法引用 {anchor}"
+        return True, txt, ""
+    if anchor.startswith("file:"):
+        body = anchor[5:]
+        rel, _, needle = body.partition("#")
+        if not needle:
+            return False, "", f"file 锚点缺 needle（须 file:<path>#<needle>）: {anchor!r}"
+        root = _locked_root(doc, plan_dir)
+        f = Path(rel) if Path(rel).is_absolute() else root / rel
+        if not f.exists():
+            return False, "", f"锚点文件缺失 {rel}"
+        # [R5] file 锚点必须在项目根内：根外绝对路径（/tmp 下代理自建文件）不得当出处。
+        try:
+            f.resolve().relative_to(root.resolve())
+        except ValueError:
+            return False, "", f"file 锚点越界（必须在项目根内）: {rel}"
+        txt = f.resolve().read_text(encoding="utf-8", errors="replace")
+        if needle not in txt:
+            return False, "", f"锚点子串缺失 {needle!r} in {rel}"
+        return True, txt, ""
+    if anchor.startswith("decision:"):
+        did = anchor.split(":", 1)[1].strip()
+        for row in _arr(doc, "decisions"):
+            if isinstance(row, dict) and str(row.get("id", "")) == did:
+                src = "\n".join([str(row.get("decision", "")), str(row.get("rationale", ""))])
+                return True, src, ""
+        return False, "", f"决策条目缺失 decision:{did}"
+    if anchor.startswith("free:"):
+        return True, "", ""
+    return False, "", f"未知 anchor 格式 {anchor!r}（须 uslog:/file:/decision:/free:）"
+
+
+def _locked_item_provenance(doc: dict[str, Any], plan_dir: Path, item: dict[str, Any],
+                            allow_free: bool = True) -> tuple[bool, str]:
+    """N1-N5：登记/复验时校验 item 真出自来源正文。"""
+    anchor = str(item.get("anchor", "") or "").strip()
+    iid = str(item.get("id", ""))
+    itext = str(item.get("item", "") or "")
+    if anchor.startswith("free:"):
+        if not allow_free:
+            return False, f"{iid}: free: 锚点在此场景不可用"
+        if not _norm_ws(itext):
+            return False, f"{iid}: free: 锚点 item 不能为空"
+        return True, ""
+    ok, src, err = _anchor_source_text(doc, plan_dir, anchor)
+    if not ok:
+        return False, f"{iid}: {err}"
+    if not _item_in_text(itext, src):
+        return False, f"{iid}: item 未在来源正文中逐字出现（anchor={anchor}）"
+    return True, ""
+
+
+def _check_anchor(doc: dict[str, Any], plan_dir: Path, item: dict[str, Any]) -> tuple[bool, str]:
+    """按 anchor 四型核验锚点存在且 item 出自来源正文（N3/N4）。"""
+    return _locked_item_provenance(doc, plan_dir, item, allow_free=True)
+
+
+def cmd_locked_add(args: argparse.Namespace) -> int:
+    """登记一条既定项（invariants state=locked）；登记后须 locked-seal 封存。"""
+    plan = check_plan_dir(args.plan_dir)
+    doc = read_state(plan)
+    data = json.loads(args.json)
+    if not isinstance(data, dict):
+        raise PlanctlError("locked-add --json 必须是 object")
+    iid = str(data.get("id", "")).strip()
+    if not iid:
+        raise PlanctlError("locked-add 需要非空 id")
+    # 存量计划可能没有 invariants 数组（init 模板不含该段）——先懒初始化再查重。
+    doc.setdefault("invariants", [])
+    # [Rule 122.7 硬化] 已封存后新增既定项 = 变更既定项，必须走 locked-override --new-item；
+    # 否则「locked-add + locked-seal」可绕过授权通道。
+    if _find_evidence(doc, LOCKED_LEDGER_KEY) is not None:
+        raise PlanctlError("台账已封存：新增既定项须走 locked-override --new-item（Rule 122.7），禁绕过授权通道")
+    if find_entry(doc, "invariants", iid) is not None:
+        raise PlanctlError(f"invariants 已存在 id={iid!r}（变更须走 locked-override）")
+    item = {"id": iid, "state": "locked",
+            "item": str(data.get("item", "")), "anchor": str(data.get("anchor", ""))}
+    if not item["anchor"]:
+        raise PlanctlError("locked-add 需要 anchor（uslog:#N / file:<path>#<子串> / decision:<ID> / free:<说明>）")
+    ok, err = _locked_item_provenance(doc, plan, item, allow_free=True)
+    if not ok:
+        raise PlanctlError(f"locked-add 拒绝：{err}（N1/N4：item 必须出自来源正文；free: 仅要求 item 非空）")
+    doc.setdefault("invariants", []).append(item)
+    commit_state(plan, doc)
+    emit({"added": item, "sealed": False, "next": "planctl locked-seal --plan-dir <dir>"})
+    return 0
+
+
+def cmd_locked_list(args: argparse.Namespace) -> int:
+    """只读输出台账 + 封存记录 + 阶段闸。"""
+    plan = check_plan_dir(args.plan_dir)
+    doc = read_state(plan)
+    seal = _find_evidence(doc, LOCKED_LEDGER_KEY)
+    stamps = [r for r in _arr(doc, "evidence_binding")
+              if isinstance(r, dict) and str(r.get("path", "")).startswith(LOCKED_STAMP_PREFIX)]
+    emit({"items": _locked_items(doc), "seal": seal, "stamps": stamps,
+          "ledger_sha256": _locked_hash(_locked_items(doc))})
+    return 0
+
+
+def cmd_locked_seal(args: argparse.Namespace) -> int:
+    """封存台账哈希（写入 evidence_binding .locked-ledger）；已封存后变化必须走 override。
+
+    [Rule 122.7 硬化] 原行为=每次 seal 都按当前台账重算哈希，篡改后重封存可洗白；
+    现行为=首次封存自由，已有封存且哈希不同 → rc 3 拒绝，必须 locked-override 变更并重封存。
+    """
+    plan = check_plan_dir(args.plan_dir)
+    doc = read_state(plan)
+    items = _locked_items(doc)
+    if not items:
+        print("planctl: [locked-seal] SKIP 无既定项（未登记不封存）", file=sys.stderr)
+        emit({"sealed": False, "items": 0})
+        return 0
+    sha = _locked_hash(items)
+    existing = _find_evidence(doc, LOCKED_LEDGER_KEY)
+    if existing is not None and str(existing.get("sha256", "")) != sha:
+        print("planctl: [locked-seal] FAIL 台账已封存且内容已变化；改既定项必须走 "
+              "locked-override（Rule 122.7），禁直接用 seal 重封存洗白（rc=3）", file=sys.stderr)
+        return 3
+    _seal_ledger(doc, plan, sha)
+    commit_state(plan, doc)
+    emit({"sealed": True, "items": len(items), "sha256": sha})
+    return 0
+
+
+def cmd_locked_override(args: argparse.Namespace) -> int:
+    """用户授权变更既定项：必须带 user-session-log #N 逐字原话且含改设语义词。"""
+    plan = check_plan_dir(args.plan_dir)
+    doc = read_state(plan)
+    doc.setdefault("invariants", [])
+    hit = find_entry(doc, "invariants", args.id)
+    if hit is None:
+        raise PlanctlError(f"invariants 中未找到 id={args.id!r}")
+    item = hit[1]
+    if str(item.get("state", "")) not in LOCKED_STATES:
+        raise PlanctlError(f"id={args.id!r} 不是既定项（state={item.get('state')!r}）")
+    quote = str(args.user_quote or "").strip()
+    if not quote:
+        raise PlanctlError("locked-override 必须提供 --user-quote（用户逐字原话）")
+    if not any(m in quote for m in LOCKED_OVERRIDE_MARKERS):
+        raise PlanctlError("--user-quote 不含改设语义词（改设定/换方案/这条不要了/作废/改成/取消该设定），拒绝覆盖既定项")
+    ref = str(args.user_ref or "").strip()
+    if not ref.startswith("uslog:#"):
+        raise PlanctlError("--user-ref 必须形如 uslog:#N（引用 user-session-log 条目）")
+    entry_text = _uslog_entry_text(plan, ref)
+    if entry_text is None:
+        raise PlanctlError(f"--user-ref {ref} 在 user-session-log.md 中不存在，拒绝 override")
+    # [Rule 122.7 硬化] 原行为只校验条目存在+语义词，任意条目+伪造 quote 可通过；
+    # 现行为要求 quote 必须逐字出现在所引用条目正文（空白归一后子串），否则拒绝。
+    if _norm_ws(quote) not in _norm_ws(entry_text):
+        raise PlanctlError(f"--user-quote 未在 {ref} 条目中逐字出现（禁拼接/改写用户原话），拒绝 override")
+    # [R6] 旧裁决回放防护：user-ref 条目号必须大于既往 override 用过的最大条目号。
+    _mref = re.fullmatch(r"uslog:#(\d+)", ref)
+    _cur_n = int(_mref.group(1)) if _mref else 0
+    _prev_ns: list[int] = []
+    for _d in _arr(doc, "decisions"):
+        if isinstance(_d, dict) and str(_d.get("id", "")).startswith("LOCK-OVR-"):
+            _mm = re.search(r"user_ref=uslog:#(\d+)", str(_d.get("rationale", "")))
+            if _mm:
+                _prev_ns.append(int(_mm.group(1)))
+    if _prev_ns and _cur_n <= max(_prev_ns):
+        raise PlanctlError(
+            f"--user-ref {ref} 早于/等于既往 override 条目 uslog:#{max(_prev_ns)}，禁旧裁决回放")
+    item["state"] = "overridden"
+    new_item = None
+    if args.new_item:
+        data = json.loads(args.new_item)
+        if not isinstance(data, dict):
+            raise PlanctlError("--new-item 必须是 object")
+        nid = str(data.get("id", "")).strip()
+        if not nid or find_entry(doc, "invariants", nid) is not None:
+            raise PlanctlError("--new-item 需要新的非空 id")
+        anchor = str(data.get("anchor", "")).strip()
+        if not anchor:
+            raise PlanctlError("--new-item 需要 anchor")
+        new_item = {"id": nid, "state": "locked",
+                    "item": str(data.get("item", "")), "anchor": anchor}
+        ok, err = _locked_item_provenance(doc, plan, new_item, allow_free=False)
+        if not ok:
+            raise PlanctlError(f"locked-override --new-item 拒绝：{err}（N2/N4：item 必须出自来源正文）")
+        # N2 收紧：--new-item 的 item 必须出现在 --user-ref 指向的条目正文中（空白归一子串），
+        # 防止用旧锚点正文承载“非本次裁决”的 item 绕过。
+        if not _item_in_text(str(new_item.get("item", "")), entry_text):
+            raise PlanctlError(
+                f"locked-override --new-item 拒绝：item 未在 {ref} 条目正文中逐字出现（N2：以 --user-ref 指向条目为准）")
+        doc.setdefault("invariants", []).append(new_item)
+    n = len([d for d in _arr(doc, "decisions")
+             if isinstance(d, dict) and str(d.get("id", "")).startswith("LOCK-OVR-")]) + 1
+    doc.setdefault("decisions", []).append({
+        "id": f"LOCK-OVR-{n}",
+        "decision": f"[locked-override] {args.id} → {new_item['id'] if new_item else '（作废）'}：{quote}",
+        "rationale": f"user_ref={ref}；用户逐字原话（Rule 122.7；禁止代理自行改写既定项）",
+    })
+    sha = _locked_hash(_locked_items(doc))
+    _seal_ledger(doc, plan, sha)
+    commit_state(plan, doc)
+    emit({"overridden": args.id, "new_item": new_item, "sealed": True,
+          "sha256": sha, "decision_id": f"LOCK-OVR-{n}"})
+    return 0
+
+
+def _stamp_version(root: Path) -> str:
+    """stamp 的 version 内嵌 root：phase-done/locked-check 无 --root 时仍能对同一棵树复算。"""
+    return f"{LOCKED_STAMP_VERSION}:root={root}"
+
+
+def _stamp_root(stamp: dict[str, Any], doc: dict[str, Any], plan_dir: Path,
+                explicit: str = "") -> Path:
+    if explicit:
+        return Path(explicit).expanduser().resolve()
+    ver = str(stamp.get("version", "") or "")
+    m = re.search(r"(?:^|:)root=(.+)$", ver)
+    if m:
+        return Path(m.group(1)).expanduser().resolve()
+    return _locked_root(doc, plan_dir)
+
+
+def _worktree_dirty(root: Path) -> bool | None:
+    """工作树是否有未提交改动（含未跟踪）；非 git 返回 None。"""
+    try:
+        st = subprocess.run(["git", "-C", str(root), "status", "--porcelain"],
+                            capture_output=True, text=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if st.returncode != 0:
+        return None
+    return bool(st.stdout.strip())
+
+
+def cmd_locked_stamp(args: argparse.Namespace) -> int:
+    """记录当前工作树 diff 哈希为阶段闸（phase-done 前必须执行）。"""
+    plan = check_plan_dir(args.plan_dir)
+    doc = read_state(plan)
+    items = _locked_items(doc)
+    if not items:
+        # [Rule 122.7 硬化] 封存记录/日志仍在但台账被清空 = 篡改；禁以「无台账」跳过阶段闸。
+        if _find_evidence(doc, LOCKED_LEDGER_KEY) is not None or _locked_log_last(plan) is not None:
+            print("planctl: [locked-stamp] FAIL 封存记录/日志仍在但既定项台账被清空（禁止删除既定项；"
+                  "变更须 locked-override）（rc=3）", file=sys.stderr)
+            return 3
+        emit({"stamped": False, "reason": "no-locked-items"})
+        return 0
+    root = _locked_root(doc, plan, getattr(args, "root", "") or "")
+    sha = _git_worktree_hash(root, plan)
+    if sha is None:
+        print(f"planctl: [locked-stamp] FAIL 无法计算工作树哈希（root={root}；非 git 或 git 不可用），"
+              "既定项台账存在时拒绝 SKIP", file=sys.stderr)
+        return 2
+    _upsert_evidence(doc, LOCKED_STAMP_PREFIX + args.phase, sha, _stamp_version(root))
+    commit_state(plan, doc)
+    emit({"stamped": True, "phase": args.phase, "root": str(root), "sha256": sha})
+    return 0
+
+
+def cmd_locked_check(args: argparse.Namespace) -> int:
+    """对账：封存哈希 + 每条锚点 + 可选阶段闸。输出单行 LOCKED CHECK。"""
+    plan = check_plan_dir(args.plan_dir)
+    doc = read_state(plan)
+    items = _locked_items(doc)
+    seal = _find_evidence(doc, LOCKED_LEDGER_KEY)
+    log_sha = _locked_log_last(plan)
+    if not items:
+        # [Rule 122.7 硬化] 封存记录/日志仍在但台账被清空 = 篡改（B2/I-6 绕过）；不再 SKIP 放行。
+        if seal is not None or log_sha is not None:
+            print("LOCKED CHECK FAIL: 封存记录/日志仍在但既定项台账被清空（禁止删除既定项；变更须 locked-override）")
+            return 1
+        print("LOCKED CHECK SKIP: 无既定项台账（存量兼容）")
+        return 0
+    problems: list[str] = _locked_integrity_problems(doc, plan)
+    sha_now = _locked_hash(items)
+    if getattr(args, "phase", ""):
+        stamp = _find_evidence(doc, LOCKED_STAMP_PREFIX + args.phase)
+        if stamp is None:
+            problems.append(f"phase {args.phase} 缺 locked-stamp")
+        else:
+            root = _stamp_root(stamp, doc, plan, getattr(args, "root", "") or "")
+            cur = _git_worktree_hash(root, plan)
+            if cur is None:
+                problems.append(f"无法计算工作树哈希（root={root}）")
+            elif str(stamp.get("sha256", "")) != cur:
+                problems.append(f"phase {args.phase} stamp 与当前工作树不一致（stamp 后有改动）")
+    # [critic W-1] --final 不再是空操作：已完成 Phase 必须有 stamp；最新 stamp 后不得仍有未提交改动。
+    if getattr(args, "final", False):
+        missing = [str(p.get("id")) for p in _arr(doc, "phases")
+                   if isinstance(p, dict) and p.get("status") == "complete"
+                   and _find_evidence(doc, LOCKED_STAMP_PREFIX + str(p.get("id"))) is None]
+        if missing:
+            problems.append("final: 已完成 Phase 缺 locked-stamp: " + ",".join(missing))
+        stamps = [e for e in _arr(doc, "evidence_binding")
+                  if isinstance(e, dict) and str(e.get("path", "")).startswith(LOCKED_STAMP_PREFIX)]
+        if stamps:
+            latest = max(stamps, key=lambda e: str(e.get("recorded_at", "")))
+            root = _stamp_root(latest, doc, plan, getattr(args, "root", "") or "")
+            dirty = _worktree_dirty(root)
+            if dirty is None:
+                problems.append(f"final: 无法读取工作树状态（root={root}）")
+            elif dirty:
+                cur = _git_worktree_hash(root, plan)
+                if cur is None or str(latest.get("sha256", "")) != cur:
+                    problems.append("final: 最新 stamp 后工作树仍有未提交改动（先复核并重新 stamp）")
+    if problems:
+        print("LOCKED CHECK FAIL: " + "; ".join(problems))
+        return 1
+    print(f"LOCKED CHECK PASS items={len(items)} seal={sha_now[:12]}")
     return 0
 
 
 def cmd_phase_done(args: argparse.Namespace) -> int:
-    """Phase 状态流转 → complete，自动刷新 updated_at；用户门未决时 rc=3 拒锁。"""
+    """Phase 状态流转 → complete，自动刷新 updated_at；用户门未决时 rc=3 拒锁。
+
+    Rule 122.3 执行门：台账非空时，本 Phase 必须有 locked-stamp 且与当前工作树 diff 哈希一致，
+    否则拒锁——防止 stamp 之后的改动混过阶段收口。
+    """
     plan = check_plan_dir(args.plan_dir)
     doc = read_state(plan)
     pending = _blocking_unconfirmed_ids(doc)
@@ -1830,6 +2482,34 @@ def cmd_phase_done(args: argparse.Namespace) -> int:
         print(f"planctl: [user-gate] FAIL phase-done 被未确认用户决定拒锁: {', '.join(pending)} "
               "（先取得用户确认并把 decisions[].confirmed 置 true 后重试；rc=3）", file=sys.stderr)
         return 3
+    # [Rule 122.7 硬化] 封存记录/日志仍在但台账被清空 = 篡改；不得以「无台账」跳过阶段闸。
+    _ledger_seal = _find_evidence(doc, LOCKED_LEDGER_KEY)
+    if (_ledger_seal is not None or _locked_log_last(plan) is not None) and not _locked_items(doc):
+        print(f"planctl: [locked-gate] FAIL 封存记录/日志仍在但既定项台账被清空（禁止删除既定项；"
+              f"变更须 locked-override）（rc=3）", file=sys.stderr)
+        return 3
+    if _locked_items(doc):
+        # [critic R2] phase-done 必须复验封存/日志链/逐条出处，不能只查 stamp；
+        # 否则直改 plan-state 注入伪造项（即使协同重封存）也能过阶段闸。
+        _integrity = _locked_integrity_problems(doc, plan)
+        if _integrity:
+            print(f"planctl: [locked-gate] FAIL 既定项完整性: {'; '.join(_integrity)}（rc=3）", file=sys.stderr)
+            return 3
+        stamp = _find_evidence(doc, LOCKED_STAMP_PREFIX + args.id)
+        if stamp is None:
+            print(f"planctl: [locked-gate] FAIL phase {args.id} 缺 locked-stamp；"
+                  f"先运行 planctl locked-stamp --phase {args.id}（Rule 122.3；rc=3）", file=sys.stderr)
+            return 3
+        root = _stamp_root(stamp, doc, plan)
+        cur = _git_worktree_hash(root, plan)
+        if cur is None:
+            print(f"planctl: [locked-gate] FAIL 无法计算工作树哈希（root={root}）；"
+                  "请设 isolation.path 或用 locked-stamp --root 指定工作树（rc=3）", file=sys.stderr)
+            return 3
+        if str(stamp.get("sha256", "")) != cur:
+            print(f"planctl: [locked-gate] FAIL phase {args.id} stamp 后工作树有改动；"
+                  "复核改动并重新 locked-stamp 后再 phase-done（Rule 122.3；rc=3）", file=sys.stderr)
+            return 3
     hit = find_entry(doc, "phases", args.id)
     if hit is None:
         raise PlanctlError(f"phases 中未找到 id={args.id!r}")
@@ -3839,8 +4519,27 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--section", required=True, choices=ARRAY_SECTIONS)
     p.add_argument("--id", required=True)
 
-    p = add_cmd("phase-done", "Phase → complete", cmd_phase_done)
+    p = add_cmd("phase-done", "Phase → complete（Rule 122.3 台账非空时校验 locked-stamp）", cmd_phase_done)
     p.add_argument("--id", required=True)
+
+    # ── Rule 122 既定项不可篡改链（task-canon-lock-option-legality-20261201）──
+    p = add_cmd("locked-add", "登记既定项（invariants state=locked）", cmd_locked_add)
+    p.add_argument("--json", required=True,
+                   help='条目 JSON：{"id":"LK1","item":"既定项语义","anchor":"uslog:#3|file:<path>#<子串>|decision:<ID>|free:<说明>"}')
+    p = add_cmd("locked-list", "输出既定项台账/封存记录/阶段闸", cmd_locked_list)
+    p = add_cmd("locked-seal", "封存既定项台账哈希（登记后必须执行）", cmd_locked_seal)
+    p = add_cmd("locked-override", "用户授权变更既定项（须 uslog 逐字原话）", cmd_locked_override)
+    p.add_argument("--id", required=True)
+    p.add_argument("--user-ref", required=True, help="uslog:#N（user-session-log 条目号）")
+    p.add_argument("--user-quote", required=True, help="用户逐字原话（含改设语义词）")
+    p.add_argument("--new-item", default="", help='可选：替换后的新条目 JSON（含 id/item/anchor）')
+    p = add_cmd("locked-stamp", "记录工作树 diff 哈希为阶段闸（phase-done 前）", cmd_locked_stamp)
+    p.add_argument("--phase", required=True)
+    p.add_argument("--root", default="", help="工作树根（缺省 isolation.path > 项目根）")
+    p = add_cmd("locked-check", "对账台账/锚点/阶段闸（终验门调用）", cmd_locked_check)
+    p.add_argument("--phase", default="", help="附加校验指定 Phase 的 stamp 与当前工作树一致")
+    p.add_argument("--final", action="store_true", help="终验模式（语义标记；封存+锚点始终校验）")
+    p.add_argument("--root", default="", help="工作树根（缺省 isolation.path > 项目根）")
 
     # [2026-11-22 task-jsonderive-deploy-20261122] What: 新增 phase-start 子命令; Why: 为 3file-gate 的 Started 锚点提供可写入口（status=in_progress + started=now）。
     p = add_cmd("phase-start", "Phase → in_progress 并记 started=now", cmd_phase_start)

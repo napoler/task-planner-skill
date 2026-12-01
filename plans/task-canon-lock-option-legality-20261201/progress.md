@@ -2,7 +2,7 @@
 # Progress: task-canon-lock-option-legality-20261201
 
 - task_id: `task-canon-lock-option-legality-20261201`
-- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T22:39:24Z
+- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-12-01T15:20:33Z
 
 ## Phase 状态
 | id | status | tags |
@@ -166,6 +166,8 @@
   - executor 完成 P10：C-1 出处绑定（登记+check 双端）、I-5/I-1、日志哈希链、122.8 实测口径、T20-T24 负例；selftest 38/38；补 N2 到 user-ref 正文复核中
   - N2 收紧落地（--new-item item 必须出现在 --user-ref 条目正文）；T24c 夹具修复；selftest 40/40；全量 --fresh 后台运行中
   - P10 全量 fresh 130/130 PASS；已派 decision-arbiter 复审 C-1 闭合（等终裁）
+  - R1-R6 落地：uslog 只取 > 引用块（镜像/尾追加不作正文）、phase-done 复用完整性 helper、legacy 前缀+链尾、T16/T24d 夹具修正、file 根内、旧裁决回放拒绝；selftest 48/48
+  - 已合并 master aaba402c；install.sh 部署五位完成（verify 40/0）；部署位 selftest-locked-decisions 48/48；全量 rebased fresh 133/133
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -174,6 +176,8 @@
 | selftest-locked-decisions.sh（P10 后） | 38 断言 T01-T24f | 全 PASS | 38/38 PASS（py_compile rc0，targeted 31/17/13 PASS） | pass |
 | selftest-locked-decisions.sh（N2 收紧后） | 40 断言 T01-T26 | 全 PASS | 40/40 PASS（含 T25 负例/T26 正例、T24a-f 链篡改、T20 伪造登记、T21 直改注入、T22 全free掩护、T23 add complete） | pass |
 | run-selftests.sh --fresh（r2） | 全量 131 脚本（含 P10 后 locked 40 断言） | 130/130 fresh | Total: 130 PASS=130 FAIL=0 (run=130 reused=0) EXIT:0 | pass |
+| selftest-locked-decisions.sh（R1-R6 后） | 48 断言 T01-T32 | 全 PASS | 48/48 PASS | pass |
+| master 合并后全量 fresh（rebased） | 133 脚本（含 master 新增 git-commit/temp-hygiene/worktree-gate） | 133/133 | Total: 133 PASS=133 FAIL=0 (run=133 reused=0) EXIT:0 | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |

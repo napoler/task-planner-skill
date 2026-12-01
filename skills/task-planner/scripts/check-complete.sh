@@ -3200,4 +3200,24 @@ if [ -n "$PLAN_DIR_GUESS" ] && [ -d "$PLAN_DIR_GUESS/.." ]; then
     fi
 fi
 
+# ─── [LOCKED-DECISION-GATE] Rule 122.5 既定项终验对账 ─────────────────────────
+# [2026-12-01 task-canon-lock-option-legality-20261201]
+# What: 计划存在既定项台账（plan-state invariants state=locked/overridden）时，终验必跑
+#       planctl locked-check --final（封存哈希 + 每条锚点 + 无未授权改写）。
+# Why: 用户裁决「执行全程都可能出现投毒」——建议门之外，交付前必须对账既定项；无台账=存量兼容 SKIP。
+if [ -f "${PLAN_DIR_GUESS:-}/plan-state.json" ] && [ -f "$SKILL_ROOT/scripts/planctl.py" ]; then
+    _ld_out="$(python3 "$SKILL_ROOT/scripts/planctl.py" locked-check --plan-dir "$PLAN_DIR_GUESS" --final 2>&1)"; _ld_rc=$?
+    if [ "$_ld_rc" -ne 0 ]; then
+        printf '[LOCKED-DECISION-GATE] FAILED: %s\n' "$_ld_out" >&2
+        printf '[LOCKED-DECISION-GATE] 修法：按 Rule 122.7 取用户逐字原话后 planctl locked-override 重封存；禁代理自行改写既定项\n' >&2
+        exit 1
+    fi
+    printf '[LOCKED-DECISION-GATE] %s\n' "$(printf '%s' "$_ld_out" | tail -n1)" >&2
+    # [critic W-2] 台账缺失但有规范 must 项时给出 WARN（不阻断，存量兼容）；提示应锁定既定项。
+    if printf '%s' "$_ld_out" | grep -q 'LOCKED CHECK SKIP' \
+       && [ "$(grep -c '\"disposition\": \"must\"' "$PLAN_DIR_GUESS/plan-state.json" 2>/dev/null || echo 0)" -gt 0 ]; then
+        printf '[LOCKED-DECISION-GATE] WARN: 存在 spec_baseline must 但无既定项台账（建议 planctl locked-add 锁定关键设定）\n' >&2
+    fi
+fi
+
 exit $python_rc

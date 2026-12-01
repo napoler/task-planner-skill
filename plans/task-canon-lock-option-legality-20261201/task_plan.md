@@ -2,7 +2,7 @@
 # Task Plan: task-canon-lock-option-legality-20261201
 
 - task_id: `task-canon-lock-option-legality-20261201`
-- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T22:39:24Z
+- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-12-01T15:20:33Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -324,6 +324,7 @@ Phase 8
 | 用户 2026-12-01 裁决『先修 hook 再继续』：另开通用任务 task-audit-cap-scope-20261201 把 [audit-cap] 收窄到审计体清单（critic/Verifier/auditor/reviewer 等）、执行体放行；本计划 P10（C-1/I-5/I-1/I-6）顺延至 hook 修复合并+部署后再派 executor | 主进程直改被 delegation-block 拦、executor 被 audit-cap 拦、arbiter 名额须留给修后终裁；治本符合本项目通用性升级定位（ISS-5）。部署位由用户合并部署后生效（源仓 hook 与部署位当前 IDENTICAL） |
 | [audit-converge] 2026-12-01 decision-arbiter 终裁=REJECT-REWORK（审计循环收敛，P10 仍开放）：C-1 BLOCKER（locked-add/--new-item 不绑定 item 出处，已 /tmp 复现全门 PASS）；I-5/I-1(add)/I-6 残留；122.8 文本过度承诺。返工=P10 按 arbiter 收紧判据 N1-N7/P1-P3，执行体=主会话派 executor（cap 经本行合法释放，非依赖 Errors 行字面误命中）。修后验收=机器门 fresh 全绿 + 主进程 Read diff + 新证据重派 decision-arbiter 确认（不派第 3 轮 critic/Verifier，除非用户明示授权）。 | AUDIT_CAP_2 唯一出口；本行=真实收口登记，语义是审计循环收敛而非通过 |
 | 用户 2026-12-01 裁决（原话）：『停止当前排查，不要尝试绕过 AUDIT_CAP_2（它是计划级审计预算守卫，按 cwd 解析到本计划 audits=3 轮 REJECTED；非审计体 executor 也被拦是同一守卫的保守行为）。本会话不要继续派发任何 Agent，也不要改代码。』主会话将按 AUDIT_CAP 唯一出口派 decision-arbiter 终裁后再决定修复通道。D15『先修 hook 再继续』作废 | 用户最新原话覆盖此前选项裁决；sess_ae39ff25 已执行：召回 executor、r2 零改动、hook worktree 零改动、部署位未动 |
+| 按用户原话『直接帮我运行完成』执行 allow-direct → R2-R6 直改 → rebase master → merge aaba402c → install 部署五位；审计 REJECTED 轮次保留为已知记录 | 用户显式指令优先；交付以 fresh 133/133 + 部署位 48/48 + verify 40/0 为证据 |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |
