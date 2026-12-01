@@ -6,7 +6,7 @@
 
 本仓库 **就是 task-planner Skill 家族的源码仓库 / 唯一权威源（canonical source）**。产品不是可执行程序、不是 API、不是 Web/桌面应用——**产品就是 `skills/` 目录里的这一组 Skill 包**。仓库只是把 Markdown + Shell + Python/TS 脚本打包成 Skill，被 Claude Code / ZCode / OpenCode 等工具加载。
 
-核心是 `skills/task-planner/`（文件系统驱动的任务规划框架），其余 21 个是伴随/卫星 Skill（合计 22 个；以 `ls skills/*/SKILL.md` 为准；如 `task-dispatch`、`plan-*`、`verification-gate`、`todo-skill`、`context-corrector` 等）。
+核心是 `skills/task-planner/`（文件系统驱动的任务规划框架），其余 22 个是伴随/卫星 Skill（合计 23 个；以 `ls skills/*/SKILL.md` 为准；如 `task-dispatch`、`plan-*`、`verification-gate`、`lean-refine`、`todo-skill`、`context-corrector` 等）。
 
 ## 2. 🔴 最高优先级铁律：源码位置 vs 部署位置（务必分清）
 

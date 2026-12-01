@@ -16,7 +16,7 @@
 ├─ 文章/长文撰写（单篇/SEO 管线）→ writing-type.md
 ├─ API 发布/分发（数据推送）→ publish-type.md
 ├─ 代码改/写/删（明确单次编辑）→ code-edit-type.md
-├─ 重构（行为不变）/ 瘦身 → refactor-type.md
+├─ 重构（行为不变）/ 瘦身 → refactor-type.md（收尾精简调用 lean-refine，Rule 124）
 ├─ 修 bug（用户描述了具体症状）→ bugfix-type.md
 ├─ 跨语言/框架迁移 / CLI 重写 → migration-type.md
 ├─ 单元/集成/E2E 测试编写 / 覆盖率提升 → test-writing-type.md
@@ -182,7 +182,7 @@ cp ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/diagnostic-typ
 | 写作类 | `templates/variant/writing-type.md` | SEO 字段 / 配图 ≥3 / 无 Amazon（长篇连续场景优先 longform-continuity-type） |
 | 发布类 | `templates/variant/publish-type.md` | API 200 / 幂等性 / 回滚策略 |
 | 代码编辑 | `templates/variant/code-edit-type.md` | diff / lint / 测试 / 风格 |
-| 重构 | `templates/variant/refactor-type.md` | 行为不变 / 复杂度下降 |
+| 重构 | `templates/variant/refactor-type.md` | 行为不变 / 复杂度下降 / 收尾精简 lean-refine（Rule 124） |
 | bug 修复 | `templates/variant/bugfix-type.md` | 复现 / 根因证据 / 回归测试 |
 | 迁移(v2) | `templates/variant/migration-type.md` | 基线归档 / 双跑对照 / 旧入口下线 |
 | 测试编写(v2) | `templates/variant/test-writing-type.md` | 用例数 / 覆盖率 / 独立性 / 边界 |

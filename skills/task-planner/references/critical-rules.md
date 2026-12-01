@@ -1,4 +1,4 @@
-# Critical Rules 核心域索引（Rules 1-123）
+# Critical Rules 核心域索引（Rules 1-124）
 
 > 触发：需要定位核心规则全文时；关键词：critical-rules 规则索引
 > 本文件为索引（S92 拆分）；机器读取见 `scripts/rules-lookup.sh path critical-rules` 与 `references/critical-rules-part*.md` 分卷集合。
@@ -53,4 +53,5 @@
 - Rule 121 编码行为六原则（Karpathy 六原则升格，P0，2026-11-30）
 - Rule 122 既定项不可篡改链（P0，2026-12-01 task-canon-lock-option-legality-20261201；治理目标：既定项在建议/计划/执行/派发/汇总/交付任一环节被增删改拆省或降级均可检测并按 PLAN TAMPERED 级处置）
 - Rule 123 工作树隔离强制门（P0, 2026-12-01 task-worktree-gate-hardening-20261201；目标：判定改为路径类别优先、Bash 写操作同等受门、仓外部署位纳入、豁免只认 worktree 或用户令牌；机制=check-worktree-required.sh --paths + check-worktree-gate.sh + check-complete WORKTREE-CLOSE 扩展 + 双 selftest；零新 config 键）
+- Rule 124 收尾降复杂度精简（Lean Refine，P0, 2026-12-02 task-lean-refine-20261202；目标：任务完成后/提交前消除重复·死代码·过度抽象·双源真相·文档冗余，功能等价三证据 E1-E3；SKIP 须登记；机制=lean-refine 技能 + SKILL.md 交付前步骤 + 收尾清理表「精简」行 + selftest）
 

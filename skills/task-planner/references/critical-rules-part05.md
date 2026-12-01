@@ -166,3 +166,16 @@
 - **123.5 绕过即投毒事件**：以 shell/cp/sed 等通道规避本门完成的写入，按投毒事件处置——`progress.md` 登记 `[worktree-violation]`，`check-complete.sh` 的 WORKTREE-CLOSE 门阻断 `COMPLETE`，直至补建 worktree 并合并，或 `isolation.merge_back=EXEMPT:<理由>` / ledger 留 `allow_direct` 记录。
 - **123.6 门链脚本不可豁免**：`check-worktree-required.sh`、`check-worktree-gate.sh`、`zcode-pretooluse.sh`、`check-scope.sh`、`check-complete.sh` 自身的修改同样 REQUIRED，禁止列入 `check-scope.sh` 的 basename 豁免表。
 - **123.7 机制与判别性验证**：判定器 `scripts/check-worktree-required.sh --paths`；执行门 `scripts/check-worktree-gate.sh`（独立 PreToolUse 执行点，不进 check-scope 早退链）；终验 `check-complete.sh` WORKTREE-CLOSE 扩展；selftest `selftest-worktree-required.sh`（含 PROTECTED/UNKNOWN/mutation）+ `selftest-worktree-gate.sh`（Write/Edit、`sed -i`、heredoc、白名单、令牌、worktree 六通道判别）。零新 config 键；部署位生效须部署 + `lib/verify.sh` 对账（Rule 120.7）。
+
+#### Rule 124 收尾降复杂度精简（Lean Refine，P0, 2026-12-02 task-lean-refine-20261202；治理目标：根治「任务完成后产出膨胀、重复实现/死代码/双源真相/文档冗余无人收敛，交付即屎山」）
+
+**建制（为什么有这条）**：任务大体完成时，为赶进度常留下重复实现、单调用包装、零引用死代码与漂移文档副本；单靠「审查」只能发现不能清理，靠「重构」又容易扩大为行为变更。本规则把「精简」限定为**功能等价的收尾动作**，并用三项证据防止借精简删功能。
+
+- **124.1 触发与执行时点**：任务大体完成、`check-complete.sh` 终验前、提交/合并前执行。命中任一触发：本轮改动/新增 ≥5 个受管文件；同一任务迭代 ≥3 轮且产出持续膨胀；审查/自检发现重复实现、死代码、双源真相、文档重复；用户显式要求精简。纯文档改动、单行修复或本轮无新增冗余迹象 → 可 `SKIP:<理由>` 并在计划账本登记，禁口头跳过。
+- **124.2 功能等价硬约束（STOP 面）**：禁止以精简为名删除或改变功能面——公开接口/命令/参数/配置键、规则条款语义、模板契约、测试断言强度、错误曝光路径与保守失败兜底、用户可见文案与输出格式。命中即登记 `DEFER` 交用户裁决；未获裁决擅自处置按 Rule 122（既定项篡改）同级处置。
+- **124.3 基线先行**：改动前必须采集测试/门结果、接口面快照、引用面清单、规模指标（同口径前后可比）；基线缺失禁止开始精简。
+- **124.4 三项等价证据（缺一=UNVERIFIED）**：E1 行为输出（固定输入前后 diff 为空或仅白名单）；E2 接口面（导出/CLI/参数/配置键/规则锚 diff 为空，允许纯新增）；E3 引用完整性（悬空引用=0、语法/构建通过）。无自动测试时用固定输入对照替代 E1，并在报告标 `UNVERIFIED` + 残余风险；`UNVERIFIED` 不得作为 COMPLETE 依据。
+- **124.5 产出物与登记**：报告落 `<plan-dir>/lean-refine-report.md`，必备章节=摘要（前/后指标）/候选清单（D 类别·处置·证据·理由）/等价证据 E1-E3/保留项/回滚方式/DEFER 清单；计划账本 decisions/actions 登记。报告缺章节=该步骤未完成。
+- **124.6 禁用形态**：借精简改名/搬文件制造大 diff；删测试断言；吞异常/改默认值制造「更简洁」；合并语义不同的相似分支；以「统一表述/优化」改写规则条款（Rule 122.7）。单批默认 ≤20 文件 / ≤400 行，超限拆批并逐批验证。
+- **124.7 与既有门的关系**：本规则不替代 `code-quality-review`（只审查）与 verification-gate（VC 判定）；审查发现→精简执行→复审移交。与 Rule 111 防倒退互认：规模下降不得以功能删减换取，删除项须登记消费方影响且净效果≥0。
+- **124.8 机制与通用性**：执行载体=`skills/lean-refine/`（分类学 D1-D8 + 协议 + 报告模板 + 可审查实物 `examples/lean-refine-demo/`）；消费点=task-planner SKILL.md「交付前必要步骤」+ `planctl.py` 收尾清理表「精简」行 + 模板同表；静态守护=`selftest-lean-refine.sh`。零新 config 键；机制不绑定语言/项目，候选来源与阈值可由项目侧声明覆盖。
