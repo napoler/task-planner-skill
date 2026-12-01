@@ -210,5 +210,44 @@ else
 fi
 
 
+# ─── AS-15 同一语料重复引用不得凑数（F5 去重覆盖，优化2）───
+PROJ3="$ROOT/proj3"; mkdir -p "$PROJ3"
+for i in 1 2 3; do printf 'c/book%s.md\tnarrative\tkw\tfiction\n' "$i"; done > "$PROJ3/.source-registry.tsv"
+PS3="$ROOT/ps3"; mkstate "$PS3" '{"research":[{"claim":"a","source":"local:x:1"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}]}'
+python3 - "$PS3/plan-state.json" <<'PY3'
+import json,sys
+p=sys.argv[1]; d=json.load(open(p))
+for i in range(10): d["research"].append({"claim":f"s{i}","source":"corpus:c/book1.md:1"})
+for i in range(10): d["research"].append({"claim":f"n{i}","source":f"https://e.com/{i}"})
+json.dump(d,open(p,"w"),ensure_ascii=False)
+PY3
+OUT="$(RESEARCH_FOOTING_ROOT="$PROJ3" bash "$RF" "$PS3" 2>&1)"; RC=$?
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F5.*覆盖不足'; then
+  ok 15 "同一语料重复引用 10 次 → 仍 FAIL F5（去重覆盖）"
+else
+  bad 15 "重复引用凑数未被识别（rc=$RC）"
+fi
+
+# ─── AS-16 数据量硬门：条目网络占比低但网络字节 ≥50% → PASS ───
+P10="$ROOT/p10"; mkstate "$P10" '{"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"local:y:2"},{"claim":"c","source":"local:z:3"},{"claim":"d","source":"https://e.com"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}]}'
+printf '{"local":{"hits":1,"bytes":20,"ms":100},"history":{"hits":0,"bytes":0,"ms":0},"network":{"hits":1,"bytes":80,"ms":400},"corpus":{"hits":0,"bytes":0,"ms":0}}\n' > "$P10/research-volume.json"
+OUT="$(bash "$RF" "$P10" 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS F4: 网络数据量'; then
+  ok 16 "数据量硬门：字节 80/100 → PASS（条目仅 1/4）"
+else
+  bad 16 "数据量硬门未生效（rc=$RC）"
+fi
+
+# ─── AS-17 数据量硬门：条目网络占比高但网络字节 <50% → FAIL（数据量优先）───
+P11="$ROOT/p11"; mkstate "$P11" '{"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"https://e.com/1"},{"claim":"c","source":"https://e.com/2"},{"claim":"d","source":"https://e.com/3"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}]}'
+printf '{"local":{"hits":1,"bytes":90,"ms":100},"history":{"hits":0,"bytes":0,"ms":0},"network":{"hits":3,"bytes":10,"ms":400},"corpus":{"hits":0,"bytes":0,"ms":0}}\n' > "$P11/research-volume.json"
+OUT="$(bash "$RF" "$P11" 2>&1)"; RC=$?
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F4.*字节'; then
+  ok 17 "数据量硬门：字节 10/100 → FAIL（即使条目 3/4 为网络）"
+else
+  bad 17 "条目计数仍压过数据量（rc=$RC）"
+fi
+
+
 printf 'Total: %d PASS=%d FAIL=%d SKIP=%d\n' "$((PASS+FAIL+SKIP))" "$PASS" "$FAIL" "$SKIP"
 exit $((FAIL > 0))

@@ -45,8 +45,8 @@ bash <skill>/scripts/project-inventory.sh --root <root> --check || \
 - **任一层命令失败/无结果 → 当轮换下一层并留证据**（失败命令 + 原因一行），禁止停留在单层宣布受限。
 - **「路径当前缺失」不是调研终点（L4.5 / Rule 97.8.8 的 A9）**：目标文件/产出物当前不存在时，**必须先跑 L4.5 Git 历史取证**再下结论；裸写「文件不存在 → 无法调研/任务不可达」会被 A9 判 FAIL。取证：`bash <task-planner>/scripts/git-history-probe.sh --path <p> --plan-dir <dir>`（产 `class=history;verified=1` 记录），正文挂 `[hist:<id>]` 锚。
 - **一键兜底（首选）**：`bash scripts/research-sweep.sh --keywords "a,b" --root <root> --plan-dir <dir> --emit-planctl` 一次跑本地/历史/网络/语料四层，逐层留「命令+rc+耗时+命中数」，空结果也留证；产物按 `local:`/`history:`/`net:`/`corpus:` 前缀写入 `research[]`。
-- **网络配额（Rule 97.9.4 的 F4）**：网络可达时 `research[]` 中网络来源（`net:`/http(s)）应 ≥50%（条目配比；真实耗时不可机器测）。确属离线须先跑 `probe-channel.sh --channel network` 留 `UNREACHABLE` 证据，禁假称没网。
-- **语料消费（Rule 97.9.5 的 F5）**：项目声明了参考语料（`.source-registry.tsv`）就必须实际消费——`corpus:` 引用数 ≥ `max(10, 5%)`，并在 progress/findings 记「语料消费台账」（引用清单 + 未用理由）；只声明不消费=FAIL。
+- **网络配额（Rule 97.9.4 的 F4，数据量硬门）**：网络可达时**网络数据量（字节）须 ≥50%**——由 `research-sweep.sh` 写 `research-volume.json` 实测（`META` 第 7 列=bytes）；时间占比仅作一致性校验（偏差 >20pp 告警）。确属离线须先跑 `probe-channel.sh --channel network` 留 `UNREACHABLE` 证据，禁假称没网。
+- **语料消费（Rule 97.9.5 的 F5，去重覆盖）**：项目声明了参考语料（`.source-registry.tsv`）就必须实际覆盖——`corpus:` 引用**按文件去重后种类数** ≥ `max(10, 5%)`（同一本重复引用不算），并在 progress/findings 记「语料消费台账」（引用清单 + 未用理由）；只声明不消费或反复引一本=FAIL。
 - **宣布"通道不可用"前必须先跑探针**（Rule 97.8）：`bash <task-planner>/scripts/probe-channel.sh --channel <id> --plan-dir <dir>`（配方用 `--registry` 或 `TASK_PROBE_REGISTRY` 显式指定；自动发现需 `TASK_PROBE_AUTO_REGISTRY=1`，缺配方用 `--cmd` 自建）。探针把结果写成 `evidence_faces(face=availability)` 记录，交付断言持 `[avail:<id>]` 锚引用；没有探测记录就不许写「不可用」——sess_9a35ee07 判例（本会话 IAB attach 失败被写成"浏览器不可用"）的直接防线。
 - **区分 session 与 global（结构化，不靠措辞）**：探针记录带 `scope=session|global`；交付面断言用锚声明作用域——`[avail:<id>]`=全局断言（必须持 global 记录，否则 A5）、`[avail:<id>|session]`=会话级。注册表 `scope` 是上限，CLI `--scope` 只能收窄。凭证缺失判 `NO_CREDENTIAL`（通道在、凭证不对），不等于不可用；限流（429）与超时判 `UNVERIFIED`（anchor 带 `reason`），也不是不可用。
 - **替代手段必须标注**：用别的通道顶替（WebFetch/curl 等）须写明"替代/降级"及顶替者；禁顶替却按原口径声称（事故 G3 原话）。

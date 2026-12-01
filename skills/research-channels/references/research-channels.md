@@ -238,7 +238,8 @@ bash scripts/research-sweep.sh --keywords "a,b" [--root DIR] [--path P] [--corpu
 | network | `net:<url>` | `--network CMD` / `RESEARCH_NET_CMD` / 项目 `.research-sources.tsv` 的 `net_cmd` | **`unconfigured` 显式标记，禁假称已查** |
 | corpus | `corpus:<path>:<line>` | `--corpus DIR` | `skipped(no --corpus)` |
 
-- 输出 TSV：`layer | kind | locator | title | ts`；每层另写一行 `META layer cmd rc ms hits`。
+- 输出 TSV：`layer | kind | locator | title | ts`；每层另写一行 `META layer cmd rc ms hits bytes`（第 7 列=该层实测字节数）。
+- 指定 `--plan-dir` 时另写 `research-volume.json`（`{layer:{hits,bytes,ms}}`），供 F4 数据量硬门消费（机器实测，不可自报）。
 - `--emit-planctl`：按前缀写入 `research[]`，source 形如 `history:<sha>:<path>`。
 - 网络命令约定：接收关键词为 `$1`，逐行输出 `URL<TAB>TITLE`。
 - 边界：发现层兜底，**不替代 L4 语义阅读**；命中≠结论。
