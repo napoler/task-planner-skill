@@ -655,6 +655,17 @@ check_scope_porcelain "$PLAN_FILE" || {
         fi
     fi
 
+    # [2026-12-02 task-lean-refine-activation-20261202] Rule 124 收尾精简运行期门（默认 warn；
+    # env TASK_PLANNER_LEAN_REFINE_ENFORCE=enforce 时 MISSING 阻断）。脚本缺失 fail-open。
+    lr_gate="$SKILL_ROOT/scripts/check-lean-refine.sh"
+    if [ -f "$lr_gate" ] && ! l0_gate_open "LEAN-REFINE GATE (Rule 124 收尾精简——L0 thin 无交付步骤面)"; then
+        lr_mode="${TASK_PLANNER_LEAN_REFINE_ENFORCE:-warn}"
+        if ! bash "$lr_gate" "$PLAN_DIR_GUESS" "--$lr_mode"; then
+            printf '[plan] LEAN-REFINE GATE FAILED (Rule 124: 适用但无报告且无 SKIP 登记，见 check-lean-refine.sh)\n' >&2
+            exit 1
+        fi
+    fi
+
     # [2026-09-07 task-v055 task-v055/Phase 3] 终验委派率接线(Rule 25.4)
 # 行为:全 Phase complete 判定通过前,调 check-delegation.sh stats 输出 JSON。
 # - verdict==violation  或  全 complete 且 delegation_rate < floor  或  main_direct 含 violations
