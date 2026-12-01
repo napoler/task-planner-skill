@@ -2,7 +2,7 @@
 # Progress: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:53:37Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T03:35:25Z
 
 ## Phase 状态
 | id | status | tags |
@@ -74,12 +74,15 @@
 - Actions taken:
   - 合并 3468a601；部署 install --no-backup；verify 40/0（doc-sync 因文档新鲜度补齐后复跑）
   - 修复检查 2 误报（规则/判据/示例/自指行豁免）合并 20a9ed36；历史已跟踪 .tmp 5 个脱管（9ea10eeb）；真实计划 check-temp-hygiene PASS
+  - CR 双轮整改：表格行豁免/大小写/findings 扫描/仓库根 tmp 锚定/src/tmp 不误跳过/./ 归一化；合并 3bddbaa9；selftest-temp-hygiene 8/8
+  - CR APPROVED（round2，独立审查 5211d408；round1 CHANGES_REQUESTED 已按 a2d63ede 整改）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
 | selftest-temp-hygiene（含 T6 自指豁免） | master@20a9ed36 | 6/6 | PASS=6 FAIL=0 | pass |
+| selftest-temp-hygiene（T1-T8） | master@3bddbaa9 | 8/8 | PASS=8 FAIL=0 | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |
