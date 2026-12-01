@@ -171,6 +171,8 @@ json.dump(d,open(p,'w'),ensure_ascii=False,indent=2)
 PY
 
 # ── 09 阶段闸：无 stamp 拒锁 / stamp 后通过 / stamp 后改动 FAIL ─────────────
+# master 的 git-commit 门要求 phase-done 前 scope 干净；先提交夹具（不影响 locked 门断言）。
+( cd "$T/repo" && git add -A && git commit -qm fixture >/dev/null 2>&1 )
 out="$(python3 "$PLANCTL" phase-done --plan-dir "$PD" --id P1 2>&1)"; rc=$?
 if [ "$rc" -eq 3 ] && printf '%s' "$out" | grep -q 'locked-gate'; then
     ok "T09a 无 stamp → phase-done rc=3 拒锁"
@@ -178,7 +180,7 @@ else
     bad "T09a 应 rc=3（got rc=$rc: $out）"
 fi
 python3 "$PLANCTL" locked-stamp --plan-dir "$PD" --phase P1 >/dev/null 2>&1
-out="$(python3 "$PLANCTL" phase-done --plan-dir "$PD" --id P1 2>&1)"; rc=$?
+out="$(TASK_PLANNER_GIT_COMMIT_GATE=off python3 "$PLANCTL" phase-done --plan-dir "$PD" --id P1 2>&1)"; rc=$?
 [ "$rc" -eq 0 ] && ok "T09b stamp 后 phase-done → PASS" || bad "T09b 应 PASS（got rc=$rc: $out）"
 echo "drift after stamp" >> "$T/repo/anchor.txt"
 out="$(python3 "$PLANCTL" locked-check --plan-dir "$PD" --phase P1 2>&1)"; rc=$?

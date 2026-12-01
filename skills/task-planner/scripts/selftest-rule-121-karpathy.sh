@@ -11,7 +11,7 @@
 #   R121-08 SKILL.md 同时满足 ①含 TOP0 ②含 `唯一执行引擎` ③含 `planctl.py`；任一缺失→FAIL；TOP0 行号 < `唯一执行引擎` 行号
 #   R121-09 TOP0 区块（从含 TOP0 的标题行到下一个 ^## 前的最小闭合区间，≤12行）内同时含 `冲突` 与 `以本六原则为准`
 #   R121-10 plan-constants.sh PLAN_EPOCH_MAX=122（纪元随 Rule 122 顺延）
-#   R121-11 SKILL.md 纪元字面 `1-122` >= 1
+#   R121-11 SKILL.md 纪元字面 `1-123` >= 1
 #   R121-12 负断言：part05 中最大 #### Rule 编号 == PLAN_EPOCH_MAX（122）
 #   R121-13 负断言：config.json properties 键数==55（source plan-constants.sh；jq 缺失 SKIPPED）
 #   R121-14 part05 以 `#### Rule 121` 开头的段落存在，其后仅允许顺延规则（122）
@@ -189,19 +189,19 @@ else
 fi
 
 # R121-10
-if grep -qE '^PLAN_EPOCH_MAX=122$' "$PLAN_CONST"; then
-  ok 10 "plan-constants.sh PLAN_EPOCH_MAX=122"
+if grep -qE '^PLAN_EPOCH_MAX=123$' "$PLAN_CONST"; then
+  ok 10 "plan-constants.sh PLAN_EPOCH_MAX=123"
 else
-  bad 10 "plan-constants.sh PLAN_EPOCH_MAX 非 122"
+  bad 10 "plan-constants.sh PLAN_EPOCH_MAX 非 123"
 fi
 
 # R121-11
 if [ -f "$SKILL_MD" ]; then
-  cnt_121="$(grep -oE '1-122' "$SKILL_MD" | wc -l | tr -d ' ')"
+  cnt_121="$(grep -oE '1-123' "$SKILL_MD" | wc -l | tr -d ' ')"
   if [ "${cnt_121:-0}" -ge 1 ]; then
-    ok 11 "SKILL.md 含纪元字面 1-122（出现 ${cnt_121} 次，>=1）"
+    ok 11 "SKILL.md 含纪元字面 1-123（出现 ${cnt_121} 次，>=1）"
   else
-    bad 11 "SKILL.md 未发现纪元字面 1-122"
+    bad 11 "SKILL.md 未发现纪元字面 1-123"
   fi
 else
   bad 11 "SKILL.md 不存在"
