@@ -2,7 +2,7 @@
 # Task Plan: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:28:14Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:30:42Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -177,7 +177,7 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 ### Phase 4: 无风险分支记录（wip branch-snapshot + carryover 两段化）
 - **Status:** complete
 - **Started:** 2026-11-30T23:43:56Z
-- **Executor:** general-coder、executor
+- **Executor:** general-coder
 - [x] V-4.1: VC9（Phase 4 验证契约映射）
 - [x] V-4.2: VC10（Phase 4 验证契约映射）
 - [x] V-4.3: VC11（Phase 4 验证契约映射）
@@ -185,10 +185,10 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 |---|---|---|---|---|---|---|---|---|---|
 | S17 | [P4] branch-snapshot 子命令（新增 branch-snapshot（--all/--branch/--label），make_tree+commit_tree+update-ref，零侵入） | general-coder | skills/task-planner/scripts/git-baseline.sh | selftest-git-commit T10 | 15min | 1f/95l/15min | 无 | - [parallel-group:no] | pending |
 | S18 | [P4] carryover 两段化（无条件先 branch-snapshot；过期 owner 再主分支提交） | general-coder | skills/task-planner/scripts/zcode-sessionstart.sh | selftest-git-commit T11 | 15min | 1f/80l/15min | 无 | - [parallel-group:no] | pending |
-| S19 | [P4] recover 列 WIP + 规则文档（recover --list 增 WIP 行；Rule 27.7/90.8 与 README 补临时分支纪律） | executor | skills/task-planner/scripts/git-baseline.sh | grep 临时分支 README_zh.md | 15min | 1f/40l/15min | 无 | - [parallel-group:no] | pending |
-| S20 | [P4] selftest 扩展 + 存量落盘（T10/T11/T12；对真实残留执行 branch-snapshot wip/carryover/20261201-all） | executor | skills/task-planner/scripts/selftest-git-commit.sh | selftest-git-commit 12/12 | 15min | 1f/80l/15min | 无 | - [parallel-group:no] | pending |
-| S21 | [P4] 规则条款补临时分支纪律（Rule 27.7/90.8 补 branch-snapshot 义务） | executor | skills/task-discipline/references/critical-rules-discipline-part05.md,skills/task-discipline/references/critical-rules-discipline-part08.md | grep branch-snapshot 两文件 | 15min | 2f/10l/15min | 无 | - [parallel-group:no] | pending |
-| S22 | [P4] README/CONTRIBUTING 临时分支手册（补临时分支保管小节与一句话纪律） | executor | README_zh.md,CONTRIBUTING_zh.md | grep 临时分支 README_zh.md | 15min | 2f/40l/15min | 无 | - [parallel-group:no] | pending |
+| S19 | [P4] recover 列 WIP + 规则文档（recover --list 增 WIP 行；Rule 27.7/90.8 与 README 补临时分支纪律） | general-coder | skills/task-planner/scripts/git-baseline.sh | grep 临时分支 README_zh.md | 15min | 1f/40l/15min | 无 | - [parallel-group:no] | pending |
+| S20 | [P4] selftest 扩展 + 存量落盘（T10/T11/T12；对真实残留执行 branch-snapshot wip/carryover/20261201-all） | general-coder | skills/task-planner/scripts/selftest-git-commit.sh | selftest-git-commit 12/12 | 15min | 1f/80l/15min | 无 | - [parallel-group:no] | pending |
+| S21 | [P4] 规则条款补临时分支纪律（Rule 27.7/90.8 补 branch-snapshot 义务） | general-coder | skills/task-discipline/references/critical-rules-discipline-part05.md,skills/task-discipline/references/critical-rules-discipline-part08.md | grep branch-snapshot 两文件 | 15min | 2f/10l/15min | 无 | - [parallel-group:no] | pending |
+| S22 | [P4] README/CONTRIBUTING 临时分支手册（补临时分支保管小节与一句话纪律） | general-coder | README_zh.md,CONTRIBUTING_zh.md | grep 临时分支 README_zh.md | 15min | 2f/40l/15min | 无 | - [parallel-group:no] | pending |
 
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
