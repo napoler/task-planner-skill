@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:54:39Z",
+  "updated_at": "2026-12-01T18:56:06Z",
   "requirements": [
     {
       "id": "R1",
@@ -60,7 +60,7 @@
     {
       "id": "G3",
       "text": "可审查产出实物 examples/lean-refine-demo（before/after + reduction-report）",
-      "evidence": "bash examples/lean-refine-demo/before/run.sh 与 after/run.sh diff → exit 0；产物 examples/lean-refine-demo/reduction-report.md",
+      "evidence": "bash examples/lean-refine-demo/before/run.sh 与 bash examples/lean-refine-demo/after/run.sh 输出 diff → exit 0；产物 examples/lean-refine-demo/reduction-report.md",
       "tags": [],
       "status": "complete",
       "name": "可审查实物",
@@ -593,10 +593,13 @@
       "skills/task-planner/templates/**",
       "skills/task-planner/templates/task_plan.md",
       "skills/task-planner/scripts/**",
+      "skills/task-planner/scripts/selftest-lean-refine.sh",
       "skills/plan-template-kit/**",
       "skills/task-dispatch/**",
       "examples/lean-refine-demo/**",
       "examples/lean-refine-demo/reduction-report.md",
+      "examples/lean-refine-demo/before/run.sh",
+      "examples/lean-refine-demo/after/run.sh",
       "plans/task-lean-refine-20261202/**",
       "tmp/worktrees/task-lean-refine-20261202/**"
     ],
@@ -604,7 +607,7 @@
       "skills/task-planner/review-library/**"
     ],
     "declared_by": "plan+user",
-    "updated_at": "2026-12-01T18:54:39Z"
+    "updated_at": "2026-12-01T18:56:06Z"
   },
   "decisions": [
     {

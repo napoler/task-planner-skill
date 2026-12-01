@@ -2,13 +2,13 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:54:39Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:56:06Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-- scope_boundary: enabled include=skills/lean-refine/**,skills/lean-refine/SKILL.md,skills/task-planner/SKILL.md,skills/task-planner/references/**,skills/task-planner/references/critical-rules.md,skills/task-planner/templates/**,skills/task-planner/templates/task_plan.md,skills/task-planner/scripts/**,skills/plan-template-kit/**,skills/task-dispatch/**,examples/lean-refine-demo/**,examples/lean-refine-demo/reduction-report.md,plans/task-lean-refine-20261202/**,tmp/worktrees/task-lean-refine-20261202/** exclude=skills/task-planner/review-library/**
+- scope_boundary: enabled include=skills/lean-refine/**,skills/lean-refine/SKILL.md,skills/task-planner/SKILL.md,skills/task-planner/references/**,skills/task-planner/references/critical-rules.md,skills/task-planner/templates/**,skills/task-planner/templates/task_plan.md,skills/task-planner/scripts/**,skills/task-planner/scripts/selftest-lean-refine.sh,skills/plan-template-kit/**,skills/task-dispatch/**,examples/lean-refine-demo/**,examples/lean-refine-demo/reduction-report.md,examples/lean-refine-demo/before/run.sh,examples/lean-refine-demo/after/run.sh,plans/task-lean-refine-20261202/**,tmp/worktrees/task-lean-refine-20261202/** exclude=skills/task-planner/review-library/**
 
 ## 🎯 用户需求原文
 - **R1（目标）** 新建一个专门 skill：在「不降低任何已有实现」前提下精简结果、消除多余冗余，降低屎山代码产出风险
@@ -27,7 +27,7 @@ schema_version: 1
 |---|---|---|---|
 | G1 | 新技能 skills/lean-refine/（SKILL.md + references 分类学/协议/报告模板） | bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 12/12；产物 skills/lean-refine/SKILL.md |  |
 | G2 | task-planner 接线：Rule + SKILL.md 收尾步骤 + 模板收口检查点 | bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 12/12；产物 skills/task-planner/SKILL.md |  |
-| G3 | 可审查产出实物 examples/lean-refine-demo（before/after + reduction-report） | bash examples/lean-refine-demo/before/run.sh 与 after/run.sh diff → exit 0；产物 examples/lean-refine-demo/reduction-report.md |  |
+| G3 | 可审查产出实物 examples/lean-refine-demo（before/after + reduction-report） | bash examples/lean-refine-demo/before/run.sh 与 bash examples/lean-refine-demo/after/run.sh 输出 diff → exit 0；产物 examples/lean-refine-demo/reduction-report.md |  |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
@@ -129,7 +129,7 @@ schema_version: 1
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
-| true | skills/lean-refine/**, skills/lean-refine/SKILL.md, skills/task-planner/SKILL.md, skills/task-planner/references/**, skills/task-planner/references/critical-rules.md, skills/task-planner/templates/**, skills/task-planner/templates/task_plan.md, skills/task-planner/scripts/**, skills/plan-template-kit/**, skills/task-dispatch/**, examples/lean-refine-demo/**, examples/lean-refine-demo/reduction-report.md, plans/task-lean-refine-20261202/**, tmp/worktrees/task-lean-refine-20261202/** | skills/task-planner/review-library/** | plan+user | 2026-12-01T18:54:39Z |
+| true | skills/lean-refine/**, skills/lean-refine/SKILL.md, skills/task-planner/SKILL.md, skills/task-planner/references/**, skills/task-planner/references/critical-rules.md, skills/task-planner/templates/**, skills/task-planner/templates/task_plan.md, skills/task-planner/scripts/**, skills/task-planner/scripts/selftest-lean-refine.sh, skills/plan-template-kit/**, skills/task-dispatch/**, examples/lean-refine-demo/**, examples/lean-refine-demo/reduction-report.md, examples/lean-refine-demo/before/run.sh, examples/lean-refine-demo/after/run.sh, plans/task-lean-refine-20261202/**, tmp/worktrees/task-lean-refine-20261202/** | skills/task-planner/review-library/** | plan+user | 2026-12-01T18:56:06Z |
 
 ## scope_limits 明细（兼容旧表）
 | 类别 | 允许的文件 | 禁止 |
