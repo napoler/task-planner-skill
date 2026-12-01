@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:40:39Z",
+  "updated_at": "2026-12-01T18:44:39Z",
   "requirements": [
     {
       "id": "R1",
@@ -48,7 +48,7 @@
     {
       "id": "G2",
       "text": "task-planner 接线：Rule + SKILL.md 收尾步骤 + 模板收口检查点",
-      "evidence": "references/critical-rules.md + SKILL.md + templates",
+      "evidence": "skills/task-planner/references/critical-rules.md + skills/task-planner/SKILL.md + skills/task-planner/templates/task_plan.md",
       "tags": []
     },
     {
@@ -1014,6 +1014,22 @@
       "granularity": "1f/20l/15min",
       "parallel": "no",
       "escort_skills": []
+    }
+  ],
+  "scope_limits": [
+    {
+      "id": "SC1",
+      "category": "写入范围",
+      "allow": [
+        "skills/**",
+        "examples/**",
+        "plans/**",
+        "tmp/worktrees/**"
+      ],
+      "deny": [
+        "~/.zcode/skills/**",
+        "~/.agents/skills/**"
+      ]
     }
   ]
 }

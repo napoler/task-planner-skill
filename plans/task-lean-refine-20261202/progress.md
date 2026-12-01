@@ -2,7 +2,7 @@
 # Progress: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:40:39Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:44:39Z
 
 ## Phase 状态
 | id | status | tags |
@@ -14,7 +14,7 @@
 
 ## Goals（证据锚）
 - [goal:G1] skills/lean-refine/SKILL.md
-- [goal:G2] references/critical-rules.md + SKILL.md + templates
+- [goal:G2] skills/task-planner/references/critical-rules.md + skills/task-planner/SKILL.md + skills/task-planner/templates/task_plan.md
 - [goal:G3] examples/lean-refine-demo/
 
 ## 审计轮次

@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:40:39Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:44:39Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -26,7 +26,7 @@ schema_version: 1
 | id | text | evidence | tags |
 |---|---|---|---|
 | G1 | 新技能 skills/lean-refine/（SKILL.md + references 分类学/协议/报告模板） | skills/lean-refine/SKILL.md |  |
-| G2 | task-planner 接线：Rule + SKILL.md 收尾步骤 + 模板收口检查点 | references/critical-rules.md + SKILL.md + templates |  |
+| G2 | task-planner 接线：Rule + SKILL.md 收尾步骤 + 模板收口检查点 | skills/task-planner/references/critical-rules.md + skills/task-planner/SKILL.md + skills/task-planner/templates/task_plan.md |  |
 | G3 | 可审查产出实物 examples/lean-refine-demo（before/after + reduction-report） | examples/lean-refine-demo/ |  |
 
 ## 🎯 Goal 单元表
@@ -126,6 +126,11 @@ schema_version: 1
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/lean-refine/**, skills/task-planner/SKILL.md, skills/task-planner/references/**, skills/task-planner/templates/**, skills/task-planner/scripts/**, skills/plan-template-kit/**, skills/task-dispatch/**, examples/lean-refine-demo/**, plans/task-lean-refine-20261202/**, tmp/worktrees/task-lean-refine-20261202/** | skills/task-planner/review-library/** | plan+user | 2026-12-01T16:45:06Z |
+
+## scope_limits 明细（兼容旧表）
+| 类别 | 允许的文件 | 禁止 |
+|---|---|---|
+| 写入范围 | skills/**, examples/**, plans/**, tmp/worktrees/** | ~/.zcode/skills/**, ~/.agents/skills/** |
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
