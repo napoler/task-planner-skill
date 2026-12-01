@@ -2,12 +2,12 @@
 # Task Plan: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:22:13Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:23:44Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
-- 验收: awaiting
+- 验收: accepted
 - scope_boundary: enabled include=skills/task-planner/install.sh,skills/task-planner/lib/install-stub.sh,skills/task-planner/scripts/check-complete.sh,skills/task-planner/scripts/check-lean-refine.sh,skills/task-planner/scripts/selftest-lean-refine.sh,skills/task-planner/scripts/selftest-registry.tsv,skills/task-planner/SKILL.md,plans/task-lean-refine-activation-20261202/**,tmp/worktrees/task-lean-refine-activation-20261202/**,/home/terry/.zcode/skills/task-planner/SKILL.md,/home/terry/.zcode/skills/task-planner/scripts/check-lean-refine.sh exclude=skills/task-planner/review-library/**
 
 ## 🎯 用户需求原文
