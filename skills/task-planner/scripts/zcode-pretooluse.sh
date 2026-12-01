@@ -10,11 +10,41 @@
 input="$(cat)"
 tool="$(printf '%s' "$input" | jq -r '.tool_name // .toolName // empty' 2>/dev/null)"
 file="$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_input.filePath // .tool_input.path // empty' 2>/dev/null)"
+# [2026-12-01 task-worktree-gate-hardening-20261201] Bash 写操作通道解析所需字段
+# What: 取 tool_input.command 与 hook 上报的 cwd。
+# Why: 判例 sess_c451b1bb——Write/Edit 被拦后改用 shell 落盘，原适配器只取 file_path，
+#      Bash 完全无门。命令交由 check-worktree-gate.sh 解析写入目标。
+cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)"
+hook_cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
+hook_cwd="${hook_cwd:-$PWD}"
 SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # 原有哨兵检查
 # [2026-09-10 task-planrequired-race] 透传会话 sid（哨兵会话私有化，见 check-scope.sh）
 sid_scope="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'a-zA-Z0-9' | head -c 40)"
+
+# [2026-12-01 task-worktree-gate-hardening-20261201] 工作树隔离强制门（独立执行点）
+# What: Write/Edit/ApplyPatch/MultiEdit 与 Bash 均先过 check-worktree-gate.sh；rc=2 阻断。
+# Why: 该门不进 check-scope.sh 的早退链（plans/、basename 豁免、D10' mtime 均会提前 exit 0），
+#      否则「有计划的会话」天然绕过；Bash 通道更是原先零覆盖。
+#      通过后置 TASK_WORKTREE_GATE_DONE=1，让 check-scope 内同类检查跳过，避免重复判定。
+if [ -f "$SKILL_ROOT/check-worktree-gate.sh" ]; then
+  case "$tool" in
+    Write|Edit|ApplyPatch|MultiEdit)
+      TASK_WORKTREE_GATE_DONE=1 bash "$SKILL_ROOT/check-worktree-gate.sh" --tool "$tool" --file "$file" --cwd "$hook_cwd" --sid "$sid_scope"
+      [ $? -eq 2 ] && exit 2
+      export TASK_WORKTREE_GATE_DONE=1
+      ;;
+    Bash)
+      if [ -n "$cmd" ]; then
+        TASK_WORKTREE_GATE_DONE=1 bash "$SKILL_ROOT/check-worktree-gate.sh" --tool Bash --command "$cmd" --file "$file" --cwd "$hook_cwd" --sid "$sid_scope"
+        [ $? -eq 2 ] && exit 2
+      fi
+      export TASK_WORKTREE_GATE_DONE=1
+      ;;
+  esac
+fi
+
 TASK_PLANNER_SID="$sid_scope" bash "$SKILL_ROOT/check-scope.sh" "$tool" "$file"
 rc=$?
 if [ "$rc" -eq 1 ]; then

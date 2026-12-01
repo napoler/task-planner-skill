@@ -136,6 +136,10 @@ function buildHooks(canonicalRoot: string): Record<string, unknown[]> {
         // ~/.zcode/cli/config.json + zcode-pretooluse.sh 39.7.3 观察分支承接；此处保持
         // check-scope.sh command 不变——workflow 四工具无 file_path → check-scope 空路径
         // exit 0 天然放行，零阻断语义；39.5 守卫面不变）
+        // [2026-12-01 task-worktree-gate-hardening-20261201] 本注册器走 env 变量（CLAUDE_TOOL_NAME/FILE_PATH）
+        // 而非 stdin JSON，无法解析 Bash command → 本处不扩 Bash；Bash 写通道由 ZCode 位
+        // （zcode-pretooluse.sh + ~/.zcode/cli/config.json matcher）覆盖，Write/Edit 由 check-scope 内
+        // 委托 check-worktree-gate.sh 覆盖。禁止在此加 Bash 造成“看似有门实际无效”。
         matcher: 'Write|Edit|CreateWorkflow|AmendWorkflow|SaveWorkflow|EvalWorkflowSnippet',
         command: 'bash ' + SD + '/check-scope.sh "' + HOOK_TOOL + '" "' + HOOK_FILE + '"',
       },

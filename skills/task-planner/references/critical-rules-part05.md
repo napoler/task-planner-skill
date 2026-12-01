@@ -134,3 +134,15 @@
 - **121.5 完成输出（P0）**：交付必答三问——做了什么 / 如何验证（命令+输出）/ 未完成项与风险；禁「应该没问题」。
 - **121.6 与既有条款关系**：宪法 §十三=上游权威（本仓不复制其全文，只做升格与消费接线）；与 35（结论纪律）/41（自主消解）/63（检索优先）/71（无源不写）/87（精准极简）/120（交付前 5 步）互补不重叠；**冲突优先**：本六原则作为整体优先于其它规则（TOP0）；唯一例外=用户当前显式指令（P0-1）与安全红线（§五）。其中 121.1（先思考）、121.4（先定成功标准）在冲突时优先于 121.2（简洁）与 121.3（精准）。既有无改动。
 - **121.7 机制**：静态守护 `../../task-planner/scripts/selftest-rule-121-karpathy.sh`（121.1-121.6 六子条文本锚 + SKILL 登记行 + 纪元 1-121 + 零新 config 键负断言）+ registry 登记；行为面消费=计划期 VC 先行（attest）+ 交付三问（Rule 51/84）；零新 config 键。
+
+#### Rule 123 工作树隔离强制门（P0, 2026-12-01 task-worktree-gate-hardening-20261201；治理目标：根治「判定按自报体积、shell 换通道绕过、仓外部署位零门禁」三缺陷）
+
+**建制（为什么有这条）**：判例 `sess_c451b1bb-479c-4e3a-b745-31a90daf72a9`（/mnt/data/dev/StoryLab）：Write/Edit 被 hook 拦下后改用 shell 落盘，在 `main` 主工作树直改 `AGENTS.md` 与 `.zcode/skills/**`（8 改 2 新），全程未建 worktree；原判定只看文件数/行数/delivery 且三者自报，门又埋在 `check-scope.sh` 早退链末端，有计划的新会话天然绕过。
+
+- **123.1 路径类别优先**：`PROTECTED`（任一路径含 `skills/` 段；`AGENTS.md`/`CLAUDE.md`；`$HOME` 下 `.zcode|.agents|.claude|.cursor|.config/opencode` 的 `skills/|agents/|commands/`；`settings*.json`、`cli/config.json`、`.mcp.json`）与 `IMPL`（`.sh/.py/.ts/.cjs/.js/.json/.yaml/.yml/.toml/.ini/.conf`）**无条件 REQUIRED**，与行数、文件数、后缀无关；`LEDGER`（`plans/` 段、`tmp/`、`output/`、`.cache/`、gitignore）与 ≤2 行非交付 `DOC` 为 EXEMPT；`UNKNOWN` → REQUIRED（fail-closed）。
+- **123.2 输入不得自报**：判定取自真实目标路径；调用方传入的 `--lines/--delivery/--files` 只作加重信号，永不作为豁免依据；分类不明一律按需隔离。
+- **123.3 通道全覆盖**：`Write/Edit/ApplyPatch` 与 `Bash` 写操作（重定向、`tee`、`sed -i`、`cp/mv/install` 目的位、`dd of=`、`truncate`、`ln`、`git apply`、`patch`）同等受 `check-worktree-gate.sh` 门控；**换工具不改变判定**。
+- **123.4 豁免唯一通道**：① 目标路径位于其所属仓的 linked worktree 内；② 用户终端执行 `allow-direct.sh on --confirm-user-requested` 生成的 30 分钟令牌（`<plan>/.allow-direct`，ledger 留痕）。agent 不得自助生成令牌；项目自有写入通道（`install.sh`/`smart-merge-back.sh`/`planctl.py`/`todoctl.py` 等）由门白名单放行。
+- **123.5 绕过即投毒事件**：以 shell/cp/sed 等通道规避本门完成的写入，按投毒事件处置——`progress.md` 登记 `[worktree-violation]`，`check-complete.sh` 的 WORKTREE-CLOSE 门阻断 `COMPLETE`，直至补建 worktree 并合并，或 `isolation.merge_back=EXEMPT:<理由>` / ledger 留 `allow_direct` 记录。
+- **123.6 门链脚本不可豁免**：`check-worktree-required.sh`、`check-worktree-gate.sh`、`zcode-pretooluse.sh`、`check-scope.sh`、`check-complete.sh` 自身的修改同样 REQUIRED，禁止列入 `check-scope.sh` 的 basename 豁免表。
+- **123.7 机制与判别性验证**：判定器 `scripts/check-worktree-required.sh --paths`；执行门 `scripts/check-worktree-gate.sh`（独立 PreToolUse 执行点，不进 check-scope 早退链）；终验 `check-complete.sh` WORKTREE-CLOSE 扩展；selftest `selftest-worktree-required.sh`（含 PROTECTED/UNKNOWN/mutation）+ `selftest-worktree-gate.sh`（Write/Edit、`sed -i`、heredoc、白名单、令牌、worktree 六通道判别）。零新 config 键；部署位生效须部署 + `lib/verify.sh` 对账（Rule 120.7）。

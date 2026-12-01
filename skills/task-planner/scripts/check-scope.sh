@@ -490,49 +490,30 @@ PY
 
 _scope_boundary_check "$abs_path" "$ROOT" || exit 1
 
-# ─── [worktree-required] 2026-11-27 接线 ─────────────────────────────────────
-# 对“准备写入受管文件”的场景做 worktree REQUIRED 检查（保守启发式）：
-# - 以 ROOT 为检测 cwd（检测当前是否处于 worktree）；check-worktree-required.sh 支持 --cwd
-# - .md 保守按 delivery=1、lines=3 试探；否则 delivery=0、lines=3 试探
-# - 若判定为 REQUIRED 且不在 worktree（非 SATISFIED）则阻断（输出含 [worktree-required]）
-# [2026-11-27 收口复核] 原行为=本段引号写成 Unicode 弯引号（” “），POSIX shell 当作普通字符，
-# 变量赋值/文件名/命令替换全部失效，接线门实际不可执行；改为 ASCII 双引号，保持判定语义不变。
-# [2026-11-27 回归修复] 原行为=对任何走到此处的非豁免路径都跑 worktree 判定，包括 /tmp 夹具与
-# 仓外部署位；实测 selftest-rule23-conflict-scan 的 /tmp/r23-selftest-*/s 被误拦、selftest-deploy-all-skills
-# DA-06 rc=2。改为仅对本项目根内路径生效：仓外路径不属于本计划 worktree 管辖，维持放行。
-case "$abs_path" in
-  "$ROOT"/*) ;;
-  *) exit 0 ;;
-esac
-# [2026-11-27 回归修复] hermetic 夹具（如 selftest-rule23-conflict-scan 的 /tmp/r23-selftest-*）
-# 也自带 plans/ 目录，会被误判成项目根；真实工作树隔离只存在于 git 仓，非 git 根直接放行。
-if ! command -v git >/dev/null 2>&1 || ! git -C "$ROOT" rev-parse --show-toplevel >/dev/null 2>&1; then
-  exit 0
-fi
-_wt_check_script="$SCRIPT_DIR/check-worktree-required.sh"
-if [ -x "$_wt_check_script" ] || [ -f "$_wt_check_script" ]; then
-  _wt_delivery="0"
-  case "$abs_path" in
-    *.md|*.markdown|*.MD)
-      _wt_delivery="1"
-      ;;
-    *)
-      _wt_delivery="0"
-      ;;
-  esac
-  _wt_out="$(bash "$_wt_check_script" --files "$abs_path" --lines 3 --delivery "$_wt_delivery" --cwd "$ROOT" 2>&1 || true)"
-  if printf '%s\n' "$_wt_out" | grep -q '^REQUIRED worktree'; then
+# ─── [worktree-gate] 2026-12-01 单一执行点（task-worktree-gate-hardening-20261201）──
+# What: 委托 check-worktree-gate.sh 做工作树判定+阻断（路径分类优先，不再传 lines/delivery 自报值）。
+# Why: 原实现 (a) 只按 --files/--lines 3 自报启发式判定；(b) 埋在 check-scope 早退链末端，
+#      plans//basename 豁免与 D10' mtime 放行都会提前 exit 0，有计划的新会话天然绕过；
+#      (c) 仓外路径直接放行，部署位/系统技能零门禁。
+# 覆盖：ZCode 由 zcode-pretooluse.sh 先调 gate 并置 TASK_WORKTREE_GATE_DONE=1 → 此处跳过；
+#      其它工具位（Claude/opencode 等直接调 check-scope.sh）由本段兜底。
+# 边界：仓外路径不再放行——门内部按目标路径分类，部署位属 PROTECTED 必须阻断。
+if [ "${TASK_WORKTREE_GATE_DONE:-0}" != "1" ] && [ -f "$SCRIPT_DIR/check-worktree-gate.sh" ]; then
+  bash "$SCRIPT_DIR/check-worktree-gate.sh" --tool "${TOOL:-Write}" --file "$abs_path" \
+    --cwd "$ROOT" --sid "${TASK_PLANNER_SID:-}" >/dev/null 2>&1
+  _wt_rc=$?
+  if [ "$_wt_rc" -eq 2 ]; then
     echo "[PLAN-GUARD] [worktree-required] 🚫 需要在 git worktree 中进行隔离开发后再写入受管文件。" >&2
     echo "  Tool: $TOOL" >&2
     echo "  File: $FILE_PATH" >&2
-    echo "  判定: $_wt_out" >&2
+    echo "  判定: $(bash "$SCRIPT_DIR/check-worktree-required.sh" --paths "$abs_path" --lines 3 --cwd "$ROOT" 2>&1 || true)" >&2
     echo "" >&2
-    echo "  请先创建/进入 worktree（参考 skills/task-planner/references/worktree-isolation.md §2/§4），" >&2
+    echo "  请先创建/进入 worktree（契约真源：skills/task-planner/references/worktree-isolation.md §2/§4），" >&2
     echo "  例如: git worktree add <project-root>/tmp/worktrees/<task-id> -b wt/<task-id> master" >&2
-    echo "  若确属 AGENTS.md §11.5 豁免（纯非交付型且≤2行 trivial 等），需在计划中登记豁免理由后再操作。" >&2
+    echo "  若用户已明文要求直接改：请用户在终端执行 allow-direct.sh on --confirm-user-requested（30 分钟令牌）。" >&2
     exit 1
   fi
-  # SATISFIED 或 EXEMPT 都放行
+  # SATISFIED / EXEMPT / 内部异常 → 放行（异常已由 gate 在 stderr 曝光）
 fi
 
 exit 0
