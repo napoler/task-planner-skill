@@ -10,9 +10,9 @@
 #   R121-07 critical-rules.md 含 `TOP0 第一原则` 标题，且该标题行号 < 第一个 `- Rule 1 ` 行号（排序断言）
 #   R121-08 SKILL.md 同时满足 ①含 TOP0 ②含 `唯一执行引擎` ③含 `planctl.py`；任一缺失→FAIL；TOP0 行号 < `唯一执行引擎` 行号
 #   R121-09 TOP0 区块（从含 TOP0 的标题行到下一个 ^## 前的最小闭合区间，≤12行）内同时含 `冲突` 与 `以本六原则为准`
-#   R121-10 plan-constants.sh PLAN_EPOCH_MAX=122（纪元随 Rule 122 顺延）
-#   R121-11 SKILL.md 纪元字面 `1-123` >= 1
-#   R121-12 负断言：part05 中最大 #### Rule 编号 == PLAN_EPOCH_MAX（122）
+#   R121-10 plan-constants.sh PLAN_EPOCH_MAX=124（纪元随 Rule 124 顺延）
+#   R121-11 SKILL.md 纪元字面 `1-124` >= 1
+#   R121-12 负断言：part05 中最大 #### Rule 编号 == PLAN_EPOCH_MAX（124）
 #   R121-13 负断言：config.json properties 键数==55（source plan-constants.sh；jq 缺失 SKIPPED）
 #   R121-14 part05 以 `#### Rule 121` 开头的段落存在，其后仅允许顺延规则（122）
 #   R121-15 mutation 负控制：SKILL.md 副本将 `唯一执行引擎`→`唯一执行_变异` 后 R121-08 断言必须 FAIL；原文件必须 PASS（负控制真实翻转）
@@ -189,19 +189,19 @@ else
 fi
 
 # R121-10
-if grep -qE '^PLAN_EPOCH_MAX=123$' "$PLAN_CONST"; then
-  ok 10 "plan-constants.sh PLAN_EPOCH_MAX=123"
+if grep -qE '^PLAN_EPOCH_MAX=124$' "$PLAN_CONST"; then
+  ok 10 "plan-constants.sh PLAN_EPOCH_MAX=124"
 else
-  bad 10 "plan-constants.sh PLAN_EPOCH_MAX 非 123"
+  bad 10 "plan-constants.sh PLAN_EPOCH_MAX 非 124"
 fi
 
 # R121-11
 if [ -f "$SKILL_MD" ]; then
-  cnt_121="$(grep -oE '1-123' "$SKILL_MD" | wc -l | tr -d ' ')"
+  cnt_121="$(grep -oE '1-124' "$SKILL_MD" | wc -l | tr -d ' ')"
   if [ "${cnt_121:-0}" -ge 1 ]; then
-    ok 11 "SKILL.md 含纪元字面 1-123（出现 ${cnt_121} 次，>=1）"
+    ok 11 "SKILL.md 含纪元字面 1-124（出现 ${cnt_121} 次，>=1）"
   else
-    bad 11 "SKILL.md 未发现纪元字面 1-123"
+    bad 11 "SKILL.md 未发现纪元字面 1-124"
   fi
 else
   bad 11 "SKILL.md 不存在"
@@ -212,10 +212,10 @@ if [ -f "$PART05" ]; then
   last_rule_line="$(grep -nE '^#### Rule [0-9]+ ' "$PART05" | tail -1 || true)"
   if [ -n "$last_rule_line" ]; then
     last_num="$(printf '%s\n' "$last_rule_line" | grep -oE '#### Rule [0-9]+' | grep -oE '[0-9]+' | tail -1 || true)"
-    if [ "$last_num" = "$(printf '%s' "${PLAN_EPOCH_MAX:-122}")" ]; then
+    if [ "$last_num" = "$(printf '%s' "${PLAN_EPOCH_MAX:-124}")" ]; then
       ok 12 "part05 末尾 #### Rule 编号为 ${last_num}（=PLAN_EPOCH_MAX，无更大编号规则）"
     else
-      bad 12 "part05 末尾 #### Rule 编号为 ${last_num:-unknown}，非 PLAN_EPOCH_MAX=${PLAN_EPOCH_MAX:-122}"
+      bad 12 "part05 末尾 #### Rule 编号为 ${last_num:-unknown}，非 PLAN_EPOCH_MAX=${PLAN_EPOCH_MAX:-124}"
     fi
   else
     bad 12 "part05 未找到任何 #### Rule 标题"

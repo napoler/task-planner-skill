@@ -13,7 +13,7 @@
 | 1 | 计划/架构/编排 | plan-writer(D1), complex-planner(D1/D2, GLM-5.4), planner(D1/D2), architect(D1/D2), task-orchestrator(D1/D2) | 全部在位 |
 | 2 | 代码编辑小改 | code-assistant(D1/D2/D3) | 在位 |
 | 3 | 代码编辑大改/跨文件 | executor(D1/D2/D3) | 在位 |
-| 4 | 重构/瘦身 | code-simplifier(D1/D3), refactor-cleaner(D2) | 在位 |
+| 4 | 重构/瘦身 | code-simplifier(D1/D3), refactor-cleaner(D2) | 在位；收尾精简协议=lean-refine（Rule 124） |
 | 5 | 构建错 | build-error-resolver(D1/D2/D3) | 在位 |
 | 6 | bug/根因 | debugger(D1/D2/D3) | 在位 |
 | 7 | 跑测试 | code-runner-agent(D1/D2/D3) | 在位 |
