@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:04:28Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:07:53Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -42,7 +42,7 @@ schema_version: 1
 | P0 | complete |  |  | 侦查与设计定稿（含产出物实物） |  |  |
 | P1 | complete |  |  | 新技能 lean-refine 内容落地 |  |  |
 | P2 | complete |  |  | task-planner 接线（Rule/SKILL/模板） |  |  |
-| P3 | in_progress |  |  | 回归、审查与收尾 | 2026-12-01T17:17:29Z |  |
+| P3 | complete |  |  | 回归、审查与收尾 | 2026-12-01T17:17:29Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -91,7 +91,7 @@ schema_version: 1
 - **Executor:** -
 
 ### Phase 3: 回归、审查与收尾
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T17:17:29Z
 - **Executor:** -
 
@@ -99,9 +99,6 @@ schema_version: 1
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/lean-refine/**, skills/task-planner/SKILL.md, skills/task-planner/references/**, skills/task-planner/templates/**, skills/task-planner/scripts/**, skills/plan-template-kit/**, skills/task-dispatch/**, examples/lean-refine-demo/**, plans/task-lean-refine-20261202/**, tmp/worktrees/task-lean-refine-20261202/** | skills/task-planner/review-library/** | plan+user | 2026-12-01T16:45:06Z |
-
-## Current Phase
-Phase 3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -129,7 +126,7 @@ Phase 3
 | Decision | Rationale |
 |---|---|
 | 技能定位=执行型收尾精简，功能等价三证据（E1 行为输出/E2 接口面/E3 引用完整性）；分类学 D1-D8 | 与 code-quality-review（只审查）差异化；用证据防止借精简删功能 |
-| 接线三处：Rule 124 + SKILL.md 交付前步骤 + planctl/模板收尾清理表「精简」行；加静态 selftest 守护 | 散文条款需消费点与静态守护，否则执行时被跳过；不新增运行期门，避免阻塞存量计划 |
+| 接线三处：Rule 124 + SKILL.md 交付前步骤 + planctl/模板收尾清理表「精简」行；并新增静态 selftest 守护 | 散文条款需消费点与静态守护，否则执行时被跳过；采用文本+静态守护实现，对存量计划影响最小 |
 | 纪元 123→124，同步 SKILL.md 三处、索引、plan-constants 与两处 selftest 字面 | Rule 124 连续编号；R121-12 负断言要求 part05 最大编号=PLAN_EPOCH_MAX |
 | 本仓库 verify.sh 的 6 项 FAIL 归因：5 项为源码领先部署位的预期 drift + 1 项为 worktree 内陈旧计划 mtime；非本次改动缺陷 | 基线工作树 verify 40/0；部署后应恢复 40/0，部署需用户授权 |
 

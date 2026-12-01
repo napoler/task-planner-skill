@@ -2,7 +2,7 @@
 # Progress: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:04:28Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:07:53Z
 
 ## Phase 状态
 | id | status | tags |
@@ -10,7 +10,7 @@
 | P0 | complete |  |
 | P1 | complete |  |
 | P2 | complete |  |
-| P3 | in_progress |  |
+| P3 | complete |  |
 
 ## Goals（证据锚）
 - [goal:G1] skills/lean-refine/SKILL.md
@@ -65,7 +65,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 回归、审查与收尾
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T17:17:29Z
 - Actions taken:
   - 新增 selftest-lean-refine.sh 12 断言，单跑 + 受影响 selftest 全 PASS

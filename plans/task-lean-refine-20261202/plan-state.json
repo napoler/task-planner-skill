@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:04:28Z",
+  "updated_at": "2026-12-01T18:07:53Z",
   "requirements": [
     {
       "id": "R1",
@@ -138,7 +138,7 @@
     {
       "id": "P3",
       "name": "回归、审查与收尾",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -596,8 +596,8 @@
     },
     {
       "id": "D2",
-      "decision": "接线三处：Rule 124 + SKILL.md 交付前步骤 + planctl/模板收尾清理表「精简」行；加静态 selftest 守护",
-      "rationale": "散文条款需消费点与静态守护，否则执行时被跳过；不新增运行期门，避免阻塞存量计划"
+      "decision": "接线三处：Rule 124 + SKILL.md 交付前步骤 + planctl/模板收尾清理表「精简」行；并新增静态 selftest 守护",
+      "rationale": "散文条款需消费点与静态守护，否则执行时被跳过；采用文本+静态守护实现，对存量计划影响最小"
     },
     {
       "id": "D3",
