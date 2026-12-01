@@ -1,0 +1,457 @@
+{
+  "schema_version": 1,
+  "task_id": "task-research-sweep-20261201",
+  "plan_tier": "standard",
+  "execution_lane": "L2",
+  "created_at": "2026-12-01T14:58:15Z",
+  "updated_at": "2026-12-01T16:06:47Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "禁止以目标文件/产出物当前不存在为由中止调研或声称任务不可达；必须先做 Git 历史取证并留下结构化证据",
+      "type": "目标",
+      "vc": [],
+      "tags": []
+    },
+    {
+      "id": "R2",
+      "text": "网络允许时调研至少一半走网络（以 research[] 条目中 net/http 来源占比≥50% 为可判口径）；本地参考语料必须实际消费（台账+引用阈值）；Git/浏览器/find 等调研工具必须显式评估",
+      "type": "目标",
+      "vc": [],
+      "tags": []
+    },
+    {
+      "id": "R3",
+      "text": "为调研技能提供一键检索兜底工具：给关键词即自动跑本地/历史/网络三渠道并回收结构化结果；调研技能内必须再强调方法论，防上下文冲散",
+      "type": "目标",
+      "vc": [],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "让资料不可得≠任务不可达：历史/网络/本地语料三渠道必须被尝试并留可机读证据，且提供一键编排器降低执行门槛",
+      "tags": [],
+      "evidence": ""
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC-1",
+      "criterion": "sweep 工具四层编排与判例复演（local=0/history≥3/网络 unconfigured 显式）",
+      "command": "bash skills/task-planner/scripts/selftest-research-sweep.sh",
+      "status": "pass",
+      "evidence": "selftest-research-sweep.sh: 8 PASS 0 FAIL (SW-02 local=0/history=9)",
+      "tags": []
+    },
+    {
+      "id": "VC-2",
+      "criterion": "A9/F4/F5/F6 判别性（推诿必拦/取证放行/防误伤/阈值/规格面豁免）",
+      "command": "bash skills/task-planner/scripts/selftest-research-sufficiency.sh",
+      "status": "pass",
+      "evidence": "selftest-research-sufficiency.sh: 14 PASS 0 FAIL",
+      "tags": []
+    },
+    {
+      "id": "VC-3",
+      "criterion": "条款锚与双源一致（97.8.8/97.9.4-6 与 research-channels L4.5 同步）",
+      "command": "bash skills/task-planner/scripts/selftest-anti-deferral.sh",
+      "status": "pass",
+      "evidence": "selftest-anti-deferral.sh: 16 PASS 0 FAIL (AD-14/15/16)",
+      "tags": []
+    },
+    {
+      "id": "VC-4",
+      "criterion": "全量 selftest 回归零新增 FAIL（对照 master 基线）",
+      "command": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "status": "pass",
+      "evidence": "run-selftests.sh --fresh: Total 135 PASS=135 FAIL=0",
+      "tags": []
+    },
+    {
+      "id": "VC-5",
+      "criterion": "判例复演实物：删除后推诿被 A9 拦、取证后放行（真实 stdout）",
+      "command": "bash skills/task-planner/scripts/selftest-research-sufficiency.sh | grep -E \"AS-01|AS-02\"",
+      "status": "pass",
+      "evidence": "AS-01 FAIL→AS-02 PASS 判例复演",
+      "tags": []
+    }
+  ],
+  "phases": [
+    {
+      "id": "P8",
+      "name": "回归对账与合并",
+      "status": "in_progress",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-01T15:47:02Z"
+    },
+    {
+      "id": "P1",
+      "name": "环境与夹具(worktree/夹具仓)",
+      "status": "complete",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-01T15:46:51Z"
+    },
+    {
+      "id": "P2",
+      "name": "一键兜底 sweep 工具",
+      "status": "complete",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-01T15:46:53Z"
+    },
+    {
+      "id": "P3",
+      "name": "方法论层 L4.5+执行期强化",
+      "status": "complete",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-01T15:46:54Z"
+    },
+    {
+      "id": "P4",
+      "name": "纪律层 97.8.8/97.9.4-97.9.6",
+      "status": "complete",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-01T15:46:56Z"
+    },
+    {
+      "id": "P5",
+      "name": "机器门 A9/F4/F5/F6",
+      "status": "complete",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-01T15:46:58Z"
+    },
+    {
+      "id": "P6",
+      "name": "关联面四点对齐",
+      "status": "complete",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-01T15:46:59Z"
+    },
+    {
+      "id": "P7",
+      "name": "selftest 与注册表",
+      "status": "complete",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-01T15:47:01Z"
+    }
+  ],
+  "findings": [],
+  "audits": [],
+  "delegations": [],
+  "tags": [],
+  "template_ref": "skills/task-planner/templates/json/mini-lite.template.json",
+  "template_doc": {
+    "schema_version": 1,
+    "meta": {
+      "template_type": "mini-lite",
+      "name": "轻量任务",
+      "summary": "轻量任务（≤5 文件（缺省 mini 缺省档；task-perf-default-mini 2026-11-24）且≤15min 且单模块），跳过中/重仪式区块，单 Phase 实施加验收合一。",
+      "scenarios": [
+        "轻量任务",
+        "单文件小改",
+        "快修/微调",
+        "15 分钟内小任务",
+        "白名单内免派发任务"
+      ],
+      "features": [
+        "Goal",
+        "Verification Contract",
+        "执行范围限制",
+        "单 Phase 实施加验收合一",
+        "Subagent Handoff 表"
+      ],
+      "lineage": {
+        "level": "derived",
+        "parent": "../task_plan.md",
+        "base": "../task_plan.md",
+        "spec_version": 1,
+        "pruned": [],
+        "pruned_reason": ""
+      }
+    },
+    "sections": [
+      {
+        "id": "sec-goal",
+        "anchor": "## Goal",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "goals",
+          "renderer": "goal_statement"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-spec-baseline",
+        "anchor": "## 🔒 规范基线（Rule 51.15 — 全档位必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "spec_id",
+              "约束原文(verbatim)",
+              "来源锚(path:line)",
+              "双向判定式",
+              "来源 sha256"
+            ],
+            "rows": [
+              [
+                "<SPEC-ID>",
+                "<约束原文>",
+                "<来源锚 path:line>",
+                "<上下界齐全的判定式，如 4s≤单镜≤12s>",
+                "<sha256 或 n/a(文本片段)>"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "填写规则（全档位必填）：无候选写 `none-justified（理由）`，禁留空；区间型硬约束的双向判定式必须同时写上下界（如 `4s≤单镜≤12s`），禁单边；登记后任何放宽/删除须按 Rule 51.15 STOP→用户授权→Decisions Made 登记→重锁 attest。"
+          }
+        ]
+      },
+      {
+        "id": "sec-vc",
+        "anchor": "## ✅ Verification Contract",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "vcs",
+          "renderer": "vc_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-scope-limits",
+        "anchor": "## ⚠️ 执行范围限制",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "scope_limits",
+          "renderer": "scope_limits_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-phases",
+        "anchor": "## Phases（固定 1：实施+验收合一，[task-v094 T-B2]；3-File 双条件在本 Phase 照常一次，Rule 19.2 降档）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "phases",
+          "renderer": "phases_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-handoff",
+        "anchor": "## 🔗 Subagent Handoff 登记表（Rule 22.5）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "#",
+              "subagent_type",
+              "任务目标(≤1 句)",
+              "状态",
+              "结论摘要",
+              "checkpoint 路径"
+            ],
+            "rows": [
+              [
+                "1",
+                "（派发时填写；全程主进程填「无」）",
+                "",
+                "pending",
+                "",
+                ""
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-s06",
+        "anchor": "## 🧩 输出示例与格式契约（Rule 113 · 极简档）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 本档至少 1 条：完整示例 + 同结构模板（字段可最小化，但结构必须真实可模仿）。\n- 交付物 / 格式：article.json / JSON\n- 完整示例：`{\"title\":\"示例标题\",\"count\":3}`\n- 可复用模板：`{\"title\":\"<TITLE>\",\"count\":<INT>}`\n- 对应 VC：VC-1"
+          }
+        ]
+      }
+    ]
+  },
+  "template_checks": [],
+  "config": {
+    "worktree_path": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-research-sweep-20261201",
+    "scope_files": [
+      "skills/research-channels/**",
+      "skills/task-planner/**",
+      "skills/task-discipline/**",
+      "skills/verification-gate/**",
+      "skills/plan-history-recall/**",
+      "plans/task-research-sweep-20261201/**",
+      "tmp/worktrees/task-research-sweep-20261201/**"
+    ]
+  },
+  "research": [
+    {
+      "id": "RES-1",
+      "claim": "根因三处：research-channels L1-L5 无历史层；97.8.7 明文豁免裸文件不存在；A1-A8/F1-F2 无历史/配比/语料判据；另 history-miner.md:31 授权缺文档即降级",
+      "source": "skills/research-channels/SKILL.md:20-26; skills/task-discipline/references/critical-rules-discipline-part10.md:25; skills/task-planner/companion/agents/history-miner.md:31"
+    }
+  ],
+  "actions": [
+    {
+      "id": "A-1",
+      "text": "实现 skills/research-channels/scripts/research-sweep.sh：四层编排(local/history/network/corpus)，空结果留 META 证据，支持 --json/--emit-planctl/--dry-run",
+      "phase": "",
+      "at": "2026-12-01T15:28:02Z"
+    },
+    {
+      "id": "A-2",
+      "text": "新增 skills/task-planner/scripts/git-history-probe.sh（class=history 证据）；check-availability-claims.sh 加 A9+规格面豁免；check-research-footing.sh 加 F4/F5/F6",
+      "phase": "",
+      "at": "2026-12-01T15:28:04Z"
+    },
+    {
+      "id": "A-3",
+      "text": "方法论层 L4.5+执行期强化清单+网络/语料纪律；纪律层 97.8.8/97.9.4-97.9.6；关联面四点(task_plan 模板/history-miner/plan-history-recall/verification-gate)对齐",
+      "phase": "",
+      "at": "2026-12-01T15:28:05Z"
+    }
+  ],
+  "errors": [
+    {
+      "id": "E-1",
+      "trigger": "sweep --json 输出被解析为 Extra data",
+      "root_cause": "分组内只对 awk 加重定向，截断并冲掉已写 [",
+      "resolution": "整组重定向到 JSON_OUT",
+      "timestamp": "2026-12-01T15:30:00Z",
+      "error": "",
+      "attempt": 0,
+      "prevention": ""
+    },
+    {
+      "id": "E-2",
+      "trigger": "--emit-planctl 静默零写入",
+      "root_cause": "research 段要求 id，planctl 拒收被 || true 吞掉",
+      "resolution": "生成唯一 id 并保留错误可见性",
+      "timestamp": "2026-12-01T15:31:00Z",
+      "error": "",
+      "attempt": 0,
+      "prevention": ""
+    },
+    {
+      "id": "E-3",
+      "trigger": "自身计划 findings 被 A1 误报",
+      "root_cause": "render 出的 Requirements 小节被当交付断言扫描",
+      "resolution": "新增规格面小节豁免 + AS-10 断言",
+      "timestamp": "2026-12-01T15:33:00Z",
+      "error": "",
+      "attempt": 0,
+      "prevention": ""
+    }
+  ],
+  "decisions": [
+    {
+      "id": "TU-1",
+      "decision": "[tier-upgrade] 运行 30 分钟，触发原因：步骤门：findings/research（软阈值 15min / 硬阈值 45min），自动升级 standard 检查面",
+      "rationale": "用户 2026-11-24/25 裁决：软阈值15min须联合步骤门(phase complete/findings/delegations) 或 硬阈值45min兜底，零主观判断"
+    },
+    {
+      "id": "D-1",
+      "decision": "采纳独立审查全部 P1 与 P2：git 失败不得伪造 verified 证据；emit 失败可见并影响 rc；A9 逐 token 覆盖；F4 校验探针形状；F5 小语料阈值可满足；A9 窗口级+绝对路径；sweep 去重/控制符/信任提示",
+      "rationale": "审查证据成立且均为可触发缺陷；选择实现对齐规则（拒收窄规则迁就实现）"
+    }
+  ],
+  "scope_boundary": {
+    "enabled": true,
+    "include": [
+      "skills/research-channels/**",
+      "skills/task-planner/**",
+      "skills/task-discipline/**",
+      "skills/verification-gate/**",
+      "skills/plan-history-recall/**",
+      "plans/task-research-sweep-20261201/**",
+      "tmp/worktrees/task-research-sweep-20261201/**"
+    ],
+    "exclude": [
+      "AGENTS.md",
+      "~/.zcode/**",
+      "projects/**",
+      "trash/**"
+    ],
+    "declared_by": "plan+user",
+    "updated_at": "2026-12-01T15:33:53Z"
+  },
+  "test_results": [
+    {
+      "id": "T-1",
+      "test": "selftest-research-sweep",
+      "status": "PASS 8/8",
+      "expected": "0 FAIL",
+      "actual": "8 PASS 0 FAIL",
+      "phase": "",
+      "input": ""
+    },
+    {
+      "id": "T-2",
+      "test": "selftest-research-sufficiency",
+      "status": "PASS 14/14",
+      "expected": "0 FAIL",
+      "actual": "14 PASS 0 FAIL",
+      "phase": "",
+      "input": ""
+    },
+    {
+      "id": "T-3",
+      "test": "selftest-anti-deferral",
+      "status": "PASS 16/16",
+      "expected": "0 FAIL",
+      "actual": "16 PASS 0 FAIL",
+      "phase": "",
+      "input": ""
+    },
+    {
+      "id": "T-4",
+      "test": "run-selftests --fresh (全量)",
+      "status": "PASS 135/135",
+      "expected": "0 FAIL",
+      "actual": "Total: 135 PASS=135 FAIL=0",
+      "phase": "",
+      "input": ""
+    }
+  ]
+}
