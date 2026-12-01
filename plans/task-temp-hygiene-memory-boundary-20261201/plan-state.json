@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-01T01:49:04Z",
-  "updated_at": "2026-12-01T02:52:23Z",
+  "updated_at": "2026-12-01T02:52:51Z",
   "requirements": [
     {
       "id": "R1",
@@ -354,7 +354,7 @@
     {
       "id": "D4",
       "decision": "SPEC-01 消费：三要求分别由 check-temp-hygiene 两项检查、Rule 100.7-100.9 与 selftest 承接",
-      "rationale": "验收锚 plans/task-temp-hygiene-memory-boundary-20261201/verification.md 与 selftest-temp-hygiene.sh:1"
+      "rationale": "验收锚 skills/task-planner/scripts/selftest-temp-hygiene.sh:1 与 verification.md"
     }
   ],
   "spec_baseline": [

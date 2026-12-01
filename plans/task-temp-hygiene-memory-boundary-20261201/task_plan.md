@@ -2,7 +2,7 @@
 # Task Plan: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:52:23Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:52:51Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -201,7 +201,7 @@ P1 规则载体 + P2 机器面（worktree 实施中）
 | 临时文件默认落 <project-root>/tmp/ 或 $TMPDIR；提交入口跳过 temp 后缀并报 SKIP-TEMP | 用户原话锚 plans/task-temp-hygiene-memory-boundary-20261201/user-session-log.md:42（临时文件不得进提交） |
 | 固化/交付路径只允许持久受管载体；tmp/trash 视为未完成 | 用户判例锚 plans/task-temp-hygiene-memory-boundary-20261201/user-session-log.md:42（固化到临时目录=严重缺陷） |
 | 规则写 Rule 100.7-100.9 + AGENTS.md；memory 只留事实与指针 | 用户原话锚 plans/task-temp-hygiene-memory-boundary-20261201/user-session-log.md:42（规则不应记到临时记忆） |
-| SPEC-01 消费：三要求分别由 check-temp-hygiene 两项检查、Rule 100.7-100.9 与 selftest 承接 | 验收锚 plans/task-temp-hygiene-memory-boundary-20261201/verification.md 与 selftest-temp-hygiene.sh:1 |
+| SPEC-01 消费：三要求分别由 check-temp-hygiene 两项检查、Rule 100.7-100.9 与 selftest 承接 | 验收锚 skills/task-planner/scripts/selftest-temp-hygiene.sh:1 与 verification.md |
 
 ## 📦 Batch Report
 | 字段 | 值 |
