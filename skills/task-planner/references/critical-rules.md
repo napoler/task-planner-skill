@@ -51,5 +51,6 @@
 - Rule 119 两段式推进机器门（P0, 2026-11-27 task-boundary-advance-20261127）
 - Rule 120 技能交付前必要步骤基线（P0, 2026-11-29 task-skill-step-baseline-20261129）
 - Rule 121 编码行为六原则（Karpathy 六原则升格，P0，2026-11-30）
+- Rule 122 既定项不可篡改链（P0，2026-12-01 task-canon-lock-option-legality-20261201；治理目标：既定项在建议/计划/执行/派发/汇总/交付任一环节被增删改拆省或降级均可检测并按 PLAN TAMPERED 级处置）
 - Rule 123 工作树隔离强制门（P0, 2026-12-01 task-worktree-gate-hardening-20261201；目标：判定改为路径类别优先、Bash 写操作同等受门、仓外部署位纳入、豁免只认 worktree 或用户令牌；机制=check-worktree-required.sh --paths + check-worktree-gate.sh + check-complete WORKTREE-CLOSE 扩展 + 双 selftest；零新 config 键）
 

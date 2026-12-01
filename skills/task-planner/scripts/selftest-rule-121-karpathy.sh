@@ -10,11 +10,11 @@
 #   R121-07 critical-rules.md 含 `TOP0 第一原则` 标题，且该标题行号 < 第一个 `- Rule 1 ` 行号（排序断言）
 #   R121-08 SKILL.md 同时满足 ①含 TOP0 ②含 `唯一执行引擎` ③含 `planctl.py`；任一缺失→FAIL；TOP0 行号 < `唯一执行引擎` 行号
 #   R121-09 TOP0 区块（从含 TOP0 的标题行到下一个 ^## 前的最小闭合区间，≤12行）内同时含 `冲突` 与 `以本六原则为准`
-#   R121-10 plan-constants.sh PLAN_EPOCH_MAX=121
-#   R121-11 SKILL.md 纪元字面 `1-121` >= 1
-#   R121-12 负断言：part05 中 Rule 121 段标题之后无其它 `#### Rule` 标题（121 为最大编号）
+#   R121-10 plan-constants.sh PLAN_EPOCH_MAX=122（纪元随 Rule 122 顺延）
+#   R121-11 SKILL.md 纪元字面 `1-122` >= 1
+#   R121-12 负断言：part05 中最大 #### Rule 编号 == PLAN_EPOCH_MAX（122）
 #   R121-13 负断言：config.json properties 键数==55（source plan-constants.sh；jq 缺失 SKIPPED）
-#   R121-14 part05 以 `#### Rule 121` 开头的段落存在且为末尾规则块（结构性）
+#   R121-14 part05 以 `#### Rule 121` 开头的段落存在，其后仅允许顺延规则（122）
 #   R121-15 mutation 负控制：SKILL.md 副本将 `唯一执行引擎`→`唯一执行_变异` 后 R121-08 断言必须 FAIL；原文件必须 PASS（负控制真实翻转）
 #   R121-16 一致性断言：121.6 含 `六原则作为整体优先` 与 `唯一例外`；TOP0 区块含 `以本六原则为准` 与 `唯一例外`；两者同时成立才 PASS
 #   R121-17 mutation 负控制：121.6 副本中 `六原则作为整体优先`→`部分优先` 后 R121-16 逻辑必须 FAIL；原文件必须 PASS（/tmp 副本，不改原文件）
@@ -189,33 +189,33 @@ else
 fi
 
 # R121-10
-if grep -qE '^PLAN_EPOCH_MAX=121$' "$PLAN_CONST"; then
-  ok 10 "plan-constants.sh PLAN_EPOCH_MAX=121"
+if grep -qE '^PLAN_EPOCH_MAX=122$' "$PLAN_CONST"; then
+  ok 10 "plan-constants.sh PLAN_EPOCH_MAX=122"
 else
-  bad 10 "plan-constants.sh PLAN_EPOCH_MAX 非 121"
+  bad 10 "plan-constants.sh PLAN_EPOCH_MAX 非 122"
 fi
 
 # R121-11
 if [ -f "$SKILL_MD" ]; then
-  cnt_121="$(grep -oE '1-121' "$SKILL_MD" | wc -l | tr -d ' ')"
+  cnt_121="$(grep -oE '1-122' "$SKILL_MD" | wc -l | tr -d ' ')"
   if [ "${cnt_121:-0}" -ge 1 ]; then
-    ok 11 "SKILL.md 含纪元字面 1-121（出现 ${cnt_121} 次，>=1）"
+    ok 11 "SKILL.md 含纪元字面 1-122（出现 ${cnt_121} 次，>=1）"
   else
-    bad 11 "SKILL.md 未发现纪元字面 1-121"
+    bad 11 "SKILL.md 未发现纪元字面 1-122"
   fi
 else
   bad 11 "SKILL.md 不存在"
 fi
 
-# R121-12: part05 中 Rule 121 为最后一个 #### Rule 标题（之后无其它 #### Rule）
+# R121-12: part05 中最大 #### Rule 编号 = 当前纪元（PLAN_EPOCH_MAX；Rule 122 起不再固定 121）
 if [ -f "$PART05" ]; then
   last_rule_line="$(grep -nE '^#### Rule [0-9]+ ' "$PART05" | tail -1 || true)"
   if [ -n "$last_rule_line" ]; then
     last_num="$(printf '%s\n' "$last_rule_line" | grep -oE '#### Rule [0-9]+' | grep -oE '[0-9]+' | tail -1 || true)"
-    if [ "$last_num" = "121" ]; then
-      ok 12 "part05 末尾 #### Rule 编号为 121（无更大编号规则）"
+    if [ "$last_num" = "$(printf '%s' "${PLAN_EPOCH_MAX:-122}")" ]; then
+      ok 12 "part05 末尾 #### Rule 编号为 ${last_num}（=PLAN_EPOCH_MAX，无更大编号规则）"
     else
-      bad 12 "part05 末尾 #### Rule 编号为 ${last_num:-unknown}，非 121"
+      bad 12 "part05 末尾 #### Rule 编号为 ${last_num:-unknown}，非 PLAN_EPOCH_MAX=${PLAN_EPOCH_MAX:-122}"
     fi
   else
     bad 12 "part05 未找到任何 #### Rule 标题"
@@ -236,13 +236,13 @@ else
   printf 'R121-13 SKIPPED jq 缺失，无法校验 config.json 键数\n'
 fi
 
-# R121-14: structural check - Rule 121 appears and is the last rule block
+# R121-14: structural check - Rule 121 存在；其后仅允许顺延纪元规则（Rule 122+），不得回退或跳号
 if grep -qE '^#### Rule 121 ' "$PART05"; then
-  after_121="$(awk '/^#### Rule 121 /{found=1; next} found && /^#### Rule /{print "FOUND"; exit} END{if(!found) print "NOANCH"; else print "NONE"}' "$PART05")"
-  if [ "$after_121" = "NONE" ]; then
-    ok 14 "结构检查：Rule 121 之后无其它 #### Rule 标题"
+  after_121="$(awk '/^#### Rule 121 /{found=1; next} found && /^#### Rule /{print $3; exit}' "$PART05")"
+  if [ -z "$after_121" ] || [ "$after_121" = "122" ]; then
+    ok 14 "结构检查：Rule 121 之后仅顺延规则（${after_121:-无}），无回退/跳号"
   else
-    bad 14 "结构检查：Rule 121 之后仍有其它 #### Rule 标题（检测结果: $after_121）"
+    bad 14 "结构检查：Rule 121 之后出现非顺延 #### Rule ${after_121}"
   fi
 else
   bad 14 "结构检查：未找到 Rule 121 标题"

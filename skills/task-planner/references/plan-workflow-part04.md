@@ -85,6 +85,14 @@
     # 5) 机器门 + 生成 4 个 MD 派生视图（写完必 render）
     python3 skills/task-planner/scripts/planctl.py check --plan-dir "$PD" vc-nonvacuous
     python3 skills/task-planner/scripts/planctl.py render --plan-dir "$PD"
+    # 6) Rule 122 既定项不可篡改链（有既定项时必做）
+    #    登记→封存→（phase-done 前）阶段闸→（交付前）终验对账
+    python3 skills/task-planner/scripts/planctl.py locked-add --plan-dir "$PD" --json '{"id":"LK1","item":"既定项语义","anchor":"uslog:#3"}'
+    python3 skills/task-planner/scripts/planctl.py locked-seal --plan-dir "$PD"
+    python3 skills/task-planner/scripts/planctl.py locked-stamp --plan-dir "$PD" --phase P1   # phase-done 前
+    bash skills/task-planner/scripts/check-locked-decisions.sh "$PD" --final                  # check-complete 同款终验
+    # 用户显式改设才可 override（必须带 user-session-log 条目号+逐字原话）
+    python3 skills/task-planner/scripts/planctl.py locked-override --plan-dir "$PD" --id LK1 --user-ref uslog:#4 --user-quote "这条改成……" --new-item '{"id":"LK2","item":"新设定","anchor":"uslog:#4"}'
     ```
 
   - **正反例对照**（✅ 正确做法 / ❌ 错误示范）：

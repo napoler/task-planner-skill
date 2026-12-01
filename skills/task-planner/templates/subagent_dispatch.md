@@ -49,6 +49,7 @@
 |--------|------|---------|
 | {knowledge_brief}(`<plan-dir>/knowledge-brief.md`,任务知识简略要点) | §1-§5 五段:速览/已验证事实/文件锚点/易错点/S-unit 材料包索引 | 材料包段引用对应节锚点;brief 存在时必读其索引节(§5) |
 | {spec_baseline}规范基线(Rule 51.15/22.4e；必填) | 由 planctl spec-brief 输出原样粘贴，禁手写/转译；从已 attest 锁定的 task_plan「🔒 规范基线」区块逐条原样抽取：`spec_id + 约束原文(verbatim) + 双向判定式(区间上下界齐全) + 来源锚 + sha256`；无基线任务填 `spec_baseline:none(经 spec-scan 确认)` | 派发 prompt 逐条携带，禁转译/放宽/只传单边；子代理 checkpoint 强制段=逐条核验表 `约束→观测→PASS/FAIL`；基线项缺边界或未携带=派发无效 |
+| {locked_decisions}既定项台账(Rule 122；有台账必填) | `planctl locked-list` 输出原样粘贴：每条 `id + item + anchor`；无台账填 `locked_decisions:none(planctl locked-list 确认)` | 派发 prompt 逐条携带；子代理**禁改既定项**（不得重写/拆解/省略/降级为可选）；产出与既定项冲突=非法，须在 blockers 回报而非自行修正；主进程按 122.6 复核，禁以自报为证据 |
 | {baseline_injection}基线定数(行数定数/Rule 编号/实体清单/selftest 基线) | 台账路径锚(`plans/.rule-reservations.jsonl` 等既有台账产物;缺口维度如实回填 brief §2 原文锚) | 一律经 `<plan-dir>/knowledge-brief.md` §2/§3 台账路径锚供料;派发 prompt 禁止内联重建基线定数(收口 v116 A2 变体;21.2.1 台账供料优先) |
 
 ## 3. 验收标准(2-5 条可观察证据)
