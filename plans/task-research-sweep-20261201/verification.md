@@ -2,7 +2,7 @@
 # Verification: task-research-sweep-20261201
 
 - task_id: `task-research-sweep-20261201`
-- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T17:33:38Z
+- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T19:15:56Z
 
 ## Goal (1 sentence)
 - 让资料不可得≠任务不可达：历史/网络/本地语料三渠道必须被尝试并留可机读证据，且提供一键编排器降低执行门槛
@@ -18,6 +18,8 @@
 | VC-5 | pass | 判例复演实物：删除后推诿被 A9 拦、取证后放行（真实 stdout） | bash skills/task-planner/scripts/selftest-research-sufficiency.sh ｜ grep -E "AS-01｜AS-02" | AS-01 FAIL→AS-02 PASS 判例复演 |  |
 | VC-6 | pass | F4 以数据量(字节)硬门+时间偏差>20pp WARN；sidecar 缺失回退条目计数 | bash skills/task-planner/scripts/selftest-research-sufficiency.sh | AS-16 数据量 80/100 PASS(条目 1/4)；AS-17 数据量 10/100 FAIL(条目 3/4) |  |
 | VC-7 | pass | F5 以去重语料种类覆盖率判定；同一本重复引用不得凑数 | bash skills/task-planner/scripts/selftest-research-sufficiency.sh | AS-15 同一语料重复引 10 次 → FAIL F5；AS-08 10 种不同语料 → PASS |  |
+| VC-8 | pass | sweep --brief 输出 ≤10 行且含四层摘要；--out 落全量 | bash skills/task-planner/scripts/selftest-research-sweep.sh | SW-10: brief=7 行四层齐无 META；--out 含 4 条 META |  |
+| VC-9 | pass | 调研技能含子代理执行形态强制段（模板+回收契约），双源锚一致 | bash skills/task-planner/scripts/selftest-anti-deferral.sh | AD-17 PASS（SKILL §执行形态 + 条款执行形态/子代理/--brief）；anti-deferral 17/17 |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 

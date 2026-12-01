@@ -2,7 +2,7 @@
 # Task Plan: task-research-sweep-20261201
 
 - task_id: `task-research-sweep-20261201`
-- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T17:33:38Z
+- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T19:15:56Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -44,6 +44,7 @@ schema_version: 1
 | P6 | complete |  |  | 关联面四点对齐 | 2026-12-01T15:46:59Z |  |
 | P7 | complete |  |  | selftest 与注册表 | 2026-12-01T15:47:01Z |  |
 | P9 | complete |  |  | 优化：F4 数据量硬门+时间校验 / F5 覆盖率口径 | 2026-12-01T16:55:50Z |  |
+| P10 | in_progress |  |  | 执行形态子代理化：brief/out + SKILL 强制段 | 2026-12-01T18:25:19Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -66,6 +67,8 @@ schema_version: 1
 | VC-5 | 判例复演实物：删除后推诿被 A9 拦、取证后放行（真实 stdout） | bash skills/task-planner/scripts/selftest-research-sufficiency.sh ｜ grep -E "AS-01｜AS-02" | AS-01 FAIL→AS-02 PASS 判例复演 |
 | VC-6 | F4 以数据量(字节)硬门+时间偏差>20pp WARN；sidecar 缺失回退条目计数 | bash skills/task-planner/scripts/selftest-research-sufficiency.sh | AS-16 数据量 80/100 PASS(条目 1/4)；AS-17 数据量 10/100 FAIL(条目 3/4) |
 | VC-7 | F5 以去重语料种类覆盖率判定；同一本重复引用不得凑数 | bash skills/task-planner/scripts/selftest-research-sufficiency.sh | AS-15 同一语料重复引 10 次 → FAIL F5；AS-08 10 种不同语料 → PASS |
+| VC-8 | sweep --brief 输出 ≤10 行且含四层摘要；--out 落全量 | bash skills/task-planner/scripts/selftest-research-sweep.sh | SW-10: brief=7 行四层齐无 META；--out 含 4 条 META |
+| VC-9 | 调研技能含子代理执行形态强制段（模板+回收契约），双源锚一致 | bash skills/task-planner/scripts/selftest-anti-deferral.sh | AD-17 PASS（SKILL §执行形态 + 条款执行形态/子代理/--brief）；anti-deferral 17/17 |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 （尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
@@ -122,16 +125,25 @@ schema_version: 1
 - **Started:** 2026-12-01T16:55:50Z
 - **Executor:** -
 
+### Phase 10: 执行形态子代理化：brief/out + SKILL 强制段
+- **Status:** in_progress
+- **Started:** 2026-12-01T18:25:19Z
+- **Executor:** -
+
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/research-channels/**, skills/task-planner/**, skills/task-discipline/**, skills/verification-gate/**, skills/plan-history-recall/**, plans/task-research-sweep-20261201/**, tmp/worktrees/task-research-sweep-20261201/** | AGENTS.md, ~/.zcode/**, projects/**, trash/** | plan+user | 2026-12-01T15:33:53Z |
+
+## Current Phase
+Phase 10
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
 |---|---|---|---|
 | 对齐 | 口径计数 / 冲突条款 / 行数快照 | 冲突锚 grep 无本任务新增命中 | progress `[align-final]` 行 |
 | 清理 | Skill 说明 Markdown 中的历史旁注 / 过期注 / 残留物；代码文件注释不在清理范围、受保护 | 本任务新增痕迹注为 0（代码注释不计入） | progress `[cleanup-final]` 行 |
+| 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
 
@@ -141,6 +153,7 @@ schema_version: 1
 | [tier-upgrade] 运行 30 分钟，触发原因：步骤门：findings/research（软阈值 15min / 硬阈值 45min），自动升级 standard 检查面 | 用户 2026-11-24/25 裁决：软阈值15min须联合步骤门(phase complete/findings/delegations) 或 硬阈值45min兜底，零主观判断 |
 | 采纳独立审查全部 P1 与 P2：git 失败不得伪造 verified 证据；emit 失败可见并影响 rc；A9 逐 token 覆盖；F4 校验探针形状；F5 小语料阈值可满足；A9 窗口级+绝对路径；sweep 去重/控制符/信任提示 | 审查证据成立且均为可触发缺陷；选择实现对齐规则（拒收窄规则迁就实现） |
 | F4 采用数据量(字节)硬门 + 时间占比一致性校验(>20pp WARN)；F5 改为语料文件去重覆盖率 | 时间自报可造假；字节由 sweep 机器实测。去重覆盖防同一语料重复引用凑数（用户 2026-12-02 裁决） |
+| 不新增专用子代理定义，改为「调研技能强制子代理执行形态 + sweep --brief/--out」；子代理复用 Explore/general-researcher | 新增 agent 类型需新会话才可见且会触发 agent-coverage 行数/实体断言；模板+契约即时生效、零注册成本 |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |

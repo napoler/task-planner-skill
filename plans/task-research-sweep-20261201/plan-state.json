@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T14:58:15Z",
-  "updated_at": "2026-12-01T17:33:38Z",
+  "updated_at": "2026-12-01T19:15:56Z",
   "requirements": [
     {
       "id": "R1",
@@ -92,6 +92,22 @@
       "status": "pass",
       "evidence": "AS-15 同一语料重复引 10 次 → FAIL F5；AS-08 10 种不同语料 → PASS",
       "tags": []
+    },
+    {
+      "id": "VC-8",
+      "criterion": "sweep --brief 输出 ≤10 行且含四层摘要；--out 落全量",
+      "command": "bash skills/task-planner/scripts/selftest-research-sweep.sh",
+      "status": "pass",
+      "evidence": "SW-10: brief=7 行四层齐无 META；--out 含 4 条 META",
+      "tags": []
+    },
+    {
+      "id": "VC-9",
+      "criterion": "调研技能含子代理执行形态强制段（模板+回收契约），双源锚一致",
+      "command": "bash skills/task-planner/scripts/selftest-anti-deferral.sh",
+      "status": "pass",
+      "evidence": "AD-17 PASS（SKILL §执行形态 + 条款执行形态/子代理/--brief）；anti-deferral 17/17",
+      "tags": []
     }
   ],
   "phases": [
@@ -175,6 +191,15 @@
       "v_checks": [],
       "tags": [],
       "started": "2026-12-01T16:55:50Z"
+    },
+    {
+      "id": "P10",
+      "name": "执行形态子代理化：brief/out + SKILL 强制段",
+      "status": "in_progress",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-01T18:25:19Z"
     }
   ],
   "findings": [],
@@ -392,6 +417,12 @@
       "text": "优化增量：sweep META 第7列 bytes + research-volume.json sidecar；F4 数据量硬门+时间校验+sidecar 缺失回退；F5 去重覆盖；条款/方法论文案同步",
       "phase": "",
       "at": "2026-12-01T17:01:29Z"
+    },
+    {
+      "id": "A-6",
+      "text": "sweep 增 --brief(≤10 行摘要无 META)/--out(全量含 META)；SKILL 新增「§执行形态：默认子代理」+ 可粘贴派发模板；references §9 契约；97.9.6 追加执行形态；selftest SW-10/AD-17",
+      "phase": "",
+      "at": "2026-12-01T18:34:55Z"
     }
   ],
   "errors": [
@@ -441,6 +472,11 @@
       "id": "D-2",
       "decision": "F4 采用数据量(字节)硬门 + 时间占比一致性校验(>20pp WARN)；F5 改为语料文件去重覆盖率",
       "rationale": "时间自报可造假；字节由 sweep 机器实测。去重覆盖防同一语料重复引用凑数（用户 2026-12-02 裁决）"
+    },
+    {
+      "id": "D-3",
+      "decision": "不新增专用子代理定义，改为「调研技能强制子代理执行形态 + sweep --brief/--out」；子代理复用 Explore/general-researcher",
+      "rationale": "新增 agent 类型需新会话才可见且会触发 agent-coverage 行数/实体断言；模板+契约即时生效、零注册成本"
     }
   ],
   "scope_boundary": {
@@ -533,6 +569,24 @@
       "status": "PASS",
       "expected": "sufficiency 17/17, sweep 9/9",
       "actual": "部署位本体: sufficiency 17/17, sweep 9/9; verify 40/0",
+      "phase": "",
+      "input": ""
+    },
+    {
+      "id": "T-9",
+      "test": "子代理形态定向回归",
+      "status": "PASS",
+      "expected": "0 FAIL",
+      "actual": "sweep 10/10, suff 17/17, anti 17/17, channels 16/16, footing 27/27, avail 88/88, lazy-refs 20/20",
+      "phase": "",
+      "input": ""
+    },
+    {
+      "id": "T-10",
+      "test": "全量回归 + 部署位烟雾（子代理形态）",
+      "status": "PASS",
+      "expected": "0 FAIL",
+      "actual": "full 136/136；部署位 sweep 10/10",
       "phase": "",
       "input": ""
     }
