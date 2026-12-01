@@ -20,7 +20,7 @@ model: opus
 - **TRIZ 矛盾分离**：两难（保内容 vs 达指标、加载链 vs 新文档）先找分离原理，禁取舍式删除。
 - 反演/预演失败、可证伪验证与判例 → `methodology.md` §加载面引导（触发：需展开某方法时）
 
-**Goal**：产出结构化 `task_plan.md`（含 Phases/VC/V-N），按 phase 推进，全 phase complete 后逐条复验 VC，交付 COMPLETE/PARTIAL/BLOCKED。**每轮锚定**：每次回答前先复述当前任务 Goal 与 Requirements 首条用户原话（≤2 行）；锚不明先读 plan-state.json，禁凭摘要继续。
+**Goal**：产出结构化 `task_plan.md`（含 Phases/VC/V-N），按 phase 推进，全 phase complete 后逐条复验 VC，交付 COMPLETE/PARTIAL/BLOCKED。**每轮锚定**：每次回答前先复述当前任务 Goal 与 Requirements 首条用户原话（≤2 行）；锚不明先读 plan-state.json，禁凭摘要继续。恢复/纠偏/接手前先读 `authority/INDEX.md` + `authorityctl brief`；active 权威与当前方向冲突 → 按 Rule 80.12 停止并引条目 ID。
 
 ## 定位：planctl.py 驱动的四文件罗盘（P0）
 > **核心定位**：本技能 = 四文件罗盘的唯一管理域；唯一执行引擎与唯一写入口 = `scripts/planctl.py`（状态/语义变更必须经 `planctl.py <subcommand>` + `render`；`plan-state.json` = 唯一权威源；四视图禁手工 Edit/Write（render 覆盖）；knowledge-brief.md 链外专档（Rule 62））。四文件 = 主代理↔子代理唯一协议介质（Rule 62.1）。定位演进 → §positioning-details；触发：确认写入口时
@@ -30,12 +30,12 @@ model: opus
 ## 工作流（计划制作与终验细则 → 详见 `references/plan-workflow-details.md`；触发：执行计划/Phase/终验任一环节时）
 - 计划制作：初始化（45min 硬兜底；进度产出基线登记（Rule 111））/隔离/审计门（Rule 109）/确认（VC 可执行 Rule 84.1；Rule 70）/共享内容追踪检查点（Rule 30）/Phase 循环/终验步骤 → §计划制作循环
 - 思维方法论解构（T1-T5；Poka-Yoke §R1/R2；`references/methodology.md`）→ §methodology-t1-t5
-- 新指令统一收口序列：①逐字落盘 user-session-log.md+理解镜像 ②D/A/B/C/E 判定 ③指令理解迭代（28.2.2） ④文档同步 ⑤Todo S5 ⑥Rule 103.6 衔接 → §inbound-instruction-screen
+- 新指令统一收口序列：①逐字落盘 user-session-log.md+理解镜像 ②D/A/B/C/E 判定 ③指令理解迭代（28.2.2） ④文档同步 ⑤Todo S5 ⑥Rule 103.6 衔接 ⑦用户明确授权/禁令/裁决 → authority-ledger 收录（Rule 80.9-80.13，逐字引文+--confirm-user，缺引文不收） → §inbound-instruction-screen
 - Phase 锚面：Rule 25 委派检查点（使用点标注速查；task-dispatch 兜底）；变更类型判定（Rule 74 三判门）；上下文卫生（Rule 29）；3h 双轮质检（Rule 103）（103.6 同步核对清单；回写再核 103.6 同步核对清单）；[DRIFT CHECK] 派发 drift-checker（Rule 61/64，留痕三件套）；Code Review Gate（轻 diff 单轮·重 diff 多轮）；防倒退终检（Rule 111/106.8）；全文档收尾回读梳理（Rule 84.14）；收尾降复杂度精简（Rule 124 / lean-refine）
 - 终裁 T1-T5→`decision-arbiter`（Rule 69）；实现类默认 worktree → 详见 `references/worktree-isolation.md`；主进程一律 `Agent()` 派发（Rule 25,52,59,68,96；`check-delegation.sh` 拦截白名单外）；触发：隔离决策
 - Rule 123 工作树强制门：判定按**路径类别**（PROTECTED/IMPL/UNKNOWN→REQUIRED，LEDGER/过程文档→EXEMPT），不看体积；Write/Edit 与 Bash 写通道同门（`check-worktree-gate.sh`）；豁免只认 linked worktree 或用户终端 `allow-direct.sh` 令牌；终验 `check-complete.sh` WORKTREE-CLOSE 阻断“未声明隔离”逃逸。触发：改 skills/**、AGENTS.md、agents/*.md、hook 配置或任何 shell 落盘时
 
-## 卫星路由表（12 卫星；触发：定位规则归属卫星时）
+## 卫星路由表（13 卫星；触发：定位规则归属卫星时）
 
 | 卫星 | 调用条件（域 + Rule 编号） | 规则全文路径 |
 |------|--------------------------|------------|
@@ -51,6 +51,7 @@ model: opus
 | progress-tracker | 共享内容认领追踪（Rule 30） | `../progress-tracker/references/critical-rules-progress.md` |
 | task-drift-guard | 漂移检测/偏移检查子代理化（Rule 11,15,61,64） | `../task-drift-guard/references/critical-rules-drift.md` |
 | verification-gate | 卫星技能 verification-gate：验证全链路（Rule 84,108） | `../verification-gate/references/critical-rules-verification.md` |
+| authority-ledger | 用户一手授权/禁令/裁决收录与检索（Rule 80.9-80.13） | `../authority-ledger/SKILL.md` |
 
 ## Critical Rules 指针（核心域）
 <!-- 纪元锚 1-124 宽容 -->
@@ -78,6 +79,7 @@ Rules 1-124 全集索引：核心 26 条（全文见 `references/critical-rules-
 3. [M] 一致性/对齐核查：步骤 4「对齐必选步骤」+「终验强制对齐」，关联面四族+部署位+引用面零丢弃（Rule 103.6 同步核对清单/114）。
 4. [M] 验证实跑：`bash scripts/check-complete.sh` + VC 逐条复验（Rule 84.1/84.5），失败即修禁 skip。
 5. [M] 收口登记：progress 证据行 + 遗留项 + `sync-todos.sh --index`（S4）。
+6. [M] 权威收录：收尾跑 `python3 ../authority-ledger/scripts/authorityctl.py collect --plan-dir <plan-dir>`，用户确认后 `--apply --select ... --confirm-user` 入库并 `check`；无新增用户授权登记 `SKIP:无新增用户授权`。
 
 > **Rule 124 收尾精简**：[M] 任务大体完成后、步骤 4 验证实跑前执行 `lean-refine`（降复杂度/去冗余/清死代码），产出 `<plan-dir>/lean-refine-report.md` + 三项等价证据（E1 行为输出/E2 接口面/E3 引用完整性）；纯文档/单行修复登记 `SKIP:<理由>`，禁口头跳过。
 

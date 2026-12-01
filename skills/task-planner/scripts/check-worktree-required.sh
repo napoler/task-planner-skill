@@ -114,7 +114,7 @@ _classify_one() {
   # LEDGER：计划簿记段（任意项目）+ 项目内机械产物区 + 全局临时区
   # 注意：不能用通配 */tmp/* —— 会把 <repo>/tmp/worktrees/<id>/skills/** 误判成产物区。
   case "$abs" in
-    */plans/*) printf 'LEDGER %s\n' "$abs"; return 0 ;;
+    */plans/*|*/authority/*) printf 'LEDGER %s\n' "$abs"; return 0 ;;
   esac
   case "$abs" in
     /tmp/*|"${TMPDIR:-/tmp}"/*) printf 'LEDGER %s\n' "$abs"; return 0 ;;

@@ -8,6 +8,7 @@
 ## [Unreleased]
 
 ### 变更
+- **2026-12-02 task-authority-ledger-20261202**：新增 `authority-ledger` 技能与仓库根 `authority/` 权威目录——只收用户一手明确指令（逐字引文+provenance，缺引文拒写），CLI 唯一写入口（init/add/collect/search/brief/supersede/render/check），单文件 ≤64KB 按主题分片滚动；task-planner 四时点与 task-drift-guard 接线（Rule 80.9-80.13），用于跨会话防定位漂移（判例：web3.0 存储项目被问“是否将钱包上链”）。
 
 ## [2026-11-26] 规范维度注册表化（task-spec-registry-generalization-20261126）
 - 内容类判定与必覆盖维度从硬编码词表迁移到注册表：种子 skills/task-planner/config/spec-registry.tsv + 项目级 <repo-root>/.spec-registry.tsv + spec-scan 归纳 suggest_dims 三层合并

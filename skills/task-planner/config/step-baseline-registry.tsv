@@ -32,3 +32,4 @@ release-review	review	-	task-planner/review-library/release-review/SKILL.md
 security-review	review	-	task-planner/review-library/security-review/SKILL.md
 test-quality-review	review	-	task-planner/review-library/test-quality-review/SKILL.md
 ui-quality-review	review	-	task-planner/review-library/ui-quality-review/SKILL.md
+authority-ledger	exec	-	-
