@@ -1,0 +1,1 @@
+{"tick":1,"ts":"2026-12-01T02:40:11Z","agent":"drift-checker","phase":"4","event":"drift_check","summary":"P4 ALIGNED（general-reviewer 降级）：temp-hygiene 6/6、真实计划 PASS、tracked .tmp=0、memory 无规则文本、Rule 100.7-100.9 在位","files":[]}
