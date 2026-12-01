@@ -173,5 +173,38 @@ JSON
   fi
 }
 
+# ── T6：规则/判据行豁免，真实违规仍检出 ─────────────────────────────────────
+{
+  B="$(mk_repo t6)"
+  cat > "$B/repo/plans/p1/task_plan.md" <<'MD'
+# Task Plan
+## Goal
+fixture
+| VC2 | 固化路径指向 tmp 时失败 | check FAIL |
+- 示例输出 `[temp-hygiene] FAIL 固化面: x tmp/x.json`
+- 固化到 tmp/x.json
+MD
+  run bash "$CHECK" "$B/repo/plans/p1"
+  if [ "$RC" -eq 1 ]; then
+    carrier_count="$(printf '%s\n' "$OUT" | grep -c 'carrier:')"
+    if [ "$carrier_count" -eq 1 ] && printf '%s\n' "$OUT" | grep -q '固化到 tmp/x.json'; then
+      if printf '%s\n' "$OUT" | grep -q 'VC2'; then
+        OUT="$OUT"$'\n'"VC2 rule row should be skipped"
+        bad "T6 规则/判据行豁免，真实违规仍检出"
+      elif printf '%s\n' "$OUT" | grep -Fq '[temp-hygiene] FAIL 固化面'; then
+        OUT="$OUT"$'\n'"self-reference example row should be skipped"
+        bad "T6 规则/判据行豁免，真实违规仍检出"
+      else
+        ok "T6 规则/判据行豁免，真实违规仍检出"
+      fi
+    else
+      OUT="$OUT"$'\n'"carrier_count=$carrier_count"
+      bad "T6 规则/判据行豁免，真实违规仍检出"
+    fi
+  else
+    bad "T6 应 FAIL (rc=$RC out=$OUT)"
+  fi
+}
+
 echo "PASS=$PASS FAIL=$FAIL"
 [ "$FAIL" -eq 0 ] || exit 1
