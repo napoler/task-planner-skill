@@ -2,7 +2,7 @@
 # Task Plan: task-research-sweep-20261201
 
 - task_id: `task-research-sweep-20261201`
-- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T17:31:35Z
+- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T17:33:38Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -43,7 +43,7 @@ schema_version: 1
 | P5 | complete |  |  | 机器门 A9/F4/F5/F6 | 2026-12-01T15:46:58Z |  |
 | P6 | complete |  |  | 关联面四点对齐 | 2026-12-01T15:46:59Z |  |
 | P7 | complete |  |  | selftest 与注册表 | 2026-12-01T15:47:01Z |  |
-| P9 | in_progress |  |  | 优化：F4 数据量硬门+时间校验 / F5 覆盖率口径 | 2026-12-01T16:55:50Z |  |
+| P9 | complete |  |  | 优化：F4 数据量硬门+时间校验 / F5 覆盖率口径 | 2026-12-01T16:55:50Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -118,7 +118,7 @@ schema_version: 1
 - **Executor:** -
 
 ### Phase 9: 优化：F4 数据量硬门+时间校验 / F5 覆盖率口径
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T16:55:50Z
 - **Executor:** -
 
@@ -126,9 +126,6 @@ schema_version: 1
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/research-channels/**, skills/task-planner/**, skills/task-discipline/**, skills/verification-gate/**, skills/plan-history-recall/**, plans/task-research-sweep-20261201/**, tmp/worktrees/task-research-sweep-20261201/** | AGENTS.md, ~/.zcode/**, projects/**, trash/** | plan+user | 2026-12-01T15:33:53Z |
-
-## Current Phase
-Phase 9
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

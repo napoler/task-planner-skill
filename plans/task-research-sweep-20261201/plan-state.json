@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T14:58:15Z",
-  "updated_at": "2026-12-01T17:31:35Z",
+  "updated_at": "2026-12-01T17:33:38Z",
   "requirements": [
     {
       "id": "R1",
@@ -170,7 +170,7 @@
     {
       "id": "P9",
       "name": "优化：F4 数据量硬门+时间校验 / F5 覆盖率口径",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
