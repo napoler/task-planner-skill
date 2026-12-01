@@ -2,7 +2,7 @@
 # Progress: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:57:44Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:10:47Z
 
 ## Phase 状态
 | id | status | tags |
@@ -13,9 +13,9 @@
 | P0 | complete |  |
 
 ## Goals（证据锚）
-- [goal:G1] skills/task-planner/lib/install-stub.sh
-- [goal:G2] skills/task-planner/scripts/check-lean-refine.sh
-- [goal:G3] ~/.zcode/skills/task-planner/SKILL.md
+- [goal:G1] bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 20/20；产物 skills/task-planner/lib/install-stub.sh
+- [goal:G2] bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 20/20；产物 skills/task-planner/scripts/check-lean-refine.sh
+- [goal:G3] bash skills/task-planner/install.sh → verify 40 pass / 0 fail；产物 /home/terry/.zcode/skills/task-planner/SKILL.md
 
 ## 审计轮次
 | round | verdict | by | C | I | W | at | tags |
@@ -29,6 +29,7 @@
 ### Phase 1: 薄壳注入 Rule 124
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：R1 → VC1
 - Actions taken:
   - （本任务暂无动作记录）
 - Files created/modified:
@@ -41,6 +42,7 @@
 ### Phase 2: 运行期检查门
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：R2 → VC3
 - Actions taken:
   - （本任务暂无动作记录）
 - Files created/modified:
@@ -53,6 +55,7 @@
 ### Phase 3: 部署与对账实测
 - **Status:** complete
 - **Started:** 2026-12-01T19:31:49Z
+- **R 锚定**：R3 → VC2/VC4/VC5
 - Actions taken:
   - （本任务暂无动作记录）
 - Files created/modified:
@@ -63,10 +66,12 @@
 | run-selftests --fresh | 全量 137 | FAIL=0 | 137 PASS / 0 FAIL | pass |
 | install.sh + verify.sh | 部署四位 | 40 pass / 0 fail | 40 pass / 0 fail | pass |
 | 部署位 check-lean-refine.sh 四态 | warn/enforce/有报告/纯文档 | MISSING rc0 / rc1 / PASS rc0 / SKIP rc0 | 全部符合 | pass |
+| 部署位 selftest-lean-refine（20 断言） | 部署位 | 20/20 | 20/20 | pass |
 
 ### Phase 0: 诊断薄壳激活链
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：R1/R2 → VC1/VC3
 - Actions taken:
   - （本任务暂无动作记录）
 - Files created/modified:

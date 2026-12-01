@@ -2,13 +2,13 @@
 # Task Plan: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:57:44Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:10:47Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-- scope_boundary: enabled include=skills/task-planner/lib/install-stub.sh,skills/task-planner/scripts/check-complete.sh,skills/task-planner/scripts/check-lean-refine.sh,skills/task-planner/scripts/selftest-lean-refine.sh,skills/task-planner/scripts/selftest-registry.tsv,skills/task-planner/SKILL.md,plans/task-lean-refine-activation-20261202/**,tmp/worktrees/task-lean-refine-activation-20261202/**,/home/terry/.zcode/skills/**,/home/terry/.agents/skills/**,/home/terry/.claude/skills/**,/home/terry/.config/opencode/skills/** exclude=skills/task-planner/review-library/**
+- scope_boundary: enabled include=skills/task-planner/lib/install-stub.sh,skills/task-planner/scripts/check-complete.sh,skills/task-planner/scripts/check-lean-refine.sh,skills/task-planner/scripts/selftest-lean-refine.sh,skills/task-planner/scripts/selftest-registry.tsv,skills/task-planner/SKILL.md,plans/task-lean-refine-activation-20261202/**,tmp/worktrees/task-lean-refine-activation-20261202/**,/home/terry/.zcode/skills/task-planner/SKILL.md,/home/terry/.zcode/skills/task-planner/scripts/check-lean-refine.sh exclude=skills/task-planner/review-library/**
 
 ## 🎯 用户需求原文
 - **R1（目标）** 四个工具薄壳 SKILL.md（运行时加载面）必须包含 Rule 124 交付前精简步骤，端点不依赖碰巧读 references
@@ -25,16 +25,16 @@ schema_version: 1
 ## Goals（目标单元）
 | id | text | evidence | tags |
 |---|---|---|---|
-| G1 | 薄壳生成器注入 DELIVERY_BLOCK 并重生成四薄壳 | skills/task-planner/lib/install-stub.sh |  |
-| G2 | 新增 check-lean-refine.sh 并接入 check-complete（warn 默认） | skills/task-planner/scripts/check-lean-refine.sh |  |
-| G3 | 部署四位并实测：薄壳含 Rule 124、planctl 渲染精简行、门 fixture 生效、verify 40/0 | ~/.zcode/skills/task-planner/SKILL.md |  |
+| G1 | 薄壳生成器注入 DELIVERY_BLOCK 并重生成四薄壳 | bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 20/20；产物 skills/task-planner/lib/install-stub.sh |  |
+| G2 | 新增 check-lean-refine.sh 并接入 check-complete（warn 默认） | bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 20/20；产物 skills/task-planner/scripts/check-lean-refine.sh |  |
+| G3 | 部署四位并实测：薄壳含 Rule 124、planctl 渲染精简行、门 fixture 生效、verify 40/0 | bash skills/task-planner/install.sh → verify 40 pass / 0 fail；产物 /home/terry/.zcode/skills/task-planner/SKILL.md |  |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
 |---|---|---|---|---|---|
-| G1 |  | 薄壳生成器注入 DELIVERY_BLOCK 并重生成四薄壳 | 见下方 ✅ Verification Contract 区块（VC 全集） | - | pending |
-| G2 |  | 新增 check-lean-refine.sh 并接入 check-complete（warn 默认） | 见下方 ✅ Verification Contract 区块（VC 全集） | - | pending |
-| G3 |  | 部署四位并实测：薄壳含 Rule 124、planctl 渲染精简行、门 fixture 生效、verify 40/0 | 见下方 ✅ Verification Contract 区块（VC 全集） | - | pending |
+| G1 | 薄壳注入 | 薄壳生成器注入 DELIVERY_BLOCK 并重生成四薄壳 | 见下方 ✅ Verification Contract 区块（VC 全集） | - | complete |
+| G2 | 运行期门 | 新增 check-lean-refine.sh 并接入 check-complete（warn 默认） | 见下方 ✅ Verification Contract 区块（VC 全集） | - | complete |
+| G3 | 部署实测 | 部署四位并实测：薄壳含 Rule 124、planctl 渲染精简行、门 fixture 生效、verify 40/0 | 见下方 ✅ Verification Contract 区块（VC 全集） | - | complete |
 
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
@@ -77,27 +77,44 @@ schema_version: 1
 ### Phase 1: 薄壳注入 Rule 124
 - **Status:** complete
 - **Started:** 
-- **Executor:** -
+- **Executor:** executor
+- **R 锚定**：R1 → VC1
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S2 | [P1] 薄壳注入（DELIVERY_BLOCK 三模板） | executor | skills/task-planner/lib/install-stub.sh | 生成 shell 含交付前步骤 | 15min | 1f/90l/15min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 2: 运行期检查门
 - **Status:** complete
 - **Started:** 
-- **Executor:** -
+- **Executor:** executor
+- **R 锚定**：R2 → VC3
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S3 | [P2] 运行期门与接线（新增门+接线） | executor | skills/task-planner/scripts/check-lean-refine.sh,skills/task-planner/scripts/check-complete.sh | LR-13..LR-19 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S4 | [P2] 门 selftest（20 断言） | executor | skills/task-planner/scripts/selftest-lean-refine.sh | 20/20 | 15min | 1f/90l/15min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 3: 部署与对账实测
 - **Status:** complete
 - **Started:** 2026-12-01T19:31:49Z
-- **Executor:** -
+- **Executor:** executor
+- **R 锚定**：R3 → VC2/VC4/VC5
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S5 | [P3] 部署与对账（install+四态实测） | executor | plans/task-lean-refine-activation-20261202/ | verify 40/0 | 15min | 1f/20l/15min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 0: 诊断薄壳激活链
 - **Status:** complete
 - **Started:** 
-- **Executor:** -
+- **Executor:** executor
+- **R 锚定**：R1/R2 → VC1/VC3
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S1 | [P0] 诊断薄壳激活链（部署位取证） | executor | plans/task-lean-refine-activation-20261202/ | grep Rule 124 | 15min | 1f/20l/15min | 无 | - [parallel-group:no] | pending |
 
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
-| true | skills/task-planner/lib/install-stub.sh, skills/task-planner/scripts/check-complete.sh, skills/task-planner/scripts/check-lean-refine.sh, skills/task-planner/scripts/selftest-lean-refine.sh, skills/task-planner/scripts/selftest-registry.tsv, skills/task-planner/SKILL.md, plans/task-lean-refine-activation-20261202/**, tmp/worktrees/task-lean-refine-activation-20261202/**, /home/terry/.zcode/skills/**, /home/terry/.agents/skills/**, /home/terry/.claude/skills/**, /home/terry/.config/opencode/skills/** | skills/task-planner/review-library/** | plan+user | 2026-12-01T19:27:50Z |
+| true | skills/task-planner/lib/install-stub.sh, skills/task-planner/scripts/check-complete.sh, skills/task-planner/scripts/check-lean-refine.sh, skills/task-planner/scripts/selftest-lean-refine.sh, skills/task-planner/scripts/selftest-registry.tsv, skills/task-planner/SKILL.md, plans/task-lean-refine-activation-20261202/**, tmp/worktrees/task-lean-refine-activation-20261202/**, /home/terry/.zcode/skills/task-planner/SKILL.md, /home/terry/.zcode/skills/task-planner/scripts/check-lean-refine.sh | skills/task-planner/review-library/** | plan+user | 2026-12-01T20:10:47Z |
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

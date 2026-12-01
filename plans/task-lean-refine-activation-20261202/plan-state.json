@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T19:27:11Z",
-  "updated_at": "2026-12-01T19:57:44Z",
+  "updated_at": "2026-12-01T20:10:47Z",
   "requirements": [
     {
       "id": "R1",
@@ -40,20 +40,26 @@
     {
       "id": "G1",
       "text": "薄壳生成器注入 DELIVERY_BLOCK 并重生成四薄壳",
-      "evidence": "skills/task-planner/lib/install-stub.sh",
-      "tags": []
+      "evidence": "bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 20/20；产物 skills/task-planner/lib/install-stub.sh",
+      "tags": [],
+      "status": "complete",
+      "name": "薄壳注入"
     },
     {
       "id": "G2",
       "text": "新增 check-lean-refine.sh 并接入 check-complete（warn 默认）",
-      "evidence": "skills/task-planner/scripts/check-lean-refine.sh",
-      "tags": []
+      "evidence": "bash skills/task-planner/scripts/selftest-lean-refine.sh → PASS 20/20；产物 skills/task-planner/scripts/check-lean-refine.sh",
+      "tags": [],
+      "status": "complete",
+      "name": "运行期门"
     },
     {
       "id": "G3",
       "text": "部署四位并实测：薄壳含 Rule 124、planctl 渲染精简行、门 fixture 生效、verify 40/0",
-      "evidence": "~/.zcode/skills/task-planner/SKILL.md",
-      "tags": []
+      "evidence": "bash skills/task-planner/install.sh → verify 40 pass / 0 fail；产物 /home/terry/.zcode/skills/task-planner/SKILL.md",
+      "tags": [],
+      "status": "complete",
+      "name": "部署实测"
     }
   ],
   "vcs": [
@@ -106,7 +112,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "",
+      "r_anchor": "R1 → VC1"
     },
     {
       "id": "P2",
@@ -115,7 +122,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "",
+      "r_anchor": "R2 → VC3"
     },
     {
       "id": "P3",
@@ -124,7 +132,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-01T19:31:49Z"
+      "started": "2026-12-01T19:31:49Z",
+      "r_anchor": "R3 → VC2/VC4/VC5"
     },
     {
       "id": "P0",
@@ -133,7 +142,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "",
+      "r_anchor": "R1/R2 → VC1/VC3"
     }
   ],
   "findings": [],
@@ -558,16 +568,14 @@
       "skills/task-planner/SKILL.md",
       "plans/task-lean-refine-activation-20261202/**",
       "tmp/worktrees/task-lean-refine-activation-20261202/**",
-      "/home/terry/.zcode/skills/**",
-      "/home/terry/.agents/skills/**",
-      "/home/terry/.claude/skills/**",
-      "/home/terry/.config/opencode/skills/**"
+      "/home/terry/.zcode/skills/task-planner/SKILL.md",
+      "/home/terry/.zcode/skills/task-planner/scripts/check-lean-refine.sh"
     ],
     "exclude": [
       "skills/task-planner/review-library/**"
     ],
     "declared_by": "plan+user",
-    "updated_at": "2026-12-01T19:27:50Z"
+    "updated_at": "2026-12-01T20:10:47Z"
   },
   "fmea": [
     {
@@ -617,6 +625,15 @@
       "expected": "MISSING rc0 / rc1 / PASS rc0 / SKIP rc0",
       "actual": "全部符合",
       "status": "pass"
+    },
+    {
+      "id": "T5",
+      "phase": "P3",
+      "test": "部署位 selftest-lean-refine（20 断言）",
+      "input": "部署位",
+      "expected": "20/20",
+      "actual": "20/20",
+      "status": "pass"
     }
   ],
   "decisions": [
@@ -651,6 +668,73 @@
     {
       "id": "R2",
       "locator": "https://martinfowler.com/bliki/DefinitionOfRefactoring.html"
+    }
+  ],
+  "s_units": [
+    {
+      "id": "S1",
+      "phase": "P0",
+      "name": "诊断薄壳激活链",
+      "executor": "executor",
+      "files": "plans/task-lean-refine-activation-20261202/",
+      "actions": "部署位取证",
+      "verify": "grep Rule 124",
+      "duration": "15min",
+      "granularity": "1f/20l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S2",
+      "phase": "P1",
+      "name": "薄壳注入",
+      "executor": "executor",
+      "files": "skills/task-planner/lib/install-stub.sh",
+      "actions": "DELIVERY_BLOCK 三模板",
+      "verify": "生成 shell 含交付前步骤",
+      "duration": "15min",
+      "granularity": "1f/90l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "phase": "P2",
+      "name": "运行期门与接线",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/check-lean-refine.sh,skills/task-planner/scripts/check-complete.sh",
+      "actions": "新增门+接线",
+      "verify": "LR-13..LR-19",
+      "duration": "15min",
+      "granularity": "2f/90l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S4",
+      "phase": "P2",
+      "name": "门 selftest",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/selftest-lean-refine.sh",
+      "actions": "20 断言",
+      "verify": "20/20",
+      "duration": "15min",
+      "granularity": "1f/90l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S5",
+      "phase": "P3",
+      "name": "部署与对账",
+      "executor": "executor",
+      "files": "plans/task-lean-refine-activation-20261202/",
+      "actions": "install+四态实测",
+      "verify": "verify 40/0",
+      "duration": "15min",
+      "granularity": "1f/20l/15min",
+      "parallel": "no",
+      "escort_skills": []
     }
   ]
 }
