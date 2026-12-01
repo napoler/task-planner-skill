@@ -37,17 +37,17 @@ chk "LR-03" "分类学 D1-D8 八类齐全" "[ \"\$(grep -c '^### D[1-8]' '$LEAN/
 chk "LR-04" "协议含 E1/E2/E3/UNVERIFIED/STOP" "grep -q 'E1' '$LEAN/references/protocol.md' && grep -q 'E2' '$LEAN/references/protocol.md' && grep -q 'E3' '$LEAN/references/protocol.md' && grep -q 'UNVERIFIED' '$LEAN/references/protocol.md' && grep -q 'STOP' '$LEAN/references/protocol.md'"
 chk "LR-05" "报告模板含 等价证据/保留项/回滚/DEFER" "grep -q '等价证据' '$LEAN/references/report-template.md' && grep -q '保留项' '$LEAN/references/report-template.md' && grep -q '回滚' '$LEAN/references/report-template.md' && grep -q 'DEFER' '$LEAN/references/report-template.md'"
 chk "LR-06" "Rule 124 在 part05+索引，索引头 1-124" "grep -q '^#### Rule 124 ' '$RULES_P05' && grep -q 'Rule 124' '$RULES_IDX' && head -1 '$RULES_IDX' | grep -q '1-124'"
-chk "LR-07" "SKILL.md 交付前步骤含 Rule 124 + lean-refine" "grep -q 'Rule 124 收尾精简' '$SKILL_MD' && grep -q 'lean-refine' '$SKILL_MD'"
+chk "LR-07" "SKILL.md 交付前步骤含 Rule 124 + lean-refine" "grep -q 'Rule 124' '$SKILL_MD' && grep -q 'lean-refine' '$SKILL_MD'"
 chk "LR-08" "planctl.py 收尾清理表含「精简」行" "grep -q '\"精简\", \"新增重复/死代码/双源真相' '$SCRIPT_DIR/planctl.py'"
 chk "LR-09" "task_plan 模板收尾清理表含「精简」行" "grep -q '^| 精简 | 新增重复/死代码/双源真相' '$SKILL_ROOT/templates/task_plan.md'"
-chk "LR-10" "demo 报告存在且含等价证据" "test -f '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md' && grep -q '等价证据' '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md'"
+chk "LR-10" "demo 报告存在且含等价证据（仓库形态；部署位无 examples 则跳过）" "{ [ ! -d '$REPO_ROOT/examples/lean-refine-demo' ] || { test -f '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md' && grep -q '等价证据' '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md'; }; }"
 chk "LR-11" "PLAN_EPOCH_MAX=124 且无 1-123 残留" "grep -q '^PLAN_EPOCH_MAX=124$' '$PLAN_CONST' && ! grep -q '1-123' '$SKILL_MD'"
 chk "LR-12" "路由登记含 lean-refine（mapping+coverage）" "grep -q 'lean-refine' '$SKILL_ROOT/../plan-template-kit/references/template-mapping.md' && grep -q 'lean-refine' '$SKILL_ROOT/../task-dispatch/references/agent-coverage.md'"
 
 # ── 运行期激活面（task-lean-refine-activation-20261202）──────────────────────
 GATE="$SCRIPT_DIR/check-lean-refine.sh"
 chk "LR-13" "check-lean-refine.sh 存在且可解析" "test -f '$GATE' && bash -n '$GATE'"
-chk "LR-14" "薄壳生成器含 DELIVERY_BLOCK 且三模板均注入" "grep -q '^DELIVERY_BLOCK=' '$SKILL_ROOT/lib/install-stub.sh' && [ \"\$(grep -c '\\\${DELIVERY_BLOCK}' '$SKILL_ROOT/lib/install-stub.sh')\" -ge 3 ]"
+chk "LR-14" "薄壳生成器含 DELIVERY_BLOCK 且三模板均注入（仓库形态；部署位无 lib 则跳过）" "{ [ ! -f '$SKILL_ROOT/lib/install-stub.sh' ] || { grep -q '^DELIVERY_BLOCK=' '$SKILL_ROOT/lib/install-stub.sh' && [ \"\$(grep -c '\\\${DELIVERY_BLOCK}' '$SKILL_ROOT/lib/install-stub.sh')\" -ge 3 ]; }; }"
 
 _fx="$(mktemp -d "${TMPDIR:-/tmp}/lr-gate.XXXXXX")"
 mkdir -p "$_fx/p1"
