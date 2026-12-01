@@ -2,7 +2,7 @@
 # Task Plan: task-authority-ledger-20261202
 
 - task_id: `task-authority-ledger-20261202`
-- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:17Z
+- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:03:30Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -149,7 +149,7 @@ schema_version: 1
 | allow | authority/**, skills/authority-ledger/**, skills/task-planner/SKILL.md, skills/task-planner/references/**, skills/task-planner/config/**, skills/task-planner/scripts/selftest-registry.tsv, skills/task-drift-guard/**, plans/task-authority-ledger-20261202/**, AGENTS.md, README_zh.md, CHANGELOG.md, CLAUDE.md | 其他任务计划目录, 无关 skills/**, 部署位 ~/.zcode/** ~/.agents/** |
 
 ## Next Step
-S3：Rule 80.9-80.13 + task-planner/drift-guard/AGENTS 接线 + worktree LEDGER + registry
+COMPLETE(PARTIAL)：源码+authority+接线已合并；部署位同步待用户显式授权后 install.sh/smart-merge-back --deploy
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

@@ -2,7 +2,7 @@
 # Progress: task-authority-ledger-20261202
 
 - task_id: `task-authority-ledger-20261202`
-- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:17Z
+- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:03:30Z
 
 ## Phase 状态
 | id | status | tags |
@@ -93,7 +93,7 @@
 - **Status:** complete
 - **Started:** 2026-12-01T18:58:42Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - worktree 提交 d3483065 → merge --no-ff 到 master 27d3562f；worktree 与 wt 分支已清理
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -101,6 +101,7 @@
 |---|---|---|---|---|
 | 定向回归（authority/worktree/session-log/drift/step-baseline/locked/registry） | worktree | 全部 FAIL=0 | authority 20/0; worktree 14/0; session-log 31/0; drift 4 脚本 0 fail; step-baseline 11/0; locked 48/0; registry 5/0 | pass |
 | verify.sh（源码位） | TASK_PLANNER_ROOT=worktree/skills/task-planner | 0 fail | 29 pass/11 fail：10=部署位未同步（5 薄壳 drift + 5 部署位缺 authority-ledger 顶层目录），1=check-doc-sync 对陈旧计划 exit1；源码侧定向测试全绿 | fail |
+| 合并后主仓实位验证 | master + authority/ | CHECK PASS / SMOKE 4/4 / SELFTEST 20/0 | CHECK PASS 4 entries / SMOKE PASS 4/4 / PASS=20 FAIL=0 | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |
