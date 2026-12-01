@@ -1,0 +1,9 @@
+status: done
+acceptance: 4/4 pass — [1:PASS 材料包编辑1-8落盘(selftest RULE-09..13/TP-01..03/DG-01..02/AG-01/WT-01+TSV追加已验证) 2:PASS bash -n rc0 3:PASS selftest-authority-ledger.sh rc0 PASS=20 FAIL=0 4:PASS 仅锚句定点Edit/append/Write，无全文件重排或格式化]
+files: /mnt/data/dev/task-planner-skill/tmp/worktrees/task-authority-ledger-20261202/skills/task-planner/references/critical-rules-part03.md (+29/-0); /mnt/data/dev/task-planner-skill/tmp/worktrees/task-authority-ledger-20261202/skills/task-planner/SKILL.md (+5/-3); /mnt/data/dev/task-planner-skill/tmp/worktrees/task-authority-ledger-20261202/skills/task-planner/references/plan-workflow-part02.md (+1/-1); /mnt/data/dev/task-planner-skill/tmp/worktrees/task-authority-ledger-20261202/skills/task-drift-guard/SKILL.md (+3/-0); /mnt/data/dev/task-planner-skill/tmp/worktrees/task-authority-ledger-20261202/AGENTS.md (+2/-0); /mnt/data/dev/task-planner-skill/tmp/worktrees/task-authority-ledger-20261202/skills/task-planner/scripts/check-worktree-required.sh (+1/-1); /mnt/data/dev/task-planner-skill/tmp/worktrees/task-authority-ledger-20261202/skills/task-planner/config/step-baseline-registry.tsv (+1/-0); /mnt/data/dev/task-planner-skill/tmp/worktrees/task-authority-ledger-20261202/skills/task-planner/scripts/selftest-registry.tsv (+1/-0); /mnt/data/dev/task-planner-skill/tmp/worktrees/task-authority-ledger-20261202/skills/task-planner/scripts/selftest-authority-ledger.sh (+49/-0)
+evidence: bash -n skills/task-planner/scripts/selftest-authority-ledger.sh -> rc=0; bash skills/task-planner/scripts/selftest-authority-ledger.sh -> "PASS=20 FAIL=0" rc=0 (含RULE-09..13,TP-01..03,DG-01..02,AG-01,WT-01,PY-01,SM-01)
+checkpoint: /mnt/data/dev/task-planner-skill/plans/task-authority-ledger-20261202/subagent-state/S3-wiring-exec.md (status: done)
+findings_written: none
+blockers: none
+confidence: HIGH
+spec_receipt: none
