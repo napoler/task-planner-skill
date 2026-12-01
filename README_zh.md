@@ -249,6 +249,8 @@ bash skills/task-planner/scripts/git-baseline.sh recover plans/<task-id> --resto
 
 - 常规 Git 操作同样可用：`git log --oneline`、`git show`、`git restore --source=<sha> -- <file>`。
 - 影子基线/检查点（`refs/task-baseline/*`、`refs/task-checkpoint/*`）仍然保留，用于差异审计；它们不出现在 `git log`，日常回滚优先用真实提交与 tag。
+- 临时产物只写 `tmp/`（gitignore）；提交入口自动跳过 `*.tmp*/*~/*.swp` 等临时后缀与 `tmp/` 路径，并在 count>0 时打印 `SKIP-TEMP`。
+- 「固化到文件」= 持久受管载体（源码/规则/模板/计划文档）；写入 `tmp/`/`$TMPDIR`/`trash/` 视为未完成（`check-temp-hygiene` 门）。
 
 ### 临时分支保管（不方便进主分支时）
 

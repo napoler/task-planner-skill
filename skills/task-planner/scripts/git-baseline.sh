@@ -1643,6 +1643,8 @@ cmd_commit() {
   local -a add_files=()
   local -A seen_changed=()
   local -A seen_add=()
+  local skip_temp_count=0
+  local skip_temp_sample=""
   local rec st p oldp fp
   while IFS= read -r -d '' rec; do
     [ -n "$rec" ] || continue
@@ -1663,6 +1665,22 @@ cmd_commit() {
     case "$fp" in
       */.history/*|.history/*|*/.attest-cache/*|.attest-cache/*|*/.git-baseline.json|.git-baseline.json|*/.git-baseline-report.md|.git-baseline-report.md|*/.diff-manifest.json|.diff-manifest.json) continue ;;
     esac
+    # [2026-12-01 task-temp-hygiene-memory-boundary-20261201] 临时产物不入任务提交（Rule 100.7）：
+    # tmp/ 下任何路径 + 临时后缀文件（仓库内任意位置）一律跳过，防止污染 git log；count>0 时输出 SKIP-TEMP。
+    case "$fp" in
+      tmp/*|*/tmp/*)
+        skip_temp_count=$((skip_temp_count + 1))
+        [ -z "$skip_temp_sample" ] && skip_temp_sample="$fp"
+        continue
+        ;;
+    esac
+    case "$(basename -- "$fp")" in
+      *.tmp|*.tmp.*|*~|*.swp|*.swo|.DS_Store|.#*|._*)
+        skip_temp_count=$((skip_temp_count + 1))
+        [ -z "$skip_temp_sample" ] && skip_temp_sample="$fp"
+        continue
+        ;;
+    esac
     # 目录条目（未跟踪目录以 / 结尾）展开
     case "$fp" in
       */)
@@ -1670,6 +1688,21 @@ cmd_commit() {
           [ -n "$f" ] || continue
           case "$f" in
             */.history/*|.history/*|*/.attest-cache/*|.attest-cache/*|*/.git-baseline.json|.git-baseline.json|*/.git-baseline-report.md|.git-baseline-report.md|*/.diff-manifest.json|.diff-manifest.json) continue ;;
+          esac
+          # [2026-12-01 task-temp-hygiene-memory-boundary-20261201] 同 Rule 100.7：目录展开子项也过滤临时产物
+          case "$f" in
+            tmp/*|*/tmp/*)
+              skip_temp_count=$((skip_temp_count + 1))
+              [ -z "$skip_temp_sample" ] && skip_temp_sample="$f"
+              continue
+              ;;
+          esac
+          case "$(basename -- "$f")" in
+            *.tmp|*.tmp.*|*~|*.swp|*.swo|.DS_Store|.#*|._*)
+              skip_temp_count=$((skip_temp_count + 1))
+              [ -z "$skip_temp_sample" ] && skip_temp_sample="$f"
+              continue
+              ;;
           esac
           if [ -z "${seen_changed[$f]:-}" ]; then
             seen_changed["$f"]=1
@@ -1699,6 +1732,9 @@ cmd_commit() {
   done < <(git -C "$repo" status --porcelain -z -uall -- "${scopes[@]}" 2>/dev/null || true)
 
   if [ ${#changed_files[@]} -eq 0 ]; then
+    if [ "$skip_temp_count" -gt 0 ]; then
+      printf '[git-commit] SKIP-TEMP n=%s sample=%s\n' "$skip_temp_count" "$skip_temp_sample"
+    fi
     printf '[git-commit] NOCHANGE task=%s label=%s\n' "$task_id" "$label"
     return 0
   fi
@@ -1754,6 +1790,9 @@ cmd_commit() {
   local fcount=${#changed_files[@]}
   local script_path
   script_path="$(readlink -f -- "$0" 2>/dev/null || printf '%s' "$0")"
+  if [ "$skip_temp_count" -gt 0 ]; then
+    printf '[git-commit] SKIP-TEMP n=%s sample=%s\n' "$skip_temp_count" "$skip_temp_sample"
+  fi
   printf '[git-commit] COMMIT %s tag=%s files=%s\n' "$sha" "$tag_name" "$fcount"
   printf '[git-commit] RECOVER bash %s recover %s --restore %s\n' "$script_path" "$plan_dir" "$sha"
   return 0
