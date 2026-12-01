@@ -38,3 +38,13 @@ plans/**/.attest-cache/
 plans/**/.git-baseline.json
 plans/**/.git-baseline-report.md
 plans/**/.diff-manifest.json
+
+# 临时文件后缀（2026-12-01 task-temp-hygiene）：临时产物只允许放 tmp/，不得进入版本控制
+*.tmp
+*.tmp.*
+*~
+*.swp
+*.swo
+.DS_Store
+.#*
+._*

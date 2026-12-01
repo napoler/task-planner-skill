@@ -41,6 +41,18 @@
 3. **通用面三问=完成度判据**：①换一个项目/源类型，机制还成立吗？②与既有消费链互认吗（新门不被既有门拦截形成两套口径）？③部署位形态实测过吗（薄壳/全量三态）？
 4. 机制载体参照：`skills/task-planner/references/critical-rules.md` Rule 115（声明源通用消费）与 `skills/research-channels/`（方法论+索引）；机制与案例的分工=机制进条款/门/模板，案例细节进判例锚与 memory，**禁把案例细节写死进机制**。
 
+## 2.7 临时产物与固化载体纪律（P0）
+
+- **临时产物只进 `tmp/`**：`*.tmp*`/`*~`/`*.swp`/`.DS_Store` 等临时文件必须落 `<project-root>/tmp/` 或 `$TMPDIR`，禁止散落受管路径；git 提交入口自动跳过并在 count>0 时输出 `SKIP-TEMP`（Rule 100.7）。
+- **“固化到文件”=持久受管载体**：规则/源码/模板/计划文档等才是固化落点；写入 `tmp/`、`$TMPDIR`、`trash/` 视为未完成、交付无效（Rule 100.8）。
+- **机器门**：`check-temp-hygiene.sh`（提交污染面+固化载体面）+ `selftest-temp-hygiene.sh`；完整条款见 `skills/task-discipline/references/critical-rules-discipline-part10.md` Rule 100.7-100.8。
+
+## 2.8 Memory 使用边界（P0）
+
+- **memory 只存易失背景**：用户画像/偏好反馈/项目背景/外部指针可入 memory；规则、约束、纪律、“以后必须…”禁止写入 memory（Rule 100.9）。
+- **规则必须落规则载体**：凡可复用约束写入 `critical-rules*`/`AGENTS.md`/skill 条款，并配机器门或静态锚；memory 会被后期整理清理，不得作为规则真源。
+- **边界判据**：能被后续任务机械复用的约束=规则载体；仅当前会话理解辅助=memory/会话产物，且不得冒充规则落地。
+
 ## 3. 主要目录
 
 - `skills/` — 产品本体。每个子目录一个 Skill；`task-planner/` 是核心。

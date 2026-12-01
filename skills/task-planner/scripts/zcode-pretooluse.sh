@@ -27,6 +27,38 @@ fi
 # Edit 的 new_string 行数:从 stdin JSON 截前 4KB(M-4)后 wc -l;字段缺失传 "-"
 case "$tool" in
   Write|Edit|ApplyPatch)
+    # [2026-12-01 task-temp-hygiene-memory-boundary-20261201] Rule 100.7 临时文件写入告警（非阻断，fail-open）
+    # What: Write/Edit/ApplyPatch 目标 basename 命中临时后缀且不在 <project-root>/tmp/ 下 → additionalContext 告警。
+    # Why: 用户 2026-12-01 显式要求“临时文件全部丢入临时目录执行”；PreToolUse 提前提醒减少污染。
+    if [ -n "$file" ]; then
+      _th_base="$(basename -- "$file" 2>/dev/null || printf '')"
+      _th_is_tmp=0
+      case "$_th_base" in
+        *.tmp|*.tmp.*|*~|*.swp|*.swo|.DS_Store|.#*|._*) _th_is_tmp=1 ;;
+      esac
+      if [ "$_th_is_tmp" -eq 1 ]; then
+        _th_norm="$(realpath -m -- "$file" 2>/dev/null || printf '%s' "$file")"
+        _th_under_tmp=0
+        case "$_th_norm" in
+          */tmp/*|*/tmp) _th_under_tmp=1 ;;
+        esac
+        if [ "$_th_under_tmp" -eq 0 ]; then
+          _th_sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'a-zA-Z0-9' | head -c 40)"
+          _th_sid="${_th_sid:-default}"
+          _th_flag="/tmp/task-planner-temphygiene-${_th_sid}.warned"
+          if [ ! -f "$_th_flag" ]; then
+            printf '1\n' > "$_th_flag" 2>/dev/null || true
+            _th_cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null || printf '')"
+            _th_cwd="${_th_cwd:-$PWD}"
+            _th_root=""
+            _th_root="$(git -C "$_th_cwd" rev-parse --show-toplevel 2>/dev/null || printf '')"
+            [ -n "$_th_root" ] || _th_root="$_th_cwd"
+            _th_msg="[temp-hygiene] 临时文件应写入 ${_th_root}/tmp/：${_th_norm}（Rule 100.7）"
+            printf '{"additionalContext":%s}\n' "$(printf '%s' "$_th_msg" | jq -Rs . 2>/dev/null || printf '"[temp-hygiene] 临时文件应写入项目 tmp/（Rule 100.7）"')"
+          fi
+        fi
+      fi
+    fi
     # [2026-11-16 task-mdedit-trigger-20261116] md-edit-ops advisory (What: Write/Edit 修改 .md 时按结构化/批量信号输出 md-edit-ops 提醒; Why: 封堵普通会话随手编辑 .md 不触发 md-edit-ops 的缺口，Rule 106.6 协同；fail-open 仅提醒不阻断)
     if [ "$tool" = "Write" ] || [ "$tool" = "Edit" ]; then
       case "$file" in

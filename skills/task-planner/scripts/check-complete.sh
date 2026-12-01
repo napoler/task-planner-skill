@@ -2238,6 +2238,24 @@ f && /^\|/ {
         fi
     fi
 
+    # [2026-12-01 task-temp-hygiene-memory-boundary-20261201] TEMP-HYGIENE GATE — 临时文件卫生终验门
+    # What: 调用 check-temp-hygiene.sh 检查 (1) tmp/ 外临时后缀污染 (2) 固化落点写入 tmp/trash。
+    # Why:  用户 2026-12-01 显式要求“临时文件全进 tmp/”与“固化必须落持久受管载体”；终验统一拦截。
+    # 档位: env TEMP_HYGIENE_ENFORCE > 默认 enforce（脚本自身处理）；脚本缺失=SKIP fail-open。
+    _th_gate="$(dirname "$(readlink -f "$0")")/check-temp-hygiene.sh"
+    if [ -f "$_th_gate" ]; then
+        _th_out=""
+        _th_rc=0
+        _th_out="$(bash "$_th_gate" "$PLAN_DIR_GUESS" 2>&1)" || _th_rc=$?
+        if [ -n "$_th_out" ]; then printf '%s\n' "$_th_out" >&2; fi
+        if [ "$_th_rc" -ne 0 ]; then
+            # enforce 档脚本已输出 FAIL 并 rc=1；warn 档脚本 rc=0 不会进这里。保持一致：非 0 即阻断。
+            exit 1
+        fi
+    else
+        printf '[temp-hygiene] SKIP script-missing (fail-open)\n' >&2
+    fi
+
     # [2026-09-14 task-v072 Rule 31] 终验 Learning Gate — 错误学习闭环:
     # progress.md 若含数据行(非模板占位)的「Root Cause」/「Prevention」列,则各行 Root Cause 非空
     # (<待沉淀> 占位/空 均 FAIL)。列识别:表头含 "Root Cause" 列;无表头/无该列/无 Error Log → PASS 静默(存量计划兼容)。
