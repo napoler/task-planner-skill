@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T19:27:11Z",
-  "updated_at": "2026-12-01T19:57:13Z",
+  "updated_at": "2026-12-01T19:57:44Z",
   "requirements": [
     {
       "id": "R1",
@@ -120,7 +120,7 @@
     {
       "id": "P3",
       "name": "部署与对账实测",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -629,6 +629,28 @@
       "id": "D2",
       "decision": "新增运行期门 check-lean-refine.sh，接入 check-complete，默认 warn、env 可 enforce",
       "rationale": "规则必须有机器消费点；warn 默认避免误伤存量计划（skills/task-planner/scripts/check-complete.sh:660）"
+    }
+  ],
+  "research": [
+    {
+      "id": "F1",
+      "claim": "Skill 的触发与执行入口是 SKILL.md；references 仅按需加载——关键交付步骤必须出现在入口/薄壳，否则端点不会主动执行",
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "F2",
+      "claim": "重构/精简的验证不变量是可观察行为不变，需以行为对比证据判定",
+      "source": "https://martinfowler.com/bliki/DefinitionOfRefactoring.html"
+    }
+  ],
+  "resources": [
+    {
+      "id": "R1",
+      "locator": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "R2",
+      "locator": "https://martinfowler.com/bliki/DefinitionOfRefactoring.html"
     }
   ]
 }

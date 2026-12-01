@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:57:13Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:57:44Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -41,7 +41,7 @@ schema_version: 1
 |---|---|---|---|---|---|---|
 | P1 | complete |  |  | 薄壳注入 Rule 124 |  |  |
 | P2 | complete |  |  | 运行期检查门 |  |  |
-| P3 | in_progress |  |  | 部署与对账实测 | 2026-12-01T19:31:49Z |  |
+| P3 | complete |  |  | 部署与对账实测 | 2026-12-01T19:31:49Z |  |
 | P0 | complete |  |  | 诊断薄壳激活链 |  |  |
 
 ## R→VC 映射
@@ -85,7 +85,7 @@ schema_version: 1
 - **Executor:** -
 
 ### Phase 3: 部署与对账实测
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T19:31:49Z
 - **Executor:** -
 
@@ -98,9 +98,6 @@ schema_version: 1
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/task-planner/lib/install-stub.sh, skills/task-planner/scripts/check-complete.sh, skills/task-planner/scripts/check-lean-refine.sh, skills/task-planner/scripts/selftest-lean-refine.sh, skills/task-planner/scripts/selftest-registry.tsv, skills/task-planner/SKILL.md, plans/task-lean-refine-activation-20261202/**, tmp/worktrees/task-lean-refine-activation-20261202/**, /home/terry/.zcode/skills/**, /home/terry/.agents/skills/**, /home/terry/.claude/skills/**, /home/terry/.config/opencode/skills/** | skills/task-planner/review-library/** | plan+user | 2026-12-01T19:27:50Z |
-
-## Current Phase
-Phase 3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

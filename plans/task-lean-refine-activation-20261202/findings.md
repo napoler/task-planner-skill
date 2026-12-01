@@ -2,7 +2,7 @@
 # Findings: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:57:13Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:57:44Z
 
 ## Requirements
 - 四个工具薄壳 SKILL.md（运行时加载面）必须包含 Rule 124 交付前精简步骤，端点不依赖碰巧读 references
@@ -19,7 +19,8 @@
 | （本任务暂无知识对齐记录） |  |  |  |
 
 ## Research Findings
-- （本任务暂无调研发现）
+- Skill 的触发与执行入口是 SKILL.md；references 仅按需加载——关键交付步骤必须出现在入口/薄壳，否则端点不会主动执行 — https://code.claude.com/docs/en/skills
+- 重构/精简的验证不变量是可观察行为不变，需以行为对比证据判定 — https://martinfowler.com/bliki/DefinitionOfRefactoring.html
 
 ## Technical Decisions
 | Decision | Rationale |
@@ -33,7 +34,8 @@
 | （本任务暂无问题记录） |  |
 
 ## Resources
-- （本任务暂无资源引用）
+- https://code.claude.com/docs/en/skills
+- https://martinfowler.com/bliki/DefinitionOfRefactoring.html
 
 ## Visual/Browser Findings
 - （本任务暂无多模态发现——未产生截图/PDF/网页证据）
