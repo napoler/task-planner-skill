@@ -2,7 +2,7 @@
 # Progress: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:28:46Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:31:50Z
 
 ## Phase 状态
 | id | status | tags |
@@ -78,6 +78,7 @@
 | selftest-lean-refine.sh | 12 断言 | 12 PASS | 12 PASS | pass |
 | run-selftests --fresh (首轮) | 全量 136 | FAIL 不高于基线 0 | 133 PASS / 3 FAIL（registry 级联） | fail |
 | selftest-registry/self-resolution/summary-readability（登记后） | 3 个失败用例 | 全 PASS | 全 PASS | pass |
+| run-selftests --fresh（合并 master 后） | 全量 136 | FAIL 不高于基线 0 | 136 PASS / 0 FAIL | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |

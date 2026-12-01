@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:28:46Z",
+  "updated_at": "2026-12-01T18:31:50Z",
   "requirements": [
     {
       "id": "R1",
@@ -707,6 +707,15 @@
       "input": "3 个失败用例",
       "expected": "全 PASS",
       "actual": "全 PASS",
+      "status": "pass"
+    },
+    {
+      "id": "T4",
+      "phase": "P3",
+      "test": "run-selftests --fresh（合并 master 后）",
+      "input": "全量 136",
+      "expected": "FAIL 不高于基线 0",
+      "actual": "136 PASS / 0 FAIL",
       "status": "pass"
     }
   ],

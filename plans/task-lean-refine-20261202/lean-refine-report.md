@@ -29,7 +29,7 @@
 
 - **等价证据 E1（行为输出）**：`planctl render` 输出仅新增收尾表一行（`git diff a7e8b605 -- skills/task-planner/scripts/planctl.py` 显示单行新增，无既有行改动）；demo `before/run.sh` 与 `after/run.sh` 输出 diff 为空。
 - **等价证据 E2（接口面）**：`planctl.py` 子命令/参数零变化（未新增子命令）；既有 Rule 1-123 文本零改动（`critical-rules-part05.md` 仅文件尾追加 Rule 124）；技能接口为新增，未删除/改名任何既有技能。
-- **等价证据 E3（引用完整性）**：`selftest-lean-refine.sh` 12/12 PASS（含引用/路由/模板/纪元一致性）；`bash -n skills/task-planner/scripts/*.sh` 与 `python3 -m py_compile planctl.py` 通过；`grep -rn '1-123' skills/` 无残留。
+- **等价证据 E3（引用完整性）**：`selftest-lean-refine.sh` 12/12 PASS（含引用/路由/模板/纪元一致性）；`bash -n skills/task-planner/scripts/*.sh` 与 `python3 -m py_compile planctl.py` 通过；`grep -rn '1-123' skills/` 无残留；合并 master 后全量 selftest `Total: 136 PASS=136 FAIL=0`。
 
 ## 4. 保留项（防「精简=删功能」）
 
@@ -49,4 +49,4 @@
 | ID | 位置 | 原因 |
 |---|---|---|
 | DEF-1 | 收尾表单一源化（planctl 从模板读表） | 架构改动，需单独任务评估，避免本次扩大范围 |
-| DEF-2 | 全量 selftest 基线对比 | 结果见 `verification.md`/`progress.md`；若失败集与基线不一致则回炉 |
+| DEF-2 | 全量 selftest 基线对比 | 已闭环：合并 master 后 `Total: 136 PASS=136 FAIL=0`（首轮 3 个 registry 级联失败已修，见 E1） |
