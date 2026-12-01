@@ -160,5 +160,55 @@ else
   bad 10 "规格面豁免失效（rc=$RC）"
 fi
 
+# ─── AS-11 多缺失路径只给一条证据 → FAIL（逐 token 覆盖，审计 P1-3）───
+P8="$REPO/.selftest/p8"; mkstate "$P8" '{}'
+bash "$PROBE" --path docs/trash-report.md --plan-dir "$P8" --repo "$REPO" >/dev/null 2>&1
+RID8="$(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["evidence_faces"][-1]["id"])' "$P8/plan-state.json" 2>/dev/null || true)"
+printf '调研结论：docs/trash-report.md 与 docs/never-existed.md 均不存在，无法调研 [hist:%s]，终止。\n' "$RID8" > "$P8/progress.md"
+OUT="$(bash "$AVAIL" "$P8" 2>&1)"; RC=$?
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'never-existed'; then
+  ok 11 "多缺失路径仅一证 → FAIL（逐 token 覆盖）"
+else
+  bad 11 "多缺失路径被一证放行（rc=$RC）"
+fi
+
+# ─── AS-12 小语料（5 条）阈值可满足（审计 P1-4/F5）───
+PROJ2="$ROOT/proj2"; mkdir -p "$PROJ2"
+for i in $(seq 1 5); do printf 'c/b%s.md\tnarrative\tkw\tfiction\n' "$i"; done > "$PROJ2/.source-registry.tsv"
+PS2="$ROOT/ps2"; mkstate "$PS2" '{"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"local:y:2"},{"claim":"c","source":"local:z:3"},{"claim":"d","source":"https://e.com"},{"claim":"e","source":"https://e.com/2"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}]}'
+python3 - "$PS2/plan-state.json" <<'PY2'
+import json,sys
+p=sys.argv[1]; d=json.load(open(p))
+for i in range(5): d["research"].append({"claim":f"c{i}","source":f"corpus:c/b{i+1}.md:1"})
+for i in range(10): d["research"].append({"claim":f"n{i}","source":f"https://example.com/{i}"})
+json.dump(d,open(p,"w"),ensure_ascii=False)
+PY2
+OUT="$(RESEARCH_FOOTING_ROOT="$PROJ2" bash "$RF" "$PS2" 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS F5'; then
+  ok 12 "小语料 5 条 → 阈值可满足（PASS F5）"
+else
+  bad 12 "小语料阈值不可满足（rc=$RC）"
+fi
+
+# ─── AS-13 伪造 UNREACHABLE（空壳无形状）→ 不得豁免 F4（审计 P1-4）───
+PF2="$ROOT/pf2"; mkstate "$PF2" '{"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"history:abc:x"},{"claim":"c","source":"corpus:c:1"},{"claim":"d","source":"https://example.com/a"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}],"evidence_faces":[{"id":"n1","face":"availability","target":"network","status":"UNREACHABLE"}]}'
+OUT="$(bash "$RF" "$PF2" 2>&1)"; RC=$?
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F4'; then
+  ok 13 "空壳 UNREACHABLE（无 probe 形状）→ 不豁免 F4"
+else
+  bad 13 "空壳证据绕过了 F4（rc=$RC）"
+fi
+
+# ─── AS-14 绝对路径缺失 + 中止判词 → FAIL A9（绝对路径边界）───
+P9="$REPO/.selftest/p9"; mkstate "$P9" '{}'
+printf '调研结论：/no/such/dir/x.md 无法调研，终止。\n' > "$P9/progress.md"
+OUT="$(bash "$AVAIL" "$P9" 2>&1)"; RC=$?
+if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'A9 路径缺失推诿'; then
+  ok 14 "绝对路径缺失 + 中止判词 → FAIL A9"
+else
+  bad 14 "绝对路径未触发 A9（rc=$RC）"
+fi
+
+
 printf 'Total: %d PASS=%d FAIL=%d SKIP=%d\n' "$((PASS+FAIL+SKIP))" "$PASS" "$FAIL" "$SKIP"
 exit $((FAIL > 0))

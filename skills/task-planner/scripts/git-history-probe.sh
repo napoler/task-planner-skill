@@ -65,7 +65,11 @@ sha256_or_sum() {
 TS="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 
 # 全历史对象查询：输出 "<blob-sha> <path>"（若该路径任何历史版本存在）
-OBJ_OUT="$(git -C "$REPO" rev-list --all --objects -- "$REL" 2>/dev/null | head -n 50 || true)"
+# Why 先取 rc 再截断: `git ... | head` 会吞掉 git 失败（pipe 返回 head 的 rc），
+# 从而把"查询失败"误记成 UNREACHABLE+verified=1 的伪证据——审计 P1 判例。
+OBJ_OUT="$(git -C "$REPO" rev-list --all --objects -- "$REL" 2>/dev/null)"; GIT_RC=$?
+[ "$GIT_RC" -eq 0 ] || { printf '[hist-probe] ERROR git 查询失败 rc=%s（不写证据；先修仓库/权限再重试）\n' "$GIT_RC" >&2; exit 2; }
+OBJ_OUT="$(printf '%s' "$OBJ_OUT" | head -n 50)"
 if [ -n "$OBJ_OUT" ]; then
   STATE="REACHABLE"
   BLOB_SHA="$(printf '%s\n' "$OBJ_OUT" | head -n 1 | cut -d' ' -f1)"
@@ -73,8 +77,10 @@ if [ -n "$OBJ_OUT" ]; then
   DEL_COMMITS="$(git -C "$REPO" log --all --diff-filter=D --format='%h' -- "$REL" 2>/dev/null | head -n 5 | tr '\n' ',' || true)"
   NOTE="blob=$BLOB_SHA;deleted_in=${DEL_COMMITS%,}"
 else
-  # 再确认一次：全历史提交轨迹也为空，才允许 UNREACHABLE
-  LOG_OUT="$(git -C "$REPO" log --all --full-history --oneline -- "$REL" 2>/dev/null | head -n 5 || true)"
+  # 再确认一次：全历史提交轨迹也为空，才允许 UNREACHABLE（同样校验 rc）
+  LOG_OUT="$(git -C "$REPO" log --all --full-history --oneline -- "$REL" 2>/dev/null)"; LOG_RC=$?
+  [ "$LOG_RC" -eq 0 ] || { printf '[hist-probe] ERROR git log 失败 rc=%s（不写证据）\n' "$LOG_RC" >&2; exit 2; }
+  LOG_OUT="$(printf '%s' "$LOG_OUT" | head -n 5)"
   STATE="UNREACHABLE"
   BLOB_SHA=""
   OUT_SHA="$(printf '%s' "$LOG_OUT" | sha256_or_sum)"

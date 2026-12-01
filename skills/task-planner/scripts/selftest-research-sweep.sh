@@ -102,5 +102,15 @@ fi
 bash "$SWEEP" --root "$REPO" >/dev/null 2>&1
 [ "$?" -eq 2 ] && ok 07 "空 --keywords → rc=2" || bad 07 "空 --keywords 未返回 rc=2"
 
+# SW-08 --emit-planctl 失败必须可见且 rc≠0（禁"失败却报已写入"，审计 P1-2）
+bash "$SWEEP" --keywords "trash-report" --root "$REPO" --plan-dir "$ROOT/no-such-plan" --emit-planctl \
+  >"$ROOT/emit.out" 2>"$ROOT/emit.err"; ERC=$?
+if [ "$ERC" -ne 0 ] && grep -q '写入失败' "$ROOT/emit.err"; then
+  ok 08 "--emit-planctl 写盘失败可见且 rc≠0（$ERC）"
+else
+  bad 08 "--emit-planctl 失败被吞（rc=$ERC）"
+fi
+
+
 printf 'Total: %d PASS=%d FAIL=%d SKIP=%d\n' "$((PASS+FAIL+SKIP))" "$PASS" "$FAIL" "$SKIP"
 exit $((FAIL > 0))

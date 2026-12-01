@@ -429,9 +429,19 @@ elif net_n / len(sourced) >= NET_RATIO_MIN:
     f4_status = f"PASS({net_n}/{len(sourced)})"
     print(f"[research-gate] PASS F4: 网络来源 {net_n}/{len(sourced)} ≥50%")
 else:
-    offline = [x for x in (doc.get("evidence_faces") or []) if isinstance(x, dict)
-               and str(x.get("target") or "") == "network"
-               and str(x.get("status") or "") == "UNREACHABLE"]
+    # 离线豁免须是"真探针证据"：不只 target/status，还要有 A3 同级最小形状
+    # （face=availability + method + anchor 的 rc/ts/scope/out_sha），防空壳伪造（审计 P1-4）。
+    def _probe_shaped(x):
+        if not isinstance(x, dict) or x.get("face") != "availability":
+            return False
+        if str(x.get("target") or "") != "network" or str(x.get("status") or "") != "UNREACHABLE":
+            return False
+        if not str(x.get("method") or "").strip():
+            return False
+        a = str(x.get("anchor") or "")
+        return all(k in a for k in ("rc=", "ts=", "scope=", "out_sha="))
+
+    offline = [x for x in (doc.get("evidence_faces") or []) if _probe_shaped(x)]
     if offline:
         f4_status = "PASS(offline-evidenced)"
         print("[research-gate] PASS F4: 网络不可达已持 probe 证据（UNREACHABLE），豁免网络配比")
@@ -478,7 +488,8 @@ else:
     else:
         min_refs = int(os.environ.get("RESEARCH_CORPUS_MIN_REFS", "0") or 0)
         if min_refs <= 0:
-            min_refs = max(10, (n_decl * 5 + 99) // 100)  # ceil(5%)
+            # 小语料可满足性：阈值不得超过声明总数（n_decl=5 时旧式 max(10,1) 永不可达=系统性误伤）
+            min_refs = max(1, min(n_decl, max(10, (n_decl * 5 + 99) // 100)))
         if corpus_refs >= min_refs:
             f5_status = f"PASS({corpus_refs}/{n_decl})"
             print(f"[research-gate] PASS F5: 语料引用 {corpus_refs} ≥ 阈值 {min_refs}（声明 {n_decl} 条）")
@@ -507,6 +518,9 @@ def _src_kind(s):
     for p in ("local:", "history:", "corpus:"):
         if s.startswith(p):
             return p[:-1]
+    # 未识别前缀保留其名字（避免 foo:/bar: 折叠成同一个 other 低估多样性）
+    if ":" in s:
+        return s.split(":", 1)[0][:16] or "other"
     return "other"
 
 

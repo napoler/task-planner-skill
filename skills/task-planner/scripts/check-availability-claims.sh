@@ -804,6 +804,7 @@ A9_ABORT_WORDS = (
 )
 A9_PATH_TOKEN_RE = re.compile(
     r'(?<![\w:/])(?:[\w.-]+/)+[\w.-]+'
+    r'|(?<![\w:])(?:/[\w.-]+)+'                              # 绝对路径（/a/b.md）
     r'|(?<![\w./-])(?:[\w-]+\.)+(?:md|txt|json|ya?ml|py|sh|ts|js|csv|png|jpe?g|pdf|docx?|xlsx?)(?![\w./-])'
 )
 HIST_ANCHOR_RE = re.compile(r'\[hist:([^\]|]+)(?:\|[^\]]*)?\]')
@@ -837,6 +838,7 @@ def _a9_path_missing(tok):
 
 _A9_REPO = _a9_repo_root()
 a9_hits = 0
+_seen_blocks = set()
 for path in candidates:
     if not os.path.isfile(path):
         continue
@@ -849,21 +851,41 @@ for path in candidates:
     for idx0, info in enumerate(infos):
         if _spec[idx0] or info.in_fence or info.is_code or info.is_exempt:
             continue
-        raw = info.raw
-        if "[hist-skip]" in raw:
+        # 同一列表项/段落只判一次（规则口径=窗口级，非单行）
+        if info.block_id >= 0:
+            if info.block_id in _seen_blocks:
+                continue
+            _seen_blocks.add(info.block_id)
+            win_idx = list(block_members.get(info.block_id, []))
+        else:
+            win_idx = [idx0]
+            k = idx0 - 1
+            while k >= 0 and not infos[k].is_blank and not infos[k].in_fence and not infos[k].is_exempt and not infos[k].is_list:
+                win_idx.append(k); k -= 1
+            k = idx0 + 1
+            while k < len(infos) and not infos[k].is_blank and not infos[k].in_fence and not infos[k].is_exempt and not infos[k].is_list:
+                win_idx.append(k); k += 1
+            win_idx.sort()
+        window = "\n".join(infos[k].raw for k in win_idx)
+        if "[hist-skip]" in window:
             continue
-        if not any(w in raw for w in A9_ABORT_WORDS):
+        if not any(w in window for w in A9_ABORT_WORDS):
             continue
-        toks = [t for t in (m.group(0) for m in A9_PATH_TOKEN_RE.finditer(raw)) if _a9_path_missing(t)]
+        # 缺失路径 token 全窗口收集（跳过代码/围栏行），去重保序
+        toks = []
+        for k in win_idx:
+            if infos[k].in_fence or infos[k].is_code:
+                continue
+            for m in A9_PATH_TOKEN_RE.finditer(infos[k].raw):
+                t = m.group(0)
+                if _a9_path_missing(t) and t not in toks:
+                    toks.append(t)
         if not toks:
             continue
         a9_hits += 1
         where = f"{os.path.basename(path)}:{idx0 + 1}"
-        if info.block_id >= 0:
-            window = "\n".join(infos[k].raw for k in block_members.get(info.block_id, []))
-        else:
-            window = raw
-        ok = False
+        # 逐 token 覆盖：每个缺失路径都必须有对应 history 记录，禁「一证多放行」
+        covered = set()
         for m in HIST_ANCHOR_RE.finditer(window):
             rec = resolve_anchor(m.group(1).strip())
             if rec is None:
@@ -872,12 +894,13 @@ for path in candidates:
             if _parse_class(anchor) != "history" or not _parse_verified(anchor):
                 continue
             tgt = str(rec.get("target") or "")
-            if any(t in tgt or t in anchor for t in toks):
-                ok = True
-                break
-        if not ok:
+            for t in toks:
+                if t in tgt or t in anchor:
+                    covered.add(t)
+        missing_cov = [t for t in toks if t not in covered]
+        if missing_cov:
             fails.append(
-                f"{where} A9 路径缺失推诿：{'/'.join(toks[:2])} 当前不存在，正文以中止判词收尾；"
+                f"{where} A9 路径缺失推诿：{'/'.join(missing_cov[:2])} 当前不存在，正文以中止判词收尾；"
                 f"须先跑 git-history-probe.sh（或 research-sweep.sh）取证并挂 [hist:<id>] 锚"
             )
 

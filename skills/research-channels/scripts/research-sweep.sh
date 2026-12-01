@@ -50,7 +50,13 @@ case "$LIMIT" in ''|*[!0-9]*) die "--limit 须为正整数" ;; esac
 case "$TIMEOUT" in ''|*[!0-9]*) die "--timeout 须为正整数" ;; esac
 
 IFS=',' read -r -a KWS <<< "$KWS_RAW"
-KWS=("${KWS[@]/#/}"); KWS=("${KWS[@]/%/}")
+# 去首尾空白（"a, b" 这类写法常见；空白关键词会让 grep 变昂贵且零意义）
+for _i in "${!KWS[@]}"; do
+  KWS[_i]="$(printf '%s' "${KWS[_i]}" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+done
+# 丢弃空关键词（"a,,b" 形态）
+_tmp_kws=(); for _k in "${KWS[@]}"; do [ -n "$_k" ] && _tmp_kws+=("$_k"); done
+KWS=("${_tmp_kws[@]}")
 [ "${#KWS[@]}" -gt 0 ] || die "--keywords 为空"
 
 LAYER_FAIL=0
@@ -108,17 +114,20 @@ sweep_history() {
       sha="${ln%% *}"; subj="${ln#* }"; hits=$((hits+1))
       emit_row history pickaxe "$sha" "[$k] $(clip "$subj")"
     done < <(git -C "$ROOT" log --all -S"$k" --oneline -n "$LIMIT" 2>/dev/null)
-    # 删除面：按提交列出被删文件，文件名命中关键词者取证
-    while IFS= read -r ln; do
-      case "$ln" in
-        D:*) sha="${ln#D:}" ;;
-        "") : ;;
-        *) case "$(basename "$ln")" in
-             *"$k"*) hits=$((hits+1)); emit_row history deleted "$sha:$ln" "[$k] $(clip "$ln")" ;;
-           esac ;;
-      esac
-    done < <(git -C "$ROOT" log --all --diff-filter=D --name-only --format='D:%h' -n 200 2>/dev/null)
+    # 删除面：只扫一次（放在关键词循环内会重复 emit）；文件名命中任一关键词即取证
   done
+  local decln dsha kk hit
+  while IFS= read -r decln; do
+    case "$decln" in
+      D:*) dsha="${decln#D:}" ;;
+      "") : ;;
+      *) hit=""
+         for kk in "${KWS[@]}"; do
+           case "$(basename "$decln")" in *"$kk"*) hit="$kk"; break ;; esac
+         done
+         [ -n "$hit" ] && { hits=$((hits+1)); emit_row history deleted "$dsha:$decln" "[$hit] $(clip "$decln")"; } ;;
+    esac
+  done < <(git -C "$ROOT" log --all --diff-filter=D --name-only --format='D:%h' -n 200 2>/dev/null)
   # 指定路径：路径当前缺失时，历史取证（并调用专用 probe 落结构化证据，若在位）
   if [ -n "$PATH_ARG" ]; then
     while IFS= read -r ln; do
@@ -129,9 +138,13 @@ sweep_history() {
     if [ ! -e "$ROOT/$PATH_ARG" ] && [ ! -e "$PATH_ARG" ]; then
       local probe="$SCRIPT_DIR/../../task-planner/scripts/git-history-probe.sh"
       if [ -x "$probe" ] && [ "$DRY" -eq 0 ] && [ -n "$PLAN_DIR" ]; then
-        bash "$probe" --path "$PATH_ARG" --repo "$ROOT" --plan-dir "$PLAN_DIR" >/dev/null 2>&1 \
-          && emit_row history probe "$PATH_ARG" "probe=REACHABLE" \
-          || emit_row history probe "$PATH_ARG" "probe=UNREACHABLE"
+        pout="$(bash "$probe" --path "$PATH_ARG" --repo "$ROOT" --plan-dir "$PLAN_DIR" 2>&1)"; prc=$?
+        pstate="$(printf '%s' "$pout" | sed -n 's/.*state=\([A-Z]*\).*/\1/p' | head -1)"
+        case "$prc" in
+          0) emit_row history probe "$PATH_ARG" "probe=${pstate:-REACHABLE}" ;;
+          1) emit_row history probe "$PATH_ARG" "probe=WRITE_FAIL"; LAYER_FAIL=1 ;;
+          *) emit_row history probe "$PATH_ARG" "probe=ERROR(rc=$prc)"; LAYER_FAIL=1 ;;
+        esac
       elif [ "$DRY" -eq 1 ]; then
         printf '[sweep] DRY would run: git-history-probe.sh --path %s --repo %s --plan-dir %s\n' "$PATH_ARG" "$ROOT" "$PLAN_DIR" >&2
       fi
@@ -149,6 +162,7 @@ sweep_network() {
     auto) cmd="${RESEARCH_NET_CMD:-}"
           if [ -z "$cmd" ] && [ -f "$ROOT/.research-sources.tsv" ]; then
             cmd="$(awk -F'\t' '$1=="net_cmd"{print $2; exit}' "$ROOT/.research-sources.tsv" 2>/dev/null)"
+            [ -n "$cmd" ] && printf '[sweep] WARN network:net_cmd 来自项目配置 %s（等同执行本地脚本，属受信配置）\n' "$ROOT/.research-sources.tsv" >&2
           fi ;;
     *) cmd="$NETWORK" ;;
   esac
@@ -201,10 +215,12 @@ sweep_corpus
 cat "$TMP_TSV"
 
 if [ -n "$JSON_OUT" ]; then
+  [ -L "$JSON_OUT" ] && die "--json 目标为符号链接，拒绝写入: $JSON_OUT"
   # Why 整组重定向: 只给 awk 加重定向会截断文件、把已写的 '[' 冲掉（实测 Extra data 解析失败）。
   {
     printf '[\n'
     awk -F'\t' 'BEGIN{first=1} {
+      gsub(/[\001-\037]/,"");
       gsub(/\\/,"\\\\"); gsub(/"/,"\\\"");
       if(!first) printf ",\n"; first=0;
       printf "  {\"layer\":\"%s\",\"kind\":\"%s\",\"locator\":\"%s\",\"title\":\"%s\",\"ts\":\"%s\"}", $1,$2,$3,$4,$5
@@ -217,7 +233,7 @@ if [ "$EMIT" -eq 1 ] && [ "$DRY" -eq 0 ]; then
   [ -n "$PLAN_DIR" ] || die "--emit-planctl 需要 --plan-dir"
   PLANCTL="$SCRIPT_DIR/../../task-planner/scripts/planctl.py"
   [ -f "$PLANCTL" ] || die "找不到 planctl.py: $PLANCTL"
-  n=0
+  n=0; emit_fail=0
   while IFS=$'\t' read -r layer kind loc title ts; do
     [ "$layer" = "META" ] && continue
     [ "$n" -lt 100 ] || break
@@ -230,11 +246,16 @@ if [ "$EMIT" -eq 1 ] && [ "$DRY" -eq 0 ]; then
     s="$(printf '%s' "$src" | tr -d '\r\n\t' | sed 's/\\/\\\\/g; s/"/\\"/g')"
     # research 段要求 id（planctl 契约）：<layer>-<n>-<UTC秒>-<pid>，同批可区分。
     rid="sweep-${layer}-${n}-$(date -u +%Y%m%dT%H%M%SZ)-$$"
-    python3 "$PLANCTL" add --plan-dir "$PLAN_DIR" --section research \
-      --json "{\"id\":\"$rid\",\"claim\":\"$c\",\"source\":\"$s\"}" >/dev/null 2>&1 || true
-    n=$((n+1))
+    if python3 "$PLANCTL" add --plan-dir "$PLAN_DIR" --section research \
+      --json "{\"id\":\"$rid\",\"claim\":\"$c\",\"source\":\"$s\"}" >/dev/null 2>&1; then
+      n=$((n+1))
+    else
+      # 禁静默吞错：写盘失败必须可见并影响退出码（否则"以为记了"=假证据）
+      printf '[sweep] WARN emit-planctl 写入失败（id=%s layer=%s）\n' "$rid" "$layer" >&2
+      emit_fail=$((emit_fail+1)); LAYER_FAIL=1
+    fi
   done < "$TMP_TSV"
-  printf '[sweep] emit-planctl: %s 条 research[] 已写入 %s\n' "$n" "$PLAN_DIR" >&2
+  printf '[sweep] emit-planctl: %s 条已写入, %s 条失败 -> %s\n' "$n" "$emit_fail" "$PLAN_DIR" >&2
 fi
 
 [ "$LAYER_FAIL" -eq 0 ] && exit 0 || exit 1
