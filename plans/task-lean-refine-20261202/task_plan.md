@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:14:12Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:18:05Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -78,10 +78,16 @@ schema_version: 1
 ### Phase 0: 侦查与设计定稿（含产出物实物）
 - **Status:** complete
 - **Started:** 
-- **Executor:** Explore
+- **Executor:** Explore、executor
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S0 | [P0] 侦查与产出实物（只读盘点+可审查 demo 实物） | Explore | skills/, examples/ | examples/lean-refine-demo 前后 diff=0 | 15min | 3f/40l/15min | brainstorming | - [parallel-group:no] | pending |
+| S0.1 | [P0] 重叠技能/接线点侦查（两路只读侦查） | Explore | skills/（只读） | 结论落 findings | 15min | 2f/60l/15min | brainstorming | - [parallel-group:yes] | pending |
+| S0.2 | [P0] demo before 前半（构造重复/死代码夹具） | executor | examples/lean-refine-demo/before/common.sh,report_status.sh | bash -n | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S0.3 | [P0] demo before 后半（构造包装/文档漂移夹具） | executor | examples/lean-refine-demo/before/summary.sh,README.md | bash -n | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S0.4 | [P0] demo 入口与报告（行为快照入口+报告） | executor | examples/lean-refine-demo/before/run.sh,reduction-report.md | diff 前后输出为空 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S0.5 | [P0] demo after 前半（合并实现+内联） | executor | examples/lean-refine-demo/after/common.sh,report_status.sh | diff=0 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S0.6 | [P0] demo after 后半（复用实现+文档单一源） | executor | examples/lean-refine-demo/after/summary.sh,README.md | diff=0 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S0.7 | [P0] demo after 入口（保持入口不变） | executor | examples/lean-refine-demo/after/run.sh | diff=0 | 15min | 1f/20l/15min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 1: 新技能 lean-refine 内容落地
 - **Status:** complete
@@ -89,7 +95,9 @@ schema_version: 1
 - **Executor:** executor
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S1 | [P1] 技能本体落地（SKILL.md + references×3） | executor | skills/lean-refine/** | selftest-lean-refine.sh LR-01..LR-05 | 15min | 4f/80l/15min | lean-refine | - [parallel-group:no] | pending |
+| S1.1 | [P1] 技能入口（定位/触发/铁律/工作流） | executor | skills/lean-refine/SKILL.md | LR-01/02/07 | 15min | 1f/90l/15min | lean-refine | - [parallel-group:no] | pending |
+| S1.2 | [P1] 分类学与协议（D1-D8 + S0-S5） | executor | skills/lean-refine/references/candidate-taxonomy.md,protocol.md | LR-03/04 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S1.3 | [P1] 报告模板（报告骨架） | executor | skills/lean-refine/references/report-template.md | LR-05 | 15min | 1f/90l/15min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 2: task-planner 接线（Rule/SKILL/模板）
 - **Status:** complete
@@ -97,7 +105,13 @@ schema_version: 1
 - **Executor:** executor
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S2 | [P2] task-planner 接线（Rule 124/索引/纪元/收尾表/路由） | executor | skills/task-planner/**, skills/plan-template-kit/**, skills/task-dispatch/** | selftest-lean-refine.sh LR-06..LR-12 | 15min | 8f/60l/15min | task-planner | - [parallel-group:no] | pending |
+| S2.1 | [P2] Rule 124 与索引（追加 Rule + 索引行） | executor | skills/task-planner/references/critical-rules-part05.md,critical-rules.md | LR-06 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S2.2 | [P2] 纪元常量与 EN 断言（123→124） | executor | skills/task-planner/scripts/plan-constants.sh,selftest-enumerate-first.sh | selftest-enumerate-first PASS | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S2.3 | [P2] R121 断言与注册表（纪元断言同步+登记） | executor | skills/task-planner/scripts/selftest-rule-121-karpathy.sh,selftest-registry.tsv | selftest-rule-121/registry PASS | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S2.4 | [P2] 交付前步骤与渲染表（步骤指针+收尾表精简行） | executor | skills/task-planner/SKILL.md,skills/task-planner/scripts/planctl.py | LR-07/08 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S2.5 | [P2] 模板与计数（收尾表行+技能计数） | executor | skills/task-planner/templates/task_plan.md,AGENTS.md | LR-09 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S2.6 | [P2] 模板映射（refactor 路由登记） | executor | skills/plan-template-kit/references/template-mapping.md,template-mapping-mechanism.md | LR-12 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
+| S2.7 | [P2] 执行体覆盖与守护（覆盖矩阵+12 断言） | executor | skills/task-dispatch/references/agent-coverage.md,skills/task-planner/scripts/selftest-lean-refine.sh | selftest-lean-refine 12/12 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 3: 回归、审查与收尾
 - **Status:** complete
@@ -105,7 +119,8 @@ schema_version: 1
 - **Executor:** executor
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S3 | [P3] 回归与收尾（全量 selftest + 合并 + 归档） | executor | plans/task-lean-refine-20261202/** | run-selftests Total 136 PASS=136 FAIL=0 | 15min | 1f/20l/15min | verification-gate | - [parallel-group:no] | pending |
+| S3.1 | [P3] 全量回归（合并 master 后全量 selftest） | executor | plans/task-lean-refine-20261202/ | 136/136 PASS | 15min | 1f/20l/15min | verification-gate | - [parallel-group:no] | pending |
+| S3.2 | [P3] 合并与收尾（merge+清理+归档） | executor | plans/task-lean-refine-20261202/ | WORKTREE-CLOSE OK | 15min | 1f/20l/15min | 无 | - [parallel-group:no] | pending |
 
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
