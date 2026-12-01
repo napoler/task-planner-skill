@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:47:26Z",
+  "updated_at": "2026-12-01T18:52:10Z",
   "requirements": [
     {
       "id": "R1",
@@ -43,19 +43,28 @@
       "id": "G1",
       "text": "新技能 skills/lean-refine/（SKILL.md + references 分类学/协议/报告模板）",
       "evidence": "skills/lean-refine/SKILL.md",
-      "tags": []
+      "tags": [],
+      "status": "complete",
+      "name": "新技能 lean-refine",
+      "verify": "VC1/VC2"
     },
     {
       "id": "G2",
       "text": "task-planner 接线：Rule + SKILL.md 收尾步骤 + 模板收口检查点",
       "evidence": "skills/task-planner/references/critical-rules.md + skills/task-planner/SKILL.md + skills/task-planner/templates/task_plan.md",
-      "tags": []
+      "tags": [],
+      "status": "complete",
+      "name": "task-planner 接线",
+      "verify": "VC4/VC5"
     },
     {
       "id": "G3",
       "text": "可审查产出实物 examples/lean-refine-demo（before/after + reduction-report）",
       "evidence": "examples/lean-refine-demo/",
-      "tags": []
+      "tags": [],
+      "status": "complete",
+      "name": "可审查实物",
+      "verify": "VC3"
     }
   ],
   "vcs": [
@@ -116,7 +125,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "",
+      "r_anchor": "R1/R3（新技能与可审查实物）→ VC1/VC2/VC3"
     },
     {
       "id": "P1",
@@ -125,7 +135,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "",
+      "r_anchor": "R1/R3（技能本体与分类学）→ VC1/VC2/VC3"
     },
     {
       "id": "P2",
@@ -134,7 +145,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "",
+      "r_anchor": "R2（接入 task-planner 完成后/提交前）→ VC4/VC5"
     },
     {
       "id": "P3",
@@ -143,7 +155,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-01T17:17:29Z"
+      "started": "2026-12-01T17:17:29Z",
+      "r_anchor": "R2（回归不退化）→ VC6"
     }
   ],
   "findings": [],

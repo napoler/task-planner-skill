@@ -2,7 +2,7 @@
 # Progress: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:47:26Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:52:10Z
 
 ## Phase 状态
 | id | status | tags |
@@ -29,6 +29,7 @@
 ### Phase 0: 侦查与设计定稿（含产出物实物）
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：R1/R3（新技能与可审查实物）→ VC1/VC2/VC3
 - Actions taken:
   - （本任务暂无动作记录）
 - Files created/modified:
@@ -41,6 +42,7 @@
 ### Phase 1: 新技能 lean-refine 内容落地
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：R1/R3（技能本体与分类学）→ VC1/VC2/VC3
 - Actions taken:
   - 新建 skills/lean-refine/（SKILL.md + references×3）
 - Files created/modified:
@@ -53,6 +55,7 @@
 ### Phase 2: task-planner 接线（Rule/SKILL/模板）
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：R2（接入 task-planner 完成后/提交前）→ VC4/VC5
 - Actions taken:
   - Rule 124 + 索引 + plan-constants + 两处 selftest 纪元字面
   - SKILL.md 交付前步骤 + planctl/模板收尾清理表「精简」行
@@ -67,6 +70,7 @@
 ### Phase 3: 回归、审查与收尾
 - **Status:** complete
 - **Started:** 2026-12-01T17:17:29Z
+- **R 锚定**：R2（回归不退化）→ VC6
 - Actions taken:
   - 新增 selftest-lean-refine.sh 12 断言，单跑 + 受影响 selftest 全 PASS
   - [DRIFT CHECK] drift-checker 判定 ALIGNED：无越界、无既有功能/规则删除、纪元联动为必要同步

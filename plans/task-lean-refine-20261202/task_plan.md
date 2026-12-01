@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:47:26Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:52:10Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -32,9 +32,9 @@ schema_version: 1
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
 |---|---|---|---|---|---|
-| G1 |  | 新技能 skills/lean-refine/（SKILL.md + references 分类学/协议/报告模板） | 见下方 ✅ Verification Contract 区块（VC 全集） | - | pending |
-| G2 |  | task-planner 接线：Rule + SKILL.md 收尾步骤 + 模板收口检查点 | 见下方 ✅ Verification Contract 区块（VC 全集） | - | pending |
-| G3 |  | 可审查产出实物 examples/lean-refine-demo（before/after + reduction-report） | 见下方 ✅ Verification Contract 区块（VC 全集） | - | pending |
+| G1 | 新技能 lean-refine | 新技能 skills/lean-refine/（SKILL.md + references 分类学/协议/报告模板） | VC1/VC2 | - | complete |
+| G2 | task-planner 接线 | task-planner 接线：Rule + SKILL.md 收尾步骤 + 模板收口检查点 | VC4/VC5 | - | complete |
+| G3 | 可审查实物 | 可审查产出实物 examples/lean-refine-demo（before/after + reduction-report） | VC3 | - | complete |
 
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
@@ -79,6 +79,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 
 - **Executor:** executor
+- **R 锚定**：R1/R3（新技能与可审查实物）→ VC1/VC2/VC3
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S1 | [P0] 重叠技能/接线点侦查（两路只读侦查） | executor | skills/（只读） | 结论落 findings | 15min | 2f/60l/15min | brainstorming | - [parallel-group:yes] | pending |
@@ -93,6 +94,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 
 - **Executor:** executor
+- **R 锚定**：R1/R3（技能本体与分类学）→ VC1/VC2/VC3
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S8 | [P1] 技能入口（定位/触发/铁律/工作流） | executor | skills/lean-refine/SKILL.md | LR-01/02/07 | 15min | 1f/90l/15min | lean-refine | - [parallel-group:no] | pending |
@@ -103,6 +105,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 
 - **Executor:** executor
+- **R 锚定**：R2（接入 task-planner 完成后/提交前）→ VC4/VC5
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S11 | [P2] Rule 124 与索引（追加 Rule + 索引行） | executor | skills/task-planner/references/critical-rules-part05.md,critical-rules.md | LR-06 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
@@ -117,6 +120,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-01T17:17:29Z
 - **Executor:** executor
+- **R 锚定**：R2（回归不退化）→ VC6
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S18 | [P3] 全量回归（合并 master 后全量 selftest） | executor | plans/task-lean-refine-20261202/ | 136/136 PASS | 15min | 1f/20l/15min | verification-gate | - [parallel-group:no] | pending |
