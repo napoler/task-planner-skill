@@ -246,5 +246,24 @@ N_W="$(grep -c "问题解构四问" "$FIX/companion/agents/plan-writer.md" 2>/de
 M16_RC=$?
 assert 16 "plan-writer 问题解构四问契约行 (实测 ${N_W:-0})" "$M16_RC"
 
+# ── [2026-12-01 task-planner-method-20261201] 加载面方法论守护 (M-17/M-18) ──
+# M-17: SKILL.md 顶部「方法论引导」五方法名关键词齐（任一缺失即红）
+M17_RC=0
+for kw in "方法论引导" "第一性原理" "根因+核心冲突" "TRIZ 矛盾分离" "预演失败" "可证伪验证"; do
+  c="$(grep -c "$kw" "$FIX/SKILL.md" 2>/dev/null)"
+  [ "${c:-0}" -lt 1 ] && M17_RC=1 && break
+done
+assert 17 "SKILL.md 方法论引导五方法名齐（任一缺失即红）" "$M17_RC"
+
+# M-18: methodology.md §加载面引导 章标题=1 且五方法名齐
+N_L="$(grep -c "^## §加载面引导" "$FIX/references/methodology.md" 2>/dev/null)"
+M18_RC=0
+[ "${N_L:-0}" -eq 1 ] || M18_RC=1
+for kw in "第一性原理" "TOC" "TRIZ" "Pre-mortem" "可证伪"; do
+  c="$(grep -c "$kw" "$FIX/references/methodology.md" 2>/dev/null)"
+  [ "${c:-0}" -lt 1 ] && M18_RC=1 && break
+done
+assert 18 "methodology.md §加载面引导=1 且五方法名齐" "$M18_RC"
+
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
 exit $((FAIL > 0))
