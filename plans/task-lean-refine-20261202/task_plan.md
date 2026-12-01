@@ -2,13 +2,13 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:44:39Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:47:26Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-- scope_boundary: enabled include=skills/lean-refine/**,skills/task-planner/SKILL.md,skills/task-planner/references/**,skills/task-planner/templates/**,skills/task-planner/scripts/**,skills/plan-template-kit/**,skills/task-dispatch/**,examples/lean-refine-demo/**,plans/task-lean-refine-20261202/**,tmp/worktrees/task-lean-refine-20261202/** exclude=skills/task-planner/review-library/**
+- scope_boundary: enabled include=skills/lean-refine/**,skills/task-planner/SKILL.md,skills/task-planner/references/**,skills/task-planner/references/critical-rules.md,skills/task-planner/templates/**,skills/task-planner/templates/task_plan.md,skills/task-planner/scripts/**,skills/plan-template-kit/**,skills/task-dispatch/**,examples/lean-refine-demo/**,plans/task-lean-refine-20261202/**,tmp/worktrees/task-lean-refine-20261202/** exclude=skills/task-planner/review-library/**
 
 ## 🎯 用户需求原文
 - **R1（目标）** 新建一个专门 skill：在「不降低任何已有实现」前提下精简结果、消除多余冗余，降低屎山代码产出风险
@@ -125,7 +125,7 @@ schema_version: 1
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
-| true | skills/lean-refine/**, skills/task-planner/SKILL.md, skills/task-planner/references/**, skills/task-planner/templates/**, skills/task-planner/scripts/**, skills/plan-template-kit/**, skills/task-dispatch/**, examples/lean-refine-demo/**, plans/task-lean-refine-20261202/**, tmp/worktrees/task-lean-refine-20261202/** | skills/task-planner/review-library/** | plan+user | 2026-12-01T16:45:06Z |
+| true | skills/lean-refine/**, skills/task-planner/SKILL.md, skills/task-planner/references/**, skills/task-planner/references/critical-rules.md, skills/task-planner/templates/**, skills/task-planner/templates/task_plan.md, skills/task-planner/scripts/**, skills/plan-template-kit/**, skills/task-dispatch/**, examples/lean-refine-demo/**, plans/task-lean-refine-20261202/**, tmp/worktrees/task-lean-refine-20261202/** | skills/task-planner/review-library/** | plan+user | 2026-12-01T18:47:26Z |
 
 ## scope_limits 明细（兼容旧表）
 | 类别 | 允许的文件 | 禁止 |

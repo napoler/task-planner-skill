@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:44:39Z",
+  "updated_at": "2026-12-01T18:47:26Z",
   "requirements": [
     {
       "id": "R1",
@@ -575,7 +575,9 @@
       "skills/lean-refine/**",
       "skills/task-planner/SKILL.md",
       "skills/task-planner/references/**",
+      "skills/task-planner/references/critical-rules.md",
       "skills/task-planner/templates/**",
+      "skills/task-planner/templates/task_plan.md",
       "skills/task-planner/scripts/**",
       "skills/plan-template-kit/**",
       "skills/task-dispatch/**",
@@ -587,7 +589,7 @@
       "skills/task-planner/review-library/**"
     ],
     "declared_by": "plan+user",
-    "updated_at": "2026-12-01T16:45:06Z"
+    "updated_at": "2026-12-01T18:47:26Z"
   },
   "decisions": [
     {
