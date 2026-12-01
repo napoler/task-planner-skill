@@ -2,7 +2,7 @@
 # Task Plan: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:28:35Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:50:24Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -41,7 +41,7 @@ schema_version: 1
 | P1 | pending | S1, S2 | VC3 | 规则载体（AGENTS.md / Rule 100 扩展 / 文档） |  |  |
 | P2 | pending | S3, S4, S5, S6 | VC1, VC2 | 机器面（临时文件检查 + 提交跳过 + 写入告警 + selftest） |  |  |
 | P3 | pending | S7 | VC4 | Memory 治理（规则迁出、仅留事实与指针） |  |  |
-| P4 | in_progress | S8, S9 | VC5 | 验证/合并/部署 | 2026-12-01T02:15:20Z |  |
+| P4 | complete | S8, S9 | VC5 | 验证/合并/部署 | 2026-12-01T02:15:20Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -120,7 +120,7 @@ bash skills/task-planner/scripts/check-temp-hygiene.sh <plan-dir>
 | S7 | [P3] Memory 治理（规则性内容迁出到 Rule 100.7-100.9；memory 只留项目事实+指针） | executor | （用户记忆文件，仓外） | grep -c 禁止 memory 文件下降 | 10min | 1f/20l/10min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 4: 验证/合并/部署
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T02:15:20Z
 - **Executor:** executor
 - [ ] V-4.1: VC5（Phase 4 验证契约映射）
@@ -173,9 +173,6 @@ bash skills/task-planner/scripts/check-temp-hygiene.sh <plan-dir>
 | 类别 | 允许的文件 | 禁止 |
 |---|---|---|
 | allow | AGENTS.md, README_zh.md, .gitignore, skills/task-planner/scripts/check-temp-hygiene.sh, skills/task-planner/scripts/selftest-temp-hygiene.sh, skills/task-planner/scripts/selftest-registry.tsv, skills/task-planner/scripts/git-baseline.sh, skills/task-planner/scripts/zcode-pretooluse.sh, skills/task-planner/scripts/check-complete.sh, skills/task-discipline/references/critical-rules-discipline-part10.md |  |
-
-## Current Phase
-Phase 4
 
 ## Next Step
 P1 规则载体 + P2 机器面（worktree 实施中）
