@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:08:50Z",
+  "updated_at": "2026-12-01T18:10:47Z",
   "requirements": [
     {
       "id": "R1",
@@ -657,6 +657,21 @@
       "id": "F3",
       "claim": "step-baseline-registry 固定 33 行且有精确计数断言，新技能不登记以免改断言；技能总数计数在 AGENTS.md §1",
       "source": "selftest-skill-step-baseline.sh:44-45"
+    },
+    {
+      "id": "F4",
+      "claim": "Agent Skills 结构：SKILL.md 概览导航 + reference/examples/scripts 按需加载；SKILL.md 建议 <500 行、按需加载的参考材料成本低",
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "F5",
+      "claim": "小型自包含变更更易审、回归概率更低；纯重构应有测试覆盖且与功能变更分离",
+      "source": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+    },
+    {
+      "id": "F6",
+      "claim": "重构定义=保持可观察行为不变的结构调整，验证依赖行为不变不变量",
+      "source": "https://martinfowler.com/bliki/DefinitionOfRefactoring.html"
     }
   ],
   "test_results": [
@@ -705,5 +720,23 @@
     "path": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-lean-refine-20261202",
     "branch": "wt/task-lean-refine-20261202",
     "merge_back": "merged(4183c788)"
-  }
+  },
+  "resources": [
+    {
+      "id": "R1",
+      "locator": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "R2",
+      "locator": "https://google.github.io/eng-practices/review/developer/small-cls.html"
+    },
+    {
+      "id": "R3",
+      "locator": "https://martinfowler.com/bliki/DefinitionOfRefactoring.html"
+    },
+    {
+      "id": "R4",
+      "locator": "skills/lean-refine/SKILL.md:1"
+    }
+  ]
 }
