@@ -42,7 +42,7 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob, Skill, TodoWrite"
 
 ## 产出物
 
-`<plan-dir>/lean-refine-report.md`，必备章节：摘要（前/后指标）· 候选清单（D 类别/处置/证据/理由）· **等价证据**（E1/E2/E3）· 保留项与理由 · 回滚方式 · DEFER 清单。模板见 `references/report-template.md`；可审查实物见 `examples/lean-refine-demo/`。
+`<plan-dir>/lean-refine-report.md`，必备章节：摘要（前/后指标）· 候选清单（D 类别/处置/证据/理由）· **等价证据**（E1/E2/E3）· 保留项与理由 · 回滚方式 · DEFER 清单。模板见 `references/report-template.md`；可审查实物见 `../../examples/lean-refine-demo/`（相对技能目录）。
 
 ## 接线
 
@@ -58,4 +58,4 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob, Skill, TodoWrite"
 | `references/candidate-taxonomy.md`（D1–D8 判定条件/证据要求/反例） | 触发：扫描候选、判定是否算冗余时 |
 | `references/protocol.md`（基线清单/执行顺序/等价证据/STOP 面/回滚） | 触发：执行 S0–S5 任一步时 |
 | `references/report-template.md`（报告骨架） | 触发：写报告时 |
-| `examples/lean-refine-demo/reduction-report.md`（可审查实物） | 触发：需要产出示例时（Rule 113） |
+| `../../examples/lean-refine-demo/reduction-report.md`（可审查实物，相对技能目录） | 触发：需要产出示例时（Rule 113） |
