@@ -231,17 +231,25 @@ fi
 # [2026-11-30] 扩面：框架自产物（planctl .history/** 分卷裁旧、规范基线门重写 .spec-*final/baseline.json、
 # sync-todos --index 全量重生成 plans/INDEX.md）属同类 self-referential 噪音，按相同原则排除；
 # 粒度只限这几类，禁止排除 plans/** 整目录。
+# [2026-12-01 修 bug] git add -A 对被 .gitignore 覆盖的路径若带 :(exclude) pathspec 会报
+# "The following paths are ignored ... Use -f"（rc=1）；但这些自产物仍须排除出基线树。
+# 方案：EXCLUDE_REL_PATHS 存 repo 相对纯路径（无 :(exclude)），make_tree 在 git add -A 后
+# 用 git rm -r --cached --ignore-unmatch 从临时索引移除；EXCLUDE_PATHSPECS 由其派生为 :(exclude)
+# 形式，仅供 git diff/status 等不受 ignored-pathspec 限制的消费者使用。
+EXCLUDE_REL_PATHS=()
 EXCLUDE_PATHSPECS=()
 case "$plan_dir" in
   "$repo")
-    EXCLUDE_PATHSPECS+=(':(exclude).git-baseline.json' ':(exclude).git-baseline-report.md' ':(exclude).diff-manifest.json' ':(exclude).history' ':(exclude).history/**' ':(exclude).attest-cache' ':(exclude).attest-cache/**' ':(exclude).spec-final.json' ':(exclude).spec-baseline.json') ;;
+    EXCLUDE_REL_PATHS+=('.git-baseline.json' '.git-baseline-report.md' '.diff-manifest.json' '.history' '.attest-cache' '.spec-final.json' '.spec-baseline.json') ;;
   "$repo"/*)
     rel_plan="${plan_dir#$repo/}"
-    EXCLUDE_PATHSPECS+=(":(exclude)${rel_plan}/.git-baseline.json" ":(exclude)${rel_plan}/.git-baseline-report.md" ":(exclude)${rel_plan}/.diff-manifest.json" ":(exclude)${rel_plan}/.history" ":(exclude)${rel_plan}/.history/**" ":(exclude)${rel_plan}/.attest-cache" ":(exclude)${rel_plan}/.attest-cache/**" ":(exclude)${rel_plan}/.spec-final.json" ":(exclude)${rel_plan}/.spec-baseline.json")
+    EXCLUDE_REL_PATHS+=("${rel_plan}/.git-baseline.json" "${rel_plan}/.git-baseline-report.md" "${rel_plan}/.diff-manifest.json" "${rel_plan}/.history" "${rel_plan}/.attest-cache" "${rel_plan}/.spec-final.json" "${rel_plan}/.spec-baseline.json")
     case "$rel_plan" in
-      plans/*) EXCLUDE_PATHSPECS+=(':(exclude)plans/INDEX.md') ;;
+      plans/*) EXCLUDE_REL_PATHS+=('plans/INDEX.md') ;;
     esac ;;
 esac
+for _ep in "${EXCLUDE_REL_PATHS[@]+"${EXCLUDE_REL_PATHS[@]}"}"; do EXCLUDE_PATHSPECS+=(":(exclude)${_ep}"); done
+unset _ep
 
 # ─────────────────────────── sidecar 原子写入 ───────────────────────────
 
@@ -266,12 +274,14 @@ sc_ensure() { # 首次建立完整骨架（所有契约字段齐全）
   fi
 }
 
-sc_apply() { # sc_apply <filter> [--arg|--argjson NAME VALUE ...] — jq 改 + 同目录 tmp + mv 原子替换
+sc_apply() { # sc_apply <filter> [--arg|--argjson|--slurpfile NAME VALUE ...] — jq 改 + 同目录 tmp + mv 原子替换
+  # [2026-12-01 修 bug] 支持 --slurpfile：大 diff 时 items/mk_lost 用 --argjson 会触发
+  # "Argument list too long"（execve 参数上限）；改为写临时文件 + --slurpfile，filter 内用 $x[0]。
   local filter="$1"; shift
   local opts=()
   while [ $# -gt 0 ]; do
     case "$1" in
-      --arg|--argjson) opts+=("$1" "$2" "$3"); shift 3 ;;
+      --arg|--argjson|--slurpfile) opts+=("$1" "$2" "$3"); shift 3 ;;
       *) return 2 ;;
     esac
   done
@@ -311,7 +321,9 @@ make_tree() {
     printf '[git-baseline] ERROR INDEX_RESET_FAILED\n' >&2; return 2
   fi
 
-  local -a add_specs=("${EXCLUDE_PATHSPECS[@]}")
+  # nested 未出生仓排除仍用 :(exclude)（不被 .gitignore 覆盖，无 "ignored pathspec" 风险）；
+  # 框架自产物排除改走 add 后 git rm --cached（见下），避免 add 因 ignored pathspec 报错。
+  local -a add_specs=()
   local ent d comp prefix
   declare -A seen_nested=()
   # [2026-11-24] 未出生的嵌套 git 仓（nested/.git 且无 HEAD）会让 git add -A 直接报
@@ -335,6 +347,10 @@ make_tree() {
   # 有排除项时必须给 " -- . " 作为正 pathspec，否则 git 只按排除模式理解命令
   if ! ( cd -- "$repo" && GIT_INDEX_FILE="$idx" git add -A -- . "${add_specs[@]}" ); then
     printf '[git-baseline] ERROR ADD_FAILED\n' >&2; return 2
+  fi
+  # 从临时索引剥离框架自产物（无论 tracked/untracked/ignored）；不触及工作树与真实索引。
+  if [ "${#EXCLUDE_REL_PATHS[@]}" -gt 0 ]; then
+    ( cd -- "$repo" && GIT_INDEX_FILE="$idx" git rm -r --cached --ignore-unmatch -q -- "${EXCLUDE_REL_PATHS[@]}" ) || true
   fi
   CUR_TREE="$(cd -- "$repo" && GIT_INDEX_FILE="$idx" git write-tree)" || { rc=$?; return "$rc"; }
   return 0
@@ -1363,19 +1379,27 @@ cmd_diff() {
   mv -f -- "$rtmp" "$report" || die 2 "报告写入失败"
 
   # sidecar.last_diff 固化（items = 未决项 + MK 丢失项 + deleted 原文项，供 dispose 复核）
-  local all_items_json unres_json mk_json del_json
+  # [2026-12-01 修 bug] 大 diff 时 all_items/mk_lost 经 --argjson 走 execve 参数会触发
+  # "Argument list too long"；改为写临时文件 + --slurpfile（jq $x[0] 取内容），消除参数长度上限。
+  local all_items_json unres_json mk_json del_json items_file mk_file
   unres_json="[$(IFS=,; printf '%s' "${UNRES_ITEMS[*]:-}")]"
   mk_json="[$(IFS=,; printf '%s' "${MK_LOST_ITEMS[*]:-}")]"
   del_json="[$(IFS=,; printf '%s' "${DELETED_ITEMS[*]:-}")]"
   # 每段各自是 JSON 数组，jq -s 收成 [[…],…] 后 add 合并，避免 bash 拼串造成多余分隔符
   all_items_json="$(printf '%s\n%s\n%s\n' "$unres_json" "$mk_json" "$del_json" | jq -c -s 'add')" \
     || die 2 "items JSON 合并失败"
+  items_file="$(mktemp "${TMPDIR:-/tmp}/git-baseline-items.XXXXXX")" || die 2 "items tmp 创建失败"
+  mk_file="$(mktemp "${TMPDIR:-/tmp}/git-baseline-mklost.XXXXXX")" || { rm -f -- "$items_file"; die 2 "mklost tmp 创建失败"; }
+  printf '%s\n' "$all_items_json" > "$items_file"
+  printf '%s\n' "$mk_json" > "$mk_file"
   sc_apply '(.last_diff = {at:$at,from_ref:$from,report:$report,added:$added,modified:$modified,
-    deleted:$deleted,out_of_scope:$oos,deleted_lines:$dl,unresolved:$unres,mustkeep_lost:$mklost,items:$items})' \
+    deleted:$deleted,out_of_scope:$oos,deleted_lines:$dl,unresolved:$unres,mustkeep_lost:$mklost[0],items:$items[0]})' \
     --arg at "$now" --arg from "$FROM_REF" --arg report "$report" \
     --argjson added "$n_added" --argjson modified "$n_modified" --argjson deleted "$n_deleted" \
     --argjson oos "$n_oos" --argjson dl "$deleted_lines" --argjson unres "$unresolved" \
-    --argjson mklost "$mk_lost" --argjson items "$all_items_json" || die 2 "sidecar last_diff 写入失败"
+    --slurpfile mklost "$mk_file" --slurpfile items "$items_file" \
+    && { rm -f -- "$items_file" "$mk_file"; :; } \
+    || { rm -f -- "$items_file" "$mk_file"; die 2 "sidecar last_diff 写入失败"; }
 
   # diff-audit manifest + [diff-audit] stdout lines (append-only; existing output preserved byte-for-byte above)
   emit_diff_audit_manifest "$plan_dir" "$repo" "$FROM_TREE" "$cur_tree" || true
@@ -1907,6 +1931,7 @@ cmd_branch_snapshot() {
   local br="${branch_opt:-wip/carryover/$(date +%Y%m%d)-all}"
   local lbl="${label:-auto}"
   local saved_excl=("${EXCLUDE_PATHSPECS[@]}")
+  local saved_rel=("${EXCLUDE_REL_PATHS[@]+"${EXCLUDE_REL_PATHS[@]}"}")
   # 分支名纪律：必须 wip/ 前缀，且拒绝会破坏 ref 语法的字符
   case "$br" in
     wip/*) ;;
@@ -1919,9 +1944,11 @@ cmd_branch_snapshot() {
 
   # 整树快照：临时清空排除路径（调试记录、机器自产物也要完整留档），生成后恢复原值
   EXCLUDE_PATHSPECS=()
+  EXCLUDE_REL_PATHS=()
   local rc=0
   make_tree || rc=$?
   EXCLUDE_PATHSPECS=("${saved_excl[@]}")
+  EXCLUDE_REL_PATHS=("${saved_rel[@]+"${saved_rel[@]}"}")
   [ "$rc" -eq 0 ] || die 2 "生成整树失败（make_tree rc=$rc）"
 
   local head_sha="" head_tree=""
