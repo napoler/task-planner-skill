@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:07:53Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:08:50Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -125,10 +125,10 @@ schema_version: 1
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
-| 技能定位=执行型收尾精简，功能等价三证据（E1 行为输出/E2 接口面/E3 引用完整性）；分类学 D1-D8 | 与 code-quality-review（只审查）差异化；用证据防止借精简删功能 |
-| 接线三处：Rule 124 + SKILL.md 交付前步骤 + planctl/模板收尾清理表「精简」行；并新增静态 selftest 守护 | 散文条款需消费点与静态守护，否则执行时被跳过；采用文本+静态守护实现，对存量计划影响最小 |
-| 纪元 123→124，同步 SKILL.md 三处、索引、plan-constants 与两处 selftest 字面 | Rule 124 连续编号；R121-12 负断言要求 part05 最大编号=PLAN_EPOCH_MAX |
-| 本仓库 verify.sh 的 6 项 FAIL 归因：5 项为源码领先部署位的预期 drift + 1 项为 worktree 内陈旧计划 mtime；非本次改动缺陷 | 基线工作树 verify 40/0；部署后应恢复 40/0，部署需用户授权 |
+| 技能定位=执行型收尾精简，功能等价三证据（E1 行为输出/E2 接口面/E3 引用完整性）；分类学 D1-D8 | 与 code-quality-review（只审查）差异化；用证据防止借精简删功能（skills/lean-refine/references/candidate-taxonomy.md:16） |
+| 接线三处：Rule 124 + SKILL.md 交付前步骤 + planctl/模板收尾清理表「精简」行；并新增静态 selftest 守护 | 散文条款需消费点与静态守护，否则执行时被跳过；采用文本+静态守护实现，对存量计划影响最小（skills/task-planner/SKILL.md:82） |
+| 纪元 123→124，同步 SKILL.md 三处、索引、plan-constants 与两处 selftest 字面 | Rule 124 连续编号；R121-12 负断言要求 part05 最大编号=PLAN_EPOCH_MAX（skills/task-planner/scripts/plan-constants.sh:17） |
+| 本仓库 verify.sh 的 6 项 FAIL 归因：5 项为源码领先部署位的预期 drift + 1 项为 worktree 内陈旧计划 mtime；非本次改动缺陷 | 基线工作树 verify 40/0；部署后应恢复 40/0，部署需用户授权（plans/task-lean-refine-20261202/lean-refine-report.md:1） |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |
