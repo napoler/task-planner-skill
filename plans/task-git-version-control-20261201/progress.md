@@ -2,7 +2,7 @@
 # Progress: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:08:13Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:28:14Z
 
 ## Phase 状态
 | id | status | tags |
@@ -95,6 +95,7 @@
   - 存量残留已落临时分支：branch-snapshot --all → wip/carryover/20261201-all @344c28df（13 文件）+ tag carryover/20261201-all；执行前后 .git/index 与 HEAD sha 不变（immutable=YES）
   - P4 实现合并 e4ea1305（branch-snapshot / carryover 两段化 / recover WIP / 规则文档 / T10-T12）；install --no-backup 部署完成，verify 40/0
   - 补第二触发点：zcode-userpromptsubmit.sh 每轮用户输入前按 600s 节流快照到 wip 分支（T13 13/13 PASS），合并 e5c68ff2；闭合「会话中段只留工作树」窗口
+  - 最终闭环：基线重打（旧基线早于 897 文件脱管）→ B11 PASS；全量 130/130；verify 40/0；部署位与源码一致
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -103,6 +104,7 @@
 | selftest-git-commit | master@e4ea1305 | 12/12 | PASS=12 FAIL=0 | pass |
 | selftest-git-commit（含 T10-T13） | master@e5c68ff2 | 13/13 | PASS=13 FAIL=0 | pass |
 | run-selftests.sh --fresh（独占） | master@e5c68ff2 | 0 FAIL | 130 PASS / 0 FAIL | pass |
+| run-selftests.sh --fresh（独占，最终） | master@4bef31e6 + 计划收口 | 0 FAIL | 130 PASS / 0 FAIL | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |
