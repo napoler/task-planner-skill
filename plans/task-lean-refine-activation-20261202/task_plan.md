@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:21:05Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:22:13Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -124,6 +124,14 @@ schema_version: 1
 | 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| conflict_scan | safe |
+| isolation/worktree_path | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-lean-refine-activation-20261202 |
+| branch | wt/task-lean-refine-activation-20261202 |
+| merge_back | merged(60242725) |
 
 ## 📊 FMEA 预演
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |

@@ -2,7 +2,7 @@
 # Findings: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:21:05Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:22:13Z
 
 ## Requirements
 - 四个工具薄壳 SKILL.md（运行时加载面）必须包含 Rule 124 交付前精简步骤，端点不依赖碰巧读 references
