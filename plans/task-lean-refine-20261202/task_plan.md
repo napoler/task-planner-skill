@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:10:47Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:12:06Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -78,22 +78,34 @@ schema_version: 1
 ### Phase 0: 侦查与设计定稿（含产出物实物）
 - **Status:** complete
 - **Started:** 
-- **Executor:** -
+- **Executor:** Explore
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S0 | [P0] 侦查与产出实物（只读盘点+可审查 demo 实物） | Explore | skills/, examples/ | examples/lean-refine-demo 前后 diff=0 | 30min | single | brainstorming | - [parallel-group:no] | pending |
 
 ### Phase 1: 新技能 lean-refine 内容落地
 - **Status:** complete
 - **Started:** 
-- **Executor:** -
+- **Executor:** executor
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S1 | [P1] 技能本体落地（SKILL.md + references×3） | executor | skills/lean-refine/** | selftest-lean-refine.sh LR-01..LR-05 | 30min | single | lean-refine | - [parallel-group:no] | pending |
 
 ### Phase 2: task-planner 接线（Rule/SKILL/模板）
 - **Status:** complete
 - **Started:** 
-- **Executor:** -
+- **Executor:** executor
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S2 | [P2] task-planner 接线（Rule 124/索引/纪元/收尾表/路由） | executor | skills/task-planner/**, skills/plan-template-kit/**, skills/task-dispatch/** | selftest-lean-refine.sh LR-06..LR-12 | 40min | single | task-planner | - [parallel-group:no] | pending |
 
 ### Phase 3: 回归、审查与收尾
 - **Status:** complete
 - **Started:** 2026-12-01T17:17:29Z
-- **Executor:** -
+- **Executor:** executor
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S3 | [P3] 回归与收尾（全量 selftest + 合并 + 归档） | executor | plans/task-lean-refine-20261202/** | run-selftests Total 136 PASS=136 FAIL=0 | 40min | single | verification-gate | - [parallel-group:no] | pending |
 
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |

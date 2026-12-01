@@ -2,7 +2,7 @@
 # Progress: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:10:47Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:12:06Z
 
 ## Phase 状态
 | id | status | tags |
@@ -69,6 +69,7 @@
 - **Started:** 2026-12-01T17:17:29Z
 - Actions taken:
   - 新增 selftest-lean-refine.sh 12 断言，单跑 + 受影响 selftest 全 PASS
+  - [DRIFT CHECK] drift-checker 判定 ALIGNED：无越界、无既有功能/规则删除、纪元联动为必要同步
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
