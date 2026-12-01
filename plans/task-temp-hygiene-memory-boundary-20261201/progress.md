@@ -2,13 +2,13 @@
 # Progress: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:50:48Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:50:51Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
-| P2 | pending |  |
+| P2 | complete |  |
 | P3 | pending |  |
 | P4 | complete |  |
 
@@ -37,7 +37,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: 机器面（临时文件检查 + 提交跳过 + 写入告警 + selftest）
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - check-temp-hygiene.sh：tracked/staged 临时后缀 FAIL + 固化行 tmp/trash FAIL（豁免标记）；git-baseline commit 跳过并 SKIP-TEMP；check-complete 接线；PreToolUse 告警；.gitignore 后缀

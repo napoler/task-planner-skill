@@ -2,7 +2,7 @@
 # Task Plan: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:50:48Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:50:51Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -39,7 +39,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete | S1, S2 | VC3 | 规则载体（AGENTS.md / Rule 100 扩展 / 文档） |  |  |
-| P2 | pending | S3, S4, S5, S6 | VC1, VC2 | 机器面（临时文件检查 + 提交跳过 + 写入告警 + selftest） |  |  |
+| P2 | complete | S3, S4, S5, S6 | VC1, VC2 | 机器面（临时文件检查 + 提交跳过 + 写入告警 + selftest） |  |  |
 | P3 | pending | S7 | VC4 | Memory 治理（规则迁出、仅留事实与指针） |  |  |
 | P4 | complete | S8, S9 | VC5 | 验证/合并/部署 | 2026-12-01T02:15:20Z |  |
 
@@ -98,7 +98,7 @@ bash skills/task-planner/scripts/check-temp-hygiene.sh <plan-dir>
 | S2 | [P1] README 说明（版本控制章节补临时产物/固化两条 bullet） | executor | README_zh.md | grep -q 临时产物 README_zh.md | 10min | 1f/10l/10min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 2: 机器面（临时文件检查 + 提交跳过 + 写入告警 + selftest）
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** general-coder
 - [ ] V-2.1: VC1（Phase 2 验证契约映射）
