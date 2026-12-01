@@ -2,7 +2,7 @@
 # Task Plan: task-authority-ledger-20261202
 
 - task_id: `task-authority-ledger-20261202`
-- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:15Z
+- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:17Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -54,7 +54,7 @@ schema_version: 1
 | P2 | complete |  | VC7, VC8 | authority/ 目录初始化与本会话首批入库（含 web3.0 定位） | 2026-12-01T18:58:36Z |  |
 | P3 | complete |  | VC5 | task-planner 四时点 + drift-guard + Rule 80.9-80.13 接线 | 2026-12-01T18:58:38Z |  |
 | P4 | complete |  | VC5, VC6 | 登记面：安装分发/step-baseline/selftest registry/文档 | 2026-12-01T18:58:41Z |  |
-| P5 | in_progress |  | VC1, VC2, VC3, VC4, VC6 | 验证与收口：smoke 全例 + 回归 + verify | 2026-12-01T18:58:42Z |  |
+| P5 | complete |  | VC1, VC2, VC3, VC4, VC6 | 验证与收口：smoke 全例 + 回归 + verify | 2026-12-01T18:58:42Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -129,7 +129,7 @@ schema_version: 1
 - [ ] V-4.2: VC6（Phase 4 验证契约映射）
 
 ### Phase 5: 验证与收口：smoke 全例 + 回归 + verify
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T18:58:42Z
 - **Executor:** -
 - [x] V-5.1: VC1（Phase 5 验证契约映射）
@@ -147,9 +147,6 @@ schema_version: 1
 | 类别 | 允许的文件 | 禁止 |
 |---|---|---|
 | allow | authority/**, skills/authority-ledger/**, skills/task-planner/SKILL.md, skills/task-planner/references/**, skills/task-planner/config/**, skills/task-planner/scripts/selftest-registry.tsv, skills/task-drift-guard/**, plans/task-authority-ledger-20261202/**, AGENTS.md, README_zh.md, CHANGELOG.md, CLAUDE.md | 其他任务计划目录, 无关 skills/**, 部署位 ~/.zcode/** ~/.agents/** |
-
-## Current Phase
-Phase 5
 
 ## Next Step
 S3：Rule 80.9-80.13 + task-planner/drift-guard/AGENTS 接线 + worktree LEDGER + registry

@@ -2,7 +2,7 @@
 # Progress: task-authority-ledger-20261202
 
 - task_id: `task-authority-ledger-20261202`
-- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:15Z
+- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:17Z
 
 ## Phase 状态
 | id | status | tags |
@@ -12,7 +12,7 @@
 | P2 | complete |  |
 | P3 | complete |  |
 | P4 | complete |  |
-| P5 | in_progress |  |
+| P5 | complete |  |
 
 ## Goals（证据锚）
 - [goal:G1] authority/INDEX.md + authorityctl check --strict
@@ -90,7 +90,7 @@
 | selftest-authority-ledger.sh | worktree 根 | PASS=20 FAIL=0 | PASS=20 FAIL=0 | pass |
 
 ### Phase 5: 验证与收口：smoke 全例 + 回归 + verify
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T18:58:42Z
 - Actions taken:
   - （本任务暂无动作记录）
