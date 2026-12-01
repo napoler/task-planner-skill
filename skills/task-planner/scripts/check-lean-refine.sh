@@ -51,7 +51,9 @@ if tier in ('mini', 'l0-lite', 'trivial') or lane in ('L0', 'L0-T', 'L0-E'):
     raise SystemExit(0)
 
 # 适用面：计划范围或 files 段含代码类扩展（纯文档/规则计划不强制）
-code_ext = re.compile(r'\.(sh|py|ts|js|cjs|mjs|json|ya?ml|toml|go|rs|java|rb|php)$')
+# [2026-12-02 gatefix] 原正则带 `$` 行尾锚：include 为逗号/空格拼接的多路径串时只有末项能命中，
+#   导致「多文件代码计划」被误判为纯文档 SKIP。改为词边界匹配（逐项判断）。
+code_ext = re.compile(r'\.(?:sh|py|ts|js|cjs|mjs|json|ya?ml|toml|go|rs|java|rb|php)\b')
 sb = d.get('scope_boundary') or {}
 include = sb.get('include') if isinstance(sb, dict) else []
 include = include if isinstance(include, list) else []
@@ -74,7 +76,9 @@ try:
 except Exception:
     pass
 joined = '\n'.join(texts)
-if re.search(r'lean-refine[^\n]{0,120}SKIP', joined, re.I) or re.search(r'\[lean-refine\][^\n]{0,80}SKIP', joined, re.I):
+# [2026-12-02 gatefix] 原正则 `lean-refine … SKIP` 会把「测试结果里提到 SKIP」误判为已登记；
+#   收紧为显式登记形态：`lean-refine SKIP:` / `[lean-refine] … SKIP`（冒号或方括号标记）。
+if re.search(r'lean-refine[^\n]{0,40}SKIP\s*[:：]', joined, re.I) or re.search(r'\[lean-refine\][^\n]{0,40}SKIP', joined, re.I):
     print('PASS-SKIP|存在显式 SKIP 登记')
     raise SystemExit(0)
 

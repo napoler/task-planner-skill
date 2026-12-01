@@ -81,6 +81,16 @@ if bash "$GATE" "$_fx/p2" --enforce >/dev/null 2>&1; then
 else
   ng "LR-18" "纯文档范围被误伤"
 fi
+mkdir -p "$_fx/p3"
+cat > "$_fx/p3/plan-state.json" <<'JSON'
+{"plan_tier":"standard","execution_lane":"L2","scope_boundary":{"enabled":true,"include":["src/a.py"]},"actions":[{"id":"A1","text":"lean-refine.sh 四态：MISSING rc0 / SKIP rc0"}],"decisions":[]}
+JSON
+_out="$(bash "$GATE" "$_fx/p3" --warn 2>&1)"
+if printf '%s' "$_out" | grep -q 'MISSING'; then
+  ok "LR-19" "测试结果里提到 SKIP（无冒号）不冒充登记"
+else
+  ng "LR-19" "SKIP 误命中：$_out"
+fi
 rm -rf "$_fx"
 
 printf '\n[selftest-lean-refine] Total: %d PASS=%d FAIL=%d\n' "$((pass+fail))" "$pass" "$fail"
