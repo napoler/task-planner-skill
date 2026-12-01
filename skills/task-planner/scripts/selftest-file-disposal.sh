@@ -74,9 +74,9 @@ fi
 td "FD-05a templates/deprecated.md 含 'Rule 100.6'" \
    "[ -f '$DEPR_TPL' ] && grep -qF 'Rule 100.6' '$DEPR_TPL'" \
    "missing file=$DEPR_TPL OR anchor='Rule 100.6'"
-td "FD-05b worktree 根 .gitignore 含 '^trash/$' 规则行" \
-   "[ -f '$WT_GITIGNORE' ] && grep -qE '^trash/\$' '$WT_GITIGNORE'" \
-   "missing file=$WT_GITIGNORE OR no line matching '^trash/\$'"
+td "FD-05b worktree 根 .gitignore 含 '^/?trash/$' 规则行" \
+   "[ -f '$WT_GITIGNORE' ] && grep -qE '^/?trash/\$' '$WT_GITIGNORE'" \
+   "missing file=$WT_GITIGNORE OR no line matching '^/?trash/\$'"
 
 # FD-06: 负断言——variant 两模板+media 规则中不存在「-failed 重命名」作为处置动作的正向表述
 # （grep -c "当日归档（-failed" 应 0 命中；「禁……-failed」否定引用不算——用该字面 = 0 判定）
