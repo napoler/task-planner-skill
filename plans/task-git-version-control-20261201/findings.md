@@ -2,7 +2,7 @@
 # Findings: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T23:24:40Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:04:59Z
 
 ## Requirements
 - 我发现当前项目在整个执行过程中积压大量的Git提交。就是导致的问题就是所谓的使用Git的版本控制严重失效。
@@ -26,6 +26,10 @@
 | F9 | 终验门链实测补齐：Batch Report（本任务无批量单元→不适用声明）、spec-final 观测/PASS、Delegations 登记（executor/general-coder）、去除 deprecated template_body（其 >### Phase 伪段导致终验 3/4）。 | check-complete 连续 6 轮输出 |  |
 | F10 | CR 复审边角：scope_files 含 "." 时门判脏而 plan-commit 拒 "." 返回 NOCHANGE（自锁）；已在 gate 侧跳过并告警，删除 commit 侧不可达死分支。 | CR round2 file:line + 修复 planctl.py/git-baseline.sh |  |
 | F11 | 首轮全量 selftest 107/130 FAIL=23 系与他会话并发 fresh 运行互相污染（单跑各用例均 PASS；他会话干净跑 130/130）。结论：全量回归必须独占运行，失败集不可与并发跑混算。 | run-selftests 输出 + 逐用例单独复跑 |  |
+| F12 | 活会话残留（canon-lock 5 文件等）此前被 carryover 的 owner 检查直接跳过，属机制缺口而非合理豁免；wip 分支快照零侵入，正确做法是记录与主线提交分离：记录无条件、主线提交看 owner。 | zcode-sessionstart.sh:79 旧逻辑 + 344c28df 快照实测 |  |
+| F13 | 回归：.gitignore 忽略 plans/**/.history 后，git-baseline diff 的 EXCLUDE_PATHSPECS 只排 .history/** 未排目录本身，git add -A 报 ignored → ADD_FAILED（B11 门降级）。修法=补目录级 exclude；branch-snapshot 因清空 excludes 不受影响。 | git-baseline.sh:210-220 + diff 实测 |  |
+| F14 | 既有缺陷暴露：diff 体量大时 sc_apply 用 --argjson 传 items，jq 报 Argument list too long（git-baseline.sh:1373-1378），sidecar 写入失败导致 B11 降级。需改 --slurpfile 文件传参；与本次 exclude 修复分开处理。 | 实测 diff 输出 + 行号 |  |
+| F15 | 本计划基线重打（snapshot --force）：原基线建立于 2026-12-01 07:45，早于 897 个 .history/侧车文件脱管，导致 diff 把 855 个历史文件视为删除、逐文件审计数分钟并撞 jq 参数上限。重打后 diff 只反映当前任务增量。 | snapshot --force 输出 + diff 实测 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -45,6 +49,10 @@
 - 终验门链实测补齐：Batch Report（本任务无批量单元→不适用声明）、spec-final 观测/PASS、Delegations 登记（executor/general-coder）、去除 deprecated template_body（其 >### Phase 伪段导致终验 3/4）。 — check-complete 连续 6 轮输出
 - CR 复审边角：scope_files 含 "." 时门判脏而 plan-commit 拒 "." 返回 NOCHANGE（自锁）；已在 gate 侧跳过并告警，删除 commit 侧不可达死分支。 — CR round2 file:line + 修复 planctl.py/git-baseline.sh
 - 首轮全量 selftest 107/130 FAIL=23 系与他会话并发 fresh 运行互相污染（单跑各用例均 PASS；他会话干净跑 130/130）。结论：全量回归必须独占运行，失败集不可与并发跑混算。 — run-selftests 输出 + 逐用例单独复跑
+- 活会话残留（canon-lock 5 文件等）此前被 carryover 的 owner 检查直接跳过，属机制缺口而非合理豁免；wip 分支快照零侵入，正确做法是记录与主线提交分离：记录无条件、主线提交看 owner。 — zcode-sessionstart.sh:79 旧逻辑 + 344c28df 快照实测
+- 回归：.gitignore 忽略 plans/**/.history 后，git-baseline diff 的 EXCLUDE_PATHSPECS 只排 .history/** 未排目录本身，git add -A 报 ignored → ADD_FAILED（B11 门降级）。修法=补目录级 exclude；branch-snapshot 因清空 excludes 不受影响。 — git-baseline.sh:210-220 + diff 实测
+- 既有缺陷暴露：diff 体量大时 sc_apply 用 --argjson 传 items，jq 报 Argument list too long（git-baseline.sh:1373-1378），sidecar 写入失败导致 B11 降级。需改 --slurpfile 文件传参；与本次 exclude 修复分开处理。 — 实测 diff 输出 + 行号
+- 本计划基线重打（snapshot --force）：原基线建立于 2026-12-01 07:45，早于 897 个 .history/侧车文件脱管，导致 diff 把 855 个历史文件视为删除、逐文件审计数分钟并撞 jq 参数上限。重打后 diff 只反映当前任务增量。 — snapshot --force 输出 + diff 实测
 
 ## Technical Decisions
 | Decision | Rationale |
@@ -56,6 +64,7 @@
 | [template-select] general：本任务为 Git 提交/恢复机制改造，无匹配专用 variant，按 Rule 34.1 通用回退 | 项目级模板存在但无 infrastructure 类变体；general 恒合法 |
 | SPEC-01 消费：所有新增提交/回滚机制以真实 git 提交为判据，影子 ref 不计入交付证据 | 用户 R1-R5 要求可回退、可管理；影子提交 git log 不可见，不能满足 |
 | drift_exempt：P1 仅执行用户已裁决的分批提交（纯 Git 操作、无新增实现），漂移风险面为零；P2 完成后统一再跑 drift-checker | Rule 64.2 允许登记 drift_exempt；P0 已由 drift-checker 判定 ALIGNED（subagent-state/001-drift-checker.md） |
+| 若不宜/不能进当前分支，必须 branch-snapshot 到 wip/carryover/<date>-<sid>；wip 分支只作记录不自动合并 | 用户 2026-12-01 二次指令：单独临时分支包含完整修改记录，合适时再合回；禁止以范围为由跳过无风险记录 |
 
 ## Issues Encountered
 | Issue | Resolution |

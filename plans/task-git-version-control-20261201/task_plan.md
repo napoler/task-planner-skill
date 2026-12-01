@@ -2,7 +2,7 @@
 # Task Plan: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T23:24:40Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:04:59Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -48,6 +48,7 @@ schema_version: 1
 | P1 | complete | S3, S4, S5, S6 | VC1, VC8 | 存量分批提交 | 2026-11-30T21:55:15Z |  |
 | P2 | complete | S7, S8, S9, S10, S11, S12 | VC2, VC3, VC4, VC5, VC8 | 机制固化 | 2026-11-30T22:07:17Z |  |
 | P3 | complete | S13, S14, S15, S16 | VC6, VC7 | 实弹验证/回归/合并/部署 | 2026-11-30T22:20:35Z |  |
+| P4 | in_progress | S17, S18, S19, S20, S21, S22 | VC9, VC10, VC11 | 无风险分支记录（wip branch-snapshot + carryover 两段化） | 2026-11-30T23:43:56Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -73,6 +74,9 @@ schema_version: 1
 | VC6 | 全量 selftest 无新增 FAIL 且 verify.sh 退出码 0 | bash skills/task-planner/scripts/run-selftests.sh --fresh |  |
 | VC7 | 部署位与源码逐文件一致（diff=0） | diff -r skills/task-planner/scripts ~/.zcode/skills/task-planner/scripts |  |
 | VC8 | README_zh.md 含面向用户的版本控制与恢复章节（可自助 git log/tag/recover） | grep -q 版本控制与恢复 README_zh.md |  |
+| VC9 | branch-snapshot 生成的 wip 分支包含当前全部脏改动，且 HEAD/index/工作树 sha 前后不变 | bash skills/task-planner/scripts/selftest-git-commit.sh --only snapshot | T10：branch-snapshot 后 index/HEAD/status 三 sha 不变；wip/carryover/20261201-all @1593d1a2 含 18 文件 |
+| VC10 | 活会话持有计划时 SessionStart 仍生成 wip 分支记录（不再跳过） | bash skills/task-planner/scripts/selftest-git-commit.sh --only live | T12 活 owner 仍落 wip 分支且主分支 HEAD 不变；T13 每轮输入前 600s 节流快照 |
+| VC11 | recover --list 输出 WIP 行并给出取回命令 | bash skills/task-planner/scripts/selftest-git-commit.sh --only recover | recover --list 输出 WIP wip/carryover/20261201-all 344c28df + diff/checkout 提示（T11） |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 | id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
@@ -170,6 +174,22 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 | S15 | [P3] 合并清理（smart-merge-back + 清理 worktree/branch） | executor | tmp/worktrees/** | git worktree list 无本任务 | 20min | (no code) | 无 | - [parallel-group:no] | pending |
 | S16 | [P3] 部署与实测（install.sh --no-backup + 部署位 diff=0 + 新会话实测） | executor | ~/.zcode/skills/task-planner/** | diff -r 源 部署位 | 30min | (no edits) | 无 | - [parallel-group:no] | pending |
 
+### Phase 4: 无风险分支记录（wip branch-snapshot + carryover 两段化）
+- **Status:** in_progress
+- **Started:** 2026-11-30T23:43:56Z
+- **Executor:** general-coder、executor
+- [x] V-4.1: VC9（Phase 4 验证契约映射）
+- [x] V-4.2: VC10（Phase 4 验证契约映射）
+- [x] V-4.3: VC11（Phase 4 验证契约映射）
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S17 | [P4] branch-snapshot 子命令（新增 branch-snapshot（--all/--branch/--label），make_tree+commit_tree+update-ref，零侵入） | general-coder | skills/task-planner/scripts/git-baseline.sh | selftest-git-commit T10 | 15min | 1f/95l/15min | 无 | - [parallel-group:no] | pending |
+| S18 | [P4] carryover 两段化（无条件先 branch-snapshot；过期 owner 再主分支提交） | general-coder | skills/task-planner/scripts/zcode-sessionstart.sh | selftest-git-commit T11 | 15min | 1f/80l/15min | 无 | - [parallel-group:no] | pending |
+| S19 | [P4] recover 列 WIP + 规则文档（recover --list 增 WIP 行；Rule 27.7/90.8 与 README 补临时分支纪律） | executor | skills/task-planner/scripts/git-baseline.sh | grep 临时分支 README_zh.md | 15min | 1f/40l/15min | 无 | - [parallel-group:no] | pending |
+| S20 | [P4] selftest 扩展 + 存量落盘（T10/T11/T12；对真实残留执行 branch-snapshot wip/carryover/20261201-all） | executor | skills/task-planner/scripts/selftest-git-commit.sh | selftest-git-commit 12/12 | 15min | 1f/80l/15min | 无 | - [parallel-group:no] | pending |
+| S21 | [P4] 规则条款补临时分支纪律（Rule 27.7/90.8 补 branch-snapshot 义务） | executor | skills/task-discipline/references/critical-rules-discipline-part05.md,skills/task-discipline/references/critical-rules-discipline-part08.md | grep branch-snapshot 两文件 | 15min | 2f/10l/15min | 无 | - [parallel-group:no] | pending |
+| S22 | [P4] README/CONTRIBUTING 临时分支手册（补临时分支保管小节与一句话纪律） | executor | README_zh.md,CONTRIBUTING_zh.md | grep 临时分支 README_zh.md | 15min | 2f/40l/15min | 无 | - [parallel-group:no] | pending |
+
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
 |---|---|---|---|---|---|---|---|---|
@@ -214,6 +234,10 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 | 类别 | 允许的文件 | 禁止 |
 |---|---|---|
 | allow | skills/task-planner/scripts/git-baseline.sh, skills/task-planner/scripts/planctl.py, skills/task-planner/scripts/plan-commit.sh, skills/task-planner/scripts/selftest-git-commit.sh, skills/task-planner/scripts/zcode-sessionstart.sh, skills/task-planner/config.json, skills/task-planner/references/plan-workflow-part02.md, skills/task-planner/references/todo-sync.md, skills/task-discipline/references/critical-rules-discipline-part05.md, skills/task-discipline/references/critical-rules-discipline-part08.md, README_zh.md, CONTRIBUTING_zh.md |  |
+| allow | skills/task-planner/scripts/selftest-git-commit.sh, README_zh.md, CONTRIBUTING_zh.md |  |
+
+## Current Phase
+Phase 4
 
 ## Next Step
 收尾：全量回归结果核对 + 部署对账 + 终验簿记提交
@@ -247,6 +271,7 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 | [template-select] general：本任务为 Git 提交/恢复机制改造，无匹配专用 variant，按 Rule 34.1 通用回退 | 项目级模板存在但无 infrastructure 类变体；general 恒合法 |
 | SPEC-01 消费：所有新增提交/回滚机制以真实 git 提交为判据，影子 ref 不计入交付证据 | 用户 R1-R5 要求可回退、可管理；影子提交 git log 不可见，不能满足 |
 | drift_exempt：P1 仅执行用户已裁决的分批提交（纯 Git 操作、无新增实现），漂移风险面为零；P2 完成后统一再跑 drift-checker | Rule 64.2 允许登记 drift_exempt；P0 已由 drift-checker 判定 ALIGNED（subagent-state/001-drift-checker.md） |
+| 若不宜/不能进当前分支，必须 branch-snapshot 到 wip/carryover/<date>-<sid>；wip 分支只作记录不自动合并 | 用户 2026-12-01 二次指令：单独临时分支包含完整修改记录，合适时再合回；禁止以范围为由跳过无风险记录 |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |

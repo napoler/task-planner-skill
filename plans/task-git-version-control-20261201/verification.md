@@ -2,7 +2,7 @@
 # Verification: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-11-30T23:24:40Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:04:59Z
 
 ## Goal (1 sentence)
 - 每次任务/阶段收尾都产生 git log 可见的真实提交并打 tag
@@ -22,6 +22,9 @@
 | VC6 | pending | 全量 selftest 无新增 FAIL 且 verify.sh 退出码 0 | bash skills/task-planner/scripts/run-selftests.sh --fresh |  |  |
 | VC7 | pending | 部署位与源码逐文件一致（diff=0） | diff -r skills/task-planner/scripts ~/.zcode/skills/task-planner/scripts |  |  |
 | VC8 | pending | README_zh.md 含面向用户的版本控制与恢复章节（可自助 git log/tag/recover） | grep -q 版本控制与恢复 README_zh.md |  |  |
+| VC9 | pass | branch-snapshot 生成的 wip 分支包含当前全部脏改动，且 HEAD/index/工作树 sha 前后不变 | bash skills/task-planner/scripts/selftest-git-commit.sh --only snapshot | T10：branch-snapshot 后 index/HEAD/status 三 sha 不变；wip/carryover/20261201-all @1593d1a2 含 18 文件 |  |
+| VC10 | pass | 活会话持有计划时 SessionStart 仍生成 wip 分支记录（不再跳过） | bash skills/task-planner/scripts/selftest-git-commit.sh --only live | T12 活 owner 仍落 wip 分支且主分支 HEAD 不变；T13 每轮输入前 600s 节流快照 |  |
+| VC11 | pass | recover --list 输出 WIP 行并给出取回命令 | bash skills/task-planner/scripts/selftest-git-commit.sh --only recover | recover --list 输出 WIP wip/carryover/20261201-all 344c28df + diff/checkout 提示（T11） |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 

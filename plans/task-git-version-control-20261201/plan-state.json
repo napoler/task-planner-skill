@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-11-30T21:15:01Z",
-  "updated_at": "2026-11-30T23:24:40Z",
+  "updated_at": "2026-12-01T01:04:59Z",
   "requirements": [
     {
       "id": "R1",
@@ -155,6 +155,30 @@
       "status": "pending",
       "evidence": "",
       "tags": []
+    },
+    {
+      "id": "VC9",
+      "criterion": "branch-snapshot 生成的 wip 分支包含当前全部脏改动，且 HEAD/index/工作树 sha 前后不变",
+      "command": "bash skills/task-planner/scripts/selftest-git-commit.sh --only snapshot",
+      "status": "pass",
+      "evidence": "T10：branch-snapshot 后 index/HEAD/status 三 sha 不变；wip/carryover/20261201-all @1593d1a2 含 18 文件",
+      "tags": []
+    },
+    {
+      "id": "VC10",
+      "criterion": "活会话持有计划时 SessionStart 仍生成 wip 分支记录（不再跳过）",
+      "command": "bash skills/task-planner/scripts/selftest-git-commit.sh --only live",
+      "status": "pass",
+      "evidence": "T12 活 owner 仍落 wip 分支且主分支 HEAD 不变；T13 每轮输入前 600s 节流快照",
+      "tags": []
+    },
+    {
+      "id": "VC11",
+      "criterion": "recover --list 输出 WIP 行并给出取回命令",
+      "command": "bash skills/task-planner/scripts/selftest-git-commit.sh --only recover",
+      "status": "pass",
+      "evidence": "recover --list 输出 WIP wip/carryover/20261201-all 344c28df + diff/checkout 提示（T11）",
+      "tags": []
     }
   ],
   "phases": [
@@ -232,6 +256,26 @@
       "tags": [],
       "started": "2026-11-30T22:20:35Z",
       "r_anchor": "R4/R5（可自助回退）→ VC6/VC7/VC8"
+    },
+    {
+      "id": "P4",
+      "name": "无风险分支记录（wip branch-snapshot + carryover 两段化）",
+      "status": "in_progress",
+      "s_units": [
+        "S17",
+        "S18",
+        "S19",
+        "S20",
+        "S21",
+        "S22"
+      ],
+      "v_checks": [
+        "VC9",
+        "VC10",
+        "VC11"
+      ],
+      "tags": [],
+      "started": "2026-11-30T23:43:56Z"
     }
   ],
   "findings": [
@@ -305,6 +349,30 @@
       "id": "F11",
       "text": "首轮全量 selftest 107/130 FAIL=23 系与他会话并发 fresh 运行互相污染（单跑各用例均 PASS；他会话干净跑 130/130）。结论：全量回归必须独占运行，失败集不可与并发跑混算。",
       "source": "run-selftests 输出 + 逐用例单独复跑",
+      "tags": []
+    },
+    {
+      "id": "F12",
+      "text": "活会话残留（canon-lock 5 文件等）此前被 carryover 的 owner 检查直接跳过，属机制缺口而非合理豁免；wip 分支快照零侵入，正确做法是记录与主线提交分离：记录无条件、主线提交看 owner。",
+      "source": "zcode-sessionstart.sh:79 旧逻辑 + 344c28df 快照实测",
+      "tags": []
+    },
+    {
+      "id": "F13",
+      "text": "回归：.gitignore 忽略 plans/**/.history 后，git-baseline diff 的 EXCLUDE_PATHSPECS 只排 .history/** 未排目录本身，git add -A 报 ignored → ADD_FAILED（B11 门降级）。修法=补目录级 exclude；branch-snapshot 因清空 excludes 不受影响。",
+      "source": "git-baseline.sh:210-220 + diff 实测",
+      "tags": []
+    },
+    {
+      "id": "F14",
+      "text": "既有缺陷暴露：diff 体量大时 sc_apply 用 --argjson 传 items，jq 报 Argument list too long（git-baseline.sh:1373-1378），sidecar 写入失败导致 B11 降级。需改 --slurpfile 文件传参；与本次 exclude 修复分开处理。",
+      "source": "实测 diff 输出 + 行号",
+      "tags": []
+    },
+    {
+      "id": "F15",
+      "text": "本计划基线重打（snapshot --force）：原基线建立于 2026-12-01 07:45，早于 897 个 .history/侧车文件脱管，导致 diff 把 855 个历史文件视为删除、逐文件审计数分钟并撞 jq 参数上限。重打后 diff 只反映当前任务增量。",
+      "source": "snapshot --force 输出 + diff 实测",
       "tags": []
     }
   ],
@@ -384,6 +452,11 @@
       "id": "D7",
       "decision": "drift_exempt：P1 仅执行用户已裁决的分批提交（纯 Git 操作、无新增实现），漂移风险面为零；P2 完成后统一再跑 drift-checker",
       "rationale": "Rule 64.2 允许登记 drift_exempt；P0 已由 drift-checker 判定 ALIGNED（subagent-state/001-drift-checker.md）"
+    },
+    {
+      "id": "D8",
+      "decision": "若不宜/不能进当前分支，必须 branch-snapshot 到 wip/carryover/<date>-<sid>；wip 分支只作记录不自动合并",
+      "rationale": "用户 2026-12-01 二次指令：单独临时分支包含完整修改记录，合适时再合回；禁止以范围为由跳过无风险记录"
     }
   ],
   "spec_baseline": [
@@ -1009,6 +1082,84 @@
       "granularity": "(no edits)",
       "parallel": "no",
       "escort_skills": []
+    },
+    {
+      "id": "S17",
+      "phase": "P4",
+      "name": "branch-snapshot 子命令",
+      "executor": "general-coder",
+      "files": "skills/task-planner/scripts/git-baseline.sh",
+      "actions": "新增 branch-snapshot（--all/--branch/--label），make_tree+commit_tree+update-ref，零侵入",
+      "verify": "selftest-git-commit T10",
+      "duration": "15min",
+      "granularity": "1f/95l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S18",
+      "phase": "P4",
+      "name": "carryover 两段化",
+      "executor": "general-coder",
+      "files": "skills/task-planner/scripts/zcode-sessionstart.sh",
+      "actions": "无条件先 branch-snapshot；过期 owner 再主分支提交",
+      "verify": "selftest-git-commit T11",
+      "duration": "15min",
+      "granularity": "1f/80l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S19",
+      "phase": "P4",
+      "name": "recover 列 WIP + 规则文档",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/git-baseline.sh",
+      "actions": "recover --list 增 WIP 行；Rule 27.7/90.8 与 README 补临时分支纪律",
+      "verify": "grep 临时分支 README_zh.md",
+      "duration": "15min",
+      "granularity": "1f/40l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S20",
+      "phase": "P4",
+      "name": "selftest 扩展 + 存量落盘",
+      "executor": "executor",
+      "files": "skills/task-planner/scripts/selftest-git-commit.sh",
+      "actions": "T10/T11/T12；对真实残留执行 branch-snapshot wip/carryover/20261201-all",
+      "verify": "selftest-git-commit 12/12",
+      "duration": "15min",
+      "granularity": "1f/80l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S21",
+      "phase": "P4",
+      "name": "规则条款补临时分支纪律",
+      "executor": "executor",
+      "files": "skills/task-discipline/references/critical-rules-discipline-part05.md,skills/task-discipline/references/critical-rules-discipline-part08.md",
+      "actions": "Rule 27.7/90.8 补 branch-snapshot 义务",
+      "verify": "grep branch-snapshot 两文件",
+      "duration": "15min",
+      "granularity": "2f/10l/15min",
+      "parallel": "no",
+      "escort_skills": []
+    },
+    {
+      "id": "S22",
+      "phase": "P4",
+      "name": "README/CONTRIBUTING 临时分支手册",
+      "executor": "executor",
+      "files": "README_zh.md,CONTRIBUTING_zh.md",
+      "actions": "补临时分支保管小节与一句话纪律",
+      "verify": "grep 临时分支 README_zh.md",
+      "duration": "15min",
+      "granularity": "2f/40l/15min",
+      "parallel": "no",
+      "escort_skills": []
     }
   ],
   "output_examples": [
@@ -1095,6 +1246,24 @@
       "phase": "P3",
       "text": "独占干净环境全量 run-selftests --fresh：130/130 PASS / 0 FAIL（含新增 selftest-git-commit 9 断言与 selftest-git-baseline 72 断言）；verify.sh 40 pass / 0 fail；部署位关键脚本 diff=0",
       "at": "2026-12-01T07:20:00+08:00"
+    },
+    {
+      "id": "A11",
+      "phase": "P4",
+      "text": "存量残留已落临时分支：branch-snapshot --all → wip/carryover/20261201-all @344c28df（13 文件）+ tag carryover/20261201-all；执行前后 .git/index 与 HEAD sha 不变（immutable=YES）",
+      "at": "2026-12-01T07:41:00+08:00"
+    },
+    {
+      "id": "A12",
+      "phase": "P4",
+      "text": "P4 实现合并 e4ea1305（branch-snapshot / carryover 两段化 / recover WIP / 规则文档 / T10-T12）；install --no-backup 部署完成，verify 40/0",
+      "at": "2026-12-01T07:47:00+08:00"
+    },
+    {
+      "id": "A13",
+      "phase": "P4",
+      "text": "补第二触发点：zcode-userpromptsubmit.sh 每轮用户输入前按 600s 节流快照到 wip 分支（T13 13/13 PASS），合并 e5c68ff2；闭合「会话中段只留工作树」窗口",
+      "at": "2026-12-01T08:02:00+08:00"
     }
   ],
   "scope_limits": [
@@ -1112,6 +1281,16 @@
         "skills/task-planner/references/todo-sync.md",
         "skills/task-discipline/references/critical-rules-discipline-part05.md",
         "skills/task-discipline/references/critical-rules-discipline-part08.md",
+        "README_zh.md",
+        "CONTRIBUTING_zh.md"
+      ],
+      "deny": []
+    },
+    {
+      "id": "SL-2",
+      "category": "allow",
+      "allow": [
+        "skills/task-planner/scripts/selftest-git-commit.sh",
         "README_zh.md",
         "CONTRIBUTING_zh.md"
       ],
@@ -1149,6 +1328,33 @@
       "phase": "P3",
       "test": "run-selftests.sh --fresh（独占）",
       "input": "master@f20362ec",
+      "expected": "0 FAIL",
+      "actual": "130 PASS / 0 FAIL",
+      "status": "pass"
+    },
+    {
+      "id": "TR2",
+      "phase": "P4",
+      "test": "selftest-git-commit",
+      "input": "master@e4ea1305",
+      "expected": "12/12",
+      "actual": "PASS=12 FAIL=0",
+      "status": "pass"
+    },
+    {
+      "id": "TR3",
+      "phase": "P4",
+      "test": "selftest-git-commit（含 T10-T13）",
+      "input": "master@e5c68ff2",
+      "expected": "13/13",
+      "actual": "PASS=13 FAIL=0",
+      "status": "pass"
+    },
+    {
+      "id": "TR4",
+      "phase": "P4",
+      "test": "run-selftests.sh --fresh（独占）",
+      "input": "master@e5c68ff2",
       "expected": "0 FAIL",
       "actual": "130 PASS / 0 FAIL",
       "status": "pass"
