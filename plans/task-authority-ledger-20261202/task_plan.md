@@ -2,7 +2,7 @@
 # Task Plan: task-authority-ledger-20261202
 
 - task_id: `task-authority-ledger-20261202`
-- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T18:59:01Z
+- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:00:35Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -49,7 +49,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P0 | in_progress |  | VC1 | 实物与协议先行（可审查示例 + 条目 schema） | 2026-12-01T18:58:33Z |  |
+| P0 | complete |  | VC1 | 实物与协议先行（可审查示例 + 条目 schema） | 2026-12-01T18:58:33Z |  |
 | P1 | in_progress |  | VC1, VC2, VC3, VC4 | authorityctl CLI 与 config 实现 | 2026-12-01T18:58:34Z |  |
 | P2 | in_progress |  | VC7, VC8 | authority/ 目录初始化与本会话首批入库（含 web3.0 定位） | 2026-12-01T18:58:36Z |  |
 | P3 | in_progress |  | VC5 | task-planner 四时点 + drift-guard + Rule 80.9-80.13 接线 | 2026-12-01T18:58:38Z |  |
@@ -94,7 +94,7 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 0: 实物与协议先行（可审查示例 + 条目 schema）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T18:58:33Z
 - **Executor:** -
 - [x] V-0.1: VC1（Phase 0 验证契约映射）
@@ -149,7 +149,7 @@ schema_version: 1
 | allow | authority/**, skills/authority-ledger/**, skills/task-planner/SKILL.md, skills/task-planner/references/**, skills/task-planner/config/**, skills/task-planner/scripts/selftest-registry.tsv, skills/task-drift-guard/**, plans/task-authority-ledger-20261202/**, AGENTS.md, README_zh.md, CHANGELOG.md, CLAUDE.md | 其他任务计划目录, 无关 skills/**, 部署位 ~/.zcode/** ~/.agents/** |
 
 ## Current Phase
-Phase 0
+Phase 1
 
 ## Next Step
 S3：Rule 80.9-80.13 + task-planner/drift-guard/AGENTS 接线 + worktree LEDGER + registry

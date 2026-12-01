@@ -2,12 +2,12 @@
 # Progress: task-authority-ledger-20261202
 
 - task_id: `task-authority-ledger-20261202`
-- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T18:59:01Z
+- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:00:35Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P0 | in_progress |  |
+| P0 | complete |  |
 | P1 | in_progress |  |
 | P2 | in_progress |  |
 | P3 | in_progress |  |
@@ -30,7 +30,7 @@
 
 ## Phase 执行明细
 ### Phase 0: 实物与协议先行（可审查示例 + 条目 schema）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T18:58:33Z
 - Actions taken:
   - 产出可审查实物：authority INDEX/条目/CLI 回执示例（examples/demo/README.md）

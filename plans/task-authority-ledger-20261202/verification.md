@@ -2,7 +2,7 @@
 # Verification: task-authority-ledger-20261202
 
 - task_id: `task-authority-ledger-20261202`
-- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T18:59:01Z
+- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:00:35Z
 
 ## Goal (1 sentence)
 - authority/ 目录：权威源 JSONL（append-only）+ 派生 MD/INDEX；按主题分片，单文件 ≤64KB 自动滚动。
