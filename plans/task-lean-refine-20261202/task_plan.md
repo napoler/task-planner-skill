@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:18:05Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:19:25Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -78,10 +78,10 @@ schema_version: 1
 ### Phase 0: 侦查与设计定稿（含产出物实物）
 - **Status:** complete
 - **Started:** 
-- **Executor:** Explore、executor
+- **Executor:** executor
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S0.1 | [P0] 重叠技能/接线点侦查（两路只读侦查） | Explore | skills/（只读） | 结论落 findings | 15min | 2f/60l/15min | brainstorming | - [parallel-group:yes] | pending |
+| S0.1 | [P0] 重叠技能/接线点侦查（两路只读侦查） | executor | skills/（只读） | 结论落 findings | 15min | 2f/60l/15min | brainstorming | - [parallel-group:yes] | pending |
 | S0.2 | [P0] demo before 前半（构造重复/死代码夹具） | executor | examples/lean-refine-demo/before/common.sh,report_status.sh | bash -n | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
 | S0.3 | [P0] demo before 后半（构造包装/文档漂移夹具） | executor | examples/lean-refine-demo/before/summary.sh,README.md | bash -n | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
 | S0.4 | [P0] demo 入口与报告（行为快照入口+报告） | executor | examples/lean-refine-demo/before/run.sh,reduction-report.md | diff 前后输出为空 | 15min | 2f/90l/15min | 无 | - [parallel-group:no] | pending |
