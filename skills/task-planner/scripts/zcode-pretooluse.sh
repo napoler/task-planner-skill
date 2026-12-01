@@ -59,35 +59,36 @@ case "$tool" in
   Write|Edit|ApplyPatch)
     # [2026-12-01 task-temp-hygiene-memory-boundary-20261201] Rule 100.7 临时文件写入告警（非阻断，fail-open）
     # What: Write/Edit/ApplyPatch 目标 basename 命中临时后缀且不在 <project-root>/tmp/ 下 → additionalContext 告警。
-    # Why: 用户 2026-12-01 显式要求“临时文件全部丢入临时目录执行”；PreToolUse 提前提醒减少污染。
+    # Why:  用户 2026-12-01 显式要求“临时文件全部丢入临时目录执行”；PreToolUse 提前提醒减少污染。
+    #       tmp 判定必须是绝对路径且以 <repo-root>/tmp/ 为前缀，废弃 */tmp/* 宽匹配（避免误把非项目 tmp 认作豁免）。
     if [ -n "$file" ]; then
-      _th_base="$(basename -- "$file" 2>/dev/null || printf '')"
-      _th_is_tmp=0
-      case "$_th_base" in
-        *.tmp|*.tmp.*|*~|*.swp|*.swo|.DS_Store|.#*|._*) _th_is_tmp=1 ;;
-      esac
-      if [ "$_th_is_tmp" -eq 1 ]; then
-        _th_norm="$(realpath -m -- "$file" 2>/dev/null || printf '%s' "$file")"
-        _th_under_tmp=0
-        case "$_th_norm" in
-          */tmp/*|*/tmp) _th_under_tmp=1 ;;
+      _th_warn_temp_hygiene() {
+        local _f="$1"
+        local _base _norm _sid _flag _cwd _root _msg _tmp_prefix
+        _base="$(basename -- "$_f" 2>/dev/null || printf '')"
+        case "$_base" in
+          *.tmp|*.tmp.*|*~|*.swp|*.swo|.DS_Store|.#*|._*) ;;
+          *) return 0 ;;
         esac
-        if [ "$_th_under_tmp" -eq 0 ]; then
-          _th_sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'a-zA-Z0-9' | head -c 40)"
-          _th_sid="${_th_sid:-default}"
-          _th_flag="/tmp/task-planner-temphygiene-${_th_sid}.warned"
-          if [ ! -f "$_th_flag" ]; then
-            printf '1\n' > "$_th_flag" 2>/dev/null || true
-            _th_cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null || printf '')"
-            _th_cwd="${_th_cwd:-$PWD}"
-            _th_root=""
-            _th_root="$(git -C "$_th_cwd" rev-parse --show-toplevel 2>/dev/null || printf '')"
-            [ -n "$_th_root" ] || _th_root="$_th_cwd"
-            _th_msg="[temp-hygiene] 临时文件应写入 ${_th_root}/tmp/：${_th_norm}（Rule 100.7）"
-            printf '{"additionalContext":%s}\n' "$(printf '%s' "$_th_msg" | jq -Rs . 2>/dev/null || printf '"[temp-hygiene] 临时文件应写入项目 tmp/（Rule 100.7）"')"
-          fi
-        fi
-      fi
+        _norm="$(realpath -m -- "$_f" 2>/dev/null || printf '%s' "$_f")"
+        case "$_norm" in /*) ;; *) return 0 ;; esac
+        _sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'a-zA-Z0-9' | head -c 40)"
+        _sid="${_sid:-default}"
+        _flag="/tmp/task-planner-temphygiene-${_sid}.warned"
+        [ -f "$_flag" ] && return 0
+        _cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null || printf '')"
+        _cwd="${_cwd:-$PWD}"
+        _root="$(git -C "$_cwd" rev-parse --show-toplevel 2>/dev/null || printf '')"
+        [ -n "$_root" ] || _root="$_cwd"
+        _tmp_prefix="${_root%/}/tmp/"
+        case "$_norm" in
+          "$_tmp_prefix"*) return 0 ;;
+        esac
+        printf '1\n' > "$_flag" 2>/dev/null || true
+        _msg="[temp-hygiene] 临时文件应写入 ${_root}/tmp/：${_norm}（Rule 100.7）"
+        printf '{"additionalContext":%s}\n' "$(printf '%s' "$_msg" | jq -Rs . 2>/dev/null || printf '"[temp-hygiene] 临时文件应写入项目 tmp/（Rule 100.7）"')"
+      }
+      _th_warn_temp_hygiene "$file" || true
     fi
     # [2026-11-16 task-mdedit-trigger-20261116] md-edit-ops advisory (What: Write/Edit 修改 .md 时按结构化/批量信号输出 md-edit-ops 提醒; Why: 封堵普通会话随手编辑 .md 不触发 md-edit-ops 的缺口，Rule 106.6 协同；fail-open 仅提醒不阻断)
     if [ "$tool" = "Write" ] || [ "$tool" = "Edit" ]; then
