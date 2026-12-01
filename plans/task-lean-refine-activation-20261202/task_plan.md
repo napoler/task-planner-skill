@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:31:43Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:31:45Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -39,7 +39,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | pending |  |  | 薄壳注入 Rule 124 |  |  |
+| P1 | complete |  |  | 薄壳注入 Rule 124 |  |  |
 | P2 | pending |  |  | 运行期检查门 |  |  |
 | P3 | pending |  |  | 部署与对账实测 |  |  |
 | P0 | complete |  |  | 诊断薄壳激活链 |  |  |
@@ -75,7 +75,7 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 薄壳注入 Rule 124
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** -
 
