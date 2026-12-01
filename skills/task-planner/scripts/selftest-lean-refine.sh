@@ -47,7 +47,8 @@ chk "LR-12" "路由登记含 lean-refine（mapping+coverage）" "grep -q 'lean-r
 # ── 运行期激活面（task-lean-refine-activation-20261202）──────────────────────
 GATE="$SCRIPT_DIR/check-lean-refine.sh"
 chk "LR-13" "check-lean-refine.sh 存在且可解析" "test -f '$GATE' && bash -n '$GATE'"
-chk "LR-14" "薄壳生成器含 DELIVERY_BLOCK 且三模板均注入（仓库形态；部署位无 lib 则跳过）" "{ [ ! -f '$SKILL_ROOT/lib/install-stub.sh' ] || { grep -q '^DELIVERY_BLOCK=' '$SKILL_ROOT/lib/install-stub.sh' && [ \"\$(grep -c '\\\${DELIVERY_BLOCK}' '$SKILL_ROOT/lib/install-stub.sh')\" -ge 3 ]; }; }"
+chk "LR-14" "运行时 SKILL.md（薄壳/源）含交付前步骤 + Rule 124" "grep -q '交付前必要步骤' '$SKILL_MD' && grep -q 'Rule 124' '$SKILL_MD'"
+chk "LR-20" "生成器含 DELIVERY_BLOCK 且三模板均注入（仓库形态；部署位无 canonical 则跳过）" "{ [ ! -f '$REPO_ROOT/skills/task-planner/lib/install-stub.sh' ] || { grep -q '^DELIVERY_BLOCK=' '$REPO_ROOT/skills/task-planner/lib/install-stub.sh' && [ \"\$(grep -c '\\\${DELIVERY_BLOCK}' '$REPO_ROOT/skills/task-planner/lib/install-stub.sh')\" -ge 3 ]; }; }"
 
 _fx="$(mktemp -d "${TMPDIR:-/tmp}/lr-gate.XXXXXX")"
 mkdir -p "$_fx/p1"
