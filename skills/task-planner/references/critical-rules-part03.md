@@ -23,6 +23,16 @@
 
 80.8 **决策前读取纪律（task-userlog-recall-20261105，用户原话「你必须要对，技能中，必须要对这个文件进行的有效利用」）**：user-session-log.md 专档不止写入面（80.1-80.7），五类决策点**必须先读专档再决策**——① 上抛裁决前（AskUserQuestion/暂停请示/escalation 前）：先 Read 专档最近条目（尾部 ≤30 行），所问问题已有用户原话裁决/要求 → 按原话执行禁再上抛（事故判例：用户补充新要求后 agent 反过来问「这些问题如何决策」=抛弃用户指令）；② 新指令反思门：Rule 102.0 反思第⑤问对照专档既有条目，冲突以逐字原话为准（80.4 权威序延伸）；③ 完成声称与交付前：Rule 51.3 需求覆盖核对=task_plan R 条目+专档同号条目双锚（权威序=专档原话面 > task_plan 转译面，防转译面冒充原话面）；④ 子代理派发需求锚双锚：需求相关 S-unit 派发 prompt 需求锚字段带专档条目 #N（templates/subagent_dispatch.md）；⑤ 周期对照：Rule 19.7 3f 周期性三文件对照时纳入专档尾部原话（每 S-unit 完成节点 Read 专档尾部 ≤30 行回顾——承载用户「定时回顾」要求）。会话恢复场景=80.4 既有读取义务不变（本条不新增恢复触发）。**机制（文本优先 L0-T，对齐 80.7 范式）**：判定面=LLM 行为+本子条文本锚+templates/user-session-log.md 消费点区块锚；机器面=selftest-session-log.sh SL 断言扩展；零新 hook 逻辑零新 config 键。
 
+80.9 **权威母目录定位（authority-ledger，task-authority-ledger-20261202）**：仓库根 `authority/` = 跨会话、跨任务的用户一手权威库；只收用户明确指令/授权/禁令/裁决（kind 固定 explicit）。权威源=各主题 `auth-<topic>.jsonl`（append-only）；`*.md`/`INDEX.md` 为 `authorityctl render` 派生视图（禁手改，`check` 以哈希判 FAIL）。与 user-session-log 分工：uslog=会话内原话事实源（80.1-80.8 不变），authority=经用户确认的跨会话精选子集，只存引文+provenance 指向 uslog 行号，不复制可改写原话副本（避 80.4 双权威漂移）。
+
+80.10 **收录门槛（fail-closed）**：唯一写入口 `python3 skills/authority-ledger/scripts/authorityctl.py`；写入三条件——① 引文逐字命中来源文件 `>` 引用块（来源白名单：`plans/*/user-session-log.md`、`authority/inbox.md`）；② 显式 `--confirm-user`（用户当次明确授权）；③ 引文去重。缺任一即 exit 3 拒写；无 inferred 通道，模型推断/网络结论/agent 建议一律不入库。新增/撤销/取代均需 `--confirm-user` 并写 `.authority-log.jsonl` 审计。
+
+80.11 **分片与大小上限**：单文件 ≤ `max_file_bytes`（默认 64KB）；追加时按 JSONL 与 MD 双阈值判断，超限自动新建 `-partN`；`INDEX.md` 记录分片与字节数；`check` 复核所有文件不超限。主题表=技能 `config.json#topics`（默认 explicit/forbidden/scope/decision/positioning），数据驱动不写死业务域。
+
+80.12 **消费四时点**：① 计划启动：读 `authority/INDEX.md` + `authorityctl brief`，相关 active 条目入计划 R 锚；② 会话恢复：先读 INDEX+brief 再读 uslog；③ 纠偏/偏移检查：drift-checker 判定前 `search` 相关决策，与 active 权威冲突=BLOCKED 并引条目 ID，禁把已定决策重新包装成选项上抛（Rule 122 四禁延伸）；④ 任务收尾：`collect --plan-dir` 列候选 → 用户勾选 → `--apply --confirm-user` → `check`。
+
+80.13 **变更与冲突消解**：新旧授权矛盾用 `supersede --old --new --confirm-user` 追加取代链（旧条目保留原文，status=superseded）；撤销用 `revoke`（需用户原话）。采信序：用户当前原话 > authority active 条目 > 已锁 Decisions（122）> 计划文本；`check --strict` 校验引文仍在来源、supersede 链不悬空、派生视图未被手改。
+
 <!-- [2026-10-12 task-v170 S4 追加] 新增 Rule 81；原因=用户判定 plans/ 堆积为严重缺陷（R2 需求锚「这是严重缺陷，必须添加归档」），完成流程末段缺一环归档步骤需制度化为机器可守的纪律；原行为=完成流程止于 check-complete.sh，无任何归档动作，plans/ 根持续堆积已完成目录 -->
 ### Rule 81 计划完成后归档纪律（task-v170，目标：把「计划完成后必须归档」从自觉约定制度化为 fail-closed 可机器守卫的纪律——完成即归档、在途保护、存量有序清退、引用面不失真；判定面=archive-plan.sh 守卫（脚本内机器判）+ selftest-archive-plan.sh 静态守护 + check-complete.sh [ARCHIVE-GATE] warn + 合规清单 C57，零新 config 键；衔接 Rule 18（批量四步与批门）/Rule 27（git 管理强制，归档=git mv 可 revert 数据面变更）/plan-created.cjs archive 跳过先例，既有条款原文零改动）
 

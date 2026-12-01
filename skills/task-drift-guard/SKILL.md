@@ -37,6 +37,7 @@ model: haiku
 ### Step 2: 读取计划，提取信息 [M]
 
 只读。提取：目标（Goal）、VC 条目、执行范围限制、当前 Phase。
+**权威检索（Rule 80.12）**：执行 `python3 ../authority-ledger/scripts/authorityctl.py brief`（或 `search --query <关键词>`）；若有 active 条目覆盖当前方向，Step 4 判定必须以条目为基准。
 
 **批量任务附加提取（Rule 18.3/18.6）**：计划含「📦 Batch Report」区块或 `chain_mode: fan-out` 时，额外提取八字段（total/success/failed/failure_rate/sampled_pass/sampled_fail/pre_check/rollback_point）。`failure_rate` 缺失或未填 → 视为批量质量不可见，报告提示补填。
 
@@ -56,6 +57,7 @@ TaskList  # 如有
 | ✅ ALIGNED | 与计划一致 | 继续 |
 | ⚠️ DRIFT | 偏离但未阻塞 | 询问用户 |
 | 🔴 BLOCKED | 严重偏离，关键路径被跳过 | STOP 等决策 |
+| 🔴 BLOCKED | 与 authority active 条目冲突（如项目定位被改变） | STOP，引用条目 ID，等用户裁决 |
 
 漂移判定三原则（任一命中）：改计划外文件 / 做的事与 VC 不符 / 跳过关键路径做低优先级。
 
@@ -83,6 +85,7 @@ TaskList  # 如有
 - 只读。不改任何文件，不写日志，不 commit
 - 证据优先：结论必须来自 `git diff`/Read/TaskList 输出，不用推测
 - 范围最小化：只检查当前任务的 VC 条目，不扫描全项目
+- 权威优先：与 authority active 条目冲突即 BLOCKED，禁自行改定位
 
 ## 子代理消费模式（task-v146 — 双载体说明）
 - task-planner 管理的执行流程中，本技能的检测动作由 `drift-checker` 伴随 agent 承载（SOP 同源：计划源→Goal/VC 提取→状态证据→三态判定），派发契约与处置链见 task-planner `../task-planner/references/critical-rules.md` Rule 61

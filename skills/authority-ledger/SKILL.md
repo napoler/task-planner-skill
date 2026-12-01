@@ -1,0 +1,72 @@
+---
+name: authority-ledger
+description: 用户一手指令权威账本维护。把用户明确指令/授权/禁令/裁决按逐字引文收录到仓库根 authority/，供计划启动、恢复、纠偏、收尾检索，防止定位漂移（判例：web3.0 分布式存储项目后期被问“是否将钱包上链”）。当用户说“记住这个决定/以后必须/禁止/项目定位/别再问”，或解决问题前需确认“用户是否已给出决策”时触发。
+allowed-tools: "Read, Bash, Grep, Glob, Skill"
+model: sonnet
+user-invocable: true
+---
+
+# Authority Ledger — 用户一手权威账本
+
+**定位**：跨会话、跨任务的「用户明确决策」权威库。只收用户一手原话；模型推断、agent 建议、网络结论一律不入库。
+
+## P0 铁律（命中即 STOP）
+
+1. **唯一写入口**：`python3 skills/authority-ledger/scripts/authorityctl.py <subcommand>`。禁止直接 Write/Edit `authority/**`；MD/INDEX 是派生视图，手改会被 `check` 判 FAIL。
+2. **只收 explicit**：每条必须有用户逐字引文 + provenance；无引文/引文不命中来源文件 → CLI 拒写（exit 3），不得绕过。
+3. **采集主源 = user-session-log.md**（Rule 80 逐字原话专档）；`authority/inbox.md` 为用户手写入口；不另造可改写原话副本。
+4. **写前授权**：`add/collect --apply/supersede/revoke` 必须带 `--confirm-user`；该 flag 只代表“用户当次明确授权”，不是 agent 自签。
+5. **解决问题前先检索**：命中权威条目即遵循；与当前方案冲突 → 停止并引用条目 ID 请用户裁决，禁把已定决策重新包装成选项上抛。
+
+## 目录契约
+
+```
+authority/
+├── INDEX.md                 # 派生：主题/分片/条目数/字节数
+├── inbox.md                 # 用户手写/粘贴入口（agent 禁写）
+├── auth-<topic>.jsonl       # 权威源（append-only）
+├── auth-<topic>.md          # 派生视图
+├── auth-<topic>-partN.*     # 单文件超 64KB 自动滚动
+├── archive/                 # 审计日志滚动
+└── .render-manifest.json    # 派生视图哈希（防手改）
+```
+
+主题由 `config.json#topics` 数据驱动（默认 explicit/forbidden/scope/decision/positioning）；新增主题改配置，不改代码。
+
+## 工作流
+
+| 场景 | 命令 |
+|---|---|
+| 首次初始化 | `authorityctl.py init --apply` |
+| 任务收尾采集 | `authorityctl.py collect --plan-dir plans/<task>` → 用户勾选 → `--apply --select 1,3 --topic <T> --confirm-user` |
+| 历史回填 | `authorityctl.py collect --scan plans/`（只列候选） |
+| 用户手写 | 编辑 `authority/inbox.md` 的 `>` 引用块 → `collect --from-inbox` |
+| 检索 | `authorityctl.py search --query <kw>` / `authorityctl.py brief` |
+| 删除/替换 | `supersede --old ID --new ID --confirm-user` / `revoke --id ... --confirm-user` |
+| 自检 | `authorityctl.py check --strict`（手改/悬空/超限/引文漂移） |
+
+## 消费四时点（接入 task-planner）
+
+1. **计划启动**：读 `authority/INDEX.md` + `authorityctl brief`，把相关 active 条目写入计划 R 锚。
+2. **会话恢复**：先读 INDEX+brief，再读 user-session-log。
+3. **纠偏/偏移检查**：drift-checker 判定前检索；与权威冲突 = BLOCKED + 条目 ID。
+4. **任务收尾**：`collect` 列候选 → 用户确认 → 入库 → `check`。
+
+## 判例（web3.0 定位）
+
+用户已定义“数据是 web3.0分布式区块链存储”。后续任何“是否将钱包上链”式方案，必须先 `search --query 钱包`；命中 positioning 条目则直接按定位执行，不得再上抛。
+
+## 交付前必要步骤（P0，Rule 120）
+
+1. 读输入实物：Read `authority/INDEX.md` 与相关 MD，禁凭记忆。
+2. 产出回读：Read 本次新增条目与 render 结果。
+3. 一致性/对齐核查：JSONL↔MD↔INDEX 三面对齐；关联面（task-planner/drift-guard/文档）无漏改。
+4. 验证实跑：`tests/smoke.sh` + `authorityctl check --strict`，失败即修禁 skip。
+5. 收口登记：progress 证据行 + 索引/登记同步。
+
+## References
+
+| 文档 | 触发 |
+|---|---|
+| `references/protocol.md`（条目 schema/授权语义/滚动/消费/故障处置） | 收录、纠偏、排障时 |
+| `examples/demo/`（可审查实物：INDEX/条目/CLI 回执） | 首次使用/评审时 |

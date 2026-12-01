@@ -41,6 +41,8 @@
 3. **通用面三问=完成度判据**：①换一个项目/源类型，机制还成立吗？②与既有消费链互认吗（新门不被既有门拦截形成两套口径）？③部署位形态实测过吗（薄壳/全量三态）？
 4. 机制载体参照：`skills/task-planner/references/critical-rules.md` Rule 115（声明源通用消费）与 `skills/research-channels/`（方法论+索引）；机制与案例的分工=机制进条款/门/模板，案例细节进判例锚与 memory，**禁把案例细节写死进机制**。
 
+**2.6.1 用户权威母目录（`authority/`，2026-12-02）**：跨会话用户一手决策存于仓库根 `authority/`，写入唯一经 `skills/authority-ledger/scripts/authorityctl.py`（逐字引文+`--confirm-user`，缺引文拒写）。计划启动/恢复/纠偏/收尾按 Rule 80.12 检索；与 active 权威冲突=BLOCKED。详见 `skills/task-planner/references/critical-rules-part03.md` Rule 80.9-80.13。
+
 ## 2.7 临时产物与固化载体纪律（P0）
 
 - **临时产物只进 `tmp/`**：`*.tmp*`/`*~`/`*.swp`/`.DS_Store` 等临时文件必须落 `<project-root>/tmp/` 或 `$TMPDIR`，禁止散落受管路径；git 提交入口自动跳过并在 count>0 时输出 `SKIP-TEMP`（Rule 100.7）。

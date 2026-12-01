@@ -16,7 +16,7 @@ fail() { FAIL=$((FAIL + 1)); echo "[FAIL] $1 $2"; }
 REG="$SKILL_ROOT/config/step-baseline-registry.tsv"
 GATE_SRC="$SKILL_ROOT/scripts/check-complete.sh"
 
-# SB-01 注册表一致性：注册表存在；数据行（非 # 开头）=33；每行>=3列；
+# SB-01 注册表一致性：注册表存在；数据行（非 # 开头）=34；每行>=3列；
 # 仓库模式下每行顶层或 src_path 至少一个可解析（运行时加载恒为顶层，src_path 仅仓库权威源回退）。
 sb01_ok=1
 if [ ! -f "$REG" ]; then
@@ -41,8 +41,8 @@ else
     fi
   done < "$REG"
   row_count=${#data_rows[@]}
-  if [ "$rows" -ne 33 ] || [ "$row_count" -ne 33 ]; then
-    fail "SB-01" "数据行数=$rows (期望=33, 实际rows=$row_count)"
+  if [ "$rows" -ne 34 ] || [ "$row_count" -ne 34 ]; then
+    fail "SB-01" "数据行数=$rows (期望=34, 实际rows=$row_count)"
     sb01_ok=0
   fi
   if [ ${#bad_cols[@]} -ne 0 ]; then
@@ -54,7 +54,7 @@ else
     sb01_ok=0
   fi
   if [ "$sb01_ok" -eq 1 ]; then
-    pass "SB-01" "注册表存在, 数据行=$rows (期望=33), >=3列完整, 顶层或src_path均可解析"
+    pass "SB-01" "注册表存在, 数据行=$rows (期望=34), >=3列完整, 顶层或src_path均可解析"
   fi
 fi
 

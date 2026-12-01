@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "description": "authority-ledger thresholds and topic registry — all mutable numbers live here",
+  "type": "object",
+  "properties": {
+    "max_file_bytes": {
+      "type": "integer",
+      "default": 65536,
+      "minimum": 1024,
+      "description": "单个 jsonl/md 文件字节上限；超过则按主题滚动 -partN"
+    },
+    "quote_min_chars": {
+      "type": "integer",
+      "default": 6,
+      "minimum": 2,
+      "description": "引文最短字符数；过短拒收，避免“好/可以”这类无信息授权"
+    },
+    "brief_max_lines": {
+      "type": "integer",
+      "default": 60,
+      "minimum": 1,
+      "description": "authorityctl brief 默认输出行数上限（控制注入 token）"
+    },
+    "topics": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": ["explicit", "forbidden", "scope", "decision", "positioning"],
+      "description": "主题白名单（数据驱动，不写死业务域）；positioning=项目定位/边界定义"
+    },
+    "source_globs": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": ["plans/*/user-session-log.md", "authority/inbox.md"],
+      "description": "允许作为引文来源的文件 glob（相对仓库根）；其余来源拒写"
+    },
+    "require_quote_block": {
+      "type": "boolean",
+      "default": true,
+      "description": "true=引文必须位于 > 引用块（用户原话形态）；false 仅用于迁移期，默认禁改"
+    }
+  },
+  "additionalProperties": false
+}
