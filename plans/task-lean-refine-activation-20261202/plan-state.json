@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T19:27:11Z",
-  "updated_at": "2026-12-01T19:31:45Z",
+  "updated_at": "2026-12-01T19:57:13Z",
   "requirements": [
     {
       "id": "R1",
@@ -61,7 +61,7 @@
       "id": "VC1",
       "criterion": "四工具部署位 SKILL.md 均含 Rule 124 交付前步骤",
       "command": "grep -l \"Rule 124\" /home/terry/.zcode/skills/task-planner/SKILL.md /home/terry/.claude/skills/task-planner/SKILL.md /home/terry/.agents/skills/task-planner/SKILL.md /home/terry/.config/opencode/skills/task-planner/SKILL.md",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -69,7 +69,7 @@
       "id": "VC2",
       "criterion": "部署位 planctl 渲染收尾表含精简行",
       "command": "grep -c \"精简\" /home/terry/.zcode/skills/task-planner/scripts/planctl.py",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -77,7 +77,7 @@
       "id": "VC3",
       "criterion": "门 fixture：无报告可见/有报告 PASS/enforce 可阻断",
       "command": "bash skills/task-planner/scripts/selftest-lean-refine.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -85,7 +85,7 @@
       "id": "VC4",
       "criterion": "全量 selftest FAIL 不高于基线 0",
       "command": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -93,7 +93,7 @@
       "id": "VC5",
       "criterion": "部署后 verify 40/0",
       "command": "TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     }
@@ -111,7 +111,7 @@
     {
       "id": "P2",
       "name": "运行期检查门",
-      "status": "pending",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -120,11 +120,11 @@
     {
       "id": "P3",
       "name": "部署与对账实测",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-01T19:31:49Z"
     },
     {
       "id": "P0",
@@ -579,6 +579,56 @@
       "detection": 4,
       "rpn": 160,
       "fallback": "默认 warn；enforce 仅 env 开启；fixture 正负例"
+    }
+  ],
+  "test_results": [
+    {
+      "id": "T1",
+      "phase": "P1",
+      "test": "selftest-lean-refine.sh",
+      "input": "18 断言",
+      "expected": "18 PASS",
+      "actual": "18 PASS",
+      "status": "pass"
+    },
+    {
+      "id": "T2",
+      "phase": "P3",
+      "test": "run-selftests --fresh",
+      "input": "全量 137",
+      "expected": "FAIL=0",
+      "actual": "137 PASS / 0 FAIL",
+      "status": "pass"
+    },
+    {
+      "id": "T3",
+      "phase": "P3",
+      "test": "install.sh + verify.sh",
+      "input": "部署四位",
+      "expected": "40 pass / 0 fail",
+      "actual": "40 pass / 0 fail",
+      "status": "pass"
+    },
+    {
+      "id": "T4",
+      "phase": "P3",
+      "test": "部署位 check-lean-refine.sh 四态",
+      "input": "warn/enforce/有报告/纯文档",
+      "expected": "MISSING rc0 / rc1 / PASS rc0 / SKIP rc0",
+      "actual": "全部符合",
+      "status": "pass"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "薄壳生成器注入 DELIVERY_BLOCK（三模板），不再依赖端点碰巧读 references",
+      "rationale": "部署位薄壳是运行时加载面（skills/task-planner/lib/install-stub.sh:68）"
+    },
+    {
+      "id": "D2",
+      "decision": "新增运行期门 check-lean-refine.sh，接入 check-complete，默认 warn、env 可 enforce",
+      "rationale": "规则必须有机器消费点；warn 默认避免误伤存量计划（skills/task-planner/scripts/check-complete.sh:660）"
     }
   ]
 }

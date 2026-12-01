@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:31:45Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:57:13Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -40,8 +40,8 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete |  |  | 薄壳注入 Rule 124 |  |  |
-| P2 | pending |  |  | 运行期检查门 |  |  |
-| P3 | pending |  |  | 部署与对账实测 |  |  |
+| P2 | complete |  |  | 运行期检查门 |  |  |
+| P3 | in_progress |  |  | 部署与对账实测 | 2026-12-01T19:31:49Z |  |
 | P0 | complete |  |  | 诊断薄壳激活链 |  |  |
 
 ## R→VC 映射
@@ -80,13 +80,13 @@ schema_version: 1
 - **Executor:** -
 
 ### Phase 2: 运行期检查门
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** -
 
 ### Phase 3: 部署与对账实测
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-01T19:31:49Z
 - **Executor:** -
 
 ### Phase 0: 诊断薄壳激活链
@@ -98,6 +98,9 @@ schema_version: 1
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/task-planner/lib/install-stub.sh, skills/task-planner/scripts/check-complete.sh, skills/task-planner/scripts/check-lean-refine.sh, skills/task-planner/scripts/selftest-lean-refine.sh, skills/task-planner/scripts/selftest-registry.tsv, skills/task-planner/SKILL.md, plans/task-lean-refine-activation-20261202/**, tmp/worktrees/task-lean-refine-activation-20261202/**, /home/terry/.zcode/skills/**, /home/terry/.agents/skills/**, /home/terry/.claude/skills/**, /home/terry/.config/opencode/skills/** | skills/task-planner/review-library/** | plan+user | 2026-12-01T19:27:50Z |
+
+## Current Phase
+Phase 3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -112,6 +115,12 @@ schema_version: 1
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |
 |---|---|---|---|---|---|---|
 | P2 | 新门误伤存量计划或 fail-closed 阻断 | 8 | 5 | 4 | 160 | 默认 warn；enforce 仅 env 开启；fixture 正负例 |
+
+## Decisions Made
+| Decision | Rationale |
+|---|---|
+| 薄壳生成器注入 DELIVERY_BLOCK（三模板），不再依赖端点碰巧读 references | 部署位薄壳是运行时加载面（skills/task-planner/lib/install-stub.sh:68） |
+| 新增运行期门 check-lean-refine.sh，接入 check-complete，默认 warn、env 可 enforce | 规则必须有机器消费点；warn 默认避免误伤存量计划（skills/task-planner/scripts/check-complete.sh:660） |
 
 ## Goal: [一句话: 落地 Rule NN <规则名>（NN.1-NN.M 条款 + config 三档键 + 消费侧门控 + selftest 守护 + SKILL 联动），全量 selftest 0 FAIL 后合并回 master 并部署 3 实体位]
 

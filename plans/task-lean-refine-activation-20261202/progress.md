@@ -2,14 +2,14 @@
 # Progress: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:31:45Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:57:13Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
-| P2 | pending |  |
-| P3 | pending |  |
+| P2 | complete |  |
+| P3 | in_progress |  |
 | P0 | complete |  |
 
 ## Goals（证据锚）
@@ -36,10 +36,10 @@
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
-| （本任务暂无测试结果） |  |  |  |  |
+| selftest-lean-refine.sh | 18 断言 | 18 PASS | 18 PASS | pass |
 
 ### Phase 2: 运行期检查门
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - （本任务暂无动作记录）
@@ -51,8 +51,8 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 部署与对账实测
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-01T19:31:49Z
 - Actions taken:
   - （本任务暂无动作记录）
 - Files created/modified:
@@ -60,7 +60,9 @@
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
-| （本任务暂无测试结果） |  |  |  |  |
+| run-selftests --fresh | 全量 137 | FAIL=0 | 137 PASS / 0 FAIL | pass |
+| install.sh + verify.sh | 部署四位 | 40 pass / 0 fail | 40 pass / 0 fail | pass |
+| 部署位 check-lean-refine.sh 四态 | warn/enforce/有报告/纯文档 | MISSING rc0 / rc1 / PASS rc0 / SKIP rc0 | 全部符合 | pass |
 
 ### Phase 0: 诊断薄壳激活链
 - **Status:** complete

@@ -2,7 +2,7 @@
 # Findings: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:31:45Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:57:13Z
 
 ## Requirements
 - 四个工具薄壳 SKILL.md（运行时加载面）必须包含 Rule 124 交付前精简步骤，端点不依赖碰巧读 references
@@ -24,7 +24,8 @@
 ## Technical Decisions
 | Decision | Rationale |
 |---|---|
-| （本任务暂无技术决策） |  |
+| 薄壳生成器注入 DELIVERY_BLOCK（三模板），不再依赖端点碰巧读 references | 部署位薄壳是运行时加载面（skills/task-planner/lib/install-stub.sh:68） |
+| 新增运行期门 check-lean-refine.sh，接入 check-complete，默认 warn、env 可 enforce | 规则必须有机器消费点；warn 默认避免误伤存量计划（skills/task-planner/scripts/check-complete.sh:660） |
 
 ## Issues Encountered
 | Issue | Resolution |
