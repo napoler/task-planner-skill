@@ -51,6 +51,7 @@ description: 跨任务历史经验挖掘——从 plans/ 文档体系（含 arch
 | 失败 | 兜底 |
 |------|------|
 | INDEX.md 缺失/新项目空仓 | 降级纯 `git log --grep` 扫描+简报注明降级原因 |
+| **目标文件/计划文件当前缺失** | **先 Git 历史取证**（`git log --all --full-history -- <p>`、`--diff-filter=D`、`git show <sha>:<path>`，或 `research-sweep.sh`）再判「无相关历史」；跳过取证直接降级=A9 推诿（Rule 97.8.8） |
 | history-miner 失败 | 重派 1 次 → 仍败主进程直读（≤2 任务）并在简报留痕 |
 | 候选零命中 | 如实产出「无相关历史」简报+已查维度清单（禁编造相关性） |
 | 子代理产出存疑 | 主进程盘上抽查 ≥3 条证据锚（路径+行号命中才采信；虚假=记 Error Log 并重派） |

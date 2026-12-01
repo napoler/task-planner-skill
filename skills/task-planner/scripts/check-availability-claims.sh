@@ -62,6 +62,12 @@
 #         NO_CREDENTIAL 只放行凭证/权限类表述；任何能力否定词命中即 A6。
 #   A8（独立于状态矩阵）: 命中 CAPABILITY_NEGATION_WORDS 的断言，须另有同 target 的
 #         class=doc|spec 且 verified=1 证据；probe-only 不足。
+#   A9（2026-12-01 task-research-sweep）: 路径当前缺失 + 中止判词 → 须持 class=history 且
+#         verified=1 证据（target=path:<p>）。Why: 97.8.7 豁免裸「文件不存在」不触发 A8（A8 管
+#         能力否定），但「文件不存在 → 无法调研/任务不可达」是推诿高发形态；git 历史完全可查
+#         （git log --all --full-history / --diff-filter=D / git show <sha>:<path>）。
+#         结构化判定：①路径 token 且当前文件系统不存在（机器判定）②同窗口出现中止判词。
+#         豁免：代码围栏/缩进代码/条款引用行/含 [hist-skip]。取证工具：git-history-probe.sh。
 
 set -uo pipefail
 
@@ -447,6 +453,23 @@ class LineInfo:
         self.is_claim = False
 
 
+# 规格面小节豁免（2026-12-01 task-research-sweep）：findings.md 由 planctl render 时会把
+# Requirements/Goals 原样带出，它们是「契约/目标」而非「对现实世界的断言」，不参与 A1/A9。
+# 与既有「task_plan/verification 是规格面默认不扫」同口径，避免规则文案自触发。
+SPEC_HEADINGS = ("## Requirements", "## Goals", "## 需求", "## 目标")
+
+
+def spec_mask(infos):
+    mask = [False] * len(infos)
+    cur = False
+    for i, info in enumerate(infos):
+        s = info.raw.strip()
+        if s.startswith("## "):
+            cur = any(s.startswith(h) for h in SPEC_HEADINGS)
+        mask[i] = cur
+    return mask
+
+
 def precompute(lines):
     n = len(lines)
     infos = [LineInfo(l) for l in lines]
@@ -562,9 +585,10 @@ for path in candidates:
         continue
 
     infos, block_members = precompute(lines)
+    _spec = spec_mask(infos)
 
     for idx0, info in enumerate(infos):
-        if not info.is_claim:
+        if _spec[idx0] or not info.is_claim:
             continue
         claims += 1
         where = f"{os.path.basename(path)}:{idx0 + 1}"
@@ -768,7 +792,96 @@ for path in candidates:
                         f"（禁顶替却按原口径声称）"
                     )
 
-if claims == 0:
+# ─── A9: 路径当前缺失 + 中止判词 → 必须持 class=history 且 verified=1 证据 ───
+# What: 「某文件/产出物当前不存在」不能直接推出「不可调研/任务不可达」。
+# Why:  判例(2026-12-01)=调研任务中目标文件当前被删除，执行方以「不存在」为由中止调研；
+#       而 git 历史完全可查。97.8.7 豁免裸「文件不存在」不触发 A8，本判据补上该口子。
+# 结构化触发（不做散文推断）: ①路径 token 且该路径当前不存在（机器判定）
+#                             ②同一列表项/段落出现中止判词。
+A9_ABORT_WORDS = (
+    "不可调研", "无法调研", "中止调研", "放弃调研", "停止调研", "无法取证",
+    "无法继续", "不能继续", "无法推进", "任务不可达", "调研不可达",
+)
+A9_PATH_TOKEN_RE = re.compile(
+    r'(?<![\w:/])(?:[\w.-]+/)+[\w.-]+'
+    r'|(?<![\w./-])(?:[\w-]+\.)+(?:md|txt|json|ya?ml|py|sh|ts|js|csv|png|jpe?g|pdf|docx?|xlsx?)(?![\w./-])'
+)
+HIST_ANCHOR_RE = re.compile(r'\[hist:([^\]|]+)(?:\|[^\]]*)?\]')
+
+
+def _a9_repo_root():
+    d = os.path.abspath(plan_dir)
+    for _ in range(12):
+        if os.path.isdir(os.path.join(d, ".git")):
+            return d
+        nd = os.path.dirname(d)
+        if nd == d:
+            break
+        d = nd
+    return ""
+
+
+def _a9_path_missing(tok):
+    tok = tok.strip().strip("`'\"()[]{}<>,;")
+    if not tok or tok.startswith("http") or tok.startswith("-"):
+        return False
+    cands = []
+    if _A9_REPO:
+        cands.append(os.path.join(_A9_REPO, tok))
+    cands.extend([os.path.join(plan_dir, tok), tok])
+    for c in cands:
+        if c and os.path.exists(c):
+            return False
+    return True
+
+
+_A9_REPO = _a9_repo_root()
+a9_hits = 0
+for path in candidates:
+    if not os.path.isfile(path):
+        continue
+    try:
+        lines = open(path, encoding="utf-8").read().splitlines()
+    except Exception:
+        continue
+    infos, block_members = precompute(lines)
+    _spec = spec_mask(infos)
+    for idx0, info in enumerate(infos):
+        if _spec[idx0] or info.in_fence or info.is_code or info.is_exempt:
+            continue
+        raw = info.raw
+        if "[hist-skip]" in raw:
+            continue
+        if not any(w in raw for w in A9_ABORT_WORDS):
+            continue
+        toks = [t for t in (m.group(0) for m in A9_PATH_TOKEN_RE.finditer(raw)) if _a9_path_missing(t)]
+        if not toks:
+            continue
+        a9_hits += 1
+        where = f"{os.path.basename(path)}:{idx0 + 1}"
+        if info.block_id >= 0:
+            window = "\n".join(infos[k].raw for k in block_members.get(info.block_id, []))
+        else:
+            window = raw
+        ok = False
+        for m in HIST_ANCHOR_RE.finditer(window):
+            rec = resolve_anchor(m.group(1).strip())
+            if rec is None:
+                continue
+            anchor = str(rec.get("anchor") or "")
+            if _parse_class(anchor) != "history" or not _parse_verified(anchor):
+                continue
+            tgt = str(rec.get("target") or "")
+            if any(t in tgt or t in anchor for t in toks):
+                ok = True
+                break
+        if not ok:
+            fails.append(
+                f"{where} A9 路径缺失推诿：{'/'.join(toks[:2])} 当前不存在，正文以中止判词收尾；"
+                f"须先跑 git-history-probe.sh（或 research-sweep.sh）取证并挂 [hist:<id>] 锚"
+            )
+
+if claims == 0 and a9_hits == 0:
     print("[avail-gate] PASS(no-claim): 交付面无可用性断言，无需证据")
     sys.exit(0)
 
@@ -783,6 +896,6 @@ if fails:
     print(f"[avail-gate] 共 {len(fails)} 项 FAIL：补 probe-channel.sh 探测记录+[avail:<channel>] 锚后重跑")
     sys.exit(1)
 
-print(f"[avail-gate] PASS: {claims} 条可用性断言均有探测证据（mode={mode}）")
+print(f"[avail-gate] PASS: {claims} 条可用性断言 + {a9_hits} 条路径缺失断言均有证据（mode={mode}）")
 sys.exit(0)
 PY

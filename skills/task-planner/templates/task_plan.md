@@ -301,7 +301,7 @@ MK 与 `MK-NA` 均在计划期登记并随 attest 锁定（Rule 51.15 基线锁�
 |--------|-----------|----------|--------|
 | 0 索引 | `bash <skill>/scripts/project-inventory.sh --root <root> [--check]` | 索引缺失/失败→记录后进声明源扫描 | `[inventory]` |
 | 1 声明源扫描 | spec-scan / `.source-registry.tsv` 命中源 | 未命中/失败→进历史层 | `[source-scan]` |
-| 2 历史 | plans 历史 / history-miner | 未命中/失败→进知识库层 | `[history]` |
+| 2 历史 | plans 历史 / history-miner；**路径当前缺失→Git VCS 取证（L4.5：`git log --all --full-history` / `--diff-filter=D` / `git show <sha>:<path>`，或 `research-sweep.sh`）** | 未命中/失败→进知识库层 | `[history]` / `[hist:]` |
 | 3 知识库/corpus | 项目知识库/corpus 检索 | 未命中/失败→进外部层 | `[corpus]` |
 | 4 外部 | plan-research-router / WebSearch 降级链 | 失败→换下一外部通道；五层穷尽才可声明受限 | `[external]` |
 
