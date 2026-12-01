@@ -20,17 +20,25 @@
 ## 2. 决策矩阵
 
 <!-- 2026-11-27 用户裁决（What/Why）：不再因“.md 后缀”一律直改主仓；交付型长文/写作/多章节或改动量超阈值必须隔离，以避免并行/误改风险。文件扩展名不是隔离判据。 -->
+<!-- 2026-12-01 task-worktree-gate-hardening-20261201 判定重构（Why）：判例 sess_c451b1bb——原按「文件数/行数/delivery」判定且三者由调用方自报，单文件 1 行改 skills/**、AGENTS.md 被判 EXEMPT；Write/Edit 被拦后改用 shell 落盘，直改主工作树。现改为“路径分类优先”，体积/后缀/工具类型均不再构成豁免依据。 -->
 
-| 任务类型 / 判定 | 默认 | 说明 |
+| 任务类型 / 判定（按**目标路径类别**定，不按体积定） | 默认 | 说明 |
 |----------|------|------|
-| 实现类（代码/配置/基础设施/技能） | **worktree（REQUIRED）** | 默认隔离并直接执行；**禁止**就该安全默认向用户发起确认/询问。仅用户**显式**要求“直接改不用 worktree”且命中 AGENTS.md §11.5 豁免时才直改并登记理由。 |
-| 交付型 Markdown（小说/写作/长文档/多章节/手册类交付物）或预计改动 **> 2 行**或**多文件**（任一命中） | **worktree（REQUIRED）** | 文件扩展名不是判据（`.md` 也可为交付型产物）；改动量/影响面决定隔离。即使“纯 Markdown”，只要属于交付型或 >2 行/多文件，必须进入 worktree。 |
-| 非交付型过程文档且 **≤ 2 行** trivial 修改（如仅改 plans/、临时说明的极小勘误，非交付产物） | **direct（EXEMPT）可豁免** | 仅此类可免隔离；须在计划/备注登记“非交付型 + ≤2 行 trivial”。 |
+| **PROTECTED**：路径含 `skills/` 段；`AGENTS.md`/`CLAUDE.md`；`$HOME/.zcode|.agents|.claude|.cursor|.config/opencode` 下 `skills/`、`agents/`、`commands/`；`settings*.json`、`cli/config.json`、`.mcp.json` | **worktree（REQUIRED，无条件）** | 哪怕只改 1 个文件 1 行也必须隔离。系统技能/代理/指令/hook 配置是实时加载面，直改即投毒风险。 |
+| **IMPL**：仓内 `.sh/.py/.ts/.cjs/.js/.json/.yaml/.yml/.toml/.ini/.conf` | **worktree（REQUIRED）** | 实现类代码与配置；体积只作加重信号，不改变判定。 |
+| **LEDGER**：任一路径含 `plans/` 段；`tmp/`、`output/`、`.cache/`；`git check-ignore` 命中 | direct（EXEMPT） | 计划簿记与机械产物区，不构成受管面变更。 |
+| **DOC**：`.md/.txt` 且 ≤2 行且非交付型 | direct（EXEMPT） | 须在计划登记“非交付型 + ≤2 行 trivial”。 |
+| **UNKNOWN**：其余 | **worktree（REQUIRED，fail-closed）** | 分类不出来就按需隔离，禁止猜。 |
 | 纯调研/只读 | direct | 不产生写入；用户显式要求时仍可隔离。 |
 | 信号⑤ 命中（基础设施有未提交改动） | worktree + 强烈建议 | 默认仍按隔离推进并呈报风险/看点；仅在用户显式豁免且合规时才不隔离。 |
 | 呈报按 Rule 70：列变更/冲突文件绝对路径+看点（冲突 hunk/信号项）+动作+默认项。 | | |
 
-**判定要点（2026-11-27，绑定 check-worktree-required.sh 语义）**：① 文件扩展名**不是**隔离判据（`.md` 可能是交付型小说/长文，也可能是过程文档）。② 交付型 Markdown（小说/写作/长文档/多章节等交付物）或预计改动 >2 行/多文件 → **REQUIRED worktree**。③ 仅非交付型过程文档且 ≤2 行 trivial → **EXEMPT**。④ 用户显式说“直接改不用 worktree”仍按 AGENTS.md §11.5 处理，但**不因 .md 后缀自动生效**（必须同时满足 §11.5 的可绕过例外条件并登记理由）。
+**判定要点（2026-12-01 重构，绑定 `check-worktree-required.sh --paths` 与 `check-worktree-gate.sh` 语义）**：
+① **路径类别优先**：PROTECTED / IMPL / UNKNOWN 一律 REQUIRED，与行数、文件数、扩展名无关。
+② **输入不得自报**：判定取自真实目标路径；`--lines/--delivery` 只作加重信号，永不作为豁免依据；分类不明 → REQUIRED（fail-closed）。
+③ **通道全覆盖**：Write/Edit/ApplyPatch 与 Bash 写操作（重定向、`tee`、`sed -i`、`cp/mv/install`、`dd of=`、`truncate`、`ln`、`git apply`、`patch`）同等受门；禁止换工具绕过。
+④ **豁免仅两条**：目标仓 linked worktree 内；或用户终端执行 `allow-direct.sh on --confirm-user-requested` 生成的 30 分钟令牌（ledger 留痕）。agent 不得自助生成令牌。
+⑤ 用户显式说“直接改不用 worktree”仍按 AGENTS.md §11.5 处理，但**不因 .md 后缀或体积小自动生效**，必须同时满足 §11.5 并可审计登记。
 
 ## 3. 路径规范（消除散落 — 2026-08-29 立；2026-11-04 修订为 Rule 100 内放）
 

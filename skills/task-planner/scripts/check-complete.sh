@@ -2963,7 +2963,61 @@ PYWTC
         fi
     fi
     if [ "$_wtc_is_isolated" -ne 1 ]; then
-        printf '[worktree-close] SKIPPED (非隔离任务: plan-state isolation.path 为空且 git worktree 无 wt/%s)\n' "$_wtc_task_id" >&2
+        # [2026-12-01 task-worktree-gate-hardening-20261201] 反闭合缺陷扩展：
+        # 原行为=无 isolation.path 即 SKIPPED —— 「不声明隔离」即可免检（判例 sess_c451b1bb
+        # 主工作树直改 AGENTS.md 与 .zcode/skills/**，终验门全程不触发）。
+        # 现改为：若计划声明了 scope_boundary，且 include 命中 PROTECTED 模式（skills/、AGENTS.md、
+        # CLAUDE.md、agents/、hook 配置），则该计划负有隔离义务，必须存在以下之一：
+        #   ① isolation.merge_back 含 EXEMPT:<理由>；② ledger-worktree.jsonl 有 allow_direct 记录。
+        # 未声明 scope_boundary 的存量计划维持 SKIPPED（只 WARN，不破坏存量）。
+        # 边界：只用 PROTECTED 模式（不用 IMPL），避免把 todo.json 等高频共享文件误判成必须隔离。
+        _wtc_need_iso=""
+        if [ -f "$_wtc_plan_state" ] && command -v python3 >/dev/null 2>&1; then
+            _wtc_need_iso="$(python3 - "$_wtc_plan_state" <<'PYISONEED'
+import json, sys, re
+p = sys.argv[1]
+try:
+    d = json.load(open(p, encoding='utf-8'))
+except Exception:
+    print('')
+    raise SystemExit(0)
+sb = d.get('scope_boundary') or {}
+inc = sb.get('include') or []
+if not isinstance(inc, list):
+    inc = []
+pat_protected = re.compile(r'(^|/)skills/|(^|/)AGENTS\.md$|(^|/)CLAUDE\.md$|(^|/)agents/|(^|/)\.mcp\.json$|(^|/)settings(\.local)?\.json$')
+hit = ''
+for x in inc:
+    s = str(x)
+    if pat_protected.search(s):
+        hit = s
+        break
+print(hit)
+PYISONEED
+)" || _wtc_need_iso=""
+        fi
+        if [ -n "$_wtc_need_iso" ]; then
+            _wtc_iso_exempt=0
+            printf '%s' "$_wtc_iso_merge_back" | grep -qE '^EXEMPT:|[[:space:]]EXEMPT:' && _wtc_iso_exempt=1
+            if [ "$_wtc_iso_exempt" -ne 1 ] && [ -f "$PLAN_DIR_GUESS/ledger-worktree.jsonl" ] \
+               && grep -q '"event":"allow_direct"' "$PLAN_DIR_GUESS/ledger-worktree.jsonl" 2>/dev/null; then
+                _wtc_iso_exempt=2
+            fi
+            if [ "$_wtc_iso_exempt" -eq 1 ]; then
+                printf '[worktree-close] INFO: 非隔离任务但已声明 EXEMPT（scope 命中 PROTECTED: %s）\n' "$_wtc_need_iso" >&2
+            elif [ "$_wtc_iso_exempt" -eq 2 ]; then
+                printf '[worktree-close] INFO: 非隔离任务但存在用户授权 allow-direct 留痕（scope 命中 PROTECTED: %s）\n' "$_wtc_need_iso" >&2
+            else
+                printf '[worktree-close] ✗ WORKTREE-CLOSE GATE FAILED (%s, R2): scope 命中受管面但全程未隔离\n' "$_wtc_task_id" >&2
+                printf '[worktree-close]   scope 命中: %s（PROTECTED 模式）\n' "$_wtc_need_iso" >&2
+                printf '[worktree-close]   要求: 建 wt/%s 隔离并在合并后清理；或 isolation.merge_back=EXEMPT:<reason>；\n' "$_wtc_task_id" >&2
+                printf '[worktree-close]         或由用户在终端执行 allow-direct.sh（ledger-worktree.jsonl 留 allow_direct 记录）。\n' >&2
+                printf '[worktree-close]   禁止以「未声明 isolation.path」规避本门（Rule 123.5）。\n' >&2
+                exit 1
+            fi
+        else
+            printf '[worktree-close] SKIPPED (非隔离任务: isolation.path 为空且 git worktree 无 wt/%s；scope 未命中 PROTECTED)\n' "$_wtc_task_id" >&2
+        fi
     else
         _wtc_fail=0
         _wtc_msgs=""

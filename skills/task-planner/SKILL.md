@@ -33,6 +33,7 @@ model: opus
 - 新指令统一收口序列：①逐字落盘 user-session-log.md+理解镜像 ②D/A/B/C/E 判定 ③指令理解迭代（28.2.2） ④文档同步 ⑤Todo S5 ⑥Rule 103.6 衔接 → §inbound-instruction-screen
 - Phase 锚面：Rule 25 委派检查点（使用点标注速查；task-dispatch 兜底）；变更类型判定（Rule 74 三判门）；上下文卫生（Rule 29）；3h 双轮质检（Rule 103）（103.6 同步核对清单；回写再核 103.6 同步核对清单）；[DRIFT CHECK] 派发 drift-checker（Rule 61/64，留痕三件套）；Code Review Gate（轻 diff 单轮·重 diff 多轮）；防倒退终检（Rule 111/106.8）；全文档收尾回读梳理（Rule 84.14）
 - 终裁 T1-T5→`decision-arbiter`（Rule 69）；实现类默认 worktree → 详见 `references/worktree-isolation.md`；主进程一律 `Agent()` 派发（Rule 25,52,59,68,96；`check-delegation.sh` 拦截白名单外）；触发：隔离决策
+- Rule 123 工作树强制门：判定按**路径类别**（PROTECTED/IMPL/UNKNOWN→REQUIRED，LEDGER/过程文档→EXEMPT），不看体积；Write/Edit 与 Bash 写通道同门（`check-worktree-gate.sh`）；豁免只认 linked worktree 或用户终端 `allow-direct.sh` 令牌；终验 `check-complete.sh` WORKTREE-CLOSE 阻断“未声明隔离”逃逸。触发：改 skills/**、AGENTS.md、agents/*.md、hook 配置或任何 shell 落盘时
 
 ## 卫星路由表（12 卫星；触发：定位规则归属卫星时）
 
@@ -52,8 +53,8 @@ model: opus
 | verification-gate | 卫星技能 verification-gate：验证全链路（Rule 84,108） | `../verification-gate/references/critical-rules-verification.md` |
 
 ## Critical Rules 指针（核心域）
-<!-- 纪元锚 1-121 宽容 -->
-Rules 1-121 全集索引：核心 25 条全文见 `references/critical-rules.md`；其余 96 条已按域迁至上表 12 卫星（含 Rule 103 双轮质检与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a
+<!-- 纪元锚 1-123 宽容 -->
+Rules 1-123 全集索引：核心 25 条全文见 `references/critical-rules.md`；其余 98 条已按域迁至上表 12 卫星（含 Rule 103 双轮质检与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a
 - **Rule 26 质量优先于速度**：6 类降质可观察触发+确定性惩罚（回炉→PARTIAL→BLOCKED），伪造证据无豁免
 - **Rule 51 需求覆盖与完成声称**：逐字锚+R→VC；未测试禁声称完成；51.14 档位自证
 - **Rule 62 四文件罗盘数据流转**：读写契约不可收窄+调研双落盘+kb 门控
@@ -82,7 +83,7 @@ Rules 1-121 全集索引：核心 25 条全文见 `references/critical-rules.md`
 
 | 文档 | 触发 |
 |------|------|
-| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-121 全集索引；其余 96 条归 12 卫星） | 触发：查规则时 |
+| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-123 全集索引；其余 98 条归 12 卫星） | 触发：查规则时 |
 | `references/plan-workflow-details.md`（分卷索引；机器全文=`scripts/rules-lookup.sh path plan-workflow-details`） | 触发：查工作流 |
 | `completion-gate.md`、`goal-gate.md`、`todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：done/VC/Todo/Spec 时 |
 | `methodology.md`、`review-prohibitions.md`、`review-report-template.md`、`skill-step-baseline.md` | 触发：解构/审查/报告时 |

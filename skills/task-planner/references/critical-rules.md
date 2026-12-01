@@ -1,4 +1,4 @@
-# Critical Rules 核心域索引（Rules 1-121）
+# Critical Rules 核心域索引（Rules 1-123）
 
 > 触发：需要定位核心规则全文时；关键词：critical-rules 规则索引
 > 本文件为索引（S92 拆分）；机器读取见 `scripts/rules-lookup.sh path critical-rules` 与 `references/critical-rules-part*.md` 分卷集合。
@@ -51,4 +51,5 @@
 - Rule 119 两段式推进机器门（P0, 2026-11-27 task-boundary-advance-20261127）
 - Rule 120 技能交付前必要步骤基线（P0, 2026-11-29 task-skill-step-baseline-20261129）
 - Rule 121 编码行为六原则（Karpathy 六原则升格，P0，2026-11-30）
+- Rule 123 工作树隔离强制门（P0, 2026-12-01 task-worktree-gate-hardening-20261201；目标：判定改为路径类别优先、Bash 写操作同等受门、仓外部署位纳入、豁免只认 worktree 或用户令牌；机制=check-worktree-required.sh --paths + check-worktree-gate.sh + check-complete WORKTREE-CLOSE 扩展 + 双 selftest；零新 config 键）
 
