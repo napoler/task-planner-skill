@@ -122,5 +122,17 @@ else
 fi
 
 
+# SW-10 子代理形态：--brief ≤10 行且四层齐；--out 落全量（行数 > brief）
+bash "$SWEEP" --keywords "trash-report" --root "$REPO" --out "$ROOT/full.tsv" --brief >"$ROOT/brief.txt" 2>/dev/null
+BL=$(wc -l < "$ROOT/brief.txt"); MF=$(grep -c '^META' "$ROOT/full.tsv" 2>/dev/null || echo 0)
+if [ "$BL" -le 10 ] && grep -q '^local ' "$ROOT/brief.txt" && grep -q '^history ' "$ROOT/brief.txt" \
+   && grep -q '^network ' "$ROOT/brief.txt" && grep -q '^corpus ' "$ROOT/brief.txt" \
+   && [ "${MF:-0}" -ge 4 ] && ! grep -q '^META' "$ROOT/brief.txt"; then
+  ok 10 "--brief ≤10 行四层齐无 META + --out 含 META（brief=$BL meta=$MF）"
+else
+  bad 10 "--brief/--out 契约不符（brief=$BL meta=$MF）"
+fi
+
+
 printf 'Total: %d PASS=%d FAIL=%d SKIP=%d\n' "$((PASS+FAIL+SKIP))" "$PASS" "$FAIL" "$SKIP"
 exit $((FAIL > 0))

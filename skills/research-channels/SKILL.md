@@ -54,6 +54,26 @@ bash <skill>/scripts/project-inventory.sh --root <root> --check || \
 - 禁止跳层/乱序/同一方法死磕 ≥2 次；大输出不硬塞主上下文，委派子代理提炼后带锚回收。
 - **机器消费面（2026-11-30 / 2026-12-01 扩展）**：计划期权威来源清单与重复失败调研记录由 `../task-planner/scripts/check-research-footing.sh` 在终验 fail-closed 判定（Rule 97.9 F1/F2；F4 网络配比 / F5 语料消费 / F6 通道多样性=WARN）；「路径当前缺失+中止判词」由 `check-availability-claims.sh` 的 A9 判定（Rule 97.8.8）；能力否定类结论须由 `cite-source.sh --class doc|spec` 落 `verified=1` 证据（Rule 97.8.7 A8），运行时探针不足以断言「接口不存在」。
 
+## §执行形态：默认子代理（省主上下文，P0）
+
+> 目的：调研产生的检索/日志/大输出不进入核心任务主上下文；主进程只收「结论 + 锚」。
+
+- **默认派发**：跑 `research-sweep.sh`、多文件检索、Git 历史取证等调研执行动作，默认交给子代理（只读检索用 `Explore`；需多步/跨源用 `general-researcher`；批量提炼用 `general-content-editor` 不适用，改用 `general-summarizer` 仅对已落盘材料）。
+- **主进程只做三件事**：① 写派发 prompt ② 回收 ≤15 行简报 ③ 把结论+锚写入 plan/research。
+- **大输出不回流**：子代理必须用 `--brief --out <file>`，全量落文件；主进程看到的 stdout 上限 10 行，需要细节时按锚定点 Read，禁止整文件回灌。
+
+可直接粘贴的派发 prompt 模板（子代理用）：
+
+```
+你是调研执行体（只读）。工作区=<root>；上下文=本任务只做检索取证，禁改任何文件。
+关键词=<kw1,kw2>；缺失路径=<path 或 none>；计划目录=<plan-dir>。
+执行：bash <skill>/scripts/research-sweep.sh --keywords "<kw1,kw2>" --root <root> \
+  --path "<path>" --plan-dir <plan-dir> --out /tmp/sweep-<id>.tsv --brief
+回报格式（≤15 行）：① 四层 hits/bytes 摘要 ② top3 锚（layer:locator） ③ 历史结论（REACHABLE/UNREACHABLE + sha）
+ ④ 若涉及“路径当前缺失”结论：附 [hist:<record-id>] 锚（由 git-history-probe.sh 产生） ⑤ 剩余盲区。
+禁止：编造相关性；禁称“已查网络”而网络层为 unconfigured；禁把全量 TSV 贴回主进程。
+```
+
 ## §执行期强化清单（MUST — 执行调研时逐条过，勿依赖主技能上下文）
 
 > 权威条文：Rule 97.8.8（A9）、97.9.4-97.9.6（F4/F5/F6）；本段为执行期自包含强化，语义冲突以权威条文为准。

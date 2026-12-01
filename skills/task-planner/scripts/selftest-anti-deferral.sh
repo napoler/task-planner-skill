@@ -154,5 +154,16 @@ else
   bad 16 "双源漂移：缺失 ${ad16} 处（RC_SKILL=$RC_SKILL）"
 fi
 
+# AD-17 [正] 子代理执行形态：SKILL 含执行形态节 + --brief/--out；条款含执行形态/子代理/--brief
+ad17=0
+for kw in '执行形态' '--brief' '--out'; do grep -qF -- "$kw" "$RC_SKILL" || ad17=$((ad17+1)); done
+for kw in '执行形态' '子代理' '--brief'; do grep -qF -- "$kw" "$RULE" || ad17=$((ad17+1)); done
+if [ "$ad17" -eq 0 ]; then
+  ok 17 "子代理执行形态（SKILL 节 + 条款）锚齐"
+else
+  bad 17 "子代理执行形态锚缺失 ${ad17} 处"
+fi
+
+
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
 exit $((FAIL > 0))

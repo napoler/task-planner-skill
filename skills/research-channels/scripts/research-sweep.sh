@@ -11,7 +11,9 @@
 # Usage:
 #   research-sweep.sh --keywords "a,b" [--root DIR] [--path P] [--corpus DIR]...
 #     [--network auto|off|CMD] [--limit 20] [--timeout 30] [--plan-dir DIR]
-#     [--emit-planctl] [--json FILE] [--dry-run]
+#     [--emit-planctl] [--json FILE] [--out FILE] [--brief] [--dry-run]
+#   --brief: stdout 只打四层摘要+top3+verdict（≤10 行），全量另存 --out；
+#            子代理执行形态专用（主进程只回收简报，避免大输出占用主上下文）。
 # Exit: 0=完成（含空结果）；1=某层环境失败但已降级；2=用法错误
 # 依赖: bash + coreutils；git（历史层，缺失则降级）；rg 可选（缺失回退 grep）
 set -uo pipefail
@@ -24,7 +26,7 @@ now_iso() { date -u +%Y-%m-%dT%H:%M:%SZ; }
 now_ms() { date +%s%3N 2>/dev/null || echo $(( $(date +%s) * 1000 )); }
 
 KWS_RAW=""; ROOT=""; PATH_ARG=""; NETWORK="auto"; LIMIT=20; TIMEOUT=30
-PLAN_DIR=""; EMIT=0; JSON_OUT=""; DRY=0
+PLAN_DIR=""; EMIT=0; JSON_OUT=""; OUT_FILE=""; BRIEF=0; DRY=0
 CORPUS_DIRS=()
 
 while [ $# -gt 0 ]; do
@@ -39,6 +41,8 @@ while [ $# -gt 0 ]; do
     --plan-dir) PLAN_DIR="${2:-}"; shift 2 ;;
     --emit-planctl) EMIT=1; shift ;;
     --json)     JSON_OUT="${2:-}"; shift 2 ;;
+    --out)      OUT_FILE="${2:-}"; shift 2 ;;
+    --brief)    BRIEF=1; shift ;;
     --dry-run)  DRY=1; shift ;;
     -h|--help)  sed -n '2,23p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) die "未知参数: $1" ;;
@@ -63,10 +67,11 @@ KWS=("${_tmp_kws[@]}")
 
 LAYER_FAIL=0
 TMP_TSV="$(mktemp "${TMPDIR:-/tmp}/sweep.XXXXXX")"
-trap 'rm -f "$TMP_TSV"' EXIT
+META_TSV="$(mktemp "${TMPDIR:-/tmp}/sweepmeta.XXXXXX")"
+trap 'rm -f "$TMP_TSV" "$META_TSV"' EXIT
 
 emit_row() { printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$(now_iso)" >> "$TMP_TSV"; }
-emit_meta() { printf 'META\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5" "${6:-0}"; }
+emit_meta() { printf 'META\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5" "${6:-0}" >> "$META_TSV"; }
 clip() { printf '%s' "$1" | cut -c1-160 | tr -d '\r\n\t'; }
 
 # ─── L-local：当前文件系统 ───────────────────────────────────────────────
@@ -233,7 +238,25 @@ if [ -n "$PLAN_DIR" ] && [ "$DRY" -eq 0 ]; then
 fi
 
 # ─── 输出 ───────────────────────────────────────────────────────────────
-cat "$TMP_TSV"
+if [ -n "$OUT_FILE" ]; then
+  cat "$META_TSV" "$TMP_TSV" > "$OUT_FILE"
+  printf '[sweep] full rows -> %s\n' "$OUT_FILE" >&2
+fi
+
+if [ "$BRIEF" -eq 1 ]; then
+  _t=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  printf '[sweep-brief] root=%s keywords=%s limit=%s ts=%s\n' "$ROOT" "${#KWS[@]}" "$LIMIT" "$_t"
+  printf 'local    hits=%-4s bytes=%-8s ms=%s\n' "${LOCAL_HITS:-0}" "${LOCAL_BYTES:-0}" "${LOCAL_MS:-0}"
+  printf 'history  hits=%-4s bytes=%-8s ms=%s\n' "${HISTORY_HITS:-0}" "${HISTORY_BYTES:-0}" "${HISTORY_MS:-0}"
+  printf 'network  hits=%-4s bytes=%-8s ms=%s\n' "${NETWORK_HITS:-0}" "${NETWORK_BYTES:-0}" "${NETWORK_MS:-0}"
+  printf 'corpus   hits=%-4s bytes=%-8s ms=%s\n' "${CORPUS_HITS:-0}" "${CORPUS_BYTES:-0}" "${CORPUS_MS:-0}"
+  printf 'top3: '
+  awk -F'\t' '$1!="META"{printf "%s:%s ", $1, $3; c++; if(c>=3) exit}' "$TMP_TSV"
+  printf '\n'
+  if [ -n "$OUT_FILE" ]; then printf 'full: %s\n' "$OUT_FILE"; else printf 'full: (未落盘；建议 --out <file>)\n'; fi
+else
+  cat "$META_TSV" "$TMP_TSV"
+fi
 
 if [ -n "$JSON_OUT" ]; then
   [ -L "$JSON_OUT" ] && die "--json 目标为符号链接，拒绝写入: $JSON_OUT"
