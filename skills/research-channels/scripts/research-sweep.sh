@@ -64,12 +64,12 @@ TMP_TSV="$(mktemp "${TMPDIR:-/tmp}/sweep.XXXXXX")"
 trap 'rm -f "$TMP_TSV"' EXIT
 
 emit_row() { printf '%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$(now_iso)" >> "$TMP_TSV"; }
-emit_meta() { printf 'META\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5"; }
+emit_meta() { printf 'META\t%s\t%s\t%s\t%s\t%s\t%s\n' "$1" "$2" "$3" "$4" "$5" "${6:-0}"; }
 clip() { printf '%s' "$1" | cut -c1-160 | tr -d '\r\n\t'; }
 
 # ─── L-local：当前文件系统 ───────────────────────────────────────────────
 sweep_local() {
-  local t0 hits=0 k out loc rem ln txt tool
+  local t0 hits=0 bytes=0 k out loc rem ln txt tool
   t0=$(date +%s)
   tool="grep"
   command -v rg >/dev/null 2>&1 && tool="rg"
@@ -85,19 +85,21 @@ sweep_local() {
     while IFS= read -r ln; do
       [ -n "$ln" ] || continue
       loc="${ln%%:*}"; rem="${ln#*:}"; rem="${rem%%:*}"; txt="${ln#*:*:}"
-      hits=$((hits+1))
+      hits=$((hits+1)); bytes=$((bytes+${#txt}))
       emit_row local match "${loc}:${rem}" "[$k] $(clip "$txt")"
     done <<< "$out"
   done
-  emit_meta local "$tool -n -F <keywords> $ROOT" 0 "$(( $(date +%s) - t0 ))" "$hits"
+  LOCAL_HITS=$hits; LOCAL_BYTES=$bytes; LOCAL_MS=$(( $(date +%s) - t0 ))
+  emit_meta local "$tool -n -F <keywords> $ROOT" 0 "$LOCAL_MS" "$hits" "$bytes"
 }
 
 # ─── L-history：Git 历史（含删除面与 pickaxe）───────────────────────────
 sweep_history() {
-  local t0 hits=0 k sha ln subj
+  local t0 hits=0 bytes=0 k sha ln subj
   t0=$(date +%s)
   if ! git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
-    emit_meta history "git-unavailable" 1 "$(( $(date +%s) - t0 ))" 0
+    HISTORY_HITS=0; HISTORY_BYTES=0; HISTORY_MS=$(( $(date +%s) - t0 ))
+    emit_meta history "git-unavailable" 1 "$HISTORY_MS" 0 0
     printf '[sweep] WARN history:git-unavailable — %s 不是 git 工作树，历史层未执行\n' "$ROOT" >&2
     LAYER_FAIL=1; return 0
   fi
@@ -105,13 +107,13 @@ sweep_history() {
     # 提交信息面
     while IFS= read -r ln; do
       [ -n "$ln" ] || continue
-      sha="${ln%% *}"; subj="${ln#* }"; hits=$((hits+1))
+      sha="${ln%% *}"; subj="${ln#* }"; hits=$((hits+1)); bytes=$((bytes+${#ln}))
       emit_row history commit "$sha" "[$k] $(clip "$subj")"
     done < <(git -C "$ROOT" log --all --full-history --oneline --grep="$k" -n "$LIMIT" 2>/dev/null)
     # pickaxe：内容引入/删除点
     while IFS= read -r ln; do
       [ -n "$ln" ] || continue
-      sha="${ln%% *}"; subj="${ln#* }"; hits=$((hits+1))
+      sha="${ln%% *}"; subj="${ln#* }"; hits=$((hits+1)); bytes=$((bytes+${#ln}))
       emit_row history pickaxe "$sha" "[$k] $(clip "$subj")"
     done < <(git -C "$ROOT" log --all -S"$k" --oneline -n "$LIMIT" 2>/dev/null)
     # 删除面：只扫一次（放在关键词循环内会重复 emit）；文件名命中任一关键词即取证
@@ -125,14 +127,14 @@ sweep_history() {
          for kk in "${KWS[@]}"; do
            case "$(basename "$decln")" in *"$kk"*) hit="$kk"; break ;; esac
          done
-         [ -n "$hit" ] && { hits=$((hits+1)); emit_row history deleted "$dsha:$decln" "[$hit] $(clip "$decln")"; } ;;
+         [ -n "$hit" ] && { hits=$((hits+1)); bytes=$((bytes+${#decln})); emit_row history deleted "$dsha:$decln" "[$hit] $(clip "$decln")"; } ;;
     esac
   done < <(git -C "$ROOT" log --all --diff-filter=D --name-only --format='D:%h' -n 200 2>/dev/null)
   # 指定路径：路径当前缺失时，历史取证（并调用专用 probe 落结构化证据，若在位）
   if [ -n "$PATH_ARG" ]; then
     while IFS= read -r ln; do
       [ -n "$ln" ] || continue
-      sha="${ln%% *}"; subj="${ln#* }"; hits=$((hits+1))
+      sha="${ln%% *}"; subj="${ln#* }"; hits=$((hits+1)); bytes=$((bytes+${#ln}))
       emit_row history path "$sha:$PATH_ARG" "[path] $(clip "$subj")"
     done < <(git -C "$ROOT" log --all --full-history --oneline -n "$LIMIT" -- "$PATH_ARG" 2>/dev/null)
     if [ ! -e "$ROOT/$PATH_ARG" ] && [ ! -e "$PATH_ARG" ]; then
@@ -150,15 +152,16 @@ sweep_history() {
       fi
     fi
   fi
-  emit_meta history "git log --all --full-history|--diff-filter=D|-S<kw>" 0 "$(( $(date +%s) - t0 ))" "$hits"
+  HISTORY_HITS=$hits; HISTORY_BYTES=$bytes; HISTORY_MS=$(( $(date +%s) - t0 ))
+  emit_meta history "git log --all --full-history|--diff-filter=D|-S<kw>" 0 "$HISTORY_MS" "$hits" "$bytes"
 }
 
 # ─── L-network：外部检索（命令可插拔，不硬编码搜索引擎）─────────────────
 sweep_network() {
-  local t0 cmd out rc hits=0 k
+  local t0 cmd out rc hits=0 bytes=0 k
   t0=$(date +%s)
   case "$NETWORK" in
-    off) emit_meta network "skipped(--network off)" 0 0 0; return 0 ;;
+    off) NETWORK_HITS=0; NETWORK_BYTES=0; NETWORK_MS=0; emit_meta network "skipped(--network off)" 0 0 0 0; return 0 ;;
     auto) cmd="${RESEARCH_NET_CMD:-}"
           if [ -z "$cmd" ] && [ -f "$ROOT/.research-sources.tsv" ]; then
             cmd="$(awk -F'\t' '$1=="net_cmd"{print $2; exit}' "$ROOT/.research-sources.tsv" 2>/dev/null)"
@@ -167,15 +170,17 @@ sweep_network() {
     *) cmd="$NETWORK" ;;
   esac
   if [ -z "$cmd" ]; then
-    emit_meta network "unconfigured" 0 "$(( $(date +%s) - t0 ))" 0
+    NETWORK_HITS=0; NETWORK_BYTES=0; NETWORK_MS=$(( $(date +%s) - t0 ))
+    emit_meta network "unconfigured" 0 "$NETWORK_MS" 0 0
     printf '[sweep] WARN network:unconfigured — 网络层未执行（勿在交付中称"已查网络"）。启用：--network "<cmd>" / RESEARCH_NET_CMD / 项目 .research-sources.tsv 的 net_cmd 行；约定输出 "URL<TAB>TITLE"\n' >&2
     return 0
   fi
   if [ "$DRY" -eq 1 ]; then
-    emit_meta network "DRY: $cmd" 0 0 0; return 0
+    NETWORK_HITS=0; NETWORK_BYTES=0; NETWORK_MS=0; emit_meta network "DRY: $cmd" 0 0 0 0; return 0
   fi
   for k in "${KWS[@]}"; do
     out="$(timeout "$TIMEOUT" bash -c "$cmd" _ "$k" 2>/dev/null)"; rc=$?
+    bytes=$((bytes+$(printf '%s' "$out" | wc -c)))
     [ "$rc" -eq 0 ] || { printf '[sweep] WARN network rc=%s kw=%s\n' "$rc" "$k" >&2; LAYER_FAIL=1; }
     while IFS= read -r line; do
       [ -n "$line" ] || continue
@@ -183,15 +188,16 @@ sweep_network() {
       emit_row network url "$(printf '%s' "$line" | cut -f1)" "[$k] $(clip "$(printf '%s' "$line" | cut -f2)")"
     done <<< "$out"
   done
-  emit_meta network "$cmd" 0 "$(( $(date +%s) - t0 ))" "$hits"
+  NETWORK_HITS=$hits; NETWORK_BYTES=$bytes; NETWORK_MS=$(( $(date +%s) - t0 ))
+  emit_meta network "$cmd" 0 "$NETWORK_MS" "$hits" "$bytes"
 }
 
 # ─── L-corpus：项目声明语料 ─────────────────────────────────────────────
 sweep_corpus() {
-  local t0 hits=0 d k ln loc rem
+  local t0 hits=0 bytes=0 d k ln loc rem
   t0=$(date +%s)
   if [ "${#CORPUS_DIRS[@]}" -eq 0 ]; then
-    emit_meta corpus "skipped(no --corpus)" 0 0 0; return 0
+    CORPUS_HITS=0; CORPUS_BYTES=0; CORPUS_MS=0; emit_meta corpus "skipped(no --corpus)" 0 0 0 0; return 0
   fi
   for d in "${CORPUS_DIRS[@]}"; do
     [ -d "$d" ] || { printf '[sweep] WARN corpus 目录不存在: %s\n' "$d" >&2; LAYER_FAIL=1; continue; }
@@ -199,17 +205,30 @@ sweep_corpus() {
       while IFS= read -r ln; do
         [ -n "$ln" ] || continue
         loc="${ln%%:*}"; rem="${ln#*:}"; rem="${rem%%:*}"
-        hits=$((hits+1)); emit_row corpus match "${loc}:${rem}" "[$k] $(clip "${ln#*:*:}")"
+        hits=$((hits+1)); bytes=$((bytes+${#ln})); emit_row corpus match "${loc}:${rem}" "[$k] $(clip "${ln#*:*:}")"
       done < <(grep -rnI --fixed-strings -m "$LIMIT" -- "$k" "$d" 2>/dev/null | head -n "$LIMIT")
     done
   done
-  emit_meta corpus "grep -rnF <keywords> <corpus>" 0 "$(( $(date +%s) - t0 ))" "$hits"
+  CORPUS_HITS=$hits; CORPUS_BYTES=$bytes; CORPUS_MS=$(( $(date +%s) - t0 ))
+  emit_meta corpus "grep -rnF <keywords> <corpus>" 0 "$CORPUS_MS" "$hits" "$bytes"
 }
 
 sweep_local
 sweep_history
 sweep_network
 sweep_corpus
+
+# 数据量 sidecar（机器实测，供 F4 硬门；与 META 同源，不可自报）
+if [ -n "$PLAN_DIR" ] && [ "$DRY" -eq 0 ]; then
+  VJSON="$PLAN_DIR/research-volume.json"
+  printf '{"local":{"hits":%s,"bytes":%s,"ms":%s},"history":{"hits":%s,"bytes":%s,"ms":%s},"network":{"hits":%s,"bytes":%s,"ms":%s},"corpus":{"hits":%s,"bytes":%s,"ms":%s},"ts":"%s"}\n' \
+    "${LOCAL_HITS:-0}" "${LOCAL_BYTES:-0}" "${LOCAL_MS:-0}" \
+    "${HISTORY_HITS:-0}" "${HISTORY_BYTES:-0}" "${HISTORY_MS:-0}" \
+    "${NETWORK_HITS:-0}" "${NETWORK_BYTES:-0}" "${NETWORK_MS:-0}" \
+    "${CORPUS_HITS:-0}" "${CORPUS_BYTES:-0}" "${CORPUS_MS:-0}" \
+    "$(now_iso)" > "$VJSON"
+  printf '[sweep] volume -> %s\n' "$VJSON" >&2
+fi
 
 # ─── 输出 ───────────────────────────────────────────────────────────────
 cat "$TMP_TSV"

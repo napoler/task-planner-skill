@@ -112,5 +112,15 @@ else
 fi
 
 
+# SW-09 数据量 sidecar：META 第 7 列为字节，且 research-volume.json 合法
+bash "$SWEEP" --keywords "garbage" --root "$REPO" --plan-dir "$PD" >"$ROOT/vol.out" 2>/dev/null
+if awk -F'\t' '$1=="META" && NF>=7 {f=1} END{exit !f}' "$ROOT/vol.out" \
+   && python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));assert set(["local","history","network","corpus"]) <= set(d)' "$PD/research-volume.json" >/dev/null 2>&1; then
+  ok 09 "META 含 bytes 列 + research-volume.json 合法（F4 数据源）"
+else
+  bad 09 "数据量 sidecar 缺失或 META 列数不足"
+fi
+
+
 printf 'Total: %d PASS=%d FAIL=%d SKIP=%d\n' "$((PASS+FAIL+SKIP))" "$PASS" "$FAIL" "$SKIP"
 exit $((FAIL > 0))

@@ -408,11 +408,13 @@ _check_f2_groups(root_groups, "root_cause")
 if not f2_triggered:
     print("[research-gate] SKIP F2: 无重复失败组（trigger/root_cause 各自分组均 < 2）")
 
-# ─── F4 网络调研配额（97.9.4，2026-12-01 task-research-sweep）─────────────
-# 口径（用户裁决）：真实耗时不可机器测量，唯可判的是「条目配比」——
-# 网络可达时 research[].source 中网络来源（http(s):// 或 net:）占比 ≥50%。
-# 网络不可达须持 evidence_faces(target=network,status=UNREACHABLE) 证据，堵「假称没网」。
+# ─── F4 网络调研配额（97.9.4，2026-12-01；2026-12-02 优化：数据量硬门+时间校验）─────
+# 口径（用户裁决 2026-12-02）：时间自报可造假，故**数据量（字节）为硬门**——
+# 由 research-sweep.sh 的 research-volume.json 机器实测（与 META 同源，不可自报）；
+# 时间占比仅作一致性校验：与数据量占比偏差 >20pp → WARN（提示"看了很多但没产出"/"刷短结果"）。
+# sidecar 缺失时回退到 research[] 条目计数（向后兼容历史计划）。
 NET_RATIO_MIN = 0.5
+VOL_DRIFT_MAX = 0.20
 
 
 def _is_net_source(s):
@@ -422,15 +424,36 @@ def _is_net_source(s):
 
 sourced = [r for r in research if str(r.get("source") or "").strip()]
 net_n = sum(1 for r in sourced if _is_net_source(r.get("source")))
-if len(sourced) < 3:
-    print(f"[research-gate] SKIP F4: 调研条目仅 {len(sourced)} 条（<3），不判网络配比")
-    f4_status = "SKIP"
-elif net_n / len(sourced) >= NET_RATIO_MIN:
-    f4_status = f"PASS({net_n}/{len(sourced)})"
-    print(f"[research-gate] PASS F4: 网络来源 {net_n}/{len(sourced)} ≥50%")
-else:
+
+_vol = {}
+_vpath = os.path.join(plan_dir, "research-volume.json")
+if os.path.isfile(_vpath):
+    try:
+        _vol = json.load(open(_vpath, encoding="utf-8"))
+    except Exception as exc:
+        print(f"[research-gate] WARN F4: research-volume.json 解析失败（{exc}），回退条目计数")
+
+
+def _v(layer, key):
+    try:
+        return float((_vol.get(layer) or {}).get(key) or 0)
+    except Exception:
+        return 0.0
+
+
+_layers = ("local", "history", "network", "corpus")
+data_total = sum(_v(l, "bytes") for l in _layers)
+data_net = _v("network", "bytes")
+time_total = sum(_v(l, "ms") for l in _layers)
+time_net = _v("network", "ms")
+ratio_data = (data_net / data_total) if data_total > 0 else None
+ratio_time = (time_net / time_total) if time_total > 0 else None
+ratio_entries = (net_n / len(sourced)) if sourced else None
+
+
+def _offline_evidenced():
     # 离线豁免须是"真探针证据"：不只 target/status，还要有 A3 同级最小形状
-    # （face=availability + method + anchor 的 rc/ts/scope/out_sha），防空壳伪造（审计 P1-4）。
+    # （face=availability + method + anchor 的 rc/ts/scope/out_sha），防空壳伪造。
     def _probe_shaped(x):
         if not isinstance(x, dict) or x.get("face") != "availability":
             return False
@@ -440,15 +463,38 @@ else:
             return False
         a = str(x.get("anchor") or "")
         return all(k in a for k in ("rc=", "ts=", "scope=", "out_sha="))
+    return [x for x in (doc.get("evidence_faces") or []) if _probe_shaped(x)]
 
-    offline = [x for x in (doc.get("evidence_faces") or []) if _probe_shaped(x)]
-    if offline:
+
+if ratio_data is not None:
+    if ratio_data >= NET_RATIO_MIN:
+        f4_status = f"PASS(data {data_net:.0f}/{data_total:.0f}B)"
+        print(f"[research-gate] PASS F4: 网络数据量 {data_net:.0f}/{data_total:.0f} 字节 ≥50%")
+    elif _offline_evidenced():
         f4_status = "PASS(offline-evidenced)"
         print("[research-gate] PASS F4: 网络不可达已持 probe 证据（UNREACHABLE），豁免网络配比")
     else:
-        f4_status = f"FAIL({net_n}/{len(sourced)})"
-        fail("F4", f"网络调研不足：research[] 中网络来源 {net_n}/{len(sourced)} < 50%；"
-                   "网络允许时应至少一半走网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据")
+        f4_status = f"FAIL(data {ratio_data:.0%})"
+        fail("F4", f"网络数据量不足：{data_net:.0f}/{data_total:.0f} 字节 < 50%；"
+                   "网络允许时应至少一半调研来自网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据")
+elif len(sourced) < 3:
+    print(f"[research-gate] SKIP F4: 无 volume sidecar 且调研条目仅 {len(sourced)} 条（<3），不判网络配比")
+    f4_status = "SKIP"
+elif ratio_entries >= NET_RATIO_MIN:
+    f4_status = f"PASS(entries {net_n}/{len(sourced)})"
+    print(f"[research-gate] PASS F4: 网络来源 {net_n}/{len(sourced)} ≥50%（无 volume，回退条目计数）")
+elif _offline_evidenced():
+    f4_status = "PASS(offline-evidenced)"
+    print("[research-gate] PASS F4: 网络不可达已持 probe 证据（UNREACHABLE），豁免网络配比")
+else:
+    f4_status = f"FAIL(entries {net_n}/{len(sourced)})"
+    fail("F4", f"网络调研不足：research[] 中网络来源 {net_n}/{len(sourced)} < 50%；"
+               "网络允许时应至少一半走网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据")
+
+# 时间/数据量一致性（不阻断；偏差过大提示"耗时不产出"或"短结果刷量"）
+if ratio_data is not None and ratio_time is not None and abs(ratio_time - ratio_data) > VOL_DRIFT_MAX:
+    print(f"[research-gate] WARN F4: 时间占比 {ratio_time:.0%} 与数据量占比 {ratio_data:.0%} 偏差 >20pp；"
+          "请在 decisions 说明（如网络多为短事实/长文阅读耗时）")
 
 # ─── F5 本地语料消费（97.9.5）────────────────────────────────────────────
 # 声明面 = 项目根 .source-registry.tsv（Rule 115，开放标签，机制零写死目录）。
@@ -471,7 +517,18 @@ def _project_root():
 
 _proj = _project_root()
 _reg = os.path.join(_proj, ".source-registry.tsv") if _proj else ""
-corpus_refs = sum(1 for r in sourced if str(r.get("source") or "").strip().lower().startswith("corpus:"))
+# 去重覆盖率（2026-12-02 优化）：统计"被引用的不同语料文件数"，
+# 反复引同一本不再凑数（旧口径=条目计数，10 条同书即可过关）。
+_corpus_set = set()
+for r in sourced:
+    src = str(r.get("source") or "").strip()
+    if src.lower().startswith("corpus:"):
+        path = src[len("corpus:"):].strip()
+        # 去掉行号后缀 :N / :N:M，保留文件路径
+        path = re.sub(r":\d+(?::\d+)?$", "", path)
+        if path:
+            _corpus_set.add(path)
+corpus_distinct = len(_corpus_set)
 if not _reg or not os.path.isfile(_reg):
     print("[research-gate] SKIP F5: 无 .source-registry.tsv（未声明本地参考语料）")
     f5_status = "SKIP"
@@ -488,11 +545,11 @@ else:
     else:
         min_refs = int(os.environ.get("RESEARCH_CORPUS_MIN_REFS", "0") or 0)
         if min_refs <= 0:
-            # 小语料可满足性：阈值不得超过声明总数（n_decl=5 时旧式 max(10,1) 永不可达=系统性误伤）
+            # 覆盖率下限：max(10, 5%)，且不得超过声明总数（小语料可满足）
             min_refs = max(1, min(n_decl, max(10, (n_decl * 5 + 99) // 100)))
-        if corpus_refs >= min_refs:
-            f5_status = f"PASS({corpus_refs}/{n_decl})"
-            print(f"[research-gate] PASS F5: 语料引用 {corpus_refs} ≥ 阈值 {min_refs}（声明 {n_decl} 条）")
+        if corpus_distinct >= min_refs:
+            f5_status = f"PASS(distinct {corpus_distinct}/{n_decl})"
+            print(f"[research-gate] PASS F5: 语料去重覆盖 {corpus_distinct} 种 ≥ 阈值 {min_refs}（声明 {n_decl} 条）")
             _ledger = False
             for _fn in ("progress.md", "findings.md", "delivery-summary.md"):
                 _fp = os.path.join(plan_dir, _fn)
@@ -506,9 +563,9 @@ else:
             if not _ledger:
                 print("[research-gate] WARN F5: 未见「语料消费台账」节（建议记引用清单与未用理由）")
         else:
-            f5_status = f"FAIL({corpus_refs}/{n_decl})"
-            fail("F5", f"本地语料消费不足：声明 {n_decl} 条，research[] 中 corpus: 引用仅 {corpus_refs}（阈值 {min_refs}）；"
-                       "参考语料必须实际消费，不能只声明")
+            f5_status = f"FAIL(distinct {corpus_distinct}/{n_decl})"
+            fail("F5", f"本地语料覆盖不足：声明 {n_decl} 种，去重后被引用仅 {corpus_distinct} 种（阈值 {min_refs}）；"
+                       "同一语料重复引用不计，参考语料必须实际覆盖")
 
 # ─── F6 通道多样性（WARN，不阻断）────────────────────────────────────────
 def _src_kind(s):
