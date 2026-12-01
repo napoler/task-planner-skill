@@ -2,14 +2,14 @@
 # Progress: task-authority-ledger-20261202
 
 - task_id: `task-authority-ledger-20261202`
-- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:06Z
+- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:09Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P0 | complete |  |
 | P1 | complete |  |
-| P2 | in_progress |  |
+| P2 | complete |  |
 | P3 | in_progress |  |
 | P4 | in_progress |  |
 | P5 | in_progress |  |
@@ -54,7 +54,7 @@
 | smoke.sh 全例 | mktemp 夹具 | 4/4 PASS | SMOKE PASS 4/4 | pass |
 
 ### Phase 2: authority/ 目录初始化与本会话首批入库（含 web3.0 定位）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T18:58:36Z
 - Actions taken:
   - 初始化 authority/ 并把本会话 #1-#4 原话按主题入库（explicit/positioning/decision）
