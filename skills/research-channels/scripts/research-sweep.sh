@@ -20,6 +20,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 die() { printf '[sweep] ERROR: %s\n' "$*" >&2; exit 2; }
 now_iso() { date -u +%Y-%m-%dT%H:%M:%SZ; }
+# 毫秒时钟（GNU date 支持 %3N；否则回退到秒*1000，保证单位仍是 ms）
+now_ms() { date +%s%3N 2>/dev/null || echo $(( $(date +%s) * 1000 )); }
 
 KWS_RAW=""; ROOT=""; PATH_ARG=""; NETWORK="auto"; LIMIT=20; TIMEOUT=30
 PLAN_DIR=""; EMIT=0; JSON_OUT=""; DRY=0
@@ -70,7 +72,7 @@ clip() { printf '%s' "$1" | cut -c1-160 | tr -d '\r\n\t'; }
 # ─── L-local：当前文件系统 ───────────────────────────────────────────────
 sweep_local() {
   local t0 hits=0 bytes=0 k out loc rem ln txt tool
-  t0=$(date +%s)
+  t0=$(now_ms)
   tool="grep"
   command -v rg >/dev/null 2>&1 && tool="rg"
   for k in "${KWS[@]}"; do
@@ -89,16 +91,16 @@ sweep_local() {
       emit_row local match "${loc}:${rem}" "[$k] $(clip "$txt")"
     done <<< "$out"
   done
-  LOCAL_HITS=$hits; LOCAL_BYTES=$bytes; LOCAL_MS=$(( $(date +%s) - t0 ))
+  LOCAL_HITS=$hits; LOCAL_BYTES=$bytes; LOCAL_MS=$(( $(now_ms) - t0 ))
   emit_meta local "$tool -n -F <keywords> $ROOT" 0 "$LOCAL_MS" "$hits" "$bytes"
 }
 
 # ─── L-history：Git 历史（含删除面与 pickaxe）───────────────────────────
 sweep_history() {
   local t0 hits=0 bytes=0 k sha ln subj
-  t0=$(date +%s)
+  t0=$(now_ms)
   if ! git -C "$ROOT" rev-parse --git-dir >/dev/null 2>&1; then
-    HISTORY_HITS=0; HISTORY_BYTES=0; HISTORY_MS=$(( $(date +%s) - t0 ))
+    HISTORY_HITS=0; HISTORY_BYTES=0; HISTORY_MS=$(( $(now_ms) - t0 ))
     emit_meta history "git-unavailable" 1 "$HISTORY_MS" 0 0
     printf '[sweep] WARN history:git-unavailable — %s 不是 git 工作树，历史层未执行\n' "$ROOT" >&2
     LAYER_FAIL=1; return 0
@@ -152,14 +154,14 @@ sweep_history() {
       fi
     fi
   fi
-  HISTORY_HITS=$hits; HISTORY_BYTES=$bytes; HISTORY_MS=$(( $(date +%s) - t0 ))
+  HISTORY_HITS=$hits; HISTORY_BYTES=$bytes; HISTORY_MS=$(( $(now_ms) - t0 ))
   emit_meta history "git log --all --full-history|--diff-filter=D|-S<kw>" 0 "$HISTORY_MS" "$hits" "$bytes"
 }
 
 # ─── L-network：外部检索（命令可插拔，不硬编码搜索引擎）─────────────────
 sweep_network() {
   local t0 cmd out rc hits=0 bytes=0 k
-  t0=$(date +%s)
+  t0=$(now_ms)
   case "$NETWORK" in
     off) NETWORK_HITS=0; NETWORK_BYTES=0; NETWORK_MS=0; emit_meta network "skipped(--network off)" 0 0 0 0; return 0 ;;
     auto) cmd="${RESEARCH_NET_CMD:-}"
@@ -170,7 +172,7 @@ sweep_network() {
     *) cmd="$NETWORK" ;;
   esac
   if [ -z "$cmd" ]; then
-    NETWORK_HITS=0; NETWORK_BYTES=0; NETWORK_MS=$(( $(date +%s) - t0 ))
+    NETWORK_HITS=0; NETWORK_BYTES=0; NETWORK_MS=$(( $(now_ms) - t0 ))
     emit_meta network "unconfigured" 0 "$NETWORK_MS" 0 0
     printf '[sweep] WARN network:unconfigured — 网络层未执行（勿在交付中称"已查网络"）。启用：--network "<cmd>" / RESEARCH_NET_CMD / 项目 .research-sources.tsv 的 net_cmd 行；约定输出 "URL<TAB>TITLE"\n' >&2
     return 0
@@ -188,14 +190,14 @@ sweep_network() {
       emit_row network url "$(printf '%s' "$line" | cut -f1)" "[$k] $(clip "$(printf '%s' "$line" | cut -f2)")"
     done <<< "$out"
   done
-  NETWORK_HITS=$hits; NETWORK_BYTES=$bytes; NETWORK_MS=$(( $(date +%s) - t0 ))
+  NETWORK_HITS=$hits; NETWORK_BYTES=$bytes; NETWORK_MS=$(( $(now_ms) - t0 ))
   emit_meta network "$cmd" 0 "$NETWORK_MS" "$hits" "$bytes"
 }
 
 # ─── L-corpus：项目声明语料 ─────────────────────────────────────────────
 sweep_corpus() {
   local t0 hits=0 bytes=0 d k ln loc rem
-  t0=$(date +%s)
+  t0=$(now_ms)
   if [ "${#CORPUS_DIRS[@]}" -eq 0 ]; then
     CORPUS_HITS=0; CORPUS_BYTES=0; CORPUS_MS=0; emit_meta corpus "skipped(no --corpus)" 0 0 0 0; return 0
   fi
@@ -209,7 +211,7 @@ sweep_corpus() {
       done < <(grep -rnI --fixed-strings -m "$LIMIT" -- "$k" "$d" 2>/dev/null | head -n "$LIMIT")
     done
   done
-  CORPUS_HITS=$hits; CORPUS_BYTES=$bytes; CORPUS_MS=$(( $(date +%s) - t0 ))
+  CORPUS_HITS=$hits; CORPUS_BYTES=$bytes; CORPUS_MS=$(( $(now_ms) - t0 ))
   emit_meta corpus "grep -rnF <keywords> <corpus>" 0 "$CORPUS_MS" "$hits" "$bytes"
 }
 
