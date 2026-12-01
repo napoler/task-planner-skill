@@ -2,7 +2,7 @@
 # Findings: task-authority-ledger-20261202
 
 - task_id: `task-authority-ledger-20261202`
-- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:00:35Z
+- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:06Z
 
 ## Requirements
 - 建立仓库级权威母目录 authority/：写入修改须经用户严格授权；解决问题时可读取该目录纠正偏移。

@@ -2,13 +2,13 @@
 # Progress: task-authority-ledger-20261202
 
 - task_id: `task-authority-ledger-20261202`
-- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:00:35Z
+- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:06Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P0 | complete |  |
-| P1 | in_progress |  |
+| P1 | complete |  |
 | P2 | in_progress |  |
 | P3 | in_progress |  |
 | P4 | in_progress |  |
@@ -42,7 +42,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 1: authorityctl CLI 与 config 实现
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T18:58:34Z
 - Actions taken:
   - 实现 authorityctl.py（10 子命令）+ config.json + protocol.md；quote fail-closed/64KB 滚动/manifest 防篡改
