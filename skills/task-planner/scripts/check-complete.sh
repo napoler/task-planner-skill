@@ -660,6 +660,7 @@ check_scope_porcelain "$PLAN_FILE" || {
     lr_gate="$SKILL_ROOT/scripts/check-lean-refine.sh"
     if [ -f "$lr_gate" ] && ! l0_gate_open "LEAN-REFINE GATE (Rule 124 收尾精简——L0 thin 无交付步骤面)"; then
         lr_mode="${TASK_PLANNER_LEAN_REFINE_ENFORCE:-warn}"
+        case "$lr_mode" in warn|enforce) ;; *) printf '[lean-refine-gate] ⚠ 非法档位 %s，回退 warn\n' "$lr_mode" >&2; lr_mode=warn ;; esac
         if ! bash "$lr_gate" "$PLAN_DIR_GUESS" "--$lr_mode"; then
             printf '[plan] LEAN-REFINE GATE FAILED (Rule 124: 适用但无报告且无 SKIP 登记，见 check-lean-refine.sh)\n' >&2
             exit 1

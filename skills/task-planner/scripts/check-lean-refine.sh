@@ -78,7 +78,7 @@ except Exception:
 joined = '\n'.join(texts)
 # [2026-12-02 gatefix] 原正则 `lean-refine … SKIP` 会把「测试结果里提到 SKIP」误判为已登记；
 #   收紧为显式登记形态：`lean-refine SKIP:` / `[lean-refine] … SKIP`（冒号或方括号标记）。
-if re.search(r'lean-refine[^\n]{0,40}SKIP\s*[:：]', joined, re.I) or re.search(r'\[lean-refine\][^\n]{0,40}SKIP', joined, re.I):
+if re.search(r'lean-refine[^\n]{0,40}SKIP\s*[:：]', joined, re.I) or re.search(r'\[lean-refine\][^\n]{0,40}SKIP\s*[:：]', joined, re.I):
     print('PASS-SKIP|存在显式 SKIP 登记')
     raise SystemExit(0)
 

@@ -26,9 +26,10 @@ RULES_IDX="$SKILL_ROOT/references/critical-rules.md"
 SKILL_MD="$SKILL_ROOT/SKILL.md"
 PLAN_CONST="$SCRIPT_DIR/plan-constants.sh"
 
-pass=0; fail=0
+pass=0; fail=0; skip=0
 ok() { pass=$((pass+1)); printf '%s PASS %s\n' "$1" "$2"; }
 ng() { fail=$((fail+1)); printf '%s FAIL %s\n' "$1" "$2"; }
+sk() { skip=$((skip+1)); printf '%s SKIP %s\n' "$1" "$2"; }
 chk() { local tag="$1" label="$2" cmd="$3"; if eval "$cmd" >/dev/null 2>&1; then ok "$tag" "$label"; else ng "$tag" "$label"; fi; }
 
 chk "LR-01" "lean-refine/SKILL.md 存在且 name=lean-refine" "test -f '$LEAN/SKILL.md' && grep -q '^name: lean-refine$' '$LEAN/SKILL.md'"
@@ -40,7 +41,11 @@ chk "LR-06" "Rule 124 在 part05+索引，索引头 1-124" "grep -q '^#### Rule 
 chk "LR-07" "SKILL.md 交付前步骤含 Rule 124 + lean-refine" "grep -q 'Rule 124' '$SKILL_MD' && grep -q 'lean-refine' '$SKILL_MD'"
 chk "LR-08" "planctl.py 收尾清理表含「精简」行" "grep -q '\"精简\", \"新增重复/死代码/双源真相' '$SCRIPT_DIR/planctl.py'"
 chk "LR-09" "task_plan 模板收尾清理表含「精简」行" "grep -q '^| 精简 | 新增重复/死代码/双源真相' '$SKILL_ROOT/templates/task_plan.md'"
-chk "LR-10" "demo 报告存在且含等价证据（仓库形态；部署位无 examples 则跳过）" "{ [ ! -d '$REPO_ROOT/examples/lean-refine-demo' ] || { test -f '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md' && grep -q '等价证据' '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md'; }; }"
+if [ -d "$REPO_ROOT/examples/lean-refine-demo" ]; then
+  chk "LR-10" "demo 报告存在且含等价证据" "test -f '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md' && grep -q '等价证据' '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md'"
+else
+  sk "LR-10" "部署位无 examples 目录（仓库专属，跳过）"
+fi
 chk "LR-11" "PLAN_EPOCH_MAX=124 且无 1-123 残留" "grep -q '^PLAN_EPOCH_MAX=124$' '$PLAN_CONST' && ! grep -q '1-123' '$SKILL_MD'"
 chk "LR-12" "路由登记含 lean-refine（mapping+coverage）" "grep -q 'lean-refine' '$SKILL_ROOT/../plan-template-kit/references/template-mapping.md' && grep -q 'lean-refine' '$SKILL_ROOT/../task-dispatch/references/agent-coverage.md'"
 
@@ -48,7 +53,11 @@ chk "LR-12" "路由登记含 lean-refine（mapping+coverage）" "grep -q 'lean-r
 GATE="$SCRIPT_DIR/check-lean-refine.sh"
 chk "LR-13" "check-lean-refine.sh 存在且可解析" "test -f '$GATE' && bash -n '$GATE'"
 chk "LR-14" "运行时 SKILL.md（薄壳/源）含交付前步骤 + Rule 124" "grep -q '交付前必要步骤' '$SKILL_MD' && grep -q 'Rule 124' '$SKILL_MD'"
-chk "LR-20" "生成器含 DELIVERY_BLOCK 且三模板均注入（仓库形态；部署位无 canonical 则跳过）" "{ [ ! -d '$REPO_ROOT/examples/lean-refine-demo' ] || { grep -q '^DELIVERY_BLOCK=' '$REPO_ROOT/skills/task-planner/lib/install-stub.sh' && [ \"\$(grep -c '\\\${DELIVERY_BLOCK}' '$REPO_ROOT/skills/task-planner/lib/install-stub.sh')\" -ge 3 ]; }; }"
+if [ -d "$REPO_ROOT/examples/lean-refine-demo" ]; then
+  chk "LR-20" "生成器含 DELIVERY_BLOCK 且三模板均注入" "grep -q '^DELIVERY_BLOCK=' '$REPO_ROOT/skills/task-planner/lib/install-stub.sh' && [ \"\$(grep -c '\\\${DELIVERY_BLOCK}' '$REPO_ROOT/skills/task-planner/lib/install-stub.sh')\" -ge 3 ]"
+else
+  sk "LR-20" "部署位无 canonical 生成器（仓库专属，跳过）"
+fi
 
 _fx="$(mktemp -d "${TMPDIR:-/tmp}/lr-gate.XXXXXX")"
 mkdir -p "$_fx/p1"
@@ -84,7 +93,7 @@ else
 fi
 mkdir -p "$_fx/p3"
 cat > "$_fx/p3/plan-state.json" <<'JSON'
-{"plan_tier":"standard","execution_lane":"L2","scope_boundary":{"enabled":true,"include":["src/a.py"]},"actions":[{"id":"A1","text":"lean-refine.sh 四态：MISSING rc0 / SKIP rc0"}],"decisions":[]}
+{"plan_tier":"standard","execution_lane":"L2","scope_boundary":{"enabled":true,"include":["src/a.py"]},"actions":[{"id":"A1","text":"[lean-refine] 四态：MISSING rc0 / SKIP rc0"}],"decisions":[]}
 JSON
 _out="$(bash "$GATE" "$_fx/p3" --warn 2>&1)"
 if printf '%s' "$_out" | grep -q 'MISSING'; then
@@ -94,5 +103,5 @@ else
 fi
 rm -rf "$_fx"
 
-printf '\n[selftest-lean-refine] Total: %d PASS=%d FAIL=%d\n' "$((pass+fail))" "$pass" "$fail"
+printf '\n[selftest-lean-refine] Total: %d PASS=%d FAIL=%d SKIP=%d\n' "$((pass+fail+skip))" "$pass" "$fail" "$skip"
 [ "$fail" -eq 0 ]
