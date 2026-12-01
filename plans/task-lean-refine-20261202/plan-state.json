@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:39:19Z",
+  "updated_at": "2026-12-01T18:40:39Z",
   "requirements": [
     {
       "id": "R1",
@@ -651,7 +651,7 @@
     {
       "id": "A7",
       "phase": "P3",
-      "text": "[CR] round1 APPROVED（Code Reviewer 独立审查 bea4d834/4183c788；0 blocking；2 nit：示例路径与过期注释已修 0f1a111f，selftest 12/12 复跑）",
+      "text": "CR APPROVED（round1，Code Reviewer 独立审查 bea4d834/4183c788；0 blocking；2 nit：示例路径与过期注释已修 0f1a111f，selftest 12/12 复跑）",
       "at": "2026-12-01T18:39:19Z"
     }
   ],
