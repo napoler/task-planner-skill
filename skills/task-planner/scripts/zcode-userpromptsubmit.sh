@@ -42,6 +42,53 @@ UPS_SID="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
 UPS_SID="$(printf '%s' "$UPS_SID" | tr -cd 'a-zA-Z0-9' | head -c 40)"
 # [2026-09-13 task-v068 CR P2-3] 全非法字符剥空时防裸空串(如 sid 纯 '-' 输入): 补 default 兜底
 [ -z "$UPS_SID" ] && UPS_SID="default"
+
+# ─── [2026-12-01 task-git-wip-prompt-20261201] 在途快照（每轮节流留档）──────────
+# What: 每轮用户输入前，若工作树有脏改动且距该会话 wip 分支最后一次快照 ≥600 秒，
+#   则用 branch-snapshot 把整树零侵入快照到 wip/carryover/<YYYYMMDD>-<sid8> 临时分支
+#   （不改 HEAD/index/工作树），并在注入内容末尾追加一行留档提示。
+# Why: 既有快照触发点只有 SessionStart，会话进行中的改动仍可能只留工作树，关窗即丢
+#   （drift 判定 MAJOR 残余窗口）。用户 2026-12-01 裁决「无风险基础操作必须做」：每轮留
+#   一次快照，按时间节流避免每轮刷提交噪音。
+# 约束: fail-open —— 无 git / 非仓库 / 非脏树 / 超时 / 调用失败一律静默跳过，不阻断、
+#   不改变既有输出语义；快照调用用 timeout 3 秒封顶，hook 保持快速。
+# 根解析: 先沿用 sessionstart 的向上找 plans/（≤10 层）口径；纯代码仓无 plans/ 时回退
+#   git 顶层（快照本身无风险，不因目录形态漏做）。
+_carryover_note=""
+if command -v git >/dev/null 2>&1; then
+  _co_scripts="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  _co_dir="$CWD"; _co_root=""; _co_i=0
+  while [ "$_co_i" -lt 10 ]; do
+    if [ -d "$_co_dir/plans" ]; then _co_root="$_co_dir"; break; fi
+    _co_next="$(cd "$_co_dir/.." 2>/dev/null && pwd)" || break
+    [ "$_co_next" = "$_co_dir" ] && break
+    _co_dir="$_co_next"; _co_i=$(( _co_i + 1 ))
+  done
+  [ -z "$_co_root" ] && _co_root="$(git -C "$CWD" rev-parse --show-toplevel 2>/dev/null || true)"
+  if [ -n "$_co_root" ] && [ -f "$_co_scripts/git-baseline.sh" ]; then
+    _co_br="wip/carryover/$(date +%Y%m%d)-$(printf '%s' "$UPS_SID" | cut -c1-8)"
+    # 节流：该分支最后一次提交时间距今 <600 秒 → 跳过（分支不存在视为 0，即不节流）
+    _co_last="$(git -C "$_co_root" log -1 --format=%ct "refs/heads/$_co_br" 2>/dev/null || true)"
+    case "$_co_last" in ''|*[!0-9]*) _co_last=0 ;; esac
+    _co_now="$(date +%s)"
+    if [ $(( _co_now - _co_last )) -ge 600 ]; then
+      _co_dirty="$(git -C "$_co_root" status --porcelain -uall 2>/dev/null | wc -l | tr -d ' ')"
+      case "$_co_dirty" in ''|*[!0-9]*) _co_dirty=0 ;; esac
+      if [ "$_co_dirty" -ge 1 ]; then
+        _co_snap="$(timeout 3 bash "$_co_scripts/git-baseline.sh" branch-snapshot --all \
+          --branch "$_co_br" --label "prompt" --repo "$_co_root" 2>/dev/null)" || _co_snap=""
+        case "$_co_snap" in
+          *BRANCH*)
+            _co_bline="$(printf '%s\n' "$_co_snap" | grep -m1 '\[git-snapshot\] BRANCH')"
+            _co_bsha="$(printf '%s' "$_co_bline" | sed -n 's/.*sha=\([0-9a-f][0-9a-f]*\).*/\1/p')"
+            _carryover_note="[git-carryover] 已在临时分支留档：$_co_br sha=${_co_bsha:-}" ;;
+        esac
+      fi
+    fi
+  fi
+  unset -v _co_scripts _co_dir _co_root _co_i _co_next _co_br _co_last _co_now _co_dirty _co_snap _co_bline _co_bsha
+fi
+
 plan=""
 RESOLVER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/resolve-plan-dir.sh"
 [ -f "$RESOLVER" ] && plan="$(bash "$RESOLVER" "$CWD" "$UPS_SID" 2>/dev/null || true)"
@@ -49,14 +96,22 @@ if [ -z "$plan" ] && [ ! -f "$RESOLVER" ] && [ -d "$CWD/plans" ]; then
   plan="$(ls -t "$CWD"/plans/*/task_plan.md 2>/dev/null | head -1)"
 fi
 [ -z "$plan" ] && [ -f "$CWD/task_plan.md" ] && plan="$CWD/task_plan.md"
-[ -z "$plan" ] && exit 0
+# [2026-12-01 task-git-wip-prompt-20261201] 在途快照独立于活跃计划：无计划/过期/完结时仍输出留档提示
+_emit_carryover_only() {
+  if [ -n "${_carryover_note:-}" ]; then
+    printf '{"additionalContext": %s}\n' "$(printf '%s' "$_carryover_note" | jq -Rs .)"
+  fi
+  exit 0
+}
+
+[ -z "$plan" ] && _emit_carryover_only
 
 now="$(date +%s)"
 mt="$(stat -c %Y "$plan" 2>/dev/null || echo "$now")"
-[ $(( now - mt )) -gt 86400 ] && exit 0
+[ $(( now - mt )) -gt 86400 ] && _emit_carryover_only
 
 # ─── 完结计划静默 ────────────────────────────────────────────────────────────
-grep -qiE 'outcome: *(COMPLETE|BLOCKED)' "$plan" 2>/dev/null && exit 0
+grep -qiE 'outcome: *(COMPLETE|BLOCKED)' "$plan" 2>/dev/null && _emit_carryover_only
 
 plan_dir="$(dirname "$plan")"
 attest_file="$plan_dir/.plan-attestation"
@@ -80,6 +135,8 @@ if [ -f "$attest_file" ]; then
     # 原行为: 处置句仅"重跑 attest 重新锁定;若否 → STOP 报告"，未要求重锁前登记纠正/让步，
     #         用户可借"重规划"名义静默重锁被篡改计划（篡改信号无登记门禁）。
     msg="[PLAN TAMPERED] ⚠️ task_plan.md 与锁定哈希不符(文件在获批后被修改)。已拒绝注入计划内容。处置:若是你自己重规划了计划 → 重跑 bash $SKILL_ROOT/attest-plan.sh \"$plan\" 重新锁定（重锁前置：Decisions Made 须已登记本次纠正/让步编号——无登记的重锁视为篡改信号，应立即 STOP 报告用户，Rule 51.7）；若否 → 立即 STOP 并向用户报告计划被篡改。"
+    [ -n "${_carryover_note:-}" ] && msg="${msg}
+${_carryover_note}"
     printf '{"additionalContext": %s}\n' "$(printf '%s' "$msg" | jq -Rs .)"
     exit 0
   fi
@@ -512,6 +569,9 @@ ${out}"
 # 纠正块置顶（先于计划回放，确保模型先处理用户纠正再读计划）
 [ -n "$correction_msg" ] && out="${correction_msg}
 ${out}"
+# [2026-12-01 task-git-wip-prompt-20261201] 在途留档提示：追加到末尾，不抢占纠正/计划复诵。
+[ -n "${_carryover_note:-}" ] && out="${out}${out:+
+}${_carryover_note}"
 [ -z "$out" ] && exit 0
 printf '{"additionalContext": %s}\n' "$(printf '%s' "$out" | jq -Rs .)"
 exit 0

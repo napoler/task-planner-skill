@@ -328,6 +328,65 @@ PY
   fi
 }
 
+# ── T13 UserPromptSubmit 在途快照：600s 节流 + 快照前进 ──────────────────────
+# [2026-12-01 task-git-wip-prompt-20261201] 验收：脏树+旧 wip 分支 → 第一次 UPS 产出新快照；
+#   立即第二次 UPS → 节流命中，分支 sha 不变；hook fail-open（退出码 0）且输出含 git-carryover。
+{
+  B="$(mk_fixture t13)"
+  UPS="$SCRIPT_DIR/zcode-userpromptsubmit.sh"
+  if [ -f "$UPS" ]; then
+    mkdir -p "$B/repo/plans"
+    mv "$B/plan" "$B/repo/plans/px"
+    printf 'base\n' > "$B/repo/plans/px/notes.md"
+    git -C "$B/repo" add -A >/dev/null 2>&1
+    git -C "$B/repo" commit -qm "add plan" >/dev/null 2>&1
+
+    # 造脏改动（UPS 只在有脏树时快照）
+    printf 'dirty\n' > "$B/repo/plans/px/notes.md"
+    printf 'untracked\n' > "$B/repo/untracked.txt"
+
+    # 伪造 700 秒前的 wip 分支提交：先建分支，再 commit-tree 以旧时间重写 tip
+    T13_SID="t13testsess01"
+    T13_SID8="$(printf '%s' "$T13_SID" | cut -c1-8)"
+    T13_BR="wip/carryover/$(date +%Y%m%d)-${T13_SID8}"
+    run bash "$GB" branch-snapshot --all --branch "$T13_BR" --repo "$B/repo"
+    if [ "$RC" -eq 0 ] && git -C "$B/repo" rev-parse --verify --quiet "refs/heads/$T13_BR" >/dev/null; then
+      T13_OLD_SHA="$(git -C "$B/repo" rev-parse "refs/heads/$T13_BR")"
+      T13_TREE="$(git -C "$B/repo" rev-parse "$T13_BR^{tree}")"
+      T13_PARENT="$(git -C "$B/repo" rev-parse "$T13_OLD_SHA")"
+      T13_OLD_EPOCH="$(( $(date +%s) - 700 ))"
+      T13_AGED_SHA="$(GIT_AUTHOR_DATE="@${T13_OLD_EPOCH} +0000" GIT_COMMITTER_DATE="@${T13_OLD_EPOCH} +0000" \
+        git -C "$B/repo" commit-tree "$T13_TREE" -p "$T13_PARENT" -m "wip-snapshot aged seed")"
+      git -C "$B/repo" update-ref "refs/heads/$T13_BR" "$T13_AGED_SHA"
+
+      # 第一次运行：应前进（分支 tip 变新）且退出码 0，输出含 git-carryover
+      OUT1="$(cd "$B/repo" && printf '%s\n' "{\"session_id\":\"$T13_SID\",\"cwd\":\"$B/repo\"}" | bash "$UPS" 2>&1)"
+      RC1=$?
+      T13_SHA1="$(git -C "$B/repo" rev-parse "refs/heads/$T13_BR")"
+
+      # 第二次运行：600s 节流命中，sha 不变
+      OUT2="$(cd "$B/repo" && printf '%s\n' "{\"session_id\":\"$T13_SID\",\"cwd\":\"$B/repo\"}" | bash "$UPS" 2>&1)"
+      RC2=$?
+      T13_SHA2="$(git -C "$B/repo" rev-parse "refs/heads/$T13_BR")"
+
+      if [ "$RC1" -eq 0 ] && [ "$RC2" -eq 0 ] \
+         && [ "$T13_SHA1" != "$T13_AGED_SHA" ] \
+         && [ "$T13_SHA2" = "$T13_SHA1" ] \
+         && printf '%s' "$OUT1" | grep -q 'git-carryover'; then
+        ok "T13 UPS 在途快照：首次前进+输出含 git-carryover，二次 600s 节流 sha 不变"
+      else
+        OUT="rc1=$RC1 rc2=$RC2 aged=$T13_AGED_SHA sha1=$T13_SHA1 sha2=$T13_SHA2"$'\n'"out1=$OUT1"$'\n'"out2=$OUT2"
+        bad "T13 UPS 在途快照：首次前进+输出含 git-carryover，二次 600s 节流 sha 不变"
+      fi
+    else
+      OUT="seed rc=$RC"
+      bad "T13 UPS 在途快照：首次前进+输出含 git-carryover，二次 600s 节流 sha 不变 (seed failed)"
+    fi
+  else
+    bad "T13 UPS 在途快照：首次前进+输出含 git-carryover，二次 600s 节流 sha 不变 (missing UPS script)"
+  fi
+}
+
 # ── T6 清理由 trap 负责；此处校验夹具在 /tmp 下 ───────────────────────────────
 {
   case "$T" in
