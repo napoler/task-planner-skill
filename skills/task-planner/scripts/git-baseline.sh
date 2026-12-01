@@ -234,10 +234,10 @@ fi
 EXCLUDE_PATHSPECS=()
 case "$plan_dir" in
   "$repo")
-    EXCLUDE_PATHSPECS+=(':(exclude).git-baseline.json' ':(exclude).git-baseline-report.md' ':(exclude).diff-manifest.json' ':(exclude).history/**' ':(exclude).spec-final.json' ':(exclude).spec-baseline.json') ;;
+    EXCLUDE_PATHSPECS+=(':(exclude).git-baseline.json' ':(exclude).git-baseline-report.md' ':(exclude).diff-manifest.json' ':(exclude).history' ':(exclude).history/**' ':(exclude).attest-cache' ':(exclude).attest-cache/**' ':(exclude).spec-final.json' ':(exclude).spec-baseline.json') ;;
   "$repo"/*)
     rel_plan="${plan_dir#$repo/}"
-    EXCLUDE_PATHSPECS+=(":(exclude)${rel_plan}/.git-baseline.json" ":(exclude)${rel_plan}/.git-baseline-report.md" ":(exclude)${rel_plan}/.diff-manifest.json" ":(exclude)${rel_plan}/.history/**" ":(exclude)${rel_plan}/.spec-final.json" ":(exclude)${rel_plan}/.spec-baseline.json")
+    EXCLUDE_PATHSPECS+=(":(exclude)${rel_plan}/.git-baseline.json" ":(exclude)${rel_plan}/.git-baseline-report.md" ":(exclude)${rel_plan}/.diff-manifest.json" ":(exclude)${rel_plan}/.history" ":(exclude)${rel_plan}/.history/**" ":(exclude)${rel_plan}/.attest-cache" ":(exclude)${rel_plan}/.attest-cache/**" ":(exclude)${rel_plan}/.spec-final.json" ":(exclude)${rel_plan}/.spec-baseline.json")
     case "$rel_plan" in
       plans/*) EXCLUDE_PATHSPECS+=(':(exclude)plans/INDEX.md') ;;
     esac ;;
