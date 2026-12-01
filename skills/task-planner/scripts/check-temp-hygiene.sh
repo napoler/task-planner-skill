@@ -110,6 +110,11 @@ check_doc_file() {
     printf '%s' "$line" | grep -qF '[fixture]' && continue
     printf '%s' "$line" | grep -qF '[test]' && continue
     printf '%s' "$line" | grep -qF '[tmp-ok]' && continue
+    # d) 规则/判据/示例行豁免：表格中的目标/VC/规范/示例行，或禁止性条文本身提到 tmp
+    printf '%s' "$line" | grep -qE '^\|[[:space:]]*(G|VC|SPEC-|OE|R)[0-9A-Za-z_-]*[[:space:]]*\|' && continue
+    printf '%s' "$line" | grep -qE '禁止|不得|不允许|不要|只允许' && continue
+    # e) 工具自指/输出示例行豁免：描述 check-temp-hygiene 行为的行不是违规落点
+    printf '%s' "$line" | grep -qE 'temp-hygiene|check-temp-hygiene' && continue
     add_fail "carrier: ${f}:${lineno}: $(printf '%s' "$line" | head -c 160)"
   done < "$f"
 }
