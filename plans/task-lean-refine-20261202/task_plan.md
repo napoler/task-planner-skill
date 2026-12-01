@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:27:39Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:28:46Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -19,7 +19,7 @@ schema_version: 1
 | id | type | text | vc | tags |
 |---|---|---|---|---|
 | R1 | 目标 | 新建一个专门 skill：在「不降低任何已有实现」前提下精简结果、消除多余冗余，降低屎山代码产出风险 | VC1, VC2 |  |
-| R2 | 目标 | 把该步骤接入 task-planner 执行流程：任务大体完成/创作完成后、提交前做质量审查，清理垃圾代码与低质产出 | VC4, VC5 |  |
+| R2 | 目标 | 把该步骤接入 task-planner 执行流程：任务大体完成/创作完成后、提交前做质量审查，清理垃圾代码与低质产出 | VC4, VC5, VC6 |  |
 | R3 | 手段 | 精细实现：分类学完整、功能等价证据链、产出可审查报告实物 | VC2, VC3 |  |
 
 ## Goals（目标单元）
@@ -48,7 +48,7 @@ schema_version: 1
 | requirement | vcs |
 |---|---|
 | R1 | VC1, VC2 |
-| R2 | VC4, VC5 |
+| R2 | VC4, VC5, VC6 |
 | R3 | VC2, VC3 |
 ## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）
 | 工序 | 缺陷面 | 修复点 | VC |
