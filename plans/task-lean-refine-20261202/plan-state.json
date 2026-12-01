@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:19:25Z",
+  "updated_at": "2026-12-01T18:27:39Z",
   "requirements": [
     {
       "id": "R1",
@@ -747,7 +747,7 @@
   ],
   "s_units": [
     {
-      "id": "S0.1",
+      "id": "S1",
       "phase": "P0",
       "name": "重叠技能/接线点侦查",
       "executor": "executor",
@@ -762,7 +762,7 @@
       ]
     },
     {
-      "id": "S0.2",
+      "id": "S2",
       "phase": "P0",
       "name": "demo before 前半",
       "executor": "executor",
@@ -775,7 +775,7 @@
       "escort_skills": []
     },
     {
-      "id": "S0.3",
+      "id": "S3",
       "phase": "P0",
       "name": "demo before 后半",
       "executor": "executor",
@@ -788,7 +788,7 @@
       "escort_skills": []
     },
     {
-      "id": "S0.4",
+      "id": "S4",
       "phase": "P0",
       "name": "demo 入口与报告",
       "executor": "executor",
@@ -801,7 +801,7 @@
       "escort_skills": []
     },
     {
-      "id": "S0.5",
+      "id": "S5",
       "phase": "P0",
       "name": "demo after 前半",
       "executor": "executor",
@@ -814,7 +814,7 @@
       "escort_skills": []
     },
     {
-      "id": "S0.6",
+      "id": "S6",
       "phase": "P0",
       "name": "demo after 后半",
       "executor": "executor",
@@ -827,7 +827,7 @@
       "escort_skills": []
     },
     {
-      "id": "S0.7",
+      "id": "S7",
       "phase": "P0",
       "name": "demo after 入口",
       "executor": "executor",
@@ -840,7 +840,7 @@
       "escort_skills": []
     },
     {
-      "id": "S1.1",
+      "id": "S8",
       "phase": "P1",
       "name": "技能入口",
       "executor": "executor",
@@ -855,7 +855,7 @@
       ]
     },
     {
-      "id": "S1.2",
+      "id": "S9",
       "phase": "P1",
       "name": "分类学与协议",
       "executor": "executor",
@@ -868,7 +868,7 @@
       "escort_skills": []
     },
     {
-      "id": "S1.3",
+      "id": "S10",
       "phase": "P1",
       "name": "报告模板",
       "executor": "executor",
@@ -881,7 +881,7 @@
       "escort_skills": []
     },
     {
-      "id": "S2.1",
+      "id": "S11",
       "phase": "P2",
       "name": "Rule 124 与索引",
       "executor": "executor",
@@ -894,7 +894,7 @@
       "escort_skills": []
     },
     {
-      "id": "S2.2",
+      "id": "S12",
       "phase": "P2",
       "name": "纪元常量与 EN 断言",
       "executor": "executor",
@@ -907,7 +907,7 @@
       "escort_skills": []
     },
     {
-      "id": "S2.3",
+      "id": "S13",
       "phase": "P2",
       "name": "R121 断言与注册表",
       "executor": "executor",
@@ -920,7 +920,7 @@
       "escort_skills": []
     },
     {
-      "id": "S2.4",
+      "id": "S14",
       "phase": "P2",
       "name": "交付前步骤与渲染表",
       "executor": "executor",
@@ -933,7 +933,7 @@
       "escort_skills": []
     },
     {
-      "id": "S2.5",
+      "id": "S15",
       "phase": "P2",
       "name": "模板与计数",
       "executor": "executor",
@@ -946,7 +946,7 @@
       "escort_skills": []
     },
     {
-      "id": "S2.6",
+      "id": "S16",
       "phase": "P2",
       "name": "模板映射",
       "executor": "executor",
@@ -959,7 +959,7 @@
       "escort_skills": []
     },
     {
-      "id": "S2.7",
+      "id": "S17",
       "phase": "P2",
       "name": "执行体覆盖与守护",
       "executor": "executor",
@@ -972,7 +972,7 @@
       "escort_skills": []
     },
     {
-      "id": "S3.1",
+      "id": "S18",
       "phase": "P3",
       "name": "全量回归",
       "executor": "executor",
@@ -987,7 +987,7 @@
       ]
     },
     {
-      "id": "S3.2",
+      "id": "S19",
       "phase": "P3",
       "name": "合并与收尾",
       "executor": "executor",
