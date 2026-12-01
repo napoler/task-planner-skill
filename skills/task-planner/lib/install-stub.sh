@@ -59,6 +59,12 @@ TOP0_BLOCK='## TOP0 第一原则（Rule 121 编码行为六原则 — 排序优�
 > 冲突仲裁：本六原则与任何其它规则冲突时，**以本六原则为准**；唯一例外=用户当前显式指令（P0-1）与安全红线（§五）。规则编号 121 只作索引锚，排序以本区块为准。
 > 完整规则见 `${TASK_PLANNER_ROOT}/references/critical-rules.md`（TOP0 区块）。'
 
+METHOD_BLOCK='## 方法论引导（加载即生效，遇事先过再动手）
+- **第一性原理·终态先行**：先写"解决后的可观察结果"；写文档/过指标/加门都是手段，不是终态。
+- **根因+核心冲突（5 Whys/TOC）**：只认一个主断点，连问为什么到不可再分；其余归副作用，禁到处撒网改。
+- **TRIZ 矛盾分离**：两难（保内容 vs 达指标、加载链 vs 新文档）先找分离原理，禁取舍式删除。
+- 反演/预演失败、可证伪验证与判例 → `${TASK_PLANNER_ROOT}/references/methodology.md` §加载面引导'
+
 # Per-tool SKILL.md frontmatter template generator
 generate_stub_skill_md() {
   local tool_name="$1"
@@ -89,6 +95,7 @@ user-invocable: true
 > 本薄壳只声明 Claude Code 平台特定的 hook 配置 + 路径解析契约。
 
 ${TOP0_BLOCK}
+${METHOD_BLOCK}
 ${ENGINE_BLOCK}
 
 ## Hooks（Claude Code settings.json 风格）
@@ -166,6 +173,7 @@ model: opus
 > 本薄壳只声明 ZCode 平台特定的 hook 配置（通过 SKILL.md frontmatter）。
 
 ${TOP0_BLOCK}
+${METHOD_BLOCK}
 ${ENGINE_BLOCK}
 
 ## 内容引用
@@ -228,6 +236,7 @@ model: opus
 > 本薄壳通过 SKILL.md frontmatter hooks 块声明 ${tool_name} 平台特定的 hook 配置。
 
 ${TOP0_BLOCK}
+${METHOD_BLOCK}
 ${ENGINE_BLOCK}
 
 ## 内容引用
