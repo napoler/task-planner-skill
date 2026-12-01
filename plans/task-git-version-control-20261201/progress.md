@@ -2,7 +2,7 @@
 # Progress: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:04:59Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:08:13Z
 
 ## Phase 状态
 | id | status | tags |
@@ -11,7 +11,7 @@
 | P1 | complete |  |
 | P2 | complete |  |
 | P3 | complete |  |
-| P4 | in_progress |  |
+| P4 | complete |  |
 
 ## Goals（证据锚）
 - [goal:G1] git log: 3e93078a/05f6923f/d3161de9/6654b832/23b4a649；tags task/task-git-version-control-20261201/001..004
@@ -89,7 +89,7 @@
 | run-selftests.sh --fresh（独占） | master@f20362ec | 0 FAIL | 130 PASS / 0 FAIL | pass |
 
 ### Phase 4: 无风险分支记录（wip branch-snapshot + carryover 两段化）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-11-30T23:43:56Z
 - Actions taken:
   - 存量残留已落临时分支：branch-snapshot --all → wip/carryover/20261201-all @344c28df（13 文件）+ tag carryover/20261201-all；执行前后 .git/index 与 HEAD sha 不变（immutable=YES）

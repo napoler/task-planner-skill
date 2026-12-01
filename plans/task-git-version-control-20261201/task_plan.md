@@ -2,7 +2,7 @@
 # Task Plan: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:04:59Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:08:13Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -48,7 +48,7 @@ schema_version: 1
 | P1 | complete | S3, S4, S5, S6 | VC1, VC8 | 存量分批提交 | 2026-11-30T21:55:15Z |  |
 | P2 | complete | S7, S8, S9, S10, S11, S12 | VC2, VC3, VC4, VC5, VC8 | 机制固化 | 2026-11-30T22:07:17Z |  |
 | P3 | complete | S13, S14, S15, S16 | VC6, VC7 | 实弹验证/回归/合并/部署 | 2026-11-30T22:20:35Z |  |
-| P4 | in_progress | S17, S18, S19, S20, S21, S22 | VC9, VC10, VC11 | 无风险分支记录（wip branch-snapshot + carryover 两段化） | 2026-11-30T23:43:56Z |  |
+| P4 | complete | S17, S18, S19, S20, S21, S22 | VC9, VC10, VC11 | 无风险分支记录（wip branch-snapshot + carryover 两段化） | 2026-11-30T23:43:56Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -175,7 +175,7 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 | S16 | [P3] 部署与实测（install.sh --no-backup + 部署位 diff=0 + 新会话实测） | executor | ~/.zcode/skills/task-planner/** | diff -r 源 部署位 | 30min | (no edits) | 无 | - [parallel-group:no] | pending |
 
 ### Phase 4: 无风险分支记录（wip branch-snapshot + carryover 两段化）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-11-30T23:43:56Z
 - **Executor:** general-coder、executor
 - [x] V-4.1: VC9（Phase 4 验证契约映射）
@@ -235,9 +235,6 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 |---|---|---|
 | allow | skills/task-planner/scripts/git-baseline.sh, skills/task-planner/scripts/planctl.py, skills/task-planner/scripts/plan-commit.sh, skills/task-planner/scripts/selftest-git-commit.sh, skills/task-planner/scripts/zcode-sessionstart.sh, skills/task-planner/config.json, skills/task-planner/references/plan-workflow-part02.md, skills/task-planner/references/todo-sync.md, skills/task-discipline/references/critical-rules-discipline-part05.md, skills/task-discipline/references/critical-rules-discipline-part08.md, README_zh.md, CONTRIBUTING_zh.md |  |
 | allow | skills/task-planner/scripts/selftest-git-commit.sh, README_zh.md, CONTRIBUTING_zh.md |  |
-
-## Current Phase
-Phase 4
 
 ## Next Step
 收尾：全量回归结果核对 + 部署对账 + 终验簿记提交
