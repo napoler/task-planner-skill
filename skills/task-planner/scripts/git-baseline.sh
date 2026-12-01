@@ -1667,8 +1667,10 @@ cmd_commit() {
     esac
     # [2026-12-01 task-temp-hygiene-memory-boundary-20261201] 临时产物不入任务提交（Rule 100.7）：
     # tmp/ 下任何路径 + 临时后缀文件（仓库内任意位置）一律跳过，防止污染 git log；count>0 时输出 SKIP-TEMP。
+    # 先统一去掉 ./ 前缀再判定，避免 ./tmp/x.tmp 漏判。
+    while [ "${fp#./}" != "$fp" ]; do fp="${fp#./}"; done
     case "$fp" in
-      tmp/*|*/tmp/*)
+      tmp/*|tmp)
         skip_temp_count=$((skip_temp_count + 1))
         [ -z "$skip_temp_sample" ] && skip_temp_sample="$fp"
         continue
@@ -1690,8 +1692,9 @@ cmd_commit() {
             */.history/*|.history/*|*/.attest-cache/*|.attest-cache/*|*/.git-baseline.json|.git-baseline.json|*/.git-baseline-report.md|.git-baseline-report.md|*/.diff-manifest.json|.diff-manifest.json) continue ;;
           esac
           # [2026-12-01 task-temp-hygiene-memory-boundary-20261201] 同 Rule 100.7：目录展开子项也过滤临时产物
+          while [ "${f#./}" != "$f" ]; do f="${f#./}"; done
           case "$f" in
-            tmp/*|*/tmp/*)
+            tmp/*|tmp)
               skip_temp_count=$((skip_temp_count + 1))
               [ -z "$skip_temp_sample" ] && skip_temp_sample="$f"
               continue

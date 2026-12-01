@@ -40,11 +40,11 @@ is_temp_basename() {
   return 1
 }
 
-# 路径是否在 tmp/ 下（相对仓库根或绝对路径中出现 /tmp/ 段）
+# 路径是否在仓库根 tmp/ 下（只认 repo-root 相对路径 tmp/ 前缀；不匹配 src/tmp/ 等任意层级）
 is_under_tmp() {
   local p="$1"
   case "$p" in
-    tmp/*|*/tmp/*|tmp) return 0 ;;
+    tmp/*|tmp) return 0 ;;
   esac
   return 1
 }
@@ -95,6 +95,8 @@ fi
 
 # ── 检查 2：固化载体面 ──────────────────────────────────────────────────────
 # 扫描 plan 文档中的“固化/交付/落盘/deliverable”行，若落点指向 tmp//tmp/trash/ 且无豁免标记则 FAIL。
+# 取舍：所有 Markdown 表格行（^[[:space:]]*|）一律不作为固化违规——表格多为目标/VC/规范/示例摘要，误报面大；
+# 仅正文陈述句（非表格行）触发，真实“固化到 tmp/...”仍 FAIL。自指/豁免标记额外保护。
 check_doc_file() {
   local f="$1"
   [ -f "$f" ] || return 0
@@ -102,18 +104,18 @@ check_doc_file() {
   local line
   while IFS= read -r line || [ -n "$line" ]; do
     lineno=$((lineno + 1))
-    # a) 固化/交付/落盘/deliverable
-    printf '%s' "$line" | grep -qE '固化|交付产物|交付物|落盘|deliverable' || continue
+    # a) 固化/交付/落盘/deliverable（大小写不敏感，避免 Deliverable: 漏报）
+    printf '%s' "$line" | grep -iqE '固化|交付产物|交付物|落盘|deliverable' || continue
     # b) tmp//tmp/trash/ 落点
     printf '%s' "$line" | grep -qE '(^|[^A-Za-z0-9_./-])(\./)?tmp/|/tmp/|(^|[^A-Za-z0-9_./-])trash/' || continue
     # c) 豁免标记
     printf '%s' "$line" | grep -qF '[fixture]' && continue
     printf '%s' "$line" | grep -qF '[test]' && continue
     printf '%s' "$line" | grep -qF '[tmp-ok]' && continue
-    # d) 规则/判据/示例行豁免：表格中的目标/VC/规范/示例行，或禁止性条文本身提到 tmp
-    printf '%s' "$line" | grep -qE '^\|[[:space:]]*(G|VC|SPEC-|OE|R)[0-9A-Za-z_-]*[[:space:]]*\|' && continue
+    # d) 所有表格行豁免：表格是摘要/判据/示例，误报面大；只检查正文陈述句
+    printf '%s' "$line" | grep -qE '^[[:space:]]*\|' && continue
+    # e) 禁止性条文/工具自指豁免
     printf '%s' "$line" | grep -qE '禁止|不得|不允许|不要|只允许' && continue
-    # e) 工具自指/输出示例行豁免：描述 check-temp-hygiene 行为的行不是违规落点
     printf '%s' "$line" | grep -qE 'temp-hygiene|check-temp-hygiene' && continue
     add_fail "carrier: ${f}:${lineno}: $(printf '%s' "$line" | head -c 160)"
   done < "$f"
@@ -122,6 +124,7 @@ check_doc_file() {
 check_doc_file "$PLAN_DIR/task_plan.md"
 check_doc_file "$PLAN_DIR/verification.md"
 check_doc_file "$PLAN_DIR/progress.md"
+check_doc_file "$PLAN_DIR/findings.md"
 
 # ── 输出 ────────────────────────────────────────────────────────────────────
 if [ "$fail_count" -gt 0 ]; then
