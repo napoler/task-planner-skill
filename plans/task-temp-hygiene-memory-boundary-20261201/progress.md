@@ -2,7 +2,7 @@
 # Progress: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T03:35:25Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T03:45:57Z
 
 ## Phase 状态
 | id | status | tags |
@@ -76,6 +76,7 @@
   - 修复检查 2 误报（规则/判据/示例/自指行豁免）合并 20a9ed36；历史已跟踪 .tmp 5 个脱管（9ea10eeb）；真实计划 check-temp-hygiene PASS
   - CR 双轮整改：表格行豁免/大小写/findings 扫描/仓库根 tmp 锚定/src/tmp 不误跳过/./ 归一化；合并 3bddbaa9；selftest-temp-hygiene 8/8
   - CR APPROVED（round2，独立审查 5211d408；round1 CHANGES_REQUESTED 已按 a2d63ede 整改）
+  - 回归修正：FD-05b 接受 /trash 根锚定（4fbf1330），file-disposal 8/8；rule-121 失败属并行会话纪元 123 改动，不在本任务范围
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -83,6 +84,7 @@
 |---|---|---|---|---|
 | selftest-temp-hygiene（含 T6 自指豁免） | master@20a9ed36 | 6/6 | PASS=6 FAIL=0 | pass |
 | selftest-temp-hygiene（T1-T8） | master@3bddbaa9 | 8/8 | PASS=8 FAIL=0 | pass |
+| 全量 run-selftests --fresh | master@3bddbaa9+4fbf1330 | 除并行会话规则纪元外 0 FAIL | 130/132 PASS；2 FAIL 均为并行会话 rule-121 纪元改动（非本任务）；file-disposal/temp-hygiene 单跑 8/8 | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |
