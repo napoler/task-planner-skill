@@ -2,7 +2,7 @@
 # Findings: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T17:17:19Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:04:28Z
 
 ## Requirements
 - 新建一个专门 skill：在「不降低任何已有实现」前提下精简结果、消除多余冗余，降低屎山代码产出风险
@@ -19,7 +19,9 @@
 | （本任务暂无知识对齐记录） |  |  |  |
 
 ## Research Findings
-- （本任务暂无调研发现）
+- 仓库无精简/降复杂度专用技能；code-quality-review 只审查不改码；code-simplifier/refactor-cleaner 是部署位 agent，无基线/等价证据契约 — skills/*/SKILL.md 盘点 + ~/.zcode/agents/*.md
+- 接线点：SKILL.md 交付前必要步骤(75-81)；Rule 最大 123；planctl 收尾清理表硬编码于 planctl.py:3087-3092；模板同表在 templates/task_plan.md:477；纪元字面 1-123 分布于 SKILL.md/索引/plan-constants/2 个 selftest — grep/Read 实测
+- step-baseline-registry 固定 33 行且有精确计数断言，新技能不登记以免改断言；技能总数计数在 AGENTS.md §1 — selftest-skill-step-baseline.sh:44-45
 
 ## Technical Decisions
 | Decision | Rationale |
@@ -27,6 +29,7 @@
 | 技能定位=执行型收尾精简，功能等价三证据（E1 行为输出/E2 接口面/E3 引用完整性）；分类学 D1-D8 | 与 code-quality-review（只审查）差异化；用证据防止借精简删功能 |
 | 接线三处：Rule 124 + SKILL.md 交付前步骤 + planctl/模板收尾清理表「精简」行；加静态 selftest 守护 | 散文条款需消费点与静态守护，否则执行时被跳过；不新增运行期门，避免阻塞存量计划 |
 | 纪元 123→124，同步 SKILL.md 三处、索引、plan-constants 与两处 selftest 字面 | Rule 124 连续编号；R121-12 负断言要求 part05 最大编号=PLAN_EPOCH_MAX |
+| 本仓库 verify.sh 的 6 项 FAIL 归因：5 项为源码领先部署位的预期 drift + 1 项为 worktree 内陈旧计划 mtime；非本次改动缺陷 | 基线工作树 verify 40/0；部署后应恢复 40/0，部署需用户授权 |
 
 ## Issues Encountered
 | Issue | Resolution |

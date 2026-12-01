@@ -2,7 +2,7 @@
 # Verification: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T17:17:19Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:04:28Z
 
 ## Goal (1 sentence)
 - 新技能 skills/lean-refine/（SKILL.md + references 分类学/协议/报告模板）
@@ -13,12 +13,12 @@
 ## Verification Contract（VC 状态与判据）
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
-| VC1 | pending | 新技能入口存在且 frontmatter name=lean-refine | test -f skills/lean-refine/SKILL.md && grep -q "^name: lean-refine" skills/lean-refine/SKILL.md |  |  |
-| VC2 | pending | D1-D8 八类冗余逐类有判定条件+证据要求 | grep -c "^### D[1-8]" skills/lean-refine/references/candidate-taxonomy.md |  |  |
-| VC3 | pending | 示例实物可审查：before/after 差异明确、报告含 before/after 指标与等价证据 | test -f examples/lean-refine-demo/reduction-report.md && grep -q "等价证据" examples/lean-refine-demo/reduction-report.md |  |  |
-| VC4 | pending | 新 Rule 编号连续且被 SKILL.md 与模板交叉引用 | grep -n "Lean Refine\｜降复杂度精简" skills/task-planner/SKILL.md |  |  |
-| VC5 | pending | 收尾步骤定位在质量审查后、提交前，含跳过条件与证据要求 | grep -n "收尾\｜提交前" skills/task-planner/SKILL.md ｜ grep -i "lean\｜精简" |  |  |
-| VC6 | pending | 回归 FAIL 数不高于改动前基线 | bash skills/task-planner/scripts/run-selftests.sh |  |  |
+| VC1 | pass | 新技能入口存在且 frontmatter name=lean-refine | test -f skills/lean-refine/SKILL.md && grep -q "^name: lean-refine" skills/lean-refine/SKILL.md |  |  |
+| VC2 | pass | D1-D8 八类冗余逐类有判定条件+证据要求 | grep -c "^### D[1-8]" skills/lean-refine/references/candidate-taxonomy.md |  |  |
+| VC3 | pass | 示例实物可审查：before/after 差异明确、报告含 before/after 指标与等价证据 | test -f examples/lean-refine-demo/reduction-report.md && grep -q "等价证据" examples/lean-refine-demo/reduction-report.md |  |  |
+| VC4 | pass | 新 Rule 编号连续且被 SKILL.md 与模板交叉引用 | grep -n "Lean Refine\｜降复杂度精简" skills/task-planner/SKILL.md |  |  |
+| VC5 | pass | 收尾步骤定位在质量审查后、提交前，含跳过条件与证据要求 | grep -n "收尾\｜提交前" skills/task-planner/SKILL.md ｜ grep -i "lean\｜精简" |  |  |
+| VC6 | pass | 回归 FAIL 数不高于改动前基线 | bash skills/task-planner/scripts/run-selftests.sh |  |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 

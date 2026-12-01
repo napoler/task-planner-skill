@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T17:17:19Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:04:28Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -41,8 +41,8 @@ schema_version: 1
 |---|---|---|---|---|---|---|
 | P0 | complete |  |  | 侦查与设计定稿（含产出物实物） |  |  |
 | P1 | complete |  |  | 新技能 lean-refine 内容落地 |  |  |
-| P2 | pending |  |  | task-planner 接线（Rule/SKILL/模板） |  |  |
-| P3 | pending |  |  | 回归、审查与收尾 |  |  |
+| P2 | complete |  |  | task-planner 接线（Rule/SKILL/模板） |  |  |
+| P3 | in_progress |  |  | 回归、审查与收尾 | 2026-12-01T17:17:29Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -86,13 +86,13 @@ schema_version: 1
 - **Executor:** -
 
 ### Phase 2: task-planner 接线（Rule/SKILL/模板）
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** -
 
 ### Phase 3: 回归、审查与收尾
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-01T17:17:29Z
 - **Executor:** -
 
 ## ⚠️ 执行范围限制
@@ -100,13 +100,25 @@ schema_version: 1
 |---|---|---|---|---|
 | true | skills/lean-refine/**, skills/task-planner/SKILL.md, skills/task-planner/references/**, skills/task-planner/templates/**, skills/task-planner/scripts/**, skills/plan-template-kit/**, skills/task-dispatch/**, examples/lean-refine-demo/**, plans/task-lean-refine-20261202/**, tmp/worktrees/task-lean-refine-20261202/** | skills/task-planner/review-library/** | plan+user | 2026-12-01T16:45:06Z |
 
+## Current Phase
+Phase 3
+
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
 |---|---|---|---|
 | 对齐 | 口径计数 / 冲突条款 / 行数快照 | 冲突锚 grep 无本任务新增命中 | progress `[align-final]` 行 |
 | 清理 | Skill 说明 Markdown 中的历史旁注 / 过期注 / 残留物；代码文件注释不在清理范围、受保护 | 本任务新增痕迹注为 0（代码注释不计入） | progress `[cleanup-final]` 行 |
+| 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| conflict_scan | safe |
+| isolation/worktree_path | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-lean-refine-20261202 |
+| branch | wt/task-lean-refine-20261202 |
+| merge_back | merged(4183c788) |
 
 ## 📊 FMEA 预演
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |
@@ -119,6 +131,12 @@ schema_version: 1
 | 技能定位=执行型收尾精简，功能等价三证据（E1 行为输出/E2 接口面/E3 引用完整性）；分类学 D1-D8 | 与 code-quality-review（只审查）差异化；用证据防止借精简删功能 |
 | 接线三处：Rule 124 + SKILL.md 交付前步骤 + planctl/模板收尾清理表「精简」行；加静态 selftest 守护 | 散文条款需消费点与静态守护，否则执行时被跳过；不新增运行期门，避免阻塞存量计划 |
 | 纪元 123→124，同步 SKILL.md 三处、索引、plan-constants 与两处 selftest 字面 | Rule 124 连续编号；R121-12 负断言要求 part05 最大编号=PLAN_EPOCH_MAX |
+| 本仓库 verify.sh 的 6 项 FAIL 归因：5 项为源码领先部署位的预期 drift + 1 项为 worktree 内陈旧计划 mtime；非本次改动缺陷 | 基线工作树 verify 40/0；部署后应恢复 40/0，部署需用户授权 |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| 新增 selftest-lean-refine.sh 未登记 selftest-registry.tsv，导致 registry/self-resolution/summary-readability 三测 FAIL | 1 | 追加 registry 行（含 dep_anchors），三测复跑全 PASS | 新增 selftest 的验收清单加入 registry 登记 |
 
 ## Goal: [一句话: 落地 Rule NN <规则名>（NN.1-NN.M 条款 + config 三档键 + 消费侧门控 + selftest 守护 + SKILL 联动），全量 selftest 0 FAIL 后合并回 master 并部署 3 实体位]
 

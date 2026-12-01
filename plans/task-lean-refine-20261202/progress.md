@@ -2,15 +2,15 @@
 # Progress: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T17:17:19Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:04:28Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P0 | complete |  |
 | P1 | complete |  |
-| P2 | pending |  |
-| P3 | pending |  |
+| P2 | complete |  |
+| P3 | in_progress |  |
 
 ## Goals（证据锚）
 - [goal:G1] skills/lean-refine/SKILL.md
@@ -51,7 +51,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: task-planner 接线（Rule/SKILL/模板）
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - Rule 124 + 索引 + plan-constants + 两处 selftest 纪元字面
@@ -65,8 +65,8 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 回归、审查与收尾
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-01T17:17:29Z
 - Actions taken:
   - 新增 selftest-lean-refine.sh 12 断言，单跑 + 受影响 selftest 全 PASS
 - Files created/modified:
@@ -74,7 +74,9 @@
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
-| （本任务暂无测试结果） |  |  |  |  |
+| selftest-lean-refine.sh | 12 断言 | 12 PASS | 12 PASS | pass |
+| run-selftests --fresh (首轮) | 全量 136 | FAIL 不高于基线 0 | 133 PASS / 3 FAIL（registry 级联） | fail |
+| selftest-registry/self-resolution/summary-readability（登记后） | 3 个失败用例 | 全 PASS | 全 PASS | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |
@@ -84,7 +86,7 @@
 ## Error Log
 | Timestamp | Error | Attempt | Resolution | Root Cause | Prevention | 触发命令/工具 |
 |---|---|---|---|---|---|---|
-| （本任务暂无错误记录） |  |  |  |  |  |  |
+| 2026-12-02T01:20:00Z | 新增 selftest-lean-refine.sh 未登记 selftest-registry.tsv，导致 registry/self-resolution/summary-readability 三测 FAIL | 1 | 追加 registry 行（含 dep_anchors），三测复跑全 PASS | registry 自守护要求每个 selftest-*.sh 有登记行 | 新增 selftest 的验收清单加入 registry 登记 |  |
 
 ## 5-Question Reboot Check
 | Question | Answer |

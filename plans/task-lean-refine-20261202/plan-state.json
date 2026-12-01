@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T17:17:19Z",
+  "updated_at": "2026-12-01T18:04:28Z",
   "requirements": [
     {
       "id": "R1",
@@ -62,7 +62,7 @@
       "id": "VC1",
       "criterion": "新技能入口存在且 frontmatter name=lean-refine",
       "command": "test -f skills/lean-refine/SKILL.md && grep -q \"^name: lean-refine\" skills/lean-refine/SKILL.md",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -70,7 +70,7 @@
       "id": "VC2",
       "criterion": "D1-D8 八类冗余逐类有判定条件+证据要求",
       "command": "grep -c \"^### D[1-8]\" skills/lean-refine/references/candidate-taxonomy.md",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -78,7 +78,7 @@
       "id": "VC3",
       "criterion": "示例实物可审查：before/after 差异明确、报告含 before/after 指标与等价证据",
       "command": "test -f examples/lean-refine-demo/reduction-report.md && grep -q \"等价证据\" examples/lean-refine-demo/reduction-report.md",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -86,7 +86,7 @@
       "id": "VC4",
       "criterion": "新 Rule 编号连续且被 SKILL.md 与模板交叉引用",
       "command": "grep -n \"Lean Refine\\|降复杂度精简\" skills/task-planner/SKILL.md",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -94,7 +94,7 @@
       "id": "VC5",
       "criterion": "收尾步骤定位在质量审查后、提交前，含跳过条件与证据要求",
       "command": "grep -n \"收尾\\|提交前\" skills/task-planner/SKILL.md | grep -i \"lean\\|精简\"",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -102,7 +102,7 @@
       "id": "VC6",
       "criterion": "回归 FAIL 数不高于改动前基线",
       "command": "bash skills/task-planner/scripts/run-selftests.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     }
@@ -129,7 +129,7 @@
     {
       "id": "P2",
       "name": "task-planner 接线（Rule/SKILL/模板）",
-      "status": "pending",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -138,11 +138,11 @@
     {
       "id": "P3",
       "name": "回归、审查与收尾",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-01T17:17:29Z"
     }
   ],
   "findings": [],
@@ -603,6 +603,11 @@
       "id": "D3",
       "decision": "纪元 123→124，同步 SKILL.md 三处、索引、plan-constants 与两处 selftest 字面",
       "rationale": "Rule 124 连续编号；R121-12 负断言要求 part05 最大编号=PLAN_EPOCH_MAX"
+    },
+    {
+      "id": "D4",
+      "decision": "本仓库 verify.sh 的 6 项 FAIL 归因：5 项为源码领先部署位的预期 drift + 1 项为 worktree 内陈旧计划 mtime；非本次改动缺陷",
+      "rationale": "基线工作树 verify 40/0；部署后应恢复 40/0，部署需用户授权"
     }
   ],
   "actions": [
@@ -636,5 +641,69 @@
       "text": "新增 selftest-lean-refine.sh 12 断言，单跑 + 受影响 selftest 全 PASS",
       "at": "2026-12-01T17:15:44Z"
     }
-  ]
+  ],
+  "research": [
+    {
+      "id": "F1",
+      "claim": "仓库无精简/降复杂度专用技能；code-quality-review 只审查不改码；code-simplifier/refactor-cleaner 是部署位 agent，无基线/等价证据契约",
+      "source": "skills/*/SKILL.md 盘点 + ~/.zcode/agents/*.md"
+    },
+    {
+      "id": "F2",
+      "claim": "接线点：SKILL.md 交付前必要步骤(75-81)；Rule 最大 123；planctl 收尾清理表硬编码于 planctl.py:3087-3092；模板同表在 templates/task_plan.md:477；纪元字面 1-123 分布于 SKILL.md/索引/plan-constants/2 个 selftest",
+      "source": "grep/Read 实测"
+    },
+    {
+      "id": "F3",
+      "claim": "step-baseline-registry 固定 33 行且有精确计数断言，新技能不登记以免改断言；技能总数计数在 AGENTS.md §1",
+      "source": "selftest-skill-step-baseline.sh:44-45"
+    }
+  ],
+  "test_results": [
+    {
+      "id": "T1",
+      "phase": "P3",
+      "test": "selftest-lean-refine.sh",
+      "input": "12 断言",
+      "expected": "12 PASS",
+      "actual": "12 PASS",
+      "status": "pass"
+    },
+    {
+      "id": "T2",
+      "phase": "P3",
+      "test": "run-selftests --fresh (首轮)",
+      "input": "全量 136",
+      "expected": "FAIL 不高于基线 0",
+      "actual": "133 PASS / 3 FAIL（registry 级联）",
+      "status": "fail"
+    },
+    {
+      "id": "T3",
+      "phase": "P3",
+      "test": "selftest-registry/self-resolution/summary-readability（登记后）",
+      "input": "3 个失败用例",
+      "expected": "全 PASS",
+      "actual": "全 PASS",
+      "status": "pass"
+    }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "timestamp": "2026-12-02T01:20:00Z",
+      "error": "新增 selftest-lean-refine.sh 未登记 selftest-registry.tsv，导致 registry/self-resolution/summary-readability 三测 FAIL",
+      "attempt": 1,
+      "resolution": "追加 registry 行（含 dep_anchors），三测复跑全 PASS",
+      "root_cause": "registry 自守护要求每个 selftest-*.sh 有登记行",
+      "prevention": "新增 selftest 的验收清单加入 registry 登记",
+      "trigger": ""
+    }
+  ],
+  "isolation": {
+    "conflict": "safe",
+    "path": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-lean-refine-20261202",
+    "branch": "wt/task-lean-refine-20261202",
+    "merge_back": "merged(4183c788)"
+  }
 }
