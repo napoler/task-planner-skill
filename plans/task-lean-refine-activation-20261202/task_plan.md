@@ -2,13 +2,13 @@
 # Task Plan: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:19:49Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:21:05Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-- scope_boundary: enabled include=skills/task-planner/lib/install-stub.sh,skills/task-planner/scripts/check-complete.sh,skills/task-planner/scripts/check-lean-refine.sh,skills/task-planner/scripts/selftest-lean-refine.sh,skills/task-planner/scripts/selftest-registry.tsv,skills/task-planner/SKILL.md,plans/task-lean-refine-activation-20261202/**,tmp/worktrees/task-lean-refine-activation-20261202/**,/home/terry/.zcode/skills/task-planner/SKILL.md,/home/terry/.zcode/skills/task-planner/scripts/check-lean-refine.sh exclude=skills/task-planner/review-library/**
+- scope_boundary: enabled include=skills/task-planner/install.sh,skills/task-planner/lib/install-stub.sh,skills/task-planner/scripts/check-complete.sh,skills/task-planner/scripts/check-lean-refine.sh,skills/task-planner/scripts/selftest-lean-refine.sh,skills/task-planner/scripts/selftest-registry.tsv,skills/task-planner/SKILL.md,plans/task-lean-refine-activation-20261202/**,tmp/worktrees/task-lean-refine-activation-20261202/**,/home/terry/.zcode/skills/task-planner/SKILL.md,/home/terry/.zcode/skills/task-planner/scripts/check-lean-refine.sh exclude=skills/task-planner/review-library/**
 
 ## 🎯 用户需求原文
 - **R1（目标）** 四个工具薄壳 SKILL.md（运行时加载面）必须包含 Rule 124 交付前精简步骤，端点不依赖碰巧读 references
@@ -114,7 +114,7 @@ schema_version: 1
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
-| true | skills/task-planner/lib/install-stub.sh, skills/task-planner/scripts/check-complete.sh, skills/task-planner/scripts/check-lean-refine.sh, skills/task-planner/scripts/selftest-lean-refine.sh, skills/task-planner/scripts/selftest-registry.tsv, skills/task-planner/SKILL.md, plans/task-lean-refine-activation-20261202/**, tmp/worktrees/task-lean-refine-activation-20261202/**, /home/terry/.zcode/skills/task-planner/SKILL.md, /home/terry/.zcode/skills/task-planner/scripts/check-lean-refine.sh | skills/task-planner/review-library/** | plan+user | 2026-12-01T20:10:47Z |
+| true | skills/task-planner/install.sh, skills/task-planner/lib/install-stub.sh, skills/task-planner/scripts/check-complete.sh, skills/task-planner/scripts/check-lean-refine.sh, skills/task-planner/scripts/selftest-lean-refine.sh, skills/task-planner/scripts/selftest-registry.tsv, skills/task-planner/SKILL.md, plans/task-lean-refine-activation-20261202/**, tmp/worktrees/task-lean-refine-activation-20261202/**, /home/terry/.zcode/skills/task-planner/SKILL.md, /home/terry/.zcode/skills/task-planner/scripts/check-lean-refine.sh | skills/task-planner/review-library/** | plan+user | 2026-12-01T20:21:05Z |
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
