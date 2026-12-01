@@ -2,7 +2,7 @@
 # Progress: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T03:45:57Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T03:48:09Z
 
 ## Phase 状态
 | id | status | tags |
@@ -94,7 +94,7 @@
 ## Error Log
 | Timestamp | Error | Attempt | Resolution | Root Cause | Prevention | 触发命令/工具 |
 |---|---|---|---|---|---|---|
-| （本任务暂无错误记录） |  |  |  |  |  |  |
+| 2026-12-01T11:15:00+08:00 | 首版 check-temp-hygiene 对规则/VC/示例表格行误报（count=14），且 T7/T8 夹具因 .gitignore tmp/ 未锚定误判 | 1 | 表格行全豁免+关键词 -i+补扫 findings；.gitignore 改 /tmp//trash；夹具强制 staged/根锚定；8/8 PASS | 检查器把“规则描述中的 tmp”当成违规落点，且 .gitignore 未锚定导致任意层级 tmp 被忽略（类别：规则自指误报+模式过宽） | 表格/自指行豁免规则锚定；tmp/trash 根锚定；selftest 覆盖 tracked/staged/src-tmp/表格四形态 | selftest-temp-hygiene + check-temp-hygiene 真实计划 |
 
 ## 5-Question Reboot Check
 | Question | Answer |
