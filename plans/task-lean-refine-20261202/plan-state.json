@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:58:50Z",
+  "updated_at": "2026-12-01T18:59:24Z",
   "requirements": [
     {
       "id": "R1",
@@ -629,6 +629,11 @@
       "id": "D4",
       "decision": "本仓库 verify.sh 的 6 项 FAIL 归因：5 项为源码领先部署位的预期 drift + 1 项为 worktree 内陈旧计划 mtime；非本次改动缺陷",
       "rationale": "基线工作树 verify 40/0；部署后应恢复 40/0，部署需用户授权（plans/task-lean-refine-20261202/lean-refine-report.md:1）"
+    },
+    {
+      "id": "D5",
+      "decision": "归档暂缓：archive-plan.sh 以 live-owner 守卫拒绝（本会话仍在途），按 Rule 81 不强移，会话结束后重跑归档",
+      "rationale": "守卫在途保护；计划已完成且 check-complete rc=0（plans/task-lean-refine-20261202/verification.md）"
     }
   ],
   "actions": [

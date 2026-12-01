@@ -2,7 +2,7 @@
 # Findings: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:58:50Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:59:24Z
 
 ## Requirements
 - 新建一个专门 skill：在「不降低任何已有实现」前提下精简结果、消除多余冗余，降低屎山代码产出风险
@@ -33,6 +33,7 @@
 | 接线三处：Rule 124 + SKILL.md 交付前步骤 + planctl/模板收尾清理表「精简」行；并新增静态 selftest 守护 | 散文条款需消费点与静态守护，否则执行时被跳过；采用文本+静态守护实现，对存量计划影响最小（skills/task-planner/SKILL.md:82） |
 | 纪元 123→124，同步 SKILL.md 三处、索引、plan-constants 与两处 selftest 字面 | Rule 124 连续编号；R121-12 负断言要求 part05 最大编号=PLAN_EPOCH_MAX（skills/task-planner/scripts/plan-constants.sh:17） |
 | 本仓库 verify.sh 的 6 项 FAIL 归因：5 项为源码领先部署位的预期 drift + 1 项为 worktree 内陈旧计划 mtime；非本次改动缺陷 | 基线工作树 verify 40/0；部署后应恢复 40/0，部署需用户授权（plans/task-lean-refine-20261202/lean-refine-report.md:1） |
+| 归档暂缓：archive-plan.sh 以 live-owner 守卫拒绝（本会话仍在途），按 Rule 81 不强移，会话结束后重跑归档 | 守卫在途保护；计划已完成且 check-complete rc=0（plans/task-lean-refine-20261202/verification.md） |
 
 ## Issues Encountered
 | Issue | Resolution |
