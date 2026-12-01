@@ -2,7 +2,7 @@
 # Progress: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:10:47Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:18:34Z
 
 ## Phase 状态
 | id | status | tags |
@@ -57,7 +57,8 @@
 - **Started:** 2026-12-01T19:31:49Z
 - **R 锚定**：R3 → VC2/VC4/VC5
 - Actions taken:
-  - （本任务暂无动作记录）
+  - CR APPROVED（round2，Code Reviewer 独立复审：原 blocker 已消除；warn/enforce 四档/selftest 形态全实测）
+  - [align] 三问：目标未变（R1-R3）/范围未扩（薄壳+门）/证据充分（137/137、verify 40/0、部署位四态）；[judge] 可交付
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -67,6 +68,8 @@
 | install.sh + verify.sh | 部署四位 | 40 pass / 0 fail | 40 pass / 0 fail | pass |
 | 部署位 check-lean-refine.sh 四态 | warn/enforce/有报告/纯文档 | MISSING rc0 / rc1 / PASS rc0 / SKIP rc0 | 全部符合 | pass |
 | 部署位 selftest-lean-refine（20 断言） | 部署位 | 20/20 | 20/20 | pass |
+| CR blocker 复现与修复 | [lean-refine] … SKIP 无冒号 / SKIP: | MISSING rc1 / PASS-skip rc0 | 符合 | pass |
+| 仓库/部署位 selftest | 20 断言 | 仓库 20/20；部署位 18 PASS/2 SKIP/0 FAIL | 符合 | pass |
 
 ### Phase 0: 诊断薄壳激活链
 - **Status:** complete

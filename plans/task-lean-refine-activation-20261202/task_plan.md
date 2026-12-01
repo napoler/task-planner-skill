@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:10:47Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T20:18:34Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -135,6 +135,7 @@ schema_version: 1
 |---|---|
 | 薄壳生成器注入 DELIVERY_BLOCK（三模板），不再依赖端点碰巧读 references | 部署位薄壳是运行时加载面（skills/task-planner/lib/install-stub.sh:68） |
 | 新增运行期门 check-lean-refine.sh，接入 check-complete，默认 warn、env 可 enforce | 规则必须有机器消费点；warn 默认避免误伤存量计划（skills/task-planner/scripts/check-complete.sh:660） |
+| 按 CR blocker 收紧方括号 SKIP 分支（同样要求冒号），env 档位非法回退 warn；仓库专属断言按形态计 SKIP | 审查实证可误放行（skills/task-planner/scripts/check-lean-refine.sh:81） |
 
 ## Goal: [一句话: 落地 Rule NN <规则名>（NN.1-NN.M 条款 + config 三档键 + 消费侧门控 + selftest 守护 + SKILL 联动），全量 selftest 0 FAIL 后合并回 master 并部署 3 实体位]
 
