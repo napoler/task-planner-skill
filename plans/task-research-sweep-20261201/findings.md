@@ -2,7 +2,7 @@
 # Findings: task-research-sweep-20261201
 
 - task_id: `task-research-sweep-20261201`
-- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T16:06:47Z
+- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T16:42:17Z
 
 ## Requirements
 - 禁止以目标文件/产出物当前不存在为由中止调研或声称任务不可达；必须先做 Git 历史取证并留下结构化证据
@@ -20,6 +20,7 @@
 
 ## Research Findings
 - 根因三处：research-channels L1-L5 无历史层；97.8.7 明文豁免裸文件不存在；A1-A8/F1-F2 无历史/配比/语料判据；另 history-miner.md:31 授权缺文档即降级 — skills/research-channels/SKILL.md:20-26; skills/task-discipline/references/critical-rules-discipline-part10.md:25; skills/task-planner/companion/agents/history-miner.md:31
+- 独立审查发现 4 项 P1（probe 伪证据/emit 静默/A9 一证多放行/F4 空壳与 F5 小语料）并全部修复 — skills/task-planner/scripts/git-history-probe.sh:68; skills/task-planner/scripts/check-availability-claims.sh:860; skills/task-planner/scripts/check-research-footing.sh:432
 
 ## Technical Decisions
 | Decision | Rationale |
@@ -33,7 +34,9 @@
 | （本任务暂无问题记录） |  |
 
 ## Resources
-- （本任务暂无资源引用）
+- skills/task-discipline/references/critical-rules-discipline-part10.md:18
+- skills/task-planner/references/critical-rules-part05.md:5
+- https://git-scm.com/docs/git-log
 
 ## Visual/Browser Findings
 - （本任务暂无多模态发现——未产生截图/PDF/网页证据）

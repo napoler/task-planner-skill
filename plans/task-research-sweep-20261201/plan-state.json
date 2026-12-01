@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T14:58:15Z",
-  "updated_at": "2026-12-01T16:06:47Z",
+  "updated_at": "2026-12-01T16:42:17Z",
   "requirements": [
     {
       "id": "R1",
@@ -82,7 +82,7 @@
     {
       "id": "P8",
       "name": "回归对账与合并",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -330,6 +330,11 @@
       "id": "RES-1",
       "claim": "根因三处：research-channels L1-L5 无历史层；97.8.7 明文豁免裸文件不存在；A1-A8/F1-F2 无历史/配比/语料判据；另 history-miner.md:31 授权缺文档即降级",
       "source": "skills/research-channels/SKILL.md:20-26; skills/task-discipline/references/critical-rules-discipline-part10.md:25; skills/task-planner/companion/agents/history-miner.md:31"
+    },
+    {
+      "id": "RES-2",
+      "claim": "独立审查发现 4 项 P1（probe 伪证据/emit 静默/A9 一证多放行/F4 空壳与 F5 小语料）并全部修复",
+      "source": "skills/task-planner/scripts/git-history-probe.sh:68; skills/task-planner/scripts/check-availability-claims.sh:860; skills/task-planner/scripts/check-research-footing.sh:432"
     }
   ],
   "actions": [
@@ -350,6 +355,12 @@
       "text": "方法论层 L4.5+执行期强化清单+网络/语料纪律；纪律层 97.8.8/97.9.4-97.9.6；关联面四点(task_plan 模板/history-miner/plan-history-recall/verification-gate)对齐",
       "phase": "",
       "at": "2026-12-01T15:28:05Z"
+    },
+    {
+      "id": "A-4",
+      "text": "部署授权后执行：install.sh 生成器(task-planner+task-discipline) + rsync 三技能(research-channels/verification-gate/plan-history-recall) 到五部署位；部署前 tar 备份 /tmp/deploy-backup-20261202T004030.tar.gz；部署位烟雾 14/14 与 8/8",
+      "phase": "",
+      "at": "2026-12-01T16:42:14Z"
     }
   ],
   "errors": [
@@ -452,6 +463,38 @@
       "actual": "Total: 135 PASS=135 FAIL=0",
       "phase": "",
       "input": ""
+    },
+    {
+      "id": "T-5",
+      "test": "checks on merged master",
+      "status": "PASS",
+      "expected": "A9 PASS / research-gate F1 PASS",
+      "actual": "A9 rc=0; F1=PASS F2/F4/F5/F6 SKIP",
+      "phase": "",
+      "input": ""
+    },
+    {
+      "id": "T-6",
+      "test": "verify.sh 部署后对账",
+      "status": "PASS 39/1→40/0",
+      "expected": "0 fail",
+      "actual": "39 pass/1 fail(doc-sync stale)→render 后 40 pass/0 fail",
+      "phase": "",
+      "input": ""
+    }
+  ],
+  "resources": [
+    {
+      "id": "RS-1",
+      "locator": "skills/task-discipline/references/critical-rules-discipline-part10.md:18"
+    },
+    {
+      "id": "RS-2",
+      "locator": "skills/task-planner/references/critical-rules-part05.md:5"
+    },
+    {
+      "id": "RS-3",
+      "locator": "https://git-scm.com/docs/git-log"
     }
   ]
 }

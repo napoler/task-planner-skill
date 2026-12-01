@@ -2,7 +2,7 @@
 # Task Plan: task-research-sweep-20261201
 
 - task_id: `task-research-sweep-20261201`
-- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T16:06:47Z
+- 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T16:42:17Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -35,7 +35,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P8 | in_progress |  |  | 回归对账与合并 | 2026-12-01T15:47:02Z |  |
+| P8 | complete |  |  | 回归对账与合并 | 2026-12-01T15:47:02Z |  |
 | P1 | complete |  |  | 环境与夹具(worktree/夹具仓) | 2026-12-01T15:46:51Z |  |
 | P2 | complete |  |  | 一键兜底 sweep 工具 | 2026-12-01T15:46:53Z |  |
 | P3 | complete |  |  | 方法论层 L4.5+执行期强化 | 2026-12-01T15:46:54Z |  |
@@ -75,7 +75,7 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 8: 回归对账与合并
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T15:47:02Z
 - **Executor:** -
 
@@ -118,9 +118,6 @@ schema_version: 1
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/research-channels/**, skills/task-planner/**, skills/task-discipline/**, skills/verification-gate/**, skills/plan-history-recall/**, plans/task-research-sweep-20261201/**, tmp/worktrees/task-research-sweep-20261201/** | AGENTS.md, ~/.zcode/**, projects/**, trash/** | plan+user | 2026-12-01T15:33:53Z |
-
-## Current Phase
-Phase 8
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
