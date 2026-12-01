@@ -2,7 +2,7 @@
 # Task Plan: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:30:42Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:33:01Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -30,7 +30,7 @@ schema_version: 1
 |---|---|---|---|
 | G1 | 每次任务/阶段收尾都产生 git log 可见的真实提交并打 tag | git log: 3e93078a/05f6923f/d3161de9/6654b832/23b4a649；tags task/task-git-version-control-20261201/001..004 |  |
 | G2 | 任意任务/阶段可一条命令回滚到指定提交 | git-baseline.sh recover --list 输出 REAL 1-4；selftest-git-commit T4 restore PASS |  |
-| G3 | 遗留脏改动自动补提交，不阻塞用户 | SessionStart carryover 实测（部署位夹具）生成 wip(px): carryover + task/px/001-carryover |  |
+| G3 | 遗留脏改动自动补提交，不阻塞用户 | SessionStart 与 UserPromptSubmit 双触发快照；wip/carryover/20261201-all @82560dff 含 13 文件（活会话在途亦留档） |  |
 | G4 | 存量积压清零并保留安全备份 | backup/pre-git-sync-20261201 + 两批提交 + 897 机器产物脱管；非他会话文件 git status=0 |  |
 
 ## 🎯 Goal 单元表
@@ -178,6 +178,7 @@ bash skills/task-planner/scripts/git-baseline.sh recover <plan-dir> --list
 - **Status:** complete
 - **Started:** 2026-11-30T23:43:56Z
 - **Executor:** general-coder
+- **R 锚定**：R1/R2/R5（无风险记录/不主动卡死）→ VC9/VC10/VC11
 - [x] V-4.1: VC9（Phase 4 验证契约映射）
 - [x] V-4.2: VC10（Phase 4 验证契约映射）
 - [x] V-4.3: VC11（Phase 4 验证契约映射）

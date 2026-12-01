@@ -2,7 +2,7 @@
 # Progress: task-git-version-control-20261201
 
 - task_id: `task-git-version-control-20261201`
-- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:30:42Z
+- 时间: created_at=2026-11-30T21:15:01Z / updated_at=2026-12-01T01:33:01Z
 
 ## Phase 状态
 | id | status | tags |
@@ -16,7 +16,7 @@
 ## Goals（证据锚）
 - [goal:G1] git log: 3e93078a/05f6923f/d3161de9/6654b832/23b4a649；tags task/task-git-version-control-20261201/001..004
 - [goal:G2] git-baseline.sh recover --list 输出 REAL 1-4；selftest-git-commit T4 restore PASS
-- [goal:G3] SessionStart carryover 实测（部署位夹具）生成 wip(px): carryover + task/px/001-carryover
+- [goal:G3] SessionStart 与 UserPromptSubmit 双触发快照；wip/carryover/20261201-all @82560dff 含 13 文件（活会话在途亦留档）
 - [goal:G4] backup/pre-git-sync-20261201 + 两批提交 + 897 机器产物脱管；非他会话文件 git status=0
 
 ## 审计轮次
@@ -91,6 +91,7 @@
 ### Phase 4: 无风险分支记录（wip branch-snapshot + carryover 两段化）
 - **Status:** complete
 - **Started:** 2026-11-30T23:43:56Z
+- **R 锚定**：R1/R2/R5（无风险记录/不主动卡死）→ VC9/VC10/VC11
 - Actions taken:
   - 存量残留已落临时分支：branch-snapshot --all → wip/carryover/20261201-all @344c28df（13 文件）+ tag carryover/20261201-all；执行前后 .git/index 与 HEAD sha 不变（immutable=YES）
   - P4 实现合并 e4ea1305（branch-snapshot / carryover 两段化 / recover WIP / 规则文档 / T10-T12）；install --no-backup 部署完成，verify 40/0
