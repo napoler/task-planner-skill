@@ -2,7 +2,7 @@
 # Task Plan: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:50:24Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:50:48Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -38,7 +38,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | pending | S1, S2 | VC3 | 规则载体（AGENTS.md / Rule 100 扩展 / 文档） |  |  |
+| P1 | complete | S1, S2 | VC3 | 规则载体（AGENTS.md / Rule 100 扩展 / 文档） |  |  |
 | P2 | pending | S3, S4, S5, S6 | VC1, VC2 | 机器面（临时文件检查 + 提交跳过 + 写入告警 + selftest） |  |  |
 | P3 | pending | S7 | VC4 | Memory 治理（规则迁出、仅留事实与指针） |  |  |
 | P4 | complete | S8, S9 | VC5 | 验证/合并/部署 | 2026-12-01T02:15:20Z |  |
@@ -88,7 +88,7 @@ bash skills/task-planner/scripts/check-temp-hygiene.sh <plan-dir>
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 规则载体（AGENTS.md / Rule 100 扩展 / 文档）
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** executor
 - [ ] V-1.1: VC3（Phase 1 验证契约映射）
