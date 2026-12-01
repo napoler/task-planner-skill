@@ -2,7 +2,7 @@
 # Progress: task-authority-ledger-20261202
 
 - task_id: `task-authority-ledger-20261202`
-- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:12Z
+- 时间: created_at=2026-12-01T18:13:58Z / updated_at=2026-12-01T19:01:15Z
 
 ## Phase 状态
 | id | status | tags |
@@ -11,7 +11,7 @@
 | P1 | complete |  |
 | P2 | complete |  |
 | P3 | complete |  |
-| P4 | in_progress |  |
+| P4 | complete |  |
 | P5 | in_progress |  |
 
 ## Goals（证据锚）
@@ -78,7 +78,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 4: 登记面：安装分发/step-baseline/selftest registry/文档
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-01T18:58:41Z
 - Actions taken:
   - 登记：step-baseline registry、selftest registry、worktree LEDGER 分类、selftest-authority-ledger.sh
