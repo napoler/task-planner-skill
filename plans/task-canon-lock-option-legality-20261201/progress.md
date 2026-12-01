@@ -2,7 +2,7 @@
 # Progress: task-canon-lock-option-legality-20261201
 
 - task_id: `task-canon-lock-option-legality-20261201`
-- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T21:43:27Z
+- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T22:39:24Z
 
 ## Phase 状态
 | id | status | tags |
@@ -32,6 +32,7 @@
 | 1 | REJECTED | critic | 2 | 5 | 6 | 2026-11-30T20:05:37Z |  |
 | 2 | REJECTED | verifier | 3 | 2 | 0 | 2026-11-30T20:05:39Z |  |
 | 3 | REJECTED | critic-r2 | 1 | 3 | 5 | 2026-11-30T20:15:21Z |  |
+| 4 | REJECTED | arbiter-r2 | 1 | 3 | 5 | 2026-11-30T22:38:25Z |  |
 
 ## Delegations（派发登记）
 | id | agent | scope | status | tags |
@@ -163,12 +164,16 @@
   - 按 D15 暂停 P10 执行；sess_ae39ff25 转建 task-audit-cap-scope-20261201（独立 worktree 自 master）；hook 修复合并部署后回本计划派 executor 落 S14/S15
   - 按用户裁决停止：TaskStop 召回 executor（hook 任务，未落任何改动）；r2 git status=15 M+2 ?? 与开工一致=零改动；交主会话 arbiter 终裁
   - executor 完成 P10：C-1 出处绑定（登记+check 双端）、I-5/I-1、日志哈希链、122.8 实测口径、T20-T24 负例；selftest 38/38；补 N2 到 user-ref 正文复核中
+  - N2 收紧落地（--new-item item 必须出现在 --user-ref 条目正文）；T24c 夹具修复；selftest 40/40；全量 --fresh 后台运行中
+  - P10 全量 fresh 130/130 PASS；已派 decision-arbiter 复审 C-1 闭合（等终裁）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
 | selftest-locked-decisions.sh（P10 后） | 38 断言 T01-T24f | 全 PASS | 38/38 PASS（py_compile rc0，targeted 31/17/13 PASS） | pass |
+| selftest-locked-decisions.sh（N2 收紧后） | 40 断言 T01-T26 | 全 PASS | 40/40 PASS（含 T25 负例/T26 正例、T24a-f 链篡改、T20 伪造登记、T21 直改注入、T22 全free掩护、T23 add complete） | pass |
+| run-selftests.sh --fresh（r2） | 全量 131 脚本（含 P10 后 locked 40 断言） | 130/130 fresh | Total: 130 PASS=130 FAIL=0 (run=130 reused=0) EXIT:0 | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |
@@ -182,6 +187,7 @@
 | 2026-12-01T20:05:00Z | critic REJECTED：首封存无门槛（C-1）、工作树指纹漏未跟踪文件内容（C-2）、set/update 可绕过阶段闸（I-1）等 13 项 | 1 | r2 重建后逐项修复，selftest 扩至 28 断言含 T13-T19 负例；待 critic 复评 | 初版实现只覆盖建议层与已封存台账，未覆盖『最后一步封存』与未跟踪文件；写路径未收口 | 机制类实现必须 adversarial 审查 + 每条绕过补判别性负例 | critic 独立审查 |
 | 2026-12-01T20:40:00Z | critic r2 复评 REJECTED：C-1 残留=locked-add 不绑定 item 文本与锚点来源，伪造 item+首封存可通过 --final/phase-done/attest；I-5 全 free 判定含 overridden 可被掩护；I-1 add 新建 complete phase 绕过；I-6 日志可协同重写 | 1 | 待用户授权主进程修复（delegation-block + AUDIT_CAP_2 双重门阻断自动修复/复审） | 首封存无来源内容绑定；负例覆盖未含『伪造 item 后首封存』 | locked-add/--new-item 复用 _norm_ws 逐字绑定；负例补 2 条；日志哈希链/外锚 | critic r2 复评 |
 | 2026-11-30T20:55:21Z | sess_ae39ff25 派 executor（C-1/I-5/I-1 修复，S14）被 [audit-cap] PreToolUse hook 拦截 rc=2：AUDIT_CAP_2 按 resolve-plan-dir(cwd) 解析活跃计划（非按会话）；本计划 audits 3 轮 REJECTED/无 APPROVED/无 [audit-converge] → 拦一切 subagent_type!=decision-arbiter 的派发；ISS-4 所记『开新会话』出口不成立 | 1 | 等用户开通道：① 用户终端运行 allow-direct.sh on --confirm-user-requested（主进程直修两文件）或 ② 主会话先派 decision-arbiter 收口并登记 [audit-converge] 后再派 executor | zcode-pretooluse.sh audit-cap 判定不区分 subagent_type（executor 与审计体同拦）且按 cwd 解析计划（跨会话同拦） | 通用修复候选=cap 只拦审计体清单、放行执行体（见 ISS-5）；本任务不改 hook（保护区+越界） | Agent(executor) 派发被 hook exit 2 |
+| 2026-12-01T22:20:00Z | arbiter 复核 REJECTED：R1 uslog 出处面含理解镜像/尾追加裸文本，可伪造 quote 与来源；R2 phase-done 不复验封存/出处；R3 legacy 续链误伤；R4 T16 空转/T24d 错因 | 1 | 已派 executor 修 R1-R6（uslog 只取 > 引用块、phase-done 复验、legacy 前缀+链尾、夹具修正、file 根内、旧条目回放拒绝） | 用户原话解析函数按到下一个条目截断，未区分 > 引用块与镜像/尾注；执行门只查 stamp | 解析用户原话必须以 > 块为唯一边界；每门复用同一完整性 helper | decision-arbiter 复核 |
 
 ## 5-Question Reboot Check
 | Question | Answer |

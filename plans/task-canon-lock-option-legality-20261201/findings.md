@@ -2,7 +2,7 @@
 # Findings: task-canon-lock-option-legality-20261201
 
 - task_id: `task-canon-lock-option-legality-20261201`
-- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T21:43:27Z
+- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T22:39:24Z
 
 ## Requirements
 - 用户既定设定必须被遵守：已裁决的『大本营+分队营地』不得被重新包装成互斥选项（判例 sess_7e45e660 D1 假二选一）
@@ -30,6 +30,8 @@
 - 用户已裁决按推荐方案执行：新会话派 executor 修 C-1，主会话不再自行编辑代码 — 用户原话：好的按照推进的方案执行
 - AUDIT_CAP_2 hook 实为『拦一切 subagent_type != decision-arbiter 的派发』，不区分 executor；与其文案『禁第 3 轮审计体』不一致（技能缺陷，已登记不修） — 新会话 sess_ae39ff25 实读 hook 判定逻辑；resolve-plan-dir.sh 按 cwd 解析活跃计划→audits 3 REJECTED/无 APPROVED/无 audit-converge→全拦
 - 用户在新会话裁决『先修 audit-cap hook 再继续』：把审计预算守卫收窄到审计体清单、放行执行体；该 hook 修复走独立通用任务+独立 worktree，本任务 C-1 修复待 hook 合并部署后继续 — 新会话 sess_ae39ff25 收到裁决并拟开独立计划；记录以待本计划收口判定
+- C-1 已按 N1-N7 修复并通过判别性验证：登记+check 双端 item 出处绑定（uslog/file/decision 正文）、override new-item 须在 user-ref 条目、全 free 只数 locked、add complete 拒绝、日志哈希链；selftest 40/40，全量 fresh 130/130 — executor 实跑 + /tmp/r2-fresh-final.log EXIT:0；planctl.py _locked_item_provenance/_locked_verify_log_chain
+- arbiter 复核发现 uslog 解析污染（镜像/尾追加被当用户原话）；这是 C-1 的更深分支，修正后需重新验证全部出处门 — arbiter 报告 R1；_uslog_entry_text 现边界只到下一个 ## #N
 - [spec-scan] n=27 must=2 ref=25 at=2026-11-30T19:12:00Z — spec-scan
 
 ## Technical Decisions

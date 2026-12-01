@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-11-30T18:13:45Z",
-  "updated_at": "2026-11-30T21:43:27Z",
+  "updated_at": "2026-11-30T22:39:24Z",
   "requirements": [
     {
       "id": "R1",
@@ -425,6 +425,18 @@
         "W": 5
       },
       "at": "2026-11-30T20:15:21Z",
+      "tags": []
+    },
+    {
+      "round": 4,
+      "verdict": "REJECTED",
+      "by": "arbiter-r2",
+      "counts": {
+        "C": 1,
+        "I": 3,
+        "W": 5
+      },
+      "at": "2026-11-30T22:38:25Z",
       "tags": []
     }
   ],
@@ -956,6 +968,18 @@
       "phase": "P10",
       "text": "executor 完成 P10：C-1 出处绑定（登记+check 双端）、I-5/I-1、日志哈希链、122.8 实测口径、T20-T24 负例；selftest 38/38；补 N2 到 user-ref 正文复核中",
       "at": "2026-12-01"
+    },
+    {
+      "id": "A13",
+      "phase": "P10",
+      "text": "N2 收紧落地（--new-item item 必须出现在 --user-ref 条目正文）；T24c 夹具修复；selftest 40/40；全量 --fresh 后台运行中",
+      "at": "2026-12-01"
+    },
+    {
+      "id": "A14",
+      "phase": "P10",
+      "text": "P10 全量 fresh 130/130 PASS；已派 decision-arbiter 复审 C-1 闭合（等终裁）",
+      "at": "2026-12-01"
     }
   ],
   "test_results": [
@@ -1012,6 +1036,24 @@
       "expected": "全 PASS",
       "actual": "38/38 PASS（py_compile rc0，targeted 31/17/13 PASS）",
       "status": "pass"
+    },
+    {
+      "id": "TR7",
+      "phase": "P10",
+      "test": "selftest-locked-decisions.sh（N2 收紧后）",
+      "input": "40 断言 T01-T26",
+      "expected": "全 PASS",
+      "actual": "40/40 PASS（含 T25 负例/T26 正例、T24a-f 链篡改、T20 伪造登记、T21 直改注入、T22 全free掩护、T23 add complete）",
+      "status": "pass"
+    },
+    {
+      "id": "TR8",
+      "phase": "P10",
+      "test": "run-selftests.sh --fresh（r2）",
+      "input": "全量 131 脚本（含 P10 后 locked 40 断言）",
+      "expected": "130/130 fresh",
+      "actual": "Total: 130 PASS=130 FAIL=0 (run=130 reused=0) EXIT:0",
+      "status": "pass"
     }
   ],
   "research": [
@@ -1049,6 +1091,16 @@
       "id": "RS7",
       "claim": "用户在新会话裁决『先修 audit-cap hook 再继续』：把审计预算守卫收窄到审计体清单、放行执行体；该 hook 修复走独立通用任务+独立 worktree，本任务 C-1 修复待 hook 合并部署后继续",
       "source": "新会话 sess_ae39ff25 收到裁决并拟开独立计划；记录以待本计划收口判定"
+    },
+    {
+      "id": "RS8",
+      "claim": "C-1 已按 N1-N7 修复并通过判别性验证：登记+check 双端 item 出处绑定（uslog/file/decision 正文）、override new-item 须在 user-ref 条目、全 free 只数 locked、add complete 拒绝、日志哈希链；selftest 40/40，全量 fresh 130/130",
+      "source": "executor 实跑 + /tmp/r2-fresh-final.log EXIT:0；planctl.py _locked_item_provenance/_locked_verify_log_chain"
+    },
+    {
+      "id": "RS9",
+      "claim": "arbiter 复核发现 uslog 解析污染（镜像/尾追加被当用户原话）；这是 C-1 的更深分支，修正后需重新验证全部出处门",
+      "source": "arbiter 报告 R1；_uslog_entry_text 现边界只到下一个 ## #N"
     }
   ],
   "spec_baseline": [
@@ -1849,6 +1901,16 @@
       "root_cause": "zcode-pretooluse.sh audit-cap 判定不区分 subagent_type（executor 与审计体同拦）且按 cwd 解析计划（跨会话同拦）",
       "prevention": "通用修复候选=cap 只拦审计体清单、放行执行体（见 ISS-5）；本任务不改 hook（保护区+越界）",
       "trigger": "Agent(executor) 派发被 hook exit 2"
+    },
+    {
+      "id": "E5",
+      "timestamp": "2026-12-01T22:20:00Z",
+      "error": "arbiter 复核 REJECTED：R1 uslog 出处面含理解镜像/尾追加裸文本，可伪造 quote 与来源；R2 phase-done 不复验封存/出处；R3 legacy 续链误伤；R4 T16 空转/T24d 错因",
+      "attempt": 1,
+      "resolution": "已派 executor 修 R1-R6（uslog 只取 > 引用块、phase-done 复验、legacy 前缀+链尾、夹具修正、file 根内、旧条目回放拒绝）",
+      "root_cause": "用户原话解析函数按到下一个条目截断，未区分 > 引用块与镜像/尾注；执行门只查 stamp",
+      "prevention": "解析用户原话必须以 > 块为唯一边界；每门复用同一完整性 helper",
+      "trigger": "decision-arbiter 复核"
     }
   ],
   "issues": [

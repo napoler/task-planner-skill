@@ -2,7 +2,7 @@
 # Verification: task-canon-lock-option-legality-20261201
 
 - task_id: `task-canon-lock-option-legality-20261201`
-- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T21:43:27Z
+- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T22:39:24Z
 
 ## Goal (1 sentence)
 - Rule 122 条款全文在位，覆盖既定项识别/选项合法性四禁/冲突消解/违规处置/机制五面

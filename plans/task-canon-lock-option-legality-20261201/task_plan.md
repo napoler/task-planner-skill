@@ -2,7 +2,7 @@
 # Task Plan: task-canon-lock-option-legality-20261201
 
 - task_id: `task-canon-lock-option-legality-20261201`
-- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T21:43:27Z
+- 时间: created_at=2026-11-30T18:13:45Z / updated_at=2026-11-30T22:39:24Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -332,6 +332,7 @@ Phase 8
 | critic REJECTED：首封存无门槛（C-1）、工作树指纹漏未跟踪文件内容（C-2）、set/update 可绕过阶段闸（I-1）等 13 项 | 1 | r2 重建后逐项修复，selftest 扩至 28 断言含 T13-T19 负例；待 critic 复评 | 机制类实现必须 adversarial 审查 + 每条绕过补判别性负例 |
 | critic r2 复评 REJECTED：C-1 残留=locked-add 不绑定 item 文本与锚点来源，伪造 item+首封存可通过 --final/phase-done/attest；I-5 全 free 判定含 overridden 可被掩护；I-1 add 新建 complete phase 绕过；I-6 日志可协同重写 | 1 | 待用户授权主进程修复（delegation-block + AUDIT_CAP_2 双重门阻断自动修复/复审） | locked-add/--new-item 复用 _norm_ws 逐字绑定；负例补 2 条；日志哈希链/外锚 |
 | sess_ae39ff25 派 executor（C-1/I-5/I-1 修复，S14）被 [audit-cap] PreToolUse hook 拦截 rc=2：AUDIT_CAP_2 按 resolve-plan-dir(cwd) 解析活跃计划（非按会话）；本计划 audits 3 轮 REJECTED/无 APPROVED/无 [audit-converge] → 拦一切 subagent_type!=decision-arbiter 的派发；ISS-4 所记『开新会话』出口不成立 | 1 | 等用户开通道：① 用户终端运行 allow-direct.sh on --confirm-user-requested（主进程直修两文件）或 ② 主会话先派 decision-arbiter 收口并登记 [audit-converge] 后再派 executor | 通用修复候选=cap 只拦审计体清单、放行执行体（见 ISS-5）；本任务不改 hook（保护区+越界） |
+| arbiter 复核 REJECTED：R1 uslog 出处面含理解镜像/尾追加裸文本，可伪造 quote 与来源；R2 phase-done 不复验封存/出处；R3 legacy 续链误伤；R4 T16 空转/T24d 错因 | 1 | 已派 executor 修 R1-R6（uslog 只取 > 引用块、phase-done 复验、legacy 前缀+链尾、夹具修正、file 根内、旧条目回放拒绝） | 解析用户原话必须以 > 块为唯一边界；每门复用同一完整性 helper |
 
 ## 必要知识储备
 - `skills/task-planner/SKILL.md`（卫星路由表、纪元/索引计数面）、`skills/task-planner/references/critical-rules.md`（规则正文与路由索引）、`skills/task-planner/scripts/selftest-registry.tsv` 与相关 selftest（锚/计数窗）。
