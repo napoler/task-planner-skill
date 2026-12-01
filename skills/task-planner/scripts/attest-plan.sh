@@ -85,6 +85,20 @@ fi
 plan_dir="$(cd "$(dirname "$plan_file")" && pwd)"
 attest_file="$plan_dir/.plan-attestation"
 
+# ─── [Rule 122.1 计划门] 既定项台账必须已封存 ────────────────────────────────
+# [2026-12-01 task-canon-lock-option-legality-20261201] What: 有 locked invariants 但无 .locked-ledger
+#   （或封存哈希不匹配）→ attest 拒锁。Why: 否则「先登记、全程篡改、最后才 seal」可整链洗白（critic C-1）；
+#   无台账计划 locked-check 返回 SKIP rc0，存量零影响。
+_lk_script="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/planctl.py"
+if [ -f "$plan_dir/plan-state.json" ] && [ -f "$_lk_script" ]; then
+    _lk_out="$(python3 "$_lk_script" locked-check --plan-dir "$plan_dir" 2>&1)"; _lk_rc=$?
+    if [ "$_lk_rc" -ne 0 ]; then
+        printf '[attest] ✗ [locked-gate] %s\n' "$_lk_out" >&2
+        printf '[attest] 计划门：既定项台账未封存/被改写；先 planctl locked-seal（Rule 122.1）后重试\n' >&2
+        exit 1
+    fi
+fi
+
 # [2026-11-28 task-skill-fix-defs-20261128] SOFT_ONLY 空壳检测：warn-only → fail-closed（审计 DEF-01）。
 #   What: plan-state.json 业务数组全空（requirements/goals/vcs/phases/findings 均空）而 task_plan.md
 #     已非骨架（>2048B）→ 判空壳手填；attest 模式默认拒锁（exit 1）；逃生阀
