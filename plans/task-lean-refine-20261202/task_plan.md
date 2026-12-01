@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T17:15:44Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T17:16:58Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -39,7 +39,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P0 | in_progress |  |  | 侦查与设计定稿（含产出物实物） |  |  |
+| P0 | complete |  |  | 侦查与设计定稿（含产出物实物） |  |  |
 | P1 | pending |  |  | 新技能 lean-refine 内容落地 |  |  |
 | P2 | pending |  |  | task-planner 接线（Rule/SKILL/模板） |  |  |
 | P3 | pending |  |  | 回归、审查与收尾 |  |  |
@@ -76,7 +76,7 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 0: 侦查与设计定稿（含产出物实物）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 
 - **Executor:** -
 
@@ -99,9 +99,6 @@ schema_version: 1
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/lean-refine/**, skills/task-planner/SKILL.md, skills/task-planner/references/**, skills/task-planner/templates/**, skills/task-planner/scripts/**, skills/plan-template-kit/**, skills/task-dispatch/**, examples/lean-refine-demo/**, plans/task-lean-refine-20261202/**, tmp/worktrees/task-lean-refine-20261202/** | skills/task-planner/review-library/** | plan+user | 2026-12-01T16:45:06Z |
-
-## Current Phase
-Phase 0
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
