@@ -120,5 +120,39 @@ else
   bad 13 "97.8 锚缺失 ${ad13} 项（四态词/scope=session/check-availability-claims.sh）"
 fi
 
+# AD-14 [正] 97.8.8 子条锚（2026-12-01 task-research-sweep）：class=history / [hist: / git-history-probe.sh 三锚齐
+ad14=0
+for kw in 'class=history' '[hist:' 'git-history-probe.sh'; do
+  [ "$(linekw '97.8.8' "$kw")" -ge 1 ] || ad14=$((ad14+1))
+done
+if [ "$ad14" -eq 0 ]; then
+  ok 14 "97.8.8 路径缺失历史取证三锚齐"
+else
+  bad 14 "97.8.8 锚缺失 ${ad14} 项（class=history/[hist:/git-history-probe.sh）"
+fi
+# AD-15 [正] A9 判据实现锚在位（check-availability-claims.sh）
+AVAIL="$SCRIPT_DIR/check-availability-claims.sh"
+if [ -f "$AVAIL" ] && grep -qF 'A9_ABORT_WORDS' "$AVAIL" && grep -qF 'A9 路径缺失推诿' "$AVAIL" && grep -qF 'HIST_ANCHOR_RE' "$AVAIL"; then
+  ok 15 "A9 判据实现锚在位（词族/报错行/锚正则）"
+else
+  bad 15 "A9 判据实现锚缺失（A9_ABORT_WORDS/A9 路径缺失推诿/HIST_ANCHOR_RE）"
+fi
+# AD-16 [正] 双源一致性（防漂移）：research-channels SKILL.md 与纪律条款同含 L4.5 与 git 取证锚
+RC_SKILL="$(cd "$SKILL_ROOT/../research-channels" 2>/dev/null && pwd)/SKILL.md"
+ad16=0
+if [ -f "$RC_SKILL" ]; then
+  for pair in 'L4.5' '--diff-filter=D' 'git show <sha>:<path>'; do
+    grep -qF -- "$pair" "$RC_SKILL" || ad16=$((ad16+1))
+    grep -qF -- "$pair" "$RULE" || ad16=$((ad16+1))
+  done
+else
+  ad16=99
+fi
+if [ "$ad16" -eq 0 ]; then
+  ok 16 "research-channels 与纪律条款历史层锚一致（L4.5/diff-filter/D/git show）"
+else
+  bad 16 "双源漂移：缺失 ${ad16} 处（RC_SKILL=$RC_SKILL）"
+fi
+
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
 exit $((FAIL > 0))

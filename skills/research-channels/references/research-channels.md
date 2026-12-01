@@ -141,6 +141,29 @@ L4 产出作为「声明源扫描回执」，可落 plan-state `spec_baseline`�
 - `维度标签`：开放标签，由任务/项目自行约定；本机制只要求存在，不枚举合法值。
 - `处置建议`：纳入约束/作为依据/冲突待裁决/忽略（须注明理由）。
 
+## §4.5 L4.5 历史层（VCS 取证）
+
+目标：当前文件系统看不到的东西，从版本历史里取。触发：**目标路径当前不存在**、需要查"为什么产出垃圾内容/谁改的/何时删的"、需要还原被删内容。这一层不是可选项——路径缺失时跳过它直接判"不可调研"属推诿（Rule 97.8.8 A9 会判 FAIL）。
+
+### 工具×场景×命令模板
+
+| 场景 | 命令 |
+|---|---|
+| 路径是否存在过 | `git log --all --full-history --oneline -- <path>` |
+| 何时/被哪个提交删除 | `git log --all --diff-filter=D --name-status -- <path>` |
+| 某版本的内容 | `git show <sha>:<path>` |
+| 历史任一版本的 blob | `git rev-list --all --objects -- <path>` |
+| 内容引入/删除点（pickaxe） | `git log --all -S'<keyword>' --oneline` |
+| 跟随重命名的演进 | `git log -p --follow -- <path>` |
+| 谁改的这一行 | `git blame <rev> -- <path>` |
+
+### 取证纪律
+
+- **空结果也是证据**：记录「命令 + rc + 输出为空 + 时间」，才能断言"全历史无此路径"；不记录=没取证。
+- **先取证再降级**：历史挖掘执行体（history-miner）遇到文档缺失，必须先跑本层，再写"无历史"结论。
+- **结构化留证**：`bash <task-planner>/scripts/git-history-probe.sh --path <p> --plan-dir <dir>` 落 `evidence_faces(class=history,verified=1)`，正文挂 `[hist:<id>]` 锚。
+- **一键覆盖**：`research-sweep.sh` 已把本层与本地/网络/语料编排在一起，优先使用。
+
 ## §5 L5 外部层
 
 目标：本地证据不足时转外部调研，保持同等锚定纪律。
@@ -197,3 +220,26 @@ L4 产出作为「声明源扫描回执」，可落 plan-state `spec_baseline`�
 - 同层同方法最多重试 1 次（参数修正）；第 2 次失败必须换层或换方法。
 - 五层穷尽才可声明受限；声明模板：`受限：已尝试 L1-L5；证据=...；盲区=...；建议=...`。
 - 所有结论回链源锚；无锚内容降级为假设，显式标注。
+
+## §8 一键兜底：research-sweep.sh 契约
+
+目标：把「本地 / Git 历史 / 网络 / 本地语料」四层编排成一次可复现调用，降低执行门槛；**空结果也留证**（证明跑过且为空），产物直接喂 A9 / F4 / F5 / F6。
+
+```bash
+bash scripts/research-sweep.sh --keywords "a,b" [--root DIR] [--path P] [--corpus DIR]... \
+  [--network auto|off|CMD] [--limit 20] [--timeout 30] [--plan-dir DIR] \
+  [--emit-planctl] [--json FILE] [--dry-run]
+```
+
+| 层 | 产物前缀 | 依赖 | 缺失时行为 |
+|---|---|---|---|
+| local | `local:<path>:<line>` | rg 或 grep | — |
+| history | `history:<sha>:<path>` | git | `git-unavailable` WARN，rc=1 但已降级 |
+| network | `net:<url>` | `--network CMD` / `RESEARCH_NET_CMD` / 项目 `.research-sources.tsv` 的 `net_cmd` | **`unconfigured` 显式标记，禁假称已查** |
+| corpus | `corpus:<path>:<line>` | `--corpus DIR` | `skipped(no --corpus)` |
+
+- 输出 TSV：`layer | kind | locator | title | ts`；每层另写一行 `META layer cmd rc ms hits`。
+- `--emit-planctl`：按前缀写入 `research[]`，source 形如 `history:<sha>:<path>`。
+- 网络命令约定：接收关键词为 `$1`，逐行输出 `URL<TAB>TITLE`。
+- 边界：发现层兜底，**不替代 L4 语义阅读**；命中≠结论。
+- 退出码：0=完成（含空结果）；1=某层环境失败但已降级；2=用法错误。

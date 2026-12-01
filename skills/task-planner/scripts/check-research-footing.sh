@@ -408,6 +408,130 @@ _check_f2_groups(root_groups, "root_cause")
 if not f2_triggered:
     print("[research-gate] SKIP F2: 无重复失败组（trigger/root_cause 各自分组均 < 2）")
 
+# ─── F4 网络调研配额（97.9.4，2026-12-01 task-research-sweep）─────────────
+# 口径（用户裁决）：真实耗时不可机器测量，唯可判的是「条目配比」——
+# 网络可达时 research[].source 中网络来源（http(s):// 或 net:）占比 ≥50%。
+# 网络不可达须持 evidence_faces(target=network,status=UNREACHABLE) 证据，堵「假称没网」。
+NET_RATIO_MIN = 0.5
+
+
+def _is_net_source(s):
+    s = str(s or "").strip().lower()
+    return s.startswith("http://") or s.startswith("https://") or s.startswith("net:")
+
+
+sourced = [r for r in research if str(r.get("source") or "").strip()]
+net_n = sum(1 for r in sourced if _is_net_source(r.get("source")))
+if len(sourced) < 3:
+    print(f"[research-gate] SKIP F4: 调研条目仅 {len(sourced)} 条（<3），不判网络配比")
+    f4_status = "SKIP"
+elif net_n / len(sourced) >= NET_RATIO_MIN:
+    f4_status = f"PASS({net_n}/{len(sourced)})"
+    print(f"[research-gate] PASS F4: 网络来源 {net_n}/{len(sourced)} ≥50%")
+else:
+    # 离线豁免须是"真探针证据"：不只 target/status，还要有 A3 同级最小形状
+    # （face=availability + method + anchor 的 rc/ts/scope/out_sha），防空壳伪造（审计 P1-4）。
+    def _probe_shaped(x):
+        if not isinstance(x, dict) or x.get("face") != "availability":
+            return False
+        if str(x.get("target") or "") != "network" or str(x.get("status") or "") != "UNREACHABLE":
+            return False
+        if not str(x.get("method") or "").strip():
+            return False
+        a = str(x.get("anchor") or "")
+        return all(k in a for k in ("rc=", "ts=", "scope=", "out_sha="))
+
+    offline = [x for x in (doc.get("evidence_faces") or []) if _probe_shaped(x)]
+    if offline:
+        f4_status = "PASS(offline-evidenced)"
+        print("[research-gate] PASS F4: 网络不可达已持 probe 证据（UNREACHABLE），豁免网络配比")
+    else:
+        f4_status = f"FAIL({net_n}/{len(sourced)})"
+        fail("F4", f"网络调研不足：research[] 中网络来源 {net_n}/{len(sourced)} < 50%；"
+                   "网络允许时应至少一半走网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据")
+
+# ─── F5 本地语料消费（97.9.5）────────────────────────────────────────────
+# 声明面 = 项目根 .source-registry.tsv（Rule 115，开放标签，机制零写死目录）。
+# 消费面 = research[].source 以 corpus: 开头的条目数 ≥ max(10, ceil(5%*声明数))。
+# Why: 115.3 source-gate 只要求 must|na+理由，无数量下限，「500 本只引 1 本」可过关。
+def _project_root():
+    env_root = os.environ.get("RESEARCH_FOOTING_ROOT", "").strip()
+    if env_root and os.path.isdir(env_root):
+        return env_root
+    d = os.path.abspath(plan_dir)
+    for _ in range(12):
+        if os.path.isdir(os.path.join(d, ".git")) or os.path.isfile(os.path.join(d, ".source-registry.tsv")):
+            return d
+        nd = os.path.dirname(d)
+        if nd == d:
+            break
+        d = nd
+    return ""
+
+
+_proj = _project_root()
+_reg = os.path.join(_proj, ".source-registry.tsv") if _proj else ""
+corpus_refs = sum(1 for r in sourced if str(r.get("source") or "").strip().lower().startswith("corpus:"))
+if not _reg or not os.path.isfile(_reg):
+    print("[research-gate] SKIP F5: 无 .source-registry.tsv（未声明本地参考语料）")
+    f5_status = "SKIP"
+else:
+    try:
+        _rows = [ln for ln in open(_reg, encoding="utf-8").read().splitlines()
+                 if ln.strip() and not ln.lstrip().startswith("#")]
+    except Exception:
+        _rows = []
+    n_decl = len(_rows)
+    if n_decl == 0:
+        print("[research-gate] SKIP F5: .source-registry.tsv 零声明")
+        f5_status = "SKIP"
+    else:
+        min_refs = int(os.environ.get("RESEARCH_CORPUS_MIN_REFS", "0") or 0)
+        if min_refs <= 0:
+            # 小语料可满足性：阈值不得超过声明总数（n_decl=5 时旧式 max(10,1) 永不可达=系统性误伤）
+            min_refs = max(1, min(n_decl, max(10, (n_decl * 5 + 99) // 100)))
+        if corpus_refs >= min_refs:
+            f5_status = f"PASS({corpus_refs}/{n_decl})"
+            print(f"[research-gate] PASS F5: 语料引用 {corpus_refs} ≥ 阈值 {min_refs}（声明 {n_decl} 条）")
+            _ledger = False
+            for _fn in ("progress.md", "findings.md", "delivery-summary.md"):
+                _fp = os.path.join(plan_dir, _fn)
+                if os.path.isfile(_fp):
+                    try:
+                        if "语料消费台账" in open(_fp, encoding="utf-8").read():
+                            _ledger = True
+                            break
+                    except Exception:
+                        pass
+            if not _ledger:
+                print("[research-gate] WARN F5: 未见「语料消费台账」节（建议记引用清单与未用理由）")
+        else:
+            f5_status = f"FAIL({corpus_refs}/{n_decl})"
+            fail("F5", f"本地语料消费不足：声明 {n_decl} 条，research[] 中 corpus: 引用仅 {corpus_refs}（阈值 {min_refs}）；"
+                       "参考语料必须实际消费，不能只声明")
+
+# ─── F6 通道多样性（WARN，不阻断）────────────────────────────────────────
+def _src_kind(s):
+    s = str(s or "").strip().lower()
+    if s.startswith("http://") or s.startswith("https://") or s.startswith("net:"):
+        return "net"
+    for p in ("local:", "history:", "corpus:"):
+        if s.startswith(p):
+            return p[:-1]
+    # 未识别前缀保留其名字（避免 foo:/bar: 折叠成同一个 other 低估多样性）
+    if ":" in s:
+        return s.split(":", 1)[0][:16] or "other"
+    return "other"
+
+
+_kinds = {_src_kind(r.get("source")) for r in sourced}
+if len(sourced) >= 3 and len(_kinds) < 2:
+    f6_status = "WARN"
+    print(f"[research-gate] WARN F6: 调研通道单一（仅 {','.join(sorted(_kinds))}）；"
+          "建议历史/网络/本地至少两路交叉验证")
+else:
+    f6_status = "SKIP" if len(sourced) < 3 else f"PASS({len(_kinds)})"
+
 if fails:
     for code, msg in fails:
         print(f"[research-gate] FAIL {code}: {msg}")
@@ -420,6 +544,9 @@ if fails:
 parts = []
 parts.append(f"F1={f1_status}")
 parts.append("F2=TRIGGERED" if f2_triggered else "F2=SKIP")
+parts.append(f"F4={f4_status}")
+parts.append(f"F5={f5_status}")
+parts.append(f"F6={f6_status}")
 print(f"[research-gate] PASS: {' '.join(parts)}")
 sys.exit(0)
 PY
