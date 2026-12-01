@@ -2,7 +2,7 @@
 # Verification: task-lean-refine-20261202
 
 - task_id: `task-lean-refine-20261202`
-- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:31:50Z
+- 时间: created_at=2026-12-01T16:41:00Z / updated_at=2026-12-01T18:39:19Z
 
 ## Goal (1 sentence)
 - 新技能 skills/lean-refine/（SKILL.md + references 分类学/协议/报告模板）
