@@ -2,18 +2,20 @@
 # Progress: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:50:51Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:51:50Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
 | P2 | complete |  |
-| P3 | pending |  |
+| P3 | complete |  |
 | P4 | complete |  |
 
 ## Goals（证据锚）
-- （本任务暂无goal 证据记录）
+- [goal:G1] selftest-temp-hygiene T1/T4/T6；tracked .tmp=0；SKIP-TEMP 实测
+- [goal:G2] check-temp-hygiene 真实计划 PASS；T3/T6 违规仍检出
+- [goal:G3] Rule 100.7-100.9 + AGENTS §2.7/2.8；memory 规则文本计数=0
 
 ## 审计轮次
 | round | verdict | by | C | I | W | at | tags |
@@ -27,6 +29,7 @@
 ### Phase 1: 规则载体（AGENTS.md / Rule 100 扩展 / 文档）
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：R3（规则不得写临时记忆）→ VC3
 - Actions taken:
   - Rule 100.7/100.8/100.9 落 task-discipline part10；AGENTS.md §2.7/2.8；README 两条 bullet
 - Files created/modified:
@@ -39,6 +42,7 @@
 ### Phase 2: 机器面（临时文件检查 + 提交跳过 + 写入告警 + selftest）
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：R1/R2（临时文件/固化）→ VC1/VC2
 - Actions taken:
   - check-temp-hygiene.sh：tracked/staged 临时后缀 FAIL + 固化行 tmp/trash FAIL（豁免标记）；git-baseline commit 跳过并 SKIP-TEMP；check-complete 接线；PreToolUse 告警；.gitignore 后缀
   - selftest-temp-hygiene.sh T1-T5 + registry 登记（rows=132 actual=132）
@@ -51,8 +55,9 @@
 | selftest-git-commit / git-baseline / registry | worktree | 13/13,72/72,5/5 | 13/13 PASS；72/72 PASS；5/5 rows=132 | pass |
 
 ### Phase 3: Memory 治理（规则迁出、仅留事实与指针）
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
+- **R 锚定**：R3（Memory 边界）→ VC4
 - Actions taken:
   - Memory 治理：git-real-commit 记忆改写为项目事实+规则指针，移除规则性约束；MEMORY.md 索引同步
 - Files created/modified:
@@ -65,6 +70,7 @@
 ### Phase 4: 验证/合并/部署
 - **Status:** complete
 - **Started:** 2026-12-01T02:15:20Z
+- **R 锚定**：R1/R2/R3（闭环验证）→ VC5
 - Actions taken:
   - 合并 3468a601；部署 install --no-backup；verify 40/0（doc-sync 因文档新鲜度补齐后复跑）
   - 修复检查 2 误报（规则/判据/示例/自指行豁免）合并 20a9ed36；历史已跟踪 .tmp 5 个脱管（9ea10eeb）；真实计划 check-temp-hygiene PASS

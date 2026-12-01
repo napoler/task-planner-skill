@@ -2,7 +2,7 @@
 # Task Plan: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:50:51Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:51:50Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -24,23 +24,23 @@ schema_version: 1
 ## Goals（目标单元）
 | id | text | evidence | tags |
 |---|---|---|---|
-| G1 | 临时产物只落 tmp/ 或 $TMPDIR，永不进入提交 |  |  |
-| G2 | 固化/交付要求只落持久受管载体，禁止 tmp/trash |  |  |
-| G3 | 长期规则写入规则载体而非 Memory |  |  |
+| G1 | 临时产物只落 tmp/ 或 $TMPDIR，永不进入提交 | selftest-temp-hygiene T1/T4/T6；tracked .tmp=0；SKIP-TEMP 实测 |  |
+| G2 | 固化/交付要求只落持久受管载体，禁止 tmp/trash | check-temp-hygiene 真实计划 PASS；T3/T6 违规仍检出 |  |
+| G3 | 长期规则写入规则载体而非 Memory | Rule 100.7-100.9 + AGENTS §2.7/2.8；memory 规则文本计数=0 |  |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
 |---|---|---|---|---|---|
-| G1 | 临时产物治理 | 临时产物只落 tmp/ 或 $TMPDIR，永不进入提交 | selftest-temp-hygiene + git status 检查 | - | pending |
-| G2 | 固化载体纪律 | 固化/交付要求只落持久受管载体，禁止 tmp/trash | check-temp-hygiene 固化面 + selftest | - | pending |
-| G3 | Memory 边界 | 长期规则写入规则载体而非 Memory | AGENTS.md/Rule 100 条款 + memory 清理核对 | - | pending |
+| G1 | 临时产物治理 | 临时产物只落 tmp/ 或 $TMPDIR，永不进入提交 | selftest-temp-hygiene + git status 检查 | - | complete |
+| G2 | 固化载体纪律 | 固化/交付要求只落持久受管载体，禁止 tmp/trash | check-temp-hygiene 固化面 + selftest | - | complete |
+| G3 | Memory 边界 | 长期规则写入规则载体而非 Memory | AGENTS.md/Rule 100 条款 + memory 清理核对 | - | complete |
 
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete | S1, S2 | VC3 | 规则载体（AGENTS.md / Rule 100 扩展 / 文档） |  |  |
 | P2 | complete | S3, S4, S5, S6 | VC1, VC2 | 机器面（临时文件检查 + 提交跳过 + 写入告警 + selftest） |  |  |
-| P3 | pending | S7 | VC4 | Memory 治理（规则迁出、仅留事实与指针） |  |  |
+| P3 | complete | S7 | VC4 | Memory 治理（规则迁出、仅留事实与指针） |  |  |
 | P4 | complete | S8, S9 | VC5 | 验证/合并/部署 | 2026-12-01T02:15:20Z |  |
 
 ## R→VC 映射
@@ -91,6 +91,7 @@ bash skills/task-planner/scripts/check-temp-hygiene.sh <plan-dir>
 - **Status:** complete
 - **Started:** 
 - **Executor:** executor
+- **R 锚定**：R3（规则不得写临时记忆）→ VC3
 - [ ] V-1.1: VC3（Phase 1 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -101,6 +102,7 @@ bash skills/task-planner/scripts/check-temp-hygiene.sh <plan-dir>
 - **Status:** complete
 - **Started:** 
 - **Executor:** general-coder
+- **R 锚定**：R1/R2（临时文件/固化）→ VC1/VC2
 - [ ] V-2.1: VC1（Phase 2 验证契约映射）
 - [ ] V-2.2: VC2（Phase 2 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -111,9 +113,10 @@ bash skills/task-planner/scripts/check-temp-hygiene.sh <plan-dir>
 | S6 | [P2] gitignore 与终验接线（临时后缀 ignore + check-complete 调 check-temp-hygiene） | general-coder | .gitignore,skills/task-planner/scripts/check-complete.sh | git check-ignore -q x.tmp | 10min | 2f/20l/10min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 3: Memory 治理（规则迁出、仅留事实与指针）
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** executor
+- **R 锚定**：R3（Memory 边界）→ VC4
 - [ ] V-3.1: VC4（Phase 3 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -123,6 +126,7 @@ bash skills/task-planner/scripts/check-temp-hygiene.sh <plan-dir>
 - **Status:** complete
 - **Started:** 2026-12-01T02:15:20Z
 - **Executor:** executor
+- **R 锚定**：R1/R2/R3（闭环验证）→ VC5
 - [ ] V-4.1: VC5（Phase 4 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -132,7 +136,7 @@ bash skills/task-planner/scripts/check-temp-hygiene.sh <plan-dir>
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
 |---|---|---|---|---|---|---|---|---|
-| SPEC-01 | 临时产物只允许 tmp/$TMPDIR；固化必须持久受管载体；长期规则不得写入 memory | plans/task-temp-hygiene-memory-boundary-20261201/user-session-log.md:42 | 提交中临时后缀路径数=0 且 固化行 tmp 路径数=0 且 规则条款存在；缺一 FAIL | b8246a2206d9 | logic | check-temp-hygiene 两项检查 PASS 且 Rule 100.7-100.9 可检索 | * |  |
+| SPEC-01 | 临时产物只允许 tmp/$TMPDIR；固化必须持久受管载体；长期规则不得写入 memory | plans/task-temp-hygiene-memory-boundary-20261201/user-session-log.md:42 | 提交中临时后缀路径数=0 且 固化行 tmp 路径数=0 且 规则条款存在；缺一 FAIL | b8246a2206d9 | logic | check-temp-hygiene 两项检查 PASS 且 Rule 100.7-100.9 可检索 | * | PASS |
 | SRC-1 | AGENTS.md | agents | pending | 2196c995ded1 |  |  |  |  |
 | SRC-2 | CLAUDE.md | agents | pending | 98fa7516b74c |  |  |  |  |
 | SRC-3 | skills/task-discipline/references/capability-registry.md | asset | pending | f88b613d24b9 |  |  |  |  |

@@ -2,7 +2,7 @@
 # Verification: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:50:51Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:51:50Z
 
 ## Goal (1 sentence)
 - 临时产物只落 tmp/ 或 $TMPDIR，永不进入提交
@@ -56,4 +56,4 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-01 | 提交中临时后缀路径数=0 且 固化行 tmp 路径数=0 且 规则条款存在；缺一 FAIL | check-temp-hygiene 两项检查 PASS 且 Rule 100.7-100.9 可检索 | 待终验 | plans/task-temp-hygiene-memory-boundary-20261201/user-session-log.md:42 | 待终验 |
+| SPEC-01 | 提交中临时后缀路径数=0 且 固化行 tmp 路径数=0 且 规则条款存在；缺一 FAIL | check-temp-hygiene 两项检查 PASS 且 Rule 100.7-100.9 可检索 | check-temp-hygiene PASS；tracked .tmp=0；Rule 100.7-100.9 在位；memory 规则文本 0 | plans/task-temp-hygiene-memory-boundary-20261201/user-session-log.md:42 | PASS |
