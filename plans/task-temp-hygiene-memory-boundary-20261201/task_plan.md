@@ -2,7 +2,7 @@
 # Task Plan: task-temp-hygiene-memory-boundary-20261201
 
 - task_id: `task-temp-hygiene-memory-boundary-20261201`
-- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:51:50Z
+- 时间: created_at=2026-12-01T01:49:04Z / updated_at=2026-12-01T02:52:23Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -198,10 +198,10 @@ P1 规则载体 + P2 机器面（worktree 实施中）
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
-| 临时文件默认落 <project-root>/tmp/ 或 $TMPDIR；提交入口跳过 temp 后缀并报 SKIP-TEMP | 用户 2026-12-01：避免临时文件进入 Git 污染；无风险基础操作必须做 |
-| 固化/交付路径只允许持久受管载体；tmp/trash 视为未完成 | 用户判例：要求固化到文件却写临时目录=严重缺陷 |
-| 规则写 Rule 100.7-100.9 + AGENTS.md；memory 只留事实与指针，并用精简后的 memory 作验收 | 用户：规则进临时记忆会被后期清理，属错误；规则载体必须持久 |
-| SPEC-01 消费：临时产物/固化载体/Memory 边界三要求分别由 check-temp-hygiene 两项检查、Rule 100.7-100.9 与 selftest 承接 | 用户 2026-12-01 要求可机器判定；规则必须落在规则载体而非 memory |
+| 临时文件默认落 <project-root>/tmp/ 或 $TMPDIR；提交入口跳过 temp 后缀并报 SKIP-TEMP | 用户原话锚 plans/task-temp-hygiene-memory-boundary-20261201/user-session-log.md:42（临时文件不得进提交） |
+| 固化/交付路径只允许持久受管载体；tmp/trash 视为未完成 | 用户判例锚 plans/task-temp-hygiene-memory-boundary-20261201/user-session-log.md:42（固化到临时目录=严重缺陷） |
+| 规则写 Rule 100.7-100.9 + AGENTS.md；memory 只留事实与指针 | 用户原话锚 plans/task-temp-hygiene-memory-boundary-20261201/user-session-log.md:42（规则不应记到临时记忆） |
+| SPEC-01 消费：三要求分别由 check-temp-hygiene 两项检查、Rule 100.7-100.9 与 selftest 承接 | 验收锚 plans/task-temp-hygiene-memory-boundary-20261201/verification.md 与 selftest-temp-hygiene.sh:1 |
 
 ## 📦 Batch Report
 | 字段 | 值 |
