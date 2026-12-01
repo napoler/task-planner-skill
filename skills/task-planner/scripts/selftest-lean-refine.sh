@@ -44,5 +44,44 @@ chk "LR-10" "demo 报告存在且含等价证据" "test -f '$REPO_ROOT/examples/
 chk "LR-11" "PLAN_EPOCH_MAX=124 且无 1-123 残留" "grep -q '^PLAN_EPOCH_MAX=124$' '$PLAN_CONST' && ! grep -q '1-123' '$SKILL_MD'"
 chk "LR-12" "路由登记含 lean-refine（mapping+coverage）" "grep -q 'lean-refine' '$SKILL_ROOT/../plan-template-kit/references/template-mapping.md' && grep -q 'lean-refine' '$SKILL_ROOT/../task-dispatch/references/agent-coverage.md'"
 
+# ── 运行期激活面（task-lean-refine-activation-20261202）──────────────────────
+GATE="$SCRIPT_DIR/check-lean-refine.sh"
+chk "LR-13" "check-lean-refine.sh 存在且可解析" "test -f '$GATE' && bash -n '$GATE'"
+chk "LR-14" "薄壳生成器含 DELIVERY_BLOCK 且三模板均注入" "grep -q '^DELIVERY_BLOCK=' '$SKILL_ROOT/lib/install-stub.sh' && [ \"\$(grep -c '\\\${DELIVERY_BLOCK}' '$SKILL_ROOT/lib/install-stub.sh')\" -ge 3 ]"
+
+_fx="$(mktemp -d "${TMPDIR:-/tmp}/lr-gate.XXXXXX")"
+mkdir -p "$_fx/p1"
+cat > "$_fx/p1/plan-state.json" <<'JSON'
+{"plan_tier":"standard","execution_lane":"L2","scope_boundary":{"enabled":true,"include":["src/**/*.py"]},"actions":[],"decisions":[]}
+JSON
+_out="$(bash "$GATE" "$_fx/p1" --warn 2>&1)"; _rc=$?
+if [ "$_rc" -eq 0 ] && printf '%s' "$_out" | grep -q 'MISSING'; then
+  ok "LR-15" "无报告 + 代码范围 → warn 可见且 rc=0"
+else
+  ng "LR-15" "无报告 warn 行为异常 (rc=$_rc out=$_out)"
+fi
+: > "$_fx/p1/lean-refine-report.md"
+if bash "$GATE" "$_fx/p1" --enforce >/dev/null 2>&1; then
+  ok "LR-16" "报告存在 → PASS（enforce 下 rc=0）"
+else
+  ng "LR-16" "报告存在仍 FAIL"
+fi
+rm -f "$_fx/p1/lean-refine-report.md"
+if ! bash "$GATE" "$_fx/p1" --enforce >/dev/null 2>&1; then
+  ok "LR-17" "enforce 下无报告 → rc=1（可阻断）"
+else
+  ng "LR-17" "enforce 下无报告未阻断"
+fi
+mkdir -p "$_fx/p2"
+cat > "$_fx/p2/plan-state.json" <<'JSON'
+{"plan_tier":"standard","execution_lane":"L2","scope_boundary":{"enabled":true,"include":["docs/**"]},"actions":[],"decisions":[]}
+JSON
+if bash "$GATE" "$_fx/p2" --enforce >/dev/null 2>&1; then
+  ok "LR-18" "纯文档范围 → SKIP（enforce 下不误伤）"
+else
+  ng "LR-18" "纯文档范围被误伤"
+fi
+rm -rf "$_fx"
+
 printf '\n[selftest-lean-refine] Total: %d PASS=%d FAIL=%d\n' "$((pass+fail))" "$pass" "$fail"
 [ "$fail" -eq 0 ]

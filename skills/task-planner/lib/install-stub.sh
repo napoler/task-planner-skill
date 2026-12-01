@@ -65,6 +65,17 @@ METHOD_BLOCK='## 方法论引导（加载即生效，遇事先过再动手）
 - **TRIZ 矛盾分离**：两难（保内容 vs 达指标、加载链 vs 新文档）先找分离原理，禁取舍式删除。
 - 反演/预演失败、可证伪验证与判例 → `${TASK_PLANNER_ROOT}/references/methodology.md` §加载面引导'
 
+# [2026-12-02 task-lean-refine-activation-20261202] What: 四薄壳模板统一注入「交付前必要步骤（Rule 120 + Rule 124）」段（DELIVERY_BLOCK）。
+# Why: 端点加载的是薄壳 SKILL.md，原薄壳只含 TOP0/方法论/引擎段，不含交付前步骤——Rule 124 只存在于
+#   references 与源码 SKILL.md，端点不会主动执行（用户判例：规则写了但没激活）。薄壳=激活链第一环。
+DELIVERY_BLOCK='## 交付前必要步骤（Rule 120 + Rule 124）
+
+1. [M] 读输入实物 / 产出回读 / 一致性对齐核查（Rule 19.1 / 84.4 / 103.6）。
+2. [M] **降复杂度精简（Rule 124 / lean-refine）**：任务大体完成后、`check-complete.sh` 前执行；产出 `<plan-dir>/lean-refine-report.md` + E1 行为输出 / E2 接口面 / E3 引用完整性；纯文档/单行修复登记 `SKIP:<理由>`，禁口头跳过。
+3. [M] 验证实跑：`bash scripts/check-complete.sh` + VC 逐条复验；失败即修禁 skip。
+4. [M] 收口登记：progress 证据行 + 遗留项 + `sync-todos.sh --index`。
+> 细则：`${TASK_PLANNER_ROOT}/references/skill-step-baseline.md`；精简技能：`${TASK_PLANNER_ROOT}/../lean-refine/SKILL.md`。'
+
 # Per-tool SKILL.md frontmatter template generator
 generate_stub_skill_md() {
   local tool_name="$1"
@@ -97,6 +108,7 @@ user-invocable: true
 ${TOP0_BLOCK}
 ${METHOD_BLOCK}
 ${ENGINE_BLOCK}
+${DELIVERY_BLOCK}
 
 ## Hooks（Claude Code settings.json 风格）
 
@@ -175,6 +187,7 @@ model: opus
 ${TOP0_BLOCK}
 ${METHOD_BLOCK}
 ${ENGINE_BLOCK}
+${DELIVERY_BLOCK}
 
 ## 内容引用
 修改完成后强制对齐：逐项核对关联面四族+部署位+引用面，终验强制对齐核查留痕（对齐核查）。
@@ -238,6 +251,7 @@ model: opus
 ${TOP0_BLOCK}
 ${METHOD_BLOCK}
 ${ENGINE_BLOCK}
+${DELIVERY_BLOCK}
 
 ## 内容引用
 修改完成后强制对齐：逐项核对关联面四族+部署位+引用面，终验强制对齐核查留痕（对齐核查）。
