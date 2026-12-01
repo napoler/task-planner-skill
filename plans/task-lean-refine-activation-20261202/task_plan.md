@@ -2,7 +2,7 @@
 # Task Plan: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:31:39Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:31:43Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -42,7 +42,7 @@ schema_version: 1
 | P1 | pending |  |  | 薄壳注入 Rule 124 |  |  |
 | P2 | pending |  |  | 运行期检查门 |  |  |
 | P3 | pending |  |  | 部署与对账实测 |  |  |
-| P0 | pending |  |  | 诊断薄壳激活链 |  |  |
+| P0 | complete |  |  | 诊断薄壳激活链 |  |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -90,7 +90,7 @@ schema_version: 1
 - **Executor:** -
 
 ### Phase 0: 诊断薄壳激活链
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** -
 

@@ -2,7 +2,7 @@
 # Progress: task-lean-refine-activation-20261202
 
 - task_id: `task-lean-refine-activation-20261202`
-- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:31:39Z
+- 时间: created_at=2026-12-01T19:27:11Z / updated_at=2026-12-01T19:31:43Z
 
 ## Phase 状态
 | id | status | tags |
@@ -10,7 +10,7 @@
 | P1 | pending |  |
 | P2 | pending |  |
 | P3 | pending |  |
-| P0 | pending |  |
+| P0 | complete |  |
 
 ## Goals（证据锚）
 - [goal:G1] skills/task-planner/lib/install-stub.sh
@@ -63,7 +63,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 0: 诊断薄壳激活链
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - （本任务暂无动作记录）
