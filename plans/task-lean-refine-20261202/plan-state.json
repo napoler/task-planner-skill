@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-01T16:41:00Z",
-  "updated_at": "2026-12-01T18:12:06Z",
+  "updated_at": "2026-12-01T18:14:12Z",
   "requirements": [
     {
       "id": "R1",
@@ -754,8 +754,8 @@
       "files": "skills/, examples/",
       "actions": "只读盘点+可审查 demo 实物",
       "verify": "examples/lean-refine-demo 前后 diff=0",
-      "duration": "30min",
-      "granularity": "single",
+      "duration": "15min",
+      "granularity": "3f/40l/15min",
       "parallel": "no",
       "escort_skills": [
         "brainstorming"
@@ -769,8 +769,8 @@
       "files": "skills/lean-refine/**",
       "actions": "SKILL.md + references×3",
       "verify": "selftest-lean-refine.sh LR-01..LR-05",
-      "duration": "30min",
-      "granularity": "single",
+      "duration": "15min",
+      "granularity": "4f/80l/15min",
       "parallel": "no",
       "escort_skills": [
         "lean-refine"
@@ -784,8 +784,8 @@
       "files": "skills/task-planner/**, skills/plan-template-kit/**, skills/task-dispatch/**",
       "actions": "Rule 124/索引/纪元/收尾表/路由",
       "verify": "selftest-lean-refine.sh LR-06..LR-12",
-      "duration": "40min",
-      "granularity": "single",
+      "duration": "15min",
+      "granularity": "8f/60l/15min",
       "parallel": "no",
       "escort_skills": [
         "task-planner"
@@ -799,8 +799,8 @@
       "files": "plans/task-lean-refine-20261202/**",
       "actions": "全量 selftest + 合并 + 归档",
       "verify": "run-selftests Total 136 PASS=136 FAIL=0",
-      "duration": "40min",
-      "granularity": "single",
+      "duration": "15min",
+      "granularity": "1f/20l/15min",
       "parallel": "no",
       "escort_skills": [
         "verification-gate"
