@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T18:43:26Z",
-  "updated_at": "2026-12-02T22:02:12Z",
+  "updated_at": "2026-12-02T22:04:03Z",
   "requirements": [
     {
       "id": "R1",
@@ -2305,6 +2305,16 @@
       "id": "D-TPL",
       "decision": "[template-select] general 兜底理由：本任务=技能机制改造，无同型 variant（plans/ 类型分布：skill 机制类任务历史均用 general 骨架）；依据 Rule 34.3② 评估后登记豁免",
       "rationale": "Rule 34.3②/34.7 R3 登记"
+    },
+    {
+      "id": "D-MERGE",
+      "decision": "用户裁决（2026-12-03）：主仓 45 处其他任务未提交 plans 簿记代提交为带标签簿记 commit 后合并本任务；INDEX.md 冲突以 sync-todos --index 机械重生成统一；不 stash 不丢弃",
+      "rationale": ""
+    },
+    {
+      "id": "D-DEPLOY",
+      "decision": "用户裁决（2026-12-03）：授权合并后把 skills/task-planner 部署到五个部署位（~/.zcode ~/.claude ~/.config/opencode ~/.cursor ~/.agents），部署前备份，部署后逐位 verify.sh 对账（S27/VC7）",
+      "rationale": ""
     }
   ],
   "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203",

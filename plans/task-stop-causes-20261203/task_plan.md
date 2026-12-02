@@ -2,7 +2,7 @@
 # Task Plan: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:02:12Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:04:03Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -320,6 +320,8 @@ schema_version: 1
 | 只有无 [next] 可执行命令的真 G1-G4 才输出 [ask-user] 并允许停 | 用户严格终态标准 |
 | [sp-activate:brainstorming] artifact=docs/superpowers/specs/2026-12-03-stop-causes-next-step-design.md | 设计已获用户批准；承接物落盘作为 B6/B12 证据 |
 | [template-select] general 兜底理由：本任务=技能机制改造，无同型 variant（plans/ 类型分布：skill 机制类任务历史均用 general 骨架）；依据 Rule 34.3② 评估后登记豁免 | Rule 34.3②/34.7 R3 登记 |
+| 用户裁决（2026-12-03）：主仓 45 处其他任务未提交 plans 簿记代提交为带标签簿记 commit 后合并本任务；INDEX.md 冲突以 sync-todos --index 机械重生成统一；不 stash 不丢弃 |  |
+| 用户裁决（2026-12-03）：授权合并后把 skills/task-planner 部署到五个部署位（~/.zcode ~/.claude ~/.config/opencode ~/.cursor ~/.agents），部署前备份，部署后逐位 verify.sh 对账（S27/VC7） |  |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |
