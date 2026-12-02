@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T20:23:11Z",
-  "updated_at": "2026-12-02T21:32:32Z",
+  "updated_at": "2026-12-02T21:50:46Z",
   "requirements": [
     {
       "id": "R1",
@@ -13,7 +13,9 @@
       "tags": [
         "判例"
       ],
-      "vc": []
+      "vc": [
+        "VC-1"
+      ]
     },
     {
       "id": "R2",
@@ -22,7 +24,11 @@
       "tags": [
         "根因"
       ],
-      "vc": []
+      "vc": [
+        "VC-1",
+        "VC-3",
+        "VC-4"
+      ]
     },
     {
       "id": "R3",
@@ -31,7 +37,11 @@
       "tags": [
         "裁决"
       ],
-      "vc": []
+      "vc": [
+        "VC-2",
+        "VC-5",
+        "VC-6"
+      ]
     }
   ],
   "goals": [
@@ -134,7 +144,9 @@
       "s_units": [
         "S1"
       ],
-      "v_checks": [],
+      "v_checks": [
+        "VC-1"
+      ],
       "tags": [],
       "started": "2026-12-02T20:40:38Z"
     },
@@ -143,9 +155,14 @@
       "name": "补章节+修反向指令+消双源",
       "status": "complete",
       "s_units": [
-        "S2"
+        "S2a",
+        "S2b",
+        "S2c"
       ],
-      "v_checks": [],
+      "v_checks": [
+        "VC-1",
+        "VC-6"
+      ],
       "tags": [],
       "started": "2026-12-02T20:40:39Z"
     },
@@ -156,20 +173,42 @@
       "s_units": [
         "S3"
       ],
-      "v_checks": [],
+      "v_checks": [
+        "VC-1",
+        "VC-2"
+      ],
       "tags": [],
       "started": "2026-12-02T20:40:41Z"
     },
     {
       "id": "P4",
       "name": "验证与收口",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
-        "S4"
+        "S4a",
+        "S4b"
       ],
-      "v_checks": [],
+      "v_checks": [
+        "VC-3",
+        "VC-4",
+        "VC-5"
+      ],
       "tags": [],
       "started": "2026-12-02T20:40:42Z"
+    },
+    {
+      "id": "P5",
+      "name": "CR 复审修复与合并",
+      "status": "pending",
+      "s_units": [
+        "S5"
+      ],
+      "v_checks": [
+        "VC-1",
+        "VC-4"
+      ],
+      "tags": [],
+      "started": ""
     }
   ],
   "findings": [
@@ -2206,6 +2245,66 @@
       "phase": "P3",
       "text": "[一致性] skills/plan-resume/SKILL.md:47 读取阈值 >500 行 与 Rule 13.1 冲突，改引用 Rule 13.1（同行为禁双源）",
       "at": "2026-12-02T20:45:58Z"
+    },
+    {
+      "id": "A6",
+      "phase": "P4",
+      "text": "[merge] git merge --no-ff wt/task-read-delegation-20261203 → 9a8327d1；合并后主仓实测 selftest-read-delegation 21/21、registry 5/5、dispatch 31/31 全 PASS",
+      "at": "2026-12-02T21:40:02Z"
+    },
+    {
+      "id": "A7",
+      "phase": "P4",
+      "text": "[cleanup] git worktree remove tmp/worktrees/task-read-delegation-20261203 + git branch -d wt/task-read-delegation-20261203（已删除，worktree list 无残留）",
+      "at": "2026-12-02T21:40:07Z"
+    },
+    {
+      "id": "A8",
+      "phase": "P4",
+      "text": "[index] sync-todos.sh --index 已刷新 plans/INDEX.md（in_progress=15 pending=38 complete=41）",
+      "at": "2026-12-02T21:40:22Z"
+    },
+    {
+      "id": "A9",
+      "phase": "P4",
+      "text": "[align] 对齐核查：§子代理路由与模型分级 指针 8 处全部可解析（含本次新增章节）；读取阈值 200 行仅存在于 SKILL.md+Rule 13.1+新 selftest 三处（同源）；skills/ 工作树干净；无临时残留 → [align-final:PASS]",
+      "at": "2026-12-02T21:41:18Z"
+    },
+    {
+      "id": "A10",
+      "phase": "P4",
+      "text": "[cleanup] 清理核查：本次未在 Skill 说明 MD 留历史旁注/过期注；worktree 已移除、wt 分支已删、无 .tmp/~/.swp 残留；代码注释按用户裁决保留不动 → [cleanup-final:PASS]",
+      "at": "2026-12-02T21:41:20Z"
+    },
+    {
+      "id": "A11",
+      "phase": "P5",
+      "text": "[CR] 独立审查体首轮 REJECTED（1×P1：13.3「除 13.6④ 外」与 13.6 ①-⑥ 豁免清单矛盾；3×P2），已按清单修复 commit 6fa66e10 并提交复验",
+      "at": "2026-12-02T21:47:33Z"
+    },
+    {
+      "id": "A12",
+      "phase": "P5",
+      "text": "CR APPROVED: 独立审查体复验 6fa66e10 — P1 已消除（13.3 豁免口径对齐 13.6 ①-⑥，20.5 计划文件读取合法）、4 项 P2 闭环、断言经变异探针验证无假绿/误伤；实测 23/23、5/5、31/31",
+      "at": "2026-12-02T21:49:20Z"
+    },
+    {
+      "id": "A13",
+      "phase": "P5",
+      "text": "[merge] git merge --no-ff wt/task-read-delegation-fix → 3de1db6a；worktree 与分支已清理",
+      "at": "2026-12-02T21:49:26Z"
+    },
+    {
+      "id": "RA5",
+      "phase": "P5",
+      "text": "开工前回顾 R2：P5 服务于用户根因纠正的最终正确性——条款自洽优先于赶合并",
+      "at": "2026-12-02T21:50:45Z"
+    },
+    {
+      "id": "RC5",
+      "phase": "P5",
+      "text": "[recheck] P5 复检：13.3 与 13.6 ①-⑥ 口径一致；负断言带上下文；selftest 23/23、registry 5/5、dispatch 31/31",
+      "at": "2026-12-02T21:50:46Z"
     }
   ],
   "test_results": [
@@ -2256,7 +2355,170 @@
       "root_cause": "门与 renderer 契约不一致",
       "prevention": "单独任务修 check-skill-modify.sh 或 renderer 输出",
       "trigger": ""
+    },
+    {
+      "id": "E2",
+      "timestamp": "2026-12-03T07:10:00Z",
+      "error": "master 存在非本任务引入的红灯：selftest-agent-coverage.sh AC-05「C 表行数=40（应 41）」，由并发任务 5b680350（merge c3dfaf1f）改 agent-coverage.md 引入",
+      "attempt": 1,
+      "resolution": "不在本任务范围，未擅自修改他任务产物；已上报用户，建议由该任务或后续独立任务补回缺失行",
+      "root_cause": "并发合并时 agent-coverage.md 删了 1 行 C 表，selftest 的期望行数 41 未同步",
+      "prevention": "跨任务改共享矩阵类文件须同跑 selftest-agent-coverage.sh",
+      "trigger": ""
     }
   ],
-  "template_body": ""
+  "template_body": "",
+  "resources": [
+    {
+      "id": "SRC1",
+      "locator": "skills/task-dispatch/references/critical-rules-dispatch-part01.md:8-24（Rule 13 原文与指针）"
+    },
+    {
+      "id": "SRC2",
+      "locator": "skills/task-dispatch/SKILL.md:1-100（8 个标题，证 §子代理路由与模型分级 不存在）"
+    },
+    {
+      "id": "SRC3",
+      "locator": "skills/plan-cost-guard/references/critical-rules-cost.md:16（17.6 旧 500 行阈值）"
+    },
+    {
+      "id": "SRC4",
+      "locator": "skills/plan-cost-guard/references/cost-control.md:34（17.6 旧 500 行阈值）"
+    },
+    {
+      "id": "SRC5",
+      "locator": "skills/task-dispatch/references/critical-rules-dispatch-part04.md:56（A4 旧 500 行阈值）"
+    },
+    {
+      "id": "SRC6",
+      "locator": "skills/plan-resume/SKILL.md:47（同一行为另一阈值 500 行）"
+    },
+    {
+      "id": "SRC7",
+      "locator": "skills/task-planner/scripts/plan-constants.sh:17（PLAN_EPOCH_MAX=124，纪元约束）"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "落点选 task-dispatch Rule 13 而非新增 Rule 125",
+      "rationale": "Rule 13 本就是子代理隔离强制域；新增编号会牵动纪元与十余处 Rules 1-124 断言，锚=skills/task-planner/scripts/plan-constants.sh:17"
+    },
+    {
+      "id": "D2",
+      "decision": "主进程直读上限取 200 行（用户裁决）",
+      "rationale": "覆盖本次 420 行案例且严于 Rule 21.1/92.2 的 300 行档，避免中间尺寸文件留在主上下文；锚=skills/task-dispatch/references/critical-rules-dispatch-part01.md:12"
+    },
+    {
+      "id": "D3",
+      "decision": "不新增 hook/config 键，静态锚 selftest 承载（用户裁决）",
+      "rationale": "PreToolUse 不覆盖 Read，且按用户既往禁重型门裁决；静态锚防回潮，锚=skills/task-planner/scripts/selftest-read-delegation.sh:1"
+    }
+  ],
+  "s_units": [
+    {
+      "id": "S1",
+      "phase": "P1",
+      "name": "重写 Rule 13 为 13.1-13.7",
+      "executor": "主进程（mini 直做，25.3⑥）",
+      "files": "skills/task-dispatch/references/critical-rules-dispatch-part01.md",
+      "actions": "读旧条款锚 → 写入 13.1-13.7 判定式 → grep 复核锚句",
+      "verify": "VC-1",
+      "duration": "10min",
+      "granularity": "1f/19l/10min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "phase": "P3",
+      "name": "新增静态锚 selftest + registry 登记",
+      "executor": "主进程（mini 直做，25.3⑥）",
+      "files": "skills/task-planner/scripts/selftest-read-delegation.sh;skills/task-planner/scripts/selftest-registry.tsv",
+      "actions": "写 21 断言脚本 → 登记 registry → 跑本用例与 registry 门",
+      "verify": "VC-1,VC-2",
+      "duration": "10min",
+      "granularity": "2f/80l/10min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S2a",
+      "phase": "P2",
+      "name": "SKILL 补路由章节并修反向指令",
+      "executor": "主进程（mini 直做，25.3⑥）",
+      "files": "skills/task-dispatch/SKILL.md",
+      "actions": "插入 §子代理路由与模型分级 → 改交付步骤 1/2 → 高危禁令加一条",
+      "verify": "VC-1",
+      "duration": "8min",
+      "granularity": "1f/20l/8min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S2b",
+      "phase": "P2",
+      "name": "plan-cost-guard 两处阈值改引用",
+      "executor": "主进程（mini 直做，25.3⑥）",
+      "files": "skills/plan-cost-guard/references/critical-rules-cost.md;skills/plan-cost-guard/references/cost-control.md",
+      "actions": "17.6 去 500 行数字 → 引 Rule 13.1",
+      "verify": "VC-6",
+      "duration": "4min",
+      "granularity": "2f/4l/4min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S2c",
+      "phase": "P2",
+      "name": "dispatch-part04 与 plan-resume 阈值对齐",
+      "executor": "主进程（mini 直做，25.3⑥）",
+      "files": "skills/task-dispatch/references/critical-rules-dispatch-part04.md;skills/plan-resume/SKILL.md",
+      "actions": "A4 行与 plan-resume 提取阈值改引用 Rule 13.1",
+      "verify": "VC-6",
+      "duration": "4min",
+      "granularity": "2f/2l/4min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S4a",
+      "phase": "P4",
+      "name": "全量回归与基线对照",
+      "executor": "主进程（mini 直做，25.3⑥）",
+      "files": "plans/task-read-delegation-20261203/verification.md",
+      "actions": "worktree 与 master 各跑一次 --fresh → 逐项对照 FAIL 集",
+      "verify": "VC-4",
+      "duration": "15min",
+      "granularity": "1f/0l/15min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S4b",
+      "phase": "P4",
+      "name": "合并回 master 并清理",
+      "executor": "主进程（mini 直做，25.3⑥）",
+      "files": "plans/task-read-delegation-20261203/progress.md",
+      "actions": "merge --no-ff → worktree remove + branch -d → sync-todos --index",
+      "verify": "VC-3,VC-5",
+      "duration": "5min",
+      "granularity": "1f/0l/5min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S5",
+      "phase": "P5",
+      "name": "按 CR P1/P2 修复并复验",
+      "executor": "主进程（mini 直做，25.3⑥）",
+      "files": "skills/task-dispatch/references/critical-rules-dispatch-part01.md;skills/task-dispatch/SKILL.md",
+      "actions": "13.3 口径对齐 13.6 → 放宽 13.6⑤ 标签 → 单一源表述改写 → 负断言加上下文 → 新增 RD-12/13",
+      "verify": "VC-1",
+      "duration": "10min",
+      "granularity": "2f/8l/10min",
+      "parallel": "",
+      "escort_skills": []
+    }
+  ]
 }

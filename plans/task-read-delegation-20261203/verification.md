@@ -2,7 +2,7 @@
 # Verification: task-read-delegation-20261203
 
 - task_id: `task-read-delegation-20261203`
-- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T21:32:32Z
+- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T21:50:46Z
 
 ## Goal (1 sentence)
 - 主进程禁止直读 >200 行文件正文（无论后续是否改动），必须派子代理只回收结论+锚点（Rule 13.1-13.3）
