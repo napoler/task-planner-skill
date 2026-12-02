@@ -296,6 +296,19 @@ PY
     else
       echo "[example-gate] SKIP (无 plan-state.json，存量计划不追溯)" >&2
     fi
+    # [2026-12-02 task-todo-plan-integration] 计划期内置必选步骤（S0/B6/B8/B9/B12/B13/B14/B19）。
+    # 存量计划（无 template_checks 内置步骤）SKIP 不追溯。
+    if [ -f "$_ex_state" ] && grep -q '"id":"S0"\|"id": "S0"' "$_ex_state" 2>/dev/null; then
+      _bs_out="$(bash "$SCRIPT_DIR/sync-todos.sh" --check lock "$plan_dir" 2>&1)"; _bs_rc=$?
+      if [ "$_bs_rc" -eq 0 ]; then
+        echo "[builtin-step-gate] OK (lock)"
+      else
+        echo "[attest] ✗ 计划期内置步骤缺失,拒绝锁定: $_bs_out" >&2
+        exit 1
+      fi
+    else
+      echo "[builtin-step-gate] SKIP (存量计划无内置步骤)" >&2
+    fi
     # [2026-10-17 task-v184-S4/P-09] 档位声明外部复核接线。
     # What: shell-out check-tier-consistency.sh 复核 plan_tier: standard/mini 自声明与 Rule 38.1
     #       体量判据（Phase 数/VC 数/S-unit 数/行数/scope 文件数，机器近似；含 execution_lane

@@ -54,6 +54,157 @@ TAGS_INDEX_NAME = ".tags-index.json"  # 位于 <plan-dir>/../ ，跨计划共享
 HISTORY_LIMIT = 20
 GENERATED_HEADER = "<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->"
 VIEW_NAMES = ("task_plan.md", "progress.md", "verification.md", "findings.md")
+BUILTIN_STEPS_PATH = SKILL_DIR / "config" / "builtin-steps.tsv"
+BUILTIN_STEP_IDS = {"S0","B6","B8","B9","B12","B13","B14","B19","R1","B1","B10","B11","B3","B4","B7","B17","B18","B5","B16","B19F"}
+BUILTIN_GATE_LOCK = {"S0","B6","B8","B9","B12","B13","B14","B19"}
+BUILTIN_GATE_PHASE = {"R1","B1","B10","B11"}
+BUILTIN_GATE_FINAL = {"B3","B4","B7","B17","B18","B5","B16","B19F"}
+
+def _load_builtin_steps() -> list[dict[str, str]]:
+    """Load builtin step definitions from config/builtin-steps.tsv.
+    Returns list of dicts with keys: id,gate,group,title,evidence_kind,command_tmpl,note.
+    """
+    path = BUILTIN_STEPS_PATH
+    if not path.is_file():
+        return []
+    rows: list[dict[str, str]] = []
+    for raw in path.read_text(encoding='utf-8').splitlines():
+        line = raw.strip()
+        if not line or line.startswith('#'):
+            continue
+        parts = line.split('	')
+        if len(parts) < 6:
+            continue
+        rows.append({
+            "id": parts[0].strip(),
+            "gate": parts[1].strip(),
+            "group": parts[2].strip(),
+            "title": parts[3].strip(),
+            "evidence_kind": parts[4].strip(),
+            "command_tmpl": parts[5].strip(),
+            "note": parts[6].strip() if len(parts) > 6 else "",
+        })
+    return rows
+
+def _builtin_step_checks(doc: dict[str, Any]) -> list[dict[str, Any]]:
+    """Build template_checks entries for builtin steps, preserving existing checked state."""
+    existing = {str(c.get('id')): c for c in _arr(doc, 'template_checks') if isinstance(c, dict)}
+    out: list[dict[str, Any]] = []
+    for step in _load_builtin_steps():
+        sid = step['id']
+        old = existing.get(sid, {})
+        out.append({
+            "id": sid,
+            "section": "builtin_steps",
+            "block": step["gate"],
+            "text": step["title"],
+            "checked": bool(old.get("checked", False)),
+            "note": step.get("note", ""),
+            "tags": ["builtin", f"gate:{step['gate']}", f"group:{step['group']}"]
+        })
+    return out
+
+def _inject_builtin_steps(doc: dict[str, Any]) -> None:
+    """Ensure builtin steps exist in template_checks. Merge without overwriting checked=true."""
+    builtins = _builtin_step_checks(doc)
+    if not builtins:
+        return
+    checks = _arr(doc, 'template_checks')
+    by_id = {str(c.get('id')): i for i, c in enumerate(checks) if isinstance(c, dict)}
+    for b in builtins:
+        bid = b['id']
+        if bid in by_id:
+            cur = checks[by_id[bid]]
+            # preserve checked/note if user set, but refresh text/tags/block/section
+            if isinstance(cur, dict):
+                cur['section'] = b['section']
+                cur['block'] = b['block']
+                cur['text'] = b['text']
+                cur['tags'] = b['tags']
+                if not cur.get('note'):
+                    cur['note'] = b['note']
+        else:
+            checks.append(b)
+    doc['template_checks'] = checks
+
+def _builtin_check_state(doc: dict[str, Any]) -> dict[str, bool]:
+    return {str(c.get('id')): bool(c.get('checked', False)) for c in _arr(doc, 'template_checks') if isinstance(c, dict)}
+
+def _builtin_evidence_status(doc: dict[str, Any], plan_dir: Path, phase_id: str | None = None) -> dict[str, tuple[bool, str]]:
+    """Return id -> (ok, detail/command_hint). Best-effort, file-based evidence."""
+    state = _builtin_check_state(doc)
+    status: dict[str, tuple[bool, str]] = {}
+    def ok(i, msg='ok'): status[i]=(True,msg)
+    def bad(i, msg): status[i]=(False,msg)
+    # template checks
+    for sid in ('S0','B4'):
+        (ok if state.get(sid) else bad)(sid, f'template_check {sid} checked={state.get(sid, False)}')
+    # decisions contain engine detection
+    dec_txt = json.dumps(_arr(doc,'decisions'), ensure_ascii=False)
+    (ok if re.search(r'引擎检测|Superpowers|OpenSpec', dec_txt, re.I) else bad)('B6','Decisions 未登记引擎检测')
+    # worktree/isolation
+    iso = _obj(doc,'isolation')
+    merge_back = str(iso.get('merge_back','') or doc.get('isolation',{}).get('merge_back','') if isinstance(doc.get('isolation'),dict) else '')
+    has_wt = bool(str(iso.get('path','')).strip() or str(iso.get('branch','')).strip() or merge_back=='EXEMPT' or (plan_dir/'.git-baseline.json').exists())
+    (ok if has_wt else bad)('B8','缺少 isolation/worktree 证据或 EXEMPT')
+    sidecar = plan_dir / '.git-baseline.json'
+    b9=b10=b11=False; b11u=None
+    if sidecar.exists():
+        try:
+            sd = json.loads(sidecar.read_text(encoding='utf-8'))
+            b9 = bool(sd.get('baseline_sha') or sd.get('baseline_ref'))
+            cps = sd.get('checkpoints') if isinstance(sd.get('checkpoints'), list) else []
+            b10 = len(cps) > 0
+            ld = sd.get('last_diff') if isinstance(sd.get('last_diff'), dict) else {}
+            if ld.get('at'):
+                b11u = ld.get('unresolved')
+                b11 = (str(b11u) == '0')
+        except Exception:
+            pass
+    (ok if b9 else bad)('B9','缺少 .git-baseline.json baseline')
+    (ok if b10 else bad)('B10','缺少 checkpoint')
+    (ok if b11 else bad)('B11', f'last_diff.unresolved={b11u}')
+    # findings markers / route receipts
+    findings_txt = ''
+    for fn in ('findings.md','progress.md'):
+        fp = plan_dir / fn
+        if fp.exists():
+            findings_txt += '\n' + fp.read_text(encoding='utf-8', errors='ignore')
+    (ok if '[sp-os-receipt]' in findings_txt or 'SP/OS:N/A' in findings_txt or 'route=N/A' in findings_txt else bad)('B12','缺少 [sp-os-receipt] 或 N/A 收据')
+    rr = plan_dir / 'route-receipts.jsonl'
+    (ok if rr.exists() and rr.stat().st_size>0 else bad)('B13','缺少 route-receipts.jsonl 终判收据')
+    (ok if re.search(r'\\[rootcause-followup:(PASS|N/A)\\]', findings_txt) else bad)('B14','缺少 [rootcause-followup:PASS|N/A]')
+    # spec sidecars
+    has_scan = (plan_dir/'.spec-scan.json').exists() or (plan_dir/'.spec-baseline.json').exists()
+    (ok if has_scan else bad)('B19','缺少 spec-scan/.spec-baseline 侧车')
+    has_final = (plan_dir/'.spec-final.json').exists()
+    (ok if has_final else bad)('B19F','缺少 .spec-final.json')
+    # phase action markers
+    actions = _arr(doc,'actions')
+    pid = str(phase_id or '')
+    def has_phase_action(prefix):
+        for a in actions:
+            if not isinstance(a, dict): continue
+            if pid and str(a.get('phase','')) != pid: continue
+            if str(a.get('text','')).startswith(prefix): return True
+        return False
+    (ok if has_phase_action('开工前回顾') else bad)('R1', f'phase {pid} 缺少开工前回顾 action')
+    prog = (plan_dir/'progress.md').read_text(encoding='utf-8', errors='ignore') if (plan_dir/'progress.md').exists() else ''
+    (ok if '[recheck' in prog else bad)('B1','progress 缺少 [recheck] 留痕')
+    # final markers
+    (ok if all(str(v.get('status'))=='pass' for v in _arr(doc,'vcs') if isinstance(v,dict)) and _arr(doc,'vcs') else bad)('B3','存在未pass VC或无VC')
+    (ok if '[recall-final' in prog else bad)('B4','progress 缺少 [recall-final]')
+    (ok if '[align-final' in prog or '[align-final' in findings_txt else bad)('B17','缺少 [align-final]')
+    (ok if '[cleanup-final' in prog or '[cleanup-final' in findings_txt else bad)('B18','缺少 [cleanup-final]')
+    idx = plan_dir.parent / 'INDEX.md'
+    (ok if idx.exists() and plan_dir.name in idx.read_text(encoding='utf-8', errors='ignore') else bad)('B5','INDEX.md 未列出本计划')
+    mb = str(_obj(doc,'isolation').get('merge_back',''))
+    (ok if ('merged(' in mb or mb.startswith('EXEMPT')) else bad)('B16','isolation.merge_back 未含 merged(/EXEMPT')
+    # B7 align-anchor 在此给出文件层近似：存在最近对齐记录即可；check-complete 仍做强校验
+    (ok if ('[align-final' in prog or '[align-anchor' in prog or 'ALIGN-ANCHOR' in prog) else bad)('B7','缺少对齐核查留痕（[align-final]/ALIGN-ANCHOR）')
+    return status
+
+
 
 # ══════════════════════════════════════════════════════════════════════════
 # Rule 122 既定项不可篡改链（Locked-Decision Integrity Chain）
@@ -1128,6 +1279,8 @@ def cmd_init(args: argparse.Namespace) -> int:
             raise PlanctlError(f"--template-body-from 指向的文件不存在: {tb_from}")
         # DEPRECATED（2026-11-25 P1）：仅供无 JSON 模板的旧流程，新计划请传 --template-json。
         doc["template_body"] = _tb.read_text(encoding="utf-8")
+    # [2026-12-02 task-todo-plan-integration] 注入内置必选步骤（B1-B19+回顾），全模板全档位含 mini。
+    _inject_builtin_steps(doc)
     commit_state(plan, doc, backup=False, touch=False)
     emit({"state": str(dest), "task_id": doc["task_id"], "plan_tier": doc["plan_tier"],
           "execution_lane": doc["execution_lane"]})
@@ -2510,6 +2663,19 @@ def cmd_phase_done(args: argparse.Namespace) -> int:
             print(f"planctl: [locked-gate] FAIL phase {args.id} stamp 后工作树有改动；"
                   "复核改动并重新 locked-stamp 后再 phase-done（Rule 122.3；rc=3）", file=sys.stderr)
             return 3
+    # [2026-12-02 task-todo-plan-integration] Phase 翻转前核对内置必选步骤（R1/B1/B10/B11）。
+    _bstat = _builtin_evidence_status(doc, plan, args.id)
+    _missing = []
+    for _bid in ("R1","B1","B10","B11"):
+        _ok, _detail = _bstat.get(_bid, (False,'未评估'))
+        if not _ok:
+            _missing.append((_bid, _detail))
+    if _missing:
+        print(f"planctl: [builtin-step-gate] FAIL phase {args.id} 缺内置步骤证据（rc=3）", file=sys.stderr)
+        for _bid, _detail in _missing:
+            print(f"  - {_bid}: {_detail}", file=sys.stderr)
+        print("  修法：补齐 actions [recheck]/开工前回顾，或运行 git-baseline checkpoint/diff；证据以 plan-state/侧车/标记为准", file=sys.stderr)
+        return 3
     hit = find_entry(doc, "phases", args.id)
     if hit is None:
         raise PlanctlError(f"phases 中未找到 id={args.id!r}")
@@ -2791,6 +2957,34 @@ def _append_template_sections(doc: dict[str, Any], lines: list[str]) -> None:
                 lines.extend(_render_template_block(section, block, by_key, by_id))
 
 
+def _render_builtin_steps(doc: dict[str, Any]) -> list[str]:
+    """Render builtin steps (B1-B19+S0/R1) into task_plan.md as fixed sections."""
+    checks = [c for c in _arr(doc, 'template_checks') if isinstance(c, dict) and str(c.get('id','')) in BUILTIN_STEP_IDS]
+    if not checks:
+        return []
+    by_id = {str(c.get('id')): c for c in checks}
+    def row(ids: list[str]) -> list[list[str]]:
+        out = []
+        for sid in ids:
+            c = by_id.get(sid)
+            if not c:
+                continue
+            mark = 'x' if c.get('checked') is True else ' '
+            out.append([sid, c.get('text',''), f"[{mark}]", c.get('note','')])
+        return out
+    lock = ["S0","B6","B8","B9","B12","B13","B14","B19"]
+    phase = ["R1","B1","B10","B11"]
+    final = ["B3","B4","B7","B17","B18","B5","B16","B19F"]
+    lines = ["", "## ✅ 内置必选步骤（计划内固定步骤；todo 从 plan-state 派生）",
+             "> 证据以 plan-state/侧车/标记为准；todo 只是镜像。S0/R1/B4 为“回顾用户原话”固定步骤。",
+             "", "### 计划期（写计划→锁定前）",
+             _md_table(["步骤","内容","状态","证据/说明"], row(lock)),
+             "", "### 每个 Phase（开工→翻转）",
+             _md_table(["步骤","内容","状态","证据/说明"], row(phase)),
+             "", "### 收尾期（outcome 前）",
+             _md_table(["步骤","内容","状态","证据/说明"], row(final))]
+    return lines
+
 def _render_task_plan(doc: dict[str, Any], tid: str, stamp: str, meta: str,
                       top_tags: str, idx: dict[str, list[str]]) -> str:
     """重建 task_plan.md：恒输出 Requirements/Goals/Phases/R→VC/VC，其余段按数据在位追加。
@@ -2827,6 +3021,7 @@ def _render_task_plan(doc: dict[str, Any], tid: str, stamp: str, meta: str,
         "## 🎯 用户需求原文",
         *[f"- **{r.get('id', '')}（{r.get('type', '')}）** {r.get('text', '')}"
           for r in _arr(doc, "requirements")],
+        *_render_builtin_steps(doc),
         "",
         "## Requirements（用户需求）",
         _md_table(["id", "type", "text", "vc", "tags"],
@@ -2954,6 +3149,8 @@ def _render_task_plan(doc: dict[str, Any], tid: str, stamp: str, meta: str,
             # `- **R 锚定**：` 行（逐段在案、计数对齐）。数据源=phases[].r_anchor（可选）。
             if str(p.get("r_anchor") or "").strip():
                 lines.append(f"- **R 锚定**：{_cell(p.get('r_anchor'))}")
+            # [2026-12-02 task-todo-plan-integration] 每个 Phase 固定提示回顾与必选步骤。
+            lines.append(f"- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。")
             # [2026-11-22 task-template-json-compat-20261122] R-1：V-N 映射行（check-complete
             #   VC-GATE 按 `^- \[[ xX]\] V-<P号>.<N>\s*[:：]` 计数且校验 VC-x ∈ VC 定义集）；
             #   数据源=phases[].v_checks（JSON 已有）。无 v_checks 时不输出（门按缺映射判缺口，

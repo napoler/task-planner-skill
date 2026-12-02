@@ -22,25 +22,28 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLANS_DIR=""
 JSON_OUTPUT=false
 INDEX_MODE=false
+CHECK_MODE=""
+CHECK_PHASE=""
 
 # Parse arguments
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --json) JSON_OUTPUT=true ;;
         --index) INDEX_MODE=true ;;
+        --check)
+            CHECK_MODE="${2:-}"
+            if [[ "$CHECK_MODE" != "lock" && "$CHECK_MODE" != "phase" && "$CHECK_MODE" != "final" ]]; then
+                echo "[sync-todos] --check 需要 lock|phase|final" >&2; exit 2
+            fi
+            shift
+            ;;
+        --phase) CHECK_PHASE="${2:-}"; shift ;;
         -h|--help)
-            echo "Usage: sync-todos.sh [--json|--index] [/path/to/plans/dir]"
+            echo "Usage: sync-todos.sh [--json|--index|--check lock|phase|final [--phase Pn]] [/path/to/plans/dir]"
             echo "  (default)  emit Phase→Todo sync report (human, or machine via --json)"
-            echo "             --json also emits the B1-B19 baseline group (task_id/phase/status/subject/evidence/command)"
-            echo "             [task-perf-default-mini 2026-11-24] mini 档裁 8 条（B2/B6/B7/B8/B15/B16/B17/B18），standard 全量 B1-B19 不变 [2026-11-25 task-skill-deploy-fix A7]"
-            echo "             B12=SP/OS 技能到达与产物承接收据检查；B13=Spec 路由命中核查（需求特征终判）"
-            echo "             B14=两段式根因/风险线索包已落盘 + 后续任务已登记（N/A+证据）"
-            echo "             B15=周期性偏移回顾（每N次工具调用读user-session-log全原话对照当前执行+periodic-review收据；mini 档豁免不输出）"
-            echo "             B17=口径对齐（交付前拉平触及的过期计数与冲突条款，冲突锚grep无新增命中；证据=[align-final]）"
-            echo "             B18=垃圾清理（Skill说明Markdown历史旁注清理；代码注释保护不清理；证据=[cleanup-final]）"
-            echo "             B19=规范基线闭环（spec-scan/.spec-baseline/.spec-final 三侧车齐备且计数非零；证据=spec-scan=<n>(must:<a>/ref:<b>) baseline=PASS(spec:<m>) final=PASS(<p>/<m>)；l0-lite 豁免=l0-lite-exempt；全档位必带）"
+            echo "             --json also emits baseline group from plan-state.template_checks (fallback to legacy B1-B19)"
+            echo "  --check    verify builtin step evidence at lock/phase/final; exit 1 on missing evidence"
             echo "  --index    write plans/INDEX.md cross-task registry + print summary"
-            echo "             (the resume entry point: read INDEX.md to see what needs processing)"
             exit 0
             ;;
         *)
@@ -67,6 +70,93 @@ resolve_plans_dir() {
     printf '%s' "$(pwd)/plans"
 }
 PLANS_DIR="${PLANS_DIR:-$(resolve_plans_dir)}"
+
+# ─── Builtin step check (plan-state authority) ──────────────────────────────
+check_builtin_steps() {
+    local target="$1" mode="$2" phase="${3:-}"
+    local plan_dir=""
+    if [[ -f "$target/plan-state.json" ]]; then
+        plan_dir="$target"
+    else
+        plan_dir="$(ls -td "$target"/*/plan-state.json 2>/dev/null | head -1 | xargs -r dirname || true)"
+    fi
+    if [[ -z "$plan_dir" || ! -f "$plan_dir/plan-state.json" ]]; then
+        echo "[sync-todos] WARN: 未找到 plan-state.json，跳过 builtin step 检查" >&2
+        return 0
+    fi
+    python3 - "$plan_dir" "$mode" "$phase" <<'PYCHK'
+import json, os, re, sys
+from pathlib import Path
+plan = Path(sys.argv[1]); mode=sys.argv[2]; phase=sys.argv[3] if len(sys.argv)>3 else ''
+doc = json.loads((plan/'plan-state.json').read_text(encoding='utf-8'))
+checks = {str(c.get('id')): c for c in doc.get('template_checks',[]) if isinstance(c,dict)}
+def checked(i): return bool(checks.get(i,{}).get('checked', False))
+findings = ''
+for fn in ('findings.md','progress.md'):
+    p = plan/fn
+    if p.exists(): findings += '\n' + p.read_text(encoding='utf-8', errors='ignore')
+actions = doc.get('actions',[]) if isinstance(doc.get('actions'), list) else []
+def has_phase_action(prefix):
+    for a in actions:
+        if not isinstance(a, dict): continue
+        if phase and str(a.get('phase','')) != phase: continue
+        if str(a.get('text','')).startswith(prefix): return True
+    return False
+missing=[]
+def need(i, ok, cmd, detail):
+    if not ok: missing.append((i,cmd,detail))
+# lock
+if mode in ('lock','final'):
+    need('S0', checked('S0'), 'planctl set --section template_checks --id S0 --field checked --value true', 'S0 未勾选')
+    dec = json.dumps(doc.get('decisions',[]), ensure_ascii=False)
+    need('B6', bool(re.search(r'引擎检测|Superpowers|OpenSpec', dec, re.I)), '在 decisions 登记引擎检测', 'B6 未登记')
+    iso = doc.get('isolation',{}) if isinstance(doc.get('isolation'),dict) else {}
+    need('B8', bool(iso.get('path') or iso.get('branch') or iso.get('merge_back')=='EXEMPT' or (plan/'.git-baseline.json').exists()), '声明 isolation/worktree 或 EXEMPT', 'B8 无证据')
+    sd={}
+    sp=plan/'.git-baseline.json'
+    if sp.exists():
+        try: sd=json.loads(sp.read_text(encoding='utf-8'))
+        except Exception: sd={}
+    need('B9', bool(sd.get('baseline_sha') or sd.get('baseline_ref')), 'git-baseline.sh snapshot <plan-dir>', 'B9 无基线')
+    need('B12', ('[sp-os-receipt]' in findings or 'SP/OS:N/A' in findings or 'route=N/A' in findings), 'check-spec-route.sh --probe 或写 N/A 收据', 'B12 无收据')
+    need('B13', ((plan/'route-receipts.jsonl').exists() and (plan/'route-receipts.jsonl').stat().st_size>0), 'check-spec-route.sh --feature ... --receipt-file route-receipts.jsonl', 'B13 无终判收据')
+    need('B14', bool(re.search(r'\[rootcause-followup:(PASS|N/A)\]', findings)), 'planctl add --section findings "[rootcause-followup:PASS|N/A] ..."', 'B14 无标记')
+    need('B19', ((plan/'.spec-scan.json').exists() or (plan/'.spec-baseline.json').exists()), 'check-spec-baseline.sh --scan <plan-dir>', 'B19 无spec侧车')
+# phase
+if mode in ('phase','final'):
+    need('R1', has_phase_action('开工前回顾') if phase else True, 'planctl add --section actions --item {phase,text:"开工前回顾:..."}', f'phase {phase} 缺 R1')
+    prog=(plan/'progress.md').read_text(encoding='utf-8',errors='ignore') if (plan/'progress.md').exists() else ''
+    need('B1', ('[recheck' in prog), '在 progress 写 [recheck] ...', 'B1 无 [recheck]')
+    sd={}
+    sp=plan/'.git-baseline.json'
+    if sp.exists():
+        try: sd=json.loads(sp.read_text(encoding='utf-8'))
+        except Exception: sd={}
+    cps=sd.get('checkpoints') if isinstance(sd.get('checkpoints'),list) else []
+    need('B10', len(cps)>0, 'git-baseline.sh checkpoint <plan-dir> --label <phase>', 'B10 无 checkpoint')
+    ld=sd.get('last_diff') if isinstance(sd.get('last_diff'),dict) else {}
+    need('B11', bool(ld.get('at')) and str(ld.get('unresolved'))=='0', 'git-baseline.sh diff <plan-dir>', f"B11 unresolved={ld.get('unresolved')}")
+# final
+if mode == 'final':
+    vcs = doc.get('vcs',[]) if isinstance(doc.get('vcs'),list) else []
+    need('B3', bool(vcs) and all(str(v.get('status'))=='pass' for v in vcs if isinstance(v,dict)), 'planctl vc-pass ... / check-complete', 'B3 VC 未全pass')
+    prog=(plan/'progress.md').read_text(encoding='utf-8',errors='ignore') if (plan/'progress.md').exists() else ''
+    need('B4', ('[recall-final' in prog) and checked('B4'), '写 [recall-final] 并勾选 B4', 'B4 无 recall-final/未勾选')
+    need('B17', ('[align-final' in prog or '[align-final' in findings), '写 [align-final:PASS]', 'B17 缺 align-final')
+    need('B18', ('[cleanup-final' in prog or '[cleanup-final' in findings), '写 [cleanup-final:PASS]', 'B18 缺 cleanup-final')
+    idx=plan.parent/'INDEX.md'
+    need('B5', (idx.exists() and plan.name in idx.read_text(encoding='utf-8',errors='ignore')), 'sync-todos.sh --index', 'B5 INDEX 未列出')
+    mb=str((doc.get('isolation',{}) or {}).get('merge_back',''))
+    need('B16', ('merged(' in mb or mb.startswith('EXEMPT')), '合并回主分支并登记 isolation.merge_back', 'B16 未合并')
+    need('B19F', (plan/'.spec-final.json').exists(), 'check-spec-baseline.sh --final <plan-dir>', 'B19F 无 spec-final')
+if missing:
+    print(f'[sync-todos] FAIL builtin step check mode={mode} plan={plan.name} missing={len(missing)}')
+    for i,cmd,detail in missing:
+        print(f' - {i}: {detail} | cmd: {cmd}')
+    sys.exit(1)
+print(f'[sync-todos] PASS builtin step check mode={mode} plan={plan.name}')
+PYCHK
+}
 
 # ─── Phase parser ───────────────────────────────────────────────────────────
 # Parses task_plan.md for Phase blocks.
@@ -548,12 +638,8 @@ forward_sync() {
         # Why: SP/OS 技能此前无脚本驱动点（功能同构竞争根因），B12/B13 把「技能到达+承接收据」与「路由命中终判」升为每次建组必带的可执行步骤+证据字段；
         # 取舍: 避开 commit 5915e78a 已占用的 B9-B11，与 Git 基线快照/备份/差异零语义重叠；B1-B11 字面量逐字保留。
         # 取舍: B12/B13 证据读计划文件收据（非侧车），故 evidence 生成在 jq 守卫之前分支处理。
-        # [task-perf-default-mini 2026-11-24] mini 档基线裁剪（What+Why）:
-        # What: 解析活跃计划 plan_tier（env TASK_PLANNER_PLAN_TIER 显式优先 → plans_dir 下 mtime 最新
-        #       plan-state.json 的 .plan_tier → 回落 task_plan.md 的 plan_tier: mini 行），mini 时输出循环
-        #       跳过 B2/B6/B7/B8/B15/B16；standard/无法判定 → 全量输出（fail-safe 保持旧行为）。
-        # Why: 六条对应既有明文豁免（单 Phase 无翻转 / mini 不加工具区块 / G11 对齐豁免 / 不走 worktree /
-        #       DRIFT GATE 跳过 / 无合并回），缺省 mini 后它们对 ≤15min 任务是纯仪式噪音。
+        # [2026-12-02 task-todo-plan-integration] 基线 todo 优先从 plan-state.template_checks 派生；
+        # 存量无内置步骤的老计划回落旧硬编码清单。保持 task_id/phase/status/subject/evidence/command 字段兼容。
         local plan_tier_for_baseline="${TASK_PLANNER_PLAN_TIER:-}"
         if [ -z "$plan_tier_for_baseline" ]; then
             local latest_state=""
@@ -573,74 +659,130 @@ forward_sync() {
         if [ "$plan_tier_for_baseline" = "mini" ]; then
             mini_baseline=1
         fi
-        # 单引号字面量含纯双引号 JSON,无反引号/单引号,不触碰上方 phase entries 的 \" 转义。
-        local baseline_entries=''
-        baseline_entries+='{"task_id":"B1","phase":0,"status":"baseline","subject":"修改后验证"},'
-        baseline_entries+='{"task_id":"B2","phase":0,"status":"baseline","subject":"Phase翻转校验"},'
-        baseline_entries+='{"task_id":"B3","phase":0,"status":"baseline","subject":"终验VC复验"},'
-        baseline_entries+='{"task_id":"B4","phase":0,"status":"baseline","subject":"收尾回读"},'
-        baseline_entries+='{"task_id":"B5","phase":0,"status":"baseline","subject":"Todo终态"},'
-        baseline_entries+='{"task_id":"B6","phase":0,"status":"baseline","subject":"引擎检测"},'
-        baseline_entries+='{"task_id":"B7","phase":0,"status":"baseline","subject":"对齐核查"},'
-        baseline_entries+='{"task_id":"B8","phase":0,"status":"baseline","subject":"worktree核验"}'
-        # B8 原字面量不带尾逗号，先补衔接符再追加 B9-B11（保持 B8 行逐字不变）。
-        baseline_entries+=','
-        baseline_entries+='{"task_id":"B9","phase":0,"status":"baseline","subject":"Git基线快照（首次写入前）"},'
-        baseline_entries+='{"task_id":"B10","phase":0,"status":"baseline","subject":"Git修改后备份（S-unit/Phase）"},'
-        baseline_entries+='{"task_id":"B11","phase":0,"status":"baseline","subject":"Git差异分析与处置（Phase/终验）"},'
-        # [2026-11-24 方案A/H3] B11 补尾逗号后追加 B12/B13（B11 行 subject 逐字不变，仅加连接符）。
-        baseline_entries+='{"task_id":"B12","phase":0,"status":"baseline","subject":"SP/OS技能到达与产物承接收据检查"},'
-        baseline_entries+='{"task_id":"B13","phase":0,"status":"baseline","subject":"Spec路由命中核查（需求特征终判）"},'
-        # [2026-11-24 task-two-stage-fix-20261124] B13 补尾逗号后追加 B14（B13 行 subject 逐字不变）；B14=两段式根因/风险线索包+后续任务登记（避让方案A/H3已占用的 B12/B13）。
-        baseline_entries+='{"task_id":"B14","phase":0,"status":"baseline","subject":"两段式根因/风险线索包已落盘+后续任务已登记（N/A+证据）"},'
-        # [2026-11-25 压缩后核心任务丢失根治 B15] B14 补尾逗号后追加 B15（B14 行 subject 逐字不变）；B15=周期性偏移回顾，绑定 periodic-review.sh 证据收据。
-        # [2026-11-24 续 B16] B15 补尾逗号后追加 B16（B15 subject 逐字不变）；B16=合并回主分支+合并后回归核验，
-        # 完成证据读 plan-state.json 的 isolation.merge_back（含 merged( 即已合并），非 todo 勾选。
-        baseline_entries+='{"task_id":"B15","phase":0,"status":"baseline","subject":"周期性偏移回顾（每N次工具调用读user-session-log全原话+periodic-review对照，落PASS/DRIFT标记）"},'
-        baseline_entries+='{"task_id":"B16","phase":0,"status":"baseline","subject":"合并回主分支+合并后回归核验（merge --no-ff/worktree清理/verify+selftest不增FAIL）"},'
-        # [2026-11-25 task-skill-deploy-fix A7] B16 补尾逗号后追加 B17/B18（B16 subject 逐字不变）；
-        # B17=口径对齐、B18=垃圾清理，证据为真 planctl add/render 产出的 [align-final]/[cleanup-final] 标记。
-        baseline_entries+='{"task_id":"B17","phase":0,"status":"baseline","subject":"口径对齐（交付前拉平触及的过期计数与冲突条款，冲突锚grep无新增命中）"},'
-        baseline_entries+='{"task_id":"B18","phase":0,"status":"baseline","subject":"垃圾清理（Skill说明Markdown历史旁注清理；代码注释保护不清理）"},'
-        # [2026-11-26 task-spec-consumption-chain S12] B18 补尾逗号后追加 B19（B18 subject 逐字不变）；
-        # B19=规范基线闭环，证据读 spec-scan/.spec-baseline/.spec-final 三侧车，mini 档不裁剪。
-        baseline_entries+='{"task_id":"B19","phase":0,"status":"baseline","subject":"规范基线闭环（spec-scan/基线/终验三侧车齐备且计数非零，PASS 收据可复核）"}'
-        # 逐条注入 evidence/command：以 "},{" 为记录分隔符（subject 中不含该序列），task_id 用 bash 正则提取，零 Python/Node 依赖。
-        local sidecar plan_dir repo_root rest chunk tid ev cmd sep='},' brace='}' baseline_with_evidence=""
+        local sidecar plan_dir repo_root
         sidecar="$(baseline_sidecar_file "$plans_dir")"
         plan_dir=""
         [[ -n "$sidecar" ]] && plan_dir="$(dirname "$sidecar")"
         repo_root="$(baseline_repo_root "$sidecar" "$plans_dir")"
-        rest="$baseline_entries"
-        # sep 用变量传递，避免 '}' 在 ${var#pattern} 中被误判为展开结束符（曾致循环不收敛）。
-        while [[ -n "$rest" ]]; do
-            if [[ "$rest" == *"$sep"* ]]; then
-                chunk="${rest%%"$sep"*}"
-                rest="${rest#*"$sep"}"
-            else
-                chunk="$rest"
-                rest=""
-            fi
-            # 末条记录自带收尾 '}'，先剥除再统一注入新字段，防止出现 "},"evidence"…" 的双重闭合。
-            chunk="${chunk%"$brace"}"
-            tid=""
-            if [[ "$chunk" =~ \"task_id\":\"([^\"]+)\" ]]; then
-                tid="${BASH_REMATCH[1]}"
-            fi
-            # [task-perf-default-mini 2026-11-24 / 2026-11-25 A7 / 2026-11-26 S12] mini 档裁 8 条（原 6 条 + B17/B18）：在 evidence/command 拼接前跳过，
-            # 逗号衔接沿用既有 baseline_with_evidence 判空逻辑，JSON 结构与 standard 完全一致（standard 全量 B1-B19，mini 少 8）。
-            if [[ "$mini_baseline" -eq 1 ]]; then
-                case "$tid" in
-                    B2|B6|B7|B8|B15|B16|B17|B18) continue ;; # B19 全档位必带（规范基线闭环）
-                esac
-            fi
-            # [2026-11-24 方案A/H3] 第三参传 plans_dir：B12/B13 收据扫描全部在途计划目录，不依赖本会话侧车（无侧车也必须能取证）。
-            ev="$(baseline_evidence_json "$tid" "$sidecar" "$plans_dir")"
-            cmd="$(baseline_command_json "$tid" "$SCRIPT_DIR" "$plan_dir" "$repo_root")"
-            if [[ -n "$baseline_with_evidence" ]]; then baseline_with_evidence+=","; fi
-            baseline_with_evidence+="${chunk},\"evidence\":\"$ev\",\"command\":\"$cmd\"}"
-        done
-        # phase 组非空时以逗号衔接;空组则不前置逗号,避免生成 "[,{...}]" 非法 JSON。
+        local baseline_with_evidence=""
+        # plan-state 派生路径：存在内置步骤(S0)时从 template_checks 生成，保持旧字段。
+        local ps_plan_dir="" ps_state=""
+        ps_state="$(ls -t "$plans_dir"/*/plan-state.json 2>/dev/null | head -1 || true)"
+        [[ -n "$ps_state" ]] && ps_plan_dir="$(dirname "$ps_state")"
+        if [[ -n "$ps_state" ]] && grep -q '"id":"S0"\|"id": "S0"' "$ps_state" 2>/dev/null; then
+            baseline_with_evidence="$(python3 - "$ps_state" "$SCRIPT_DIR" "$ps_plan_dir" "$repo_root" <<'PYBL'
+import json, os, re, sys
+from pathlib import Path
+state_p = Path(sys.argv[1]); scripts_dir=sys.argv[2]; plan_dir=Path(sys.argv[3]); repo_root=sys.argv[4]
+doc = json.loads(state_p.read_text(encoding='utf-8'))
+checks = [c for c in doc.get('template_checks',[]) if isinstance(c,dict) and str(c.get('section'))=='builtin_steps']
+gate_order={'lock':0,'phase':1,'final':2}
+checks.sort(key=lambda c:(gate_order.get(str(c.get('block')),9), str(c.get('id'))))
+findings=''
+for fn in ('findings.md','progress.md'):
+    p=plan_dir/fn
+    if p.exists(): findings += '\n'+p.read_text(encoding='utf-8',errors='ignore')
+sidecar_p=plan_dir/'.git-baseline.json'; sd={}
+if sidecar_p.exists():
+    try: sd=json.loads(sidecar_p.read_text(encoding='utf-8'))
+    except Exception: sd={}
+def esc(s):
+    return str(s).replace('\\','\\\\').replace('"','\\"').replace('\n','\\n').replace('\r','\\r').replace('\t','\\t')
+def ev_cmd(tid, checked):
+    ev=''; cmd=''
+    if tid=='S0': ev='checked' if checked else ''; cmd=f'python3 {scripts_dir}/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir {plan_dir}'
+    elif tid=='B6': ev='decisions' if re.search(r"引擎检测|Superpowers|OpenSpec", json.dumps(doc.get('decisions',[]),ensure_ascii=False), re.I) else ''; cmd='在 decisions 登记引擎检测结论'
+    elif tid=='B8':
+        iso=doc.get('isolation',{}) if isinstance(doc.get('isolation'),dict) else {}
+        ev='isolation' if (iso.get('path') or iso.get('branch') or iso.get('merge_back')=='EXEMPT' or sidecar_p.exists()) else ''
+        cmd=f'test -f {plan_dir}/.git-baseline.json 或声明 isolation.merge_back=EXEMPT'
+    elif tid=='B9': ev=(sd.get('baseline_sha') or sd.get('baseline_ref') or '')[:12]; cmd=f'bash {scripts_dir}/git-baseline.sh snapshot {plan_dir} --repo {repo_root}'
+    elif tid=='B10':
+        cps=sd.get('checkpoints') if isinstance(sd.get('checkpoints'),list) else []
+        ev=str(cps[-1].get('label','')) if cps else ''; cmd=f'bash {scripts_dir}/git-baseline.sh checkpoint {plan_dir} --label <S-unit> --repo {repo_root}'
+    elif tid=='B11':
+        ld=sd.get('last_diff') if isinstance(sd.get('last_diff'),dict) else {}
+        ev=f"unresolved={ld.get('unresolved')}@{ld.get('at','')}" if ld.get('at') else ''; cmd=f'bash {scripts_dir}/git-baseline.sh diff {plan_dir} --repo {repo_root}'
+    elif tid=='B12':
+        m=re.search(r'\[sp-os-receipt[^\]]*\]|SP/OS:N/A|route=N/A', findings)
+        ev=m.group(0)[:60] if m else ''; cmd=f'bash {scripts_dir}/check-spec-route.sh --probe --dry-run'
+    elif tid=='B13': rr=plan_dir/'route-receipts.jsonl'; ev='route-receipts.jsonl' if rr.exists() and rr.stat().st_size>0 else ''; cmd=f'bash {scripts_dir}/check-spec-route.sh --feature <需求特征> --no-dry-run --receipt-file {plan_dir}/route-receipts.jsonl'
+    elif tid=='B14':
+        m=re.search(r'\[rootcause-followup:(PASS|N/A)[^\]]*\]', findings); ev=m.group(0)[:60] if m else ''; cmd=f'python3 {scripts_dir}/planctl.py add --section findings --item \'{{"id":"RF","text":"[rootcause-followup:N/A] 理由"}}\' --plan-dir {plan_dir}'
+    elif tid=='B15':
+        m=re.search(r'\[periodic-review:(PASS|DRIFT)[^\]]*\]', findings); ev=m.group(0)[:60] if m else ''; cmd=f'bash {scripts_dir}/periodic-review.sh {plan_dir}'
+    elif tid=='B16':
+        mb=str((doc.get('isolation',{}) or {}).get('merge_back','')); ev='merged' if 'merged(' in mb or mb.startswith('EXEMPT') else ''; cmd='合并回主分支并登记 isolation.merge_back'
+    elif tid=='B17':
+        m=re.search(r'\[align-final[^\]]*\]', findings); ev=m.group(0)[:60] if m else ''; cmd=f"grep -nF '[align-final]' {plan_dir}/progress.md {plan_dir}/findings.md"
+    elif tid=='B18':
+        m=re.search(r'\[cleanup-final[^\]]*\]', findings); ev=m.group(0)[:60] if m else ''; cmd=f"grep -nF '[cleanup-final]' {plan_dir}/progress.md {plan_dir}/findings.md"
+    elif tid=='B19': ev='spec-scan' if ((plan_dir/'.spec-scan.json').exists() or (plan_dir/'.spec-baseline.json').exists()) else ''; cmd=f'bash {scripts_dir}/check-spec-baseline.sh --scan {plan_dir}'
+    elif tid=='B19F': ev='spec-final' if (plan_dir/'.spec-final.json').exists() else ''; cmd=f'bash {scripts_dir}/check-spec-baseline.sh --final {plan_dir}'
+    elif tid=='R1':
+        ev='action' if any(isinstance(a,dict) and str(a.get('text','')).startswith('开工前回顾') for a in doc.get('actions',[])) else ''
+        cmd=f'python3 {scripts_dir}/planctl.py add --section actions --item \'{{"phase":"P<n>","text":"开工前回顾：本Phase服务专档#N原话..."}}\' --plan-dir {plan_dir}'
+    elif tid in ('B1',):
+        prog=(plan_dir/'progress.md').read_text(encoding='utf-8',errors='ignore') if (plan_dir/'progress.md').exists() else ''
+        ev='recheck' if '[recheck' in prog else ''; cmd='在 progress 写 [recheck] ...'
+    elif tid in ('B3',):
+        vcs=doc.get('vcs',[]) if isinstance(doc.get('vcs'),list) else []
+        ev='vc-pass' if vcs and all(str(v.get('status'))=='pass' for v in vcs if isinstance(v,dict)) else ''
+        cmd=f'python3 {scripts_dir}/planctl.py gate {plan_dir}'
+    elif tid in ('B4',):
+        prog=(plan_dir/'progress.md').read_text(encoding='utf-8',errors='ignore') if (plan_dir/'progress.md').exists() else ''
+        ev='recall-final' if '[recall-final' in prog else ''; cmd='写 [recall-final:PASS] 并勾选 B4'
+    elif tid in ('B5',):
+        idx=plan_dir.parent/'INDEX.md'; ev='indexed' if idx.exists() and plan_dir.name in idx.read_text(encoding='utf-8',errors='ignore') else ''; cmd=f'bash {scripts_dir}/sync-todos.sh --index'
+    elif tid in ('B7',):
+        prog=(plan_dir/'progress.md').read_text(encoding='utf-8',errors='ignore') if (plan_dir/'progress.md').exists() else ''
+        ev='align' if ('[align-final' in prog or 'ALIGN-ANCHOR' in prog) else ''; cmd=f'bash {scripts_dir}/check-complete.sh {plan_dir}'
+    return ev, cmd
+entries=[]
+for c in checks:
+    tid=str(c.get('id')); checked_flag=bool(c.get('checked',False))
+    ev,cmd=ev_cmd(tid,checked_flag)
+    status='completed' if checked_flag else 'baseline'
+    entries.append('{"task_id":"%s","phase":0,"status":"%s","subject":"%s","evidence":"%s","command":"%s"}' % (esc(tid), esc(status), esc(str(c.get('text',''))), esc(ev), esc(cmd)))
+print(','.join(entries))
+PYBL
+)"
+        else
+            # legacy fallback: hardcoded B1-B19
+            local legacy_entries=''
+            legacy_entries+='{"task_id":"B1","phase":0,"status":"baseline","subject":"修改后验证"},'
+            legacy_entries+='{"task_id":"B2","phase":0,"status":"baseline","subject":"Phase翻转校验"},'
+            legacy_entries+='{"task_id":"B3","phase":0,"status":"baseline","subject":"终验VC复验"},'
+            legacy_entries+='{"task_id":"B4","phase":0,"status":"baseline","subject":"收尾回读"},'
+            legacy_entries+='{"task_id":"B5","phase":0,"status":"baseline","subject":"Todo终态"},'
+            legacy_entries+='{"task_id":"B6","phase":0,"status":"baseline","subject":"引擎检测"},'
+            legacy_entries+='{"task_id":"B7","phase":0,"status":"baseline","subject":"对齐核查"},'
+            legacy_entries+='{"task_id":"B8","phase":0,"status":"baseline","subject":"worktree核验"},'
+            legacy_entries+='{"task_id":"B9","phase":0,"status":"baseline","subject":"Git基线快照（首次写入前）"},'
+            legacy_entries+='{"task_id":"B10","phase":0,"status":"baseline","subject":"Git修改后备份（S-unit/Phase）"},'
+            legacy_entries+='{"task_id":"B11","phase":0,"status":"baseline","subject":"Git差异分析与处置（Phase/终验）"},'
+            legacy_entries+='{"task_id":"B12","phase":0,"status":"baseline","subject":"SP/OS技能到达与产物承接收据检查"},'
+            legacy_entries+='{"task_id":"B13","phase":0,"status":"baseline","subject":"Spec路由命中核查（需求特征终判）"},'
+            legacy_entries+='{"task_id":"B14","phase":0,"status":"baseline","subject":"两段式根因/风险线索包已落盘+后续任务已登记（N/A+证据）"},'
+            legacy_entries+='{"task_id":"B15","phase":0,"status":"baseline","subject":"周期性偏移回顾（每N次工具调用读user-session-log全原话+periodic-review对照，落PASS/DRIFT标记）"},'
+            legacy_entries+='{"task_id":"B16","phase":0,"status":"baseline","subject":"合并回主分支+合并后回归核验（merge --no-ff/worktree清理/verify+selftest不增FAIL）"},'
+            legacy_entries+='{"task_id":"B17","phase":0,"status":"baseline","subject":"口径对齐（交付前拉平触及的过期计数与冲突条款，冲突锚grep无新增命中）"},'
+            legacy_entries+='{"task_id":"B18","phase":0,"status":"baseline","subject":"垃圾清理（Skill说明Markdown历史旁注清理；代码注释保护不清理）"},'
+            legacy_entries+='{"task_id":"B19","phase":0,"status":"baseline","subject":"规范基线闭环（spec-scan/基线/终验三侧车齐备且计数非零，PASS 收据可复核）"}'
+            local rest chunk tid ev cmd sep='},' brace='}'
+            rest="$legacy_entries"
+            while [[ -n "$rest" ]]; do
+                if [[ "$rest" == *"$sep"* ]]; then chunk="${rest%%"$sep"*}"; rest="${rest#*"$sep"}"; else chunk="$rest"; rest=""; fi
+                chunk="${chunk%"$brace"}"
+                tid=""
+                if [[ "$chunk" =~ \"task_id\":\"([^\"]+)\" ]]; then tid="${BASH_REMATCH[1]}"; fi
+                if [[ "$mini_baseline" -eq 1 ]]; then case "$tid" in B2|B6|B7|B8|B16|B17|B18) continue ;; esac; fi
+                ev="$(baseline_evidence_json "$tid" "$sidecar" "$plans_dir")"
+                cmd="$(baseline_command_json "$tid" "$SCRIPT_DIR" "$plan_dir" "$repo_root")"
+                if [[ -n "$baseline_with_evidence" ]]; then baseline_with_evidence+=","; fi
+                baseline_with_evidence+="${chunk},\"evidence\":\"$ev\",\"command\":\"$cmd\"}"
+            done
+        fi
         local all_entries="$baseline_with_evidence"
         if [[ -n "$json_entries" ]]; then
             all_entries="${json_entries},${baseline_with_evidence}"
@@ -875,6 +1017,8 @@ write_index() {
 main() {
     if $INDEX_MODE; then
         write_index "$PLANS_DIR"
+    elif [[ -n "$CHECK_MODE" ]]; then
+        check_builtin_steps "$PLANS_DIR" "$CHECK_MODE" "$CHECK_PHASE"
     else
         forward_sync "$PLANS_DIR"
     fi

@@ -3232,4 +3232,21 @@ if [ -f "${PLAN_DIR_GUESS:-}/plan-state.json" ] && [ -f "$SKILL_ROOT/scripts/pla
     fi
 fi
 
+# ─── [BUILTIN-STEP-GATE] 内置必选步骤终验拒绝（B1-B19+回顾）────────────────────
+# [2026-12-02 task-todo-plan-integration] What: 计划存在内置步骤(S0)时，终验前必须跑
+#       sync-todos.sh --check final，缺收尾期证据拒绝 COMPLETE。
+# Why: 用户判例显示 B1-B19 作为 todo 文本长期未执行；步骤已种入 plan-state.template_checks，
+#       终验门消费同一证据源，使“必选步骤”从约定变成可拒绝。存量无内置步骤计划 SKIP 不追溯。
+if [ -f "${PLAN_DIR_GUESS:-}/plan-state.json" ] && grep -q '"id":"S0"\|"id": "S0"' "${PLAN_DIR_GUESS:-}/plan-state.json" 2>/dev/null; then
+    _bs_out="$(bash "$SKILL_ROOT/scripts/sync-todos.sh" --check final "$PLAN_DIR_GUESS" 2>&1)"; _bs_rc=$?
+    if [ "$_bs_rc" -ne 0 ]; then
+        printf '[BUILTIN-STEP-GATE] FAILED: %s\n' "$_bs_out" >&2
+        printf '[BUILTIN-STEP-GATE] 修法：补齐缺失内置步骤证据后重跑 check-complete；命令见 sync-todos --json 的 command 字段\n' >&2
+        exit 1
+    fi
+    printf '[BUILTIN-STEP-GATE] %s\n' "$(printf '%s' "$_bs_out" | tail -n1)" >&2
+else
+    printf '[BUILTIN-STEP-GATE] SKIP (存量计划无内置步骤)\n' >&2
+fi
+
 exit $python_rc
