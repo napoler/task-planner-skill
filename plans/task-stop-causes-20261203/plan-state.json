@@ -1,0 +1,3057 @@
+{
+  "schema_version": 1,
+  "task_id": "task-stop-causes-20261203",
+  "plan_tier": "standard",
+  "execution_lane": "L2",
+  "created_at": "2026-12-02T18:43:26Z",
+  "updated_at": "2026-12-02T19:34:25Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "type": "目标",
+      "text": "我发现最近经过更新后基于该项目推进任务期间 频繁在没有真正解决问题前就停止导致任务无法自主推进 总是停在没有完成时候",
+      "vc": [
+        "VC1",
+        "VC2"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R2",
+      "type": "手段",
+      "text": "你是否理解反了我询问的是为什么会没有完成就停止 你这里却一直 要控制如何停止 不合理啊",
+      "vc": [
+        "VC3"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R3",
+      "type": "手段",
+      "text": "你遇到的\"没完成就停\"，多数是哪种？=两种都有",
+      "vc": [
+        "VC1",
+        "VC2"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R4",
+      "type": "手段",
+      "text": "你希望我接下来做什么？=按病因改造",
+      "vc": [
+        "VC1",
+        "VC2",
+        "VC3"
+      ],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "name": "禁止宣布下一步即结束",
+      "text": "回合最后一条消息只能是工具调用、终态（COMPLETE/PARTIAL/BLOCKED）或真正的 G1-G4 提问；不再出现'接下来/下一步'文字收尾",
+      "tags": [],
+      "evidence": ""
+    },
+    {
+      "id": "G2",
+      "name": "门失败给出下一步命令",
+      "text": "任何门/报错后输出 [next] 可执行命令，代理同回合执行后继续；只有无命令的真门才输出 [ask-user]",
+      "tags": [],
+      "evidence": ""
+    },
+    {
+      "id": "G3",
+      "name": "next_step 自动派生",
+      "text": "next_step 由 plan-state 自动派生为可执行命令，render 置顶、recover 带出，不再依赖手工填写",
+      "tags": [],
+      "evidence": ""
+    },
+    {
+      "id": "G4",
+      "name": "三类死路幂等自愈",
+      "text": "存量计划缺 builtin_steps、tier 反向错配、缺侧车证据均有幂等自愈命令，执行后可通过对应门",
+      "tags": [],
+      "evidence": ""
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC1",
+      "status": "pending",
+      "evidence": "",
+      "criterion": "行为审计：多阶段任务中 finishReason=stop 的每条都有终态或 [ask-user]；不得出现最后一条为'接下来/下一步'文字且无工具调用的 stop",
+      "command": "bash skills/task-planner/scripts/selftest-stop-behavior.sh",
+      "tags": []
+    },
+    {
+      "id": "VC2",
+      "status": "pending",
+      "evidence": "",
+      "criterion": "门失败输出含 [next] 且命令可执行；执行后对应门可通过（幂等）",
+      "command": "bash skills/task-planner/scripts/selftest-selfheal.sh",
+      "tags": []
+    },
+    {
+      "id": "VC3",
+      "status": "pending",
+      "evidence": "",
+      "criterion": "运行时加载面（薄壳 SKILL.md）含禁止\"接下来/下一步\"收尾的规则与\"▶ 现在做\"指令；allowed-tools 含 AskUserQuestion；Rule 125/SPEC-125 锚点在部署位可 grep 到",
+      "command": "bash skills/task-planner/scripts/selftest-next-step.sh",
+      "tags": []
+    },
+    {
+      "id": "VC4",
+      "status": "pending",
+      "evidence": "",
+      "criterion": "next_step 在终态/等用户/Phase 中/无计划四态派生正确；变更命令后自动刷新；render 置顶；recover 带出",
+      "command": "bash skills/task-planner/scripts/selftest-next-step.sh",
+      "tags": []
+    },
+    {
+      "id": "VC5",
+      "status": "pending",
+      "evidence": "",
+      "criterion": "migrate-builtin / repair-tier / phase-done --auto-sidecar 均幂等且修复后过门",
+      "command": "bash skills/task-planner/scripts/selftest-selfheal.sh",
+      "tags": []
+    },
+    {
+      "id": "VC6",
+      "status": "pending",
+      "evidence": "",
+      "criterion": "全量 selftest 回归 FAIL 集与改动前基线一致（零新增）",
+      "command": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "tags": []
+    },
+    {
+      "id": "VC7",
+      "status": "pending",
+      "evidence": "",
+      "criterion": "五个部署位 verify 对账 0 fail；部署位 Stop/规则形态与源码一致",
+      "command": "TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh",
+      "tags": []
+    }
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "name": "next_step 自动派生 + render 置顶 + recover 带出",
+      "status": "in_progress",
+      "s_units": [
+        "S12",
+        "S13",
+        "S14"
+      ],
+      "v_checks": [
+        "VC3",
+        "VC4"
+      ],
+      "r_anchor": "R1",
+      "tags": [],
+      "started": "2026-12-02T19:09:05Z"
+    },
+    {
+      "id": "P2",
+      "name": "运行时规则、薄壳与恢复提示",
+      "status": "pending",
+      "s_units": [
+        "S2",
+        "S3",
+        "S4"
+      ],
+      "v_checks": [
+        "VC3"
+      ],
+      "r_anchor": "R2",
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P3",
+      "name": "门失败 [next] 与三类自愈命令",
+      "status": "pending",
+      "s_units": [
+        "S15",
+        "S16",
+        "S6",
+        "S17",
+        "S18",
+        "S19"
+      ],
+      "v_checks": [
+        "VC2",
+        "VC5"
+      ],
+      "r_anchor": "R1",
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P4",
+      "name": "汇报提示节流与 tier 原子迁移",
+      "status": "pending",
+      "s_units": [
+        "S20",
+        "S21",
+        "S9"
+      ],
+      "v_checks": [
+        "VC6"
+      ],
+      "r_anchor": "R1",
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P5",
+      "name": "selftest、回归与部署位验证",
+      "status": "pending",
+      "s_units": [
+        "S22",
+        "S23",
+        "S24",
+        "S25",
+        "S26",
+        "S27"
+      ],
+      "v_checks": [
+        "VC1",
+        "VC6",
+        "VC7"
+      ],
+      "r_anchor": "R1",
+      "tags": [],
+      "started": ""
+    }
+  ],
+  "findings": [
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=30 must=2 ref=28 at=2026-12-02T19:08:16Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "RF-B14",
+      "text": "[rootcause-followup:PASS] 已定位两类停点根因（形态A=宣布下一步即收尾 / 形态B=门失败无下一步）；后续任务：①部署位薄壳与五位 verify 同步回归 ②Stop 控制链按用户裁决不在本任务范围，遗留独立议题",
+      "source": "plans/task-tpi-real-task-002-20261202/progress.md:65",
+      "tags": []
+    },
+    {
+      "id": "RF-B12",
+      "text": "[sp-os-receipt] brainstorming -> docs/superpowers/specs/2026-12-03-stop-causes-next-step-design.md（设计承接物；含两类停点病因与自愈方案）",
+      "source": "docs/superpowers/specs/2026-12-03-stop-causes-next-step-design.md:1",
+      "tags": []
+    }
+  ],
+  "audits": [],
+  "delegations": [],
+  "tags": [],
+  "template_ref": "skills/task-planner/templates/json/task_plan.template.json",
+  "template_doc": {
+    "schema_version": 1,
+    "meta": {
+      "template_type": "general",
+      "name": "通用计划",
+      "summary": "任务计划通用骨架与回退档，含需求原文抄录、根源覆盖、不变量、验证契约、双轮质检与 Phases 等完整区块。",
+      "scenarios": [
+        "通用任务规划",
+        "无匹配 variant 时的通用回退",
+        "复杂多阶段任务规划",
+        "跨模块/跨文件任务编排"
+      ],
+      "features": [
+        "用户需求原文抄录",
+        "根源覆盖表",
+        "不变量与规范基线",
+        "Verification Contract",
+        "Phases 与 FMEA 规划"
+      ],
+      "lineage": {
+        "level": "base",
+        "parent": "",
+        "base": "",
+        "spec_version": 1,
+        "pruned": [],
+        "pruned_reason": ""
+      }
+    },
+    "sections": [
+      {
+        "id": "sec-requirements",
+        "anchor": "## 🎯 用户需求原文（Rule 51.1 — 逐条抄录，禁转译/缩写/合并）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "requirements",
+          "renderer": "requirements_lines"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-understanding",
+        "anchor": "## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "- **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>\n- **② 模型理解（理解1）**：目标/对象/范围/约束/验收期望；**不做什么**：<排除项>\n- **③ 思路与候选（思路2）**：推导与可选路径；**歧义门控**：`明确-按默认路径` / `歧义-待确认`（列 2-4 选项+推荐+理由）\n- **④ 大体执行方向（思路3/4）**：阶段/步骤预判与验收口径（草稿，非计划外承诺；后续以计划/VC 为准）"
+          }
+        ]
+      },
+      {
+        "id": "sec-root-causes",
+        "anchor": "## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "root_causes",
+          "renderer": "root_causes_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-invariants",
+        "anchor": "## 🔒 不变量声明区（Rule 73.3 — 声明后改动须走 73.2 对齐三问）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "三态",
+              "条目",
+              "来源锚"
+            ],
+            "rows": [
+              [
+                "🔒 不变量",
+                "<Goal/VC 表/用户需求原文 R 条目/风格与质量约束，逐条列>",
+                "<task_plan.md 对应章节锚>"
+              ],
+              [
+                "🔀 可变量",
+                "<执行细节/工序排期/工具选型/S-unit 拆分>",
+                "-"
+              ],
+              [
+                "📈 学得量",
+                "<执行期新事实/教训/锚点→findings.md/notepad-learnings.md；禁反向改写不变量>",
+                "findings.md"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-spec-baseline",
+        "anchor": "## 🔒 规范基线（Spec-Baseline，Rule 51.15 — 含已确立硬约束时必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "dim-note",
+            "kind": "markdown",
+            "text": "> 维度=开放标签，经 `.source-registry.tsv` 声明，机制零枚举（Rule 114.0）。"
+          },
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "spec_id",
+              "约束原文(verbatim)",
+              "来源锚(path:line)",
+              "双向判定式",
+              "来源 sha256"
+            ],
+            "rows": [
+              [
+                "<如 SPEC-DUR-01>",
+                "<如 单镜头时长 4-12s>",
+                "<弧规格:5 / skill:53>",
+                "<4s≤单镜≤12s；越界即FAIL，禁NOTE豁免>",
+                "<sha256 或 n/a(文本片段)>"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "2026-11-24 task-session-regression-20261124：修改既有文件的任务，把必保事实以 `MK<n>` 登记在本表——四列对应：目标文件（`spec_id` 列写 `MK<n>` + 目标文件路径）/ 字面片段（`约束原文(verbatim)` 列写必保事实词原文）/ 真源锚（`来源锚(path:line)` 列写派发材料包或事实源出处）/ sha（`来源 sha256` 列写片段摘要或 n/a）；`双向判定式` 列写固定串查证式（如 `grep -cF` ≥1）。\n确无可保事实时登记 `MK-NA` 并写明理由，格式：`MK-NA | 无既有事实需保（理由…） | n/a | none(固定串查证不适用) | n/a`；禁止留空。\nMK 与 `MK-NA` 均在计划期登记并随 attest 锁定（Rule 51.15 基线锁定口径）。"
+          }
+        ]
+      },
+      {
+        "id": "sec-progress-baseline",
+        "anchor": "## 📦 进度产出基线（Rule 111 进度产出防倒退）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "基线项",
+              "动工前快照",
+              "关键产出/指标",
+              "禁倒退清单",
+              "状态"
+            ],
+            "rows": [
+              [
+                "<如 B-01 模板数量与结构>",
+                "<动工前可复核快照/证据锚>",
+                "<关键产出与指标>",
+                "<禁止删除/降级/替换项；净效果<0 禁止>",
+                "<已登记/已回填/none-justified>"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 无候选时：在上表填一行 `none-justified | <理由> | n/a | n/a | 已登记`（禁止留空/静默省略）。"
+          }
+        ]
+      },
+      {
+        "id": "sec-goal",
+        "anchor": "## Goal",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "goals",
+          "renderer": "goal_statement"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-code-review",
+        "anchor": "## 🔍 Code Review 配置",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "config",
+          "renderer": "code_review_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-vc",
+        "anchor": "## ✅ Verification Contract（目标完成判定标准 — 全部通过 = 完成）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "vcs",
+          "renderer": "vc_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-s10",
+        "anchor": "## 🧩 输出示例与格式契约（Rule 113 — 凡声明输出格式必给可直接查看的完整示例）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> **强制**：本计划中任何交付物一旦声明输出格式或结构（JSON / YAML / Markdown 表格 / CSV / 文件树 / API payload 等），必须在此给出至少 1 个完整可读示例 + 1 个同结构可复用模板，并映射至少 1 个已存在 VC。无格式交付物写 `none-justified（理由）`，禁留空。"
+          },
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "id",
+              "交付物",
+              "格式",
+              "对应 VC",
+              "完整示例",
+              "可复用模板"
+            ],
+            "rows": [
+              [
+                "OE-1",
+                "article.json",
+                "JSON",
+                "VC-1",
+                "见下方「完整示例」代码块",
+                "见下方「可复用模板」代码块"
+              ]
+            ]
+          },
+          {
+            "id": "note-2",
+            "kind": "markdown",
+            "text": "### 示例 OE-1 · article.json\n- **格式**：JSON\n- **对应 VC**：VC-1\n**完整示例（可直接查看；字段/层级/类型必须是真实交付物形态，禁省略号与 TBD）**：\n```json\n{\n  \"title\": \"示例标题\",\n  \"count\": 3,\n  \"tags\": [\"示例标签\"]\n}\n```\n**可复用模板（与示例同字段集、同层级，值用占位符；供执行期直接复制填写）**：\n```json\n{\n  \"title\": \"<TITLE>\",\n  \"count\": <INT>,\n  \"tags\": [\"<TAG_1>\", \"<TAG_2>\"]\n}\n```\n**示例模板（新任务从这里复制）**：上方 `json` 围栏可替换为 `yaml` / `markdown` / `text`；表格类交付物用 Markdown 表格并保留表头 + ≥1 行数据；文件树类用 `text` 围栏给出完整目录层级。填写纪律见 Rule 113.2 / 113.4。"
+          }
+        ]
+      },
+      {
+        "id": "sec-dual-qc",
+        "anchor": "## 🛡 双轮质检与同步完整性声明（Rule 103 — 计划期设计位，standard/full 必填，mini 豁免）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "登记项",
+              "值"
+            ],
+            "rows": [
+              [
+                "双轮质检适用面",
+                "（派发型实质产出 S-unit 清单或「默认全适用」）"
+              ],
+              [
+                "豁免登记",
+                "（逐 S-unit+豁免理由；无则写 none）"
+              ],
+              [
+                "多文件变更集预判",
+                "（预判触发 103.6 核对清单的 Phase/S-unit；无则写 none）"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-s12",
+        "anchor": "## 🎯 核心目标达成裁决（Rule 58.5 — 含目标型需求([目标]标注)的任务终验必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "字段",
+              "值"
+            ],
+            "rows": [
+              [
+                "**目标型需求**",
+                "（R 行编号，如 R1/R3）"
+              ],
+              [
+                "**裁决**",
+                "`solved` / `partial` / `not-solved`（三选一必填）"
+              ],
+              [
+                "**解决证据锚**",
+                "（file#锚点/取证记录行；solved 必填）"
+              ],
+              [
+                "**未解决面+原因**",
+                "（partial/not-solved 必填）"
+              ],
+              [
+                "**已排除路径**",
+                "（not-solved 必填：试过什么+为何不行）"
+              ],
+              [
+                "**下一步建议**",
+                "（not-solved 必填：可执行的下一步）（按 Rule 70：对象路径+看点+动作）"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 纯手段型任务（用户只要动作/产物，无问题待解）可填 `n/a（纯手段型任务）`——须与需求区标注一致，禁裸豁免。"
+          }
+        ]
+      },
+      {
+        "id": "sec-goal-units",
+        "anchor": "## 🎯 Goal 单元表（Rule 66.1 — 规划获批后任务单元固化；standard/full 必填，mini 档豁免）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "goals",
+          "renderer": "goal_unit_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-scope-limits",
+        "anchor": "## ⚠️ 执行范围限制（强制 - 只操作列表内的文件）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "scope_limits",
+          "renderer": "scope_limits_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-changes",
+        "anchor": "## 📋 变更标注表（Rule 74.3 — 修订方案必填，无表=无效方案）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "任何对既有文件/条目的变更，制定方案时在此逐条登记；本表兼任验收清单（执行后逐行勾核，新增而产物缺失/增量而旧内容被改=FAIL）。用户新指令到达时先转标注行再动任何文件——先标注后执行。"
+          },
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "编号",
+              "对象（文件+锚点）",
+              "类型（新增·修改·删除·更新）",
+              "吸收判定（增量·替代·删除）",
+              "用户原话（逐字）",
+              "依据（证据）",
+              "执行动作"
+            ],
+            "rows": [
+              [
+                "CA-1",
+                "<示例: 文件:锚点>",
+                "新增",
+                "增量",
+                "<用户原话>",
+                "<证据>",
+                "<执行动作>"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-knowledge",
+        "anchor": "## 📚 必要知识储备（任务知识库对齐 — 开工前必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 目的：对齐任务知识库。列出本任务依赖的规范/文档/文献/图书等知识源，Phase 1 开工前逐项确认可获取；`必读` 项无法获取 → STOP 记入 findings.md Errors，禁止凭记忆硬写。"
+          },
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "类别",
+              "名称/主题",
+              "定位（路径/URL/版本/commit SHA）",
+              "必读级别",
+              "已确认"
+            ],
+            "rows": [
+              [
+                "规范/标准",
+                "",
+                "",
+                "必读/参考",
+                "☐"
+              ],
+              [
+                "官方文档",
+                "",
+                "",
+                "必读/参考",
+                "☐"
+              ],
+              [
+                "项目内部文档/知识库",
+                "",
+                "",
+                "参考",
+                "☐"
+              ],
+              [
+                "文献/论文",
+                "",
+                "",
+                "参考",
+                "☐"
+              ],
+              [
+                "图书/教程",
+                "",
+                "",
+                "参考",
+                "☐"
+              ]
+            ]
+          },
+          {
+            "id": "note-2",
+            "kind": "markdown",
+            "text": "**填写规则**：① `定位` 必须可唯一定位（绝对路径/URL+版本）；② `必读` 项缺失 → 停止执行并在 Errors Encountered 登记；③ 引用格式对齐 SKILL.md「调研类操作·强制引用格式」。"
+          },
+          {
+            "id": "checks",
+            "kind": "checklist",
+            "items": [
+              {
+                "id": "KN-规范标准已确",
+                "text": "规范/标准 · 已确认",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "KN-官方文档已确",
+                "text": "官方文档 · 已确认",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "KN-项目内部文档",
+                "text": "项目内部文档/知识库 · 已确认",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "KN-文献论文已确",
+                "text": "文献/论文 · 已确认",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "KN-图书教程已确",
+                "text": "图书/教程 · 已确认",
+                "checked": false,
+                "note": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-core-question",
+        "anchor": "## ⚠️ 核心问题定义（强制 - 任务开始前必须回答）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "**核心问题**: [解决这个问题后，结果能交付吗？]\n**核心问题判断**:"
+          },
+          {
+            "id": "note-2",
+            "kind": "markdown",
+            "text": "**如果无法回答核心问题，禁止开始任务！**"
+          },
+          {
+            "id": "checks",
+            "kind": "checklist",
+            "items": [
+              {
+                "id": "CQ-核心问题解决",
+                "text": "核心问题解决后，产品/结果能交付吗？",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "CQ-核心问题不解",
+                "text": "核心问题不解决，其他工作都白费吗？",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "CQ-核心问题的解",
+                "text": "核心问题的解决方法是清晰的、可执行的？",
+                "checked": false,
+                "note": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-research-status",
+        "anchor": "## 🔍 调研需求与检索计划（Rule 75.1 — 计划期调研需求三态分析）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "S-unit/子目标",
+              "三态",
+              "检索关键词（≥2）",
+              "检索渠道（63.2 四步链）",
+              "预期产出形态",
+              "网络解难评估（R5）"
+            ],
+            "rows": [
+              [
+                "<S-unit id>",
+                "LOCAL-ONLY / NET-RESEARCH / NET-DATA-DEPENDENT",
+                "<关键词1>、<关键词2>",
+                "WebSearch / Doc Search Agent / research-assistant / GitHub CLI / Forum Search Agent",
+                "<findings 小节 / 现成实现 / 媒体参考>",
+                "<是/否/不适用>"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 三态判定：LOCAL-ONLY=本地数据可完全解决（纯机械/簿记/既定步骤）；NET-RESEARCH=需网络调研补充知识/方案/报错解法；NET-DATA-DEPENDENT=必须接入网络数据（实时信息/外部 API/媒体参考/现成实现）。无 NET-* 条目且无豁免声明=计划不完整（check-plan-dispatch 机器校验）。"
+          },
+          {
+            "id": "rule114-channels",
+            "kind": "table",
+            "header": [
+              "通道层",
+              "入口/命令",
+              "失败纪律",
+              "证据锚"
+            ],
+            "rows": [
+              [
+                "0 索引",
+                "`bash <skill>/scripts/project-inventory.sh --root <root> [--check]`",
+                "索引缺失/失败→记录后进声明源扫描",
+                "`[inventory]`"
+              ],
+              [
+                "1 声明源扫描",
+                "spec-scan / `.source-registry.tsv` 命中源",
+                "未命中/失败→进历史层",
+                "`[source-scan]`"
+              ],
+              [
+                "2 历史",
+                "plans 历史 / history-miner",
+                "未命中/失败→进知识库层",
+                "`[history]`"
+              ],
+              [
+                "3 知识库/corpus",
+                "项目知识库/corpus 检索",
+                "未命中/失败→进外部层",
+                "`[corpus]`"
+              ],
+              [
+                "4 外部",
+                "plan-research-router / WebSearch 降级链",
+                "失败→换下一外部通道；五层穷尽才可声明受限",
+                "`[external]`"
+              ]
+            ]
+          },
+          {
+            "id": "rule114-note",
+            "kind": "markdown",
+            "text": "> Rule 115 通道接线（2026-11-26 task-research-channels-20261126）：调研第 0 步=project-inventory 索引；五层通道失败纪律=当轮换层+留证据，五层穷尽才可声明受限。"
+          }
+        ]
+      },
+      {
+        "id": "sec-evidence",
+        "anchor": "## 🔍 证据面清单（Rule 58.1 — 调研/分析/评估/归因类任务计划期必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "证据面",
+              "取证对象（可指名）",
+              "取证方式",
+              "落盘锚（54.5 格式）",
+              "状态"
+            ],
+            "rows": [
+              [
+                "① 自身样本",
+                "（自身内容/产品/数据）",
+                "",
+                "",
+                "☐"
+              ],
+              [
+                "② 对标样本（58.2 强制）",
+                "（竞品/同类成功案例/历史基线，≥1 个可指名）",
+                "",
+                "",
+                "☐"
+              ],
+              [
+                "③ 外部约束",
+                "（平台规则/市场环境/算法机制）",
+                "",
+                "",
+                "☐"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 归因类结论（为什么没流量/为什么不如人）在 ② 未完成第一手取证前禁止产出（58.2 无对标取证=无据结论）。"
+          },
+          {
+            "id": "checks",
+            "kind": "checklist",
+            "items": [
+              {
+                "id": "EV-①自身样本状",
+                "text": "① 自身样本 · 状态",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "EV-②对标样本5",
+                "text": "② 对标样本（58.2 强制） · 状态",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "EV-③外部约束状",
+                "text": "③ 外部约束 · 状态",
+                "checked": false,
+                "note": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-current-phase",
+        "anchor": "## Current Phase",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "Phase 1"
+          }
+        ]
+      },
+      {
+        "id": "sec-next-step",
+        "anchor": "## Next Step",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "[一句话下一步动作]"
+          }
+        ]
+      },
+      {
+        "id": "sec-tool-selection",
+        "anchor": "## 🧰 工具选择与编排（Rule 40 — 计划期主动分析）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "Phase",
+              "命中工具面（40.1 六类）",
+              "选择理由"
+            ],
+            "rows": [
+              [
+                "Phase 1",
+                "[如: Agent 子代理 executor(sonnet-1)]",
+                "[一句话理由]"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "**workflow 编排判定（Rule 40.4）**: [命中 39.8 激活条件（独立并行 ≥3 S-unit 可 fan-out / 长链编排型 / 用户点名）→ 登记『CreateWorkflow 路由（39.8 条件命中）』并执行期按 39.8 三件套主动创建；未命中 → Rule 21.4 独立性守门调度（并行默认+声明制）]\n**/goal 对齐（Rule 40.3）**: [本计划 Goal+VC 即 session goal 的证据源;如用户已用 /goal 锚定本任务,在执行范围或 Goal 段注明映射;/goal 为用户侧 harness 命令,技能层不可代调]"
+          }
+        ]
+      },
+      {
+        "id": "sec-phases",
+        "anchor": "## Phases",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "phases",
+          "renderer": "phases_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-anti-regress",
+        "anchor": "## 🛡 防倒退终检（交付/合并前强制）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "检查项",
+              "判定方法（机器/可复核）",
+              "证据锚",
+              "结果"
+            ],
+            "rows": [
+              [
+                "既有能力未削弱",
+                "对照 📦 基线逐项：无未登记删除/降级/替换",
+                "<grep/diff/路径锚>",
+                "<PASS/FAIL>"
+              ],
+              [
+                "模板解析兼容",
+                "模板/守卫解析与既有触点兼容（按任务触点验证）",
+                "<命令/输出锚>",
+                "<PASS/FAIL>"
+              ],
+              [
+                "净效果≥0 逐项对照",
+                "变更涉及既有产出时：消费方影响已登记且净效果≥0（对照 Rule 111.3）",
+                "<登记/证据锚>",
+                "<PASS/FAIL/不适用>"
+              ],
+              [
+                "selftest 同集零增量",
+                "与动工前基线 FAIL 集对比无新增 FAIL",
+                "<baseline/final diff>",
+                "<PASS/FAIL>"
+              ],
+              [
+                "部署位无漂移",
+                "部署位与产物逐位对照无漂移（按任务部署机制实测）",
+                "<diff=0 清单/锚>",
+                "<PASS/FAIL/不适用>"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 净效果判据（Rule 111）：既有产出的删除/降级/替换须登记消费方影响评估且**净效果≥0**，否则 `BLOCK`（禁止拆东墙补西墙，`[PROGRESS-REGRESSION]`）。"
+          }
+        ]
+      },
+      {
+        "id": "sec-readthrough",
+        "anchor": "## 🔁 收尾回读梳理记录（Rule 84.14 — 迭代环留痕，交付前必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "轮次",
+              "发现（偏移/遗漏/未利用知识）",
+              "处置（修复动作+证据）"
+            ],
+            "rows": [
+              [
+                "1",
+                "",
+                ""
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-cleanup",
+        "anchor": "## 🧹 收尾对齐与清理（交付前必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "类别",
+              "检查项",
+              "判据",
+              "证据"
+            ],
+            "rows": [
+              [
+                "对齐",
+                "口径计数 / 冲突条款 / 行数快照",
+                "冲突锚 grep 无本任务新增命中",
+                "progress `[align-final]` 行"
+              ],
+              [
+                "清理",
+                "Skill 说明 Markdown（SKILL.md/references/templates）中的历史旁注 / 过期注 / 残留物；**代码文件注释不在清理范围、受保护**",
+                "本任务新增痕迹注为 0（代码注释不计入）",
+                "progress `[cleanup-final]` 行"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释不进 Agent 上下文、便于后期理解，属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。"
+          }
+        ]
+      },
+      {
+        "id": "sec-isolation-decision",
+        "anchor": "## 🔀 隔离决策（冲突分析 — 实现类默认首选 worktree）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "字段",
+              "值"
+            ],
+            "rows": [
+              [
+                "`conflict_scan`",
+                "`safe` / `risk`（信号①-⑤ 摘要）"
+              ],
+              [
+                "`isolation`",
+                "`worktree`（实现类默认首选） / `direct`（纯文档/调研或用户否决）"
+              ],
+              [
+                "`worktree_path`",
+                "`<project-root>/tmp/worktrees/{{TASK_ID}}` 或 n/a(Rule 100:tmp/ 入 .gitignore)"
+              ],
+              [
+                "`branch`",
+                "`wt/{{TASK_ID}}` 或 n/a"
+              ],
+              [
+                "`merge_back`",
+                "`pending` / `merged(<commit>)` / n/a"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 契约详见 `{{TASK_PLANNER_ROOT}}/references/worktree-isolation.md`（决策矩阵/生命周期/合并回合约/反模式）。"
+          }
+        ]
+      },
+      {
+        "id": "sec-fmea",
+        "anchor": "## 📊 FMEA 预演（规划期 — v063 方法论引入，指针 {{TASK_PLANNER_ROOT}}/references/methodology.md §R2）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "Phase",
+              "失败模式",
+              "S(1-10)",
+              "O(1-10)",
+              "D(1-10)",
+              "RPN=S×O×D",
+              "预设兜底动作（RPN>100 必填，对齐 22.3 ①-⑤）"
+            ],
+            "rows": [
+              [
+                "Phase 1",
+                "（示例）依赖配置缺失",
+                "",
+                "",
+                "",
+                "",
+                ""
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "**填写规则**：RPN>100 的 Phase → 兜底动作列必填（写清走 22.3 哪一档：改派/拆细/降档/主进程接管/AskUserQuestion）；RPN≤100 可留空。本表是规划期预演，执行期实际失败仍走 Rule 22.3 完整兜底链，两者不互相替代。（AskUser/呈报按 Rule 70 四要素）"
+          }
+        ]
+      },
+      {
+        "id": "sec-todo-sync",
+        "anchor": "## 🔁 原生 Todo 同步（S1–S5 强制）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "Phase",
+              "Todo 已建",
+              "最近同步时间",
+              "备注"
+            ],
+            "rows": [
+              [
+                "Phase 1",
+                "☐",
+                "",
+                ""
+              ],
+              [
+                "Phase 2",
+                "☐",
+                "",
+                ""
+              ],
+              [
+                "Phase 3",
+                "☐",
+                "",
+                ""
+              ],
+              [
+                "Phase 4",
+                "☐",
+                "",
+                ""
+              ],
+              [
+                "Phase 5",
+                "☐",
+                "",
+                ""
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "**基线组 B1-B11（S1 建组必含，B1-B5 逐字保留；B6-B8 不动；2026-11-24 task-session-regression-20261124）**：\nB1 修改后验证 / B2 Phase翻转校验 / B3 终验VC复验 / B4 收尾回读 / B5 Todo终态 / B6 引擎检测（OpenSpec/Superpowers）/ B7 对齐核查 / B8 worktree核验 / B9 任务开始前备份 / B10 修改后备份 / B11 Git差异分析与处置。\nB9 基线快照：`bash <skill>/scripts/git-baseline.sh snapshot <plan-dir>`；B10 检查点：`bash <skill>/scripts/git-baseline.sh checkpoint <plan-dir> --label <id>`；B11 差异分析：`bash <skill>/scripts/git-baseline.sh diff <plan-dir>`。B9-B11 完成判据=sidecar 证据 `<plan-dir>/.git-baseline.json`，非 todo 勾选。\n门禁：B6 未留痕不得声称按引擎推进；B8 未勾实现类不得直接改主树；B9 无基线证据=受管写入未完成；B10 无检查点=Phase 禁 complete；B11 unresolved>0=Phase 禁 complete 且禁出 outcome；缺失（含 B9-B11）=S3 当次重建。\n> 契约详见 `{{TASK_PLANNER_ROOT}}/references/todo-sync.md`（映射规则/工具选择/hook 响应协议/反模式）。"
+          },
+          {
+            "id": "checks",
+            "kind": "checklist",
+            "items": [
+              {
+                "id": "TD-PHASE-TODO",
+                "text": "Phase 1 · Todo 已建",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "TD-PHASE-TODO-3",
+                "text": "Phase 2 · Todo 已建",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "TD-PHASE-TODO-5",
+                "text": "Phase 3 · Todo 已建",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "TD-PHASE-TODO-7",
+                "text": "Phase 4 · Todo 已建",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "TD-PHASE-TODO-9",
+                "text": "Phase 5 · Todo 已建",
+                "checked": false,
+                "note": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-key-questions",
+        "anchor": "## Key Questions",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "1. [Question to answer]\n2. [Question to answer]"
+          }
+        ]
+      },
+      {
+        "id": "sec-decisions",
+        "anchor": "## Decisions Made",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "Decision",
+              "Rationale"
+            ],
+            "rows": [
+              [
+                "",
+                ""
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-errors",
+        "anchor": "## Errors Encountered",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "Error",
+              "Attempt",
+              "Resolution",
+              "Prevention（Rule 31 指针）"
+            ],
+            "rows": [
+              [
+                "",
+                "1",
+                "",
+                "→ progress.md Error Log"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-notes",
+        "anchor": "## Notes",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "- Update phase status as you progress: pending → in_progress → complete\n- Re-read this plan before major decisions (attention manipulation)\n- Log ALL errors - they help avoid repetition"
+          }
+        ]
+      },
+      {
+        "id": "sec-drift-log",
+        "anchor": "## 🚨 Drift Log（漂移检测记录）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "时间",
+              "检测结果",
+              "涉及VC",
+              "结论"
+            ],
+            "rows": [
+              [
+                "",
+                "",
+                "",
+                ""
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-batch-report",
+        "anchor": "## 📦 Batch Report（批量处理质量门控 — Rule 18.6,批量任务必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "字段",
+              "值"
+            ],
+            "rows": [
+              [
+                "`total`",
+                "n/a（非批量任务或填写实际数量）"
+              ],
+              [
+                "`success`",
+                "n/a（非批量任务或填写实际数量）"
+              ],
+              [
+                "`failed`",
+                "n/a（非批量任务或填写实际数量）"
+              ],
+              [
+                "`failure_rate`",
+                "n/a（非批量任务；批量时填实际比率，>5% → STOP;>20% → 熔断回滚）"
+              ],
+              [
+                "`sampled_pass`",
+                "n/a（非批量任务；批量时填运行后抽 10% 结果）"
+              ],
+              [
+                "`sampled_fail`",
+                "n/a（非批量任务；批量时填运行前抽 2 结果，>0 → 整批熔断）"
+              ],
+              [
+                "`pre_check`",
+                "n/a（非批量任务；批量时填 Q1:否/Q2:有/Q3:能）"
+              ],
+              [
+                "`rollback_point`",
+                "n/a（非批量任务；批量时填回滚点，为空 → 禁止批量）"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-delegation-stats",
+        "anchor": "## 📊 委派统计（Rule 25.4 — 终验前必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "字段",
+              "值"
+            ],
+            "rows": [
+              [
+                "子代理执行 Phase 数 / 总 Phase 数",
+                "/"
+              ],
+              [
+                "主进程直做 Phase 清单",
+                "（含例外理由）"
+              ],
+              [
+                "委派率",
+                "（< delegation_rate_floor 默认 0.7,或含白名单外理由 → 最高 PARTIAL）"
+              ],
+              [
+                "激活子代理数（Rule 96.5）",
+                "（Agent() 派发总次数）"
+              ],
+              [
+                "最大并行宽度（Rule 96.5）",
+                "（并行组数 / 最宽组宽,如 2 组 / 最宽 3）"
+              ],
+              [
+                "串行化例外理由（Rule 96.4）",
+                "（逐组一句话;无则写 none）"
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-handoff",
+        "anchor": "## 🔗 Subagent Handoff 登记表（Rule 22.5 必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "#",
+              "时间",
+              "subagent_type",
+              "任务目标(≤1 句)",
+              "状态",
+              "结论摘要(≤3 行)",
+              "证据(file:line)",
+              "findings 落点",
+              "checkpoint 路径",
+              "备注(rescue/retry/verify_done)"
+            ],
+            "rows": [
+              [
+                "1",
+                "",
+                "",
+                "",
+                "queued",
+                "",
+                "",
+                "",
+                "",
+                "- / 0 / ☐"
+              ],
+              [
+                "2",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "- / 0 / ☐"
+              ],
+              [
+                "3",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "",
+                "- / 0 / ☐"
+              ]
+            ]
+          },
+          {
+            "id": "checks",
+            "kind": "checklist",
+            "items": [
+              {
+                "id": "CK-RESCUE-RETRY",
+                "text": "1 · 备注(rescue/retry/verify_done)",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "CK-RESCUE-RETRY-3",
+                "text": "2 · 备注(rescue/retry/verify_done)",
+                "checked": false,
+                "note": ""
+              },
+              {
+                "id": "CK-RESCUE-RETRY-5",
+                "text": "3 · 备注(rescue/retry/verify_done)",
+                "checked": false,
+                "note": ""
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-chain",
+        "anchor": "## 🔗 Chain 区块交接配置（可选）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "### Chain 模式"
+          },
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "字段",
+              "值"
+            ],
+            "rows": [
+              [
+                "**chain_mode**",
+                "`single` / `linked`（串行接力）/ `fan-out`（一对多派发）"
+              ],
+              [
+                "**current_block**",
+                "Block 1"
+              ],
+              [
+                "**handoff_on_complete**",
+                "✅ 是 / ❌ 否"
+              ]
+            ]
+          },
+          {
+            "id": "note-2",
+            "kind": "markdown",
+            "text": "### Block 1: [本块名称]（当前块）"
+          },
+          {
+            "id": "table-2",
+            "kind": "table",
+            "header": [
+              "字段",
+              "值"
+            ],
+            "rows": [
+              [
+                "**goal**",
+                "[本 block 独立目标]"
+              ],
+              [
+                "**depends_on**",
+                "none"
+              ],
+              [
+                "**passes_to**",
+                "Block 2: `[交接产物路径]`"
+              ],
+              [
+                "**status**",
+                "in_progress / pending / complete"
+              ]
+            ]
+          },
+          {
+            "id": "note-3",
+            "kind": "markdown",
+            "text": "### Block 2: [下游块名称]"
+          },
+          {
+            "id": "table-3",
+            "kind": "table",
+            "header": [
+              "字段",
+              "值"
+            ],
+            "rows": [
+              [
+                "**goal**",
+                "[下游 block 目标]"
+              ],
+              [
+                "**depends_on**",
+                "Block 1 → `[交接产物路径]`"
+              ],
+              [
+                "**passes_to**",
+                "Block 3: `[...]`"
+              ],
+              [
+                "**status**",
+                "pending"
+              ]
+            ]
+          },
+          {
+            "id": "note-4",
+            "kind": "markdown",
+            "text": "### 🔗 Handoff 追踪表"
+          },
+          {
+            "id": "table-4",
+            "kind": "table",
+            "header": [
+              "Block",
+              "状态",
+              "交接产物路径",
+              "验证命令",
+              "实际完成时间"
+            ],
+            "rows": [
+              [
+                "Block 1",
+                "-",
+                "-",
+                "-",
+                "-"
+              ],
+              [
+                "Block 2",
+                "-",
+                "-",
+                "-",
+                "-"
+              ]
+            ]
+          },
+          {
+            "id": "note-5",
+            "kind": "markdown",
+            "text": "---"
+          }
+        ]
+      }
+    ]
+  },
+  "template_checks": [
+    {
+      "id": "KN-规范标准已确",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "规范/标准 · 已确认",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "KN-官方文档已确",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "官方文档 · 已确认",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "KN-项目内部文档",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "项目内部文档/知识库 · 已确认",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "KN-文献论文已确",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "文献/论文 · 已确认",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "KN-图书教程已确",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "图书/教程 · 已确认",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CQ-核心问题解决",
+      "section": "sec-core-question",
+      "block": "checks",
+      "text": "核心问题解决后，产品/结果能交付吗？",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CQ-核心问题不解",
+      "section": "sec-core-question",
+      "block": "checks",
+      "text": "核心问题不解决，其他工作都白费吗？",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CQ-核心问题的解",
+      "section": "sec-core-question",
+      "block": "checks",
+      "text": "核心问题的解决方法是清晰的、可执行的？",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "EV-①自身样本状",
+      "section": "sec-evidence",
+      "block": "checks",
+      "text": "① 自身样本 · 状态",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "EV-②对标样本5",
+      "section": "sec-evidence",
+      "block": "checks",
+      "text": "② 对标样本（58.2 强制） · 状态",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "EV-③外部约束状",
+      "section": "sec-evidence",
+      "block": "checks",
+      "text": "③ 外部约束 · 状态",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "TD-PHASE-TODO",
+      "section": "sec-todo-sync",
+      "block": "checks",
+      "text": "Phase 1 · Todo 已建",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "TD-PHASE-TODO-3",
+      "section": "sec-todo-sync",
+      "block": "checks",
+      "text": "Phase 2 · Todo 已建",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "TD-PHASE-TODO-5",
+      "section": "sec-todo-sync",
+      "block": "checks",
+      "text": "Phase 3 · Todo 已建",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "TD-PHASE-TODO-7",
+      "section": "sec-todo-sync",
+      "block": "checks",
+      "text": "Phase 4 · Todo 已建",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "TD-PHASE-TODO-9",
+      "section": "sec-todo-sync",
+      "block": "checks",
+      "text": "Phase 5 · Todo 已建",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CK-RESCUE-RETRY",
+      "section": "sec-handoff",
+      "block": "checks",
+      "text": "1 · 备注(rescue/retry/verify_done)",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CK-RESCUE-RETRY-3",
+      "section": "sec-handoff",
+      "block": "checks",
+      "text": "2 · 备注(rescue/retry/verify_done)",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CK-RESCUE-RETRY-5",
+      "section": "sec-handoff",
+      "block": "checks",
+      "text": "3 · 备注(rescue/retry/verify_done)",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "S0",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "开工前回顾用户原话",
+      "checked": true,
+      "note": "逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B6",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "SP/OS 实际激活（具体步骤）",
+      "checked": false,
+      "note": "必须实际调用 Superpowers 或 OpenSpec 具体步骤并记录 [sp-activate:<brainstorming|writing-plans|openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] artifact=<非空产物路径>（或 [os-activate:...]）；仅探测/N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B8",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "worktree核验或EXEMPT声明",
+      "checked": false,
+      "note": "实现类需worktree；明确豁免写EXEMPT",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B9",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Git基线快照（首次写入前）",
+      "checked": false,
+      "note": "B9证据读.git-baseline.json",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B12",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "SP/OS 技能承接收据（技能->产物）",
+      "checked": false,
+      "note": "必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B13",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Spec路由命中终判",
+      "checked": false,
+      "note": "命中路由须有route-receipts.jsonl末行",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B14",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "根因/风险线索包或N/A",
+      "checked": false,
+      "note": "修复类PASS+后续任务；非修复类N/A+理由",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B19",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "规范基线扫描",
+      "checked": false,
+      "note": "spec-scan/.spec-baseline侧车",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "R1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "开工前回顾本Phase服务哪条原话",
+      "checked": false,
+      "note": "重读user-session-log最新条目；偏离先纠正再开工",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "修改后验证留痕",
+      "checked": false,
+      "note": "无改动写[recheck:N/A]",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B10",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git修改后备份（S-unit/Phase）",
+      "checked": false,
+      "note": "侧车有checkpoint",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B11",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git差异分析与处置（unresolved=0）",
+      "checked": false,
+      "note": "last_diff.unresolved=0",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B3",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "终验VC全部通过",
+      "checked": false,
+      "note": "全部VC pass",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B4",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "收尾回读对账",
+      "checked": false,
+      "note": "全量回读专档#1→最新",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B7",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "对齐核查",
+      "checked": false,
+      "note": "复用ALIGN-ANCHOR门",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B17",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "口径对齐",
+      "checked": false,
+      "note": "[align-final:PASS]",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B18",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "垃圾清理（仅Skill说明MD旁注）",
+      "checked": false,
+      "note": "[cleanup-final:PASS];代码注释不清理",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B5",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "Todo/索引终态",
+      "checked": false,
+      "note": "INDEX列出本计划",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B16",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "合并回主分支+回归核验",
+      "checked": false,
+      "note": "merge --no-ff+worktree清理+回归不增FAIL",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B19F",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "规范基线终验",
+      "checked": false,
+      "note": ".spec-final.json PASS",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    }
+  ],
+  "template_type": "general",
+  "fmea": [
+    {
+      "id": "F1",
+      "phase": "P1",
+      "mode": "next_step 派生错序，指向已完成步骤导致原地打转",
+      "severity": 6,
+      "occurrence": 3,
+      "detection": 4,
+      "rpn": 72,
+      "fallback": "selftest 四态夹具（终态/等用户/Phase 中/无计划）逐条断言"
+    },
+    {
+      "id": "F2",
+      "phase": "P3",
+      "mode": "自愈命令非幂等，重复写入证据或重复迁移",
+      "severity": 5,
+      "occurrence": 3,
+      "detection": 5,
+      "rpn": 75,
+      "fallback": "每个自愈命令连跑两次，第二次必须 no-op 且 rc=0"
+    },
+    {
+      "id": "F3",
+      "phase": "P2",
+      "mode": "规则只写进 docs，未进入运行时加载面，实际不生效",
+      "severity": 7,
+      "occurrence": 4,
+      "detection": 3,
+      "rpn": 84,
+      "fallback": "部署位 SKILL.md grep 断言 + selftest 读取部署位本体"
+    }
+  ],
+  "root_causes": [
+    {
+      "id": "RC1",
+      "process": "计划渲染与执行循环",
+      "defect": "Next Step 以散文渲染，模型把它复述成回合最后一条消息；下一步没有可执行载体",
+      "fix": "next_step 自动派生为命令并置顶/恢复可见",
+      "vc": "VC4"
+    },
+    {
+      "id": "RC2",
+      "process": "门失败输出",
+      "defect": "只输出失败原因，没有下一步命令；规则把失败出口写成 BLOCKED/升级用户",
+      "fix": "统一追加 [next]；三类死路幂等自愈；真门才 [ask-user]",
+      "vc": "VC2"
+    },
+    {
+      "id": "RC3",
+      "process": "会话恢复",
+      "defect": "恢复提示含'未经用户确认勿自动执行'，把停设成默认",
+      "fix": "有活跃计划直接播报 ▶ 现在做 并继续",
+      "vc": "VC3"
+    },
+    {
+      "id": "RC4",
+      "process": "汇报点密度与钩子性能",
+      "defect": "每步汇报与每工具提醒制造收尾点；SessionStart 超时切断当前意图",
+      "fix": "提醒改为下一步命令并节流；recover 单计划+缓存",
+      "vc": "VC6"
+    }
+  ],
+  "invariants": [
+    {
+      "id": "INV1",
+      "state": "未达终态",
+      "item": "next_step 必须包含可执行命令（而非散文）",
+      "anchor": "planctl.py derive_next_step"
+    },
+    {
+      "id": "INV2",
+      "state": "门失败",
+      "item": "输出的 [next] 命令执行后门可通过",
+      "anchor": "selftest-selfheal.sh"
+    },
+    {
+      "id": "INV3",
+      "state": "实现边界",
+      "item": "不新增 Stop 控制门、不改 stop-guard",
+      "anchor": "Decisions D1"
+    }
+  ],
+  "output_examples": [
+    {
+      "id": "OE1",
+      "deliverable": "task_plan.md 顶部下一步",
+      "format": "Markdown 引用块",
+      "example": "> ▶ 现在做（未执行不得结束回合）：执行 python3 …/planctl.py phase-done --id P2 --plan-dir plans/task-x",
+      "template": "> ▶ 现在做（未执行不得结束回合）：执行 <CMD>",
+      "vc_refs": [
+        "VC3",
+        "VC4"
+      ],
+      "tags": []
+    },
+    {
+      "id": "OE2",
+      "deliverable": "门失败输出",
+      "format": "纯文本",
+      "example": "[attest] FAIL builtin_steps: 缺 B13（存量计划）\n[next] python3 …/planctl.py migrate-builtin --plan-dir plans/task-x",
+      "template": "[<gate>] FAIL <reason>\n[next] <CMD>",
+      "vc_refs": [
+        "VC2"
+      ],
+      "tags": []
+    },
+    {
+      "id": "OE3",
+      "deliverable": "真门输出",
+      "format": "纯文本",
+      "example": "[ask-user] 需授权修改 ~/.zcode/cli/config.json（G2 基础设施配置）；其余步骤已完成，等你确认。",
+      "template": "[ask-user] <问题>（<G门>）；其余步骤已完成，等你确认。",
+      "vc_refs": [
+        "VC2"
+      ],
+      "tags": []
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "不新增 Stop 控制门，不改 ZCode Stop 注册与 check-stop-guard.sh",
+      "rationale": "用户 2026-12-02 裁决：要的是病因不是管制"
+    },
+    {
+      "id": "D2",
+      "decision": "复用现有 next_step/render/recover/planctl，不新增 todo 体系或 hook 家族",
+      "rationale": "用户历次否决重型方案（no-heavy-gates 判例）"
+    },
+    {
+      "id": "D3",
+      "decision": "存量计划迁移补齐而非恢复 SKIP；B6/B12 真实证据要求保留",
+      "rationale": "不弱化质量门；用迁移使其可达"
+    },
+    {
+      "id": "D4",
+      "decision": "只有无 [next] 可执行命令的真 G1-G4 才输出 [ask-user] 并允许停",
+      "rationale": "用户严格终态标准"
+    },
+    {
+      "id": "D-ENG",
+      "decision": "[sp-activate:brainstorming] artifact=docs/superpowers/specs/2026-12-03-stop-causes-next-step-design.md",
+      "rationale": "设计已获用户批准；承接物落盘作为 B6/B12 证据"
+    },
+    {
+      "id": "D-TPL",
+      "decision": "[template-select] general 兜底理由：本任务=技能机制改造，无同型 variant（plans/ 类型分布：skill 机制类任务历史均用 general 骨架）；依据 Rule 34.3② 评估后登记豁免",
+      "rationale": "Rule 34.3②/34.7 R3 登记"
+    }
+  ],
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P1",
+  "spec_baseline": [
+    {
+      "id": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "23db5f523c97",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "98fa7516b74c",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-3",
+      "verbatim": ".zcode/plan-templates/README.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "de0171ab28d0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-4",
+      "verbatim": ".zcode/plan-templates/knowledge-brief.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-5",
+      "verbatim": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "33b903318d6b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-6",
+      "verbatim": "CHANGELOG.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6551520472a6",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-7",
+      "verbatim": "CONTRIBUTING_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6d2686cbc0e9",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-8",
+      "verbatim": "INSTALL_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e82fdcf72ecb",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-9",
+      "verbatim": "README_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "599db169aeeb",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-10",
+      "verbatim": "RETRIEVAL_EXCLUDE.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-11",
+      "verbatim": "examples/json-template-upgrade/review.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-12",
+      "verbatim": "plans/INDEX.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6fd8f623aa5f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-13",
+      "verbatim": "plans/task-stop-causes-20261203/findings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "a4793a68ea50",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-14",
+      "verbatim": "plans/task-stop-causes-20261203/knowledge-brief.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1a75f9395433",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-15",
+      "verbatim": "plans/task-stop-causes-20261203/notepad-learnings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c111e84a8bd3",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-16",
+      "verbatim": "plans/task-stop-causes-20261203/plan-state.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "883abb01018c",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-17",
+      "verbatim": "plans/task-stop-causes-20261203/task_plan.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6acdbef6d520",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-18",
+      "verbatim": "plans/task-stop-causes-20261203/verification.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "45711c65becd",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-19",
+      "verbatim": "progress.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-20",
+      "verbatim": "skills/authority-ledger/scripts/authorityctl.py",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "091ceca33e7c",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-21",
+      "verbatim": "skills/plan-cost-guard/references/billing.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-22",
+      "verbatim": "skills/task-discipline/references/critical-rules-discipline-part10.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "887507e65c9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-23",
+      "verbatim": "skills/task-planner/config.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "877c0a20b354",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-24",
+      "verbatim": "skills/task-planner/install.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e35ac779d743",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-25",
+      "verbatim": "skills/task-planner/lib/verify.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1cf2056e15d0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-26",
+      "verbatim": "skills/task-planner/references/critical-rules-part03.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "bf662f3ac660",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-27",
+      "verbatim": "skills/task-planner/references/critical-rules.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c57d262299f8",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-28",
+      "verbatim": "skills/task-planner/scripts/check-drift.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-29",
+      "verbatim": "skills/task-planner/scripts/run-selftests.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "884fa0a2c9d4",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-30",
+      "verbatim": "skills/task-planner/scripts/session-catchup.ts",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "NA-AGENTS",
+      "verbatim": "AGENTS.md §2.6 项目定位=通用性升级改造：第一交付物=通用机制（条款+机器门+selftest+部署位形态实测）；具体案例只作判例载体",
+      "anchor": "AGENTS.md:§2.6",
+      "cls": "must",
+      "disposition": "na",
+      "fallback_reason": "本任务只读引用该定位作为设计约束，不修改 AGENTS.md",
+      "kind": "safety",
+      "applies": "S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27",
+      "rule": "",
+      "sha": "",
+      "dimension": "",
+      "tags": [],
+      "src": "SRC-1"
+    },
+    {
+      "id": "NA-CLAUDE",
+      "verbatim": "CLAUDE.md：机制细节文档；本任务仅作背景知识参考",
+      "anchor": "CLAUDE.md:1",
+      "cls": "must",
+      "disposition": "na",
+      "fallback_reason": "本任务不修改 CLAUDE.md；仅背景参考，无约束语义依赖",
+      "kind": "safety",
+      "applies": "S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27",
+      "rule": "",
+      "sha": "",
+      "dimension": "",
+      "tags": [],
+      "src": "SRC-2"
+    },
+    {
+      "id": "SPEC-125",
+      "verbatim": "125.1 收尾三合法：回合最后一条消息只能是 ①工具调用 ②终态（COMPLETE/PARTIAL/BLOCKED）③真 G1-G4 提问（[ask-user]）；禁止以“接下来/下一步/我将……”文字收尾。",
+      "anchor": "skills/task-planner/references/critical-rules-part05.md:187",
+      "rule": "回合最后一条消息 ∈ {工具调用, 终态, [ask-user]}；否则 FAIL",
+      "check": "bash skills/task-planner/scripts/selftest-next-step.sh",
+      "kind": "safety",
+      "applies": "S0,S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27",
+      "sha": "a33443daae678be11190aab9acf56e0be32aabf42784b6091ec89a54eb97a11d",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "ACT-REV-P1",
+      "phase": "P1",
+      "text": "开工前回顾：本Phase服务专档#1原话「频繁在没有真正解决问题前就停止…总是停在没有完成时候」；用户目的=消除两类停点（宣布下一步即结束 / 门报错后结束），让继续成为最省力路径",
+      "at": "2026-12-02T19:10:00Z"
+    },
+    {
+      "id": "ACT-RC-P1",
+      "phase": "P1",
+      "text": "[recheck] P1 改动已验证：derive/接线/<skill>路径修复；py_compile rc=0、render rc=0、attest 失败输出实测含 [next] 行、部署形态待 P5",
+      "at": "2026-12-02T19:40:00Z"
+    }
+  ],
+  "s_units": [
+    {
+      "id": "S2",
+      "phase": "P2",
+      "name": "恢复提示去诱导",
+      "executor": "Code Assistant",
+      "files": "skills/task-planner/scripts/zcode-sessionstart.sh",
+      "verify": "grep 0处勿自动执行;新指引行在",
+      "status": "done",
+      "actions": "",
+      "duration": "10min",
+      "granularity": "1f/1l/10min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "phase": "P2",
+      "name": "薄壳收尾纪律+AskUserQuestion",
+      "executor": "Code Assistant",
+      "files": "skills/task-planner/lib/install-stub.sh",
+      "verify": "grep AskUserQuestion=3;Rule125行在",
+      "status": "done",
+      "actions": "",
+      "duration": "10min",
+      "granularity": "1f/5l/10min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S4",
+      "phase": "P2",
+      "name": "Rule 125 条款落盘",
+      "executor": "Code Assistant",
+      "files": "skills/task-planner/references/critical-rules-part05.md",
+      "verify": "125.1行存在;无噪声字样",
+      "status": "done",
+      "actions": "",
+      "duration": "10min",
+      "granularity": "1f/10l/10min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S6",
+      "phase": "P3",
+      "name": "check-complete 失败出口 [next]",
+      "executor": "Code Assistant",
+      "files": "skills/task-planner/scripts/check-complete.sh",
+      "verify": "终验 FAIL 时输出 [next];PASS 无",
+      "status": "pending",
+      "actions": "",
+      "duration": "15min",
+      "granularity": "1f/8l/15min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S9",
+      "phase": "P4",
+      "name": "tier 升档原子迁移核验/补齐",
+      "executor": "Code Assistant",
+      "files": "skills/task-planner/scripts/lib/tier-upgrade-lib.sh",
+      "verify": "升级后 template_ref/lane/attestation 一致;无半升级态",
+      "status": "pending",
+      "actions": "",
+      "duration": "15min",
+      "granularity": "1f/30l/15min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S12",
+      "phase": "P1",
+      "name": "derive_next_step 派生核心块",
+      "executor": "Code Assistant",
+      "files": "skills/task-planner/scripts/planctl.py",
+      "verify": "py_compile+render rc=0",
+      "granularity": "1f/85l/15min",
+      "duration": "15min",
+      "status": "done",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S13",
+      "phase": "P1",
+      "name": "命令模板表读取与填充",
+      "executor": "Code Assistant",
+      "files": "skills/task-planner/scripts/planctl.py",
+      "verify": "▶行命令路径正确",
+      "granularity": "1f/50l/15min",
+      "duration": "15min",
+      "status": "done",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S14",
+      "phase": "P1",
+      "name": "commit/render/recover 三处接线",
+      "executor": "Code Assistant",
+      "files": "skills/task-planner/scripts/planctl.py",
+      "verify": "变更后自动刷新/置顶/带出",
+      "granularity": "1f/25l/10min",
+      "duration": "10min",
+      "status": "done",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S15",
+      "phase": "P3",
+      "name": "attest/tier-consistency 失败出口 [next]",
+      "executor": "general-coder",
+      "files": "attest-plan.sh;check-tier-consistency.sh",
+      "verify": "FAIL→[next],PASS→无",
+      "granularity": "2f/25l/10min",
+      "duration": "10min",
+      "status": "done",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S16",
+      "phase": "P3",
+      "name": "sync-todos 失败出口 [next]",
+      "executor": "general-coder",
+      "files": "sync-todos.sh",
+      "verify": "final FAIL→[next];lock PASS→无",
+      "granularity": "1f/24l/10min",
+      "duration": "10min",
+      "status": "done",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S17",
+      "phase": "P3",
+      "name": "migrate-builtin 存量迁移",
+      "executor": "Code Assistant",
+      "files": "planctl.py",
+      "verify": "补种后内置门PASS;幂等",
+      "granularity": "1f/70l/15min",
+      "duration": "15min",
+      "status": "pending",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S18",
+      "phase": "P3",
+      "name": "repair-tier 档位自愈",
+      "executor": "Code Assistant",
+      "files": "planctl.py",
+      "verify": "错配修复后 tier 门PASS;幂等",
+      "granularity": "1f/60l/15min",
+      "duration": "15min",
+      "status": "pending",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S19",
+      "phase": "P3",
+      "name": "phase-done --auto-sidecar",
+      "executor": "Code Assistant",
+      "files": "planctl.py",
+      "verify": "缺B10/B11幂等补齐后可翻转",
+      "granularity": "1f/30l/10min",
+      "duration": "10min",
+      "status": "pending",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S20",
+      "phase": "P4",
+      "name": "PostToolUse 提醒文案改下一步",
+      "executor": "Code Assistant",
+      "files": "zcode-posttooluse.sh",
+      "verify": "文案含 下一步",
+      "granularity": "1f/15l/10min",
+      "duration": "10min",
+      "status": "pending",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S21",
+      "phase": "P4",
+      "name": "PostToolUse 同态节流",
+      "executor": "Code Assistant",
+      "files": "zcode-posttooluse.sh",
+      "verify": "同 plan-state hash 不重复提醒",
+      "granularity": "1f/25l/10min",
+      "duration": "10min",
+      "status": "pending",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S22",
+      "phase": "P5",
+      "name": "selftest-next-step.sh",
+      "executor": "Code Assistant",
+      "files": "selftest-next-step.sh",
+      "verify": "四态派生+刷新+置顶+recover 断言",
+      "granularity": "1f/95l/15min",
+      "duration": "15min",
+      "status": "pending",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S23",
+      "phase": "P5",
+      "name": "selftest-selfheal.sh",
+      "executor": "Code Assistant",
+      "files": "selftest-selfheal.sh",
+      "verify": "三自愈幂等且过门",
+      "granularity": "1f/95l/15min",
+      "duration": "15min",
+      "status": "pending",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S24",
+      "phase": "P5",
+      "name": "selftest-stop-behavior.sh",
+      "executor": "Code Assistant",
+      "files": "selftest-stop-behavior.sh",
+      "verify": "可判 FAIL/PASS 行为夹具",
+      "granularity": "1f/60l/15min",
+      "duration": "15min",
+      "status": "pending",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S25",
+      "phase": "P5",
+      "name": "selftest-registry.tsv 登记",
+      "executor": "Code Assistant",
+      "files": "selftest-registry.tsv",
+      "verify": "三个新selftest入注册表",
+      "granularity": "1f/5l/5min",
+      "duration": "5min",
+      "status": "pending",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S26",
+      "phase": "P5",
+      "name": "run-selftests --fresh 回归对比",
+      "executor": "Code Assistant",
+      "files": "run-selftests.sh",
+      "verify": "FAIL集与基线一致零新增",
+      "granularity": "0f/0l/15min",
+      "duration": "15min",
+      "status": "pending",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S27",
+      "phase": "P5",
+      "name": "五部署位 verify 对账",
+      "executor": "Code Assistant",
+      "files": "lib/verify.sh",
+      "verify": "verify 0 fail",
+      "granularity": "0f/0l/15min",
+      "duration": "15min",
+      "status": "pending",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    }
+  ]
+}
