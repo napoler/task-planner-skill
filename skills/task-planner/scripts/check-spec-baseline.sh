@@ -388,9 +388,29 @@ extract_body() {
     ' "$PLAN_FILE" > "$TMP/body.txt"
 }
 
-# ── l0-lite 零 attest 档自然豁免 ─────────────────────────────────────────────────
-if [ -f "$PLAN_FILE" ] && grep -E '^(template_type|template_ref):.*l0-lite|^plan_tier:[[:space:]]*l0-lite' "$PLAN_FILE" >/dev/null 2>&1; then
-    printf '[spec-baseline] SKIP l0-lite（零 attest 档豁免）\n'
+# ── l0-lite 统一识别（2026-12-02 task-tpi-p0-fixes）─────────────────────────────
+# 合法组合: plan_tier=l0-lite 且 template_type/ref 含 l0-lite 且 execution_lane=L0 → 豁免
+# 非法半升级: standard+lite 模板 → tier_upgrade_incomplete 拒绝并提示迁移
+# 优先读 plan-state.json，MD meta 行作兼容
+_sb_tier=""; _sb_ref=""; _sb_lane=""; _sb_state="$PLAN_DIR/plan-state.json"
+if [ -f "$_sb_state" ]; then
+    _sb_tier="$(grep -oE '"plan_tier"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sb_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/' || true)"
+    _sb_ref="$(grep -oE '"template_ref"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sb_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/' || true)"
+    _sb_lane="$(grep -oE '"execution_lane"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sb_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/' || true)"
+fi
+[ -n "$_sb_tier" ] || _sb_tier="$(grep -m1 -E '^plan_tier:' "$PLAN_FILE" 2>/dev/null | sed -E 's/^plan_tier:[[:space:]]*//' | tr -d '[:space:]' | tr 'A-Z' 'a-z' || true)"
+[ -n "$_sb_ref" ] || _sb_ref="$(grep -m1 -E '^(template_type|template_ref):' "$PLAN_FILE" 2>/dev/null | sed -E 's/^[^:]+:[[:space:]]*//' | tr -d '[:space:]' || true)"
+[ -n "$_sb_lane" ] || _sb_lane="$(grep -m1 -E '^execution_lane:' "$PLAN_FILE" 2>/dev/null | sed -E 's/^execution_lane:[[:space:]]*//' | tr -d '[:space:]' || true)"
+_sb_tier_l="${_sb_tier,,}"; _sb_ref_l="${_sb_ref,,}"; _sb_lane_l="${_sb_lane,,}"
+_sb_lite_ref=0; case "$_sb_ref_l" in *l0-lite*|*mini-lite*) _sb_lite_ref=1 ;; esac
+_sb_l0lite_tier=0; { [ "$_sb_tier_l" = "l0-lite" ] || [ "$_sb_tier_l" = "l0_lite" ]; } && _sb_l0lite_tier=1
+_sb_standard=0; { [ "$_sb_tier_l" = "standard" ] || [ "$_sb_tier_l" = "full" ]; } && _sb_standard=1
+if [ "$_sb_standard" -eq 1 ] && [ "$_sb_lite_ref" -eq 1 ]; then
+    printf '[spec-baseline] FAILED tier_upgrade_incomplete: plan_tier=%s 但 template_ref=%s 为 lite；请迁移到标准模板，或显式设置 plan_tier=l0-lite + execution_lane=L0 + lite 模板\n' "$_sb_tier" "$_sb_ref" >&2
+    exit 1
+fi
+if [ "$_sb_l0lite_tier" -eq 1 ] && [ "$_sb_lite_ref" -eq 1 ] && [ "$_sb_lane_l" = "l0" ]; then
+    printf '[spec-baseline] SKIP l0-lite（合法组合豁免: plan_tier=l0-lite + lite 模板 + L0）\n'
     exit 0
 fi
 

@@ -85,7 +85,7 @@ PY
 # 用 env TASK_PLANNER_GIT_BASELINE_ENFORCE=off 只让该门 SKIP，把 rc 归因收敛到用户门账本。
 # TC-01 负控制：blocking:true + confirmed:false → 拒终验（rc=1 + 用户门 FAIL 锚）
 write_state unconfirmed
-out="$(env TASK_PLANNER_GIT_BASELINE_ENFORCE=off bash "$CC" "$T/task-x/task_plan.md" 2>&1)"; rc=$?
+out="$(env TASK_PLANNER_GIT_BASELINE_ENFORCE=off TASK_PLANNER_BUILTIN_ENFORCE=off bash "$CC" "$T/task-x/task_plan.md" 2>&1)"; rc=$?
 if [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -qF '[user-gate] FAIL'; then
   ok TC-01 "blocking 未确认拒终验 rc=1"
 else
@@ -94,7 +94,7 @@ fi
 
 # TC-02 正例：blocking:true + confirmed:true → 放行（rc=0，且门不得报 FAIL）
 write_state confirmed
-out="$(env TASK_PLANNER_GIT_BASELINE_ENFORCE=off bash "$CC" "$T/task-x/task_plan.md" 2>&1)"; rc=$?
+out="$(env TASK_PLANNER_GIT_BASELINE_ENFORCE=off TASK_PLANNER_BUILTIN_ENFORCE=off bash "$CC" "$T/task-x/task_plan.md" 2>&1)"; rc=$?
 if [ "$rc" -eq 0 ] && ! printf '%s\n' "$out" | grep -qF '[user-gate] FAIL'; then
   ok TC-02 "blocking 已确认放行 rc=0"
 else
@@ -103,7 +103,7 @@ fi
 
 # TC-03 存量兼容：decisions 无新字段 → 放行（不得破坏旧计划）
 write_state legacy
-out="$(env TASK_PLANNER_GIT_BASELINE_ENFORCE=off bash "$CC" "$T/task-x/task_plan.md" 2>&1)"; rc=$?
+out="$(env TASK_PLANNER_GIT_BASELINE_ENFORCE=off TASK_PLANNER_BUILTIN_ENFORCE=off bash "$CC" "$T/task-x/task_plan.md" 2>&1)"; rc=$?
 if [ "$rc" -eq 0 ] && ! printf '%s\n' "$out" | grep -qF '[user-gate] FAIL'; then
   ok TC-03 "存量 decisions 无 blocking 字段 rc=0"
 else
@@ -112,7 +112,7 @@ fi
 
 # TC-04 边界：blocking:true 但 confirmed 字段缺省 → 按未确认拒（可选字段缺省 false，不得静默放行）
 write_state missing
-out="$(env TASK_PLANNER_GIT_BASELINE_ENFORCE=off bash "$CC" "$T/task-x/task_plan.md" 2>&1)"; rc=$?
+out="$(env TASK_PLANNER_GIT_BASELINE_ENFORCE=off TASK_PLANNER_BUILTIN_ENFORCE=off bash "$CC" "$T/task-x/task_plan.md" 2>&1)"; rc=$?
 if [ "$rc" -eq 1 ] && printf '%s\n' "$out" | grep -qF '[user-gate] FAIL'; then
   ok TC-04 "blocking:true + confirmed 缺省拒终验 rc=1"
 else

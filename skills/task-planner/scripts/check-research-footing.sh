@@ -466,7 +466,16 @@ def _offline_evidenced():
     return [x for x in (doc.get("evidence_faces") or []) if _probe_shaped(x)]
 
 
-if ratio_data is not None:
+# [2026-12-02 task-tpi-p0-fixes] F1 判非工程面 SKIP 时，F4 不应再按工程面网络配比硬 FAIL；
+# 但只有「显式声明非工程面（RESEARCH_FOOTING_CLASS=non-engineering 或 decisions 非工程理由）」
+# 才豁免——关键词启发式误判为工程面外不得静默绕过 F4，避免空壳证据伪造 SKIP（回归保护）。
+_noneng_explicit = (explicit_class == "non-engineering") or _has_noneng_rationale(decisions)
+_f4_applicable = is_engineering or (f1_status == "FAIL") or (not _noneng_explicit)
+if not _f4_applicable:
+    f4_status = "SKIP(non-engineering)"
+    print("[research-gate] SKIP F4: 已显式声明非工程面，本任务不按工程面网络配比硬判；"
+          "如实际为工程面，请补 resources[].locator(官方文档/接口 path:line) 或显式 RESEARCH_FOOTING_CLASS=engineering 并登记 decisions 理由后重跑")
+elif ratio_data is not None:
     if ratio_data >= NET_RATIO_MIN:
         f4_status = f"PASS(data {data_net:.0f}/{data_total:.0f}B)"
         print(f"[research-gate] PASS F4: 网络数据量 {data_net:.0f}/{data_total:.0f} 字节 ≥50%")
@@ -476,7 +485,8 @@ if ratio_data is not None:
     else:
         f4_status = f"FAIL(data {ratio_data:.0%})"
         fail("F4", f"网络数据量不足：{data_net:.0f}/{data_total:.0f} 字节 < 50%；"
-                   "网络允许时应至少一半调研来自网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据")
+                   "网络允许时应至少一半调研来自网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据。"
+                   "若本任务非工程面，请显式 RESEARCH_FOOTING_CLASS=non-engineering 并在 decisions 登记理由。")
 elif len(sourced) < 3:
     print(f"[research-gate] SKIP F4: 无 volume sidecar 且调研条目仅 {len(sourced)} 条（<3），不判网络配比")
     f4_status = "SKIP"
@@ -489,7 +499,8 @@ elif _offline_evidenced():
 else:
     f4_status = f"FAIL(entries {net_n}/{len(sourced)})"
     fail("F4", f"网络调研不足：research[] 中网络来源 {net_n}/{len(sourced)} < 50%；"
-               "网络允许时应至少一半走网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据")
+               "网络允许时应至少一半走网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据。"
+               "若本任务非工程面，请显式 RESEARCH_FOOTING_CLASS=non-engineering 并在 decisions 登记理由。")
 
 # 时间/数据量一致性（不阻断；偏差过大提示"耗时不产出"或"短结果刷量"）
 if ratio_data is not None and ratio_time is not None and abs(ratio_time - ratio_data) > VOL_DRIFT_MAX:

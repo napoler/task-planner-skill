@@ -184,13 +184,13 @@ run bash "$GB" snapshot "$C5C/plan" --repo "$C5C/repo"
 del_line "$C5C/repo/facts.md" '数据库使用 PostgreSQL 15'
 run bash "$GB" diff "$C5C/plan" --final --repo "$C5C/repo"
 # 先确认夹具本体会过全门链（关掉 GIT 门 rc=0），避免把其它门失败误算到 GIT 门上
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off TASK_PLANNER_BUILTIN_ENFORCE=off AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 0 ] && ok "T5f check-complete 夹具本体门链通过（GIT 门 off 对照）" || bad "T5f check-complete 夹具本体 (rc=$RC)"
 run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 1 ] && ok "T5g check-complete 有未处置 rc=1 → 终验 exit 1" || bad "T5g check-complete 未处置 (rc=$RC)"
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=warn AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=warn TASK_PLANNER_BUILTIN_ENFORCE=off AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 0 ] && ok "T5h check-complete warn 档不阻断" || bad "T5h check-complete warn 档 (rc=$RC)"
-run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
+run env TASK_PLANNER_SESSION_LOG_ENFORCE=warn TASK_PLANNER_GIT_BASELINE_ENFORCE=off TASK_PLANNER_BUILTIN_ENFORCE=off AVAIL_GATE_SKIP=1 DECISION_GATE_SKIP=1 RESEARCH_FOOTING_SKIP=1 bash "$CC" "$C5C/plan/task_plan.md"
 [ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q 'SKIP off' && ok "T5i check-complete off 档 SKIP" || bad "T5i check-complete off 档 (rc=$RC)"
 
 # ── T6 restore：逐字节还原 / 真索引与 HEAD 不变 / 自动 pre-restore 检查点 ────

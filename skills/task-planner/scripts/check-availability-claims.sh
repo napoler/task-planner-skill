@@ -648,6 +648,14 @@ for path in candidates:
                 k += 1
 
         if not anchors:
+            # [2026-12-02 task-tpi-p0-fixes] 带 file:line + rc/观测事实 的缺陷陈述不按“通道不可用断言”处理；
+            # 只拦截真正无证据的能力否定。Why: 真实会话缺陷报告常含“脚本 path:line rc=1 观测到…”，
+            # 这类是有第一手观测锚的缺陷陈述，不等于“通道不可用”全局断言。
+            _a1_fl = re.search(r'(?<![A-Za-z0-9_\[\]])(?:[A-Za-z0-9_./~@+\-]+/[A-Za-z0-9_./~@+\-]*\.[A-Za-z0-9]{1,12}|\b[A-Za-z0-9_.\-]+\.(?:sh|py|js|ts|md|json|ya?ml|toml)\b):\d+', line)
+            _a1_obs = re.search(r'\brc\s*[=!]=?\s*\d+\b|\bexit(?:\s+code)?\s*[=!:=]?\s*\d+\b|观测事实|观测到|实测|返回码|observed|stderr|stdout', line, re.I)
+            if _a1_fl and _a1_obs:
+                # 有观测锚的缺陷陈述：不作为 availability claim 拦截
+                continue
             fails.append(f"{where} A1 断言无证据锚 [avail:<channel>]：「{line.strip()[:60]}」")
             continue
 

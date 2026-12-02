@@ -2,10 +2,10 @@
 # gate: lock=attest前 | phase=每个Phase翻转前(phase-done) | final=check-complete终验前
 # evidence_kind: template_check | phase_action | git_sidecar | findings_marker | progress_marker | planctl_pass | command_rc | merged_back | index_listed | recall_final | align_final | cleanup_final | spec_final | lock_waived
 S0	lock	plan	开工前回顾用户原话	template_check	python3 <skill>/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir <plan-dir>	逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的
-B6	lock	plan	引擎检测（Superpowers/OpenSpec适配）	command_rc	grep -qE '引擎检测|Superpowers|OpenSpec' <plan-dir>/plan-state.json	结论落Decisions
+B6	lock	plan	SP/OS 实际激活（具体步骤）	command_rc	python3 <skill>/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[sp-activate:brainstorming] artifact=<产物路径>"}' --plan-dir <plan-dir>	必须实际调用 Superpowers 或 OpenSpec 具体步骤并记录 [sp-activate:<brainstorming|writing-plans|openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] artifact=<非空产物路径>（或 [os-activate:...]）；仅探测/N/A 不通过
 B8	lock	plan	worktree核验或EXEMPT声明	command_rc	test -f <plan-dir>/.git-baseline.json -o "$(python3 -c \"import json;print(json.load(open('<plan-dir>/plan-state.json')).get('isolation',{}).get('merge_back',''))\")" = "EXEMPT"	实现类需worktree；明确豁免写EXEMPT
 B9	lock	plan	Git基线快照（首次写入前）	git_sidecar	bash <skill>/scripts/git-baseline.sh snapshot <plan-dir> --repo <repo-root>	B9证据读.git-baseline.json
-B12	lock	plan	SP/OS技能到达与承接收据	findings_marker	bash <skill>/scripts/check-spec-route.sh --probe --dry-run	收据格式[sp-os-receipt] 技能->产物；无路由写N/A收据
+B12	lock	plan	SP/OS 技能承接收据（技能->产物）	findings_marker	echo "[sp-os-receipt] brainstorming -> docs/superpowers/specs/<name>.md" >> <plan-dir>/findings.md	必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过
 B13	lock	plan	Spec路由命中终判	route_receipt	bash <skill>/scripts/check-spec-route.sh --feature <需求特征> --no-dry-run --receipt-file <plan-dir>/route-receipts.jsonl	命中路由须有route-receipts.jsonl末行
 B14	lock	plan	根因/风险线索包或N/A	findings_marker	python3 <skill>/scripts/planctl.py add --section findings --item '{"id":"RF","text":"[rootcause-followup:N/A] 理由"}' --plan-dir <plan-dir>	修复类PASS+后续任务；非修复类N/A+理由
 B19	lock	plan	规范基线扫描	spec_scan	bash <skill>/scripts/check-spec-baseline.sh --scan <plan-dir>	spec-scan/.spec-baseline侧车

@@ -139,16 +139,50 @@ def _builtin_evidence_status(doc: dict[str, Any], plan_dir: Path, phase_id: str 
     # template checks
     for sid in ('S0','B4'):
         (ok if state.get(sid) else bad)(sid, f'template_check {sid} checked={state.get(sid, False)}')
-    # decisions contain engine detection
-    dec_txt = json.dumps(_arr(doc,'decisions'), ensure_ascii=False)
-    (ok if re.search(r'引擎检测|Superpowers|OpenSpec', dec_txt, re.I) else bad)('B6','Decisions 未登记引擎检测')
+    # [2026-12-02 task-tpi-b6b12-activate] B6/B12 收紧：真实激活证据，不接受“仅探测/仅N/A”。
+    # What: B6 要求 actions/decisions/findings 合并文本中出现实际 SP/OS 激活标记，且带非空 artifact。
+    # Why: 真实会话只做引擎检测/探针可达就过门，未实际调用 brainstorming/writing-plans/openspec-* 等具体步骤。
+    findings_txt = ''
+    for fn in ('findings.md', 'progress.md'):
+        fp = plan_dir / fn
+        if fp.exists():
+            findings_txt += '\n' + fp.read_text(encoding='utf-8', errors='ignore')
+    _act_dec_find_txt = '\n'.join([
+        json.dumps(_arr(doc, 'actions'), ensure_ascii=False),
+        json.dumps(_arr(doc, 'decisions'), ensure_ascii=False),
+        json.dumps(_arr(doc, 'findings'), ensure_ascii=False),
+        findings_txt,
+    ])
+    _sp_os_steps = 'brainstorming|writing-plans|openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change'
+    _activate_re = re.compile(
+        r'\[(?:sp|os)-activate:(?:' + _sp_os_steps + r')\]'
+        r'\s*(?:artifact|产物|输出)\s*=\s*(\S[^\]\n\r]*)',
+        re.I,
+    )
+    _b6_ok = False
+    _b6_detail = ''
+    for _m in _activate_re.finditer(_act_dec_find_txt):
+        # 兼容 JSON/Markdown 包裹：剥掉尾随引号/逗号/括号/反引号等噪音后，artifact 必须仍是非空路径或产物名。
+        _art = str(_m.group(1)).strip().strip('`"\'')
+        _art = re.sub(r'[\s,}\]]+$', '', _art)
+        if _art and _art.lower() not in {'n/a', 'na', 'none', 'null', '-'} and not set(_art) <= set('"\',}])` '):
+            _b6_ok = True
+            _b6_detail = _m.group(0)[:120]
+            break
+    if _b6_ok:
+        ok('B6', f'激活标记已登记: {_b6_detail}')
+    else:
+        bad('B6', '缺少实际 SP/OS 激活标记；先调用具体步骤并登记，例如：'
+                  'python3 <skill>/scripts/planctl.py add --section decisions '
+                  '--item \'{"id":"D-ENG","text":"[sp-activate:brainstorming] artifact=docs/superpowers/specs/<name>.md"}\' '
+                  '--plan-dir <plan-dir>（或 [os-activate:openspec-propose] artifact=openspec/changes/<name>/proposal.md）')
     # worktree/isolation
-    iso = _obj(doc,'isolation')
-    merge_back = str(iso.get('merge_back','') or doc.get('isolation',{}).get('merge_back','') if isinstance(doc.get('isolation'),dict) else '')
-    has_wt = bool(str(iso.get('path','')).strip() or str(iso.get('branch','')).strip() or merge_back=='EXEMPT' or (plan_dir/'.git-baseline.json').exists())
-    (ok if has_wt else bad)('B8','缺少 isolation/worktree 证据或 EXEMPT')
+    iso = _obj(doc, 'isolation')
+    merge_back = str(iso.get('merge_back', '') or doc.get('isolation', {}).get('merge_back', '') if isinstance(doc.get('isolation'), dict) else '')
+    has_wt = bool(str(iso.get('path', '')).strip() or str(iso.get('branch', '')).strip() or merge_back == 'EXEMPT' or (plan_dir / '.git-baseline.json').exists())
+    (ok if has_wt else bad)('B8', '缺少 isolation/worktree 证据或 EXEMPT')
     sidecar = plan_dir / '.git-baseline.json'
-    b9=b10=b11=False; b11u=None
+    b9 = b10 = b11 = False; b11u = None
     if sidecar.exists():
         try:
             sd = json.loads(sidecar.read_text(encoding='utf-8'))
@@ -161,19 +195,22 @@ def _builtin_evidence_status(doc: dict[str, Any], plan_dir: Path, phase_id: str 
                 b11 = (str(b11u) == '0')
         except Exception:
             pass
-    (ok if b9 else bad)('B9','缺少 .git-baseline.json baseline')
-    (ok if b10 else bad)('B10','缺少 checkpoint')
+    (ok if b9 else bad)('B9', '缺少 .git-baseline.json baseline')
+    (ok if b10 else bad)('B10', '缺少 checkpoint')
     (ok if b11 else bad)('B11', f'last_diff.unresolved={b11u}')
     # findings markers / route receipts
-    findings_txt = ''
-    for fn in ('findings.md','progress.md'):
-        fp = plan_dir / fn
-        if fp.exists():
-            findings_txt += '\n' + fp.read_text(encoding='utf-8', errors='ignore')
-    (ok if '[sp-os-receipt]' in findings_txt or 'SP/OS:N/A' in findings_txt or 'route=N/A' in findings_txt else bad)('B12','缺少 [sp-os-receipt] 或 N/A 收据')
+    # B12: 只接受“技能 -> 产物”形态的 [sp-os-receipt]；不接受裸探针可达/SP/OS:N/A。
+    _b12_re = re.compile(r'\[sp-os-receipt\][^\n\r]*?(?:->|→)[^\n\r]*?\S', re.I)
+    _b12_m = _b12_re.search(findings_txt)
+    if _b12_m:
+        ok('B12', f'收据已登记: {_b12_m.group(0)[:120]}')
+    else:
+        bad('B12', '缺少 [sp-os-receipt] 技能->产物 收据（不接受裸探针/N/A）；登记例如：'
+                   'echo "[sp-os-receipt] brainstorming -> docs/superpowers/specs/<name>.md" >> <plan-dir>/findings.md')
     rr = plan_dir / 'route-receipts.jsonl'
-    (ok if rr.exists() and rr.stat().st_size>0 else bad)('B13','缺少 route-receipts.jsonl 终判收据')
-    (ok if re.search(r'\\[rootcause-followup:(PASS|N/A)\\]', findings_txt) else bad)('B14','缺少 [rootcause-followup:PASS|N/A]')
+    (ok if rr.exists() and rr.stat().st_size > 0 else bad)('B13', '缺少 route-receipts.jsonl 终判收据')
+    # [2026-12-02 task-tpi-p0-fixes] 修正 raw string 双反斜杠过度转义；原正则把 \[ 当字面反斜杠+[，永不匹配真实标记。
+    (ok if re.search(r'\[rootcause-followup:(PASS|N/A)\]', findings_txt) else bad)('B14', '缺少 [rootcause-followup:PASS|N/A]')
     # spec sidecars
     has_scan = (plan_dir/'.spec-scan.json').exists() or (plan_dir/'.spec-baseline.json').exists()
     (ok if has_scan else bad)('B19','缺少 spec-scan/.spec-baseline 侧车')
@@ -982,7 +1019,8 @@ def validate_state(doc: Any) -> list[str]:
     simple: dict[str, Callable[[Any], bool]] = {
         "schema_version": lambda v: isinstance(v, int) and not isinstance(v, bool) and v == 1,
         "task_id": lambda v: isinstance(v, str) and v != "",
-        "plan_tier": lambda v: v in ("standard", "mini"),
+        # [2026-12-02 task-tpi-p0-fixes] l0-lite 是独立一等档位，不再被静默映射为 standard/mini。
+        "plan_tier": lambda v: v in ("standard", "mini", "l0-lite"),
         "execution_lane": lambda v: v in ("L0", "L0-T", "L0-E", "L1", "L2"),
         "created_at": lambda v: _is_iso8601(v),
         "updated_at": lambda v: _is_iso8601(v),
@@ -1036,6 +1074,15 @@ def validate_state(doc: Any) -> list[str]:
     if _jsonschema is not None:
         try:
             schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
+            # [2026-12-02 task-tpi-p0-fixes] 运行时补齐 schema 的 plan_tier 枚举，允许 l0-lite 一等轻量档。
+            # Why: 本任务约束只改 planctl.py；schema 文件若未同步会导致 jsonschema overlay 拒绝合法 l0-lite。
+            #      仅做最小内存补丁，不改变其他字段校验语义；schema 文件仍应单独同步。
+            try:
+                _pt = schema.get("properties", {}).get("plan_tier", {}).get("enum")
+                if isinstance(_pt, list) and "l0-lite" not in _pt:
+                    _pt.append("l0-lite")
+            except Exception:
+                pass
             for err in _jsonschema.Draft7Validator(schema).iter_errors(doc):
                 errs.append("jsonschema: " + err.message)
         except Exception as exc:  # schema 文件本身损坏必须暴露，不算通过
@@ -1259,6 +1306,14 @@ def cmd_init(args: argparse.Namespace) -> int:
         doc["plan_tier"] = args.tier
     if args.lane:
         doc["execution_lane"] = args.lane
+    # [2026-12-02 task-tpi-p0-fixes] l0-lite 一等档默认组合：lane=L0、template_type/ref 指向 l0-lite，除非显式指定 lane/template-json。
+    if doc.get("plan_tier") == "l0-lite":
+        if not args.lane:
+            doc["execution_lane"] = "L0"
+        if not str(doc.get("template_type") or "").strip() or str(doc.get("template_type")) in ("general", "standard"):
+            doc["template_type"] = "l0-lite"
+        if not str(doc.get("template_ref") or "").strip() or "l0-lite" not in str(doc.get("template_ref", "")):
+            doc["template_ref"] = "templates/json/l0-lite.template.json"
     doc["created_at"] = now_iso()
     doc["updated_at"] = doc["created_at"]
     # [2026-11-25 task-json-template P1] JSON 原生模板：init 落 template_ref/template_doc/template_checks，
@@ -1273,6 +1328,13 @@ def cmd_init(args: argparse.Namespace) -> int:
         doc["template_ref"] = _template_ref_for(tj_from)
         doc["template_doc"] = template_doc
         doc["template_checks"] = checks
+        # [2026-12-02 task-tpi-p0-fixes] template_type 是派生视图的模板身份锚；init --template-json
+        #   若未显式提供 template_type，从 template_doc.meta.template_type 派生，显式值优先不覆盖。
+        if not str(doc.get("template_type") or "").strip():
+            _tpl_meta = template_doc.get("meta") if isinstance(template_doc, dict) else None
+            _tpl_tt = _tpl_meta.get("template_type") if isinstance(_tpl_meta, dict) else None
+            if isinstance(_tpl_tt, str) and _tpl_tt.strip():
+                doc["template_type"] = _tpl_tt.strip()
     elif tb_from:
         _tb = Path(tb_from)
         if not _tb.is_file():
@@ -2936,9 +2998,10 @@ def _render_template_block(section: dict[str, Any], block: dict[str, Any],
 
 
 def _append_template_sections(doc: dict[str, Any], lines: list[str]) -> None:
-    """在核心段之后按 template_doc.sections 顺序追加 kind=blocks 的锚段；mini 档豁免。"""
+    """在核心段之后按 template_doc.sections 顺序追加 kind=blocks 的锚段；mini/l0-lite 轻量档豁免。"""
     tpl = _obj(doc, "template_doc")
-    if not tpl or doc.get("plan_tier") == "mini":
+    # [2026-12-02 task-tpi-p0-fixes] l0-lite 与 mini 同属轻量档：不追加复杂模板域段，保持派生视图精简。
+    if not tpl or doc.get("plan_tier") in ("mini", "l0-lite"):
         return
     sections = tpl.get("sections")
     if not isinstance(sections, list):
@@ -3090,8 +3153,9 @@ def _render_task_plan(doc: dict[str, Any], tid: str, stamp: str, meta: str,
                   "经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）"]
     # [2026-11-22 task-planctl-exec-surface-20261122] What: 补「🔍 调研需求与检索计划」区块（Rule 75.1）。
     # Why: check-plan-dispatch 75.1 advisory 按区块字面存在检测；数据源=research_status 对象。
-    #   mini 档豁免不输出；无数据时输出显式 LOCAL-ONLY 声明行（诚实非空段，非占位符）。
-    if doc.get("plan_tier") != "mini":
+    #   mini/l0-lite 轻量档豁免不输出；无数据时输出显式 LOCAL-ONLY 声明行（诚实非空段，非占位符）。
+    # [2026-12-02 task-tpi-p0-fixes] l0-lite 与 mini 同属轻量档：不强制调研区块，避免轻任务噪音。
+    if doc.get("plan_tier") not in ("mini", "l0-lite"):
         rs = _obj(doc, "research_status")
         if rs and (rs.get("unit") or rs.get("state")):
             rs_rows = [[rs.get("unit", "全局"), rs.get("state", "LOCAL-ONLY"),
@@ -3280,7 +3344,8 @@ def _render_task_plan(doc: dict[str, Any], tid: str, stamp: str, meta: str,
     # 收尾对齐与清理板块：在 outcome 判定与合并回前核对口径并清理 Skill 说明 Markdown 中的新增痕迹旁注，证据落 progress。
     # 边界：代码文件注释属保护对象（不进 Agent 上下文、便于后期理解），禁止列入清理。
     _lane = str(doc.get("execution_lane", "L1"))
-    if doc.get("plan_tier") != "mini" and _lane not in ("L0", "L0-T", "L0-E"):
+    # [2026-12-02 task-tpi-p0-fixes] l0-lite 与 mini 同属轻量档：不追加收尾对齐板块，保持轻任务收敛面最小。
+    if doc.get("plan_tier") not in ("mini", "l0-lite") and _lane not in ("L0", "L0-T", "L0-E"):
         lines += ["", "## 🧹 收尾对齐与清理（交付前必填）",
                   _table(["类别", "检查项", "判据", "证据"],
                          [["对齐", "口径计数 / 冲突条款 / 行数快照", "冲突锚 grep 无本任务新增命中", "progress `[align-final]` 行"],
@@ -3355,8 +3420,9 @@ def _render_task_plan(doc: dict[str, Any], tid: str, stamp: str, meta: str,
 
     # [2026-11-22 task-template-json-compat-20261122] 兼容兜底：仅无 template_doc 的旧计划
     #   才把 template_body 原文以附录吐出（标题降级 `^(#+ )`→`> \1` 避免与权威 51.1/66.5 锚竞争）。
-    # [2026-11-25 P1] 加 `not template_doc` 门：新计划禁用该附录，mini 档仍豁免复杂段。
-    if not _obj(doc, "template_doc") and doc.get("template_body") and doc.get("plan_tier") != "mini":
+    # [2026-11-25 P1] 加 `not template_doc` 门：新计划禁用该附录，mini/l0-lite 轻量档仍豁免复杂段。
+    # [2026-12-02 task-tpi-p0-fixes] l0-lite 与 mini 同属轻量档：不追加 template_body 附录，避免派生视图膨胀。
+    if not _obj(doc, "template_doc") and doc.get("template_body") and doc.get("plan_tier") not in ("mini", "l0-lite"):
         _tb_lines = []
         for _ln in str(doc["template_body"]).splitlines():
             _tb_lines.append(re.sub(r"^(#+ )", r"> \1", _ln) if re.match(r"^#+ ", _ln) else _ln)
@@ -3594,19 +3660,23 @@ def cmd_render(args: argparse.Namespace) -> int:
     except PlanctlError:
         idx = {}  # 索引损坏不影响视图生成（状态文件仍是权威源），但不吞掉写入错误
     tid = doc["task_id"]
-    stamp = f"- task_id: `{tid}`\n- 时间: created_at={doc['created_at']} / updated_at={doc['updated_at']}\n"
+    stamp = f"- task_id: `{tid}`\n- 时间: created_at={doc.get('created_at','')} / updated_at={doc.get('updated_at','')}\n"
     # [2026-11-22 task-jsonderive-deploy-20261122 C-2 修复] What: meta 行改行首裸格式（无反引号）。
     # Why: check-3file-gate/check-complete/check-plan-dispatch/check-tier-consistency 等门以
     #       `plan_tier: mini`/`execution_lane: L0` 裸子串或行首锚 grep；反引号包裹使匹配全部落空
     #       → L0/mini 门控静默失效（CR-1 C-2）。原行为=反引号列表行，删除。
+    # [2026-12-02 task-tpi-p0-fixes] 模板身份必须进派生视图；门控不再靠散文猜 l0-lite。
     _tt = doc.get("template_type")
+    _tr = doc.get("template_ref")
     meta_lines = [f"plan_tier: {doc['plan_tier']}",
                   f"execution_lane: {doc['execution_lane']}",
                   "schema_version: " + str(doc["schema_version"])]
+    if _tr:
+        meta_lines.insert(0, f"template_ref: {_tr}")
     if _tt:
         meta_lines.insert(0, f"template_type: {_tt}")
     meta = "\n".join(meta_lines) + "\n"
-    top_tags = ", ".join(doc["tags"]) or "（无）"
+    top_tags = ", ".join(doc.get("tags") or []) or "（无）"
 
     views: dict[str, str] = {
         "task_plan.md": _render_task_plan(doc, tid, stamp, meta, top_tags, idx),
@@ -3619,7 +3689,7 @@ def cmd_render(args: argparse.Namespace) -> int:
     for name in VIEW_NAMES:
         atomic_write(plan / name, views[name])
         written.append(str(plan / name))
-    emit({"rendered": written, "updated_at": doc["updated_at"]})
+    emit({"rendered": written, "updated_at": doc.get("updated_at", "")})
     return 0
 
 
@@ -4645,7 +4715,7 @@ def build_parser() -> argparse.ArgumentParser:
         "  python3 planctl.py init --plan-dir <计划目录> --task-id TASK-001 --force"
     )
     p.add_argument("--task-id", required=True)
-    p.add_argument("--tier", choices=("standard", "mini"))
+    p.add_argument("--tier", choices=("standard", "mini", "l0-lite"))
     p.add_argument("--lane", choices=("L0", "L0-T", "L0-E", "L1", "L2"))
     p.add_argument("--force", action="store_true", help="允许覆盖已有状态（谨慎）")
     # [2026-11-25 task-json-template P1] 新入口：结构化 JSON 模板（唯一勾选源）；旧参数保留但 deprecated。

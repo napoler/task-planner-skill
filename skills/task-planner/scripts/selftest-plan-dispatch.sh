@@ -159,6 +159,29 @@ printf '%s\n' \
 cp "$P2" "$P6"
 # [2026-11-26 S23/S24] 仅升级 T06 夹具（P2 保持 T02 缺表负例语义零改动）；S1 是夹具中唯一非主进程 S-unit
 spec_fixture_scaffold "$TMP/attest" S1
+# [2026-12-02 task-tpi-p0-fixes] fail-closed: 有 plan-state 必须有 builtin_steps/S0，否则 attest 拒锁。
+# 该夹具原本只测 dispatch gate；补最小 lock 证据保持原测试意图。
+PYTHONPATH="$SCRIPT_DIR" python3 - "$TMP/attest" "$SCRIPT_DIR" <<'PY2'
+import json, sys
+from pathlib import Path
+plan = Path(sys.argv[1]); script_dir = sys.argv[2]
+sys.path.insert(0, script_dir)
+import planctl
+doc = json.loads((plan/'plan-state.json').read_text(encoding='utf-8'))
+planctl._inject_builtin_steps(doc)
+for c in doc.get('template_checks', []):
+    if isinstance(c, dict) and c.get('id') == 'S0':
+        c['checked'] = True
+iso = doc.setdefault('isolation', {})
+iso['path'] = str(plan); iso['merge_back'] = 'EXEMPT:selftest-fixture'
+doc.setdefault('decisions', []).append({'text':'[sp-activate:brainstorming] artifact=plans/fake/brainstorm.md','at':'2026-01-01T00:00:00+08:00'})
+doc.setdefault('findings', []).append({'text':'[sp-os-receipt] brainstorming -> plans/fake/brainstorm.md\n[rootcause-followup:N/A] fixture','at':'2026-01-01T00:00:00+08:00'})
+(plan/'plan-state.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding='utf-8')
+(plan/'.git-baseline.json').write_text(json.dumps({'baseline_sha':'deadbeef','baseline_ref':'HEAD'}), encoding='utf-8')
+(plan/'route-receipts.jsonl').write_text('{"ok":true}\n', encoding='utf-8')
+(plan/'.spec-scan.json').write_text('{"must":0,"candidates":[]}', encoding='utf-8')
+(plan/'findings.md').write_text('# findings\n[sp-os-receipt] brainstorming -> plans/fake/brainstorm.md\n[rootcause-followup:N/A] fixture\n', encoding='utf-8')
+PY2
 
 # T07 夹具(F-2 回归): 有 `- **Executor:**` 行 + 整份计划无 S-unit 表 → 修复前被 legacy 误放行
 printf '%s\n' \
@@ -227,9 +250,11 @@ bash "$CHECK" "$P5" > "$TMP/out" 2> "$TMP/err"; RC=$?
 COUT="$(cat "$TMP/out")"; CERR="$(cat "$TMP/err")"; assert 05 "$RC" 0 - -
 
 # T06 attest 集成(T02 夹具目录): 正常跑 exit 1; --skip-dispatch-check 锁定成功且 stderr 含 WARN
+# [2026-12-02 task-tpi-p0-fixes] 夹具为 2-phase mini/L0-T，tier-consistency enforce 会因形态拒锁；
+# 本用例测 dispatch gate 集成，非 tier-consistency，显式 off 隔离（不放松被测断言）。
 bash "$ATTEST" "$P6" > "$TMP/out" 2> "$TMP/err"; RC=$?
 [ "$RC" = 1 ] || { printf 'T06 FAIL attest 应 exit 1 (rc=%s): %s\n' "$RC" "$COUT"; FAIL=$((FAIL+1)); }
-bash "$ATTEST" --skip-dispatch-check --skip-vc-check "$P6" > "$TMP/out" 2> "$TMP/err"; RC=$?
+TASK_PLANNER_TIER_CONSISTENCY_ENFORCE=off bash "$ATTEST" --skip-dispatch-check --skip-vc-check "$P6" > "$TMP/out" 2> "$TMP/err"; RC=$?
 COUT="$(cat "$TMP/out")"; CERR="$(cat "$TMP/err")"
 if [ "$RC" = 0 ] && [ -f "$TMP/attest/.plan-attestation" ] && printf '%s\n' "$CERR" | grep -qF 'WARN'; then
   PASS=$((PASS+1)); printf 'T06 PASS attest 集成\n'
