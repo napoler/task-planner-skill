@@ -2,7 +2,7 @@
 # Task Plan: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:34:25Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:34:49Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P1
+> ▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P2","phase":"P2","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203
 
 
 ## 🎯 用户需求原文
@@ -81,8 +81,8 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress | S12, S13, S14 | VC3, VC4 | next_step 自动派生 + render 置顶 + recover 带出 | 2026-12-02T19:09:05Z |  |
-| P2 | pending | S2, S3, S4 | VC3 | 运行时规则、薄壳与恢复提示 |  |  |
+| P1 | complete | S12, S13, S14 | VC3, VC4 | next_step 自动派生 + render 置顶 + recover 带出 | 2026-12-02T19:09:05Z |  |
+| P2 | in_progress | S2, S3, S4 | VC3 | 运行时规则、薄壳与恢复提示 | 2026-12-02T19:34:48Z |  |
 | P3 | pending | S15, S16, S6, S17, S18, S19 | VC2, VC5 | 门失败 [next] 与三类自愈命令 |  |  |
 | P4 | pending | S20, S21, S9 | VC6 | 汇报提示节流与 tier 原子迁移 |  |  |
 | P5 | pending | S22, S23, S24, S25, S26, S27 | VC1, VC6, VC7 | selftest、回归与部署位验证 |  |  |
@@ -166,7 +166,7 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: next_step 自动派生 + render 置顶 + recover 带出
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-02T19:09:05Z
 - **Executor:** Code Assistant
 - **R 锚定**：R1
@@ -180,8 +180,8 @@ schema_version: 1
 | S14 | [P1] commit/render/recover 三处接线 | Code Assistant | skills/task-planner/scripts/planctl.py | 变更后自动刷新/置顶/带出 | 10min | 1f/25l/10min | 无 | - | done |
 
 ### Phase 2: 运行时规则、薄壳与恢复提示
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-02T19:34:48Z
 - **Executor:** Code Assistant
 - **R 锚定**：R2
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -293,10 +293,10 @@ schema_version: 1
 | SPEC-125 | 125.1 收尾三合法：回合最后一条消息只能是 ①工具调用 ②终态（COMPLETE/PARTIAL/BLOCKED）③真 G1-G4 提问（[ask-user]）；禁止以“接下来/下一步/我将……”文字收尾。 | skills/task-planner/references/critical-rules-part05.md:187 | 回合最后一条消息 ∈ {工具调用, 终态, [ask-user]}；否则 FAIL | a33443daae678be11190aab9acf56e0be32aabf42784b6091ec89a54eb97a11d | safety | bash skills/task-planner/scripts/selftest-next-step.sh | S0,S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27 |  |
 
 ## Current Phase
-Phase 1
+Phase 2
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P1
+▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P2","phase":"P2","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

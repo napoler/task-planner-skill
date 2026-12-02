@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T18:43:26Z",
-  "updated_at": "2026-12-02T19:34:25Z",
+  "updated_at": "2026-12-02T19:34:49Z",
   "requirements": [
     {
       "id": "R1",
@@ -139,7 +139,7 @@
     {
       "id": "P1",
       "name": "next_step 自动派生 + render 置顶 + recover 带出",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S12",
         "S13",
@@ -156,7 +156,7 @@
     {
       "id": "P2",
       "name": "运行时规则、薄壳与恢复提示",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S2",
         "S3",
@@ -167,7 +167,7 @@
       ],
       "r_anchor": "R2",
       "tags": [],
-      "started": ""
+      "started": "2026-12-02T19:34:48Z"
     },
     {
       "id": "P3",
@@ -2307,7 +2307,7 @@
       "rationale": "Rule 34.3②/34.7 R3 登记"
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P1",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py add --section actions --item '{\"id\":\"ACT-REV-P2\",\"phase\":\"P2\",\"text\":\"开工前回顾：本Phase服务专档#N原话「…」\",\"at\":\"<ISO>\"}' --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203",
   "spec_baseline": [
     {
       "id": "SRC-1",
@@ -2756,6 +2756,12 @@
       "phase": "P1",
       "text": "[recheck] P1 改动已验证：derive/接线/<skill>路径修复；py_compile rc=0、render rc=0、attest 失败输出实测含 [next] 行、部署形态待 P5",
       "at": "2026-12-02T19:40:00Z"
+    },
+    {
+      "id": "ACT-RC-P2",
+      "phase": "P2",
+      "text": "[recheck] P2 改动已验证：恢复提示去诱导(grep 0)、薄壳 Rule125+AskUserQuestion(grep 3)、Rule125 条款(125.1 行在)；均子代理验收 3-4/4 PASS",
+      "at": "2026-12-02T19:45:00Z"
     }
   ],
   "s_units": [

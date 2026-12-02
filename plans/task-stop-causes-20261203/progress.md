@@ -2,13 +2,13 @@
 # Progress: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:34:25Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:34:49Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | in_progress |  |
-| P2 | pending |  |
+| P1 | complete |  |
+| P2 | in_progress |  |
 | P3 | pending |  |
 | P4 | pending |  |
 | P5 | pending |  |
@@ -26,7 +26,7 @@
 
 ## Phase 执行明细
 ### Phase 1: next_step 自动派生 + render 置顶 + recover 带出
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-02T19:09:05Z
 - **R 锚定**：R1
 - Actions taken:
@@ -40,11 +40,11 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: 运行时规则、薄壳与恢复提示
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-02T19:34:48Z
 - **R 锚定**：R2
 - Actions taken:
-  - （本任务暂无动作记录）
+  - [recheck] P2 改动已验证：恢复提示去诱导(grep 0)、薄壳 Rule125+AskUserQuestion(grep 3)、Rule125 条款(125.1 行在)；均子代理验收 3-4/4 PASS
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
