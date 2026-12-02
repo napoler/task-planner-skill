@@ -2317,7 +2317,7 @@
       "rationale": ""
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B9「Git基线快照（首次写入前）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh snapshot /mnt/data/dev/task-planner-skill/plans/task-stop-causes-20261203 --repo /mnt/data/dev/task-planner-skill",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/plans/task-stop-causes-20261203",
   "spec_baseline": [
     {
       "id": "SRC-1",
