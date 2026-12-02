@@ -2,7 +2,7 @@
 # Task Plan: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:06:06Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:08:05Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203
+> ▶ 现在做（未执行不得结束回合）：补齐 B9「Git基线快照（首次写入前）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh snapshot /mnt/data/dev/task-planner-skill/plans/task-stop-causes-20261203 --repo /mnt/data/dev/task-planner-skill
 
 
 ## 🎯 用户需求原文
@@ -293,7 +293,7 @@ schema_version: 1
 | SPEC-125 | 125.1 收尾三合法：回合最后一条消息只能是 ①工具调用 ②终态（COMPLETE/PARTIAL/BLOCKED）③真 G1-G4 提问（[ask-user]）；禁止以“接下来/下一步/我将……”文字收尾。 | skills/task-planner/references/critical-rules-part05.md:187 | 回合最后一条消息 ∈ {工具调用, 终态, [ask-user]}；否则 FAIL | a33443daae678be11190aab9acf56e0be32aabf42784b6091ec89a54eb97a11d | safety | bash skills/task-planner/scripts/selftest-next-step.sh | S0,S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27 | PASS |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203
+▶ 现在做（未执行不得结束回合）：补齐 B9「Git基线快照（首次写入前）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh snapshot /mnt/data/dev/task-planner-skill/plans/task-stop-causes-20261203 --repo /mnt/data/dev/task-planner-skill
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -303,6 +303,13 @@ schema_version: 1
 | 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| isolation/worktree_path | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203 |
+| branch | wt/task-stop-causes-20261203 |
+| merge_back | merged(645dc4ff) --no-ff 双冲突已解（registry 并集+INDEX 重生成），worktree 已 remove+branch 已删 |
 
 ## 📊 FMEA 预演
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |

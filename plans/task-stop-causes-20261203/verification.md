@@ -2,7 +2,7 @@
 # Verification: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:06:06Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:08:05Z
 
 ## Goal (1 sentence)
 - 回合最后一条消息只能是工具调用、终态（COMPLETE/PARTIAL/BLOCKED）或真正的 G1-G4 提问；不再出现'接下来/下一步'文字收尾

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T18:43:26Z",
-  "updated_at": "2026-12-02T22:06:06Z",
+  "updated_at": "2026-12-02T22:08:05Z",
   "requirements": [
     {
       "id": "R1",
@@ -2317,7 +2317,7 @@
       "rationale": ""
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B9「Git基线快照（首次写入前）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh snapshot /mnt/data/dev/task-planner-skill/plans/task-stop-causes-20261203 --repo /mnt/data/dev/task-planner-skill",
   "spec_baseline": [
     {
       "id": "SRC-1",
@@ -2876,6 +2876,12 @@
       "phase": "P5",
       "at": "2026-12-03T02:40:00Z",
       "text": "[judge] 合并前 diff 审计抓住 P0 级假交付：wt 全部提交只含 plans/，skills/ 机制改动 21 文件从未进提交（plan-commit 按 scope 只拣计划目录）；已用 plan-commit --path 显式提交 cb9cc494（21 文件），master...wt 净差异 43→64 文件；教训=合并合约③之前必须核对 master...wt 覆盖 skills 面，禁只看 git status"
+    },
+    {
+      "id": "ACT-MERGE-DONE",
+      "phase": "P5",
+      "at": "2026-12-03T03:00:00Z",
+      "text": "[merge] 合并回 master 完成：645dc4ff --no-ff（64 文件 +6232/-46），双冲突按 D-MERGE 裁决解决（registry 并集+INDEX sync-todos 重生成）；合并后锚点复验全过（三前缀常量/Rule125/epoch125/四门[next]锚/3 selftest/薄壳 Rule125+AskUserQuestion/sessionstart 旧句清零）；worktree 已 remove+branch 已删；B16 isolation.merge_back=merged(645dc4ff)"
     }
   ],
   "s_units": [
@@ -3226,5 +3232,10 @@
       "claim": "全量回归 22min 未结束非卡死：141 脚本已完成 123→126（20s 采样仍在推进），load 7.74 高负载+慢盘为常态（audit-rework-cap 判例：慢盘假卡死用逐步计时识别）；前两轮全量同机同量级时长",
       "source": "ps etime + /tmp/task-planner-run-5nqWd8 .out 计数采样 + /proc/loadavg"
     }
-  ]
+  ],
+  "isolation": {
+    "path": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203",
+    "branch": "wt/task-stop-causes-20261203",
+    "merge_back": "merged(645dc4ff) --no-ff 双冲突已解（registry 并集+INDEX 重生成），worktree 已 remove+branch 已删"
+  }
 }

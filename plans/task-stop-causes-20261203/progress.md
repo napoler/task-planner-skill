@@ -2,7 +2,7 @@
 # Progress: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:06:06Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:08:05Z
 
 ## Phase 状态
 | id | status | tags |
@@ -98,6 +98,7 @@
   - [recall-final:PASS] 历史召回终验：病因判例 sess_9c5898ff/task-tpi-real-task-002/task-canon-lock 已入 findings；lean-refine 纪元同步判例复用（task-lean-refine-20261202）；RES-RENDER-REG/RES-SLOWRUN research 回填；root_causes/fmea/invariants 全程在档
   - [cleanup-final:PASS] 清理终验：selftest-temp-hygiene PASS=8；git status 无 .tmp/.swp/~ 残留（子代理三轮复核+主进程抽查）；代码注释零清理（B18 边界保留）
   - [judge] 合并前 diff 审计抓住 P0 级假交付：wt 全部提交只含 plans/，skills/ 机制改动 21 文件从未进提交（plan-commit 按 scope 只拣计划目录）；已用 plan-commit --path 显式提交 cb9cc494（21 文件），master...wt 净差异 43→64 文件；教训=合并合约③之前必须核对 master...wt 覆盖 skills 面，禁只看 git status
+  - [merge] 合并回 master 完成：645dc4ff --no-ff（64 文件 +6232/-46），双冲突按 D-MERGE 裁决解决（registry 并集+INDEX sync-todos 重生成）；合并后锚点复验全过（三前缀常量/Rule125/epoch125/四门[next]锚/3 selftest/薄壳 Rule125+AskUserQuestion/sessionstart 旧句清零）；worktree 已 remove+branch 已删；B16 isolation.merge_back=merged(645dc4ff)
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
