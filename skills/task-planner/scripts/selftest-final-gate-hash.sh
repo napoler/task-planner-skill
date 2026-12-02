@@ -39,7 +39,7 @@ STATE_FILE="${TMPDIR:-/tmp}/task-planner-final-gate-$(printf '%s' "$PLAN_DIR" | 
 trap 'rm -rf "$SB"; rm -f "$STATE_FILE" 2>/dev/null' EXIT
 
 # run_cc — 跑沙箱副本 check-complete, 输出落 $SB/cc.out, echo rc
-run_cc() { TASK_PLANNER_RVC_COVERAGE_ENFORCE=off bash "$SKL/scripts/check-complete.sh" "$PLAN" > "$SB/cc.out" 2>&1; echo $?; }  # [task-v184-S2b] RVC 单元隔离：本 selftest 测自身门，RVC 交互面由 check-rvc-coverage 注入夹具覆盖
+run_cc() { TASK_PLANNER_RVC_COVERAGE_ENFORCE=off TASK_PLANNER_BUILTIN_ENFORCE=off bash "$SKL/scripts/check-complete.sh" "$PLAN" > "$SB/cc.out" 2>&1; echo $?; }  # [task-v184-S2b] RVC 单元隔离：本 selftest 测自身门，RVC 交互面由 check-rvc-coverage 注入夹具覆盖
 
 # skip_lines — $SB/cc.out 中 SKIP-BY-HASH 行数(两门各一行)
 skip_lines() { grep -c 'SKIP-BY-HASH' "$SB/cc.out" 2>/dev/null || true; }
@@ -87,7 +87,7 @@ spec_fixture_scaffold() {
   } >> "$d/task_plan.md"
   printf '{"at":"2026-11-26T00:00:00Z","project_root":"%s","must":0,"ref":"selftest-fixture","candidates":[]}\n' "$abs" > "$d/.spec-scan.json"
   cat > "$d/plan-state.json" <<EOF
-{"schema_version":1,"task_id":"selftest-spec-fixture","plan_tier":"mini","execution_lane":"L0-T","created_at":"2026-11-26T00:00:00Z","updated_at":"2026-11-26T00:00:00Z","requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],"template_type":"mini-lite","output_examples":[{"id":"EX-1","deliverable":"task_plan.md","example":"{\"id\":1,\"name\":\"alpha\"}","template":"{\"id\":<INT>,\"name\":<STRING>}","format":"JSON","vc_refs":["VC-1"],"tags":["selftest"]}],"spec_baseline":[{"id":"SPEC-1","verbatim":"selftest 夹具约束","anchor":"$abs/spec-source.md:2","rule":"grep -c alpha $abs/spec-source.md = 1","sha":"$sha","kind":"check","check":"grep -c alpha $abs/spec-source.md","applies":"*","src":""}]}
+{"schema_version":1,"task_id":"selftest-spec-fixture","plan_tier":"mini","execution_lane":"L0-T","created_at":"2026-11-26T00:00:00Z","updated_at":"2026-11-26T00:00:00Z","requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],"template_type":"mini-lite","isolation":{"merge_back":"EXEMPT:selftest-fixture"},"actions":[{"id":"A1","phase":"P1","text":"[sp-activate:brainstorming] artifact=plans/x/a.md","at":"2026-01-01T00:00:00+08:00"}],"output_examples":[{"id":"EX-1","deliverable":"task_plan.md","example":"{\"id\":1,\"name\":\"alpha\"}","template":"{\"id\":<INT>,\"name\":<STRING>}","format":"JSON","vc_refs":["VC-1"],"tags":["selftest"]}],"template_checks":[{"id":"S0","section":"builtin_steps","text":"S0","checked":true},{"id":"B6","section":"builtin_steps","text":"B6","checked":true},{"id":"B8","section":"builtin_steps","text":"B8","checked":true},{"id":"B9","section":"builtin_steps","text":"B9","checked":true},{"id":"B12","section":"builtin_steps","text":"B12","checked":true},{"id":"B13","section":"builtin_steps","text":"B13","checked":true},{"id":"B14","section":"builtin_steps","text":"B14","checked":true}],"spec_baseline":[{"id":"SPEC-1","verbatim":"selftest 夹具约束","anchor":"$abs/spec-source.md:2","rule":"grep -c alpha $abs/spec-source.md = 1","sha":"$sha","kind":"check","check":"grep -c alpha $abs/spec-source.md","applies":"*","src":""}]}
 EOF
   cat > "$d/verification.md" <<EOF
 # Verification: selftest fixture
@@ -97,6 +97,12 @@ EOF
 |---|---|---|---|---|---|
 | SPEC-1 | grep -c alpha $abs/spec-source.md = 1 | grep -c alpha | 1 hit (实测) | spec-source.md:2 | PASS |
 EOF
+  printf '# Findings\n[sp-os-receipt] brainstorming -> plans/x/a.md\n[rootcause-followup:N/A] fixture\n- 夹具发现：四元键 SKIP-BY-HASH 行为回归\n' > "$d/findings.md"
+  printf '# Progress\n[recheck] fixture\n- 夹具进度：沙箱与两门基线就绪\n' > "$d/progress.md"
+  printf '{"route":"plan","input":"fixture"}\n' > "$d/route-receipts.jsonl"
+  cat > "$d/.git-baseline.json" <<GB
+{"baseline_sha":"deadbeef","baseline_ref":"HEAD","checkpoints":[],"last_diff":{"at":"2026-01-01T00:00:00+08:00","unresolved":"0"}}
+GB
 }
 
 # ── 沙箱建立: 复制 skill 树 + 夹具计划三件套 + attest 锁定 ────────────────────

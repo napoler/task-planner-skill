@@ -44,6 +44,17 @@ make_empty_shell() {
   "decisions": [],
   "errors": [],
   "output_examples": [],
+  "template_checks": [
+    {"id":"S0","section":"builtin_steps","title":"本计划已注入内置步骤，S0为结构存在性声明","checked":true},
+    {"id":"B6","section":"builtin_steps","title":"SP/OS 实际激活","checked":true},
+    {"id":"B8","section":"builtin_steps","title":"worktree","checked":true},
+    {"id":"B9","section":"builtin_steps","title":"git baseline","checked":true},
+    {"id":"B12","section":"builtin_steps","title":"SP/OS receipt","checked":true},
+    {"id":"B13","section":"builtin_steps","title":"spec route","checked":true},
+    {"id":"B14","section":"builtin_steps","title":"rootcause followup","checked":true}
+  ],
+  "isolation":{"path":"/tmp/wt","branch":"wt/x","merge_back":"EXEMPT:selftest"},
+  "actions":[{"phase":"P1","text":"[sp-activate:brainstorming] artifact=plans/x/a.md","at":"2026-01-01T00:00:00+08:00"}],
   "anchors": {"plan_file": "task_plan.md"}
 }
 JSON
@@ -107,6 +118,17 @@ make_normal() {
   "decisions": [],
   "errors": [],
   "output_examples": [{"example":"这是一个完整可审查的示例内容，长度足够。","template":"这是一个完整可审查的模板内容，长度足够。"}],
+  "template_checks": [
+    {"id":"S0","section":"builtin_steps","title":"本计划已注入内置步骤，S0为结构存在性声明","checked":true},
+    {"id":"B6","section":"builtin_steps","title":"SP/OS 实际激活","checked":true},
+    {"id":"B8","section":"builtin_steps","title":"worktree","checked":true},
+    {"id":"B9","section":"builtin_steps","title":"git baseline","checked":true},
+    {"id":"B12","section":"builtin_steps","title":"SP/OS receipt","checked":true},
+    {"id":"B13","section":"builtin_steps","title":"spec route","checked":true},
+    {"id":"B14","section":"builtin_steps","title":"rootcause followup","checked":true}
+  ],
+  "isolation":{"path":"/tmp/wt","branch":"wt/x","merge_back":"EXEMPT:selftest"},
+  "actions":[{"phase":"P1","text":"[sp-activate:brainstorming] artifact=plans/x/a.md","at":"2026-01-01T00:00:00+08:00"}],
   "anchors": {"plan_file": "task_plan.md"}
 }
 JSON
@@ -151,8 +173,15 @@ JSON
 |----|------|---------|--------|
 | VC1 | ok | echo ok | pending |
 MD
-  : > "$d/findings.md"
-  : > "$d/progress.md"
+  printf '[sp-os-receipt] brainstorming -> plans/x/a.md\n[rootcause-followup:N/A] fixture\n' > "$d/findings.md"
+  printf '[recheck] fixture\n' > "$d/progress.md"
+  printf '{"route":"plan","input":"fixture"}\n' > "$d/route-receipts.jsonl"
+  cat > "$d/.git-baseline.json" <<'GB'
+{"baseline_sha":"deadbeef","baseline_ref":"HEAD","checkpoints":[],"last_diff":{"at":"2026-01-01T00:00:00+08:00","unresolved":"0"}}
+GB
+  cat > "$d/.spec-scan.json" <<'SS'
+{"status":"PASS"}
+SS
 }
 
 run_attest() {

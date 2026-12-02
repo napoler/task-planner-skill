@@ -1045,8 +1045,37 @@ oos_head_clean() { # <path> — 范围外文件是否被 HEAD 跟踪且相对当
   [ "$rc" -eq 0 ]
 }
 
+# [2026-12-02 task-tpi-p0-fixes] render 派生视图自动豁免：
+# What: planctl render 机械重建 4 个派生视图造成的删除行，不要求手工 D 决策。
+# Why:  派生视图禁止手工 Edit；render 重建导致的 diff 是机械产物。证据=同 plan-dir 下
+#       plan-state.json 存在且含 updated_at/schema_version（planctl 权威源生命周期证据）。
+# Scope: 仅 plan 目录根下四个规范派生视图文件，且 path 在 repo 内归属于该 plan_dir。
+is_render_derived_auto_exempt() {
+  local p="$1"
+  local base rel_plan expected
+  base="$(basename -- "$p")"
+  case "$base" in task_plan.md|progress.md|findings.md|verification.md) ;; *) return 1 ;; esac
+  rel_plan="$(python3 - "$repo" "$plan_dir" <<'PYRP'
+import os,sys
+print(os.path.relpath(sys.argv[2], sys.argv[1]))
+PYRP
+)"
+  expected="${rel_plan%/}/$base"
+  [ "$p" = "$expected" ] || return 1
+  local ps="${plan_dir}/plan-state.json"
+  [ -f "$ps" ] || return 1
+  if grep -qE '"updated_at"[[:space:]]*:[[:space:]]*"[^"]+"|"schema_version"[[:space:]]*:' "$ps" 2>/dev/null; then
+    return 0
+  fi
+  return 1
+}
+
 disposal_valid_for() { # 按 dispose 同规则重放 sidecar 中该 path 的每条 ok=true 记录（防事后篡改）
   local p="$1" mkitems="$2" i=0 cnt dp dok ds de
+  # [2026-12-02 task-tpi-p0-fixes] 机械 render 派生视图删除自动豁免（基于 plan-state 证据）
+  if is_render_derived_auto_exempt "$p"; then
+    return 0
+  fi
   cnt="$(jq -r '.disposal|length' "$sidecar" 2>/dev/null || printf '0')"
   while [ "$i" -lt "$cnt" ]; do
     dp="$(jq -r --argjson i "$i" '.disposal[$i].path // ""' "$sidecar" 2>/dev/null || true)"

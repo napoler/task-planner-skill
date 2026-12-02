@@ -1648,22 +1648,37 @@ PYEOF
     fi
 
     # [2026-11-26 task-spec-consumption-chain S11b] SPEC-GATE — 规范基线终验门接线（Rule 84.15）
-    # What: VC-GATE 块结束后 shell-out 同目录 check-spec-baseline.sh <plan-dir> --final，把
-    #       「基线-产物逐条核验表」的逐条验真结果接入完成判定：rc=0 → OK (N 条全 PASS)；
-    #       rc=1 → FAILED + exit 1（fail-closed，本门无 warn 档）；rc=2/判定器缺失 → SKIPPED。
-    # Why:  84.15 既有文本要求逐条核验表才能判完成，而 check-complete 此前对规范基线零引用——
-    #       VC 全计数通过也能报 COMPLETE（规范未消费）。本门是 84.15 的机器化，不新设档位、
-    #       不新增 config 键；判定器 stdout 明细中继，门自身判定走 stderr（同 run_vc_nonvacuous 范式）。
-    # Guard: l0-lite（plan_tier=l0-lite 或 template_ref 含 l0-lite）沿既有 lane-L0 薄化先例——
-    #       零 attest 自然无逐条核验表面 → SKIPPED；判定器缺失/rc=2 走 gate-degraded 先例不阻断；
-    #       插入点在主门链 fi 内、既有门链顺序与输出形态零改动。
+    # [2026-12-02 task-tpi-p0-fixes] 统一 l0-lite 识别：优先 plan-state.json，再兼容 MD meta。
+    # 合法 l0-lite = plan_tier:l0-lite && template_type/ref 含 l0-lite && execution_lane=L0 → 豁免。
+    # standard + lite 模板 = tier_upgrade_incomplete（非法半升级）→ 拒绝并提示迁移。
     _sg_checker="$SKILL_ROOT/scripts/check-spec-baseline.sh"
-    _sg_lite=0
-    if grep -qm1 -E '^(template_type|template_ref):.*l0-lite|^plan_tier:[[:space:]]*l0-lite' "$PLAN_FILE" 2>/dev/null; then
-        _sg_lite=1
+    _sg_tier=""; _sg_ref=""; _sg_lane=""
+    _sg_state="${PLAN_DIR_GUESS:-}/plan-state.json"
+    if [ -f "$_sg_state" ]; then
+        _sg_tier="$(grep -oE '"plan_tier"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sg_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/' || true)"
+        _sg_ref="$(grep -oE '"template_ref"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sg_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/' || true)"
+        _sg_lane="$(grep -oE '"execution_lane"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sg_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/' || true)"
     fi
-    if [ "$_sg_lite" -eq 1 ]; then
-        printf '[spec-gate] SKIPPED (l0-lite 档豁免, 零 attest 无逐条核验表面; 沿 lane-L0 薄化先例)\n' >&2
+    [ -n "$_sg_tier" ] || _sg_tier="$(grep -m1 -E '^plan_tier:' "$PLAN_FILE" 2>/dev/null | sed -E 's/^plan_tier:[[:space:]]*//' | tr -d '[:space:]' | tr 'A-Z' 'a-z' || true)"
+    [ -n "$_sg_ref" ] || _sg_ref="$(grep -m1 -E '^(template_type|template_ref):' "$PLAN_FILE" 2>/dev/null | sed -E 's/^[^:]+:[[:space:]]*//' | tr -d '[:space:]' || true)"
+    [ -n "$_sg_lane" ] || _sg_lane="$(grep -m1 -E '^execution_lane:' "$PLAN_FILE" 2>/dev/null | sed -E 's/^execution_lane:[[:space:]]*//' | tr -d '[:space:]' || true)"
+    _sg_ref_l="${_sg_ref,,}"; _sg_tier_l="${_sg_tier,,}"; _sg_lane_l="${_sg_lane,,}"
+    _sg_is_lite_ref=0
+    case "$_sg_ref_l" in *l0-lite*|*mini-lite*) _sg_is_lite_ref=1 ;; esac
+    _sg_is_l0lite_tier=0
+    [ "$_sg_tier_l" = "l0-lite" ] || [ "$_sg_tier_l" = "l0_lite" ] && _sg_is_l0lite_tier=1
+    _sg_is_standard=0
+    [ "$_sg_tier_l" = "standard" ] || [ "$_sg_tier_l" = "full" ] && _sg_is_standard=1
+    if [ "$_sg_is_standard" -eq 1 ] && [ "$_sg_is_lite_ref" -eq 1 ]; then
+        printf '[spec-gate] FAILED (tier_upgrade_incomplete: plan_tier=%s 但 template_ref=%s 为 lite；请迁移到标准模板或显式设置 plan_tier=l0-lite+execution_lane=L0)\n' "$_sg_tier" "$_sg_ref" >&2
+        exit 1
+    fi
+    _sg_lite_exempt=0
+    if [ "$_sg_is_l0lite_tier" -eq 1 ] && [ "$_sg_is_lite_ref" -eq 1 ] && [ "$_sg_lane_l" = "l0" ]; then
+        _sg_lite_exempt=1
+    fi
+    if [ "$_sg_lite_exempt" -eq 1 ]; then
+        printf '[spec-gate] SKIPPED (合法 l0-lite 豁免: plan_tier=l0-lite + lite 模板 + L0)\n' >&2
     elif [ ! -f "$_sg_checker" ]; then
         printf '[spec-gate] SKIPPED (判定器缺失, gate-degraded 先例)\n' >&2
     else
@@ -2575,8 +2590,26 @@ END {print n+0}'
         case "$m" in enforce|warn|off) printf '%s' "$m" ;; *) printf 'enforce' ;; esac
     }
     STEP_BASELINE_TIER="$(resolve_step_baseline_tier)"
+    # [2026-12-02 task-tpi-p0-fixes] 合法 l0-lite 不误伤 STEP-BASELINE GATE：四锚要求保持，但合法 l0-lite 豁免。
+    _sb2_state="$PLAN_DIR_GUESS/plan-state.json"; _sb2_t=""; _sb2_r=""; _sb2_l=""
+    if [ -f "$_sb2_state" ]; then
+        _sb2_t="$(grep -oE '"plan_tier"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sb2_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/')"
+        _sb2_r="$(grep -oE '"template_ref"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sb2_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/')"
+        _sb2_l="$(grep -oE '"execution_lane"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sb2_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/')"
+    fi
+    [ -n "$_sb2_t" ] || _sb2_t="$(grep -m1 -E '^plan_tier:' "$PLAN_FILE" 2>/dev/null | sed -E 's/^plan_tier:[[:space:]]*//' | tr -d '[:space:]' | tr 'A-Z' 'a-z')"
+    [ -n "$_sb2_r" ] || _sb2_r="$(grep -m1 -E '^(template_type|template_ref):' "$PLAN_FILE" 2>/dev/null | sed -E 's/^[^:]+:[[:space:]]*//' | tr -d '[:space:]')"
+    [ -n "$_sb2_l" ] || _sb2_l="$(grep -m1 -E '^execution_lane:' "$PLAN_FILE" 2>/dev/null | sed -E 's/^execution_lane:[[:space:]]*//' | tr -d '[:space:]')"
+    _sb2_rl="${_sb2_r,,}"; _sb2_tl="${_sb2_t,,}"; _sb2_ll="${_sb2_l,,}"
+    _sb2_lite_ref=0; case "$_sb2_rl" in *l0-lite*|*mini-lite*) _sb2_lite_ref=1 ;; esac
+    _sb2_l0lite=0; { [ "$_sb2_tl" = "l0-lite" ] || [ "$_sb2_tl" = "l0_lite" ]; } && _sb2_l0lite=1
+    _sb2_legit=0; [ "$_sb2_l0lite" -eq 1 ] && [ "$_sb2_lite_ref" -eq 1 ] && [ "$_sb2_ll" = "l0" ] && _sb2_legit=1
     if [ "$STEP_BASELINE_TIER" != "off" ]; then
-        step_baseline_gate "$STEP_BASELINE_TIER" "$SKILL_ROOT" || exit 1
+        if [ "$_sb2_legit" -eq 1 ]; then
+            printf '[plan] STEP-BASELINE GATE SKIP (合法 l0-lite 豁免)\n' >&2
+        else
+            step_baseline_gate "$STEP_BASELINE_TIER" "$SKILL_ROOT" || exit 1
+        fi
     fi
 
     # [2026-09-20 task-v085 Rule 37] 机制画像抽查：内容组 (writing/research/publish) 计划声明 code_review: required 时，
@@ -2815,45 +2848,47 @@ END {print n+0}'
     fi
 
     # [2026-10-11 task-v167 Rule 38.7] LANE-L0 GATE — L0 微变更通道专属三段校验（插于 goal-gate 后、judge-gate 前）
-    # 定位=38.7「L0 薄 verification」的机器化保留线: 跳过的门（Batch/3File/FMEA/DELEGATION/VC计数/
-    # R-COVERAGE/LEARNING/REFLECT/COMPLIANCE 等）都不降完成性底线——本段三件校验缺一即 exit 1:
-    #   ① verification.md 存在且含「全量终验」字样 + Total 行（run=N 且 PASS=N=总脚本数——
-    #      交付前单波 fresh 全量终验锚; 缺=fail-closed, 38.7「相关 selftest 子集 + 交付前全量终验」的机器承载）
-    #      [task-perf-opt Change #4] Total 行格式=「Total: N PASS=x FAIL=y（+可选 reused=z）」，簿记可只抄前半
-    #      （PASS=FAIL=Total）；缓存命中时 reused 计入 Total 行。GATE 只 grep `Total:`（不校验 PASS=/reused=
-    #      是否存在），接受任意含 Total: 的行——缓存复用的 reused 行合法，无需修改校验口径（实测确认不误读）。
-    #   ② task_plan.md Phase 状态真实翻转: 至少 1 行 `- **Status:** complete`（防状态机假完成）
-    #   ③ 单 commit 惯性: 计划 scope 内 git log feat 提交数=1, 或计划 Decisions Made 区块声明
-    #      「单 commit」惯性偏差理由（38.7 簿记精简=单 commit, 多 commit 须显式声明机理由）
+    # [2026-12-02 task-tpi-p0-fixes] ① 接受 verification.md 文本锚 或 plan-state goal_verdict.evidence/outcome
+    # 结构化 fresh-run 摘要（含 `Total:` 且 FAIL=0）作为等价物，兼容现有文本检查。
     if [ "${LANE_L0:-0}" = 1 ]; then
         l0_fail=""
         l0_vf="$PLAN_DIR_GUESS/verification.md"
-        if [ ! -f "$l0_vf" ] || ! grep -q '全量终验' "$l0_vf" 2>/dev/null || ! grep -qE 'Total:' "$l0_vf" 2>/dev/null; then
-            l0_fail="${l0_fail}①verification.md 缺「全量终验」+Total 行（run=N/PASS=N 锚） "
-        else
-            # [M2-fix 2026-10-14] 结果性校验：Total 行 FAIL=N（N>0）→ ①不通过
-            # 原 GATE 只验存在性（Total: 行有值即可放行），升级：FAIL>0 须补 fresh 全量重跑
-            # [2026-11-25 defect-fix P1] 原实现 grep 全文首个 FAIL= 即取，若 Total 行之前存在
-            # [run] selftest-x (FAIL=0) 行会取到 0，使终验 FAIL=3 被假阴放行。
-            # 改为先锚定 ^Total: 行再提取其 FAIL=N。
+        _l0_has_fresh=0
+        if [ -f "$l0_vf" ] && grep -q '全量终验' "$l0_vf" 2>/dev/null && grep -qE 'Total:' "$l0_vf" 2>/dev/null; then
+            _l0_has_fresh=1
+            # 结果性校验：锚定 Total 行再提取 FAIL=N
             _l0_fail_n="$(grep -E '^Total:' "$l0_vf" 2>/dev/null | head -1 | grep -oE 'FAIL=[0-9]+' | grep -oE '[0-9]+' || true)"
             if [ -n "${_l0_fail_n:-}" ] && [ "$_l0_fail_n" -gt 0 ]; then
                 l0_fail="${l0_fail}①全量终验 FAIL=${_l0_fail_n}>0（L0 底线=0 FAIL；FAIL>0 须补 fresh 全量重跑） "
+                _l0_has_fresh=0
             fi
+        fi
+        if [ "$_l0_has_fresh" -eq 0 ] && [ -z "$l0_fail" ] && [ -f "$PLAN_DIR_GUESS/plan-state.json" ]; then
+            _l0_gv_ok="$(python3 - "$PLAN_DIR_GUESS/plan-state.json" <<'PYGV2'
+import json, re, sys
+try:
+    obj = json.load(open(sys.argv[1], encoding='utf-8'))
+except Exception:
+    print(0); raise SystemExit
+gv = obj.get('goal_verdict') or {}
+blob = '\n'.join(str(gv.get(k, '') or '') for k in ('evidence', 'outcome', 'summary', 'detail', 'message'))
+print(1 if (re.search(r'Total\s*:', blob) and re.search(r'FAIL\s*=\s*0\b', blob)) else 0)
+PYGV2
+)"
+            [ "${_l0_gv_ok:-0}" = "1" ] && _l0_has_fresh=1
+        fi
+        if [ "$_l0_has_fresh" -eq 0 ] && [ -z "$l0_fail" ]; then
+            l0_fail="${l0_fail}①缺全量终验锚（verification.md Total:...FAIL=0 或 plan-state goal_verdict.evidence/outcome 等价摘要） "
         fi
         l0_ph_n="$(grep -cE '\*\*Status:\*\*[[:space:]]*complete' "$PLAN_FILE" 2>/dev/null || true)"
         l0_ph_n="${l0_ph_n:-0}"
         [ "$l0_ph_n" -ge 1 ] || l0_fail="${l0_fail}②task_plan.md 无 complete Phase 行（状态未真实翻转） "
-        # ③ 单 commit 惯性: 在 git 仓内对计划 scope（执行范围限制表允许文件列）数 feat|fix 提交;
-        # [task-perf-opt Change #1④] feat→feat\|fix: trivial 代码修复档（Change #1）的 commit 前缀为 `fix:`，
-        # 原 `--grep='feat'` 不匹配 `fix:` → L0 GATE ③ 对代码修复误判（feat 提交数=0≠1 → 阻断）。
-        # 非 git 仓/无 git = fail-open（L0 定义在 git 体系内, 非 git 场景由人工兜底）
+        # ③ 单 commit 惯性
         repo_root="$(cd "$(dirname "$PLAN_FILE")" && git rev-parse --show-toplevel 2>/dev/null || true)"
         if [ -n "$repo_root" ]; then
             l0_ncommits="$(git -C "$repo_root" log --oneline --grep='feat\|fix' --since='30 days ago' 2>/dev/null | grep -c . || true)"
             if [ "${l0_ncommits:-0}" -ne 1 ] \
                && ! grep -qE '单[[:space:]]*commit|单commit' "$PLAN_FILE" 2>/dev/null; then
-                # Decisions 声明口径: 计划内任意位置含「单 commit」声明视为机理由登记（38.7 簿记精简口径）
                 [ -n "$(awk '/^##[[:space:]]*Decisions Made/{f=1; next} f && /^##[[:space:]]/{f=0} f' "$PLAN_FILE" 2>/dev/null | grep -E 'commit')" ] \
                     || l0_fail="${l0_fail}③单 commit 惯性缺口（feat|fix 提交数=${l0_ncommits:-0}≠1 且 Decisions 无机理由声明） "
             fi
@@ -2862,7 +2897,7 @@ END {print n+0}'
             printf '[lane-L0] LANE-L0 GATE FAILED（38.7 L0 保留线: %s — 补 fresh 全量终验/状态翻转/commit 声明后重跑）\n' "${l0_fail% }" >&2
             exit 1
         fi
-        printf '[lane-L0] LANE-L0 GATE PASS（①verification 全量终验+Total 锚在案 ②Phase complete 翻转在案 ③单 commit 惯性合规/声明在案）\n' >&2
+        printf '[lane-L0] LANE-L0 GATE PASS（①全量终验锚在案 ②Phase complete 翻转在案 ③单 commit 惯性合规/声明在案）\n' >&2
     fi
 
     # [2026-10-10 task-v156] Rule 73.4 [judge-gate] 强制评判点终验对照段
@@ -3226,18 +3261,26 @@ if [ -f "${PLAN_DIR_GUESS:-}/plan-state.json" ] && [ -f "$SKILL_ROOT/scripts/pla
     fi
     printf '[LOCKED-DECISION-GATE] %s\n' "$(printf '%s' "$_ld_out" | tail -n1)" >&2
     # [critic W-2] 台账缺失但有规范 must 项时给出 WARN（不阻断，存量兼容）；提示应锁定既定项。
+    _ld_must_cnt="$(grep -c '"disposition": "must"' "$PLAN_DIR_GUESS/plan-state.json" 2>/dev/null || true)"
+    _ld_must_cnt="${_ld_must_cnt:-0}"
     if printf '%s' "$_ld_out" | grep -q 'LOCKED CHECK SKIP' \
-       && [ "$(grep -c '\"disposition\": \"must\"' "$PLAN_DIR_GUESS/plan-state.json" 2>/dev/null || echo 0)" -gt 0 ]; then
+       && [ "$_ld_must_cnt" -gt 0 ]; then
         printf '[LOCKED-DECISION-GATE] WARN: 存在 spec_baseline must 但无既定项台账（建议 planctl locked-add 锁定关键设定）\n' >&2
     fi
 fi
 
 # ─── [BUILTIN-STEP-GATE] 内置必选步骤终验拒绝（B1-B19+回顾）────────────────────
-# [2026-12-02 task-todo-plan-integration] What: 计划存在内置步骤(S0)时，终验前必须跑
-#       sync-todos.sh --check final，缺收尾期证据拒绝 COMPLETE。
-# Why: 用户判例显示 B1-B19 作为 todo 文本长期未执行；步骤已种入 plan-state.template_checks，
-#       终验门消费同一证据源，使“必选步骤”从约定变成可拒绝。存量无内置步骤计划 SKIP 不追溯。
-if [ -f "${PLAN_DIR_GUESS:-}/plan-state.json" ] && grep -q '"id":"S0"\|"id": "S0"' "${PLAN_DIR_GUESS:-}/plan-state.json" 2>/dev/null; then
+# [2026-12-02 task-todo-plan-integration] What: 计划存在内置步骤(S0)时，终验前必须跑 sync-todos.sh --check final。
+# [2026-12-02 task-tpi-p0-fixes] 有 plan-state 但无 S0/builtin_steps → rc=1 拒绝（不再 SKIP）；仅无 plan-state 时可跳过。
+_bs_state_tail="${PLAN_DIR_GUESS:-}/plan-state.json"
+if [ "${TASK_PLANNER_BUILTIN_ENFORCE:-}" = "off" ]; then
+    printf '[BUILTIN-STEP-GATE] SKIP (TASK_PLANNER_BUILTIN_ENFORCE=off，须在交付报告披露)\n' >&2
+elif [ ! -f "$_bs_state_tail" ]; then
+    printf '[BUILTIN-STEP-GATE] SKIP (无 plan-state.json)\n' >&2
+elif ! grep -q '"id":"S0"\|"id": "S0"' "$_bs_state_tail" 2>/dev/null; then
+    printf '[BUILTIN-STEP-GATE] FAILED (plan-state 存在但缺少 section=builtin_steps/S0；拒绝完成，请重建计划注入内置步骤)\n' >&2
+    exit 1
+else
     _bs_out="$(bash "$SKILL_ROOT/scripts/sync-todos.sh" --check final "$PLAN_DIR_GUESS" 2>&1)"; _bs_rc=$?
     if [ "$_bs_rc" -ne 0 ]; then
         printf '[BUILTIN-STEP-GATE] FAILED: %s\n' "$_bs_out" >&2
@@ -3245,8 +3288,6 @@ if [ -f "${PLAN_DIR_GUESS:-}/plan-state.json" ] && grep -q '"id":"S0"\|"id": "S0
         exit 1
     fi
     printf '[BUILTIN-STEP-GATE] %s\n' "$(printf '%s' "$_bs_out" | tail -n1)" >&2
-else
-    printf '[BUILTIN-STEP-GATE] SKIP (存量计划无内置步骤)\n' >&2
 fi
 
 exit $python_rc

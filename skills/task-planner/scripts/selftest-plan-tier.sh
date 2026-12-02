@@ -200,6 +200,9 @@ EOF
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
 | SPEC-1 | grep -c alpha $abs/spec-source.md = 1 | grep -c alpha | 1 hit (实测) | spec-source.md:2 | PASS |
+
+## 全量终验
+Total: 32 PASS=32 FAIL=0
 EOF
 }
 T="$(mktemp -d /tmp/selftest-plan-tier.XXXXXX)"
@@ -255,6 +258,41 @@ printf '%s\n' "# Findings（selftest fake）" "- F1: mini 样例构造" "- F2: F
 printf '%s\n' "# Progress（selftest fake）" "- 2026-09-20 P1 实施 complete" "- 2026-09-20 P2 验收 complete" > "$T/planmini/progress.md"
 # [2026-11-26 S23/S24] mini 夹具升级到规范基线新契约（PT-18/19/28 + planbad/planautobad/planautook 继承基座）
 spec_fixture_scaffold "$T/planmini" ''
+# [2026-12-02 task-tpi-p0-fixes] fail-closed: 有 plan-state 必须含 builtin_steps/S0；同时满足 lock 所需最小证据。
+PYTHONPATH="$SCRIPT_DIR" python3 - "$T/planmini" "$SCRIPT_DIR" <<'PY2'
+import json, sys
+from pathlib import Path
+plan = Path(sys.argv[1]); script_dir = sys.argv[2]
+sys.path.insert(0, script_dir)
+import planctl
+doc = json.loads((plan/'plan-state.json').read_text(encoding='utf-8'))
+planctl._inject_builtin_steps(doc)
+# satisfy lock-mode builtin evidence minimally (fixture intent is tier gate, not builtin evidence)
+for c in doc.get('template_checks', []):
+    if isinstance(c, dict) and c.get('id') == 'S0':
+        c['checked'] = True
+iso = doc.setdefault('isolation', {})
+iso['merge_back'] = 'EXEMPT:selftest-fixture'
+doc.setdefault('decisions', []).append({'text':'[sp-activate:brainstorming] artifact=plans/fake/brainstorm.md','at':'2026-01-01T00:00:00+08:00'})
+doc.setdefault('findings', []).append({'text':'[sp-os-receipt] brainstorming -> plans/fake/brainstorm.md\n[rootcause-followup:N/A] fixture','at':'2026-01-01T00:00:00+08:00'})
+# final-mode builtin minimal evidence
+doc['phases'] = [{"id":"P1","status":"complete","s_units":[],"v_checks":["VC-1"],"name":"fixture phase","started":"","tags":[]}]
+doc.setdefault('actions', []).append({"phase":"P1","text":"开工前回顾：fixture","at":"2026-01-01T00:00:00+08:00"})
+for v in doc.get('vcs', []):
+    if isinstance(v, dict):
+        v['status'] = 'pass'
+for c in doc.get('template_checks', []):
+    if isinstance(c, dict) and c.get('id') == 'B4':
+        c['checked'] = True
+(plan/'plan-state.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding='utf-8')
+(plan/'.git-baseline.json').write_text(json.dumps({'baseline_sha':'deadbeef','baseline_ref':'HEAD','checkpoints':[{'at':'2026-01-01T00:00:00+08:00','label':'P1'}],'last_diff':{'at':'2026-01-01T00:00:00+08:00','unresolved':'0'}}), encoding='utf-8')
+(plan/'route-receipts.jsonl').write_text('{"ok":true}\n', encoding='utf-8')
+(plan/'.spec-scan.json').write_text('{"must":0,"candidates":[]}', encoding='utf-8')
+(plan/'findings.md').write_text('# findings\n[sp-os-receipt] brainstorming -> plans/fake/brainstorm.md\n[rootcause-followup:N/A] fixture\n', encoding='utf-8')
+(plan/'progress.md').write_text('# progress\n[recheck] fixture\n[recall-final:PASS] fixture\n[align-final:PASS] fixture\n[cleanup-final:PASS] fixture\n', encoding='utf-8')
+(plan/'.spec-final.json').write_text(json.dumps({'status':'PASS','spec':1,'pass':1}), encoding='utf-8')
+(plan.parent/'INDEX.md').write_text('planmini\nplanbad\nplanautobad\nplanautook\nplanstd\n', encoding='utf-8')
+PY2
 
 # PT-18 锚1 FMEA 豁免
 out="$(bash "$ATTEST" "$T/planmini/task_plan.md" 2>&1)"; rc=$?
@@ -394,8 +432,8 @@ cp "$T/planmini/findings.md" "$T/planmini/progress.md" "$T/planautobad/"
 cp "$T/planmini/findings.md" "$T/planmini/progress.md" "$T/planautook/"
 # [2026-11-26 S23/S24] AUTO-TIER 两夹具继承规范基线契约（PT-31/32 走到 check-complete --final 面）；
 #   来源锚沿用基座绝对路径（文件在夹具生命周期内常驻，sha 与副本一致），核验表/收据/state 一并复制。
-cp "$T/planmini/plan-state.json" "$T/planmini/verification.md" "$T/planmini/.spec-scan.json" "$T/planmini/spec-source.md" "$T/planautobad/"
-cp "$T/planmini/plan-state.json" "$T/planmini/verification.md" "$T/planmini/.spec-scan.json" "$T/planmini/spec-source.md" "$T/planautook/"
+cp "$T/planmini/plan-state.json" "$T/planmini/verification.md" "$T/planmini/.spec-scan.json" "$T/planmini/spec-source.md" "$T/planmini/.git-baseline.json" "$T/planmini/route-receipts.jsonl" "$T/planmini/.spec-final.json" "$T/planautobad/"
+cp "$T/planmini/plan-state.json" "$T/planmini/verification.md" "$T/planmini/.spec-scan.json" "$T/planmini/spec-source.md" "$T/planmini/.git-baseline.json" "$T/planmini/route-receipts.jsonl" "$T/planmini/.spec-final.json" "$T/planautook/"
 
 # PT-31 AUTO-TIER 复核触发态: 超限 → WARNING 点名 且 warn 档不阻断
 out="$(bash "$CC" "$T/planautobad/task_plan.md" 2>&1)"; rc=$?

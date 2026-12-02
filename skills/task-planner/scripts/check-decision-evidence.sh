@@ -281,6 +281,15 @@ for idx, item in enumerate(decisions):
             continue
         # 不满足结构化来源条件：照常走 D1/D2/D3
 
+    # [2026-12-02 task-tpi-p0-fixes] TU-* / tier-upgrade 自动决策豁免：
+    # What: TU-1 等 tier-upgrade 自动决策由 tier-upgrade 机制修锚，check-complete 侧不重复误判。
+    # Why:  协调器实证——tier-upgrade 自动注入决策携带 file:line/系统锚，不应被 D2/D3 误伤。
+    combined_tu = f"{did_str}\n{decision_text}\n{rationale_stripped}"
+    if (isinstance(did, str) and re.match(r'^TU-\d+', did.strip(), re.I)) or '[tier-upgrade]' in combined_tu.lower() or '[tier-upgrade]' in combined_tu:
+        if rationale_stripped:
+            exempted += 1
+            continue
+
     checked += 1
 
     # D1: rationale 为空或去空白后 < 8 字符

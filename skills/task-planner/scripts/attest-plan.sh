@@ -24,6 +24,10 @@
 # [2026-12-01 G-01 止血] 缓存从 /tmp 迁移到 plan_dir/.attest-cache/（umask 077，owner-only 回放），避免跨计划污染与写失败吞错。
 set -uo pipefail
 
+# [2026-12-02 task-tpi-p0-fixes] What: 定义本脚本目录，供内置步骤门调用同目录 sync-todos.sh。
+# Why: 真实会话暴露 :302 使用 $SCRIPT_DIR 但全脚本未定义，set -u 下 unbound 被误判为缺内置步骤；其他脚本均用 BASH_SOURCE 口径。
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 plan_file=""
 mode="attest"
 skip_dispatch=""
@@ -38,6 +42,7 @@ skip_audit=""
 # [2026-11-26 task-spec-consumption-chain S11] Rule 51.15 规范基线门逃生开关（--skip-spec-gate）:
 #   与 --skip-goal-check 同先例——使用时须在交付报告披露；四锚硬门 MK1 无此逃生口。
 skip_spec=""
+skip_builtin=""
 for arg in "$@"; do
   case "$arg" in
     --show) mode="show" ;;
@@ -50,6 +55,7 @@ for arg in "$@"; do
     --skip-vc-check) skip_vc=1 ;;
     --skip-audit-check) skip_audit=1 ;;
     --skip-spec-gate) skip_spec=1 ;;
+    --skip-builtin-check) skip_builtin=1 ;;
     -h|--help) sed -n '2,17p' "$0" | sed 's/^# \?//'; exit 0 ;;
     *) plan_file="$arg" ;;
   esac
@@ -167,7 +173,7 @@ case "$mode" in
     # [2026-11-26 task-spec-consumption-chain S11] 缓存键追加 skip_spec 分量：
     #   What: --skip-spec-gate 翻转会改变门链，带/不带该 flag 不得复用同一缓存（同 skip_goal 先例）。
     #   Why:  否则缓存命中会跳过新增的 Rule 51.15 门，逃生口状态与门结果串扰。
-    _attest_cksum="$(printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' "$_attest_hash" "$skip_dispatch" "$skip_template" "${skip_fmea:-}" "${skip_vc:-}" "${TASK_PLANNER_TEMPLATE_GATE_ENFORCE:-}|${TASK_PLANNER_FMEA_ENFORCE:-}|${TASK_PLANNER_VC_ENFORCE:-}" "${TASK_PLANNER_VC_NONVACUOUS_ENFORCE:-}|${TASK_PLANNER_RVC_COVERAGE_ENFORCE:-}|${TASK_PLANNER_STEP_PLACEHOLDER_ENFORCE:-}|${TASK_PLANNER_TIER_CONSISTENCY_ENFORCE:-}|${TASK_PLANNER_GOAL_CJK_ENFORCE:-}" "${skip_audit:-}|${TASK_PLANNER_AUDIT_GATE_ENFORCE:-}|$(sha256sum "$plan_dir/progress.md" 2>/dev/null | cut -d' ' -f1)${_attest_state_key}" "${skip_goal:-}" "$_attest_plan_key" "${skip_spec:-}" | sha256sum | cut -d' ' -f1)"
+    _attest_cksum="$(printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' "$_attest_hash" "$skip_dispatch" "$skip_template" "${skip_fmea:-}" "${skip_vc:-}" "${TASK_PLANNER_TEMPLATE_GATE_ENFORCE:-}|${TASK_PLANNER_FMEA_ENFORCE:-}|${TASK_PLANNER_VC_ENFORCE:-}" "${TASK_PLANNER_VC_NONVACUOUS_ENFORCE:-}|${TASK_PLANNER_RVC_COVERAGE_ENFORCE:-}|${TASK_PLANNER_STEP_PLACEHOLDER_ENFORCE:-}|${TASK_PLANNER_TIER_CONSISTENCY_ENFORCE:-}|${TASK_PLANNER_GOAL_CJK_ENFORCE:-}" "${skip_audit:-}|${TASK_PLANNER_AUDIT_GATE_ENFORCE:-}|$(sha256sum "$plan_dir/progress.md" 2>/dev/null | cut -d' ' -f1)${_attest_state_key}" "${skip_goal:-}" "$_attest_plan_key" "${skip_spec:-}" "${skip_builtin:-}|${TASK_PLANNER_BUILTIN_ENFORCE:-}" | sha256sum | cut -d' ' -f1)"
     # Why (2026-12-01 G-01 stopgap): 原缓存固定 /tmp/attest-cache-*，命中即 exit 0 跳过门链，
     # 且跨计划/跨用户共享带污染与权限风险。迁移到 plan_dir/.attest-cache/，仅 owner 可读写可回放。
     _attest_cache_dir="$plan_dir/.attest-cache"
@@ -185,6 +191,7 @@ case "$mode" in
       [ -n "$skip_audit" ] && echo "[attest] [audit-gate] WARN: 已显式跳过审计门（--skip-audit-check）——交付须披露" >&2
       # [2026-11-26 task-spec-consumption-chain S11] 文案与门链 skip_spec 分支逐字一致（防漂移）
       [ -n "$skip_spec" ] && echo "[attest] WARN: --skip-spec-gate 跳过规范基线门(Rule 51.15, 须在交付报告披露)" >&2
+      [ -n "$skip_builtin" ] && echo "[attest] WARN: --skip-builtin-check 跳过内置步骤门（须在交付报告披露）" >&2
       echo "[attest] 门结果缓存命中（Change #9：跳过完整门链，回放缓存结果；键含门控配置防 enforce 漂移）" >&2
       exit 0
     fi
@@ -278,10 +285,12 @@ for i, item in enumerate(ex):
         sys.exit(1)
     for key in ("example", "template"):
         value = item.get(key)
-        if not isinstance(value, str) or len(value.strip()) < 8:
-            print(f"条目 {i}.{key} 为空或过短（须完整可审查示例）")
+        # [2026-12-02 task-tpi-p0-fixes] 短内容交付物允许字节级完整描述（如 hello 5 字节），
+        # 不再因去空白 <8 字符硬性误伤；仍拒绝空值/TBD/省略占位。
+        if not isinstance(value, str) or len(value.strip()) < 1:
+            print(f"条目 {i}.{key} 为空（须完整可审查示例/字节级完整描述）")
             sys.exit(1)
-        if re.search(r"TBD|示例略|同上|略$|\.\.\.", value):
+        if re.search(r"\bTBD\b|示例略|同上|略$|\.\.\.|待补充|待定", value, re.I):
             print(f"条目 {i}.{key} 含占位文本（Rule 113.2/113.10）")
             sys.exit(1)
 print(f"OK {len(ex)}")
@@ -296,9 +305,18 @@ PY
     else
       echo "[example-gate] SKIP (无 plan-state.json，存量计划不追溯)" >&2
     fi
-    # [2026-12-02 task-todo-plan-integration] 计划期内置必选步骤（S0/B6/B8/B9/B12/B13/B14/B19）。
-    # 存量计划（无 template_checks 内置步骤）SKIP 不追溯。
-    if [ -f "$_ex_state" ] && grep -q '"id":"S0"\|"id": "S0"' "$_ex_state" 2>/dev/null; then
+    # [2026-12-02 task-tpi-p0-fixes] 计划期内置必选步骤门：
+    # - 无活动计划（无 plan-state.json）→ early-exit 不在此阻断（上游早已缺计划处理）
+    # - 有 plan-state 但无 section=builtin_steps/S0 → rc=1 拒绝锁定，提示重建计划（不再 SKIP）
+    # - 有 S0 → 走 sync-todos.sh --check lock
+    # --skip-builtin-check 仅供 selftest/迁移场景显式披露使用，生产计划不得跳过。
+    if [ -n "$skip_builtin" ] || [ "${TASK_PLANNER_BUILTIN_ENFORCE:-}" = "off" ]; then
+      echo "[attest] WARN: 内置步骤门被显式跳过（--skip-builtin-check / TASK_PLANNER_BUILTIN_ENFORCE=off，须在交付报告披露）" >&2
+    elif [ -f "$_ex_state" ]; then
+      if ! grep -q '"id":"S0"\|"id": "S0"' "$_ex_state" 2>/dev/null; then
+        echo "[attest] ✗ [builtin-step-gate] 有 plan-state 但缺少 section=builtin_steps/S0，拒绝锁定；请重建计划以注入内置步骤" >&2
+        exit 1
+      fi
       _bs_out="$(bash "$SCRIPT_DIR/sync-todos.sh" --check lock "$plan_dir" 2>&1)"; _bs_rc=$?
       if [ "$_bs_rc" -eq 0 ]; then
         echo "[builtin-step-gate] OK (lock)"
@@ -307,7 +325,7 @@ PY
         exit 1
       fi
     else
-      echo "[builtin-step-gate] SKIP (存量计划无内置步骤)" >&2
+      echo "[builtin-step-gate] SKIP (无 plan-state.json，非活动计划)" >&2
     fi
     # [2026-10-17 task-v184-S4/P-09] 档位声明外部复核接线。
     # What: shell-out check-tier-consistency.sh 复核 plan_tier: standard/mini 自声明与 Rule 38.1
