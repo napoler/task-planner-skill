@@ -2,7 +2,7 @@
 # Task Plan: task-read-delegation-20261203
 
 - task_id: `task-read-delegation-20261203`
-- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T20:42:59Z
+- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T20:43:10Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -81,7 +81,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete | S1 |  | 重写 Rule 13.1-13.7 | 2026-12-02T20:40:38Z |  |
-| P2 | in_progress | S2 |  | 补章节+修反向指令+消双源 | 2026-12-02T20:40:39Z |  |
+| P2 | complete | S2 |  | 补章节+修反向指令+消双源 | 2026-12-02T20:40:39Z |  |
 | P3 | in_progress | S3 |  | 新增 selftest + registry 登记 | 2026-12-02T20:40:41Z |  |
 | P4 | in_progress | S4 |  | 验证与收口 | 2026-12-02T20:40:42Z |  |
 
@@ -123,7 +123,7 @@ schema_version: 1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 2: 补章节+修反向指令+消双源
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-02T20:40:39Z
 - **Executor:** -
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -153,7 +153,7 @@ schema_version: 1
 | 部署位（本任务不写） |  | ~/.zcode/skills/**, ~/.claude/skills/**, ~/.agents/skills/**, ~/.config/opencode/skills/** |
 
 ## Current Phase
-Phase 2
+Phase 3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T20:23:11Z",
-  "updated_at": "2026-12-02T20:42:59Z",
+  "updated_at": "2026-12-02T20:43:10Z",
   "requirements": [
     {
       "id": "R1",
@@ -141,7 +141,7 @@
     {
       "id": "P2",
       "name": "补章节+修反向指令+消双源",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S2"
       ],

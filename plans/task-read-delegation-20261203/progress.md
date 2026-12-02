@@ -2,13 +2,13 @@
 # Progress: task-read-delegation-20261203
 
 - task_id: `task-read-delegation-20261203`
-- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T20:42:59Z
+- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T20:43:10Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
-| P2 | in_progress |  |
+| P2 | complete |  |
 | P3 | in_progress |  |
 | P4 | in_progress |  |
 
@@ -38,7 +38,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: 补章节+修反向指令+消双源
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-02T20:40:39Z
 - Actions taken:
   - 开工前回顾 R1/R2：P2 补齐悬空指针并消除双源，确保条款可达且只有一处数值
