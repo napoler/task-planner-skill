@@ -60,6 +60,7 @@
     |---|---|---|---|
     | 新建计划权威源 | `init` | `--task-id --tier --lane` | state 已存在需 `--force`；init 只建 JSON、不 render |
     | 读回状态 / 做校验 | `get` / `status` / `validate` | `--section`、`--id` | `get --section` 传错段名返回空；`validate` 只读不改 |
+    | 读数组段字段投影（s_units/vcs/phases/...） | `get` | `--section <段> --fields id,status,... [--id <条目>] [--format json\|lines\|tsv]` | **禁手写 `python3 -c`/heredoc 解析 plan-state.json**；`--format lines/tsv` 必须配合 `--fields`；单字段 `lines` 一行一值，多字段 `lines/tsv` 为 tab 分隔 |
     | 改单字段 / 加条目 | `set` / `add` | `set: --section --id --field --value`；`add: --section --json` | 写顶层字段时 `set` 不得带 `--section`/`--id`；`add` 必须带 `--json` |
     | 推进 Phase / 判 VC | `phase-start` / `phase-done` / `vc-pass` / `vc-fail` | `--id` | 漏 `--id` 直接用法错误；先 start 再 done |
     | 机器门判定 | `check` | 位置参数 `vc-nonvacuous`/`rvc`/`audit`/`evidence` | 检查项是位置参数、不是 flag；rc 0=PASS |
@@ -85,6 +86,11 @@
     # 5) 机器门 + 生成 4 个 MD 派生视图（写完必 render）
     python3 skills/task-planner/scripts/planctl.py check --plan-dir "$PD" vc-nonvacuous
     python3 skills/task-planner/scripts/planctl.py render --plan-dir "$PD"
+    # 6) 读查询投影（禁手写 python3 -c/heredoc 解析 plan-state.json；通用覆盖 s_units/vcs/phases/decisions 等数组段）
+    python3 skills/task-planner/scripts/planctl.py get --plan-dir "$PD" --section s_units --fields id --format lines
+    python3 skills/task-planner/scripts/planctl.py get --plan-dir "$PD" --section s_units --fields id,status,name --format json
+    python3 skills/task-planner/scripts/planctl.py get --plan-dir "$PD" --section vcs --fields id,status --format tsv
+    python3 skills/task-planner/scripts/planctl.py get --plan-dir "$PD" --section s_units --id S1 --fields id,status --format json
     # 6) Rule 122 既定项不可篡改链（有既定项时必做）
     #    登记→封存→（phase-done 前）阶段闸→（交付前）终验对账
     python3 skills/task-planner/scripts/planctl.py locked-add --plan-dir "$PD" --json '{"id":"LK1","item":"既定项语义","anchor":"uslog:#3"}'
@@ -109,6 +115,7 @@
     - ③ 症状：`check` 传不存在的选项名报 unrecognized arguments → 规避：检查项 `vc-nonvacuous`/`rvc`/`audit`/`evidence` 是位置参数，直接跟在 `--plan-dir` 之后。
     - ④ 症状：`init` 遇到已存在 state 报拒绝覆盖 → 规避：确认要重建才加 `--force`（会覆盖旧权威源），否则改用 `set`/`add` 做增量更新。
     - ⑤ 症状：`phase-start --id P1` 报 `phases 中未找到 id='P1'`（实测 init 不预置 phases）→ 规避：先 `add --section phases --json '{"id":"P1","status":"pending","s_units":[],"v_checks":[]}'` 建条目，再推进 Phase。
+    - ⑥ 症状：为查 s_units/vcs/phases 字段手写 `python3 -c`/heredoc 解析 `plan-state.json`，慢且易错 → 规避：用 `planctl get --section <段> --fields id,... --format lines|tsv|json`；缺字段先 `planctl schema --section <段>` 查合法字段，不猜。
 
 ## script-index
 
