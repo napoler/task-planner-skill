@@ -2,7 +2,7 @@
 # Task Plan: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:00:51Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:02:12Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P5；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P5
+> ▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203
 
 
 ## 🎯 用户需求原文
@@ -85,7 +85,7 @@ schema_version: 1
 | P2 | complete | S2, S3, S4 | VC3 | 运行时规则、薄壳与恢复提示 | 2026-12-02T19:34:48Z |  |
 | P3 | complete | S15, S16, S6, S17, S18, S19 | VC2, VC5 | 门失败 [next] 与三类自愈命令 | 2026-12-02T19:35:33Z |  |
 | P4 | complete | S20, S21, S9 | VC6 | 汇报提示节流与 tier 原子迁移 | 2026-12-02T19:42:41Z |  |
-| P5 | in_progress | S22, S23, S24, S25, S26, S27 | VC1, VC6, VC7 | selftest、回归与部署位验证 | 2026-12-02T19:51:06Z |  |
+| P5 | complete | S22, S23, S24, S25, S26, S27 | VC1, VC6, VC7 | selftest、回归与部署位验证 | 2026-12-02T19:51:06Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -223,7 +223,7 @@ schema_version: 1
 | S21 | [P4] PostToolUse 同态节流 | Code Assistant | zcode-posttooluse.sh | 同 plan-state hash 不重复提醒 | 10min | 1f/25l/10min | 无 | - | done |
 
 ### Phase 5: selftest、回归与部署位验证
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-02T19:51:06Z
 - **Executor:** Code Assistant
 - **R 锚定**：R1
@@ -292,11 +292,8 @@ schema_version: 1
 | NA-CLAUDE | CLAUDE.md：机制细节文档；本任务仅作背景知识参考 | CLAUDE.md:1 |  |  | safety |  | S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27 |  |
 | SPEC-125 | 125.1 收尾三合法：回合最后一条消息只能是 ①工具调用 ②终态（COMPLETE/PARTIAL/BLOCKED）③真 G1-G4 提问（[ask-user]）；禁止以“接下来/下一步/我将……”文字收尾。 | skills/task-planner/references/critical-rules-part05.md:187 | 回合最后一条消息 ∈ {工具调用, 终态, [ask-user]}；否则 FAIL | a33443daae678be11190aab9acf56e0be32aabf42784b6091ec89a54eb97a11d | safety | bash skills/task-planner/scripts/selftest-next-step.sh | S0,S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27 | PASS |
 
-## Current Phase
-Phase 5
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P5；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P5
+▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
