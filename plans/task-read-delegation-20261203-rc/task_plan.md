@@ -2,7 +2,7 @@
 # Task Plan: task-read-delegation-20261203-rc
 
 - task_id: `task-read-delegation-20261203-rc`
-- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:44:53Z
+- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:46:29Z
 template_type: mini-lite
 template_ref: skills/task-planner/templates/json/mini-lite.template.json
 plan_tier: mini
@@ -75,7 +75,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | in_progress | S1 | VC-1, VC-2 | 修复授权解析（plan-state 源 + glob） | 2026-12-02T22:44:53Z |  |
-| P2 | pending | S2 | VC-1, VC-3, VC-4 | 行为夹具 + 回归验证 + 合并 |  |  |
+| P2 | in_progress | S2 | VC-1, VC-3, VC-4 | 行为夹具 + 回归验证 + 合并 | 2026-12-02T22:46:29Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -112,8 +112,8 @@ schema_version: 1
 | S1 | [P1] 改写授权判定为权威源优先（加注入点 → plan-state 提取 → glob 匹配 → legacy 回退） | 主进程（mini 直做，25.3⑥） | skills/task-planner/scripts/check-skill-modify.sh | VC-2 | 12min | 1f/40l/12min | 无 | - | pending |
 
 ### Phase 2: 行为夹具 + 回归验证 + 合并
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-02T22:46:29Z
 - **Executor:** 主进程（mini 直做，25.3⑥）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [ ] V-2.1: VC-1（Phase 2 验证契约映射）

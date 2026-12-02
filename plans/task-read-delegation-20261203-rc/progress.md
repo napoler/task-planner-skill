@@ -2,13 +2,13 @@
 # Progress: task-read-delegation-20261203-rc
 
 - task_id: `task-read-delegation-20261203-rc`
-- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:44:53Z
+- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:46:29Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | in_progress |  |
-| P2 | pending |  |
+| P2 | in_progress |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -36,8 +36,8 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: 行为夹具 + 回归验证 + 合并
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-02T22:46:29Z
 - Actions taken:
   - 开工前回顾 R1/R2：P2 做回归与合并，不扩范围
   - [recheck] P2 复检：skill-split 40/40、worktree-gate 14/14、dispatch 31/31；真实运行态 in-scope exit 0 / 越界 exit 2

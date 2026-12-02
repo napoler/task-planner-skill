@@ -2,7 +2,7 @@
 # Findings: task-read-delegation-20261203-rc
 
 - task_id: `task-read-delegation-20261203-rc`
-- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:44:53Z
+- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:46:29Z
 
 ## Requirements
 - 用户原话：关于第三点，你需要修改，发现了这么重大的缺陷，为什么不修改？
