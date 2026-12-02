@@ -50,7 +50,7 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 
 ## 子代理路由与模型分级
 
-> 数值单一来源：**主进程直读上限 = 200 行**（超阈即大文件；判定式见 `references/critical-rules-dispatch-part01.md` Rule 13.1）。其他技能/规则一律引用本节，**禁止在本节之外重复硬编码该数值**。
+> 数值单一来源：**主进程直读上限 = 200 行**（超阈即大文件；判定式见 `references/critical-rules-dispatch-part01.md` Rule 13.1）。其他技能/规则一律引用本节；本 SKILL 内为可读性保留的复述必须与本节数值一致（由 `selftest-read-delegation.sh` 守护，禁另立数值）。
 
 | 读取任务 | 执行体 | 模型档 | 回执形态 |
 |---|---|---|---|
