@@ -2,7 +2,7 @@
 # Task Plan: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:35:15Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:42:43Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P2
+> ▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P3
 
 
 ## 🎯 用户需求原文
@@ -82,9 +82,9 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete | S12, S13, S14 | VC3, VC4 | next_step 自动派生 + render 置顶 + recover 带出 | 2026-12-02T19:09:05Z |  |
-| P2 | in_progress | S2, S3, S4 | VC3 | 运行时规则、薄壳与恢复提示 | 2026-12-02T19:34:48Z |  |
-| P3 | pending | S15, S16, S6, S17, S18, S19 | VC2, VC5 | 门失败 [next] 与三类自愈命令 |  |  |
-| P4 | pending | S20, S21, S9 | VC6 | 汇报提示节流与 tier 原子迁移 |  |  |
+| P2 | complete | S2, S3, S4 | VC3 | 运行时规则、薄壳与恢复提示 | 2026-12-02T19:34:48Z |  |
+| P3 | in_progress | S15, S16, S6, S17, S18, S19 | VC2, VC5 | 门失败 [next] 与三类自愈命令 | 2026-12-02T19:35:33Z |  |
+| P4 | in_progress | S20, S21, S9 | VC6 | 汇报提示节流与 tier 原子迁移 | 2026-12-02T19:42:41Z |  |
 | P5 | pending | S22, S23, S24, S25, S26, S27 | VC1, VC6, VC7 | selftest、回归与部署位验证 |  |  |
 
 ## R→VC 映射
@@ -180,7 +180,7 @@ schema_version: 1
 | S14 | [P1] commit/render/recover 三处接线 | Code Assistant | skills/task-planner/scripts/planctl.py | 变更后自动刷新/置顶/带出 | 10min | 1f/25l/10min | 无 | - | done |
 
 ### Phase 2: 运行时规则、薄壳与恢复提示
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-02T19:34:48Z
 - **Executor:** Code Assistant
 - **R 锚定**：R2
@@ -193,8 +193,8 @@ schema_version: 1
 | S4 | [P2] Rule 125 条款落盘 | Code Assistant | skills/task-planner/references/critical-rules-part05.md | 125.1行存在;无噪声字样 | 10min | 1f/10l/10min | 无 | - | done |
 
 ### Phase 3: 门失败 [next] 与三类自愈命令
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-02T19:35:33Z
 - **Executor:** Code Assistant、general-coder
 - **R 锚定**：R1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -205,22 +205,22 @@ schema_version: 1
 | S6 | [P3] check-complete 失败出口 [next] | Code Assistant | skills/task-planner/scripts/check-complete.sh | 终验 FAIL 时输出 [next];PASS 无 | 15min | 1f/8l/15min | 无 | - | pending |
 | S15 | [P3] attest/tier-consistency 失败出口 [next] | general-coder | attest-plan.sh;check-tier-consistency.sh | FAIL→[next],PASS→无 | 10min | 2f/25l/10min | 无 | - | done |
 | S16 | [P3] sync-todos 失败出口 [next] | general-coder | sync-todos.sh | final FAIL→[next];lock PASS→无 | 10min | 1f/24l/10min | 无 | - | done |
-| S17 | [P3] migrate-builtin 存量迁移 | Code Assistant | planctl.py | 补种后内置门PASS;幂等 | 15min | 1f/70l/15min | 无 | - | pending |
-| S18 | [P3] repair-tier 档位自愈 | Code Assistant | planctl.py | 错配修复后 tier 门PASS;幂等 | 15min | 1f/60l/15min | 无 | - | pending |
+| S17 | [P3] migrate-builtin 存量迁移 | Code Assistant | planctl.py | 补种后内置门PASS;幂等 | 15min | 1f/70l/15min | 无 | - | done |
+| S18 | [P3] repair-tier 档位自愈 | Code Assistant | planctl.py | 错配修复后 tier 门PASS;幂等 | 15min | 1f/60l/15min | 无 | - | done |
 | S19 | [P3] phase-done --auto-sidecar | Code Assistant | planctl.py | 缺B10/B11幂等补齐后可翻转 | 10min | 1f/30l/10min | 无 | - | pending |
 
 ### Phase 4: 汇报提示节流与 tier 原子迁移
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-02T19:42:41Z
 - **Executor:** Code Assistant
 - **R 锚定**：R1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [ ] V-4.1: VC6（Phase 4 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S9 | [P4] tier 升档原子迁移核验/补齐 | Code Assistant | skills/task-planner/scripts/lib/tier-upgrade-lib.sh | 升级后 template_ref/lane/attestation 一致;无半升级态 | 15min | 1f/30l/15min | 无 | - | pending |
-| S20 | [P4] PostToolUse 提醒文案改下一步 | Code Assistant | zcode-posttooluse.sh | 文案含 下一步 | 10min | 1f/15l/10min | 无 | - | pending |
-| S21 | [P4] PostToolUse 同态节流 | Code Assistant | zcode-posttooluse.sh | 同 plan-state hash 不重复提醒 | 10min | 1f/25l/10min | 无 | - | pending |
+| S9 | [P4] tier 升档原子迁移核验/补齐 | Code Assistant | skills/task-planner/scripts/lib/tier-upgrade-lib.sh | 升级后 template_ref/lane/attestation 一致;无半升级态 | 15min | 1f/30l/15min | 无 | - | done |
+| S20 | [P4] PostToolUse 提醒文案改下一步 | Code Assistant | zcode-posttooluse.sh | 文案含 下一步 | 10min | 1f/15l/10min | 无 | - | done |
+| S21 | [P4] PostToolUse 同态节流 | Code Assistant | zcode-posttooluse.sh | 同 plan-state hash 不重复提醒 | 10min | 1f/25l/10min | 无 | - | done |
 
 ### Phase 5: selftest、回归与部署位验证
 - **Status:** pending
@@ -293,10 +293,10 @@ schema_version: 1
 | SPEC-125 | 125.1 收尾三合法：回合最后一条消息只能是 ①工具调用 ②终态（COMPLETE/PARTIAL/BLOCKED）③真 G1-G4 提问（[ask-user]）；禁止以“接下来/下一步/我将……”文字收尾。 | skills/task-planner/references/critical-rules-part05.md:187 | 回合最后一条消息 ∈ {工具调用, 终态, [ask-user]}；否则 FAIL | a33443daae678be11190aab9acf56e0be32aabf42784b6091ec89a54eb97a11d | safety | bash skills/task-planner/scripts/selftest-next-step.sh | S0,S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27 |  |
 
 ## Current Phase
-Phase 2
+Phase 3
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P2
+▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

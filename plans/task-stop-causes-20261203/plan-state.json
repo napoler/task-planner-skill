@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T18:43:26Z",
-  "updated_at": "2026-12-02T19:35:15Z",
+  "updated_at": "2026-12-02T19:42:43Z",
   "requirements": [
     {
       "id": "R1",
@@ -156,7 +156,7 @@
     {
       "id": "P2",
       "name": "运行时规则、薄壳与恢复提示",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S2",
         "S3",
@@ -172,7 +172,7 @@
     {
       "id": "P3",
       "name": "门失败 [next] 与三类自愈命令",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S15",
         "S16",
@@ -187,12 +187,12 @@
       ],
       "r_anchor": "R1",
       "tags": [],
-      "started": ""
+      "started": "2026-12-02T19:35:33Z"
     },
     {
       "id": "P4",
       "name": "汇报提示节流与 tier 原子迁移",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S20",
         "S21",
@@ -203,7 +203,7 @@
       ],
       "r_anchor": "R1",
       "tags": [],
-      "started": ""
+      "started": "2026-12-02T19:42:41Z"
     },
     {
       "id": "P5",
@@ -2307,7 +2307,7 @@
       "rationale": "Rule 34.3②/34.7 R3 登记"
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P2",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P3",
   "spec_baseline": [
     {
       "id": "SRC-1",
@@ -2768,6 +2768,24 @@
       "phase": "P2",
       "text": "开工前回顾：本Phase服务专档#2原话「要病因不是管制」——把收尾纪律注入运行时加载面（恢复提示/薄壳/Rule125），让继续成为默认",
       "at": "2026-12-02T19:44:00Z"
+    },
+    {
+      "id": "ACT-REV-P3",
+      "phase": "P3",
+      "text": "开工前回顾：本Phase服务专档#1原话「没有真正解决问题前就停止…总是停在没有完成时候」——门失败必须给出可执行下一步（[next]出口+三类自愈命令），代理不再以失败说明收尾",
+      "at": "2026-12-02T19:50:00Z"
+    },
+    {
+      "id": "ACT-REV-P4",
+      "phase": "P4",
+      "text": "开工前回顾：本Phase服务专档#1原话「频繁停止」——降低汇报点密度：提醒改下一步导向+同态节流；tier 升档已原子迁移（S9 核验，19f5207a 已含）",
+      "at": "2026-12-02T20:10:00Z"
+    },
+    {
+      "id": "ACT-RC-P4",
+      "phase": "P4",
+      "text": "[recheck] P4 已验证：bash -n rc=0、文案 3 处、节流同 hash 抑制/变更恢复（实弹夹具）；S9 为核验项（tier-upgrade-lib 已含迁移+清锁+自动补偿）",
+      "at": "2026-12-02T20:12:00Z"
     }
   ],
   "s_units": [
@@ -2834,7 +2852,7 @@
       "executor": "Code Assistant",
       "files": "skills/task-planner/scripts/lib/tier-upgrade-lib.sh",
       "verify": "升级后 template_ref/lane/attestation 一致;无半升级态",
-      "status": "pending",
+      "status": "done",
       "actions": "",
       "duration": "15min",
       "granularity": "1f/30l/15min",
@@ -2920,7 +2938,7 @@
       "verify": "补种后内置门PASS;幂等",
       "granularity": "1f/70l/15min",
       "duration": "15min",
-      "status": "pending",
+      "status": "done",
       "actions": "",
       "parallel": "",
       "escort_skills": []
@@ -2934,7 +2952,7 @@
       "verify": "错配修复后 tier 门PASS;幂等",
       "granularity": "1f/60l/15min",
       "duration": "15min",
-      "status": "pending",
+      "status": "done",
       "actions": "",
       "parallel": "",
       "escort_skills": []
@@ -2962,7 +2980,7 @@
       "verify": "文案含 下一步",
       "granularity": "1f/15l/10min",
       "duration": "10min",
-      "status": "pending",
+      "status": "done",
       "actions": "",
       "parallel": "",
       "escort_skills": []
@@ -2976,7 +2994,7 @@
       "verify": "同 plan-state hash 不重复提醒",
       "granularity": "1f/25l/10min",
       "duration": "10min",
-      "status": "pending",
+      "status": "done",
       "actions": "",
       "parallel": "",
       "escort_skills": []
@@ -3064,6 +3082,17 @@
       "actions": "",
       "parallel": "",
       "escort_skills": []
+    }
+  ],
+  "test_results": [
+    {
+      "id": "TR-S1718",
+      "phase": "P3",
+      "test": "migrate-builtin/repair-tier 两遍幂等",
+      "status": "pass",
+      "expected": "首跑补种/二跑noop",
+      "actual": "legacy夹具首跑migrated=20项、二跑[]；repair对齐+清锁、二跑noop",
+      "input": ""
     }
   ]
 }
