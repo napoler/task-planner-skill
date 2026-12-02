@@ -78,26 +78,26 @@ confidence: HIGH
 ```
 
 ```
-[parallel-group:p3-core] 单元 p3-b（文档单元，通用代码执行体）
-  子代理类型: code-assistant（haiku-1 档）
-  任务范围: ……（目标/验收/验证三字段）
-  组域写隔离: 只写 <plan-dir>/subagent-state/04-code-assistant.md（checkpoint）与本单元
+[parallel-group:p3-core] 单元 p3-b（创作文档落盘：设计文档/spec，创作/判断类）
+  子代理类型: Plan Writer / general-content-editor（sonnet-1 档，规划类下限 sonnet-1）
+  任务范围: ……（目标/验收/验证三字段）；产出物=自然语言文档语义（非代码小改）
+  组域写隔离: 只写 <plan-dir>/subagent-state/04-plan-writer.md（checkpoint）与本单元
     scope 文件 {scope 文件绝对路径清单}；计划三文件禁碰（同上一条 68.4 口径）
   验收三要点: 同上三证据（原文行 + 产物路径 + checkpoint 落盘）
 ```
 
 ```
-[parallel-group:p3-core] 单元 p3-c（第二条文档工程，通用代码执行体）
-  子代理类型: code-assistant（haiku-1 档）
-  任务范围: ……（目标/验收/验证三字段）
-  组域写隔离: 只写 <plan-dir>/subagent-state/05-code-assistant.md（checkpoint）与本单元
+[parallel-group:p3-core] 单元 p3-c（既有文档按反馈精修，创作/判断类）
+  子代理类型: general-content-editor（sonnet-1 档）
+  任务范围: ……（目标/验收/验证三字段）；按审查意见逐条修改既有文档，不整篇重写
+  组域写隔离: 只写 <plan-dir>/subagent-state/05-general-content-editor.md（checkpoint）与本单元
     scope 文件 {scope 文件绝对路径清单}；计划三文件禁碰
   验收三要点: 同上三证据
 ```
 
-三单元异构口径=executor(sonnet-1) + code-assistant(haiku-1) ×2：agent 类型两分
-（专用执行体 vs 通用代码体）即满足 68.3「至少一项互不相同」；同档可承载时优先按
-agent 类型差异实现异构，不做档位级强行拉差（43.2 最小可承载档优先）。
+三单元异构口径=executor(sonnet-1) + Plan Writer/general-content-editor(sonnet-1) ×2：
+按产出物判档（Rule 110）——代码执行体承接脚本/守卫施工，创作文档落盘禁路由 code-assistant(haiku)，
+即使单文件也不得因“≤3 文件/≤300 行”误归类为代码小改。
 
 组间串行（Rule 68.2，21.4 默认语义不回退）：p3-core 组未齐验收（组批验收三证据 22.5，
 唯一 join 点 68.5）前，主进程不得派发后组（如 p4-*）；后组的前置依赖=前组验收通过。
