@@ -2,14 +2,14 @@
 # Progress: task-read-delegation-20261203
 
 - task_id: `task-read-delegation-20261203`
-- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T20:43:10Z
+- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T21:32:32Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
 | P2 | complete |  |
-| P3 | in_progress |  |
+| P3 | complete |  |
 | P4 | in_progress |  |
 
 ## Goals（证据锚）
@@ -51,11 +51,12 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 新增 selftest + registry 登记
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-02T20:40:41Z
 - Actions taken:
   - 开工前回顾 R3：P3 静态锚机器门按用户裁决落地，不新增 hook/config 键
   - [recheck] P3 复检：selftest 20/0、registry T01-T05 全 PASS
+  - [一致性] skills/plan-resume/SKILL.md:47 读取阈值 >500 行 与 Rule 13.1 冲突，改引用 Rule 13.1（同行为禁双源）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -76,7 +77,7 @@
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
-| （本任务暂无测试结果） |  |  |  |  |
+| run-selftests.sh --fresh (worktree) | worktree @ 8 files changed | FAIL 集与 master 基线一致 | Final tree: Total 139 PASS=135 FAIL=4; Failed: selftest-evidence-anchor selftest-git-commit selftest-locked-decisions selftest-template-json — 与 master 基线 138/134/同4 完全一致 → 零新增 | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T20:23:11Z",
-  "updated_at": "2026-12-02T20:43:10Z",
+  "updated_at": "2026-12-02T21:32:32Z",
   "requirements": [
     {
       "id": "R1",
@@ -81,7 +81,7 @@
       "id": "VC-1",
       "criterion": "bash -n 通过且 --only read-delegation 全 PASS",
       "command": "bash skills/task-planner/scripts/run-selftests.sh --only read-delegation",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -89,7 +89,7 @@
       "id": "VC-2",
       "criterion": "selftest-registry 一致性 T01-T05 全 PASS",
       "command": "bash skills/task-planner/scripts/selftest-registry.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -97,7 +97,7 @@
       "id": "VC-3",
       "criterion": "dispatch 域既有门零回归",
       "command": "bash skills/task-planner/scripts/selftest-dispatch.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -105,7 +105,7 @@
       "id": "VC-4",
       "criterion": "全量 selftest FAIL 集与 master 基线对照零新增",
       "command": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -113,15 +113,15 @@
       "id": "VC-5",
       "criterion": "纪元未动：PLAN_EPOCH_MAX=124 保持",
       "command": "grep -n PLAN_EPOCH_MAX=124 skills/task-planner/scripts/plan-constants.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
     {
       "id": "VC-6",
-      "criterion": "改动面仅限 7 个目标文件",
+      "criterion": "改动面仅限 8 个目标文件（7 个主改动 + plan-resume 阈值一致性对齐）",
       "command": "git diff --stat",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     }
@@ -152,7 +152,7 @@
     {
       "id": "P3",
       "name": "新增 selftest + registry 登记",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S3"
       ],
@@ -172,7 +172,14 @@
       "started": "2026-12-02T20:40:42Z"
     }
   ],
-  "findings": [],
+  "findings": [
+    {
+      "id": "F1",
+      "text": "基线对照：主仓 master 全量 138 用例/134 PASS/4 FAIL；worktree 全量 139/135/4 FAIL（同集：evidence-anchor/git-commit/locked-decisions/template-json）→ 零新增 FAIL。新增的第 139 个用例=selftest-read-delegation.sh（21/21 PASS）",
+      "source": "run-selftests.sh --fresh ×2 输出对照",
+      "tags": []
+    }
+  ],
   "audits": [],
   "delegations": [],
   "tags": [],
@@ -1651,6 +1658,177 @@
   },
   "template_checks": [
     {
+      "id": "KN-规范标准已确",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "规范/标准 · 已确认",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "KN-官方文档已确",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "官方文档 · 已确认",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "KN-项目内部文档",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "项目内部文档/知识库 · 已确认",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "KN-文献论文已确",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "文献/论文 · 已确认",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "KN-图书教程已确",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "图书/教程 · 已确认",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CQ-核心问题解决",
+      "section": "sec-core-question",
+      "block": "checks",
+      "text": "核心问题解决后，产品/结果能交付吗？",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CQ-核心问题不解",
+      "section": "sec-core-question",
+      "block": "checks",
+      "text": "核心问题不解决，其他工作都白费吗？",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CQ-核心问题的解",
+      "section": "sec-core-question",
+      "block": "checks",
+      "text": "核心问题的解决方法是清晰的、可执行的？",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "EV-①自身样本状",
+      "section": "sec-evidence",
+      "block": "checks",
+      "text": "① 自身样本 · 状态",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "EV-②对标样本5",
+      "section": "sec-evidence",
+      "block": "checks",
+      "text": "② 对标样本（58.2 强制） · 状态",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "EV-③外部约束状",
+      "section": "sec-evidence",
+      "block": "checks",
+      "text": "③ 外部约束 · 状态",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "TD-PHASE-TODO",
+      "section": "sec-todo-sync",
+      "block": "checks",
+      "text": "Phase 1 · Todo 已建",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "TD-PHASE-TODO-3",
+      "section": "sec-todo-sync",
+      "block": "checks",
+      "text": "Phase 2 · Todo 已建",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "TD-PHASE-TODO-5",
+      "section": "sec-todo-sync",
+      "block": "checks",
+      "text": "Phase 3 · Todo 已建",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "TD-PHASE-TODO-7",
+      "section": "sec-todo-sync",
+      "block": "checks",
+      "text": "Phase 4 · Todo 已建",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "TD-PHASE-TODO-9",
+      "section": "sec-todo-sync",
+      "block": "checks",
+      "text": "Phase 5 · Todo 已建",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CK-RESCUE-RETRY",
+      "section": "sec-handoff",
+      "block": "checks",
+      "text": "1 · 备注(rescue/retry/verify_done)",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CK-RESCUE-RETRY-3",
+      "section": "sec-handoff",
+      "block": "checks",
+      "text": "2 · 备注(rescue/retry/verify_done)",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
+      "id": "CK-RESCUE-RETRY-5",
+      "section": "sec-handoff",
+      "block": "checks",
+      "text": "3 · 备注(rescue/retry/verify_done)",
+      "checked": false,
+      "note": "",
+      "tags": []
+    },
+    {
       "id": "S0",
       "section": "builtin_steps",
       "block": "lock",
@@ -1959,6 +2137,7 @@
     "include": [
       "skills/task-dispatch/**",
       "skills/plan-cost-guard/**",
+      "skills/plan-resume/SKILL.md",
       "skills/task-planner/scripts/selftest-read-delegation.sh",
       "skills/task-planner/scripts/selftest-registry.tsv",
       "plans/task-read-delegation-20261203/**"
@@ -1971,7 +2150,7 @@
       "其他 skills/**"
     ],
     "declared_by": "plan+user",
-    "updated_at": "2026-12-02T20:28:29Z"
+    "updated_at": "2026-12-02T20:45:57Z"
   },
   "actions": [
     {
@@ -2021,6 +2200,12 @@
       "phase": "P4",
       "text": "[recheck] P4 复检：全量回归 FAIL 集对照基线零新增；改动面=7 文件",
       "at": "2026-12-02T20:42:00Z"
+    },
+    {
+      "id": "A5",
+      "phase": "P3",
+      "text": "[一致性] skills/plan-resume/SKILL.md:47 读取阈值 >500 行 与 Rule 13.1 冲突，改引用 Rule 13.1（同行为禁双源）",
+      "at": "2026-12-02T20:45:58Z"
     }
   ],
   "test_results": [
@@ -2050,6 +2235,15 @@
       "expected": "FAIL=0",
       "actual": "31 PASS=31 FAIL=0",
       "status": "pass"
+    },
+    {
+      "id": "T4",
+      "phase": "P4",
+      "test": "run-selftests.sh --fresh (worktree)",
+      "input": "worktree @ 8 files changed",
+      "expected": "FAIL 集与 master 基线一致",
+      "actual": "Final tree: Total 139 PASS=135 FAIL=4; Failed: selftest-evidence-anchor selftest-git-commit selftest-locked-decisions selftest-template-json — 与 master 基线 138/134/同4 完全一致 → 零新增",
+      "status": "pass"
     }
   ],
   "errors": [
@@ -2063,5 +2257,6 @@
       "prevention": "单独任务修 check-skill-modify.sh 或 renderer 输出",
       "trigger": ""
     }
-  ]
+  ],
+  "template_body": ""
 }

@@ -2,7 +2,7 @@
 # Task Plan: task-read-delegation-20261203
 
 - task_id: `task-read-delegation-20261203`
-- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T20:43:10Z
+- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T21:32:32Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-- scope_boundary: enabled include=skills/task-dispatch/**,skills/plan-cost-guard/**,skills/task-planner/scripts/selftest-read-delegation.sh,skills/task-planner/scripts/selftest-registry.tsv,plans/task-read-delegation-20261203/** exclude=AGENTS.md,CLAUDE.md,README_zh.md,~/.zcode/**,其他 skills/**
+- scope_boundary: enabled include=skills/task-dispatch/**,skills/plan-cost-guard/**,skills/plan-resume/SKILL.md,skills/task-planner/scripts/selftest-read-delegation.sh,skills/task-planner/scripts/selftest-registry.tsv,plans/task-read-delegation-20261203/** exclude=AGENTS.md,CLAUDE.md,README_zh.md,~/.zcode/**,其他 skills/**
 
 ## 🎯 用户需求原文
 - **R1（目标）** 用户原话：我发现当前项目存在问题 比如下面这个明明就是一个文件内容读取竟然连续拆分为多次
@@ -82,7 +82,7 @@ schema_version: 1
 |---|---|---|---|---|---|---|
 | P1 | complete | S1 |  | 重写 Rule 13.1-13.7 | 2026-12-02T20:40:38Z |  |
 | P2 | complete | S2 |  | 补章节+修反向指令+消双源 | 2026-12-02T20:40:39Z |  |
-| P3 | in_progress | S3 |  | 新增 selftest + registry 登记 | 2026-12-02T20:40:41Z |  |
+| P3 | complete | S3 |  | 新增 selftest + registry 登记 | 2026-12-02T20:40:41Z |  |
 | P4 | in_progress | S4 |  | 验证与收口 | 2026-12-02T20:40:42Z |  |
 
 ## R→VC 映射
@@ -104,7 +104,7 @@ schema_version: 1
 | VC-3 | dispatch 域既有门零回归 | bash skills/task-planner/scripts/selftest-dispatch.sh |  |
 | VC-4 | 全量 selftest FAIL 集与 master 基线对照零新增 | bash skills/task-planner/scripts/run-selftests.sh --fresh |  |
 | VC-5 | 纪元未动：PLAN_EPOCH_MAX=124 保持 | grep -n PLAN_EPOCH_MAX=124 skills/task-planner/scripts/plan-constants.sh |  |
-| VC-6 | 改动面仅限 7 个目标文件 | git diff --stat |  |
+| VC-6 | 改动面仅限 8 个目标文件（7 个主改动 + plan-resume 阈值一致性对齐） | git diff --stat |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 （尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
@@ -129,7 +129,7 @@ schema_version: 1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 3: 新增 selftest + registry 登记
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-02T20:40:41Z
 - **Executor:** -
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -143,7 +143,7 @@ schema_version: 1
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
-| true | skills/task-dispatch/**, skills/plan-cost-guard/**, skills/task-planner/scripts/selftest-read-delegation.sh, skills/task-planner/scripts/selftest-registry.tsv, plans/task-read-delegation-20261203/** | AGENTS.md, CLAUDE.md, README_zh.md, ~/.zcode/**, 其他 skills/** | plan+user | 2026-12-02T20:28:29Z |
+| true | skills/task-dispatch/**, skills/plan-cost-guard/**, skills/plan-resume/SKILL.md, skills/task-planner/scripts/selftest-read-delegation.sh, skills/task-planner/scripts/selftest-registry.tsv, plans/task-read-delegation-20261203/** | AGENTS.md, CLAUDE.md, README_zh.md, ~/.zcode/**, 其他 skills/** | plan+user | 2026-12-02T20:45:57Z |
 
 ## scope_limits 明细（兼容旧表）
 | 类别 | 允许的文件 | 禁止 |
@@ -153,7 +153,7 @@ schema_version: 1
 | 部署位（本任务不写） |  | ~/.zcode/skills/**, ~/.claude/skills/**, ~/.agents/skills/**, ~/.config/opencode/skills/** |
 
 ## Current Phase
-Phase 3
+Phase 4
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

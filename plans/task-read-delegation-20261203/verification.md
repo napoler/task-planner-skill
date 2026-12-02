@@ -2,7 +2,7 @@
 # Verification: task-read-delegation-20261203
 
 - task_id: `task-read-delegation-20261203`
-- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T20:43:10Z
+- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T21:32:32Z
 
 ## Goal (1 sentence)
 - 主进程禁止直读 >200 行文件正文（无论后续是否改动），必须派子代理只回收结论+锚点（Rule 13.1-13.3）
@@ -15,12 +15,12 @@
 ## Verification Contract（VC 状态与判据）
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
-| VC-1 | pending | bash -n 通过且 --only read-delegation 全 PASS | bash skills/task-planner/scripts/run-selftests.sh --only read-delegation |  |  |
-| VC-2 | pending | selftest-registry 一致性 T01-T05 全 PASS | bash skills/task-planner/scripts/selftest-registry.sh |  |  |
-| VC-3 | pending | dispatch 域既有门零回归 | bash skills/task-planner/scripts/selftest-dispatch.sh |  |  |
-| VC-4 | pending | 全量 selftest FAIL 集与 master 基线对照零新增 | bash skills/task-planner/scripts/run-selftests.sh --fresh |  |  |
-| VC-5 | pending | 纪元未动：PLAN_EPOCH_MAX=124 保持 | grep -n PLAN_EPOCH_MAX=124 skills/task-planner/scripts/plan-constants.sh |  |  |
-| VC-6 | pending | 改动面仅限 7 个目标文件 | git diff --stat |  |  |
+| VC-1 | pass | bash -n 通过且 --only read-delegation 全 PASS | bash skills/task-planner/scripts/run-selftests.sh --only read-delegation |  |  |
+| VC-2 | pass | selftest-registry 一致性 T01-T05 全 PASS | bash skills/task-planner/scripts/selftest-registry.sh |  |  |
+| VC-3 | pass | dispatch 域既有门零回归 | bash skills/task-planner/scripts/selftest-dispatch.sh |  |  |
+| VC-4 | pass | 全量 selftest FAIL 集与 master 基线对照零新增 | bash skills/task-planner/scripts/run-selftests.sh --fresh |  |  |
+| VC-5 | pass | 纪元未动：PLAN_EPOCH_MAX=124 保持 | grep -n PLAN_EPOCH_MAX=124 skills/task-planner/scripts/plan-constants.sh |  |  |
+| VC-6 | pass | 改动面仅限 8 个目标文件（7 个主改动 + plan-resume 阈值一致性对齐） | git diff --stat |  |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 

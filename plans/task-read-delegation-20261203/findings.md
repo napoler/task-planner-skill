@@ -2,7 +2,7 @@
 # Findings: task-read-delegation-20261203
 
 - task_id: `task-read-delegation-20261203`
-- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T20:43:10Z
+- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T21:32:32Z
 
 ## Requirements
 - 用户原话：我发现当前项目存在问题 比如下面这个明明就是一个文件内容读取竟然连续拆分为多次
@@ -12,6 +12,7 @@
 ## Findings
 | id | text | source | tags |
 |---|---|---|---|
+| F1 | 基线对照：主仓 master 全量 138 用例/134 PASS/4 FAIL；worktree 全量 139/135/4 FAIL（同集：evidence-anchor/git-commit/locked-decisions/template-json）→ 零新增 FAIL。新增的第 139 个用例=selftest-read-delegation.sh（21/21 PASS） | run-selftests.sh --fresh ×2 输出对照 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -19,7 +20,7 @@
 | （本任务暂无知识对齐记录） |  |  |  |
 
 ## Research Findings
-- （本任务暂无调研发现）
+- 基线对照：主仓 master 全量 138 用例/134 PASS/4 FAIL；worktree 全量 139/135/4 FAIL（同集：evidence-anchor/git-commit/locked-decisions/template-json）→ 零新增 FAIL。新增的第 139 个用例=selftest-read-delegation.sh（21/21 PASS） — run-selftests.sh --fresh ×2 输出对照
 
 ## Technical Decisions
 | Decision | Rationale |
