@@ -53,7 +53,8 @@
 | 媒体批量生成+质检循环 | 图片/视频生成→看图→回填循环 | image-generation-executor / video-generation-executor | 47.2 具名路由 |
 | 长耗时命令/管道 | ffmpeg 管道/构建/长测试（>2min） | code-runner-agent 或 Bash run_in_background 后台执行 | A6 |
 | 批量簿记修改 | 多文件批量 Edit 簿记/回填 | plan-bookkeeper / executor | A6 |
-| 单文件小修改 | ≤3 文件 ∧ ≤300 行 | Code Assistant | 52.1 |
+| 单文件代码小修改 | 代码文件 ∧ ≤3 文件 ∧ ≤300 行 | Code Assistant | 52.1 |
+| 设计/spec/创作文档落盘 | 产出物为自然语言文档语义（含 brainstorming 设计文档，即使单文件） | Plan Writer / general-content-editor / general-writer（按 Rule 110 创作/判断判档；规划类下限 sonnet-1） | 110.1 |
 | 中等规模编码 | 多文件/较长变更/跨文件改动 | general-coder | 52.1 |
 | 独立创作单元 | 文章/文案/报告从零创作 | general-writer / 专业写作体 | A7 |
 | 分析/评估/归因 | 数据分析/对比评估/根因分析 | general-analyst / Analyst | A2 |

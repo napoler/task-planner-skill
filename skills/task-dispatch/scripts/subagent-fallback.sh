@@ -195,15 +195,25 @@ cmd_bind() {
         model_line="custom:${bp}:${bm}"
         # 源 agent frontmatter: 保留全部键;model 行原地替换为 fallback 通道;name 行后插 name_suffix 登记键
         local fm_new
-        fm_new="$(awk -v ml="$model_line" 'NR==1{if($0=="---"){f=1;next}} f&&/^---$/{exit} f{
+        local fb_name="$t"
+        case "$t" in
+            code-assistant) fb_name="Code Assistant Fallback" ;;
+            executor) fb_name="Executor Fallback" ;;
+            explore) fb_name="Explore Fallback" ;;
+            general-purpose) fb_name="General Purpose Fallback" ;;
+            *) fb_name="${t} Fallback" ;;
+        esac
+        fm_new="$(awk -v ml="$model_line" -v fbn="$fb_name" 'NR==1{if($0=="---"){f=1;next}} f&&/^---$/{exit} f{
                 if($0 ~ /^model:/) {print "model: \"" ml "\""; next}
-                if($0 ~ /^name:/) {print $0; print "name_suffix: task-planner-fallback-variant"}
+                if($0 ~ /^name:/) {print "name: " fbn; print "name_suffix: task-planner-fallback-variant"; next}
+                if($0 ~ /^description:/) {print "description: [FALLBACK] " fbn " (task-planner fallback variant; 常规路由禁选)"; next}
                 else print
             }' "$src")"
         # 源无 model 键 → 追加(不覆盖已有键语义)
         grep -q '^model:' <<<"$fm_new" || fm_new="$(printf '%s\nmodel: "%s"' "$fm_new" "$model_line")"
         # 源无 name 键 → 补 name（type 名兜底）
-        grep -q '^name:' <<<"$fm_new" || fm_new="name: ${t}-fb
+        grep -q '^name:' <<<"$fm_new" || fm_new="name: ${fb_name}
+name_suffix: task-planner-fallback-variant
 $(printf '%s' "$fm_new")"
         local body
         body="$(awk 'f>=2{print} /^---$/{f++; next}' "$src")"

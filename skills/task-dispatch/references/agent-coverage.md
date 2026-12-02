@@ -87,9 +87,8 @@ AC-03 守护口径：B1/B2 修正后 script-dev 行无 `script-writer`/`script-a
 | 17 | ui-designer | 内容/营销 | 文档 UI 族 | 纳入 | UI 视觉设计系统+组件库 |
 | 18 | frontend-developer | 内容/营销 | 文档 UI 族 | 纳入 | React/Vue/Angular 前端实现+性能优化 |
 | 19 | marketing-content-creator | 内容/营销 | 营销 SEO 族 | 纳入 | 多平台内容策略+编辑日历+品牌故事 |
-| 20 | marketing-seo-specialist | 内容/营销 | 营销 SEO 族 | 纳入 | 技术 SEO+内容优化+链接权重 |
 | 21 | organic-content-strategist | 内容/营销 | 营销 SEO 族 | 纳入 | 有机内容规划 |
-| 22 | seo-specialist | 内容/营销 | 营销 SEO 族 | 纳入 | SEO 数据驱动流量（与 marketing-seo-specialist 近重复，增补/合并时消歧） |
+| 22 | seo-specialist | 内容/营销 | 营销 SEO 族 | 纳入 | SEO 策略/技术SEO/内容优化/链接权重/营销SEO（已合并 marketing-seo-specialist 触发面） |
 | 23 | quality-auditor | 质量/校验 | 质量审查族 | 纳入 | SO-4.5 发布前最终质量门控（被 agent-quality-auditor 子串遮蔽，grep 需按 word 边界单计） |
 | 24 | quality-check-agent | 质量/校验 | 质量审查族 | 纳入 | 流程质检+验收+交付物审查 |
 | 25 | quality-control-agent | 质量/校验 | 质量审查族 | 纳入 | 每 phase 后只读合规校验（防御层） |
