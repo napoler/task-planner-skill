@@ -2,7 +2,7 @@
 # Progress: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:42:43Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:49:35Z
 
 ## Phase 状态
 | id | status | tags |
@@ -10,7 +10,7 @@
 | P1 | complete |  |
 | P2 | complete |  |
 | P3 | in_progress |  |
-| P4 | in_progress |  |
+| P4 | complete |  |
 | P5 | pending |  |
 
 ## Goals（证据锚）
@@ -59,6 +59,7 @@
 - **R 锚定**：R1
 - Actions taken:
   - 开工前回顾：本Phase服务专档#1原话「没有真正解决问题前就停止…总是停在没有完成时候」——门失败必须给出可执行下一步（[next]出口+三类自愈命令），代理不再以失败说明收尾
+  - [recheck] P3 已验证：四门 [next] 出口实弹（attest/tier/sync-todos/check-complete FAIL→[next] 且 PASS 静默）；migrate-builtin/repair-tier/--auto-sidecar 幂等实弹（TR-S1718）；check-complete 实弹输出 [next] 补齐 P1/B1
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -67,7 +68,7 @@
 | migrate-builtin/repair-tier 两遍幂等 |  | 首跑补种/二跑noop | legacy夹具首跑migrated=20项、二跑[]；repair对齐+清锁、二跑noop | pass |
 
 ### Phase 4: 汇报提示节流与 tier 原子迁移
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-02T19:42:41Z
 - **R 锚定**：R1
 - Actions taken:

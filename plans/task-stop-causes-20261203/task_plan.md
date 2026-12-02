@@ -2,7 +2,7 @@
 # Task Plan: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:42:43Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:49:35Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -84,7 +84,7 @@ schema_version: 1
 | P1 | complete | S12, S13, S14 | VC3, VC4 | next_step 自动派生 + render 置顶 + recover 带出 | 2026-12-02T19:09:05Z |  |
 | P2 | complete | S2, S3, S4 | VC3 | 运行时规则、薄壳与恢复提示 | 2026-12-02T19:34:48Z |  |
 | P3 | in_progress | S15, S16, S6, S17, S18, S19 | VC2, VC5 | 门失败 [next] 与三类自愈命令 | 2026-12-02T19:35:33Z |  |
-| P4 | in_progress | S20, S21, S9 | VC6 | 汇报提示节流与 tier 原子迁移 | 2026-12-02T19:42:41Z |  |
+| P4 | complete | S20, S21, S9 | VC6 | 汇报提示节流与 tier 原子迁移 | 2026-12-02T19:42:41Z |  |
 | P5 | pending | S22, S23, S24, S25, S26, S27 | VC1, VC6, VC7 | selftest、回归与部署位验证 |  |  |
 
 ## R→VC 映射
@@ -207,10 +207,10 @@ schema_version: 1
 | S16 | [P3] sync-todos 失败出口 [next] | general-coder | sync-todos.sh | final FAIL→[next];lock PASS→无 | 10min | 1f/24l/10min | 无 | - | done |
 | S17 | [P3] migrate-builtin 存量迁移 | Code Assistant | planctl.py | 补种后内置门PASS;幂等 | 15min | 1f/70l/15min | 无 | - | done |
 | S18 | [P3] repair-tier 档位自愈 | Code Assistant | planctl.py | 错配修复后 tier 门PASS;幂等 | 15min | 1f/60l/15min | 无 | - | done |
-| S19 | [P3] phase-done --auto-sidecar | Code Assistant | planctl.py | 缺B10/B11幂等补齐后可翻转 | 10min | 1f/30l/10min | 无 | - | pending |
+| S19 | [P3] phase-done --auto-sidecar | Code Assistant | planctl.py | 缺B10/B11幂等补齐后可翻转 | 10min | 1f/30l/10min | 无 | - | done |
 
 ### Phase 4: 汇报提示节流与 tier 原子迁移
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-02T19:42:41Z
 - **Executor:** Code Assistant
 - **R 锚定**：R1

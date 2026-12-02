@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T18:43:26Z",
-  "updated_at": "2026-12-02T19:42:43Z",
+  "updated_at": "2026-12-02T19:49:35Z",
   "requirements": [
     {
       "id": "R1",
@@ -192,7 +192,7 @@
     {
       "id": "P4",
       "name": "汇报提示节流与 tier 原子迁移",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S20",
         "S21",
@@ -2786,6 +2786,12 @@
       "phase": "P4",
       "text": "[recheck] P4 已验证：bash -n rc=0、文案 3 处、节流同 hash 抑制/变更恢复（实弹夹具）；S9 为核验项（tier-upgrade-lib 已含迁移+清锁+自动补偿）",
       "at": "2026-12-02T20:12:00Z"
+    },
+    {
+      "id": "ACT-RC-P3",
+      "phase": "P3",
+      "text": "[recheck] P3 已验证：四门 [next] 出口实弹（attest/tier/sync-todos/check-complete FAIL→[next] 且 PASS 静默）；migrate-builtin/repair-tier/--auto-sidecar 幂等实弹（TR-S1718）；check-complete 实弹输出 [next] 补齐 P1/B1",
+      "at": "2026-12-02T20:20:00Z"
     }
   ],
   "s_units": [
@@ -2966,7 +2972,7 @@
       "verify": "缺B10/B11幂等补齐后可翻转",
       "granularity": "1f/30l/10min",
       "duration": "10min",
-      "status": "pending",
+      "status": "done",
       "actions": "",
       "parallel": "",
       "escort_skills": []
