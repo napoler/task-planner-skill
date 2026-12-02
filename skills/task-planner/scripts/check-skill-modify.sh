@@ -48,6 +48,14 @@ GT="$(git -C "$_DEPLOY" rev-parse --git-common-dir 2>/dev/null)"
 [ -n "$GT" ] && [ -d "$GT" ] && GT="$(cd "$GT" && pwd)"
 [ -n "$GT" ] && GTROOT="$(cd "$(dirname "$GT")" 2>/dev/null && pwd)"
 PLAN_FILE=""
+PLAN_STATE=""
+# [2026-12-03 task-read-delegation-20261203-rc] 注入点：显式指定计划目录（行为夹具/CI 用），
+#   跳过活跃计划解析；不改变正常运行时的解析语义。
+if [ -n "${TASK_PLANNER_SKILL_MODIFY_PLAN_DIR:-}" ]; then
+  PLAN_FILE="$TASK_PLANNER_SKILL_MODIFY_PLAN_DIR/task_plan.md"
+  PLAN_STATE="$TASK_PLANNER_SKILL_MODIFY_PLAN_DIR/plan-state.json"
+fi
+if [ -z "$PLAN_FILE" ]; then
 for _ROOT in "${REPO_ROOT:-}" "${GTROOT:-}" "$PWD"; do
   [ -n "${_ROOT:-}" ] || continue
   _PF="$(bash "$SKILL_ROOT/resolve-plan-dir.sh" "$_ROOT" "$SID" 2>/dev/null || true)"
@@ -67,15 +75,65 @@ for _ROOT in "${REPO_ROOT:-}" "${GTROOT:-}" "$PWD"; do
       continue ;;
   esac
 done
+fi
+[ -n "$PLAN_FILE" ] && [ -z "$PLAN_STATE" ] && PLAN_STATE="$(dirname "$PLAN_FILE")/plan-state.json"
 
-# ③ 授权判定: 计划「执行范围限制」段反引号 token, target 含任一 token 子串 → 已授权
-if [ -n "$PLAN_FILE" ]; then
+# ③ 授权判定（2026-12-03 task-read-delegation-20261203-rc 修复）
+#   What: 优先读权威源 plan-state.json 的 scope_boundary.include + scope_limits[].allow，
+#         支持 glob（* / **）与仓库相对路径；读到为空才回退旧 render 视图反引号 token。
+#   Why : 旧实现只解析 render 派生视图 task_plan.md 的「执行范围限制」段反引号 token，
+#         而 renderer 输出的 include 单元格不带反引号 → 授权恒为空，enforce 档全拦、
+#         warn 档永远告警（判例 task-read-delegation-20261203 实测 9 次写入全 warn）。
+if [ -n "$PLAN_STATE" ] && [ -f "$PLAN_STATE" ] && command -v python3 >/dev/null 2>&1; then
+  AUTH="$(python3 - "$PLAN_STATE" <<'PYAUTH'
+import json, sys
+try:
+    d = json.load(open(sys.argv[1], encoding="utf-8"))
+except Exception:
+    raise SystemExit(0)
+out = []
+sb = d.get("scope_boundary") or {}
+if isinstance(sb, dict) and sb.get("enabled", True):
+    out += [str(x) for x in (sb.get("include") or [])]
+for it in (d.get("scope_limits") or []):
+    if isinstance(it, dict):
+        out += [str(x) for x in (it.get("allow") or [])]
+seen = set()
+for x in out:
+    x = x.strip()
+    if x and x not in seen:
+        seen.add(x)
+        print(x)
+PYAUTH
+)"
+else
+  AUTH=""
+fi
+# legacy 回退（旧计划无 plan-state 或未登记 scope）：沿用 render 反引号 token
+if [ -z "$AUTH" ] && [ -n "$PLAN_FILE" ] && [ -f "$PLAN_FILE" ]; then
   AUTH="$(awk '/^## .*执行范围限制/{f=1; next} /^## /{f=0} f' "$PLAN_FILE" 2>/dev/null | grep -oE '`[^`]+`' | tr -d '`')"
-  if [ -n "$AUTH" ]; then
-    while IFS= read -r tok; do
-      [ -n "$tok" ] && case "$T" in *"$tok"*) exit 0 ;; esac
-    done <<< "$AUTH"
+fi
+if [ -n "$AUTH" ]; then
+  RT="$T"
+  if [ -n "${REPO_ROOT:-}" ]; then
+    case "$T" in "$REPO_ROOT"/*) RT="${T#"$REPO_ROOT"/}" ;; esac
   fi
+  while IFS= read -r tok; do
+    [ -n "$tok" ] || continue
+    case "$tok" in
+      *'*')
+        case "$T"  in $tok) exit 0 ;; esac
+        case "$RT" in $tok) exit 0 ;; esac
+        # REPO_ROOT 计算口径可能比真实仓根少一层（历史实现），故再按「任意前缀 + token」匹配一次
+        case "$T"  in */$tok) exit 0 ;; esac
+        if [ -n "${REPO_ROOT:-}" ]; then case "$T" in "$REPO_ROOT"/$tok) exit 0 ;; esac; fi
+        ;;
+      *)
+        case "$T"  in *"$tok"*) exit 0 ;; esac
+        case "$RT" in *"$tok"*) exit 0 ;; esac
+        ;;
+    esac
+  done <<< "$AUTH"
 fi
 
 # ④ 分档处置: env > config 默认 > warn
