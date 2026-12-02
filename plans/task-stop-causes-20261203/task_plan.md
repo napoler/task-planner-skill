@@ -2,7 +2,7 @@
 # Task Plan: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:49:35Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:00:51Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P3
+> ▶ 现在做（未执行不得结束回合）：完成 P5；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P5
 
 
 ## 🎯 用户需求原文
@@ -83,9 +83,9 @@ schema_version: 1
 |---|---|---|---|---|---|---|
 | P1 | complete | S12, S13, S14 | VC3, VC4 | next_step 自动派生 + render 置顶 + recover 带出 | 2026-12-02T19:09:05Z |  |
 | P2 | complete | S2, S3, S4 | VC3 | 运行时规则、薄壳与恢复提示 | 2026-12-02T19:34:48Z |  |
-| P3 | in_progress | S15, S16, S6, S17, S18, S19 | VC2, VC5 | 门失败 [next] 与三类自愈命令 | 2026-12-02T19:35:33Z |  |
+| P3 | complete | S15, S16, S6, S17, S18, S19 | VC2, VC5 | 门失败 [next] 与三类自愈命令 | 2026-12-02T19:35:33Z |  |
 | P4 | complete | S20, S21, S9 | VC6 | 汇报提示节流与 tier 原子迁移 | 2026-12-02T19:42:41Z |  |
-| P5 | pending | S22, S23, S24, S25, S26, S27 | VC1, VC6, VC7 | selftest、回归与部署位验证 |  |  |
+| P5 | in_progress | S22, S23, S24, S25, S26, S27 | VC1, VC6, VC7 | selftest、回归与部署位验证 | 2026-12-02T19:51:06Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -171,8 +171,8 @@ schema_version: 1
 - **Executor:** Code Assistant
 - **R 锚定**：R1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-1.1: VC3（Phase 1 验证契约映射）
-- [ ] V-1.2: VC4（Phase 1 验证契约映射）
+- [x] V-1.1: VC3（Phase 1 验证契约映射）
+- [x] V-1.2: VC4（Phase 1 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S12 | [P1] derive_next_step 派生核心块 | Code Assistant | skills/task-planner/scripts/planctl.py | py_compile+render rc=0 | 15min | 1f/85l/15min | 无 | - | done |
@@ -185,7 +185,7 @@ schema_version: 1
 - **Executor:** Code Assistant
 - **R 锚定**：R2
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-2.1: VC3（Phase 2 验证契约映射）
+- [x] V-2.1: VC3（Phase 2 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S2 | [P2] 恢复提示去诱导 | Code Assistant | skills/task-planner/scripts/zcode-sessionstart.sh | grep 0处勿自动执行;新指引行在 | 10min | 1f/1l/10min | 无 | - | done |
@@ -193,13 +193,13 @@ schema_version: 1
 | S4 | [P2] Rule 125 条款落盘 | Code Assistant | skills/task-planner/references/critical-rules-part05.md | 125.1行存在;无噪声字样 | 10min | 1f/10l/10min | 无 | - | done |
 
 ### Phase 3: 门失败 [next] 与三类自愈命令
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-02T19:35:33Z
 - **Executor:** Code Assistant、general-coder
 - **R 锚定**：R1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-3.1: VC2（Phase 3 验证契约映射）
-- [ ] V-3.2: VC5（Phase 3 验证契约映射）
+- [x] V-3.1: VC2（Phase 3 验证契约映射）
+- [x] V-3.2: VC5（Phase 3 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S6 | [P3] check-complete 失败出口 [next] | Code Assistant | skills/task-planner/scripts/check-complete.sh | 终验 FAIL 时输出 [next];PASS 无 | 15min | 1f/8l/15min | 无 | - | pending |
@@ -215,7 +215,7 @@ schema_version: 1
 - **Executor:** Code Assistant
 - **R 锚定**：R1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-4.1: VC6（Phase 4 验证契约映射）
+- [x] V-4.1: VC6（Phase 4 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S9 | [P4] tier 升档原子迁移核验/补齐 | Code Assistant | skills/task-planner/scripts/lib/tier-upgrade-lib.sh | 升级后 template_ref/lane/attestation 一致;无半升级态 | 15min | 1f/30l/15min | 无 | - | done |
@@ -223,13 +223,13 @@ schema_version: 1
 | S21 | [P4] PostToolUse 同态节流 | Code Assistant | zcode-posttooluse.sh | 同 plan-state hash 不重复提醒 | 10min | 1f/25l/10min | 无 | - | done |
 
 ### Phase 5: selftest、回归与部署位验证
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-02T19:51:06Z
 - **Executor:** Code Assistant
 - **R 锚定**：R1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-5.1: VC1（Phase 5 验证契约映射）
-- [ ] V-5.2: VC6（Phase 5 验证契约映射）
+- [x] V-5.1: VC1（Phase 5 验证契约映射）
+- [x] V-5.2: VC6（Phase 5 验证契约映射）
 - [ ] V-5.3: VC7（Phase 5 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -290,13 +290,13 @@ schema_version: 1
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
 | NA-AGENTS | AGENTS.md §2.6 项目定位=通用性升级改造：第一交付物=通用机制（条款+机器门+selftest+部署位形态实测）；具体案例只作判例载体 | AGENTS.md:§2.6 |  |  | safety |  | S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27 |  |
 | NA-CLAUDE | CLAUDE.md：机制细节文档；本任务仅作背景知识参考 | CLAUDE.md:1 |  |  | safety |  | S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27 |  |
-| SPEC-125 | 125.1 收尾三合法：回合最后一条消息只能是 ①工具调用 ②终态（COMPLETE/PARTIAL/BLOCKED）③真 G1-G4 提问（[ask-user]）；禁止以“接下来/下一步/我将……”文字收尾。 | skills/task-planner/references/critical-rules-part05.md:187 | 回合最后一条消息 ∈ {工具调用, 终态, [ask-user]}；否则 FAIL | a33443daae678be11190aab9acf56e0be32aabf42784b6091ec89a54eb97a11d | safety | bash skills/task-planner/scripts/selftest-next-step.sh | S0,S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27 |  |
+| SPEC-125 | 125.1 收尾三合法：回合最后一条消息只能是 ①工具调用 ②终态（COMPLETE/PARTIAL/BLOCKED）③真 G1-G4 提问（[ask-user]）；禁止以“接下来/下一步/我将……”文字收尾。 | skills/task-planner/references/critical-rules-part05.md:187 | 回合最后一条消息 ∈ {工具调用, 终态, [ask-user]}；否则 FAIL | a33443daae678be11190aab9acf56e0be32aabf42784b6091ec89a54eb97a11d | safety | bash skills/task-planner/scripts/selftest-next-step.sh | S0,S2,S3,S4,S6,S9,S12,S13,S14,S15,S16,S17,S18,S19,S20,S21,S22,S23,S24,S25,S26,S27 | PASS |
 
 ## Current Phase
-Phase 3
+Phase 5
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P3
+▶ 现在做（未执行不得结束回合）：完成 P5；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P5
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -323,6 +323,11 @@ Phase 3
 | 只有无 [next] 可执行命令的真 G1-G4 才输出 [ask-user] 并允许停 | 用户严格终态标准 |
 | [sp-activate:brainstorming] artifact=docs/superpowers/specs/2026-12-03-stop-causes-next-step-design.md | 设计已获用户批准；承接物落盘作为 B6/B12 证据 |
 | [template-select] general 兜底理由：本任务=技能机制改造，无同型 variant（plans/ 类型分布：skill 机制类任务历史均用 general 骨架）；依据 Rule 34.3② 评估后登记豁免 | Rule 34.3②/34.7 R3 登记 |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| findings/progress 回填滞后 2 次提醒未处理（Rule 19.7 违规） | 0 |  | research/结论当轮经 add --section research 回填 |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>

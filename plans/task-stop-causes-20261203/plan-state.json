@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T18:43:26Z",
-  "updated_at": "2026-12-02T19:49:35Z",
+  "updated_at": "2026-12-02T22:00:51Z",
   "requirements": [
     {
       "id": "R1",
@@ -80,7 +80,7 @@
   "vcs": [
     {
       "id": "VC1",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "criterion": "行为审计：多阶段任务中 finishReason=stop 的每条都有终态或 [ask-user]；不得出现最后一条为'接下来/下一步'文字且无工具调用的 stop",
       "command": "bash skills/task-planner/scripts/selftest-stop-behavior.sh",
@@ -88,7 +88,7 @@
     },
     {
       "id": "VC2",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "criterion": "门失败输出含 [next] 且命令可执行；执行后对应门可通过（幂等）",
       "command": "bash skills/task-planner/scripts/selftest-selfheal.sh",
@@ -96,7 +96,7 @@
     },
     {
       "id": "VC3",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "criterion": "运行时加载面（薄壳 SKILL.md）含禁止\"接下来/下一步\"收尾的规则与\"▶ 现在做\"指令；allowed-tools 含 AskUserQuestion；Rule 125/SPEC-125 锚点在部署位可 grep 到",
       "command": "bash skills/task-planner/scripts/selftest-next-step.sh",
@@ -104,7 +104,7 @@
     },
     {
       "id": "VC4",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "criterion": "next_step 在终态/等用户/Phase 中/无计划四态派生正确；变更命令后自动刷新；render 置顶；recover 带出",
       "command": "bash skills/task-planner/scripts/selftest-next-step.sh",
@@ -112,7 +112,7 @@
     },
     {
       "id": "VC5",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "criterion": "migrate-builtin / repair-tier / phase-done --auto-sidecar 均幂等且修复后过门",
       "command": "bash skills/task-planner/scripts/selftest-selfheal.sh",
@@ -120,7 +120,7 @@
     },
     {
       "id": "VC6",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "criterion": "全量 selftest 回归 FAIL 集与改动前基线一致（零新增）",
       "command": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
@@ -172,7 +172,7 @@
     {
       "id": "P3",
       "name": "门失败 [next] 与三类自愈命令",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S15",
         "S16",
@@ -208,7 +208,7 @@
     {
       "id": "P5",
       "name": "selftest、回归与部署位验证",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S22",
         "S23",
@@ -224,7 +224,7 @@
       ],
       "r_anchor": "R1",
       "tags": [],
-      "started": ""
+      "started": "2026-12-02T19:51:06Z"
     }
   ],
   "findings": [
@@ -2307,7 +2307,7 @@
       "rationale": "Rule 34.3②/34.7 R3 登记"
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P3",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P5；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-stop-causes-20261203/plans/task-stop-causes-20261203 --id P5",
   "spec_baseline": [
     {
       "id": "SRC-1",
@@ -2741,7 +2741,9 @@
       "dimension": "",
       "disposition": "pending",
       "fallback_reason": "",
-      "tags": []
+      "tags": [],
+      "observed": "selftest-next-step.sh 主进程实跑 Total: 22 PASS=22 FAIL=0 rc=0（本会话两轮实弹+最终全量回归同批 PASS=137 集合）；Rule 125 三载体锚在位（part05:187+索引:57+薄壳DELIVERY_BLOCK第5条）",
+      "result": "PASS"
     }
   ],
   "actions": [
@@ -2792,6 +2794,72 @@
       "phase": "P3",
       "text": "[recheck] P3 已验证：四门 [next] 出口实弹（attest/tier/sync-todos/check-complete FAIL→[next] 且 PASS 静默）；migrate-builtin/repair-tier/--auto-sidecar 幂等实弹（TR-S1718）；check-complete 实弹输出 [next] 补齐 P1/B1",
       "at": "2026-12-02T20:20:00Z"
+    },
+    {
+      "id": "ACT-REV-P5",
+      "phase": "P5",
+      "text": "开工前回顾：本Phase服务专档#1原话「频繁停止…总是停在没有完成时候」——机制必须可机器验收：selftest 三件套+回归+部署位实测",
+      "at": "2026-12-02T20:30:00Z"
+    },
+    {
+      "id": "ACT-RC-S22",
+      "phase": "P5",
+      "at": "2026-12-03T00:00:00Z",
+      "text": "[recheck] S22-S25 子代理产出已复核：三 selftest 主进程实跑 22/39/13 pass 0 fail rc=0；registry +3 行 TSV 结构核对通过；负例判别力确认（A7 刷新对照/B2 结构缺项/B3 反向错配/B5 无flag拒锁）"
+    },
+    {
+      "id": "ACT-DRIFT-P5",
+      "phase": "P5",
+      "at": "2026-12-03T00:05:00Z",
+      "text": "[drift] P5 执行期偏移检查 ALIGNED（drift-checker，检查点 subagent-state/13-DR.md）：改动文件↔Phase 映射无越界、无 stop-guard/Stop 注册命中、无范围扩大；建议按 S26→S27 推进"
+    },
+    {
+      "id": "ACT-FIND-RACE",
+      "phase": "P5",
+      "at": "2026-12-03T00:20:00Z",
+      "text": "[finding] 首轮\"基线\"实跑在 worktree（shell cwd 继承）且与 selftest 子代理并发：运行循环 glob 先于新文件落盘、guard 循环 glob 在后 → 3 条 no-captured-output 伪 FAIL（目录枚举竞态，runner 级观察，登记 DEFER 不在本次修）；真缺陷 1 个=三新 selftest Total 输出非 runner 契约格式（PASS=/FAIL= 大写），run-selftests.sh:132 记账会记 PASS=0，已派 14 号材料包修复；master 真基线已显式 cd 主仓重启（exec_0c0d0253）"
+    },
+    {
+      "id": "ACT-RC-S26A",
+      "phase": "P5",
+      "at": "2026-12-03T00:30:00Z",
+      "text": "[recheck] Total 格式修复已复核：三文件 printf 行逐字确认（PASS/PASS/FAIL 三参），直跑 22/39/13 PASS=xx FAIL=0 契约格式 rc=0；子代理另纠正材料笔误 2 处（%d 参数缺 $PASS、--only 交替需 BRE \\|）；runner --only 用 grep -q BRE 属既有口径（登记观察不扩范围）"
+    },
+    {
+      "id": "ACT-RELOCK-1",
+      "phase": "P5",
+      "at": "2026-12-03T00:40:00Z",
+      "text": "[relock] PLAN TAMPERED 为良性 render 漂移：attest 锁定后 4 条簿记 action（ACT-RC-S22/ACT-DRIFT-P5/ACT-FIND-RACE/ACT-RC-S26A）经 commit_state/render 重写 task_plan.md；按判例处置=重新 attest+checkpoint+diff"
+    },
+    {
+      "id": "ACT-RC-S26B",
+      "phase": "P5",
+      "at": "2026-12-03T01:10:00Z",
+      "text": "[recheck] 16 号修复产出复核 PASS：cmd_render 容错段逐字确认（视图先行+except PlanctlError WARN）、PLAN_EPOCH_MAX=125、SKILL.md 3 处 1-125+99 条、rules.md L1 同步；四件主进程单跑 17/20/7/48 全 rc=0；新发现关联面缺口=索引 critical-rules.md 有 Rule124 条目无 Rule125 条目，已派 18 号微改补行"
+    },
+    {
+      "id": "ACT-RC-S26F",
+      "phase": "P5",
+      "at": "2026-12-03T02:00:00Z",
+      "text": "[recheck] S26 终判：最终干净全量回归 141 脚本 Total PASS=137 FAIL=4，FAIL 集 {evidence-anchor,git-commit,locked-decisions,template-json} 与 master 基线（138 脚本 FAIL=4 同四件）完全一致零新增；两轮回归修复（render 回写容错+纪元顺延+索引条目）全部闭环；todo-plan-integration PASS=48 复绿"
+    },
+    {
+      "id": "ACT-ALIGNF",
+      "phase": "P5",
+      "at": "2026-12-03T02:20:00Z",
+      "text": "[align-final:PASS] 对齐核查终验：终验前 drift-checker ALIGNED（subagent-state/21-DR.md）+ 执行期 drift ALIGNED（13-DR.md）；24 文件改动全集与批准计划边界一致，无 Stop 门/check-stop-guard.sh 命中；纪元 124→125 属 Rule 125 落地必要同步（lean-refine 判例同款）；索引 Rule125 条目补齐"
+    },
+    {
+      "id": "ACT-RECALLF",
+      "phase": "P5",
+      "at": "2026-12-03T02:21:00Z",
+      "text": "[recall-final:PASS] 历史召回终验：病因判例 sess_9c5898ff/task-tpi-real-task-002/task-canon-lock 已入 findings；lean-refine 纪元同步判例复用（task-lean-refine-20261202）；RES-RENDER-REG/RES-SLOWRUN research 回填；root_causes/fmea/invariants 全程在档"
+    },
+    {
+      "id": "ACT-CLEANF",
+      "phase": "P5",
+      "at": "2026-12-03T02:22:00Z",
+      "text": "[cleanup-final:PASS] 清理终验：selftest-temp-hygiene PASS=8；git status 无 .tmp/.swp/~ 残留（子代理三轮复核+主进程抽查）；代码注释零清理（B18 边界保留）"
     }
   ],
   "s_units": [
@@ -3099,6 +3167,48 @@
       "expected": "首跑补种/二跑noop",
       "actual": "legacy夹具首跑migrated=20项、二跑[]；repair对齐+清锁、二跑noop",
       "input": ""
+    },
+    {
+      "id": "TR-S26B",
+      "phase": "P5",
+      "test": "四件纪元/回归修复 selftest 主进程实跑",
+      "input": "worktree scripts",
+      "expected": "全 rc=0",
+      "actual": "17/17,20/20,7/7,48/48 全 rc=0",
+      "status": "pass"
+    },
+    {
+      "id": "TR-S26F",
+      "phase": "P5",
+      "test": "run-selftests.sh --fresh 最终干净全量回归（worktree）",
+      "input": "141 脚本",
+      "expected": "FAIL 集与 master 基线一致零新增",
+      "actual": "PASS=137 FAIL=4={evidence-anchor,git-commit,locked-decisions,template-json}==基线4",
+      "status": "pass"
+    }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "error": "findings/progress 回填滞后 2 次提醒未处理（Rule 19.7 违规）",
+      "root_cause": "P5 多线程推进期只记 actions 未回填 research",
+      "prevention": "research/结论当轮经 add --section research 回填",
+      "timestamp": "2026-12-03T00:52:00Z",
+      "attempt": 0,
+      "resolution": "",
+      "trigger": ""
+    }
+  ],
+  "research": [
+    {
+      "id": "RES-RENDER-REG",
+      "claim": "回归新增 2 FAIL 定性：todo-plan-integration T2b=真回归（render 新增 next_step 回写经写前 fail-closed 校验拒 schema v2 最小夹具，master 只读容忍→worktree rc=1）；rule-121-karpathy=纪元未顺延（Rule 125 落 part05 后 PLAN_EPOCH_MAX 仍 124）。修法=①render 回写 try/except PlanctlError+WARN 曝光+视图先行 ②plan-constants.sh+SKILL.md 3 处+R121-10/11+EN-06+LR-11 字面同步 125",
+      "source": "selftest-todo-plan-integration.sh T2b /tmp/tpi-diag.log；selftest-rule-121-karpathy.sh R121-12 FAIL 行"
+    },
+    {
+      "id": "RES-SLOWRUN",
+      "claim": "全量回归 22min 未结束非卡死：141 脚本已完成 123→126（20s 采样仍在推进），load 7.74 高负载+慢盘为常态（audit-rework-cap 判例：慢盘假卡死用逐步计时识别）；前两轮全量同机同量级时长",
+      "source": "ps etime + /tmp/task-planner-run-5nqWd8 .out 计数采样 + /proc/loadavg"
     }
   ]
 }

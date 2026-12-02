@@ -2,7 +2,7 @@
 # Findings: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:49:35Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:00:51Z
 
 ## Requirements
 - 我发现最近经过更新后基于该项目推进任务期间 频繁在没有真正解决问题前就停止导致任务无法自主推进 总是停在没有完成时候
@@ -23,6 +23,8 @@
 | （本任务暂无知识对齐记录） |  |  |  |
 
 ## Research Findings
+- 回归新增 2 FAIL 定性：todo-plan-integration T2b=真回归（render 新增 next_step 回写经写前 fail-closed 校验拒 schema v2 最小夹具，master 只读容忍→worktree rc=1）；rule-121-karpathy=纪元未顺延（Rule 125 落 part05 后 PLAN_EPOCH_MAX 仍 124）。修法=①render 回写 try/except PlanctlError+WARN 曝光+视图先行 ②plan-constants.sh+SKILL.md 3 处+R121-10/11+EN-06+LR-11 字面同步 125 — selftest-todo-plan-integration.sh T2b /tmp/tpi-diag.log；selftest-rule-121-karpathy.sh R121-12 FAIL 行
+- 全量回归 22min 未结束非卡死：141 脚本已完成 123→126（20s 采样仍在推进），load 7.74 高负载+慢盘为常态（audit-rework-cap 判例：慢盘假卡死用逐步计时识别）；前两轮全量同机同量级时长 — ps etime + /tmp/task-planner-run-5nqWd8 .out 计数采样 + /proc/loadavg
 - [spec-scan] n=30 must=2 ref=28 at=2026-12-02T19:08:16Z — spec-scan
 - [rootcause-followup:PASS] 已定位两类停点根因（形态A=宣布下一步即收尾 / 形态B=门失败无下一步）；后续任务：①部署位薄壳与五位 verify 同步回归 ②Stop 控制链按用户裁决不在本任务范围，遗留独立议题 — plans/task-tpi-real-task-002-20261202/progress.md:65
 - [sp-os-receipt] brainstorming -> docs/superpowers/specs/2026-12-03-stop-causes-next-step-design.md（设计承接物；含两类停点病因与自愈方案） — docs/superpowers/specs/2026-12-03-stop-causes-next-step-design.md:1

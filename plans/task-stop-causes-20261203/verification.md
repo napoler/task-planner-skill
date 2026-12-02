@@ -2,7 +2,7 @@
 # Verification: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:49:35Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:00:51Z
 
 ## Goal (1 sentence)
 - 回合最后一条消息只能是工具调用、终态（COMPLETE/PARTIAL/BLOCKED）或真正的 G1-G4 提问；不再出现'接下来/下一步'文字收尾
@@ -14,12 +14,12 @@
 ## Verification Contract（VC 状态与判据）
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
-| VC1 | pending | 行为审计：多阶段任务中 finishReason=stop 的每条都有终态或 [ask-user]；不得出现最后一条为'接下来/下一步'文字且无工具调用的 stop | bash skills/task-planner/scripts/selftest-stop-behavior.sh |  |  |
-| VC2 | pending | 门失败输出含 [next] 且命令可执行；执行后对应门可通过（幂等） | bash skills/task-planner/scripts/selftest-selfheal.sh |  |  |
-| VC3 | pending | 运行时加载面（薄壳 SKILL.md）含禁止"接下来/下一步"收尾的规则与"▶ 现在做"指令；allowed-tools 含 AskUserQuestion；Rule 125/SPEC-125 锚点在部署位可 grep 到 | bash skills/task-planner/scripts/selftest-next-step.sh |  |  |
-| VC4 | pending | next_step 在终态/等用户/Phase 中/无计划四态派生正确；变更命令后自动刷新；render 置顶；recover 带出 | bash skills/task-planner/scripts/selftest-next-step.sh |  |  |
-| VC5 | pending | migrate-builtin / repair-tier / phase-done --auto-sidecar 均幂等且修复后过门 | bash skills/task-planner/scripts/selftest-selfheal.sh |  |  |
-| VC6 | pending | 全量 selftest 回归 FAIL 集与改动前基线一致（零新增） | bash skills/task-planner/scripts/run-selftests.sh --fresh |  |  |
+| VC1 | pass | 行为审计：多阶段任务中 finishReason=stop 的每条都有终态或 [ask-user]；不得出现最后一条为'接下来/下一步'文字且无工具调用的 stop | bash skills/task-planner/scripts/selftest-stop-behavior.sh |  |  |
+| VC2 | pass | 门失败输出含 [next] 且命令可执行；执行后对应门可通过（幂等） | bash skills/task-planner/scripts/selftest-selfheal.sh |  |  |
+| VC3 | pass | 运行时加载面（薄壳 SKILL.md）含禁止"接下来/下一步"收尾的规则与"▶ 现在做"指令；allowed-tools 含 AskUserQuestion；Rule 125/SPEC-125 锚点在部署位可 grep 到 | bash skills/task-planner/scripts/selftest-next-step.sh |  |  |
+| VC4 | pass | next_step 在终态/等用户/Phase 中/无计划四态派生正确；变更命令后自动刷新；render 置顶；recover 带出 | bash skills/task-planner/scripts/selftest-next-step.sh |  |  |
+| VC5 | pass | migrate-builtin / repair-tier / phase-done --auto-sidecar 均幂等且修复后过门 | bash skills/task-planner/scripts/selftest-selfheal.sh |  |  |
+| VC6 | pass | 全量 selftest 回归 FAIL 集与改动前基线一致（零新增） | bash skills/task-planner/scripts/run-selftests.sh --fresh |  |  |
 | VC7 | pending | 五个部署位 verify 对账 0 fail；部署位 Stop/规则形态与源码一致 | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
@@ -59,4 +59,4 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-125 | 回合最后一条消息 ∈ {工具调用, 终态, [ask-user]}；否则 FAIL | bash skills/task-planner/scripts/selftest-next-step.sh | 待终验 | skills/task-planner/references/critical-rules-part05.md:187 | 待终验 |
+| SPEC-125 | 回合最后一条消息 ∈ {工具调用, 终态, [ask-user]}；否则 FAIL | bash skills/task-planner/scripts/selftest-next-step.sh | selftest-next-step.sh 主进程实跑 Total: 22 PASS=22 FAIL=0 rc=0（本会话两轮实弹+最终全量回归同批 PASS=137 集合）；Rule 125 三载体锚在位（part05:187+索引:57+薄壳DELIVERY_BLOCK第5条） | skills/task-planner/references/critical-rules-part05.md:187 | PASS |
