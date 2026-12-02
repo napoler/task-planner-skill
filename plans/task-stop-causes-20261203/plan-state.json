@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T18:43:26Z",
-  "updated_at": "2026-12-02T22:04:03Z",
+  "updated_at": "2026-12-02T22:06:06Z",
   "requirements": [
     {
       "id": "R1",
@@ -2870,6 +2870,12 @@
       "phase": "P5",
       "at": "2026-12-03T02:22:00Z",
       "text": "[cleanup-final:PASS] 清理终验：selftest-temp-hygiene PASS=8；git status 无 .tmp/.swp/~ 残留（子代理三轮复核+主进程抽查）；代码注释零清理（B18 边界保留）"
+    },
+    {
+      "id": "ACT-JUDGE-MERGE",
+      "phase": "P5",
+      "at": "2026-12-03T02:40:00Z",
+      "text": "[judge] 合并前 diff 审计抓住 P0 级假交付：wt 全部提交只含 plans/，skills/ 机制改动 21 文件从未进提交（plan-commit 按 scope 只拣计划目录）；已用 plan-commit --path 显式提交 cb9cc494（21 文件），master...wt 净差异 43→64 文件；教训=合并合约③之前必须核对 master...wt 覆盖 skills 面，禁只看 git status"
     }
   ],
   "s_units": [

@@ -2,7 +2,7 @@
 # Progress: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:04:03Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T22:06:06Z
 
 ## Phase 状态
 | id | status | tags |
@@ -97,6 +97,7 @@
   - [align-final:PASS] 对齐核查终验：终验前 drift-checker ALIGNED（subagent-state/21-DR.md）+ 执行期 drift ALIGNED（13-DR.md）；24 文件改动全集与批准计划边界一致，无 Stop 门/check-stop-guard.sh 命中；纪元 124→125 属 Rule 125 落地必要同步（lean-refine 判例同款）；索引 Rule125 条目补齐
   - [recall-final:PASS] 历史召回终验：病因判例 sess_9c5898ff/task-tpi-real-task-002/task-canon-lock 已入 findings；lean-refine 纪元同步判例复用（task-lean-refine-20261202）；RES-RENDER-REG/RES-SLOWRUN research 回填；root_causes/fmea/invariants 全程在档
   - [cleanup-final:PASS] 清理终验：selftest-temp-hygiene PASS=8；git status 无 .tmp/.swp/~ 残留（子代理三轮复核+主进程抽查）；代码注释零清理（B18 边界保留）
+  - [judge] 合并前 diff 审计抓住 P0 级假交付：wt 全部提交只含 plans/，skills/ 机制改动 21 文件从未进提交（plan-commit 按 scope 只拣计划目录）；已用 plan-commit --path 显式提交 cb9cc494（21 文件），master...wt 净差异 43→64 文件；教训=合并合约③之前必须核对 master...wt 覆盖 skills 面，禁只看 git status
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
