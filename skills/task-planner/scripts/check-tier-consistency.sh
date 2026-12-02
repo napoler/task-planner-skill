@@ -59,6 +59,17 @@ if [ -z "$PLAN_DIR" ] || [ ! -d "$PLAN_DIR" ]; then
     printf '[tier-consistency] ERROR: plan-dir 缺失或非目录: %s\n' "${PLAN_DIR:-<empty>}" >&2
     exit 2
 fi
+# [2026-12-03 task-stop-causes-20261203] 失败出口输出可执行下一步（tier 反向错配时 [next] 给 repair-tier）；fail-open。
+_tp_tier_next() {
+  local _rc=$?
+  [ "$_rc" -ne 0 ] || return 0
+  [ -n "${PLAN_DIR:-}" ] && [ -d "$PLAN_DIR" ] || return 0
+  local _sd _nx
+  _sd="$(cd "$(dirname "$0")" && pwd)"
+  _nx="$(python3 "$_sd/planctl.py" recover --plan-dir "$PLAN_DIR" --fields next_step --max-lines 3 2>/dev/null | sed -n 's/^Next Step: //p' | head -n1)"
+  [ -n "$_nx" ] && echo "[next] $_nx" >&2
+}
+trap '_tp_tier_next' EXIT
 PLAN_FILE="$PLAN_DIR/task_plan.md"
 if [ ! -f "$PLAN_FILE" ]; then
     printf '[tier-consistency] ERROR: task_plan.md 缺失: %s\n' "$PLAN_FILE" >&2

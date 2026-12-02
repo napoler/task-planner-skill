@@ -55,8 +55,8 @@ model: opus
 | authority-ledger | 用户一手授权/禁令/裁决收录与检索（Rule 80.9-80.13） | `../authority-ledger/SKILL.md` |
 
 ## Critical Rules 指针（核心域）
-<!-- 纪元锚 1-124 宽容 -->
-Rules 1-124 全集索引：核心 26 条（全文见 `references/critical-rules-partNN.md`；`critical-rules.md` 为索引）；其余 98 条已按域迁至上表 12 卫星（含 Rule 103 双轮质检与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a
+<!-- 纪元锚 1-125 宽容 -->
+Rules 1-125 全集索引：核心 26 条（全文见 `references/critical-rules-partNN.md`；`critical-rules.md` 为索引）；其余 99 条已按域迁至上表 12 卫星（含 Rule 103 双轮质检与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a
 - **Rule 26 质量优先于速度**：6 类降质可观察触发+确定性惩罚（回炉→PARTIAL→BLOCKED），伪造证据无豁免
 - **Rule 51 需求覆盖与完成声称**：逐字锚+R→VC；未测试禁声称完成；51.14 档位自证
 - **Rule 62 四文件罗盘数据流转**：读写契约不可收窄+调研双落盘+kb 门控
@@ -88,7 +88,7 @@ Rules 1-124 全集索引：核心 26 条（全文见 `references/critical-rules-
 
 | 文档 | 触发 |
 |------|------|
-| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-124 全集索引；其余 98 条归 12 卫星） | 触发：查规则时 |
+| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-125 全集索引；其余 99 条归 12 卫星） | 触发：查规则时 |
 | `references/plan-workflow-details.md`（分卷索引；机器全文=`scripts/rules-lookup.sh path plan-workflow-details`） | 触发：查工作流 |
 | `completion-gate.md`、`goal-gate.md`、`todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：done/VC/Todo/Spec 时 |
 | `methodology.md`、`review-prohibitions.md`、`review-report-template.md`、`skill-step-baseline.md` | 触发：解构/审查/报告时 |

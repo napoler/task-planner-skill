@@ -89,13 +89,15 @@ else
     echo "  [diag] missing SEC105 OR anchor='Rule 35'/'100.6'"
 fi
 
-# EN-06: SKILL.md 含 `1-124` ≥3 处 且 discipline 路由行含 `,107`
+# EN-06: SKILL.md 含 `1-125` ≥3 处 且 discipline 路由行含 `,107`
+# [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延为 1-125
 # [2026-11-28 FIX-1（模式 A）] 纪元更新为 1-124（与 SKILL 当前索引对齐；Rule 122/123 顺延）。
-_en06_n="$(grep -c '1-124' "$SKILL_MD" 2>/dev/null)" || _en06_n=0
+_en06_n="$(grep -c '1-125' "$SKILL_MD" 2>/dev/null)" || _en06_n=0
+# [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
 if [ "$_en06_n" -ge 3 ] && grep -q ',107' "$SKILL_MD" 2>/dev/null; then
-    PASS=$((PASS+1)); echo "[PASS] EN-06 SKILL.md 含 '1-124' ≥3 处($_en06_n) 且含 ',107' 路由"
+    PASS=$((PASS+1)); echo "[PASS] EN-06 SKILL.md 含 '1-125' ≥3 处($_en06_n) 且含 ',107' 路由"
 else
-    FAIL=$((FAIL+1)); echo "[FAIL] EN-06 SKILL.md 含 '1-124' ≥3 处($_en06_n) 且含 ',107' 路由"
+    FAIL=$((FAIL+1)); echo "[FAIL] EN-06 SKILL.md 含 '1-125' ≥3 处($_en06_n) 且含 ',107' 路由"
     echo "  [diag] file=$SKILL_MD"
     grep -n ',107' "$SKILL_MD" 2>/dev/null | sed 's/^/  [diag] ,107 present: /' || echo "  [diag] ,107 not found"
 fi

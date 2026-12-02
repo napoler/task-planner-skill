@@ -242,6 +242,141 @@ def _builtin_evidence_status(doc: dict[str, Any], plan_dir: Path, phase_id: str 
     return status
 
 
+# ══════════════════════════════════════════════════════════════════════════
+# [2026-12-03 task-stop-causes-20261203] next_step 自动派生（可执行下一步）
+# What: 从 plan-state + 内置步骤证据实时派生“下一步”，写成可执行命令而不是散文；
+#       render 置顶、recover 带出、各门失败信息复用同一值。
+# Why: 判例 sess_9c5898ff——回合最后一条是“接下来我在 worktree 里直接实现……”，
+#      没有工具调用；计划里的 Next Step 以散文形式诱导模型把“宣布下一步”当成回合交付物。
+#      原行为=next_step 仅能手工 set，经常为空/过期；现改为派生，保证任何时刻都有命令。
+# ══════════════════════════════════════════════════════════════════════════
+
+NEXT_STEP_CONTINUE_PREFIX = "▶ 现在做（未执行不得结束回合）"
+NEXT_STEP_TERMINAL_PREFIX = "✅ 终态"
+NEXT_STEP_ASK_PREFIX = "❓ 等待用户决策（[ask-user]）"
+
+_BUILTIN_CMDS_CACHE: dict[str, str] | None = None
+
+
+def _builtin_commands() -> dict[str, str]:
+    """读取 config/builtin-steps.tsv 的 id → command_tmpl（缺失/损坏时返回空表，派生退化为文字提示）。"""
+    global _BUILTIN_CMDS_CACHE
+    if _BUILTIN_CMDS_CACHE is not None:
+        return _BUILTIN_CMDS_CACHE
+    cmds: dict[str, str] = {}
+    tsv = Path(__file__).resolve().parent.parent / "config" / "builtin-steps.tsv"
+    try:
+        for raw in tsv.read_text(encoding="utf-8").splitlines():
+            if not raw.strip() or raw.lstrip().startswith("#"):
+                continue
+            cols = raw.split("\t")
+            if len(cols) >= 6 and cols[0].strip():
+                cmds[cols[0].strip()] = cols[5].strip()
+    except OSError:
+        cmds = {}
+    _BUILTIN_CMDS_CACHE = cmds
+    return cmds
+
+
+def _fill_builtin_cmd(tmpl: str, plan_dir: Path, phase_id: str = "") -> str:
+    """把内置步骤命令模板里的占位符替换为当前计划可执行形态；注释型模板返回空串。"""
+    if not tmpl or tmpl.lstrip().startswith("#"):
+        return ""
+    repo_root = plan_dir.parent.parent if plan_dir.parent.name == "plans" else plan_dir.parent
+    # 注意：TSV 模板里写的是 `<skill>/scripts/planctl.py`，故 <skill> 必须解析到技能根目录
+    # （scripts/ 的上一级），否则会拼出 scripts/scripts/ 双层路径（首跑实测踩中）。
+    cmd = tmpl.replace("<skill>", str(Path(__file__).resolve().parent.parent))
+    cmd = cmd.replace("<plan-dir>", str(plan_dir))
+    cmd = cmd.replace("<repo-root>", str(repo_root))
+    cmd = cmd.replace("<S-unit或Phase>", phase_id or "当前Phase")
+    cmd = cmd.replace("<P>", phase_id or "当前Phase")
+    return cmd.strip()
+
+
+def _first_bad_step(doc: dict[str, Any], plan_dir: Path, ids: list[str],
+                    phase_id: str = "") -> tuple[str, str, str] | None:
+    """返回 (id, text, cmd) —— ids 中第一个证据缺失的步骤；全 ok 返回 None。"""
+    status = _builtin_evidence_status(doc, plan_dir, phase_id or None)
+    checks = {str(c.get("id")): c for c in _arr(doc, "template_checks") if isinstance(c, dict)}
+    cmds = _builtin_commands()
+    for sid in ids:
+        ok, _detail = status.get(sid, (False, ""))
+        if ok:
+            continue
+        text = str((checks.get(sid) or {}).get("text") or sid)
+        cmd = _fill_builtin_cmd(cmds.get(sid, ""), plan_dir, phase_id)
+        return sid, text, cmd
+    return None
+
+
+def derive_next_step(doc: dict[str, Any], plan_dir: Path) -> str:
+    """派生可执行下一步（唯一语义源）。返回完整展示串（含 ▶/✅/❓ 前缀）。
+
+    顺序：终态 → 等用户决策 → lock 内置步骤 → attest → 当前 Phase 步骤 → phase-done
+          → 下一 Phase → 终验步骤 → check-complete。
+    """
+    outcome = _obj(doc, "outcome")
+    result = str(outcome.get("result") or "").strip().upper()
+    if result in {"COMPLETE", "PARTIAL", "BLOCKED"}:
+        reason = str(outcome.get("blocked_reason") or outcome.get("reason") or "").strip()
+        tail = f"：{reason}" if reason else ""
+        return f"{NEXT_STEP_TERMINAL_PREFIX} {result}{tail}；可结束回合"
+
+    for d in _arr(doc, "decisions"):
+        if isinstance(d, dict) and d.get("blocking") and not d.get("confirmed"):
+            return (f"{NEXT_STEP_ASK_PREFIX}：{d.get('decision', '')}；"
+                    "其余步骤已完成，等你确认")
+
+    phases = _arr(doc, "phases")
+    active = next((p for p in phases if isinstance(p, dict) and p.get("status") == "in_progress"), None)
+    pending = next((p for p in phases if isinstance(p, dict) and p.get("status") == "pending"), None)
+    skill = Path(__file__).resolve().parent
+
+    # ① attest 前的 lock 步骤（有计划但尚未 attest）
+    lock_ids = ["S0", "B6", "B8", "B9", "B12", "B13", "B14", "B19"]
+    bad = _first_bad_step(doc, plan_dir, lock_ids)
+    if bad:
+        sid, text, cmd = bad
+        if cmd:
+            return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐 {sid}「{text}」；命令：{cmd}"
+        return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐 {sid}「{text}」（按计划内 note 留痕）"
+    attestation = plan_dir / ".plan-attestation"
+    if not attestation.exists():
+        return (f"{NEXT_STEP_CONTINUE_PREFIX}：锁定计划；命令：bash "
+                f"{skill / 'attest-plan.sh'} --plan-dir {plan_dir}")
+
+    # ② 当前 Phase（无 in_progress 且有 pending → 先 phase-start）
+    if active is None and pending is not None:
+        pid = str(pending.get("id"))
+        return (f"{NEXT_STEP_CONTINUE_PREFIX}：启动 {pid}；命令：python3 {skill / 'planctl.py'} "
+                f"phase-start --plan-dir {plan_dir} --id {pid}")
+    if active is not None:
+        pid = str(active.get("id"))
+        bad = _first_bad_step(doc, plan_dir, ["R1", "B1", "B10", "B11"], pid)
+        if bad:
+            sid, text, cmd = bad
+            if cmd:
+                return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐 {pid}/{sid}「{text}」；命令：{cmd}"
+            return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐 {pid}/{sid}「{text}」（按计划内 note 留痕）"
+        return (f"{NEXT_STEP_CONTINUE_PREFIX}：完成 {pid}；命令：python3 {skill / 'planctl.py'} "
+                f"phase-done --plan-dir {plan_dir} --id {pid}")
+
+    # ③ 全部 Phase complete → 终验步骤
+    final_ids = ["B3", "B4", "B7", "B17", "B18", "B5", "B16", "B19F"]
+    bad = _first_bad_step(doc, plan_dir, final_ids)
+    if bad:
+        sid, text, cmd = bad
+        if cmd:
+            return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐终验 {sid}「{text}」；命令：{cmd}"
+        return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐终验 {sid}「{text}」（按计划内 note 留痕）"
+
+    if not phases:
+        return (f"{NEXT_STEP_CONTINUE_PREFIX}：补计划 phases；命令：python3 {skill / 'planctl.py'} "
+                f"add --plan-dir {plan_dir} --section phases --json '<PHASE_JSON>'")
+    return (f"{NEXT_STEP_CONTINUE_PREFIX}：终验；命令：bash "
+            f"{skill / 'check-complete.sh'} {plan_dir}")
+
+
 
 # ══════════════════════════════════════════════════════════════════════════
 # Rule 122 既定项不可篡改链（Locked-Decision Integrity Chain）
@@ -678,6 +813,9 @@ def commit_state(plan_dir: Path, doc: dict[str, Any], *, backup: bool = True,
     new_doc = copy.deepcopy(doc)
     if touch:
         new_doc["updated_at"] = now_iso()
+    # [2026-12-03 task-stop-causes-20261203] next_step 是派生视图，不靠手工维护：
+    # 任何状态变更都重算为可执行下一步，保证 render/recover/门失败信息拿到的是命令而非散文。
+    new_doc["next_step"] = derive_next_step(new_doc, plan_dir)
     errors = validate_state(new_doc)
     if errors:
         raise PlanctlError("写前 schema 校验失败，拒绝写入: " + " | ".join(errors[:6]))
@@ -1543,6 +1681,9 @@ def cmd_recover(args: argparse.Namespace) -> int:
     max_lines = max_lines_raw if isinstance(max_lines_raw, int) and max_lines_raw >= 2 else 150
 
     doc = read_state(plan_dir)
+    # [2026-12-03 task-stop-causes-20261203] 恢复包里的下一步必须是最新派生值：
+    # 压缩/恢复后模型先看到的就是这一行，不能是过期散文。
+    _derived_next = derive_next_step(doc, plan_dir)
 
     # ① 恢复纪律（固定头，不参与限幅）。保留旧版首行 [compact-recovery] 标记（hook/selftest 断言锚）。
     head = [
@@ -1559,7 +1700,7 @@ def cmd_recover(args: argparse.Namespace) -> int:
     if "phase" in fields:
         core.extend(_recover_phase_lines(doc.get("phases")))
     if "next_step" in fields:
-        core.append(f"Next Step: {_recover_flat(doc.get('next_step', doc.get('next')))}")
+        core.append(f"Next Step: {_derived_next}")
     if "git_baseline" in fields:
         core.extend(_recover_git_baseline_lines(plan_dir))
 
@@ -2725,6 +2866,29 @@ def cmd_phase_done(args: argparse.Namespace) -> int:
             print(f"planctl: [locked-gate] FAIL phase {args.id} stamp 后工作树有改动；"
                   "复核改动并重新 locked-stamp 后再 phase-done（Rule 122.3；rc=3）", file=sys.stderr)
             return 3
+    # [2026-12-03 task-stop-causes-20261203/S19] --auto-sidecar: 缺 B10/B11 侧车时幂等补齐
+    # 证据（git-baseline checkpoint/diff），避免“格式打转”死路。失败只打 stderr，不静默吞错，
+    # 随后仍走原 gate 校验（不改既有校验语义）。
+    if getattr(args, "auto_sidecar", False):
+        _gb_script = str(Path(__file__).resolve().parent / "git-baseline.sh")
+        _repo_root = str(plan.parent.parent if plan.parent.name == "plans" else plan.parent)
+        _phase_label = f"auto-sidecar-{args.id}"
+        for _gb_cmd in (
+            ["bash", _gb_script, "checkpoint", str(plan), "--label", _phase_label, "--repo", _repo_root],
+            ["bash", _gb_script, "diff", str(plan), "--repo", _repo_root],
+        ):
+            try:
+                _gb_r = subprocess.run(_gb_cmd, capture_output=True, text=True)
+                if _gb_r.returncode != 0:
+                    print(
+                        f"planctl: [auto-sidecar] WARN {' '.join(_gb_cmd)} rc={_gb_r.returncode}\n"
+                        f"{(_gb_r.stderr or _gb_r.stdout or '').strip()}",
+                        file=sys.stderr,
+                    )
+                elif _gb_r.stdout.strip():
+                    print(f"planctl: [auto-sidecar] {_gb_r.stdout.strip()}")
+            except Exception as _gb_exc:
+                print(f"planctl: [auto-sidecar] WARN {' '.join(_gb_cmd)} exc={_gb_exc}", file=sys.stderr)
     # [2026-12-02 task-todo-plan-integration] Phase 翻转前核对内置必选步骤（R1/B1/B10/B11）。
     _bstat = _builtin_evidence_status(doc, plan, args.id)
     _missing = []
@@ -3075,6 +3239,11 @@ def _render_task_plan(doc: dict[str, Any], tid: str, stamp: str, meta: str,
     ]
     if scope_line:
         header_lines.append(scope_line)
+    # [2026-12-03 task-stop-causes-20261203] 下一步置顶：模型读计划第一屏就看到可执行命令，
+    # 而不是把“Next Step 散文”复述成回合最后一条消息（判例 sess_9c5898ff）。
+    _next_step = str(doc.get("next_step") or "").strip()
+    if _next_step:
+        header_lines += [f"> {_next_step}", ""]
     header_lines.append("")
     lines: list[str] = header_lines + [
         # [2026-11-22 task-planctl-exec-surface-20261122] What: 补「🎯 用户需求原文」+R 行区块。
@@ -3689,6 +3858,17 @@ def cmd_render(args: argparse.Namespace) -> int:
     for name in VIEW_NAMES:
         atomic_write(plan / name, views[name])
         written.append(str(plan / name))
+    # [2026-12-03 task-stop-causes-20261203] 视图落盘后证据面才完整（progress.md 里的
+    # [recheck]/[recall-final] 等标记刚可见）。此时重算 next_step，若变化则回写权威源并重渲染
+    # task_plan.md，避免“下一步”滞后一轮、指回已完成的步骤。
+    _fresh_next = derive_next_step(doc, plan)
+    if _fresh_next != str(doc.get("next_step") or ""):
+        doc["next_step"] = _fresh_next
+        atomic_write(plan / "task_plan.md", _render_task_plan(doc, tid, stamp, meta, top_tags, idx))
+        try:
+            commit_state(plan, doc, backup=False, touch=False)
+        except PlanctlError as _e:
+            print(f"[render] WARN next_step 回写跳过（写前校验未过）: {_e}", file=sys.stderr)
     emit({"rendered": written, "updated_at": doc.get("updated_at", "")})
     return 0
 
@@ -4664,6 +4844,161 @@ def cmd_spec_scan(args: argparse.Namespace) -> int:
     return 0
 
 
+# ══════════════════════════════════════════════════════════════════════════
+# [2026-12-03 task-stop-causes-20261203 VC5] 存量计划幂等自愈子命令
+# What: migrate-builtin 补种缺失内置步骤；repair-tier 对齐 tier 身份（template_type/ref）。
+# Why: 判例专档 #1 — 存量计划缺 builtin_steps / tier 反向错配导致门失败后代理无可执行下一步而停摆；
+#      迁移而非 SKIP（D3），幂等可重入，修复后 commit+render 使派生视图与门证据一致。
+# ══════════════════════════════════════════════════════════════════════════
+
+def _render_self_via_subprocess(plan_dir: Path) -> None:
+    """子进程调自身 render --plan-dir，使派生视图与刚提交的权威源一致。
+
+    What: 用 sys.executable + 当前脚本路径调用 render，check=False 捕获输出避免污染 stdout。
+    Why: spec 要求 commit_state 后调 render（子进程调自身），复用 render 的完整派生逻辑而非内联复制。
+    """
+    subprocess.run(
+        [sys.executable, str(Path(__file__).resolve()), "render", "--plan-dir", str(plan_dir)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+
+def cmd_migrate_builtin(args: argparse.Namespace) -> int:
+    """补种存量计划缺失的 builtin_steps template_checks（幂等）。
+
+    What: 读取 plan-state，按 tier 选择应有内置步骤，缺失则追加 checked=false 条目并登记 decision。
+    Why: 旧计划在 builtin_steps 机制落地前创建，缺检查项导致门失败；迁移补种后可继续推进（D3）。
+    """
+    plan = check_plan_dir(args.plan_dir)
+    doc = read_state(plan)
+
+    # 1. 收集既有 builtin_steps id 集合。
+    existing_ids = {
+        str(c.get("id"))
+        for c in _arr(doc, "template_checks")
+        if isinstance(c, dict) and c.get("section") == "builtin_steps"
+    }
+
+    # 2. 解析 builtin-steps.tsv（跳过 # 行，制表符分列）。
+    steps = _load_builtin_steps()
+
+    # 3. tier 映射：standard/full→全部；mini→仅 lock/final；l0-lite/trivial→noop。
+    tier = str(doc.get("plan_tier") or "").strip().lower()
+    if tier in {"l0-lite", "trivial"}:
+        emit({"migrated": [], "noop": "l0-lite/trivial 零 attest 通道，无需迁移"})
+        return 0
+    if tier == "mini":
+        steps = [s for s in steps if s.get("gate") in {"lock", "final"}]
+    # standard/full/其他未识别档位：全部行（保守，宁多不少）。
+
+    # 4. 缺失 id → 追加检查项。
+    missing = [s for s in steps if str(s.get("id")) not in existing_ids]
+    if not missing:
+        emit({"migrated": [], "noop": True})
+        return 0
+
+    checks = _arr(doc, "template_checks")
+    migrated_ids: list[str] = []
+    for s in missing:
+        sid = str(s.get("id", "")).strip()
+        gate = str(s.get("gate", "")).strip()
+        group = str(s.get("group", "")).strip()
+        checks.append({
+            "id": sid,
+            "section": "builtin_steps",
+            "block": gate,
+            "text": str(s.get("title", "")).strip(),
+            "checked": False,
+            "note": str(s.get("note", "")).strip(),
+            "tags": ["builtin", f"gate:{gate}", f"group:{group}"],
+        })
+        migrated_ids.append(sid)
+    doc["template_checks"] = checks
+
+    # 5. 有补种 → 追加 decision；commit_state 后调 render；emit。
+    decisions = _arr(doc, "decisions")
+    decisions.append(normalize_entry("decisions", {
+        "id": "D-BUILTIN-MIGRATE",
+        "decision": f"[builtin-migrate] 已补种缺失内置步骤: {', '.join(migrated_ids)}",
+        "rationale": "存量计划迁移（迁移而非 SKIP，D3）",
+    }))
+    doc["decisions"] = decisions
+    commit_state(plan, doc)
+    _render_self_via_subprocess(plan)
+    emit({"migrated": migrated_ids})
+    return 0
+
+
+def cmd_repair_tier(args: argparse.Namespace) -> int:
+    """对齐 plan_tier 与 template_type/template_ref（幂等），消除半升级态。
+
+    What: 按 tier→身份映射比对并修正 template_type/template_ref；有旧 attestation 则清除并提示重锁。
+    Why: tier 反向错配会让门控走错分支或阻塞推进；修复后需重跑 attest 重锁保证身份一致。
+    """
+    plan = check_plan_dir(args.plan_dir)
+    doc = read_state(plan)
+
+    # 1. tier→身份映射。
+    tier = str(doc.get("plan_tier") or "").strip().lower()
+    mapping = {
+        "l0-lite": ("templates/json/l0-lite.template.json", "l0-lite"),
+        "mini": ("templates/json/mini-lite.template.json", "mini-lite"),
+        "standard": ("templates/json/task_plan.template.json", "general"),
+        "full": ("templates/json/task_plan.template.json", "general"),
+    }
+    target = mapping.get(tier)
+    if target is None:
+        emit({"repaired": None, "noop": True, "reason": f"unknown plan_tier={tier!r}"})
+        return 0
+    tpl_file, target_type = target
+    target_ref = f"skills/task-planner/{tpl_file}"
+
+    # 2. 比对；仅不一致才改。
+    old_type = doc.get("template_type")
+    old_ref = doc.get("template_ref")
+    changed = (old_type != target_type) or (old_ref != target_ref)
+    if not changed:
+        emit({"repaired": None, "noop": True})
+        return 0
+
+    doc["template_type"] = target_type
+    doc["template_ref"] = target_ref
+
+    # 3. 若存在 .plan-attestation → unlink 并注明。
+    attestation = plan / ".plan-attestation"
+    attestation_cleared = False
+    if attestation.exists():
+        attestation.unlink()
+        attestation_cleared = True
+
+    # 4. 有改动 → 追加 decision；commit+render+emit。
+    decisions = _arr(doc, "decisions")
+    old_label = f"template_type={old_type!r}, template_ref={old_ref!r}"
+    new_label = f"template_type={target_type!r}, template_ref={target_ref!r}"
+    rationale = "消除半升级态"
+    if attestation_cleared:
+        rationale += "；已清旧 attestation，须重跑 attest 重锁"
+    decisions.append(normalize_entry("decisions", {
+        "id": "D-REPAIR-TIER",
+        "decision": f"[repair-tier] 档位身份对齐: {old_label}→{new_label}",
+        "rationale": rationale,
+    }))
+    doc["decisions"] = decisions
+    commit_state(plan, doc)
+    _render_self_via_subprocess(plan)
+    emit({
+        "repaired": {
+            "plan_tier": tier,
+            "template_type": {"old": old_type, "new": target_type},
+            "template_ref": {"old": old_ref, "new": target_ref},
+            "attestation_cleared": attestation_cleared,
+        }
+    })
+    return 0
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # CLI
 # ─────────────────────────────────────────────────────────────────────────────
@@ -4789,6 +5124,8 @@ def build_parser() -> argparse.ArgumentParser:
 
     p = add_cmd("phase-done", "Phase → complete（Rule 122.3 台账非空时校验 locked-stamp）", cmd_phase_done)
     p.add_argument("--id", required=True)
+    p.add_argument("--auto-sidecar", action="store_true",
+                   help="缺 B10/B11 侧车时自动跑 git-baseline checkpoint/diff（幂等）")
 
     # ── Rule 122 既定项不可篡改链（task-canon-lock-option-legality-20261201）──
     p = add_cmd("locked-add", "登记既定项（invariants state=locked）", cmd_locked_add)
@@ -4943,6 +5280,12 @@ def build_parser() -> argparse.ArgumentParser:
     )
     p.add_argument("--path", required=True, help="要追加到 include 的路径/glob")
     p.add_argument("--reason", required=True, help="扩张理由（空则拒绝；须用户批准+Decisions 登记）")
+
+    # [2026-12-03 task-stop-causes-20261203 VC5] 存量计划幂等自愈子命令注册。
+    # What: migrate-builtin 补种缺失内置步骤；repair-tier 对齐 tier 身份。
+    # Why: 迁移而非 SKIP（D3），让门失败后有可执行自愈命令，减少无完成即停止。
+    add_cmd("migrate-builtin", "补种存量计划缺失的内置步骤（幂等）", cmd_migrate_builtin)
+    add_cmd("repair-tier", "对齐 plan_tier 与 template_type/template_ref（幂等）", cmd_repair_tier)
     return parser
 
 

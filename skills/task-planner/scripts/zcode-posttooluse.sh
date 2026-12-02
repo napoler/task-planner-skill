@@ -309,17 +309,34 @@ count=$(( count + 1 ))
 [ "$cd_findings" -gt 0 ] && cd_findings=$(( cd_findings - 1 ))
 [ "$cd_progress" -gt 0 ] && cd_progress=$(( cd_progress - 1 ))
 
+# [2026-12-03 task-stop-causes-20261203] 同态节流：同一 plan-state hash 的提醒只发一次，
+# 减少每次工具调用后的收尾点噪音（12-02 实测 PostToolUse 8s 超时 42 次/天）。
+_tp_ptu_suppress_repeat() {
+  local _hash _flag
+  _hash="$(sha256sum "$1" 2>/dev/null | awk '{print $1}')"; [ -n "$_hash" ] || return 1
+  _flag="/tmp/task-planner-ptu-${SID:-nosid}.hash"
+  if [ -f "$_flag" ] && [ "$(cat "$_flag" 2>/dev/null)" = "$_hash" ] && [ "$(stat -c %Y "$1" 2>/dev/null)" = "$(stat -c %Y "$1" 2>/dev/null)" ]; then
+    return 0
+  else
+    printf '%s' "$_hash" > "$_flag" 2>/dev/null || true
+    return 1
+  fi
+}
+
 # ─── 优先级 1：计划文档陈旧且不在冷却期 → 强制回写，随后进入冷却 ─────────────
 # [2026-09-04 Rule 19.6/19.7] 提醒文案改为三文件分流版本，治理"一切塞 task_plan"。
 age_min=$(( age / 60 ))
 if [ "$age" -ge "$(( plan_min * 60 ))" ] && [ "$cd_left" -eq 0 ]; then
-  echo "0 $(date +%s) $cooldown $cd_findings $cd_progress $f_last $p_last $f_miss $p_miss" > "$state"
-  emit "[plan-sync] ⏰ 计划文档已 ${age_min} 分钟未更新（阈值 ${plan_min} 分钟）: ${plan}
-回写分流（Rule 19.6/19.7；JSON 权威源，4 个 MD=render 派生视图禁手工 Edit）:
-1. 状态走 planctl：python3 ${SKILL_ROOT}/scripts/planctl.py phase-start|phase-done --id P<n>（Errors 一行摘要走 add --section errors）
-2. 调研与结论 → planctl add --section research|decisions；动作与测试 → add --section actions|test_results（细节禁塞 task_plan 视图）
-3. 变更后 python3 ${SKILL_ROOT}/scripts/planctl.py render 刷新派生视图 + TodoWrite / TaskUpdate 同步原生 Todo + bash ${SKILL_ROOT}/scripts/sync-todos.sh --index"
-  exit 0
+  _plan_state_file="$(dirname "$plan")/plan-state.json"
+  if ! _tp_ptu_suppress_repeat "$_plan_state_file"; then
+    echo "0 $(date +%s) $cooldown $cd_findings $cd_progress $f_last $p_last $f_miss $p_miss" > "$state"
+    emit "[plan-sync] ⏰ 计划文档已 ${age_min} 分钟未更新（阈值 ${plan_min} 分钟）: ${plan}
+下一步（先执行再做别的；未达终态不收尾，Rule 125）:
+1. 读 task_plan.md 顶部「▶ 现在做」并执行其命令（planctl add/set/phase-start/phase-done 后记得 render）
+2. 调研与动作留痕 → planctl add --section research|decisions|actions|test_results（findings/progress 为派生视图，随 render 刷新）
+3. 门/校验失败时：失败输出自带 [next] 命令，执行后重跑同一门即可"
+    exit 0
+  fi
 fi
 
 # [2026-09-04 Rule 19.7] findings.md / progress.md 路径 = 活跃 plan 同目录同名文件
@@ -349,10 +366,13 @@ if [ -n "$f_mt" ]; then
 立即把近 2 次查看/搜索/子代理返回的结论经 planctl add --section research 写入 plan-state.json（${findings_file} 为派生视图，随 render 刷新），再继续。"
       exit 0
     fi
-    echo "0 $(date +%s) $cd_left $cooldown $cd_progress $f_last $p_last $f_miss $p_miss" > "$state"
-    emit "[plan-compass] 🧭 findings.md 已 ${f_age_min} 分钟未更新（阈值 ${findings_n}）: ${findings_file}
-2-Action Rule（Rule 3/19.7）：把最近 2 次查看/搜索/子代理返回的结论摘要+证据路径经 planctl add --section research 写入（findings.md 为派生视图，随 render 刷新），再继续。"
-    exit 0
+    _plan_state_file="${plan_dir}/plan-state.json"
+    if ! _tp_ptu_suppress_repeat "$_plan_state_file"; then
+      echo "0 $(date +%s) $cd_left $cooldown $cd_progress $f_last $p_last $f_miss $p_miss" > "$state"
+      emit "[plan-compass] 🧭 findings.md 已 ${f_age_min} 分钟未更新（阈值 ${findings_n}）: ${findings_file}
+2-Action Rule（Rule 3/19.7）：把最近 2 次查看/搜索/子代理返回的结论摘要+证据路径经 planctl add --section research 写入（findings.md 为派生视图，随 render 刷新），再继续（Rule 125：未达终态不收尾）。"
+      exit 0
+    fi
   fi
 fi
 
@@ -377,10 +397,13 @@ if [ -n "$p_mt" ]; then
 立即把近 2 次关键动作/文件变更/测试结果经 planctl add --section actions|test_results 写入 plan-state.json（${progress_file} 为派生视图，随 render 刷新），再继续。"
       exit 0
     fi
-    echo "0 $(date +%s) $cd_left $cd_findings $cooldown $f_last $p_last $f_miss $p_miss" > "$state"
-    emit "[plan-compass] 🧭 progress.md 已 ${p_age_min} 分钟未更新（阈值 ${progress_n}）: ${progress_file}
-动作留痕（Rule 19.2/19.7）：把关键动作/文件变更/测试结果/错误经 planctl add --section actions|test_results|errors 写入后 render（progress.md 为派生视图），再继续。"
-    exit 0
+    _plan_state_file="${plan_dir}/plan-state.json"
+    if ! _tp_ptu_suppress_repeat "$_plan_state_file"; then
+      echo "0 $(date +%s) $cd_left $cd_findings $cooldown $f_last $p_last $f_miss $p_miss" > "$state"
+      emit "[plan-compass] 🧭 progress.md 已 ${p_age_min} 分钟未更新（阈值 ${progress_n}）: ${progress_file}
+动作留痕（Rule 19.2/19.7）：把关键动作/文件变更/测试结果/错误经 planctl add --section actions|test_results|errors 写入后 render（progress.md 为派生视图），再继续（Rule 125：未达终态不收尾）。"
+      exit 0
+    fi
   fi
 fi
 

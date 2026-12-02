@@ -372,6 +372,13 @@ EOF_RSP
             : "$_rsp_rc2"
         fi
     fi
+    # [2026-12-03 task-stop-causes-20261203] 失败出口输出可执行下一步：终验 FAIL 只报原因会让代理
+    # 以"失败说明"收尾（形态B判例 task-tpi-real-task-002 终验两次 rc=1 后停在 attest 未锁定）。
+    # 带 [next] 后代理可同回合自愈。fail-open：取不到下一步时静默跳过，不影响原 rc。
+    if [ "$_rsp_exit_rc" -ne 0 ] && [ -n "$_rsp_plan_dir" ]; then
+        _rsp_next="$(python3 "$_rsp_skill_root/scripts/planctl.py" recover --plan-dir "$_rsp_plan_dir" --fields next_step --max-lines 3 2>/dev/null | sed -n 's/^Next Step: //p' | head -n1)"
+        [ -n "$_rsp_next" ] && echo "[next] $_rsp_next" >&2
+    fi
     exit "$_rsp_exit_rc"
 }
 trap '_rsp_scan_on_exit' EXIT

@@ -71,6 +71,24 @@ resolve_plans_dir() {
 }
 PLANS_DIR="${PLANS_DIR:-$(resolve_plans_dir)}"
 
+# [2026-12-03 task-stop-causes-20261203] FAIL 出口兜底（配套下方 PYCHK 之后的规定插入块）：
+# What: 本脚本 set -euo pipefail，Python heredoc 以 rc=1 退出时会在执行到 PYCHK 后的插入块之前
+#       直接终止脚本 → 只剩失败说明无 [next]（形态 B；判例 task-tpi-real-task-002）。本 EXIT trap
+#       在 rc≠0 且处于 --check 模式时补发可执行下一步；rc=0（PASS）零输出。
+# Why:  用户 R1「没真正解决就停」；fail-open——recover/planctl 不可用时静默跳过，原退出码不变。
+_tp_sync_next() {
+  local _rc=$?
+  [ "$_rc" -ne 0 ] || return 0
+  [ -n "${CHECK_MODE:-}" ] || return 0
+  local _pd="$PLANS_DIR" _nx
+  [ -n "$_pd" ] && [ -d "$_pd" ] || return 0
+  [ -f "$_pd/plan-state.json" ] || _pd="$(ls -td "$_pd"/*/plan-state.json 2>/dev/null | head -1 | xargs -r dirname || true)"
+  [ -n "$_pd" ] && [ -f "$_pd/plan-state.json" ] || return 0
+  _nx="$(python3 "$SCRIPT_DIR/planctl.py" recover --plan-dir "$_pd" --fields next_step --max-lines 3 2>/dev/null | sed -n 's/^Next Step: //p' | head -n1 || true)"
+  [ -n "$_nx" ] && echo "[next] $_nx" >&2
+}
+trap '_tp_sync_next' EXIT
+
 # ─── Builtin step check (plan-state authority) ──────────────────────────────
 check_builtin_steps() {
     local target="$1" mode="$2" phase="${3:-}"
@@ -181,6 +199,12 @@ if missing:
     sys.exit(1)
 print(f'[sync-todos] PASS builtin step check mode={mode} plan={plan.name}')
 PYCHK
+  _st_rc=$?
+  if [ "$_st_rc" -ne 0 ]; then
+    _st_next="$(python3 "$SCRIPT_DIR/planctl.py" recover --plan-dir "$plan_dir" --fields next_step --max-lines 3 2>/dev/null | sed -n 's/^Next Step: //p' | head -n1)"
+    [ -n "$_st_next" ] && echo "[next] $_st_next" >&2
+    return "$_st_rc"
+  fi
 }
 
 # ─── Phase parser ───────────────────────────────────────────────────────────
