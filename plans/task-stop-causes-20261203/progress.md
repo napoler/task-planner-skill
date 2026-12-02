@@ -2,7 +2,7 @@
 # Progress: task-stop-causes-20261203
 
 - task_id: `task-stop-causes-20261203`
-- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:34:49Z
+- 时间: created_at=2026-12-02T18:43:26Z / updated_at=2026-12-02T19:35:15Z
 
 ## Phase 状态
 | id | status | tags |
@@ -45,6 +45,7 @@
 - **R 锚定**：R2
 - Actions taken:
   - [recheck] P2 改动已验证：恢复提示去诱导(grep 0)、薄壳 Rule125+AskUserQuestion(grep 3)、Rule125 条款(125.1 行在)；均子代理验收 3-4/4 PASS
+  - 开工前回顾：本Phase服务专档#2原话「要病因不是管制」——把收尾纪律注入运行时加载面（恢复提示/薄壳/Rule125），让继续成为默认
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
