@@ -2,7 +2,7 @@
 # Task Plan: task-read-delegation-20261203-rc
 
 - task_id: `task-read-delegation-20261203-rc`
-- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:43:40Z
+- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:44:53Z
 template_type: mini-lite
 template_ref: skills/task-planner/templates/json/mini-lite.template.json
 plan_tier: mini
@@ -74,7 +74,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | pending | S1 | VC-1, VC-2 | 修复授权解析（plan-state 源 + glob） |  |  |
+| P1 | in_progress | S1 | VC-1, VC-2 | 修复授权解析（plan-state 源 + glob） | 2026-12-02T22:44:53Z |  |
 | P2 | pending | S2 | VC-1, VC-3, VC-4 | 行为夹具 + 回归验证 + 合并 |  |  |
 
 ## R→VC 映射
@@ -101,8 +101,8 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 修复授权解析（plan-state 源 + glob）
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-02T22:44:53Z
 - **Executor:** 主进程（mini 直做，25.3⑥）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [ ] V-1.1: VC-1（Phase 1 验证契约映射）
@@ -127,6 +127,9 @@ schema_version: 1
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/task-planner/scripts/check-skill-modify.sh, skills/task-planner/scripts/selftest-skill-modify.sh, plans/task-read-delegation-20261203-rc/** | AGENTS.md, ~/.zcode/**, 其他 skills/** | plan+user | 2026-12-02T22:39:30Z |
+
+## Current Phase
+Phase 1
 
 ## Next Step
 ▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/plans/task-read-delegation-20261203-rc

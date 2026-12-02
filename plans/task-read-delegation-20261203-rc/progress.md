@@ -2,12 +2,12 @@
 # Progress: task-read-delegation-20261203-rc
 
 - task_id: `task-read-delegation-20261203-rc`
-- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:43:40Z
+- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:44:53Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | pending |  |
+| P1 | in_progress |  |
 | P2 | pending |  |
 
 ## Goals（证据锚）
@@ -23,8 +23,8 @@
 
 ## Phase 执行明细
 ### Phase 1: 修复授权解析（plan-state 源 + glob）
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-02T22:44:53Z
 - Actions taken:
   - 开工前回顾 R1：P1 服务于用户指令——重大缺陷必须修，不能只登记
   - [recheck] P1 复检：plan-state 授权源在位，glob 命中放行、越界阻断、legacy 回退、空 include 不误放 四条行为断言全 PASS
