@@ -2,7 +2,7 @@
 # Verification: task-read-delegation-20261203-rc
 
 - task_id: `task-read-delegation-20261203-rc`
-- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:46:29Z
+- 时间: created_at=2026-12-02T22:31:33Z / updated_at=2026-12-02T22:46:56Z
 
 ## Goal (1 sentence)
 - check-skill-modify.sh 授权源改为 plan-state.json（scope_boundary.include + scope_limits.allow），支持 glob/相对路径，保留 MD 反引号 legacy 回退
