@@ -89,6 +89,18 @@ if [ -z "$plan_file" ] || [ ! -f "$plan_file" ]; then
 fi
 
 plan_dir="$(cd "$(dirname "$plan_file")" && pwd)"
+# [2026-12-03 task-stop-causes-20261203] 失败出口输出可执行下一步：门失败只报原因会让代理以
+# "失败说明"收尾（形态B判例 task-tpi-real-task-002 停在 attest 未锁定）；带 [next] 命令后
+# 代理可同回合自愈。fail-open：planctl/recover 不可用时静默跳过，不影响原 rc。
+_tp_attest_next() {
+  local _rc=$?
+  [ "$_rc" -ne 0 ] || return 0
+  [ -n "${plan_dir:-}" ] && [ -d "$plan_dir" ] || return 0
+  local _nx
+  _nx="$(python3 "$SCRIPT_DIR/planctl.py" recover --plan-dir "$plan_dir" --fields next_step --max-lines 3 2>/dev/null | sed -n 's/^Next Step: //p' | head -n1)"
+  [ -n "$_nx" ] && echo "[next] $_nx" >&2
+}
+trap '_tp_attest_next' EXIT
 attest_file="$plan_dir/.plan-attestation"
 
 # ─── [Rule 122.1 计划门] 既定项台账必须已封存 ────────────────────────────────

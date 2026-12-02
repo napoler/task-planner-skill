@@ -167,7 +167,7 @@ if [ -f "$idx" ]; then
       out="${out}
 [task-resume] 📋 检测到 ${n} 个未完成任务(plans/INDEX.md 待处理区):
 ${pending}
-开场时向用户提议是否继续;未经用户确认勿自动执行。"
+如需继续某项：调用 Skill('plan-resume')；开场默认继续本会话当前指令，不默认等待用户确认。"
     fi
     fi
   fi

@@ -74,6 +74,7 @@ DELIVERY_BLOCK='## 交付前必要步骤（Rule 120 + Rule 124）
 2. [M] **降复杂度精简（Rule 124 / lean-refine）**：任务大体完成后、`check-complete.sh` 前执行；产出 `<plan-dir>/lean-refine-report.md` + E1 行为输出 / E2 接口面 / E3 引用完整性；纯文档/单行修复登记 `SKIP:<理由>`，禁口头跳过。
 3. [M] 验证实跑：`bash scripts/check-complete.sh` + VC 逐条复验；失败即修禁 skip。
 4. [M] 收口登记：progress 证据行 + 遗留项 + `sync-todos.sh --index`。
+5. [M] **回合收尾纪律（Rule 125）**：回合不得以“接下来/下一步/我将……”文字收尾；任务未达终态时必须在本回合执行 task_plan.md 顶部 `▶ 现在做` 的命令后再收尾；计划模式完成计划必须调用 ExitPlanMode。
 > 细则：`${TASK_PLANNER_ROOT}/references/skill-step-baseline.md`；精简技能：`${TASK_PLANNER_ROOT}/../lean-refine/SKILL.md`。'
 
 # Per-tool SKILL.md frontmatter template generator
@@ -96,7 +97,7 @@ generate_stub_skill_md() {
 name: task-planner
 description: 任务规划与进度追踪 | 计划文档 ↔ 原生 Todo 双向同步 | 漂移检测 | 冲突分析
 model: opus
-allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, TaskCreate, TaskUpdate, TaskList, TaskGet"
+allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, AskUserQuestion, TaskCreate, TaskUpdate, TaskList, TaskGet"
 user-invocable: true
 ---
 
@@ -153,7 +154,7 @@ STUB_SKILL_EOF
 name: task-planner
 agent: executor
 description: Use when planning, decomposing, or organizing multi-step projects or research tasks expected to require more than 5 tool calls. Also use when resuming work after /clear.
-allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, TodoWrite, TaskCreate, TaskUpdate, TaskList, TaskGet"
+allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, AskUserQuestion, TodoWrite, TaskCreate, TaskUpdate, TaskList, TaskGet"
 user-invocable: true
 hooks:
 - type: command
@@ -211,7 +212,7 @@ STUB_SKILL_EOF
 name: task-planner
 agent: executor
 description: Use when planning, decomposing, or organizing multi-step projects or research tasks expected to require more than 5 tool calls. Also use when resuming work after /clear.
-allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, TodoWrite, TaskCreate, TaskUpdate, TaskList, TaskGet"
+allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, AskUserQuestion, TodoWrite, TaskCreate, TaskUpdate, TaskList, TaskGet"
 user-invocable: true
 hooks:
 - type: command
