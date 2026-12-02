@@ -132,6 +132,87 @@
 > 发现脚本时优先：① 本节类别 → ② `grep -rn "<关键词>" skills/task-planner/scripts` → ③ 直接读脚本头部注释/`--help`。新增脚本应归入对应类别并保持命名可检索（`check-*`/`selftest-*`/`sync-*`/`zcode-*`）。
 
 
+## python-json-exec
+
+> 触发：执行期出现重复/结构化数据操作、批量文章 JSON、固定检查脚本、需要未来重跑的数据读写/校验时；关键词：JSON Python 脚本 原子写 高频包 argparse dry-run。
+
+### 适用判据（何时默认 JSON+Python）
+
+- **优先 JSON+Python**：重复 ≥2 次、字段固定、批量 N 条、需校验、需未来重跑/审计、需机读复用、人工手改易漂移的数据任务。典型：文章元数据批量生成（`title/tags/body/category`）、检查清单、抽取结果、临时任务数据、技能改造中的数据资产、固定格式读写/编辑/查询。
+- **保留 Markdown**：一次性散文说明、人读叙事、无需机器复跑/校验的记录。Markdown 可作为展示视图，不作为需要稳定机器解析的权威数据载体。
+
+### 脚本最小契约（复用 planctl/todoctl/render-output-example 口径）
+
+| 维度 | 契约 | 先例 |
+|---|---|---|
+| CLI | `argparse` 子命令或明确参数；支持 `--in/--out/--dry-run`/`--report` | `planctl.py`、`todoctl.py`、`render-output-example.py` |
+| 退出码 | `0` 成功；`1` 业务/校验失败；`2` 用法/输入异常 | 三者统一 |
+| I/O | stdout 机器可读（JSON 或单行 `OK/FAIL/WARN`）；stderr 报错 | `render-output-example.py` |
+| 安全写 | 校验→备份(可选)→tmp+fsync+`os.replace`→必要时回读校验 | `planctl.py commit_state/atomic_write` |
+| 校验 | 必填字段、未知字段 fail-closed、枚举/类型检查、路径/引用存在性 | `planctl.py _validate_*`、`render-output-example.py _validate` |
+| 幂等 | 同 key/同输入重复执行不产生脏重复；更新/重跑结果可预测 | `todoctl.py add` 幂等口径 |
+| 禁忌 | 禁 `python3 -c`/heredoc 手拼改 JSON；禁手改后不校验；禁静默吞错 | planctl 四件套常见误用 |
+
+### 三类可复用 recipe
+
+1. **固定检查脚本（未来重跑）**
+   - 形态：`check_xxx.py --input data.json [--schema schema.json] [--report report.json] [--dry-run]`
+   - 行为：输出缺失字段/非法值/统计；`FAIL` 明确定位路径与原因；报告 JSON 可存档复跑。
+   - 适用：数据质量检查、发布前字段检查、批量产物一致性检查。
+
+2. **固定类型读写/编辑/查询脚本（权威 JSON）**
+   - 形态：`xxxctl.py init/add/get/update/list/validate/export --root <dir> ...`
+   - 行为：JSON 为唯一权威源；所有写入经 CLI；原子写+校验；查询支持 `--format json|lines|tsv`。
+   - 适用：待办、清单、配置快照、抽取结果、固定字段记录。先例：`todoctl.py`（`todo.json`）。
+
+3. **批量文章/内容生成脚本（一次建脚本，N 篇复跑）**
+   - 形态：`generate_articles.py --template article-batch.template.json --data input.json --out articles.json --dry-run`
+   - 固定字段：`title`,`tags`,`body`,`category`；可扩展 `slug`,`status`,`source`,`created_at`。
+   - 行为：逐条校验必填/类型/空值；批量 N 篇只改数据不改脚本；`--dry-run` 先看校验结果。
+   - 最小数据示例：
+
+```json
+{
+  "articles": [
+    {
+      "id": "art-001",
+      "title": "示例标题",
+      "tags": ["python", "json"],
+      "body": "正文内容...",
+      "category": "tutorial",
+      "slug": "example-title",
+      "status": "draft",
+      "source": "manual",
+      "created_at": "2026-12-02"
+    }
+  ]
+}
+```
+
+   - 模板参考：`templates/json/article-batch.template.json`。
+
+### 高频 Python 包清单（鼓励复用，边界明确）
+
+> **边界声明（P0）**：本清单用于鼓励任务执行时复用成熟包，**不改变** task-planner skill 自身 `scripts/*.py` 约束：`Python 3.8+`、无第三方硬依赖、无需 `pip install`；`jsonschema` 在 skill runtime 中仅可 optional warn/degrade（见 `CONTRIBUTING*.md`/`AGENTS.md`）。任务脚本使用第三方包前先确认环境并最小安装。
+
+| 层级 | 包 | 典型用途 | 边界/注意 |
+|---|---|---|---|
+| stdlib 默认 | `json`,`pathlib`,`argparse`,`csv`,`datetime`,`re`,`subprocess`,`shutil`,`tempfile`,`hashlib`,`collections`,`dataclasses`,`typing`,`copy` | JSON/文件/CLI/时间/校验/原子写/建模 | 优先；task-planner `scripts/*.py` 仅此层（+`jsonschema` 可选 warn/degrade） |
+| stdlib 按需 | `sqlite3`,`zipfile`,`difflib`,`statistics`,`textwrap`,`itertools`,`concurrent.futures` | 本地索引、打包、差异、统计、并发 | 按任务需要；无安装成本 |
+| 第三方按需（任务脚本） | `jsonschema` | JSON Schema 校验 | skill runtime 仅 optional；任务脚本可正常依赖并确认环境 |
+| 第三方按需（任务脚本） | `PyYAML` (`yaml`) | YAML 配置读写 | 需确认安装；最小使用 |
+| 第三方按需（任务脚本） | `requests`,`httpx` | HTTP/API 调用 | 设超时/重试；凭据不落盘；代理按环境 |
+| 第三方按需（任务脚本） | `pandas`,`numpy` | 表格/批量分析/统计 | 重依赖，仅数据量或分析需要时 |
+| 第三方按需（任务脚本） | `pydantic` | 数据模型与校验 | 需确认安装；复杂 schema 时优先复用 |
+| 第三方按需（任务脚本） | `openpyxl`,`python-docx`,`pypdf` | Office/PDF 读写 | 按任务场景选成熟库，最小安装 |
+
+### 先例索引
+
+- `scripts/planctl.py` — 权威 JSON + 原子写 + 备份 + 校验 + render/check。
+- `scripts/todoctl.py` — 固定类型 `todo.json` CLI，幂等 add、rc 契约、原子提交。
+- `scripts/render-output-example.py` — 模板+CLI 生成 JSON，`--dry-run`、校验、原子写。
+- `references/critical-rules-part04.md` Rule 113 — `output_examples` 结构化承载与脚本化生成（本节为通用执行期扩展，不改 Rule 113 语义）。
+
 ## references-table
 
 | `reference.md` | Manus 原则 + 3-Strike + 5Q + Chain Handoff Contract 合约 |

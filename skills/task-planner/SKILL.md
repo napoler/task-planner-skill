@@ -26,6 +26,7 @@ model: opus
 > **核心定位**：本技能 = 四文件罗盘的唯一管理域；唯一执行引擎与唯一写入口 = `scripts/planctl.py`（状态/语义变更必须经 `planctl.py <subcommand>` + `render`；`plan-state.json` = 唯一权威源；四视图禁手工 Edit/Write（render 覆盖）；knowledge-brief.md 链外专档（Rule 62））。四文件 = 主代理↔子代理唯一协议介质（Rule 62.1）。定位演进 → §positioning-details；触发：确认写入口时
 > **非核心域分层**：派发→task-dispatch；纪律→task-discipline；媒体→media-planner（Rule 47,49,50）；Rule 82 禁回潮禁镜像。
 **分流铁律**：状态→`planctl set/add`（Rule 19.6）；调研→findings；动作/测试→actions/errors；知识→knowledge-brief.md（Rule 62 门控）；写入本体=planctl 子命令；外部内容只进 findings.md（Rule 20.2）；结论禁只留会话记忆（Rule 19.1）。**范围边界（Rule 118）**：`scope-set` 声明，`check-scope.sh` 拦截越界，`scope-extend` 须批准+登记。
+- **执行期数据操作默认（JSON+Python）**：执行中遇结构化数据的创建/存储/读取/修改/校验/批量生成/未来重跑（文章字段、检查清单、抽取结果、临时任务数据、技能改造数据资产等）→优先 **JSON 承载数据（固定字段、可校验、可 diff）+ Python 脚本承载操作**（`argparse` CLI，按需 `init/add/get/update/list/check/render`，`--dry-run`，校验失败 rc!=0，原子写 tmp+fsync+`os.replace`）；一次写脚本，后续填数据/传参复跑。Markdown 仅叙事/人读说明；禁 `python3 -c`/heredoc 手拼改 JSON。task-planner 自身 `scripts/*.py` 仍 stdlib-only（`jsonschema` 仅 optional warn/degrade）；任务脚本可按需复用高频包（先确认环境、最小安装）。详见 `references/plan-workflow-details.md` §python-json-exec（触发：重复/结构化数据操作、批量文章 JSON、固定检查脚本时；关键词：JSON Python 脚本 原子写 高频包）。
 
 ## 工作流（计划制作与终验细则 → 详见 `references/plan-workflow-details.md`；触发：执行计划/Phase/终验任一环节时）
 - 计划制作：初始化（45min 硬兜底；进度产出基线登记（Rule 111））/隔离/审计门（Rule 109）/确认（VC 可执行 Rule 84.1；Rule 70）/共享内容追踪检查点（Rule 30）/Phase 循环/终验步骤 → §计划制作循环
@@ -94,3 +95,4 @@ Rules 1-124 全集索引：核心 26 条（全文见 `references/critical-rules-
 | `longform-continuity-methodology.md` | 触发：长篇连续性时 |
 | `references/critical-rules-part01.md`…`critical-rules-part05.md`（实际覆盖：part01 1,2,3,5,19,20,26；part02 51,62,66；part03 80-83；part04 109,111-113；part05 115-124；权威索引见 `critical-rules.md`） | 触发：查规则分卷时 |
 | `references/plan-workflow-part01.md`、`plan-workflow-part02.md`、`plan-workflow-part03.md`、`plan-workflow-part04.md` | 触发：查工作流分卷时 |
+| `references/plan-workflow-part04.md` §python-json-exec（执行期 JSON+Python 默认） | 触发：重复/结构化数据操作、批量文章 JSON、固定检查脚本、高频包选型时 |
