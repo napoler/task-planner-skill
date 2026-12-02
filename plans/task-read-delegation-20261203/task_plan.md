@@ -2,7 +2,7 @@
 # Task Plan: task-read-delegation-20261203
 
 - task_id: `task-read-delegation-20261203`
-- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T21:50:46Z
+- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T22:03:50Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -23,7 +23,7 @@ schema_version: 1
 ### 计划期（写计划→锁定前）
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
-| S0 | 开工前回顾用户原话 | [ ] | 逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的 |
+| S0 | 开工前回顾用户原话 | [x] | 逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的 |
 | B6 | SP/OS 实际激活（具体步骤） | [ ] | 必须实际调用 Superpowers 或 OpenSpec 具体步骤并记录 [sp-activate:<brainstorming｜writing-plans｜openspec-propose｜openspec-explore｜openspec-new-change｜openspec-ff-change>] artifact=<非空产物路径>（或 [os-activate:...]）；仅探测/N/A 不通过 |
 | B8 | worktree核验或EXEMPT声明 | [ ] | 实现类需worktree；明确豁免写EXEMPT |
 | B9 | Git基线快照（首次写入前） | [ ] | B9证据读.git-baseline.json |
@@ -62,11 +62,11 @@ schema_version: 1
 ## Goals（目标单元）
 | id | text | evidence | tags |
 |---|---|---|---|
-| G1 | 主进程禁止直读 >200 行文件正文（无论后续是否改动），必须派子代理只回收结论+锚点（Rule 13.1-13.3） |  | deliverable |
-| G2 | 补齐悬空指针：task-dispatch/SKILL.md 真实存在 §子代理路由与模型分级（阈值单一数值源+模型档位+回执形态） |  | deliverable |
-| G3 | 消除 500 行双源（plan-cost-guard 两处 + dispatch-part04 A4 行），统一引 Rule 13.1 |  | deliverable |
-| G4 | 读取后行为边界（零命中不扩范围）+ 禁一次性内联脚本，纳入 13.5/13.7 |  | deliverable |
-| G5 | 静态锚机器门守护上述全部：防指针再悬空、防旧文案回潮 |  | deliverable |
+| G1 | 主进程禁止直读 >200 行文件正文（无论后续是否改动），必须派子代理只回收结论+锚点（Rule 13.1-13.3） | Rule 13.1-13.3 已落盘；selftest-read-delegation RD-01/05/12/13 PASS（23/23） | deliverable |
+| G2 | 补齐悬空指针：task-dispatch/SKILL.md 真实存在 §子代理路由与模型分级（阈值单一数值源+模型档位+回执形态） | task-dispatch/SKILL.md:51 §子代理路由与模型分级 存在；RD-02/03/04 PASS | deliverable |
+| G3 | 消除 500 行双源（plan-cost-guard 两处 + dispatch-part04 A4 行），统一引 Rule 13.1 | 四处旧阈值已改引用；RD-06/07/08 负断言 PASS | deliverable |
+| G4 | 读取后行为边界（零命中不扩范围）+ 禁一次性内联脚本，纳入 13.5/13.7 | 13.5 零命中边界 / 13.7 禁内联脚本锚在位；RD-01 PASS | deliverable |
+| G5 | 静态锚机器门守护上述全部：防指针再悬空、防旧文案回潮 | selftest-read-delegation.sh 23/23 PASS + registry 5/5 + 全量零新增 FAIL | deliverable |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
@@ -84,7 +84,7 @@ schema_version: 1
 | P2 | complete | S2a, S2b, S2c | VC-1, VC-6 | 补章节+修反向指令+消双源 | 2026-12-02T20:40:39Z |  |
 | P3 | complete | S3 | VC-1, VC-2 | 新增 selftest + registry 登记 | 2026-12-02T20:40:41Z |  |
 | P4 | complete | S4a, S4b | VC-3, VC-4, VC-5 | 验证与收口 | 2026-12-02T20:40:42Z |  |
-| P5 | pending | S5 | VC-1, VC-4 | CR 复审修复与合并 |  |  |
+| P5 | complete | S5 | VC-1, VC-4 | CR 复审修复与合并 |  |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -121,6 +121,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-02T20:40:38Z
 - **Executor:** 主进程（mini 直做，25.3⑥）
+- **R 锚定**：R2
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-1.1: VC-1（Phase 1 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -131,6 +132,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-02T20:40:39Z
 - **Executor:** 主进程（mini 直做，25.3⑥）
+- **R 锚定**：R2
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-2.1: VC-1（Phase 2 验证契约映射）
 - [x] V-2.2: VC-6（Phase 2 验证契约映射）
@@ -144,6 +146,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-02T20:40:41Z
 - **Executor:** 主进程（mini 直做，25.3⑥）
+- **R 锚定**：R3
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-3.1: VC-1（Phase 3 验证契约映射）
 - [x] V-3.2: VC-2（Phase 3 验证契约映射）
@@ -155,6 +158,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-02T20:40:42Z
 - **Executor:** 主进程（mini 直做，25.3⑥）
+- **R 锚定**：R3
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-4.1: VC-3（Phase 4 验证契约映射）
 - [x] V-4.2: VC-4（Phase 4 验证契约映射）
@@ -165,9 +169,10 @@ schema_version: 1
 | S4b | [P4] 合并回 master 并清理（merge --no-ff → worktree remove + branch -d → sync-todos --index） | 主进程（mini 直做，25.3⑥） | plans/task-read-delegation-20261203/progress.md | VC-3,VC-5 | 5min | 1f/0l/5min | 无 | - | pending |
 
 ### Phase 5: CR 复审修复与合并
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** 主进程（mini 直做，25.3⑥）
+- **R 锚定**：R2
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-5.1: VC-1（Phase 5 验证契约映射）
 - [x] V-5.2: VC-4（Phase 5 验证契约映射）
@@ -196,12 +201,21 @@ schema_version: 1
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
 
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| conflict_scan | risk（实现类改 skills/ 受管规则面，worktree 隔离） |
+| isolation/worktree_path | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-read-delegation-20261203 |
+| branch | wt/task-read-delegation-20261203 |
+| merge_back | merged(3de1db6a) |
+
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
 | 落点选 task-dispatch Rule 13 而非新增 Rule 125 | Rule 13 本就是子代理隔离强制域；新增编号会牵动纪元与十余处 Rules 1-124 断言，锚=skills/task-planner/scripts/plan-constants.sh:17 |
 | 主进程直读上限取 200 行（用户裁决） | 覆盖本次 420 行案例且严于 Rule 21.1/92.2 的 300 行档，避免中间尺寸文件留在主上下文；锚=skills/task-dispatch/references/critical-rules-dispatch-part01.md:12 |
 | 不新增 hook/config 键，静态锚 selftest 承载（用户裁决） | PreToolUse 不覆盖 Read，且按用户既往禁重型门裁决；静态锚防回潮，锚=skills/task-planner/scripts/selftest-read-delegation.sh:1 |
+| 终验仅剩 stage-advance 未过，交用户裁决（二选一：建 -rc 第二段计划 / 登记 N/A 豁免） | 本任务根因已在 F1/F2 定案并落地机制+守护，深挖与修复同段完成；后续项（AC-05 他任务回归、Rule 36 授权门缺陷）属独立任务，锚=plans/task-read-delegation-20261203/findings.md:16 |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |

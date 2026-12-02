@@ -1,8 +1,8 @@
-# Knowledge Brief — task-lean-refine-activation-20261202（任务知识简略要点）
+# Knowledge Brief — task-planctl-query-coverage-20261202（任务知识简略要点）
 <!-- 渲染契约(task-tplrender-20261024)：{{VAR}} 由 init-session.sh render_template() 渲染；项目级双轨与内建 templates/knowledge-brief.md 同契约 -->
 <!--
   模板说明（复制后随正文保留至文件头部注释区，执行期可删除）:
-  - 本模板由 scripts/init-session.sh 复制到 plans/task-lean-refine-activation-20261202/knowledge-brief.md（第 6 计划文件）
+  - 本模板由 scripts/init-session.sh 复制到 plans/task-planctl-query-coverage-20261202/knowledge-brief.md（第 6 计划文件）
   - 填写主体：计划期 plan-writer/主进程；执行期各 S-unit 完成后持续回填 §2/§3
   - 定位一句话：执行期小模型的稳定知识底座——只读本文件即可获得本任务全部已对齐知识；
     计划期产出，执行期回填
@@ -10,7 +10,7 @@
   - 注意：本模板不含任务计划主模板的知识章节标题，templates/ 全库该标题 grep 锚计数维持 35（task-v115 videop1 回流 12 类后实测，template-guide.md 计数口径，验收以 guide §2.4 统一 grep 锚为准，不引行号）
 -->
 <!-- 填写指引 Why（task-v115 线C 补强，Rule 45.2/45.4）:
-  ① 何时用: init-session.sh 建 plans/task-lean-refine-activation-20261202/knowledge-brief.md 后即按 §1-§5 填写；
+  ① 何时用: init-session.sh 建 plans/task-planctl-query-coverage-20261202/knowledge-brief.md 后即按 §1-§5 填写；
      计划期填 §1/§4/§5 骨架，§2/§3 执行期每个 S-unit 完成后持续回填（新事实/新锚点当日入账）。
   ② 为何设计成五段: 子代理 prompt 只能带「路径 + 摘要」（Rule 22.4 §9 上下文预算），
      五段=小模型可消费的知识最小集——§1 对齐术语、§2 只放已验证事实（带证据锚点，
@@ -80,7 +80,7 @@
 ## §7 项目知识库回链（终验后入库触发 — task-kb-persist-20261022 增补）
 <!-- 项目级覆盖段：仅本仓（.zcode/plan-templates/ 覆盖生效）；源模板无此段 -->
 - **触发点**：任务终验交付完成后（check-complete exit 0 后、归档前后皆可）
-- **入库命令**：`bash scripts/kb-sync-from-plan.sh <本计划目录相对路径，如 plans/archive/task-lean-refine-activation-20261202>` → 生成 knowledge/entries/_draft-task-lean-refine-activation-20261202.md
+- **入库命令**：`bash scripts/kb-sync-from-plan.sh <本计划目录相对路径，如 plans/archive/task-planctl-query-coverage-20261202>` → 生成 knowledge/entries/_draft-task-planctl-query-coverage-20261202.md
 - **精炼**：draft 为机械提取原文，需人工/模型合并去重→主题化→补证据锚行号→去除 `_draft-` 前缀改名
 - **索引**：改名后 `bash scripts/kb-rebuild-index.sh` 重建 INDEX.md（勿手改）
 - **条目规范**：见 knowledge/README.md 与 knowledge/entry-template.md（主题级合成、Rule 71 无源不写、sources 仓相对路径）

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T20:23:11Z",
-  "updated_at": "2026-12-02T21:50:46Z",
+  "updated_at": "2026-12-02T22:04:27Z",
   "requirements": [
     {
       "id": "R1",
@@ -51,7 +51,7 @@
       "tags": [
         "deliverable"
       ],
-      "evidence": ""
+      "evidence": "Rule 13.1-13.3 已落盘；selftest-read-delegation RD-01/05/12/13 PASS（23/23）"
     },
     {
       "id": "G2",
@@ -59,7 +59,7 @@
       "tags": [
         "deliverable"
       ],
-      "evidence": ""
+      "evidence": "task-dispatch/SKILL.md:51 §子代理路由与模型分级 存在；RD-02/03/04 PASS"
     },
     {
       "id": "G3",
@@ -67,7 +67,7 @@
       "tags": [
         "deliverable"
       ],
-      "evidence": ""
+      "evidence": "四处旧阈值已改引用；RD-06/07/08 负断言 PASS"
     },
     {
       "id": "G4",
@@ -75,7 +75,7 @@
       "tags": [
         "deliverable"
       ],
-      "evidence": ""
+      "evidence": "13.5 零命中边界 / 13.7 禁内联脚本锚在位；RD-01 PASS"
     },
     {
       "id": "G5",
@@ -83,7 +83,7 @@
       "tags": [
         "deliverable"
       ],
-      "evidence": ""
+      "evidence": "selftest-read-delegation.sh 23/23 PASS + registry 5/5 + 全量零新增 FAIL"
     }
   ],
   "vcs": [
@@ -148,7 +148,8 @@
         "VC-1"
       ],
       "tags": [],
-      "started": "2026-12-02T20:40:38Z"
+      "started": "2026-12-02T20:40:38Z",
+      "r_anchor": "R2"
     },
     {
       "id": "P2",
@@ -164,7 +165,8 @@
         "VC-6"
       ],
       "tags": [],
-      "started": "2026-12-02T20:40:39Z"
+      "started": "2026-12-02T20:40:39Z",
+      "r_anchor": "R2"
     },
     {
       "id": "P3",
@@ -178,7 +180,8 @@
         "VC-2"
       ],
       "tags": [],
-      "started": "2026-12-02T20:40:41Z"
+      "started": "2026-12-02T20:40:41Z",
+      "r_anchor": "R3"
     },
     {
       "id": "P4",
@@ -194,12 +197,13 @@
         "VC-5"
       ],
       "tags": [],
-      "started": "2026-12-02T20:40:42Z"
+      "started": "2026-12-02T20:40:42Z",
+      "r_anchor": "R3"
     },
     {
       "id": "P5",
       "name": "CR 复审修复与合并",
-      "status": "pending",
+      "status": "complete",
       "s_units": [
         "S5"
       ],
@@ -208,7 +212,8 @@
         "VC-4"
       ],
       "tags": [],
-      "started": ""
+      "started": "",
+      "r_anchor": "R2"
     }
   ],
   "findings": [
@@ -217,6 +222,14 @@
       "text": "基线对照：主仓 master 全量 138 用例/134 PASS/4 FAIL；worktree 全量 139/135/4 FAIL（同集：evidence-anchor/git-commit/locked-decisions/template-json）→ 零新增 FAIL。新增的第 139 个用例=selftest-read-delegation.sh（21/21 PASS）",
       "source": "run-selftests.sh --fresh ×2 输出对照",
       "tags": []
+    },
+    {
+      "id": "F2",
+      "text": "[rootcause-followup:PASS] 线索包已落盘：判例=主进程 420 行 sed 分段读；根因=Rule 13 操作性定义悬空（指向不存在章节）+ 合取式禁令 + 四处阈值双源 + 反向指令；已按 13.1-13.7 根治并加静态锚守护；线索包=F1/F2 + lean-refine-report.md",
+      "source": "skills/task-dispatch/references/critical-rules-dispatch-part01.md:8-24",
+      "tags": [
+        "rootcause-followup:PASS"
+      ]
     }
   ],
   "audits": [],
@@ -1872,7 +1885,7 @@
       "section": "builtin_steps",
       "block": "lock",
       "text": "开工前回顾用户原话",
-      "checked": false,
+      "checked": true,
       "note": "逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的",
       "tags": [
         "builtin",
@@ -2305,6 +2318,12 @@
       "phase": "P5",
       "text": "[recheck] P5 复检：13.3 与 13.6 ①-⑥ 口径一致；负断言带上下文；selftest 23/23、registry 5/5、dispatch 31/31",
       "at": "2026-12-02T21:50:46Z"
+    },
+    {
+      "id": "A14",
+      "phase": "P5",
+      "text": "[recall-final] 收尾回读：#1→#A14 全部条目已逐条核对，无与目标卡冲突项；遗留仅 master 既有 AC-05 红灯（他任务引入）与 B6/B12 路由缺失（见 Error）",
+      "at": "2026-12-02T21:56:07Z"
     }
   ],
   "test_results": [
@@ -2413,6 +2432,11 @@
       "id": "D3",
       "decision": "不新增 hook/config 键，静态锚 selftest 承载（用户裁决）",
       "rationale": "PreToolUse 不覆盖 Read，且按用户既往禁重型门裁决；静态锚防回潮，锚=skills/task-planner/scripts/selftest-read-delegation.sh:1"
+    },
+    {
+      "id": "D4",
+      "decision": "终验仅剩 stage-advance 未过，交用户裁决（二选一：建 -rc 第二段计划 / 登记 N/A 豁免）",
+      "rationale": "本任务根因已在 F1/F2 定案并落地机制+守护，深挖与修复同段完成；后续项（AC-05 他任务回归、Rule 36 授权门缺陷）属独立任务，锚=plans/task-read-delegation-20261203/findings.md:16"
     }
   ],
   "s_units": [
@@ -2520,5 +2544,11 @@
       "parallel": "",
       "escort_skills": []
     }
-  ]
+  ],
+  "isolation": {
+    "conflict": "risk（实现类改 skills/ 受管规则面，worktree 隔离）",
+    "path": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-read-delegation-20261203",
+    "branch": "wt/task-read-delegation-20261203",
+    "merge_back": "merged(3de1db6a)"
+  }
 }
