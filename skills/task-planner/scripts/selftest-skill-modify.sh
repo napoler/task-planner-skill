@@ -61,5 +61,37 @@ A=$(grep -c 'Rule 36' "$SKILLMD"); B=$(grep -c '| C24 |' "$SKILLMD")
 if [ "$A" -gt 0 ]; then ok 08 "SKILL.md Rule 36 行（P4 联动已实，A=$A B=$B）"; else skip 08 "SKILL.md Rule 36 行缺失（SKIP: P4 联动后自动转实断言, B=$B）"; fi
 if [ "$B" -gt 0 ]; then ok 08 "SKILL.md C24 检查项（P4 联动已实, A=$A B=$B）"; else skip 08 "SKILL.md C24 检查项缺失（SKIP: P4 联动后自动转实断言, A=$A）"; fi
 
+# SM-09..SM-12 行为夹具（2026-12-03 task-read-delegation-20261203-rc）
+# What: 用临时计划目录经 TASK_PLANNER_SKILL_MODIFY_PLAN_DIR 注入，实跑授权判定。
+# Why:  旧实现只认 render 视图反引号 token → 授权恒空，静态断言查不出来；必须行为验证。
+TMPD="$(mktemp -d 2>/dev/null)" || TMPD=""
+if [ -n "$TMPD" ]; then
+  trap 'rm -rf "$TMPD"' EXIT
+  mkdir -p "$TMPD/a" "$TMPD/b" "$TMPD/c" "$TMPD/d"
+  printf '%s' '{"scope_boundary":{"enabled":true,"include":["skills/task-planner/templates/**"]}}' > "$TMPD/a/plan-state.json"
+  printf '%s' '{"scope_boundary":{"enabled":true,"include":["skills/other/**"]}}' > "$TMPD/b/plan-state.json"
+  printf '%s\n' '## ⚠️ 执行范围限制' '| true | `skills/task-planner/templates/**` | x | plan+user | t |' > "$TMPD/c/task_plan.md"
+  printf '%s' '{"scope_boundary":{"enabled":true,"include":[]}}' > "$TMPD/d/plan-state.json"
+  TGT="$SKILL_ROOT/templates/task_plan.md"
+
+  TASK_PLANNER_SKILL_MODIFY_PLAN_DIR="$TMPD/a" TASK_PLANNER_SKILL_MODIFY_ENFORCE=enforce \
+    bash "$GUARD" pretool "$TGT" >/dev/null 2>&1
+  [ "$?" -eq 0 ] && ok 09 "plan-state include glob 命中 → 放行(exit 0)" || bad 09 "plan-state 授权未生效（enforce 应放行）"
+
+  TASK_PLANNER_SKILL_MODIFY_PLAN_DIR="$TMPD/b" TASK_PLANNER_SKILL_MODIFY_ENFORCE=enforce \
+    bash "$GUARD" pretool "$TGT" >/dev/null 2>&1
+  [ "$?" -eq 2 ] && ok 10 "scope 外目标 → enforce 阻断(exit 2)" || bad 10 "scope 外未阻断（应 exit 2）"
+
+  TASK_PLANNER_SKILL_MODIFY_PLAN_DIR="$TMPD/c" TASK_PLANNER_SKILL_MODIFY_ENFORCE=enforce \
+    bash "$GUARD" pretool "$TGT" >/dev/null 2>&1
+  [ "$?" -eq 0 ] && ok 11 "legacy 反引号回退仍生效 → 放行(exit 0)" || bad 11 "legacy 回退失效（旧计划会全拦）"
+
+  TASK_PLANNER_SKILL_MODIFY_PLAN_DIR="$TMPD/d" TASK_PLANNER_SKILL_MODIFY_ENFORCE=enforce \
+    bash "$GUARD" pretool "$TGT" >/dev/null 2>&1
+  [ "$?" -eq 2 ] && ok 12 "空 include 不得过授权 → exit 2" || bad 12 "空 include 被误放行"
+else
+  bad 09 "mktemp 失败，无法建立行为夹具"
+fi
+
 printf 'Total: %d PASS=%d FAIL=%d (SKIP=%d)\n' "$((PASS+FAIL+SKIP))" "$PASS" "$FAIL" "$SKIP"
 exit $((FAIL > 0))
