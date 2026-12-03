@@ -364,7 +364,12 @@ install_stub_for_tool() {
   # Why: 原 `--exclude='lib/'` 无锚点，rsync 按任意层级匹配，把 `scripts/lib/` 也排除了——压缩恢复 hook 的
   #       在途判定依赖 scripts/lib/plan-recovery.sh，该文件永远同步不到部署位，恢复包整体失效；且 --delete
   #       不删除被排除目录内的既有文件，部署位长期只剩旧 plan-parse.sh，缺陷被掩盖。
-  # 边界: 顶层 lib/（安装器自身）仍排除；其余排除项语义不变，不额外放开子目录的 SKILL.md/tests/docs。
+  # 边界: 顶层 lib/ 与 install.sh 自 2026-12-04 起纳入同步（见下 deploy-sync-fix）；其余排除项语义不变。
+  # [2026-12-04 deploy-sync-fix] What: 根 SKILL.md 排除项加前导 `/` 锚定，去掉 /lib/ 与 install.sh 排除。
+  # Why: 实测五部署位 17 文件陈旧——无锚点的 --exclude='SKILL.md' 连带排掉 review-library/*/SKILL.md
+  #       （11 个评审技能经顶层软链加载旧版）；/lib/ 与 install.sh 被排除使部署位 lib/verify.sh 停在 11-29 版，
+  #       部署位实跑 verify 39/1 而源码 41/0，hook 契约对账等新机制永远不到端点。
+  # 边界: 根 SKILL.md 仍排除（随后由 generate_stub_skill_md 按工具生成）；tests/docs/uninstall.sh 等排除不变。
   if command -v rsync >/dev/null 2>&1; then
     # [2026-11-29 task-skill-compliance-fix-20261129 PKG-01] What: 排除表追加运行时残留目录/文件
     #   /.backup/（stub 快照，单份 138MB 级）、/.git/、/install.log、/.zcode/、__pycache__/。
@@ -373,8 +378,8 @@ install_stub_for_tool() {
     #   副本可被审计 grep 误命中。备份根已同步迁至 ~/.task-planner-backups（见 lib/backup.sh）。
     # 边界: 仅排除这些运行时产物；技能正文/脚本/references/templates 语义不变。
     _rsync_excludes=(
-      --exclude='SKILL.md' --exclude='/lib/' --exclude='tests/' --exclude='docs/'
-      --exclude='install.sh' --exclude='uninstall.sh'
+      --exclude='/SKILL.md' --exclude='tests/' --exclude='docs/'
+      --exclude='uninstall.sh'
       --exclude='/.backup/' --exclude='/.git/' --exclude='/install.log'
       --exclude='/.zcode/' --exclude='__pycache__/'
     )
