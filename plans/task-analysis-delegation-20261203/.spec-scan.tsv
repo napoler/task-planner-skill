@@ -1,0 +1,8 @@
+.zcode/plan-templates/knowledge-brief.md	logic
+CHANGELOG.md	language
+CONTRIBUTING_zh.md	logic
+plans/task-analysis-delegation-20261203/knowledge-brief.md	logic
+plans/task-analysis-delegation-20261203/task_plan.md	continuity
+skills/task-planner/references/critical-rules.md	safety
+skills/task-planner/scripts/check-drift.sh	language
+skills/task-planner/scripts/run-selftests.sh	naming
