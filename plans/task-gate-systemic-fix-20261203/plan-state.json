@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-03T02:31:44Z",
-  "updated_at": "2026-12-03T06:16:22Z",
+  "updated_at": "2026-12-03T06:17:30Z",
   "requirements": [
     {
       "id": "R1",
@@ -258,7 +258,7 @@
     {
       "id": "P2",
       "name": "止血·三轨并行",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S1",
         "S2",
@@ -300,7 +300,7 @@
       ],
       "r_anchor": "R2",
       "tags": [],
-      "started": ""
+      "started": "2026-12-03T06:17:29Z"
     },
     {
       "id": "P3",
@@ -2299,7 +2299,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-start --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P2",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P2",
   "s_units": [
     {
       "id": "S1",
@@ -3683,6 +3683,12 @@
       "at": "2026-12-03T14:16Z",
       "phase": "P4",
       "text": "P4 部署与对账完成：install 五位部署；契约对账门现场拦截两类真实不符（verify 占位根用 canonical→修正为部署位根；register 占位根同理→修正）——对账门按设计工作；install --register-hooks zcode 执行(授权③)：线上 PreToolUse matcher 含 Bash、command 全部指向部署位、无 Stop；verify 40 pass / 1 fail(该项=doc-sync 判本计划簿记 STALE, 环境态非代码缺陷, 本条即刷新)"
+    },
+    {
+      "id": "ACT-R-P2",
+      "at": "2026-12-03T14:25Z",
+      "phase": "P2",
+      "text": "开工前回顾：P2 服务原话#2（一次性挖出全部重大设计缺陷并解决不停表面）与#5 批准计划；[recheck] P2 产出已随单元回执与回归证据落档（tmp/p3-full-regression*.log、verify-final2.log 41/0）"
     }
   ]
 }

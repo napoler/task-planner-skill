@@ -2,7 +2,7 @@
 # Task Plan: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-03T06:16:22Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-03T06:17:30Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-start --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P2
+> ▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P2
 
 
 ## 🎯 用户需求原文
@@ -84,7 +84,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete | S48, S49 | VC1, VC2 | 准备：master 基线自测、建计划、规范扫描与上锁 | 2026-12-03T03:05:56Z |  |
-| P2 | pending | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31 | VC3, VC4, VC5, VC6 | 止血·三轨并行 |  |  |
+| P2 | in_progress | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31 | VC3, VC4, VC5, VC6 | 止血·三轨并行 | 2026-12-03T06:17:29Z |  |
 | P3 | pending | S32, S33 | VC7, VC8 | 接线测试（条 13） |  |  |
 | P4 | pending | S46 | VC9, VC10 | 止血收口（主进程：合并、全量回归、部署五位、运行时口径复测） |  |  |
 | P5 | pending | S34, S35, S36, S37, S38, S39, S40, S41, S42, S43, S44, S45 | VC11, VC12 | 深度阶段（条 7/8/9/10/15） |  |  |
@@ -191,8 +191,8 @@ check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录
 | S49 | [P1] P1 计划骨架写入、spec-scan 与上锁 | general-coder | skills/task-planner/scripts/planctl.py,skills/task-planner/scripts/attest-plan.sh | .spec-scan.json 存在；template-select 理由在案；attest rc=0 | 10min | 2f/40l/10min | 无 | - | pending |
 
 ### Phase 2: 止血·三轨并行
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-03T06:17:29Z
 - **Executor:** general-coder
 - **R 锚定**：R2
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -336,8 +336,11 @@ check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录
 | 轨道B工作树 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-fix-20261203-b, branch:wt/task-gate-fix-20261203-b | 主仓 /mnt/data/dev/task-planner-skill, 其它工作树 |
 | 轨道C工作树 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-fix-20261203-c, branch:wt/task-gate-fix-20261203-c | 主仓 /mnt/data/dev/task-planner-skill, 其它工作树 |
 
+## Current Phase
+Phase 2
+
 ## Next Step
-▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-start --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P2
+▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P2
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
