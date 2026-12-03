@@ -156,17 +156,33 @@ JSON
 {
   B="$(mk_fixture t5)"
   printf 'dirty\n' > "$B/repo/keep.txt"
-  # plan-dir is outside repo, so gate uses scope_files (keep.txt) relative to repo; 
+  # plan-dir is outside repo, so gate uses scope_files (keep.txt) relative to repo;
   # but we need planctl to find repo. Our implementation resolves repo from worktree_path or plan-dir git toplevel.
   # plan-dir is not in repo, so set worktree_path to repo.
+  #
+  # [2026-12-04 task-gate-fix-20261203-g] 夹具适配：phase-done 在 git-commit-gate 之前
+  # 还有 builtin-step-gate（R1/B1/B10/B11，rc=3）。T5 语义只验证 git-commit-gate 的
+  # 阻断/放行，故补齐最小 builtin 证据让执行流能到达 git-commit-gate；断言语义不变。
   python3 - "$B/plan/plan-state.json" "$B/repo" <<'PY'
 import json, sys
 p, repo = sys.argv[1], sys.argv[2]
 d=json.load(open(p))
 d.setdefault('config',{})['worktree_path']=repo
 d.setdefault('config',{})['scope_files']=['keep.txt']
+d.setdefault('actions',[]).append({
+    "id":"A-R1-T5", "phase":"P1",
+    "text":"开工前回顾（T5 fixture）"
+})
 open(p,'w').write(json.dumps(d, ensure_ascii=False, indent=2))
 PY
+  printf '[recheck] T5 fixture\n' > "$B/plan/progress.md"
+  cat > "$B/plan/.git-baseline.json" <<'JSON'
+{
+  "baseline_sha": "fixture",
+  "checkpoints": [{"at":"2026-12-01T00:00:00Z","label":"t5","sha":"fixture"}],
+  "last_diff": {"at":"2026-12-01T00:00:00Z","unresolved":"0"}
+}
+JSON
   run env TASK_PLANNER_GIT_COMMIT_GATE=enforce python3 "$PLANCTL" phase-done --plan-dir "$B/plan" --id P1
   if [ "$RC" -ne 0 ] && printf '%s\n' "$OUT" | grep -q 'git-commit-gate'; then
     # off should pass
