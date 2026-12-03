@@ -2,7 +2,7 @@
 # Task Plan: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-03T03:08:53Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-03T06:16:22Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P1
+> ▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-start --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P2
 
 
 ## 🎯 用户需求原文
@@ -83,7 +83,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress | S48, S49 | VC1, VC2 | 准备：master 基线自测、建计划、规范扫描与上锁 | 2026-12-03T03:05:56Z |  |
+| P1 | complete | S48, S49 | VC1, VC2 | 准备：master 基线自测、建计划、规范扫描与上锁 | 2026-12-03T03:05:56Z |  |
 | P2 | pending | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31 | VC3, VC4, VC5, VC6 | 止血·三轨并行 |  |  |
 | P3 | pending | S32, S33 | VC7, VC8 | 接线测试（条 13） |  |  |
 | P4 | pending | S46 | VC9, VC10 | 止血收口（主进程：合并、全量回归、部署五位、运行时口径复测） |  |  |
@@ -178,7 +178,7 @@ check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 准备：master 基线自测、建计划、规范扫描与上锁
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-03T03:05:56Z
 - **Executor:** general-coder
 - **R 锚定**：R1
@@ -336,11 +336,8 @@ check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录
 | 轨道B工作树 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-fix-20261203-b, branch:wt/task-gate-fix-20261203-b | 主仓 /mnt/data/dev/task-planner-skill, 其它工作树 |
 | 轨道C工作树 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-fix-20261203-c, branch:wt/task-gate-fix-20261203-c | 主仓 /mnt/data/dev/task-planner-skill, 其它工作树 |
 
-## Current Phase
-Phase 1
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P1
+▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-start --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P2
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -368,6 +365,7 @@ Phase 1
 | [template-select] general 兜底理由：本任务是技能门控机制修复（shell/python CLI），无同型 variant；按 Rule 34.3② 评估后登记豁免 | 项目级 .zcode/plan-templates 存在，check-tier-consistency 要求登记选择理由 |
 | 第 14 条权威账本入账由主进程执行、不设 S 单元；写前须用户确认逐字引文 | user-session-log.md #5 仍需逐次确认权威账本写引文 |
 | P4/P6 由主进程执行、只设 VC；Plan Writer 保留两个非派发标记 S 单元仅为满足 check-plan-dispatch 的「派发型 Phase 必附 S-unit 表」机械门 | check-plan-dispatch.sh settle_phase：有 **Executor:** 行且无 主进程 即要求 S-unit 表 |
+| goal_verdict 的 OBJECT_FIELD_SPECS 暂不扩字段（result/summary 写入仍被 schema 拒）；渲染块已可读全部键，收口全量回归若有真实拦截再扩 | S5 遗留风险3 裁决：避免为本单元扩 schema 面，YAGNI |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>
