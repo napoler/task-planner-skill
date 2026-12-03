@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-03T02:31:44Z",
-  "updated_at": "2026-12-03T06:17:30Z",
+  "updated_at": "2026-12-03T06:17:45Z",
   "requirements": [
     {
       "id": "R1",
@@ -258,7 +258,7 @@
     {
       "id": "P2",
       "name": "止血·三轨并行",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S1",
         "S2",
@@ -305,7 +305,7 @@
     {
       "id": "P3",
       "name": "接线测试（条 13）",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S32",
         "S33"
@@ -316,7 +316,7 @@
       ],
       "r_anchor": "R2",
       "tags": [],
-      "started": ""
+      "started": "2026-12-03T06:17:44Z"
     },
     {
       "id": "P4",
@@ -2299,7 +2299,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P2",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P3",
   "s_units": [
     {
       "id": "S1",
@@ -3689,6 +3689,12 @@
       "at": "2026-12-03T14:25Z",
       "phase": "P2",
       "text": "开工前回顾：P2 服务原话#2（一次性挖出全部重大设计缺陷并解决不停表面）与#5 批准计划；[recheck] P2 产出已随单元回执与回归证据落档（tmp/p3-full-regression*.log、verify-final2.log 41/0）"
+    },
+    {
+      "id": "ACT-R-P3",
+      "at": "2026-12-03T14:25Z",
+      "phase": "P3",
+      "text": "开工前回顾：P3 服务原话#2（一次性挖出全部重大设计缺陷并解决不停表面）与#5 批准计划；[recheck] P3 产出已随单元回执与回归证据落档（tmp/p3-full-regression*.log、verify-final2.log 41/0）"
     }
   ]
 }

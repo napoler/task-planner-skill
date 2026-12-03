@@ -2,14 +2,14 @@
 # Progress: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-03T06:17:30Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-03T06:17:45Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
-| P2 | in_progress |  |
-| P3 | pending |  |
+| P2 | complete |  |
+| P3 | in_progress |  |
 | P4 | pending |  |
 | P5 | pending |  |
 | P6 | pending |  |
@@ -47,7 +47,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: 止血·三轨并行
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-03T06:17:29Z
 - **R 锚定**：R2
 - Actions taken:
@@ -61,12 +61,13 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 接线测试（条 13）
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-03T06:17:44Z
 - **R 锚定**：R2
 - Actions taken:
   - [dispatch-checkpoint] 派发超40次检查点：P2 三轨31单元全部完成并合并(A=332d495a/B=f0f5877f/C=ad4c81d7→master 5b8322e3, registry 冲突两次取并集)；全量回归后台在跑；P3 剩 S32(gate-schedule.tsv)/S33(selftest-gate-schedule) 两单元，d 工作树已建。后续派发：S32→S33 串行，然后主进程收口
   - P3 完成：S32 gate-schedule.tsv 七门声明（tier-consistency outcome 检查点收窄待 P5）+ S33 selftest-gate-schedule 30断言含4变异负控制（去接线即失败）；d 轨合并 44f58ae6；registry covers 格式统一 149 行对账通过
+  - 开工前回顾：P3 服务原话#2（一次性挖出全部重大设计缺陷并解决不停表面）与#5 批准计划；[recheck] P3 产出已随单元回执与回归证据落档（tmp/p3-full-regression*.log、verify-final2.log 41/0）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
