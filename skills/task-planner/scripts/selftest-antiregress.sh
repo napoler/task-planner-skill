@@ -78,7 +78,9 @@ else
 fi
 
 # AR-08: check-complete.sh warn 接线
-if grep -q '\[anti-regress\]' "$CC" && grep -q '防倒退终检' "$CC"; then
+# [S40 机械拆分] 锚点随主流程搬迁到 lib/cc-main-gates.sh，兼容查主文件+lib
+_CC_AR_SRC="$CC $SKILL_ROOT/scripts/lib/cc-main-gates.sh"
+if grep -q '\[anti-regress\]' $_CC_AR_SRC && grep -q '防倒退终检' $_CC_AR_SRC; then
   ok "AR-08: check-complete.sh 含 anti-regress warn 检查"
 else
   bad "AR-08: check-complete.sh 缺 anti-regress warn 检查"

@@ -31,15 +31,27 @@ assert_file_not_contains() {
 echo "=== selftest-stop-behavior ==="
 
 # C1 planctl.py 三前缀常量（continue / terminal / ask）
-assert_file_contains "$PLANCTL" 'NEXT_STEP_CONTINUE_PREFIX = "▶ 现在做' "C1 NEXT_STEP_CONTINUE_PREFIX 在位"
-assert_file_contains "$PLANCTL" 'NEXT_STEP_TERMINAL_PREFIX = "✅ 终态' "C1 NEXT_STEP_TERMINAL_PREFIX 在位"
-assert_file_contains "$PLANCTL" 'NEXT_STEP_ASK_PREFIX = "❓ 等待用户决策' "C1 NEXT_STEP_ASK_PREFIX 在位"
+# [2026-12-03 S43 mech-split] NEXT_STEP_*_PREFIX 随 recover/builtin 组迁至 lib/planctl_recovery.py，
+#   主文件通过显式 import 接线。锚点检查接受定义位于 planctl.py 或 planctl_recovery.py。
+RECOVERY_PY="$SCRIPT_DIR/lib/planctl_recovery.py"
+assert_file_contains_any() {
+  local needle="$1" label="$2"; shift 2
+  local f
+  for f in "$@"; do
+    if [[ -f "$f" ]] && grep -qF -- "$needle" "$f"; then ok "$label"; return; fi
+  done
+  bad "$label (missing '$needle' in any of: $*)"
+}
+assert_file_contains_any 'NEXT_STEP_CONTINUE_PREFIX = "▶ 现在做' "C1 NEXT_STEP_CONTINUE_PREFIX 在位" "$PLANCTL" "$RECOVERY_PY"
+assert_file_contains_any 'NEXT_STEP_TERMINAL_PREFIX = "✅ 终态' "C1 NEXT_STEP_TERMINAL_PREFIX 在位" "$PLANCTL" "$RECOVERY_PY"
+assert_file_contains_any 'NEXT_STEP_ASK_PREFIX = "❓ 等待用户决策' "C1 NEXT_STEP_ASK_PREFIX 在位" "$PLANCTL" "$RECOVERY_PY"
 
 # C2 四个门脚本的失败出口 [next] 锚（相位别名随脚本命名不同）
 assert_file_contains "$SCRIPT_DIR/attest-plan.sh" '_tp_attest_next' "C2 attest-plan [next] 锚"
 assert_file_contains "$SCRIPT_DIR/check-tier-consistency.sh" '_tp_tier_next' "C2 check-tier-consistency [next] 锚"
 assert_file_contains "$SCRIPT_DIR/sync-todos.sh" '_st_next' "C2 sync-todos [next] 锚"
-assert_file_contains "$SCRIPT_DIR/check-complete.sh" '_rsp_next' "C2 check-complete [next] 锚"
+# [2026-12-03 S38/mech-split] _rsp_next 随 cc-hook-gates.sh 抽离到 lib/；锚点改查 lib（主文件 source 该 lib）
+assert_file_contains "$SCRIPT_DIR/lib/cc-hook-gates.sh" '_rsp_next' "C2 check-complete [next] 锚"
 
 # C3 薄壳生成器含回合收尾纪律（Rule 125）
 assert_file_contains "$SKILL_ROOT/lib/install-stub.sh" '回合收尾纪律（Rule 125）' "C3 install-stub 收尾纪律锚"

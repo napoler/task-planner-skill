@@ -35,360 +35,181 @@ import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
+# [2026-12-03 task-gate-fix-20261203-e 条15] planctl 机械拆分 1/3：
+# What: 将门/校验函数组抽至 lib/planctl_gates.py，共享基元抽至 lib/planctl_common.py。
+# Why: planctl.py 单文件 5k+ 行，按功能拆文件降低维护面；命令行用法不变、行为等价。
+# 约束：显式名单 import（不用 from planctl_gates import *），函数体逐字节保留。
+_LIB_DIR = Path(__file__).resolve().parent / "lib"
+if str(_LIB_DIR) not in sys.path:
+    sys.path.insert(0, str(_LIB_DIR))
+
+from planctl_common import (  # noqa: E402
+    ARRAY_SECTIONS,
+    BOOL_FIELD,
+    HISTORY_DIR,
+    HISTORY_LIMIT,
+    INT_FIELD,
+    OPTIONAL_TOP_LEVEL_KEYS,
+    PlanctlError,
+    REQUIRED_TOP_LEVEL_KEYS,
+    REPO_ROOT,
+    SCHEMA_PATH,
+    SCRIPT_DIR,
+    SKILL_DIR,
+    STATE_NAME,
+    STR_FIELD,
+    STR_LIST_FIELD,
+    STR_LIST_NONEMPTY_FIELD,
+    TOP_LEVEL_KEYS,
+    _arr,
+    _cell,
+    _obj,
+    atomic_write,
+    backup_state,
+    check_plan_dir,
+    json_bytes,
+    list_backups,
+    now_iso,
+    prune_history,
+    read_state,
+    state_path,
+)
+from planctl_gates import (  # noqa: E402
+    AUDIT_ARTIFACT_REQUIRED,
+    AUDIT_CAP_MESSAGE,
+    AUDIT_CONCLUSION_RE,
+    CHECKS,
+    COMPLETE_GATE_TIMEOUT,
+    ISO_IN_FILE_RE,
+    ISSUE_KEY_RE,
+    ISSUE_SEVERITIES,
+    ISSUE_STATES,
+    OBJECT_FIELD_SPECS,
+    OPEN_CI_SEVERITIES,
+    OPEN_CI_STATES,
+    VACUOUS_HEADS,
+    _ISO_RE,
+    _TIER_RANK,
+    _blocking_unconfirmed_ids,
+    _completion_gate,
+    _git_commit_gate_check,
+    _git_commit_gate_scope_files,
+    _is_iso8601,
+    _record_force_waiver,
+    _record_tier_downgrade,
+    _research_footing_gate,
+    _tier_downgrade_reason,
+    _valid_issue,
+    _valid_vc_verified,
+    _validate_entry,
+    _validate_template_doc,
+    audit_cap,
+    audit_no_progress,
+    check_audit,
+    check_evidence,
+    check_rvc,
+    check_vc_nonvacuous,
+    cmd_check,
+    is_vacuous_command,
+    open_ci_keys,
+    parse_issues_json,
+    record_semantic_drift,
+    require_valid,
+    resolve_audit_artifact,
+    semantic_projection_hash,
+    validate_state,
+)
+from planctl_render import (  # noqa: E402
+    BUILTIN_STEP_IDS,
+    GENERATED_HEADER,
+    SUNIT_HEADERS,
+    VIEW_NAMES,
+    _EMPTY,
+    _append_template_sections,
+    _bullets,
+    _kv_table,
+    _md_table,
+    _phase_match,
+    _phase_no,
+    _render_builtin_steps,
+    _render_findings,
+    _render_progress,
+    _render_self_via_subprocess,
+    _render_task_plan,
+    _render_template_block,
+    _render_verification,
+    _table,
+    _template_check_index,
+    cmd_render,
+)
+from planctl_recovery import (  # noqa: E402
+    BUILTIN_STEPS_PATH,
+    NEXT_STEP_ASK_PREFIX,
+    NEXT_STEP_CONTINUE_PREFIX,
+    NEXT_STEP_TERMINAL_PREFIX,
+    _BUILTIN_CMDS_CACHE,
+    _SPEC_ASSET_PATTERNS,
+    _SPEC_CAPS,
+    _SPEC_CONVENTION_DIRS,
+    _SPEC_DIM_HEAD_CHARS,
+    _SPEC_RECEIPT_ID,
+    _SPEC_SEED_REGISTRY,
+    _SPEC_SKILL_GLOBS,
+    _SPEC_TEMPLATE_DIRS,
+    _SPEC_TOKEN_RE,
+    _builtin_check_state,
+    _builtin_commands,
+    _builtin_evidence_status,
+    _builtin_step_checks,
+    _dedup,
+    _fill_builtin_cmd,
+    _first_bad_step,
+    _infer_dims,
+    _inject_builtin_steps,
+    _load_builtin_steps,
+    _recover_action_lines,
+    _recover_flat,
+    _recover_git_baseline_lines,
+    _recover_phase_lines,
+    _recover_skill_text,
+    _spec_add,
+    _spec_head_text,
+    _spec_infer_project_root,
+    _spec_rel,
+    _spec_scan_candidates,
+    _spec_sha12,
+    _spec_suggested,
+    _spec_tokens,
+    cmd_disposition,
+    cmd_recover,
+    cmd_recover_skill,
+    cmd_spec_brief,
+    cmd_spec_scan,
+    derive_next_step,
+)
+
 # jsonschema 为可选增强：不强行依赖；手写 validator 始终是权威判定面（环境缺包时行为一致）。
 try:  # pragma: no cover - 取决于运行环境
     import jsonschema as _jsonschema  # type: ignore
 except ImportError:  # pragma: no cover
     _jsonschema = None
 
-SCRIPT_DIR = Path(__file__).resolve().parent
-SKILL_DIR = SCRIPT_DIR.parent
-SCHEMA_PATH = SKILL_DIR / "schemas" / "plan-state.schema.json"
 TEMPLATE_PATH = SKILL_DIR / "templates" / "plan-state.json"
 # [2026-11-25 task-json-template P1] 仓库根（scripts → task-planner → skills → repo），用于 template_ref 相对化。
-REPO_ROOT = SCRIPT_DIR.parents[2]
 
-STATE_NAME = "plan-state.json"
-HISTORY_DIR = ".history"
 TAGS_INDEX_NAME = ".tags-index.json"  # 位于 <plan-dir>/../ ，跨计划共享倒排索引
-HISTORY_LIMIT = 20
-GENERATED_HEADER = "<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->"
-VIEW_NAMES = ("task_plan.md", "progress.md", "verification.md", "findings.md")
-BUILTIN_STEPS_PATH = SKILL_DIR / "config" / "builtin-steps.tsv"
-BUILTIN_STEP_IDS = {"S0","B6","B8","B9","B12","B13","B14","B19","R1","B1","B10","B11","B3","B4","B7","B17","B18","B5","B16","B19F"}
+# [2026-12-03 S42] GENERATED_HEADER / VIEW_NAMES / BUILTIN_STEP_IDS 已随 render 层迁至
+# lib/planctl_render.py（仅 render 使用）；主文件通过显式 import 接线。BUILTIN_GATE_* 留主文件
+#（builtin 证据/门逻辑语义常量，非渲染专用）。
+# [2026-12-03 S43] BUILTIN_STEPS_PATH 已迁至 lib/planctl_recovery.py（常量归属搬移）。
 BUILTIN_GATE_LOCK = {"S0","B6","B8","B9","B12","B13","B14","B19"}
 BUILTIN_GATE_PHASE = {"R1","B1","B10","B11"}
 BUILTIN_GATE_FINAL = {"B3","B4","B7","B17","B18","B5","B16","B19F"}
 # [2026-12-03 task-gate-fix-20261203-a/A-4] What: 收尾检查子进程的有界超时（秒）。
 # Why: 终验门链可能调用多个子门；无上限会把「写完成」永久挂住，900s 与用户任务书契约一致。
-COMPLETE_GATE_TIMEOUT = 900
 
-def _load_builtin_steps() -> list[dict[str, str]]:
-    """Load builtin step definitions from config/builtin-steps.tsv.
-    Returns list of dicts with keys: id,gate,group,title,evidence_kind,command_tmpl,note.
-    """
-    path = BUILTIN_STEPS_PATH
-    if not path.is_file():
-        return []
-    rows: list[dict[str, str]] = []
-    for raw in path.read_text(encoding='utf-8').splitlines():
-        line = raw.strip()
-        if not line or line.startswith('#'):
-            continue
-        parts = line.split('	')
-        if len(parts) < 6:
-            continue
-        rows.append({
-            "id": parts[0].strip(),
-            "gate": parts[1].strip(),
-            "group": parts[2].strip(),
-            "title": parts[3].strip(),
-            "evidence_kind": parts[4].strip(),
-            "command_tmpl": parts[5].strip(),
-            "note": parts[6].strip() if len(parts) > 6 else "",
-        })
-    return rows
-
-def _builtin_step_checks(doc: dict[str, Any]) -> list[dict[str, Any]]:
-    """Build template_checks entries for builtin steps, preserving existing checked state."""
-    existing = {str(c.get('id')): c for c in _arr(doc, 'template_checks') if isinstance(c, dict)}
-    out: list[dict[str, Any]] = []
-    for step in _load_builtin_steps():
-        sid = step['id']
-        old = existing.get(sid, {})
-        out.append({
-            "id": sid,
-            "section": "builtin_steps",
-            "block": step["gate"],
-            "text": step["title"],
-            "checked": bool(old.get("checked", False)),
-            "note": step.get("note", ""),
-            "tags": ["builtin", f"gate:{step['gate']}", f"group:{step['group']}"]
-        })
-    return out
-
-def _inject_builtin_steps(doc: dict[str, Any]) -> None:
-    """Ensure builtin steps exist in template_checks. Merge without overwriting checked=true."""
-    builtins = _builtin_step_checks(doc)
-    if not builtins:
-        return
-    checks = _arr(doc, 'template_checks')
-    by_id = {str(c.get('id')): i for i, c in enumerate(checks) if isinstance(c, dict)}
-    for b in builtins:
-        bid = b['id']
-        if bid in by_id:
-            cur = checks[by_id[bid]]
-            # preserve checked/note if user set, but refresh text/tags/block/section
-            if isinstance(cur, dict):
-                cur['section'] = b['section']
-                cur['block'] = b['block']
-                cur['text'] = b['text']
-                cur['tags'] = b['tags']
-                if not cur.get('note'):
-                    cur['note'] = b['note']
-        else:
-            checks.append(b)
-    doc['template_checks'] = checks
-
-def _builtin_check_state(doc: dict[str, Any]) -> dict[str, bool]:
-    return {str(c.get('id')): bool(c.get('checked', False)) for c in _arr(doc, 'template_checks') if isinstance(c, dict)}
-
-def _builtin_evidence_status(doc: dict[str, Any], plan_dir: Path, phase_id: str | None = None) -> dict[str, tuple[bool, str]]:
-    """Return id -> (ok, detail/command_hint). Best-effort, file-based evidence."""
-    state = _builtin_check_state(doc)
-    status: dict[str, tuple[bool, str]] = {}
-    def ok(i, msg='ok'): status[i]=(True,msg)
-    def bad(i, msg): status[i]=(False,msg)
-    # template checks
-    for sid in ('S0','B4'):
-        (ok if state.get(sid) else bad)(sid, f'template_check {sid} checked={state.get(sid, False)}')
-    # [2026-12-02 task-tpi-b6b12-activate] B6/B12 收紧：真实激活证据，不接受“仅探测/仅N/A”。
-    # What: B6 要求 actions/decisions/findings 合并文本中出现实际 SP/OS 激活标记，且带非空 artifact。
-    # Why: 真实会话只做引擎检测/探针可达就过门，未实际调用 brainstorming/writing-plans/openspec-* 等具体步骤。
-    findings_txt = ''
-    for fn in ('findings.md', 'progress.md'):
-        fp = plan_dir / fn
-        if fp.exists():
-            findings_txt += '\n' + fp.read_text(encoding='utf-8', errors='ignore')
-    _act_dec_find_txt = '\n'.join([
-        json.dumps(_arr(doc, 'actions'), ensure_ascii=False),
-        json.dumps(_arr(doc, 'decisions'), ensure_ascii=False),
-        json.dumps(_arr(doc, 'findings'), ensure_ascii=False),
-        findings_txt,
-    ])
-    _sp_os_steps = 'brainstorming|writing-plans|openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change'
-    _activate_re = re.compile(
-        r'\[(?:sp|os)-activate:(?:' + _sp_os_steps + r')\]'
-        r'\s*(?:artifact|产物|输出)\s*=\s*(\S[^\]\n\r]*)',
-        re.I,
-    )
-    _b6_ok = False
-    _b6_detail = ''
-    for _m in _activate_re.finditer(_act_dec_find_txt):
-        # 兼容 JSON/Markdown 包裹：剥掉尾随引号/逗号/括号/反引号等噪音后，artifact 必须仍是非空路径或产物名。
-        _art = str(_m.group(1)).strip().strip('`"\'')
-        _art = re.sub(r'[\s,}\]]+$', '', _art)
-        if _art and _art.lower() not in {'n/a', 'na', 'none', 'null', '-'} and not set(_art) <= set('"\',}])` '):
-            _b6_ok = True
-            _b6_detail = _m.group(0)[:120]
-            break
-    if _b6_ok:
-        ok('B6', f'激活标记已登记: {_b6_detail}')
-    else:
-        bad('B6', '缺少实际 SP/OS 激活标记；先调用具体步骤并登记，例如：'
-                  'python3 <skill>/scripts/planctl.py add --section decisions '
-                  '--item \'{"id":"D-ENG","text":"[sp-activate:brainstorming] artifact=docs/superpowers/specs/<name>.md"}\' '
-                  '--plan-dir <plan-dir>（或 [os-activate:openspec-propose] artifact=openspec/changes/<name>/proposal.md）')
-    # worktree/isolation
-    iso = _obj(doc, 'isolation')
-    merge_back = str(iso.get('merge_back', '') or doc.get('isolation', {}).get('merge_back', '') if isinstance(doc.get('isolation'), dict) else '')
-    has_wt = bool(str(iso.get('path', '')).strip() or str(iso.get('branch', '')).strip() or merge_back == 'EXEMPT' or (plan_dir / '.git-baseline.json').exists())
-    (ok if has_wt else bad)('B8', '缺少 isolation/worktree 证据或 EXEMPT')
-    sidecar = plan_dir / '.git-baseline.json'
-    b9 = b10 = b11 = False; b11u = None
-    if sidecar.exists():
-        try:
-            sd = json.loads(sidecar.read_text(encoding='utf-8'))
-            b9 = bool(sd.get('baseline_sha') or sd.get('baseline_ref'))
-            cps = sd.get('checkpoints') if isinstance(sd.get('checkpoints'), list) else []
-            b10 = len(cps) > 0
-            ld = sd.get('last_diff') if isinstance(sd.get('last_diff'), dict) else {}
-            if ld.get('at'):
-                b11u = ld.get('unresolved')
-                b11 = (str(b11u) == '0')
-        except Exception:
-            pass
-    (ok if b9 else bad)('B9', '缺少 .git-baseline.json baseline')
-    (ok if b10 else bad)('B10', '缺少 checkpoint')
-    (ok if b11 else bad)('B11', f'last_diff.unresolved={b11u}')
-    # findings markers / route receipts
-    # B12: 只接受“技能 -> 产物”形态的 [sp-os-receipt]；不接受裸探针可达/SP/OS:N/A。
-    _b12_re = re.compile(r'\[sp-os-receipt\][^\n\r]*?(?:->|→)[^\n\r]*?\S', re.I)
-    _b12_m = _b12_re.search(findings_txt)
-    if _b12_m:
-        ok('B12', f'收据已登记: {_b12_m.group(0)[:120]}')
-    else:
-        bad('B12', '缺少 [sp-os-receipt] 技能->产物 收据（不接受裸探针/N/A）；登记例如：'
-                   'echo "[sp-os-receipt] brainstorming -> docs/superpowers/specs/<name>.md" >> <plan-dir>/findings.md')
-    rr = plan_dir / 'route-receipts.jsonl'
-    (ok if rr.exists() and rr.stat().st_size > 0 else bad)('B13', '缺少 route-receipts.jsonl 终判收据')
-    # [2026-12-02 task-tpi-p0-fixes] 修正 raw string 双反斜杠过度转义；原正则把 \[ 当字面反斜杠+[，永不匹配真实标记。
-    (ok if re.search(r'\[rootcause-followup:(PASS|N/A)\]', findings_txt) else bad)('B14', '缺少 [rootcause-followup:PASS|N/A]')
-    # spec sidecars
-    has_scan = (plan_dir/'.spec-scan.json').exists() or (plan_dir/'.spec-baseline.json').exists()
-    (ok if has_scan else bad)('B19','缺少 spec-scan/.spec-baseline 侧车')
-    has_final = (plan_dir/'.spec-final.json').exists()
-    (ok if has_final else bad)('B19F','缺少 .spec-final.json')
-    # phase action markers
-    actions = _arr(doc,'actions')
-    pid = str(phase_id or '')
-    def has_phase_action(prefix):
-        for a in actions:
-            if not isinstance(a, dict): continue
-            if pid and str(a.get('phase','')) != pid: continue
-            if str(a.get('text','')).startswith(prefix): return True
-        return False
-    (ok if has_phase_action('开工前回顾') else bad)('R1', f'phase {pid} 缺少开工前回顾 action')
-    prog = (plan_dir/'progress.md').read_text(encoding='utf-8', errors='ignore') if (plan_dir/'progress.md').exists() else ''
-    (ok if '[recheck' in prog else bad)('B1','progress 缺少 [recheck] 留痕')
-    # final markers
-    (ok if all(str(v.get('status'))=='pass' for v in _arr(doc,'vcs') if isinstance(v,dict)) and _arr(doc,'vcs') else bad)('B3','存在未pass VC或无VC')
-    (ok if '[recall-final' in prog else bad)('B4','progress 缺少 [recall-final]')
-    (ok if '[align-final' in prog or '[align-final' in findings_txt else bad)('B17','缺少 [align-final]')
-    (ok if '[cleanup-final' in prog or '[cleanup-final' in findings_txt else bad)('B18','缺少 [cleanup-final]')
-    idx = plan_dir.parent / 'INDEX.md'
-    (ok if idx.exists() and plan_dir.name in idx.read_text(encoding='utf-8', errors='ignore') else bad)('B5','INDEX.md 未列出本计划')
-    mb = str(_obj(doc,'isolation').get('merge_back',''))
-    (ok if ('merged(' in mb or mb.startswith('EXEMPT')) else bad)('B16','isolation.merge_back 未含 merged(/EXEMPT')
-    # B7 align-anchor 在此给出文件层近似：存在最近对齐记录即可；check-complete 仍做强校验
-    (ok if ('[align-final' in prog or '[align-anchor' in prog or 'ALIGN-ANCHOR' in prog) else bad)('B7','缺少对齐核查留痕（[align-final]/ALIGN-ANCHOR）')
-    return status
-
-
-# ══════════════════════════════════════════════════════════════════════════
-# [2026-12-03 task-stop-causes-20261203] next_step 自动派生（可执行下一步）
-# What: 从 plan-state + 内置步骤证据实时派生“下一步”，写成可执行命令而不是散文；
-#       render 置顶、recover 带出、各门失败信息复用同一值。
-# Why: 判例 sess_9c5898ff——回合最后一条是“接下来我在 worktree 里直接实现……”，
-#      没有工具调用；计划里的 Next Step 以散文形式诱导模型把“宣布下一步”当成回合交付物。
-#      原行为=next_step 仅能手工 set，经常为空/过期；现改为派生，保证任何时刻都有命令。
-# ══════════════════════════════════════════════════════════════════════════
-
-NEXT_STEP_CONTINUE_PREFIX = "▶ 现在做（未执行不得结束回合）"
-NEXT_STEP_TERMINAL_PREFIX = "✅ 终态"
-NEXT_STEP_ASK_PREFIX = "❓ 等待用户决策（[ask-user]）"
-
-_BUILTIN_CMDS_CACHE: dict[str, str] | None = None
-
-
-def _builtin_commands() -> dict[str, str]:
-    """读取 config/builtin-steps.tsv 的 id → command_tmpl（缺失/损坏时返回空表，派生退化为文字提示）。"""
-    global _BUILTIN_CMDS_CACHE
-    if _BUILTIN_CMDS_CACHE is not None:
-        return _BUILTIN_CMDS_CACHE
-    cmds: dict[str, str] = {}
-    tsv = Path(__file__).resolve().parent.parent / "config" / "builtin-steps.tsv"
-    try:
-        for raw in tsv.read_text(encoding="utf-8").splitlines():
-            if not raw.strip() or raw.lstrip().startswith("#"):
-                continue
-            cols = raw.split("\t")
-            if len(cols) >= 6 and cols[0].strip():
-                cmds[cols[0].strip()] = cols[5].strip()
-    except OSError:
-        cmds = {}
-    _BUILTIN_CMDS_CACHE = cmds
-    return cmds
-
-
-def _fill_builtin_cmd(tmpl: str, plan_dir: Path, phase_id: str = "") -> str:
-    """把内置步骤命令模板里的占位符替换为当前计划可执行形态；注释型模板返回空串。"""
-    if not tmpl or tmpl.lstrip().startswith("#"):
-        return ""
-    repo_root = plan_dir.parent.parent if plan_dir.parent.name == "plans" else plan_dir.parent
-    # 注意：TSV 模板里写的是 `<skill>/scripts/planctl.py`，故 <skill> 必须解析到技能根目录
-    # （scripts/ 的上一级），否则会拼出 scripts/scripts/ 双层路径（首跑实测踩中）。
-    cmd = tmpl.replace("<skill>", str(Path(__file__).resolve().parent.parent))
-    cmd = cmd.replace("<plan-dir>", str(plan_dir))
-    cmd = cmd.replace("<repo-root>", str(repo_root))
-    cmd = cmd.replace("<S-unit或Phase>", phase_id or "当前Phase")
-    cmd = cmd.replace("<P>", phase_id or "当前Phase")
-    return cmd.strip()
-
-
-def _first_bad_step(doc: dict[str, Any], plan_dir: Path, ids: list[str],
-                    phase_id: str = "") -> tuple[str, str, str] | None:
-    """返回 (id, text, cmd) —— ids 中第一个证据缺失的步骤；全 ok 返回 None。"""
-    status = _builtin_evidence_status(doc, plan_dir, phase_id or None)
-    checks = {str(c.get("id")): c for c in _arr(doc, "template_checks") if isinstance(c, dict)}
-    cmds = _builtin_commands()
-    for sid in ids:
-        ok, _detail = status.get(sid, (False, ""))
-        if ok:
-            continue
-        text = str((checks.get(sid) or {}).get("text") or sid)
-        cmd = _fill_builtin_cmd(cmds.get(sid, ""), plan_dir, phase_id)
-        return sid, text, cmd
-    return None
-
-
-def derive_next_step(doc: dict[str, Any], plan_dir: Path) -> str:
-    """派生可执行下一步（唯一语义源）。返回完整展示串（含 ▶/✅/❓ 前缀）。
-
-    顺序：终态 → 等用户决策 → lock 内置步骤 → attest → 当前 Phase 步骤 → phase-done
-          → 下一 Phase → 终验步骤 → check-complete。
-    """
-    outcome = _obj(doc, "outcome")
-    result = str(outcome.get("result") or "").strip().upper()
-    if result in {"COMPLETE", "PARTIAL", "BLOCKED"}:
-        reason = str(outcome.get("blocked_reason") or outcome.get("reason") or "").strip()
-        tail = f"：{reason}" if reason else ""
-        return f"{NEXT_STEP_TERMINAL_PREFIX} {result}{tail}；可结束回合"
-
-    for d in _arr(doc, "decisions"):
-        if isinstance(d, dict) and d.get("blocking") and not d.get("confirmed"):
-            return (f"{NEXT_STEP_ASK_PREFIX}：{d.get('decision', '')}；"
-                    "其余步骤已完成，等你确认")
-
-    phases = _arr(doc, "phases")
-    active = next((p for p in phases if isinstance(p, dict) and p.get("status") == "in_progress"), None)
-    pending = next((p for p in phases if isinstance(p, dict) and p.get("status") == "pending"), None)
-    skill = Path(__file__).resolve().parent
-
-    # ① attest 前的 lock 步骤（有计划但尚未 attest）
-    lock_ids = ["S0", "B6", "B8", "B9", "B12", "B13", "B14", "B19"]
-    bad = _first_bad_step(doc, plan_dir, lock_ids)
-    if bad:
-        sid, text, cmd = bad
-        if cmd:
-            return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐 {sid}「{text}」；命令：{cmd}"
-        return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐 {sid}「{text}」（按计划内 note 留痕）"
-    attestation = plan_dir / ".plan-attestation"
-    if not attestation.exists():
-        return (f"{NEXT_STEP_CONTINUE_PREFIX}：锁定计划；命令：bash "
-                f"{skill / 'attest-plan.sh'} --plan-dir {plan_dir}")
-
-    # ② 当前 Phase（无 in_progress 且有 pending → 先 phase-start）
-    if active is None and pending is not None:
-        pid = str(pending.get("id"))
-        return (f"{NEXT_STEP_CONTINUE_PREFIX}：启动 {pid}；命令：python3 {skill / 'planctl.py'} "
-                f"phase-start --plan-dir {plan_dir} --id {pid}")
-    if active is not None:
-        pid = str(active.get("id"))
-        bad = _first_bad_step(doc, plan_dir, ["R1", "B1", "B10", "B11"], pid)
-        if bad:
-            sid, text, cmd = bad
-            if cmd:
-                return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐 {pid}/{sid}「{text}」；命令：{cmd}"
-            return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐 {pid}/{sid}「{text}」（按计划内 note 留痕）"
-        return (f"{NEXT_STEP_CONTINUE_PREFIX}：完成 {pid}；命令：python3 {skill / 'planctl.py'} "
-                f"phase-done --plan-dir {plan_dir} --id {pid}")
-
-    # ③ 全部 Phase complete → 终验步骤
-    final_ids = ["B3", "B4", "B7", "B17", "B18", "B5", "B16", "B19F"]
-    bad = _first_bad_step(doc, plan_dir, final_ids)
-    if bad:
-        sid, text, cmd = bad
-        if cmd:
-            return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐终验 {sid}「{text}」；命令：{cmd}"
-        return f"{NEXT_STEP_CONTINUE_PREFIX}：补齐终验 {sid}「{text}」（按计划内 note 留痕）"
-
-    if not phases:
-        return (f"{NEXT_STEP_CONTINUE_PREFIX}：补计划 phases；命令：python3 {skill / 'planctl.py'} "
-                f"add --plan-dir {plan_dir} --section phases --json '<PHASE_JSON>'")
-    return (f"{NEXT_STEP_CONTINUE_PREFIX}：终验；命令：bash "
-            f"{skill / 'check-complete.sh'} {plan_dir}")
-
-
-
-# ══════════════════════════════════════════════════════════════════════════
-# Rule 122 既定项不可篡改链（Locked-Decision Integrity Chain）
-# [2026-12-01 task-canon-lock-option-legality-20261201]
-# WHAT: 以现有 invariants（台账）/evidence_binding（封存哈希+阶段闸）/decisions（override 审计）
-#       三段承载既定项，避免 schema additionalProperties:false 的结构扩张。
-# WHY: 用户判例 sess_7e45e660 把既定「大本营+分队营地」重包成「共用主营 vs 各队独立营」互斥选项；
-#      原机制只保格式与对上游忠实，既定项在执行/派发/交付任一环节被改写都无对账面。
-# ══════════════════════════════════════════════════════════════════════════
+# [2026-12-03 S43] builtin/next-step 派生组（_load_builtin_steps..derive_next_step, 326行）已迁至 lib/planctl_recovery.py。
+# 保留逐字节函数体；主文件通过显式 import 接线。见 planctl_recovery.py。
 LOCKED_LEDGER_KEY = ".locked-ledger"
 LOCKED_STAMP_PREFIX = ".locked-stamp/"
 LOCKED_LEDGER_VERSION = "locked-v1"
@@ -400,53 +221,6 @@ LOCKED_STATES = ("locked", "overridden")
 LOCKED_OVERRIDE_MARKERS = ("改设定", "换方案", "这条不要了", "作废", "改成",
                            "取消该设定", "修改设定", "修改该设定")
 
-ARRAY_SECTIONS = (
-    "evidence_binding",
-    "requirements", "goals", "vcs", "phases", "findings", "audits", "delegations",
-    # [2026-11-22 task-jsonderive-deploy-20261122] What: 追加 29 个语义段数组 section。
-    # Why: 原行为只覆盖 7 段，MD 语义段（Actions/Error Log/S-unit/Phase Gates 等）只能直接 Edit MD；
-    #       纳入后 add/get/update/delete/tag-add 的 --section choices 由元组自动生效，不新增子命令。
-    "actions", "files", "test_results", "errors", "reboot5q", "knowledge_use",
-    "research", "decisions", "issues", "resources", "visual",
-    "root_causes", "invariants", "spec_baseline", "progress_baseline", "scope_limits",
-    "changes", "knowledge", "research_status", "evidence_faces", "tool_use", "s_units",
-    "anti_regress", "fmea", "todo_sync", "key_questions",
-    "phase_gates", "knowledge_compliance", "cross_checks",
-    # [2026-11-25 task-json-template P1] What: template_checks 纳入通用数组段（set/get/update/delete/tag-add 自动可用）。
-    # Why: 勾选需唯一权威入口，复用现有 CRUD 引擎而非另造编辑面；template_doc/template_ref 是顶层对象/字符串。
-    "template_checks",
-    # [2026-11-25 task-output-example-contract] What: Rule 113 输出示例契约段（完整示例+可复用模板的结构化承载位）。
-    # Why: 原计划只有 criterion/command/evidence 的「可验证」契约，缺「可模仿」的产出形态；
-    #      用户投诉「说输出 JSON 却不给 JSON 实例」即由此漏检。
-    "output_examples",
-)
-
-# [2026-11-22 task-jsonderive-deploy-20261122] What: 把原 TOP_LEVEL_KEYS 的双重语义拆开。
-# Why: 原行为中 TOP_LEVEL_KEYS 既当 required 又当 allowed；新字段全部可选，若直接并入会让
-#       存量 plan-state.json（StoryLab 空壳）validate FAIL，故 required 保持原 14 键不变。
-REQUIRED_TOP_LEVEL_KEYS = (
-    "schema_version", "task_id", "plan_tier", "execution_lane", "created_at", "updated_at",
-    "requirements", "goals", "vcs", "phases", "findings", "audits", "delegations", "tags",
-)
-OPTIONAL_TOP_LEVEL_KEYS = (
-    # 新增数组段（与 ARRAY_SECTIONS 尾部一致，供顶层 allowed/写入校验使用）
-    "actions", "files", "test_results", "errors", "reboot5q", "knowledge_use",
-    "research", "decisions", "issues", "resources", "visual",
-    "root_causes", "invariants", "spec_baseline", "progress_baseline", "scope_limits",
-    "changes", "knowledge", "research_status", "evidence_faces", "tool_use", "s_units",
-    "anti_regress", "fmea", "todo_sync", "key_questions",
-    "phase_gates", "knowledge_compliance", "cross_checks", "output_examples",
-    "evidence_binding",
-    # 新增对象/标量段（progress / findings / task_plan / verification 的非数组语义）
-    "resume_report", "understanding", "config", "dual_qc", "goal_verdict", "core_question",
-    "isolation", "batch", "delegation_stats", "chain", "quality_gates", "outcome",
-    "template_type", "template_ref", "template_doc", "template_checks", "template_body", "next_step",
-    # [2026-11-26 task-source-registry] 顶层验收对象（可选）
-    "acceptance",
-    # [2026-11-27 task-boundary-advance-20261127] 范围边界机器门（可选，存量计划缺省放行）
-    "scope_boundary",
-)
-TOP_LEVEL_KEYS = REQUIRED_TOP_LEVEL_KEYS + OPTIONAL_TOP_LEVEL_KEYS
 
 # 新增条目时补齐的合法默认面（Why：避免 Agent 手写半条目导致 schema 校验失败；
 # 身份字段 id/round 仍强制，缺失即报错，不静默造 id）。
@@ -536,279 +310,17 @@ FIELD_ALIASES: dict[str, dict[str, str]] = {
 # 可自动补的时间字段（仅缺失时补；不补 id 以保留"缺 id 报错"契约；不动类型校验）。
 AUTO_STAMP: dict[str, str] = {"errors": "timestamp", "audits": "at", "actions": "at"}
 
-# [2026-11-22 task-jsonderive-deploy-20261122] 顶层对象字段规格：field → (required 集, 字段谓词, 是否允许额外键)。
-# What: 为 set --field 写入的对象段提供与 schema 等价的手写校验；Why: jsonschema 缺失时行为仍需一致，
-#       且 config 是自由扩展对象（原行为无该字段），显式放行额外键避免误拒未来配置项。
-STR_FIELD = lambda v: isinstance(v, str)
-INT_FIELD = lambda v: isinstance(v, int) and not isinstance(v, bool)
-BOOL_FIELD = lambda v: isinstance(v, bool)
-STR_LIST_FIELD = lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v)
-STR_LIST_NONEMPTY_FIELD = lambda v: isinstance(v, list) and all(isinstance(x, str) and x != "" for x in v)
-OBJECT_FIELD_SPECS: dict[str, tuple[set[str], dict[str, Callable[[Any], bool]], bool]] = {
-    "resume_report": ({"path"}, {"path": STR_FIELD, "last": STR_FIELD}, False),
-    "understanding": (set(), {k: STR_FIELD for k in ("original", "model", "options", "direction")}, False),
-    "config": (set(), {"code_review": STR_FIELD, "session_id": STR_FIELD,
-                       "worktree_path": STR_FIELD, "scope_files": STR_LIST_FIELD}, True),
-    "dual_qc": (set(), {k: STR_FIELD for k in ("scope", "exempt", "multi_file")}, False),
-    "goal_verdict": ({"goal", "verdict"},
-                     {k: STR_FIELD for k in ("goal", "verdict", "evidence", "unresolved", "excluded", "next")}, False),
-    "core_question": ({"text"}, {k: STR_FIELD for k in ("text", "checks", "verdict")}, False),
-    "isolation": (set(), {k: STR_FIELD for k in ("conflict", "path", "branch", "merge_back")}, False),
-    "batch": (set(), {"total": INT_FIELD, "success": INT_FIELD, "failed": INT_FIELD, "rate": STR_FIELD,
-                      "sampled_pass": INT_FIELD, "sampled_fail": INT_FIELD,
-                      "pre_check": STR_FIELD, "rollback": STR_FIELD}, True),
-    "delegation_stats": (set(), {k: INT_FIELD for k in ("total", "subagent", "parallel_width", "verified")}, True),
-    "chain": (set(), {k: STR_FIELD for k in ("mode", "blocks", "handoffs")}, False),
-    "quality_gates": (set(), {"delegation_reverify": STR_FIELD, "quality_control": STR_FIELD}, False),
-    # [2026-12-03 task-gate-fix-20261203-a/A-4] What: outcome 增加可选子对象 verified（终验回执）。
-    # Why: 写 COMPLETE 必须同时落「哪个门、什么 rc、何时、写前 state 摘要」；不扩规格会把门回执
-    #      误判为未知字段，逼 Agent 绕过 planctl 直接改 JSON。对象内键由门写入，允许额外键以兼容
-    #      后续门补充的证据字段（与 config/batch 同口径）。
-    "outcome": ({"result"}, {"result": STR_FIELD, "blocked_reason": STR_FIELD,
-                             "verified": lambda v: isinstance(v, dict)}, False),
-    # [2026-11-25 task-json-template P1] What: template_doc 顶层对象最小校验（深校验见 _validate_template_doc）。
-    # Why: jsonschema 是可选依赖，手写校验必须独立拦住坏 meta/sections；其余字段允许扩展。
-    "template_doc": ({"schema_version", "meta", "sections"},
-                     {"schema_version": lambda v: isinstance(v, int) and not isinstance(v, bool) and v == 1,
-                      "meta": lambda v: isinstance(v, dict),
-                      "sections": lambda v: isinstance(v, list)}, True),
-    # [2026-11-26 task-source-registry] acceptance object
-    "acceptance": ({"status"}, {"status": lambda v: v in ("awaiting", "accepted", "rejected") or v == "",
-                                "date": STR_FIELD, "anchor": STR_FIELD}, True),
-    # [2026-11-27 task-boundary-advance-20261127] scope_boundary: 范围边界机器门权威字段。
-    # Why: 无写路径比对门导致任务A无限拓展；对象字段由 planctl scope-set/scope-extend 唯一写入口维护。
-    "scope_boundary": (set(), {
-        "enabled": BOOL_FIELD,
-        "include": STR_LIST_NONEMPTY_FIELD,
-        "exclude": STR_LIST_NONEMPTY_FIELD,
-        "declared_by": STR_FIELD,
-        "updated_at": STR_FIELD,
-    }, False),
-}
 
 
-class PlanctlError(Exception):
-    """planctl 业务异常：统一由 main() 转 stderr + rc 1，禁止静默吞错。"""
 
 
-# ── 审计问题 issue 与无进展判定（2026-11-21 task-audit-rework-cap-20261121）──────
-# What: issue.key 是跨轮无进展判定的唯一机器信号；开放 C/I = severity∈{C,I} 且 state∈{open,new}。
-# Why: 旧机器门只校验末段 APPROVED 形态，R1→R9 可反复以「I-5 残留」重现而一路 PASS；
-#       文本口径「连续≥3轮无进展→呈报用户」无机器判定。本组函数把该口径落为可测的 check 判定。
-ISSUE_KEY_RE = re.compile(r"^(C|I|W|N|Q)-[A-Za-z0-9_\u4e00-\u9fff-]{1,48}$")
-ISSUE_SEVERITIES = frozenset(("C", "I", "W", "N", "Q"))
-ISSUE_STATES = frozenset(("open", "fixed", "accepted", "new", "deferred"))
-OPEN_CI_SEVERITIES = frozenset(("C", "I"))
-OPEN_CI_STATES = frozenset(("open", "new"))
-
-
-def _valid_issue(value: Any) -> bool:
-    """校验单个 issue 条目；字段集与 schema definitions.audit_issue 一一对应。"""
-    if not isinstance(value, dict):
-        return False
-    if not set(value).issubset({"key", "severity", "state", "title"}):
-        return False
-    if not {"key", "severity", "state"}.issubset(value):
-        return False
-    key = value.get("key")
-    return (isinstance(key, str) and bool(ISSUE_KEY_RE.match(key))
-            and value.get("severity") in ISSUE_SEVERITIES
-            and value.get("state") in ISSUE_STATES
-            and ("title" not in value or isinstance(value["title"], str)))
-
-
-def parse_issues_json(raw: str | None) -> list[dict[str, Any]] | None:
-    """解析 audit-add --issues-json；未提供时返回 None（旧行为不变），非法输入显式报错。"""
-    if raw is None or not raw.strip():
-        return None
-    try:
-        parsed = json.loads(raw)
-    except json.JSONDecodeError as exc:
-        raise PlanctlError(f"--issues-json 非法 JSON: {exc}") from exc
-    if not isinstance(parsed, list):
-        raise PlanctlError("--issues-json 必须是 JSON 数组")
-    bad = [x for x in parsed if not _valid_issue(x)]
-    if bad:
-        raise PlanctlError("--issues-json 条目非法（key 须 C|I|W|N|Q-<1..48 字符>，"
-                           f"severity/state 须属枚举，必填 key/severity/state）: {bad[:3]!r}")
-    return parsed
-
-
-def open_ci_keys(audit: dict[str, Any]) -> set[str]:
-    """返回该审计轮尚未关闭的 C/I issue key 集合；无 issues 字段=无信号（空集）。"""
-    issues = audit.get("issues")
-    if not isinstance(issues, list):
-        return set()
-    return {str(x["key"]) for x in issues
-            if isinstance(x, dict) and x.get("severity") in OPEN_CI_SEVERITIES
-            and x.get("state") in OPEN_CI_STATES and isinstance(x.get("key"), str)}
-
-
-def audit_no_progress(audits: list[dict[str, Any]]) -> tuple[bool, str, str]:
-    """判定审计是否无进展，并返回区分两种止损的触发 token。
-
-    [2026-11-23 task-planner-lean 修3] What: 在原有「最近 3 连续 REJECTED 且开放 C/I key 集
-          完全相同」之外新增第二触发「累计 REJECTED≥4 且末轮非 APPROVED」。
-    Why: 原判定只认 key 集一字不差；sess_093593a1 真实审计 2C/12I→1C/6I→0C/3I→0C/1I→0C/0I
-         每轮换 key，判定永不命中，5 轮烧 4-5 小时仍不上抛。同一计划反复打回≥4 轮本身即真无
-         进展，应强制走 decision-arbiter/AskUser，禁止继续自动派发同类修复。
-    返回 (是否命中, 各轮 key 集合详情, 触发 token)：token ∈ {NO_PROGRESS_STREAK_3,
-    CUMULATIVE_REJECTED_4, ""}。末轮 APPROVED 一律跳过（收敛不误伤，真实样本 R4 APPROVED
-    不再误判）；streak 判定跳过无 issues 字段的轮（无信号），累计判定则计入（反复打回即信号）。
-    """
-    if not audits:
-        return False, "", ""
-    last = max(audits, key=lambda a: a.get("round", 0))
-    if last.get("verdict") == "APPROVED":
-        return False, "末轮 APPROVED 已收敛，跳过无进展判定", ""
-    rejected = sorted((a for a in audits if a.get("verdict") == "REJECTED"),
-                      key=lambda a: a.get("round", 0))
-    signaled = [(a.get("round"), open_ci_keys(a)) for a in rejected if "issues" in a]
-    details = ", ".join(f"R{r}={{{', '.join(sorted(k)) or '∅'}}}" for r, k in signaled[-3:])
-    if len(signaled) >= 3:
-        tail = signaled[-3:]
-        rounds = [r for r, _ in tail]
-        consecutive = all(rounds[j + 1] - rounds[j] == 1 for j in (0, 1))
-        sets = [k for _, k in tail]
-        # 判定口径=「key 集完全相同」而非「末轮 ⊆ 前轮」：后者会把真实清零误判为无进展。
-        if consecutive and sets[0] and sets[0] == sets[1] == sets[2]:
-            return True, details, "NO_PROGRESS_STREAK_3"
-    # 第二触发：累计 REJECTED≥4（末轮非 APPROVED 已在顶部短路，无需重复判）。
-    if len(rejected) >= 4:
-        return True, details, "CUMULATIVE_REJECTED_4"
-    return False, details, ""
-
-
-def audit_cap(audits: list[dict[str, Any]]) -> tuple[bool, str]:
-    """[task-perf-default-mini 2026-11-24] 审计轮数硬刹车：累计 REJECTED≥2 且无 APPROVED 即命中。
-
-    What: 只看轮数与 APPROVED 存在性，不看 issue key、不看审计体名——轮数是唯一客观信号。
-    Why: 既有 NO_PROGRESS_STREAK_3/CUMULATIVE_REJECTED_4 都依赖 issues 字段比对 key 集或
-         累计 4 轮，真实任务审计条目从不带 issues → 永不命中（判例 5 轮审计烧 1h）。
-         原行为=审计循环体内无任何脚本被调用，止损只挂默认 warn 的 attest 上；本层为新增
-         独立刹车，不改 109/96.7 既有判定语义。
-    返回 (命中bool, 触发token)；token="AUDIT_CAP_2" 或 ""。任一 APPROVED（含末轮）视为真实
-    收敛，不命中。
-    """
-    rejected = [a for a in audits if a.get("verdict") == "REJECTED"]
-    any_approved = any(a.get("verdict") == "APPROVED" for a in audits)
-    if len(rejected) >= 2 and not any_approved:
-        return True, "AUDIT_CAP_2"
-    return False, ""
-
-
-# [2026-11-24 task-perf-default-mini] 审计刹车文案：planctl 写入回显与 PreToolUse 拦截共用同一口径。
-AUDIT_CAP_MESSAGE = (
-    "[audit-cap] ⛔ 本计划审计已累计 2 轮 REJECTED（AUDIT_CAP_2）："
-    "禁止再派任何第 3 轮审计体（换 critic key/换审计体名不构成合法理由）。"
-    "唯一出口：派一次 decision-arbiter 终裁，按裁决由主进程收口并在计划登记 "
-    "[audit-converge] 行 + 遗留风险清单。"
-)
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 时间与 JSON I/O
-# ─────────────────────────────────────────────────────────────────────────────
-
-def now_iso() -> str:
-    """返回 UTC 的 ISO8601 时间戳（秒精度，Z 后缀），作为 updated_at/at 的权威时钟。"""
-    return dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
-
-
-def state_path(plan_dir: Path) -> Path:
-    """返回该 plan-dir 下权威源文件的绝对路径。"""
-    return plan_dir.resolve() / STATE_NAME
-
-
-def check_plan_dir(plan_dir: str | Path) -> Path:
-    """校验 plan-dir 必须是已存在目录，否则报错（避免默默创建到错误位置）。"""
-    p = Path(plan_dir).resolve()
-    if not p.is_dir():
-        raise PlanctlError(f"plan-dir 缺失或非目录: {p}")
-    return p
-
-
-def read_state(plan_dir: Path) -> dict[str, Any]:
-    """读取并 JSON 解析权威源；文件缺失/非法 JSON/顶层非 object 均显式报错。"""
-    p = state_path(plan_dir)
-    if not p.exists():
-        raise PlanctlError(f"plan-state.json 不存在: {p}（先运行 planctl init）")
-    try:
-        doc = json.loads(p.read_text(encoding="utf-8"))
-    except json.JSONDecodeError as exc:
-        raise PlanctlError(f"plan-state.json 非法 JSON: {p}:{exc.lineno}:{exc.colno} {exc.msg}") from exc
-    if not isinstance(doc, dict):
-        raise PlanctlError(f"plan-state.json 顶层必须是 object: {p}")
-    return doc
-
-
-def json_bytes(obj: Any) -> bytes:
-    """稳定序列化：保留中文、缩进 2、末尾换行，供人直接 diff 也可读。"""
-    return (json.dumps(obj, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
-
-
-def atomic_write(path: Path, data: bytes | str) -> Path:
-    """同目录临时文件 → 写满并 fsync → os.replace 原子替换；异常清理临时文件后重抛。
-
-    WHY：禁止直接 open(path,'w')——进程中断会留下半文件，下游 validate 读到的既非旧版也非新版。
-    """
-    if isinstance(data, str):
-        data = data.encode("utf-8")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}-", suffix=".tmp", dir=str(path.parent))
-    tmp = Path(tmp_name)
-    try:
-        with os.fdopen(fd, "wb") as fh:
-            fh.write(data)
-            fh.flush()
-            os.fsync(fh.fileno())
-        os.replace(str(tmp), str(path))
-    except BaseException:
-        try:
-            tmp.unlink()
-        except OSError:
-            pass
-        raise
-    return path
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 备份 / 恢复 / 历史
 # ─────────────────────────────────────────────────────────────────────────────
 
-def list_backups(plan_dir: Path) -> list[Path]:
-    """按文件名（时间戳+序号，字典序即时间序）返回全部历史备份， newest first。"""
-    hist = plan_dir / HISTORY_DIR
-    if not hist.is_dir():
-        return []
-    pattern = re.compile(r"^plan-state-\d{8}T\d{6}-\d+\.json$")
-    files = [p for p in hist.glob("plan-state-*.json") if pattern.match(p.name)]
-    return sorted(files, reverse=True)
 
-
-def prune_history(plan_dir: Path) -> None:
-    """仅保留最近 HISTORY_LIMIT 版；超出的按时间序删最旧（不改用户其它文件）。"""
-    for old in list_backups(plan_dir)[HISTORY_LIMIT:]:
-        old.unlink()
-
-
-def backup_state(plan_dir: Path) -> Path | None:
-    """把当前权威源复制为 .history/plan-state-<YYYYmmddTHHMMSS>-<seq>.json；无源则 None。"""
-    src = state_path(plan_dir)
-    if not src.exists():
-        return None
-    hist = plan_dir / HISTORY_DIR
-    hist.mkdir(parents=True, exist_ok=True)
-    stamp = dt.datetime.now().strftime("%Y%m%dT%H%M%S")
-    seq = 1
-    while True:
-        dest = hist / f"plan-state-{stamp}-{seq:02d}.json"
-        if not dest.exists():
-            break
-        seq += 1
-    atomic_write(dest, src.read_bytes())  # 备份本身也走原子写，防止备份半文件
-    prune_history(plan_dir)
-    return dest
 
 
 def commit_state(plan_dir: Path, doc: dict[str, Any], *, backup: bool = True,
@@ -840,574 +352,16 @@ def commit_state(plan_dir: Path, doc: dict[str, Any], *, backup: bool = True,
         if bak is not None and bak.exists():
             atomic_write(src, bak.read_bytes())  # 回滚同样原子，避免恢复过程再产生半文件
         raise
+    # S37: 漂移账本；失败只 WARN 不回滚（状态已成功提交）。
+    try:
+        record_semantic_drift(plan_dir, after)
+    except OSError as exc:
+        print(f"planctl: WARN plan-drift.jsonl 写入失败（状态已提交，不回滚）: {exc}", file=sys.stderr)
     return src
 
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 调研门（写阶段拆分 / 首次开工的必经点）
-# ─────────────────────────────────────────────────────────────────────────────
-
-def _research_footing_gate(plan: Path, doc: dict[str, Any], where: str) -> int:
-    """在「写阶段拆分」与「首次开工」前跑调研门 F1 判定；返回 0 放行 / 3 阻断。
-
-    What（2026-12-03 task-gate-fix-20261203-a/A-2，修复缺陷1：调研门只在收尾运行
-      （check-complete.sh:522 唯一调用点），本改动把它接到写阶段拆分与开工必经点）：
-      以子进程运行同目录 check-research-footing.sh <plan_dir> --enforce --only F1，只判
-      F1（工程面任务至少一条可解析权威来源）。子进程 stdin 置空、捕获输出。
-    Why：调研门原先只在收尾总检查触发，而收尾检查在部分运行时不自动触发，导致「先写方案/
-      先开工、后补一条来源」即可绕过。把门放到状态机真正必经的写入口，让「不调研就无法
-      推进阶段」成为结构性约束；FAIL 文本原样透传，使跳过/降级可见可审计。
-    判定口径（与任务书 A-2 一致）：
-      rc=1 → 门输出原样到 stderr + 一行 [next] 修法提示，返回 3（调用方不得写入/翻状态）；
-      rc=0 → 返回 0；
-      rc=2 或门脚本缺失/无法执行 → stderr 一行 WARN 放行，返回 0（保持既有 fail-open 口径，
-      关键门缺失改失败由 C 轨道统一处理，此处不抢先）。
-    """
-    gate = SCRIPT_DIR / "check-research-footing.sh"
-    if not gate.is_file():
-        print(f"planctl: [research-gate] WARN 门脚本缺失（{gate}），{where} 放行（fail-open）",
-              file=sys.stderr)
-        return 0
-    # 门的工程面/来源判定读的是磁盘 plan-state.json；为让门看到「写入之后」的 doc（新增
-    # phases 的名称参与关键词判定），把待写 doc 暂存为同计划目录内的临时 state 文件再传给门。
-    # 放在 plan 目录内是为了让 path:line 相对定位与 sidecar（research-volume.json 等）解析
-    # 与正式运行时一致；finally 清理，不污染计划目录。
-    staged: Path | None = None
-    try:
-        fd, tmp_name = tempfile.mkstemp(prefix=".plan-state-gate-", suffix=".json", dir=str(plan))
-        staged = Path(tmp_name)
-        with os.fdopen(fd, "wb") as fh:
-            fh.write(json_bytes(doc))
-        cmd = ["bash", str(gate), str(staged), "--enforce", "--only", "F1"]
-        try:
-            proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True)
-        except OSError as exc:
-            print(f"planctl: [research-gate] WARN F1 门无法执行（{where}: {exc}），放行（fail-open）",
-                  file=sys.stderr)
-            return 0
-        if proc.returncode == 1:
-            # 门输出原样透传到 stderr（不改写、不合并），保证 [research-gate] FAIL F1 可见。
-            for stream in (proc.stdout, proc.stderr):
-                if stream:
-                    for line in stream.splitlines():
-                        print(line, file=sys.stderr)
-            print("[next] 先调研，再用 planctl add --section resources --json "
-                  "'{\"id\":\"R1\",\"locator\":\"https://...\"}' 写入至少一条可解析来源"
-                  "（http(s):// 或 \"绝对路径:行号\"），然后重试当前命令", file=sys.stderr)
-            return 3
-        if proc.returncode == 2:
-            detail = ((proc.stderr or proc.stdout or "").strip().splitlines() or [""])[0]
-            print(f"planctl: [research-gate] WARN F1 门自身异常 rc=2（{where}），放行；"
-                  f"{detail}", file=sys.stderr)
-        return 0
-    finally:
-        if staged is not None:
-            try:
-                staged.unlink()
-            except OSError as exc:
-                # 清理失败也要可见（临时 state 残留会影响下一次判定），但不改变门判定结果。
-                print(f"planctl: [research-gate] WARN 临时 state 清理失败（{staged}: {exc}）",
-                      file=sys.stderr)
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 完成态终验门（写 outcome=COMPLETE 的必经点）
-# ─────────────────────────────────────────────────────────────────────────────
-
-def _record_force_waiver(plan: Path) -> None:
-    """强制写 COMPLETE 时记一行豁免账本；账本库不存在按 A-7 契约跳过。
-
-    What（2026-12-03 task-gate-fix-20261203-a/A-4 + A-7）：以子进程调用
-      <SCRIPT_DIR>/lib/waiver-log.sh record --gate planctl.py --kind FORCE
-      --via --force-unverified。
-    Why: 强制放行必须是可审计的例外而不是静默后门；账本 CLI 契约 rc 恒 0、永不阻断调用方，
-      故本函数即使 rc!=0 / 超时也只把失败暴露到 stderr，不回滚已授权的完成态。
-    """
-    ledger = SCRIPT_DIR / "lib" / "waiver-log.sh"
-    if not ledger.is_file():
-        return
-    cmd = ["bash", str(ledger), "record", "--plan-dir", str(plan), "--gate", "planctl.py",
-           "--kind", "FORCE", "--via", "--force-unverified"]
-    try:
-        proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True,
-                              timeout=60)
-    except (OSError, subprocess.TimeoutExpired) as exc:
-        print(f"planctl: [waiver] WARN 豁免账本记录失败（{exc}）；强制写入仍继续", file=sys.stderr)
-        return
-    if proc.returncode != 0:
-        detail = ((proc.stderr or proc.stdout or "").strip().splitlines() or [""])[0]
-        print(f"planctl: [waiver] WARN 豁免账本 rc={proc.returncode}，未留痕：{detail}",
-              file=sys.stderr)
-
-
-def _completion_gate(plan: Path, outcome: dict[str, Any], *, force: bool) -> int:
-    """写 COMPLETE 前同步跑收尾检查；rc=0 填回执返回 0，rc!=0 返回 3（强制时填回执返回 0）。
-
-    What: 修复缺陷2：收尾总检查在 ZCode 上无自动扳机（config 无 Stop），故把完成声明绑定终验。
-      [2026-12-03 主进程裁决] 子进程运行 <SCRIPT_DIR>/check-complete.sh
-      <plan_dir>/task_plan.md：$1 的语义是 plan 文件（check-complete.sh:5,17-18），传目录会
-      命中 :455-458「No task_plan.md found」早退 rc=0，形成静默放行。stdin=DEVNULL，捕获
-      stdout+stderr，超时 COMPLETE_GATE_TIMEOUT；rc=0 时给 outcome 写 verified
-      {gate, rc, at, state_sha256}，state_sha256 取写入前 plan-state.json 的 sha256。
-      task_plan.md 缺失时按既有早退口径 rc=0 放行，但 stderr 打 WARN 明示终验未运行。
-    Why: 旧口径允许不跑终验就写完成，收尾检查只在别的运行时被 Stop hook 触发，ZCode 上等于
-      没有扳机。把门放进唯一写入口 commit_state 之前，失败时不触碰状态文件，强制时必须
-      留 verified.forced 与豁免账本，避免"口头完成"和"审计不到例外"两种假绿。目录早退路径
-      必须可见，否则「没有计划」与「终验通过」在审计面上不可区分。
-    """
-    gate = SCRIPT_DIR / "check-complete.sh"
-    if not gate.is_file():
-        raise PlanctlError(f"收尾检查门脚本缺失（{gate}）：拒绝无终验的 COMPLETE")
-    plan_file = plan / "task_plan.md"
-    if not plan_file.is_file():
-        print(f"planctl: [completion-gate] WARN {plan_file} 不存在；check-complete.sh 按既有口径"
-              "早退 rc=0，本次终验未运行", file=sys.stderr)
-    try:
-        before = state_path(plan).read_bytes()
-    except OSError as exc:
-        raise PlanctlError(f"读取写入前 plan-state.json 失败（无法计算 state_sha256）: {exc}") from exc
-    state_sha = hashlib.sha256(before).hexdigest()
-    try:
-        proc = subprocess.run(["bash", str(gate), str(plan_file)], stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, timeout=COMPLETE_GATE_TIMEOUT)
-    except subprocess.TimeoutExpired as exc:
-        raise PlanctlError(f"收尾检查超过 {COMPLETE_GATE_TIMEOUT}s，拒绝写入 COMPLETE: {exc}") from exc
-    except OSError as exc:
-        raise PlanctlError(f"收尾检查无法执行（{gate}: {exc}），拒绝写入 COMPLETE") from exc
-
-    rc = proc.returncode
-    if rc == 0:
-        outcome["verified"] = {"gate": gate.name, "rc": 0, "at": now_iso(),
-                               "state_sha256": state_sha}
-        return 0
-
-    # 门输出原样透传到 stderr（只截最后 40 行，避免终验长日志淹没 [next] 提示）。
-    lines = [ln for stream in (proc.stdout, proc.stderr) if stream for ln in stream.splitlines()]
-    for line in lines[-40:]:
-        print(line, file=sys.stderr)
-    if not force:
-        print("[next] 按上方收尾检查失败项修正后重试；确需先记录完成态时用 "
-              "--force-unverified（强制会记豁免账本，不代表终验通过）", file=sys.stderr)
-        return 3
-    outcome["verified"] = {"gate": gate.name, "rc": rc, "forced": True, "at": now_iso()}
-    print(f"planctl: [completion-gate] WARN 收尾检查 rc={rc}，--force-unverified 强制写入 COMPLETE"
-          "（已请求豁免账本记录）", file=sys.stderr)
-    _record_force_waiver(plan)
-    return 0
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# Schema 等价校验（手写权威 + 可选 jsonschema 叠加）
-# ─────────────────────────────────────────────────────────────────────────────
-
-_ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})?)?$")
-
-
-def _is_iso8601(value: Any, *, allow_empty: bool = True) -> bool:
-    """空串是模板未设置态（init 会填）；其余按 ISO8601 date/datetime 形态校验。"""
-    if not isinstance(value, str):
-        return False
-    if value == "":
-        return allow_empty
-    return bool(_ISO_RE.match(value))
-
-
-def _validate_template_doc(value: Any, where: str, errs: list[str]) -> None:
-    """深校验 template_doc 的 sections/blocks/checklist items（与 schema 定义等价的手写判定面）。
-
-    [2026-11-25 task-json-template P1] What: 校验 section.id/anchor/kind、block.kind 与
-      checklist item.id/checked 的类型；其余字段一律放行（契约「其余字段允许」）。
-    Why: jsonschema 是可选依赖且 schema 对 block 采用宽松 additionalProperties，坏模板若不在
-      init/set 时被拦住，会在 render 阶段才炸或渲染出错位勾选项；fail-loud 前置到写入口。
-    """
-    if not isinstance(value, dict):
-        errs.append(f"{where}: 必须是 object")
-        return
-    sections = value.get("sections")
-    if not isinstance(sections, list):
-        errs.append(f"{where}.sections: 必须是 array")
-        return
-    for si, section in enumerate(sections):
-        sp = f"{where}.sections[{si}]"
-        if not isinstance(section, dict):
-            errs.append(f"{sp}: 必须是 object")
-            continue
-        for key in ("id", "anchor"):
-            if not STR_FIELD(section.get(key)) or not section[key]:
-                errs.append(f"{sp}.{key}: 值非法（{section.get(key)!r}）")
-        if section.get("kind") not in ("ref", "blocks"):
-            errs.append(f"{sp}.kind: 值非法（{section.get('kind')!r}，须 ref|blocks）")
-        blocks = section.get("blocks", [])
-        if not isinstance(blocks, list):
-            errs.append(f"{sp}.blocks: 必须是 array")
-            continue
-        for bi, block in enumerate(blocks):
-            bp = f"{sp}.blocks[{bi}]"
-            if not isinstance(block, dict):
-                errs.append(f"{bp}: 必须是 object")
-                continue
-            kind = block.get("kind")
-            if kind not in ("markdown", "checklist", "table", "raw"):
-                errs.append(f"{bp}.kind: 值非法（{kind!r}，须 markdown|checklist|table|raw）")
-                continue
-            if kind != "checklist":
-                continue
-            items = block.get("items", [])
-            if not isinstance(items, list):
-                errs.append(f"{bp}.items: 必须是 array")
-                continue
-            for ii, item in enumerate(items):
-                ip = f"{bp}.items[{ii}]"
-                if not isinstance(item, dict):
-                    errs.append(f"{ip}: 必须是 object")
-                    continue
-                if not STR_FIELD(item.get("id")) or not item["id"]:
-                    errs.append(f"{ip}.id: 必须是非空字符串")
-                # 与 schema 的 required [id, checked] 对齐：缺 checked 也拒，避免到 commit 才失败。
-                if "checked" not in item or not isinstance(item["checked"], bool):
-                    errs.append(f"{ip}.checked: 必须是 bool（{item.get('checked')!r}）")
-
-
-def _validate_entry(section: str, entry: Any, where: str, errs: list[str]) -> None:
-    """对单个数组条目做与 plan-state.schema.json 等价的类型/枚举/必填校验。"""
-    if not isinstance(entry, dict):
-        errs.append(f"{where}: 必须是 object")
-        return
-    known: dict[str, Callable[[Any], bool]] = {
-        "id": lambda v: isinstance(v, str) and v != "",
-        "tags": lambda v: isinstance(v, list) and all(isinstance(t, str) for t in v),
-    }
-    required = {"id"}
-    if section == "evidence_binding":
-        # [2026-11-27 task-comet-trust-evidence-binding 修复] What: 手写校验与 schema evidence_binding 定义等价：
-        #   required=path/sha256/version/recorded_at，sha256 严格 64 位小写 hex，recorded_at 走 ISO8601 形态判定。
-        # Why: 原行为本段落到默认 {id,tags} 分支，合法四项被误报"缺 id + 未知字段"，commit_state 拒写；
-        #       known 用全量替换（非 update）以对齐 schema additionalProperties:false，杜绝 id/tags 混入。
-        known = {
-            "path": lambda v: isinstance(v, str) and v != "",
-            "sha256": lambda v: isinstance(v, str) and re.fullmatch(r"[0-9a-f]{64}", v) is not None,
-            "version": lambda v: isinstance(v, str) and v != "",
-            "recorded_at": lambda v: _is_iso8601(v, allow_empty=False),
-        }
-        required = {"path", "sha256", "version", "recorded_at"}
-    elif section == "requirements":
-        known.update({"text": lambda v: isinstance(v, str),
-                      "type": lambda v: v in ("目标", "手段"),
-                      "vc": lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v)})
-        required = {"id", "text", "type", "vc"}
-    elif section == "goals":
-        # [2026-11-22 task-jsonderive-deploy-20261122] What: 允许可选 evidence 字段; Why: 与 schema goal.properties 对齐，render 据此产出 [goal:G<n>] 证据行。
-        # [2026-11-22 task-planctl-exec-surface-20261122] What: 追加可选 name/verify/s_units/status;
-        # Why: render「🎯 Goal 单元表」（Rule 66.5 六列锚，attest 拒锁门）需要逐 goal 任务名/完整验证方式/对应 S-unit/状态。
-        known.update({"text": lambda v: isinstance(v, str), "evidence": STR_FIELD,
-                      "name": STR_FIELD, "verify": STR_FIELD, "status": STR_FIELD,
-                      "s_units": lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v)})
-        required = {"id", "text"}
-    elif section == "vcs":
-        known.update({"criterion": lambda v: isinstance(v, str),
-                      "command": lambda v: isinstance(v, str),
-                      "status": lambda v: v in ("pending", "pass", "fail"),
-                      "evidence": lambda v: isinstance(v, str)})
-        required = {"id", "criterion", "command", "status", "evidence"}
-    elif section == "phases":
-        known.update({"status": lambda v: v in ("pending", "in_progress", "complete"),
-                      "s_units": lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v),
-                      "v_checks": lambda v: isinstance(v, list) and all(isinstance(x, str) for x in v),
-                      # [2026-11-22 task-jsonderive-deploy-20261122] What: 可选 name/started; Why: 与 schema 对齐且 phase-start 写入 Started 锚点不被判未知字段。
-                      "name": STR_FIELD, "started": STR_FIELD,
-                      # [2026-12-01 task-git-version-control] progress.md 每 Phase 段的
-                      # `- **R 锚定**：` 行（goal-gate v168 逻辑层要求逐段在案）；由 render 派生。
-                      "r_anchor": STR_FIELD})
-        required = {"id", "status", "s_units", "v_checks"}
-    elif section == "findings":
-        known.update({"text": lambda v: isinstance(v, str), "source": lambda v: isinstance(v, str)})
-        required = {"id", "text", "source"}
-    elif section == "audits":
-        known = {
-            "round": lambda v: isinstance(v, int) and not isinstance(v, bool) and v >= 1,
-            "verdict": lambda v: v in ("APPROVED", "REJECTED"),
-            "by": lambda v: isinstance(v, str),
-            "at": lambda v: _is_iso8601(v),
-            "tags": known["tags"],
-            # [2026-11-21] issues 为可选字段（向后兼容旧条目）；一旦出现即逐项按 schema 校验。
-            "issues": lambda v: isinstance(v, list) and all(_valid_issue(x) for x in v),
-            "counts": lambda v: (
-                isinstance(v, dict) and set(v) == {"C", "I", "W"}
-                and all(isinstance(v[k], int) and not isinstance(v[k], bool) and v[k] >= 0
-                        for k in ("C", "I", "W"))
-            ),
-        }
-        required = {"round", "verdict", "by", "counts", "at"}
-    elif section == "delegations":
-        known.update({"agent": lambda v: isinstance(v, str), "scope": lambda v: isinstance(v, str),
-                      "status": lambda v: v in ("pending", "running", "done", "fail")})
-        required = {"id", "agent", "scope", "status"}
-    # [2026-11-22 task-jsonderive-deploy-20261122] 新 section 校验分支（What）：required 与
-    #   schema definitions 一一对应，字段集与 properties 对齐；原行为这些段根本不在 ARRAY_SECTIONS，
-    #   校验器直接报「未知字段」。Why: 通用 add --section 必须写出合法条目，错误在写前暴露。
-    #   free_text（含 markdown 原文）只校验类型，不限制内容。
-    elif section == "actions":
-        known.update({k: STR_FIELD for k in ("phase", "text", "at")})
-        required = {"id", "phase", "text"}
-    elif section == "files":
-        known.update({k: STR_FIELD for k in ("phase", "path", "change")})
-        required = {"id", "path", "change"}
-    elif section == "test_results":
-        known.update({k: STR_FIELD for k in ("phase", "test", "input", "expected", "actual", "status")})
-        required = {"id", "test", "status"}
-    elif section == "errors":
-        known.update({"timestamp": STR_FIELD, "error": STR_FIELD, "attempt": INT_FIELD,
-                      "resolution": STR_FIELD, "root_cause": STR_FIELD,
-                      "prevention": STR_FIELD, "trigger": STR_FIELD})
-        required = {"id", "timestamp", "error"}
-    elif section == "reboot5q":
-        known.update({"question": STR_FIELD, "answer": STR_FIELD})
-        required = {"id", "question", "answer"}
-    elif section == "knowledge_use":
-        known.update({k: STR_FIELD for k in ("phase", "source", "purpose")})
-        required = {"id", "source", "purpose"}
-    elif section == "research":
-        known.update({"claim": STR_FIELD, "source": STR_FIELD})
-        required = {"id", "claim", "source"}
-    elif section == "decisions":
-        # [2026-11-27 Task 6] What: decisions 条目可选 blocking/confirmed，类型严格 boolean，required 仍仅 id/decision。
-        # Why: schema decision_item 已注册这两个字段；手写校验必须与 schema 同步，否则重演 Task 1
-        #       「schema 已加、planctl 仍拒」的注册缺陷。存量条目无这两个字段继续合法。
-        known.update({"decision": STR_FIELD, "rationale": STR_FIELD,
-                      "blocking": BOOL_FIELD, "confirmed": BOOL_FIELD})
-        required = {"id", "decision"}
-    elif section == "issues":
-        known.update({"issue": STR_FIELD, "resolution": STR_FIELD})
-        required = {"id", "issue"}
-    elif section == "resources":
-        known.update({"locator": STR_FIELD})
-        required = {"id", "locator"}
-    elif section == "visual":
-        known.update({"finding": STR_FIELD, "source": STR_FIELD})
-        required = {"id", "finding", "source"}
-    elif section == "root_causes":
-        known.update({k: STR_FIELD for k in ("process", "defect", "fix", "vc")})
-        required = {"id", "process", "defect", "fix"}
-    elif section == "invariants":
-        known.update({k: STR_FIELD for k in ("state", "item", "anchor")})
-        required = {"id", "state", "item", "anchor"}
-    elif section == "spec_baseline":
-        # [2026-11-26 task-spec-consumption-chain S3] What: 基线条目 id 前缀扩展到
-        #   MK*/SPEC-*/NA-*/SRC-*；新增 12 个可选 STR_FIELD 字段（kind 槽位 / check 判定式 /
-        #   applies 适用单元 / src 对应 SRC / result 结论 / observed 观测 / cls 类别 / origin 来源），
-        #   required 仍为 {id,verbatim,anchor}。
-        # Why: spec-scan 与 spec-brief 需在同一权威源中登记规范、待处置候选与不适用项；
-        #   旧字段与 MK 前缀逐字节保留，SB* 与哨兵 none-justified 属存量兼容，不得因新前缀判定而拒写。
-        # [2026-11-26 task-source-registry] 扩展：dimension(=spec_kind)、disposition(pending|must|na)、fallback_reason、tags（向后兼容宽松）
-        known.update({k: STR_FIELD for k in ("verbatim", "anchor", "rule", "sha", "kind",
-                                             "check", "applies", "src", "result", "observed",
-                                             "cls", "origin", "dimension", "fallback_reason")})
-        known["disposition"] = lambda v: v in ("pending", "must", "na") or v == ""  # allow empty for legacy
-        known["tags"] = lambda v: isinstance(v, list) and all(isinstance(t, str) for t in v)
-        required = {"id", "verbatim", "anchor"}
-        _spec_id = str(entry.get("id") or "")
-        if not _spec_id.startswith(("MK", "SPEC-", "NA-", "SRC-", "SB", "none-justified")):
-            errs.append(f"{where}.id: 前缀必须是 MK*/SPEC-*/NA-*/SRC-*（存量 SB*/none-justified 兼容）")
-        # [2026-11-26 task-source-registry] na 时 fallback_reason 必填
-        disp = entry.get("disposition")
-        if disp == "na":
-            fr = entry.get("fallback_reason")
-            if not isinstance(fr, str) or not fr.strip():
-                errs.append(f"{where}.fallback_reason: disposition=na 时必须为非空字符串")
-    elif section == "progress_baseline":
-        known.update({k: STR_FIELD for k in ("item", "snapshot", "metric", "ban", "status")})
-        required = {"id", "item", "snapshot"}
-    elif section == "scope_limits":
-        known.update({"category": STR_FIELD, "allow": STR_LIST_FIELD, "deny": STR_LIST_FIELD})
-        required = {"id", "category"}
-    elif section == "changes":
-        known.update({k: STR_FIELD for k in ("object", "type", "absorb", "quote", "basis", "action")})
-        required = {"id", "object", "type"}
-    elif section == "knowledge":
-        # [2026-11-22 task-jsonderive-deploy-20261122] What: 追加 consumed/landing 字段谓词; Why: findings 知识对齐表 4 列需经通用 add/set 写入，缺则被判未知字段。
-        known.update({k: STR_FIELD for k in ("category", "name", "loc", "level", "confirmed",
-                                             "consumed", "landing")})
-        required = {"id", "category", "name"}
-    elif section == "research_status":
-        known.update({k: STR_FIELD for k in ("unit", "state", "keywords", "channels", "output", "net")})
-        required = {"id", "unit", "state"}
-    elif section == "evidence_faces":
-        known.update({k: STR_FIELD for k in ("face", "target", "method", "anchor", "status")})
-        required = {"id", "face", "target"}
-    elif section == "tool_use":
-        known.update({k: STR_FIELD for k in ("phase", "tools", "why")})
-        required = {"id", "phase", "tools"}
-    elif section == "s_units":
-        # [2026-11-24 task-sp-driven-invocation H5] What: known 键增 escort_skills → STR_LIST_FIELD。
-        # Why: 缺省时通用 add/set 写入 escort_skills 会被下方「未知字段」分支拒绝（审计 N-I-3），
-        #      导致默认键虽存在却无法经权威写入接口落库。
-        known.update({k: STR_FIELD for k in ("phase", "name", "executor", "files", "actions",
-                                              "verify", "duration", "granularity", "parallel")})
-        known["escort_skills"] = STR_LIST_FIELD
-        # [2026-11-25 task-json-template P1] What: s_units 可选 status 纳入写入面。
-        # Why: render 第 10 列状态改由本字段派生，若不登记则 set --field status 被当作未知字段拒绝。
-        known["status"] = STR_FIELD
-        required = {"id", "phase", "name"}
-    elif section == "anti_regress":
-        known.update({k: STR_FIELD for k in ("item", "method", "anchor", "result")})
-        required = {"id", "item", "method"}
-    elif section == "fmea":
-        known.update({"phase": STR_FIELD, "mode": STR_FIELD,
-                      "severity": INT_FIELD, "occurrence": INT_FIELD,
-                      "detection": INT_FIELD, "rpn": INT_FIELD, "fallback": STR_FIELD})
-        required = {"id", "phase", "mode"}
-    elif section == "todo_sync":
-        known.update({"trigger": STR_FIELD, "action": STR_FIELD})
-        required = {"id", "trigger", "action"}
-    elif section == "key_questions":
-        known.update({"question": STR_FIELD, "answer": STR_FIELD})
-        required = {"id", "question", "answer"}
-    elif section == "phase_gates":
-        known.update({"goal": STR_FIELD, "depends": STR_LIST_FIELD, "done_when": STR_FIELD,
-                      "checks": STR_LIST_FIELD, "status": STR_FIELD})
-        required = {"id", "goal", "done_when"}
-    elif section == "knowledge_compliance":
-        known.update({"item": STR_FIELD, "status": STR_FIELD})
-        required = {"id", "item", "status"}
-    elif section == "cross_checks":
-        known.update({"item": STR_FIELD, "method": STR_FIELD, "result": STR_FIELD})
-        required = {"id", "item", "method"}
-    elif section == "template_checks":
-        # [2026-11-25 task-json-template P1] What: 勾选条目 checked 严格 bool（字符串 "true" 拒收）。
-        # Why: CLI --value true 经 coerce_value 已转 bool；若放字符串会让 render 把 "false" 判成真。
-        known.update({"section": STR_FIELD, "block": STR_FIELD, "text": STR_FIELD,
-                      "note": STR_FIELD, "tags": STR_LIST_FIELD,
-                      "checked": lambda v: isinstance(v, bool)})
-        required = {"id", "checked"}
-    elif section == "output_examples":
-        # [2026-11-25 task-output-example-contract] Rule 113 条目校验（与 schema definitions.output_example_item 等价）。
-        # Why: 原行为本段不在手工字段表，通用 add 写出 example/template/vc_refs 被误判「未知字段」而拒绝。
-        known.update({"deliverable": STR_FIELD, "format": STR_FIELD,
-                      "example": STR_FIELD, "template": STR_FIELD,
-                      # Rule 113.4：示例必须映射至少 1 个已存在 VC，空引用不算合规。
-                      "vc_refs": lambda v: isinstance(v, list) and len(v) >= 1
-                                 and all(isinstance(x, str) for x in v)})
-        required = {"id", "deliverable", "format", "example", "template", "vc_refs"}
-
-    for key in required:
-        if key not in entry:
-            errs.append(f"{where}: 缺字段 {key}")
-    for key, value in entry.items():
-        if key not in known:
-            # [2026-11-23 task-planner-lean 修1] What: 未知字段报错附合法字段清单。
-            # Why: 原行为只报"未知字段 X"，Agent 无从得知正确字段名，只能 6-7 次盲试。
-            errs.append(f"{where}: 未知字段 {key}（合法字段: {', '.join(sorted(known))}）")
-        elif not known[key](value):
-            errs.append(f"{where}.{key}: 值非法（{value!r}）")
-
-
-def validate_state(doc: Any) -> list[str]:
-    """返回全部校验错误（空列表=通过）；手写规则与 schema 一一对应，jsonschema 仅作叠加。"""
-    errs: list[str] = []
-    if not isinstance(doc, dict):
-        return ["$: 顶层必须是 object"]
-    # [2026-11-22 task-jsonderive-deploy-20261122] What: 缺字段检查仍只用原 14 个 required 键。
-    # Why: 原行为 TOP_LEVEL_KEYS 兼作 required，新增可选字段若并入会导致存量 JSON 校验失败。
-    for key in REQUIRED_TOP_LEVEL_KEYS:
-        if key not in doc:
-            errs.append(f"$: 缺字段 {key}")
-    for key in doc:
-        if key not in TOP_LEVEL_KEYS:
-            errs.append(f"$: 未知字段 {key}")
-
-    simple: dict[str, Callable[[Any], bool]] = {
-        "schema_version": lambda v: isinstance(v, int) and not isinstance(v, bool) and v == 1,
-        "task_id": lambda v: isinstance(v, str) and v != "",
-        # [2026-12-02 task-tpi-p0-fixes] l0-lite 是独立一等档位，不再被静默映射为 standard/mini。
-        "plan_tier": lambda v: v in ("standard", "mini", "l0-lite"),
-        "execution_lane": lambda v: v in ("L0", "L0-T", "L0-E", "L1", "L2"),
-        "created_at": lambda v: _is_iso8601(v),
-        "updated_at": lambda v: _is_iso8601(v),
-        "tags": lambda v: isinstance(v, list) and all(isinstance(t, str) for t in v),
-        # [2026-11-22 task-jsonderive-deploy-20261122] 新标量：原行为无此字段，按自由文本校验。
-        "template_type": STR_FIELD,
-        # [2026-11-25 task-json-template P1] JSON 模板路径=自由文本；template_body 降级 deprecated 但保留兼容。
-        "template_ref": STR_FIELD,
-        "template_body": STR_FIELD,
-        "next_step": STR_FIELD,
-    }
-    for key, pred in simple.items():
-        if key in doc and not pred(doc[key]):
-            errs.append(f"$.{key}: 值非法（{doc[key]!r}）")
-
-    # [2026-11-22 task-jsonderive-deploy-20261122] 顶层对象字段（resume_report/config/outcome 等）：
-    # What: 校验 required 子字段存在、类型合法、未知键（config/batch/delegation_stats 例外）。
-    # Why: set --field 可直接写整对象，必须在 commit 前用与 schema 一致的规则拦截坏数据。
-    for field, (obj_required, obj_props, allow_extra) in OBJECT_FIELD_SPECS.items():
-        if field not in doc:
-            continue
-        value = doc[field]
-        if not isinstance(value, dict):
-            errs.append(f"$.{field}: 必须是 object")
-            continue
-        for key in obj_required:
-            if key not in value:
-                errs.append(f"$.{field}: 缺字段 {key}")
-        # 遍历规格表（谓词在键上），不是遍历 value.items()——后者会把字段值误当函数调用。
-        for key, pred in obj_props.items():
-            if key in value and not pred(value[key]):
-                errs.append(f"$.{field}.{key}: 值非法（{value[key]!r}）")
-        if not allow_extra:
-            for key in value:
-                if key not in obj_props:
-                    errs.append(f"$.{field}: 未知字段 {key}")
-
-    # [2026-11-25 task-json-template P1] template_doc 深校验只在此处做一次，写入/回读共用同一判定面。
-    if "template_doc" in doc:
-        _validate_template_doc(doc["template_doc"], "$.template_doc", errs)
-
-    for section in ARRAY_SECTIONS:
-        if section in doc:
-            arr = doc[section]
-            if not isinstance(arr, list):
-                errs.append(f"$.{section}: 必须是 array")
-                continue
-            for i, entry in enumerate(arr):
-                _validate_entry(section, entry, f"$.{section}[{i}]", errs)
-
-    if _jsonschema is not None:
-        try:
-            schema = json.loads(SCHEMA_PATH.read_text(encoding="utf-8"))
-            # [2026-12-02 task-tpi-p0-fixes] 运行时补齐 schema 的 plan_tier 枚举，允许 l0-lite 一等轻量档。
-            # Why: 本任务约束只改 planctl.py；schema 文件若未同步会导致 jsonschema overlay 拒绝合法 l0-lite。
-            #      仅做最小内存补丁，不改变其他字段校验语义；schema 文件仍应单独同步。
-            try:
-                _pt = schema.get("properties", {}).get("plan_tier", {}).get("enum")
-                if isinstance(_pt, list) and "l0-lite" not in _pt:
-                    _pt.append("l0-lite")
-            except Exception:
-                pass
-            # [2026-12-03 task-gate-fix-20261203-a/A-4] What: 内存补齐 schema 的 outcome.verified
-            #   （对象、允许额外键），使终验回执通过 jsonschema 叠加校验。
-            # Why: 本次白名单只含 planctl.py，schema 文件未同步；若不在同一判定面补齐，
-            #       手写校验放行的 verified 会被叠加层以 additionalProperties 拒绝，写操作回滚。
-            #       仅改内存副本，不改变磁盘 schema 文件或其他字段语义。
-            _defs = schema.get("definitions")
-            _outcome_def = _defs.get("outcome") if isinstance(_defs, dict) else None
-            _outcome_props = _outcome_def.get("properties") if isinstance(_outcome_def, dict) else None
-            if isinstance(_outcome_props, dict) and "verified" not in _outcome_props:
-                _outcome_props["verified"] = {"type": "object"}
-            for err in _jsonschema.Draft7Validator(schema).iter_errors(doc):
-                errs.append("jsonschema: " + err.message)
-        except Exception as exc:  # schema 文件本身损坏必须暴露，不算通过
-            errs.append(f"jsonschema: 无法加载模式文件（{exc}）")
-    return errs
-
-
-def require_valid(doc: dict[str, Any]) -> None:
-    """校验失败即抛错（供 check 等只读命令复用同一判定面）。"""
-    errs = validate_state(doc)
-    if errs:
-        raise PlanctlError("schema 校验失败: " + " | ".join(errs[:8]))
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 条目定位 / 默认填充
 # ─────────────────────────────────────────────────────────────────────────────
 
 def _entry_matches(entry: dict[str, Any], section: str, ident: str) -> bool:
@@ -1706,279 +660,8 @@ def cmd_get(args: argparse.Namespace) -> int:
 #   故进度只从权威源读、不再列派生视图路径（同一内容给两遍=画蛇添足）；SKILL.md 是技能入口
 #   （工作流+硬条款，非派生视图），压缩后被整体冲掉=技能体系崩塌，故全文内联且不受限幅；
 #   references/config 由 SKILL.md 内指针按需加载，不预列（用户裁决：不要一次性铺开整个技能包）。
-RECOVER_DEFAULT_FIELDS = (
-    "skill_contract", "requirements", "goal", "phase", "recent_actions",
-    "next_step", "decisions", "mustkeep", "git_baseline",
-)
-RECOVER_SKILL_BEGIN = "【技能正文·开始】"
-RECOVER_SKILL_END = "【技能正文·结束】"   # 未见此标记=技能正文被平台截断，消费端须 Read 补全
-RECOVER_ACTION_TAIL = 8     # 「做过什么」取最近 N 条动作（更早的属已翻篇阶段，按需查 progress 视图）
-RECOVER_ACTION_CHARS = 200  # 单条动作注入限幅；超出截断并标 …（只限幅不改写，不编造）
-
-
-def _recover_flat(value: Any, fallback: str = "-") -> str:
-    """把 plan-state 字段扁平化为单行文本；空值/缺失写 fallback，不编造。"""
-    if value is None:
-        return fallback
-    if isinstance(value, str):
-        return value if value else fallback
-    if isinstance(value, list):
-        parts: list[str] = []
-        for item in value:
-            if isinstance(item, dict):
-                parts.append(str(item.get("text") or item.get("goal") or item.get("name")
-                                  or item.get("decision") or item.get("id") or ""))
-            else:
-                parts.append(str(item))
-        joined = " / ".join(p for p in parts if p)
-        return joined if joined else fallback
-    if isinstance(value, dict):
-        for key in ("text", "goal", "decision", "name", "id"):
-            if value.get(key):
-                return str(value[key])
-        return fallback
-    return str(value)
-
-
-def _recover_skill_text() -> tuple[Path, str]:
-    """读取技能正文 SKILL.md 全文，返回 (实际读取的路径, 全文)；读不到返回 (路径, "")。
-
-    Why 要做 canonical 解析：部署位（~/.zcode/skills/task-planner 等）的 SKILL.md 是宿主薄壳
-    （只有 hook frontmatter + 指向 canonical 的资源路径表，见 lib/install-stub.sh 的
-    generate_stub_skill_md），技能正文在 canonical 源仓；薄壳正文含
-    「Canonical source: `${TASK_PLANNER_ROOT:-<绝对路径>}`」行，据此取到正文。
-    环境变量 TASK_PLANNER_ROOT 与薄壳同语义，优先级最高；都取不到则用脚本自身上级目录的
-    SKILL.md（源仓内运行时它本身就是完整版）。
-    """
-    skill_md = SKILL_DIR / "SKILL.md"
-    try:
-        own = skill_md.read_text(encoding="utf-8")
-    except OSError:
-        own = ""
-    candidates: list[Path] = []
-    env_root = os.environ.get("TASK_PLANNER_ROOT")
-    if env_root:
-        candidates.append(Path(env_root) / "SKILL.md")
-    m = re.search(r"Canonical source:\s*`\$\{TASK_PLANNER_ROOT:-([^}]+)\}`", own)
-    if m:
-        candidates.append(Path(m.group(1)) / "SKILL.md")
-    for cand in candidates:
-        try:
-            text = cand.read_text(encoding="utf-8")
-        except OSError:
-            continue
-        if text:
-            return cand, text
-    return skill_md, own
-
-
-def _recover_phase_lines(phases: Any) -> list[str]:
-    """Phase 进度全貌（一行）+ 当前 Phase 名。✓=complete ▶=in_progress ○=pending（schema 枚举三态）。"""
-    marks = {"complete": "✓", "in_progress": "▶", "pending": "○"}
-    overview: list[str] = []
-    cur = "-"
-    found_cur = False
-    if isinstance(phases, list):
-        for p in phases:
-            if not isinstance(p, dict):
-                continue
-            pid = str(p.get("id") or "-")
-            status = str(p.get("status") or "-")
-            overview.append(f"{pid}{marks.get(status, '?')}")
-            if status == "in_progress" and not found_cur:
-                cur = str(p.get("name") or p.get("phase") or p.get("id") or p.get("title") or "-")
-                found_cur = True
-    return [f"Phase 进度: {' '.join(overview) if overview else '-'}（✓完成 ▶进行中 ○待办）",
-            f"Current Phase: {cur}"]
-
-
-def _recover_action_lines(actions: Any) -> list[str]:
-    """最近动作（做过什么）：按 at 时间升序取尾部 RECOVER_ACTION_TAIL 条；无 at 的排最前。"""
-    if not isinstance(actions, list) or not actions:
-        return ["最近动作: -"]
-
-    def _at(item: dict[str, Any]) -> str:
-        return str(item.get("at") or "")
-
-    items = [a for a in actions if isinstance(a, dict)]
-    items.sort(key=_at)
-    out = [f"最近动作（做过什么，最近 {RECOVER_ACTION_TAIL} 条）:"]
-    for a in items[-RECOVER_ACTION_TAIL:]:
-        text = _recover_flat(a.get("text"), "")
-        if len(text) > RECOVER_ACTION_CHARS:
-            text = text[:RECOVER_ACTION_CHARS] + "…"
-        out.append(f"[{a.get('id') or '-'} {_at(a) or '-'}] {text or '-'}")
-    return out
-
-
-def _recover_git_baseline_lines(plan_dir: Path) -> list[str]:
-    """Git 基线行：读 .git-baseline.json sidecar（缺失/不可读写指引，不编造）。"""
-    sidecar = plan_dir / ".git-baseline.json"
-    script_dir = SCRIPT_DIR
-    if not sidecar.is_file():
-        return [f"Git基线: 缺失 → 先执行 B9（任务开始前备份，未做不得写受管文件）: bash {script_dir}/git-baseline.sh snapshot {plan_dir}"]
-    try:
-        g = json.loads(sidecar.read_text(encoding="utf-8"))
-        sha = str(g.get("baseline_sha") or "-")[:8]
-        cps = g.get("checkpoints")
-        cps_n = len(cps) if isinstance(cps, list) else 0
-        last = g.get("last_diff") if isinstance(g.get("last_diff"), dict) else {}
-
-        def _n(v: Any) -> str:
-            return str(v) if isinstance(v, (int, str)) and v != "" else "0"
-
-        return [
-            f"Git基线: {sha} 检查点={cps_n} 未处置={_n(last.get('unresolved'))} "
-            f"必保丢失={_n(last.get('mustkeep_lost'))}（最近分析 {last.get('at') or '-'}；"
-            f"续做前先跑 B11: bash {script_dir}/git-baseline.sh diff {plan_dir}）"
-        ]
-    except (OSError, ValueError, TypeError):
-        return [f"Git基线: 证据文件不可读 → 重跑 bash {script_dir}/git-baseline.sh status {plan_dir}"]
-
-
-def cmd_recover(args: argparse.Namespace) -> int:
-    """压缩恢复包：任务核心状态（权威源）+ 技能正文全文 → 直接注入，并全文落盘 .compact-recovery.md。
-
-    --fields 逗号分隔指定要注入的字段（默认 RECOVER_DEFAULT_FIELDS）；字段缺失一律写 `-`，不编造。
-    --max-lines 只限「任务状态」块（默认 150）；技能正文不参与限幅（规则残缺比多占上下文更糟）。
-    输出顺序：恢复纪律 → 任务状态（固定核心行在前、长列表在后可截断）→ 技能正文。
-    落盘文件只存任务状态全文（供截断后追读）；技能正文磁盘上本就是 SKILL.md，不重复落盘。
-    """
-    plan_dir = check_plan_dir(args.plan_dir)
-    task_id = plan_dir.name
-    fields_raw = getattr(args, "fields", None) or ",".join(RECOVER_DEFAULT_FIELDS)
-    fields = [f.strip() for f in fields_raw.split(",") if f.strip()]
-    max_lines_raw = getattr(args, "max_lines", 150)
-    max_lines = max_lines_raw if isinstance(max_lines_raw, int) and max_lines_raw >= 2 else 150
-
-    doc = read_state(plan_dir)
-    # [2026-12-03 task-stop-causes-20261203] 恢复包里的下一步必须是最新派生值：
-    # 压缩/恢复后模型先看到的就是这一行，不能是过期散文。
-    _derived_next = derive_next_step(doc, plan_dir)
-
-    # ① 恢复纪律（固定头，不参与限幅）。保留旧版首行 [compact-recovery] 标记（hook/selftest 断言锚）。
-    head = [
-        f"[compact-recovery] 上下文恢复包（检测到在途计划 {task_id}；数据来自 planctl 读权威源 plan-state.json，非会话记忆。摘要可能丢细节，以下列字段为准）",
-        "⚠️ 恢复纪律（先于任何其它工具调用）: ①压缩摘要不可信，任务目标/进度以下方「任务状态」为准，读完前不得推进任务、不得删改任何既有设定/事实；"
-        "②下方已内联技能正文全文，无需再 Read SKILL.md，按其工作流与硬条款继续执行，references/配置按其中指针按需加载；"
-        f"③若未见「{RECOVER_SKILL_END}」标记=技能正文被平台截断，须 Read 补全后再执行。",
-    ]
-
-    # ② 任务状态·固定核心行（短，任何限幅下都保全）
-    core: list[str] = []
-    if "goal" in fields:
-        core.append(f"Goal: {_recover_flat(doc.get('goal', doc.get('goals')))}")
-    if "phase" in fields:
-        core.extend(_recover_phase_lines(doc.get("phases")))
-    if "next_step" in fields:
-        core.append(f"Next Step: {_derived_next}")
-    if "git_baseline" in fields:
-        core.extend(_recover_git_baseline_lines(plan_dir))
-
-    # ③ 任务状态·长列表（超限幅时从尾部截断；按「丢了最致命」排序：用户原话 > 必保 > 裁决 > 动作）
-    longs: list[str] = []
-    if "requirements" in fields:
-        reqs = doc.get("requirements") or []
-        longs.append("Requirements（用户原话/任务目标，逐字）:")
-        if isinstance(reqs, list) and reqs:
-            for r in reqs[:100]:
-                if isinstance(r, dict):
-                    longs.append(f"[{r.get('id') or '-'}] {_recover_flat(r.get('text'))}")
-                else:
-                    longs.append(_recover_flat(r))
-        else:
-            longs.append("-")
-    if "mustkeep" in fields:
-        sb = doc.get("spec_baseline") or []
-        longs.append("必保清单:")
-        mk_count = 0
-        if isinstance(sb, list):
-            for item in sb:
-                if not isinstance(item, dict):
-                    continue
-                mid = str(item.get("id") or "")
-                if not mid.startswith("MK"):
-                    continue
-                verbatim = _recover_flat(item.get("verbatim"))
-                rule = str(item.get("rule") or "")
-                target = rule.split("target=", 1)[1].split("|", 1)[0] if "target=" in rule else "?"
-                anchor = _recover_flat(item.get("anchor"))
-                longs.append(f"{mid} | {verbatim} | target={target} | 真源={anchor}")
-                mk_count += 1
-        if mk_count == 0:
-            longs.append("必保清单=缺失（存量计划，非阻断提示）")
-    if "decisions" in fields:
-        decs = doc.get("decisions", doc.get("decisions_made")) or []
-        longs.append("Decisions（全部，一行一条）:")
-        if isinstance(decs, list) and decs:
-            for d in decs[:100]:
-                longs.append(_recover_flat(d))
-        elif isinstance(decs, dict) or isinstance(decs, str):
-            longs.append(_recover_flat(decs))
-        else:
-            longs.append("-")
-    if "recent_actions" in fields:
-        longs.extend(_recover_action_lines(doc.get("actions")))
-
-    # ④ 限幅：只作用于任务状态块（core 必保全，longs 让位），-1 给截断提示行留位
-    state = core + longs
-    if len(head) + len(state) > max_lines:
-        keep = max(max_lines - len(head) - len(core) - 1, 0)
-        state = core + longs[:keep]
-        state.append(f"…任务状态已截断（上限 {max_lines} 行）；完整内容见 {plan_dir}/.compact-recovery.md")
-
-    lines = head + state
-
-    # ⑤ 技能正文全文内联（不参与限幅）
-    if "skill_contract" in fields:
-        skill_path, skill_text = _recover_skill_text()
-        body = skill_text.rstrip("\n")
-        if body:
-            lines.append(f"{RECOVER_SKILL_BEGIN} {skill_path}（技能入口全文 {len(body.splitlines())} 行，已内联，无需再 Read）")
-            lines.extend(body.splitlines())
-            lines.append(RECOVER_SKILL_END)
-        else:
-            lines.append(f"{RECOVER_SKILL_BEGIN} 技能正文不可读（{skill_path}）→ 须手动 Read 该文件 {RECOVER_SKILL_END}")
-
-    # 全文落盘供截断后追读（只落任务状态；技能正文磁盘上本就是 SKILL.md，不重复落盘）；
-    # 写入失败 fail-open，不影响注入
-    try:
-        (plan_dir / ".compact-recovery.md").write_text("\n".join(head + core + longs) + "\n", encoding="utf-8")
-    except OSError:
-        pass
-
-    print("\n".join(lines))
-    return 0
-
-
-def cmd_recover_skill(args: argparse.Namespace) -> int:
-    """无在途计划也要无条件续命的技能契约注入包：只出恢复纪律 + 技能正文全文。
-
-    2026-11-24 压缩恢复实测缺陷根治：原 recover 必须带 --plan-dir 且 hook 只在 inflight
-    命中时才调用，导致无 side 指针（首次会话/测试会话）或空壳计划（指针存在但无
-    task_plan.md）时技能正文完全不注入——压缩把 SKILL.md 语义冲掉后技能体系即崩。
-    用户核心诉求=「每次压缩后必须重新注入当前技能」。本命令与 cmd_recover 共享
-    _recover_skill_text()（单一读取口径），但不读权威源、不需要计划目录、不落盘，
-    只负责技能正文这一无条件部分；任务核心状态仍由 cmd_recover 在有在途计划时附加。
-    fail-closed 边界：技能正文不可读时注入明确指引（不静默出空包伪装成功）。
-    """
-    head = [
-        "[compact-recovery] 上下文恢复包（未检测到在途计划：仅无条件注入技能契约；数据来自技能入口 SKILL.md，非会话记忆）",
-        "⚠️ 恢复纪律（先于任何其它工具调用）: ①压缩摘要不可信，任务目标/进度以下方技能契约与会话内既有事实为准，"
-        "读完前不得删改任何既有设定/事实；②下方已内联技能正文全文，无需再 Read SKILL.md，"
-        "按其工作流与硬条款继续执行，references/配置按其中指针按需加载；"
-        f"③若未见「{RECOVER_SKILL_END}」标记=技能正文被平台截断，须 Read 补全后再执行。",
-    ]
-    skill_path, skill_text = _recover_skill_text()
-    body = skill_text.rstrip("\n")
-    if body:
-        head.append(f"{RECOVER_SKILL_BEGIN} {skill_path}（技能入口全文 {len(body.splitlines())} 行，已内联，无需再 Read）")
-        head.extend(body.splitlines())
-        head.append(RECOVER_SKILL_END)
-    else:
-        head.append(f"{RECOVER_SKILL_BEGIN} 技能正文不可读（{skill_path}）→ 须手动 Read 该文件 {RECOVER_SKILL_END}")
-    print("\n".join(head))
-    return 0
+# [2026-12-03 S43] recover 组（RECOVER_* 常量 + _recover_* + cmd_recover/cmd_recover_skill, 275行）已迁至 lib/planctl_recovery.py。
+# 保留逐字节函数体；主文件通过显式 import 接线。见 planctl_recovery.py。
 
 
 def cmd_status(args: argparse.Namespace) -> int:
@@ -2040,6 +723,13 @@ def cmd_schema(args: argparse.Namespace) -> int:
         if name == "audits":
             if "round" not in fields:
                 fields.insert(0, "round")
+            # [2026-12-03 S36/条9] What: schema 内省面同步暴露两个可选产物绑定字段；
+            # Why: 修复缺陷9：审计检查查的是模型自己写的 APPROVED 记录，无法保证真的做过独立审计；
+            #      不进字段表则 Agent 按 schema 提示仍只会写自报 verdict。不改 ENTRY_DEFAULTS，
+            #      避免存量条目经通用 update 被补上空 artifact 而误判无效。
+            for _field in ("artifact", "artifact_sha256"):
+                if _field not in fields:
+                    fields.append(_field)
         elif name == "evidence_binding":
             pass  # schema has no id
         else:
@@ -2088,6 +778,14 @@ def cmd_set(args: argparse.Namespace) -> int:
             raise PlanctlError("写顶层字段时不得传 --id（要改条目请补 --section）")
         if args.field not in TOP_LEVEL_KEYS:
             raise PlanctlError(f"未知顶层字段: {args.field}")
+        # [2026-12-03 S34/P5-7] What: 修复缺陷7：档位可自己降（standard 改 mini 即可少过检查且收尾不复核）
+        #   写 plan_tier 前过降档门：未带 --downgrade --reason 直接拒写（rc=1），带则记 DOWNGRADE 账本。
+        # Why: 与 phases/outcome 的门同构图——检查挂在「不经过它就无法完成写入」的位置，
+        #   失败时 doc 尚未 commit，不放过任何一条绕过口；成功后再留痕，拒写不留假账。
+        _tier_old = str(doc.get("plan_tier") or "") if args.field == "plan_tier" else ""
+        _downgrade_reason = None
+        if args.field == "plan_tier":
+            _downgrade_reason = _tier_downgrade_reason(args, _tier_old, str(value))
         doc[args.field] = value
         if args.field == "phases":
             # 门须看到写入后的整个 phases 数组（名称参与工程面关键词判定）。
@@ -2104,6 +802,8 @@ def cmd_set(args: argparse.Namespace) -> int:
             if _rc != 0:
                 return _rc
         commit_state(plan, doc)
+        if _downgrade_reason is not None:
+            _record_tier_downgrade(plan, _tier_old, str(value), _downgrade_reason)
         emit({"field": args.field, "value": value, "scope": "top_level"})
         return 0
     if args.id is None:
@@ -2233,197 +933,6 @@ def cmd_delete(args: argparse.Namespace) -> int:
     return 0
 
 
-def _blocking_unconfirmed_ids(doc: dict[str, Any]) -> list[str]:
-    """返回 decisions 中 blocking:true 且未 confirmed:true 的条目 id（用户门未决账本）。
-
-    What: 只读权威源 decisions；两种缺省语义不同：blocking 缺省 = 非 blocking 项（存量条目兼容）；
-          confirmed 缺省 = 已 blocking 但未确认 = 未决（可选布尔缺省 false，不得静默放行）。
-          结构异常（decisions 非 array / 行非 object / blocking、confirmed 非 bool）显式报
-          PlanctlError（planctl 错误模型 rc=1），与 check-complete.sh 的 rc2 fail-closed 同向，
-          不再把损坏的权威源静默当作「无未决项」。
-    Why: 终验/phase-done 不得把等待用户裁决的决定当已完成；与 check-complete.sh 的用户门同语义，
-         但在此处给状态流转子命令 rc=3 的硬拒锁（区别于普通用户错误 rc=1）。
-    """
-    rows = doc.get("decisions", [])
-    if not isinstance(rows, list):
-        raise PlanctlError(f"decisions 必须是 array（实际 {type(rows).__name__}）")
-    pending: list[str] = []
-    for row in rows:
-        if not isinstance(row, dict):
-            raise PlanctlError(f"decisions[] 元素必须是 object（实际 {type(row).__name__}）")
-        for key in ("blocking", "confirmed"):
-            if key in row and not isinstance(row[key], bool):
-                raise PlanctlError(f"decisions[].{key} 必须是 boolean（实际 {row[key]!r}）")
-        if row.get("blocking") is True and row.get("confirmed") is not True:
-            pending.append(str(row.get("id") or ""))
-    return pending
-
-
-def _git_commit_gate_scope_files(doc: dict) -> list:
-    """[2026-12-01 task-git-version-control] 解析 scope_files：支持数组或逗号/空格分隔字符串。"""
-    raw = (doc.get("config") or {}).get("scope_files")
-    if raw is None:
-        return []
-    items = []
-    if isinstance(raw, list):
-        for x in raw:
-            if isinstance(x, str):
-                items.append(x)
-    elif isinstance(raw, str):
-        # 逗号/空白分隔
-        for part in re.split(r"[,\s]+", raw):
-            part = part.strip()
-            if part:
-                items.append(part)
-    return items
-
-
-def _git_commit_gate_check(plan: Path, doc: dict, phase_id: str) -> int:
-    """[2026-12-01 task-git-version-control] phase-done 真实提交门。
-
-    What: phase-done 前检查 scope 内是否有未提交改动；enforce 阻断，warn 放行。
-    Why: 用户反馈改完不提交/git log 不可见/无法回滚；门控把“先真实提交”变成强制动作。
-    Returns: 0=通过/跳过, 1=阻断。
-    """
-    # 档位：env TASK_PLANNER_GIT_COMMIT_GATE（enforce/warn/off，默认 enforce）。
-    # [2026-12-01 CR P2 修正] 不再新增 config.json 键（该文件有 5 处 selftest 固化
-    # 「零新 config 键」断言；新增属性会把 55 键断言全部打红），档位只走 env。
-    mode = os.environ.get("TASK_PLANNER_GIT_COMMIT_GATE", "").strip().lower()
-    if mode not in ("enforce", "warn", "off"):
-        mode = "enforce"
-    if mode == "off":
-        return 0
-
-    # 解析仓库根：worktree_path（目录）优先，否则 git toplevel from plan-dir
-    repo = None
-    wt = (doc.get("config") or {}).get("worktree_path")
-    if isinstance(wt, str) and wt.strip():
-        wt_path = Path(wt.strip())
-        if wt_path.is_dir():
-            try:
-                r = subprocess.run(
-                    ["git", "-C", str(wt_path), "rev-parse", "--show-toplevel"],
-                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                )
-                if r.returncode == 0 and r.stdout.strip():
-                    repo = Path(r.stdout.strip())
-            except Exception as e:
-                # [2026-12-01 CR P2] 不静默吞错：降级必须说明原因（宪法 §五 错误必须曝光）
-                print(f"planctl: [git-commit-gate] WARN: worktree_path 探测失败: {e}", file=sys.stderr)
-                repo = None
-    if repo is None:
-        try:
-            r = subprocess.run(
-                ["git", "-C", str(plan), "rev-parse", "--show-toplevel"],
-                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-            )
-            if r.returncode == 0 and r.stdout.strip():
-                repo = Path(r.stdout.strip())
-        except Exception as e:
-            print(f"planctl: [git-commit-gate] WARN: git toplevel 探测失败: {e}", file=sys.stderr)
-            repo = None
-    if repo is None:
-        print("planctl: [git-commit-gate] SKIP: 无法解析 git 仓库根，跳过提交门检查", file=sys.stderr)
-        return 0
-
-    # scope：plan-dir 本身 + scope_files
-    scopes = []
-    seen = set()
-
-    def _add_scope(p):
-        if p is None:
-            return
-        s = str(p)
-        if not s or s in seen:
-            return
-        seen.add(s)
-        scopes.append(s)
-
-    # plan-dir：若在 repo 内用相对路径，否则用绝对路径（git -C repo 能处理 repo 内绝对路径）
-    try:
-        plan_resolved = plan.resolve()
-        repo_resolved = repo.resolve()
-        try:
-            rel = plan_resolved.relative_to(repo_resolved)
-            # [2026-12-01 CR P1] plan-dir==repo 根时 rel="."，会把整仓都算 scope；
-            # 此处跳过，只由 scope_files 决定检查面（与 git-baseline commit 同口径）。
-            if str(rel) != ".":
-                _add_scope(str(rel))
-        except ValueError:
-            # plan-dir 不在 repo 内：不加入 scope（避免误检）
-            pass
-    except Exception as e:
-        print(f"planctl: [git-commit-gate] WARN: plan-dir 相对化失败: {e}", file=sys.stderr)
-
-    for item in _git_commit_gate_scope_files(doc):
-        item = item.strip()
-        if not item:
-            continue
-        p = Path(item)
-        if p.is_absolute():
-            try:
-                p_resolved = p.resolve()
-                p_resolved.relative_to(repo.resolve())
-                _add_scope(str(p_resolved))
-            except Exception:
-                # 绝对路径不在 repo 内，忽略
-                continue
-        else:
-            # [2026-12-01 CR 复审 P2] 与 git-baseline commit 同口径：scope_files 里的 "." 跳过，
-            # 否则门会判整仓脏、而门提示的 plan-commit 因拒 "." 返回 NOCHANGE（自锁）。
-            if item in (".", "./"):
-                print("planctl: [git-commit-gate] WARN: scope_files 含 '.'，已按提交口径跳过（不检查整仓）", file=sys.stderr)
-                continue
-            _add_scope(item)
-
-    if not scopes:
-        # 无可检查 scope，跳过
-        print("planctl: [git-commit-gate] SKIP: scope 为空，跳过提交门检查", file=sys.stderr)
-        return 0
-
-    try:
-        r = subprocess.run(
-            ["git", "-C", str(repo), "status", "--porcelain", "-uall", "--"] + scopes,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-        )
-    except Exception as e:
-        print(f"planctl: [git-commit-gate] SKIP: git status 执行失败: {e}", file=sys.stderr)
-        return 0
-    if r.returncode != 0:
-        print(f"planctl: [git-commit-gate] SKIP: git status rc={r.returncode}", file=sys.stderr)
-        return 0
-
-    def _is_machine_artifact(ln: str) -> bool:
-        """[2026-12-01] 与 git-baseline.sh commit 的排除口径一致：
-        planctl .history 自动备份 / attest 缓存 / 基线报告 / diff manifest 属机器自产物，
-        plan-commit 不会提交它们；若门把它们计入，会造成「提交后仍判脏」的死锁。"""
-        p = ln[3:] if len(ln) > 3 else ln
-        if " -> " in p:
-            p = p.split(" -> ", 1)[1]
-        return (
-            "/.history/" in p or p.startswith(".history/")
-            or "/.attest-cache/" in p or p.startswith(".attest-cache/")
-            or p.endswith("/.git-baseline.json") or p.endswith("/.git-baseline-report.md")
-            or p.endswith("/.diff-manifest.json")
-        )
-
-    dirty_lines = [
-        ln for ln in r.stdout.splitlines()
-        if ln.strip() and not _is_machine_artifact(ln)
-    ]
-    if not dirty_lines:
-        return 0
-
-    n = len(dirty_lines)
-    script = SKILL_DIR / "scripts" / "plan-commit.sh"
-    msg = (
-        f"planctl: [git-commit-gate] {'FAIL' if mode == 'enforce' else 'WARN'} "
-        f"phase-done 拒绝：scope 内仍有未提交改动（{n} 个）。"
-        f"先运行：bash {script} {plan} --label {phase_id} --repo {repo}"
-    )
-    print(msg, file=sys.stderr)
-    if mode == "enforce":
-        return 1
 def _locked_items(doc: dict[str, Any]) -> list[dict[str, Any]]:
     """返回既定项台账条目（state=locked/overridden）。"""
     return [x for x in _arr(doc, "invariants")
@@ -3168,15 +1677,69 @@ def cmd_phase_start(args: argparse.Namespace) -> int:
 
 
 def _vc_transition(args: argparse.Namespace, status: str) -> int:
-    """vc-pass / vc-fail 共用实现：设置 status 并刷新 updated_at。"""
+    """vc-pass / vc-fail 共用实现：设置 status 并刷新 updated_at。
+
+    [2026-12-03 S35/条8] What: 修复缺陷8：验证通过是自报的（vc-pass 只改状态不执行命令）。
+      --run 时实跑该 VC 条目的 command（bash -c，cwd=plan 目录上级，timeout=300s）：rc=0 才写
+      pass + verified={at,sha256,rc:0}；rc≠0 保持原 status 不变，输出末 30 行 + [next] 提示，返回 3。
+    Why: 状态翻转与验证执行必须在同一次动作绑定，否则 Agent 只改 status 即可把未验证项报成 pass，
+      收尾门无法区分「真跑过」与「自报通过」；不带 --run 保留原行为但打一行 WARN 留痕（存量兼容）。
+    """
     plan = check_plan_dir(args.plan_dir)
     doc = read_state(plan)
     hit = find_entry(doc, "vcs", args.id)
     if hit is None:
         raise PlanctlError(f"vcs 中未找到 id={args.id!r}")
-    hit[1]["status"] = status
+    entry = hit[1]
+    verified: dict[str, Any] | None = None
+    if status == "pass":
+        if getattr(args, "run", False):
+            command = str(entry.get("command", ""))
+            if not command.strip():
+                print(f"[vc-pass] ✗ VC {args.id} 无可执行的 command"
+                      f"（status 保持 {entry.get('status')!r}，未写 pass）", file=sys.stderr)
+                print("[next] 先给该 VC 条目写真实可执行的验证命令（planctl update --section vcs）"
+                      "再重跑 vc-pass --run；禁止无实跑标 pass", file=sys.stderr)
+                return 3
+            try:
+                proc = subprocess.run(["bash", "-c", command], cwd=str(plan.parent),
+                                      capture_output=True, text=True, errors="replace", timeout=300)
+                rc, out, err = proc.returncode, proc.stdout or "", proc.stderr or ""
+            except subprocess.TimeoutExpired as exc:
+                # 超时按 GNU timeout 约定 rc=124 处理：有输出也曝光，但绝不写 pass。
+                rc = 124
+                out = exc.stdout.decode("utf-8", "replace") if isinstance(exc.stdout, bytes) else (exc.stdout or "")
+                err = exc.stderr.decode("utf-8", "replace") if isinstance(exc.stderr, bytes) else (exc.stderr or "")
+                err += "\n[vc-pass] 验证命令超时（>300s）\n"
+            except OSError as exc:
+                # bash 缺失/无法启动属环境问题，显式失败，不用默认值掩盖（R6）。
+                print(f"[vc-pass] ✗ VC {args.id} 无法启动验证命令: {exc}"
+                      f"（status 保持 {entry.get('status')!r}，未写 pass）", file=sys.stderr)
+                print("[next] 修环境或改 VC 条目的 command 后重跑 vc-pass --run；禁止无实跑标 pass",
+                      file=sys.stderr)
+                return 3
+            if rc != 0:
+                tail = "\n".join((out + err).splitlines()[-30:])
+                print(f"[vc-pass] ✗ VC {args.id} 实跑失败 rc={rc}"
+                      f"（status 保持 {entry.get('status')!r}，未写 pass）", file=sys.stderr)
+                if tail:
+                    print(tail, file=sys.stderr)
+                print("[next] 修该 VC 的 command 或修被验证对象后重跑 vc-pass --run；禁止无实跑标 pass",
+                      file=sys.stderr)
+                return 3
+            verified = {"at": now_iso(),
+                        "sha256": hashlib.sha256((out + err).encode("utf-8")).hexdigest(),
+                        "rc": 0}
+            entry["verified"] = verified
+        else:
+            print("[vc-pass] WARN 不带 --run 的 pass 无实跑凭证（建议 vc-pass --run）",
+                  file=sys.stderr)
+    entry["status"] = status
     commit_state(plan, doc)
-    emit({"id": args.id, "status": status, "updated_at": doc["updated_at"]})
+    result: dict[str, Any] = {"id": args.id, "status": status, "updated_at": doc["updated_at"]}
+    if verified is not None:
+        result["verified"] = verified
+    emit(result)
     return 0
 
 
@@ -3195,15 +1758,21 @@ def cmd_audit_add(args: argparse.Namespace) -> int:
 
     [2026-11-21] 可选 --issues-json 落 issues[]；未提供时保持旧行为（条目无 issues 字段）。
     Why: issues 是跨轮无进展判定的唯一信号源，必须在写入时就按 schema 校验，不能留到 check 才暴露。
+    [2026-12-03 S36/条9] What: 新写入必须带 --artifact（真实审计产出文件），落绝对路径与内容 sha256。
+    Why: 修复缺陷9：审计检查查的是模型自己写的 APPROVED 记录，无法保证真的做过独立审计。
+         把校验挂在写入口——不经绑定就无法完成 audit-add；缺文件/空文件/无结论词一律 rc=1，
+         拒绝理由写 stderr，不留「自报即通过」的旁路。
     """
     plan = check_plan_dir(args.plan_dir)
     doc = read_state(plan)
     if find_entry(doc, "audits", str(args.round)) is not None:
         raise PlanctlError(f"audits 轮次已存在: round={args.round}")
+    artifact, artifact_sha256 = resolve_audit_artifact(getattr(args, "artifact", None), plan)
     issues = parse_issues_json(getattr(args, "issues_json", None))
     payload: dict[str, Any] = {
         "round": args.round, "verdict": args.verdict, "by": args.by,
         "counts": {"C": args.c, "I": args.i, "W": args.w}, "at": now_iso(), "tags": [],
+        "artifact": artifact, "artifact_sha256": artifact_sha256,
     }
     if issues is not None:
         payload["issues"] = issues
@@ -3251,891 +1820,10 @@ def cmd_tag_search(args: argparse.Namespace) -> int:
     return 0
 
 
-def _md_table(headers: list[str], rows: list[list[Any]]) -> str:
-    """生成 Markdown 表格；单元格内半角竖线转全角「｜」，避免破坏列边界。"""
-    # [2026-11-26 task-spec-consumption-chain gate-fix3] What: 单元格里的半角 | 替换为全角 ｜（原为反斜杠转义 \|）。
-    # Why: \| 仍保留半角 |，下游按 | split 时列数错位（含管道符的判定式会把 9 列撑成更多列）；全角字符不再是分隔符。
-    # 所有表（_table/_kv_table/直接 _md_table 调用）统一经此单元格函数；无管道符的既有计划 replace 无命中，render 输出逐字节不变。
-    def cell(v: Any) -> str:
-        s = ", ".join(str(x) for x in v) if isinstance(v, list) else ("" if v is None else str(v))
-        return s.replace("|", "｜").replace("\n", " ")
-    out = ["| " + " | ".join(headers) + " |",
-           "|" + "|".join(["---"] * len(headers)) + "|"]
-    out.extend("| " + " | ".join(cell(c) for c in row) + " |" for row in rows)
-    return "\n".join(out)
-
-
-# ── [2026-11-22 task-jsonderive-deploy-20261122] MD 视图派生辅助 ────────────────
-# What: 为 4 个 MD 视图提供统一的「可选段安全读取 + 显式空占位 + Phase 号归一」原语。
-# Why: 原 cmd_render 只输出 7 段简表，模板全部语义段（Error Log/5Q/Research/Gate 等）无法从
-#       JSON 派生；新语义段对存量空壳是可选的，缺字段/类型异常必须退化为「无数据」而非崩溃。
-
-
-def _arr(doc: dict[str, Any], key: str) -> list[dict[str, Any]]:
-    """取可选数组段；缺字段或非数组时返回空表（fail-loud 由 validate 负责，render 只读）。"""
-    value = doc.get(key)
-    return value if isinstance(value, list) else []
-
-
-def _obj(doc: dict[str, Any], key: str) -> dict[str, Any]:
-    """取可选对象段；缺字段或非对象时返回空字典。"""
-    value = doc.get(key)
-    return value if isinstance(value, dict) else {}
-
-
-def _phase_no(ident: Any) -> str:
-    """把 phase id（P1/1/p2）归一为模板 `### Phase N:` 的纯数字 N。
-
-    check-3file-gate.sh 以 `^#+ Phase [0-9]+:` 定位 Phase 段，若输出 `### Phase P1:` 则
-    永远匹配不到 —— 这是 Started mtime 锚点失效的直接成因，故此处统一剥掉 P 前缀。
-    """
-    m = re.match(r"^[Pp]?(\d+)$", str(ident))
-    return m.group(1) if m else str(ident)
-
-
-def _phase_match(value: Any, ident: Any) -> bool:
-    """按 phase 关联 actions/files/test_results 等条目；兼容 P1 / 1 / 1 三种写法。"""
-    no = _phase_no(ident)
-    return str(value) in {str(ident), no, f"P{no}"}
-
-
-def _cell(v: Any) -> str:
-    """把数组/None 转成可读单元格文本（_md_table 亦做此处理，便于段内自由文本拼接）。"""
-    if isinstance(v, list):
-        return ", ".join(str(x) for x in v)
-    return "" if v is None else str(v)
-
-
-def _table(headers: list[str], rows: list[list[Any]], empty: str) -> str:
-    """空数据补一行显式占位（Rule 71 / check-complete 3-File stub 判定的共同要求）。"""
-    return _md_table(headers, rows if rows else [[empty] + [""] * (len(headers) - 1)])
-
-
-def _bullets(items: list[str], empty: str, indent: str = "") -> list[str]:
-    """bullet 列表；无条目时输出显式占位行，不用空段。"""
-    return [f"{indent}- {x}" for x in items] if items else [f"{indent}- {empty}"]
-
-
-def _kv_table(obj: dict[str, Any], keys: tuple[str, ...], labels: tuple[str, ...] | None = None,
-              empty: str = "（本任务暂无记录）") -> str:
-    """把对象字段渲染为「字段|值」2 列表；无任何非空字段时输出占位行。"""
-    labels = labels or keys
-    rows = [[label, _cell(obj.get(k, ""))] for k, label in zip(keys, labels) if obj.get(k, "") not in (None, "", [], {})]
-    return _table(["字段", "值"], rows, empty)
-
-
-# S-unit 表 10 列固定列序（与 templates/task_plan.md:362 逐字一致）：
-# check-plan-dispatch.sh 用 awk -F'|' 的 $4/$5/$7/$8 定位执行体/输入/时长/粒度，列序不可改。
-SUNIT_HEADERS = ["ID", "目标(≤1 句)", "执行体(subagent_type(model))",
-                 "输入(路径 + ≤10 行摘要)", "验收(可观察)", "预估时长",
-                 "粒度(三值)", "伴飞技能", "前置依赖", "状态"]
-
-# 空段占位统一前缀（Rule 71：显式占位合法，禁推测填充）
-_EMPTY = "（本任务暂无%s）"
-
-
-# [2026-11-25 task-json-template P1] JSON 原生模板派生渲染：核心段仍由既有代码生成，
-# 模板 kind=blocks 的锚段在核心段之后按序追加。勾选只读 template_checks（MD 勾选不回读），
-# 彻底消除「MD 手改勾选」与 JSON 双源漂移。
-def _template_check_index(doc: dict[str, Any]) -> tuple[dict[tuple[str, str, str], dict[str, Any]],
-                                                        dict[str, dict[str, Any]]]:
-    """构造 (section, block, id) → 勾选条目 索引，以及 id → 条目 的单键兜底索引。"""
-    by_key: dict[tuple[str, str, str], dict[str, Any]] = {}
-    by_id: dict[str, dict[str, Any]] = {}
-    for check in _arr(doc, "template_checks"):
-        if not isinstance(check, dict):
-            continue
-        cid = str(check.get("id", ""))
-        if not cid:
-            continue
-        by_key[(str(check.get("section", "")), str(check.get("block", "")), cid)] = check
-        by_id.setdefault(cid, check)
-    return by_key, by_id
-
-
-def _render_template_block(section: dict[str, Any], block: dict[str, Any],
-                           by_key: dict[tuple[str, str, str], dict[str, Any]],
-                           by_id: dict[str, dict[str, Any]]) -> list[str]:
-    """把单个模板块渲染为 MD 行；checklist 的 checked 从 JSON 索引取（不读 MD 勾选）。"""
-    kind = block.get("kind")
-    if kind in ("markdown", "raw"):
-        return str(block.get("text", "")).splitlines()
-    if kind == "table":
-        # [2026-11-25 task-json-template] header=columns 兼容：to-json 转换器从 MD 表头
-        # 产出 header 字段，渲染器原仅认 columns，导致领域表被渲染成空段。
-        columns = block.get("columns") or block.get("header")
-        rows = block.get("rows")
-        if not isinstance(columns, list) or not isinstance(rows, list):
-            return [str(block.get("text", ""))]
-        names = [str(c) for c in columns]
-        normalized = [[_cell(r.get(c, "")) for c in names] if isinstance(r, dict)
-                      else [_cell(c) for c in r] for r in rows]
-        return [_md_table(names, normalized)]
-    if kind == "checklist":
-        sec_id, block_id = str(section.get("id", "")), str(block.get("id", ""))
-        out: list[str] = []
-        items = block.get("items")
-        if not isinstance(items, list):
-            return out
-        for item in items:
-            if not isinstance(item, dict):
-                continue
-            cid = str(item.get("id", ""))
-            check = by_key.get((sec_id, block_id, cid)) or by_id.get(cid)
-            # 缺登记时退回模板项自身的初始 checked（init 时与 JSON 一致）；绝不解析 MD 勾选。
-            source = check if check is not None else item
-            mark = "x" if source.get("checked") is True else " "
-            text = _cell(source.get("text", item.get("text", "")))
-            note = _cell(source.get("note", item.get("note", "")))
-            out.append(f"- [{mark}] {text}" + (f"（{note}）" if note else ""))
-        return out
-    return []
-
-
-def _append_template_sections(doc: dict[str, Any], lines: list[str]) -> None:
-    """在核心段之后按 template_doc.sections 顺序追加 kind=blocks 的锚段；mini/l0-lite 轻量档豁免。"""
-    tpl = _obj(doc, "template_doc")
-    # [2026-12-02 task-tpi-p0-fixes] l0-lite 与 mini 同属轻量档：不追加复杂模板域段，保持派生视图精简。
-    if not tpl or doc.get("plan_tier") in ("mini", "l0-lite"):
-        return
-    sections = tpl.get("sections")
-    if not isinstance(sections, list):
-        return
-    by_key, by_id = _template_check_index(doc)
-    for section in sections:
-        if not isinstance(section, dict) or section.get("kind") != "blocks":
-            continue
-        anchor = str(section.get("anchor", "")).strip().lstrip("#").strip()
-        lines += ["", f"## {anchor or section.get('id', '')}"]
-        blocks = section.get("blocks")
-        if not isinstance(blocks, list):
-            continue
-        for block in blocks:
-            if isinstance(block, dict):
-                lines.extend(_render_template_block(section, block, by_key, by_id))
-
-
-def _render_builtin_steps(doc: dict[str, Any]) -> list[str]:
-    """Render builtin steps (B1-B19+S0/R1) into task_plan.md as fixed sections."""
-    checks = [c for c in _arr(doc, 'template_checks') if isinstance(c, dict) and str(c.get('id','')) in BUILTIN_STEP_IDS]
-    if not checks:
-        return []
-    by_id = {str(c.get('id')): c for c in checks}
-    def row(ids: list[str]) -> list[list[str]]:
-        out = []
-        for sid in ids:
-            c = by_id.get(sid)
-            if not c:
-                continue
-            mark = 'x' if c.get('checked') is True else ' '
-            out.append([sid, c.get('text',''), f"[{mark}]", c.get('note','')])
-        return out
-    lock = ["S0","B6","B8","B9","B12","B13","B14","B19"]
-    phase = ["R1","B1","B10","B11"]
-    final = ["B3","B4","B7","B17","B18","B5","B16","B19F"]
-    lines = ["", "## ✅ 内置必选步骤（计划内固定步骤；todo 从 plan-state 派生）",
-             "> 证据以 plan-state/侧车/标记为准；todo 只是镜像。S0/R1/B4 为“回顾用户原话”固定步骤。",
-             "", "### 计划期（写计划→锁定前）",
-             _md_table(["步骤","内容","状态","证据/说明"], row(lock)),
-             "", "### 每个 Phase（开工→翻转）",
-             _md_table(["步骤","内容","状态","证据/说明"], row(phase)),
-             "", "### 收尾期（outcome 前）",
-             _md_table(["步骤","内容","状态","证据/说明"], row(final))]
-    return lines
-
-def _render_task_plan(doc: dict[str, Any], tid: str, stamp: str, meta: str,
-                      top_tags: str, idx: dict[str, list[str]]) -> str:
-    """重建 task_plan.md：恒输出 Requirements/Goals/Phases/R→VC/VC，其余段按数据在位追加。
-
-    What: 原视图仅 4 张简表；本函数把 JSON 中 20+ 个语义段映射为模板同构段落。
-    Why: 「MD 全派生」要求模板语义段可从 JSON 重建；空段不输出以保持视图精简（与验收条款一致）。
-    """
-    acc = _obj(doc, "acceptance")
-    acc_badge = f"验收: {acc.get('status','awaiting')}" if acc and acc.get("status") else "验收: awaiting"
-    scope_boundary = _obj(doc, "scope_boundary")
-    scope_line = ""
-    if scope_boundary:
-        sb_enabled = bool(scope_boundary.get("enabled", False))
-        sb_inc = scope_boundary.get("include", [])
-        sb_exc = scope_boundary.get("exclude", [])
-        inc_txt = ",".join(str(x) for x in sb_inc) if isinstance(sb_inc, list) else str(sb_inc)
-        exc_txt = ",".join(str(x) for x in sb_exc) if isinstance(sb_exc, list) else str(sb_exc)
-        if sb_enabled:
-            scope_line = f"- scope_boundary: enabled include={inc_txt or '-'} exclude={exc_txt or '-'}"
-        else:
-            scope_line = f"- scope_boundary: disabled include={inc_txt or '-'} exclude={exc_txt or '-'}"
-    header_lines = [
-        GENERATED_HEADER, f"# Task Plan: {tid}", "", stamp.rstrip(), meta.rstrip(),
-        f"- 顶层 tags: {top_tags}", f"- {acc_badge}",
-    ]
-    if scope_line:
-        header_lines.append(scope_line)
-    # [2026-12-03 task-stop-causes-20261203] 下一步置顶：模型读计划第一屏就看到可执行命令，
-    # 而不是把“Next Step 散文”复述成回合最后一条消息（判例 sess_9c5898ff）。
-    _next_step = str(doc.get("next_step") or "").strip()
-    if _next_step:
-        header_lines += [f"> {_next_step}", ""]
-    header_lines.append("")
-    lines: list[str] = header_lines + [
-        # [2026-11-22 task-planctl-exec-surface-20261122] What: 补「🎯 用户需求原文」+R 行区块。
-        # Why: attest Rule 51.1 硬门四锚（fail-closed 无 --skip 逃生口）按标题行 + R 需求行
-        #   正则 ^[[:space:]]*[-*][[:space:]]+\*\*R[0-9] 校验；原 render 缺失 → 纯 CLI 流
-        #   过不了 51.1（F4 闭环断裂同类）。数据源=requirements 逐条派生。
-        "## 🎯 用户需求原文",
-        *[f"- **{r.get('id', '')}（{r.get('type', '')}）** {r.get('text', '')}"
-          for r in _arr(doc, "requirements")],
-        *_render_builtin_steps(doc),
-        "",
-        "## Requirements（用户需求）",
-        _md_table(["id", "type", "text", "vc", "tags"],
-                  [[r.get("id"), r.get("type"), r.get("text"), r.get("vc", []), r.get("tags", [])]
-                   for r in _arr(doc, "requirements")]),
-        "", "## Goals（目标单元）",
-        _md_table(["id", "text", "evidence", "tags"],
-                  [[g.get("id"), g.get("text"), g.get("evidence", ""), g.get("tags", [])]
-                   for g in _arr(doc, "goals")]),
-        # [2026-11-22 task-planctl-exec-surface-20261122] What: 补「🎯 Goal 单元表」六列锚区块。
-        # Why: check-plan-dispatch.sh Rule 66.5（attest 拒锁门）按本区块表头六列关键词+G<n> 连续数据行
-        #   校验；原 render 缺失 → 纯 CLI 流（add→render→attest）结构性过不了 attest（F4 闭环断裂）。
-        #   字段：goal 新增可选 name/verify/s_units/status；存量 goal 无 verify 时回退指向 VC 全集
-        #   （诚实描述、非占位符，避免 66.5「完整验证方式列为空/占位」误伤存量数据）。
-        "", "## 🎯 Goal 单元表",
-        _md_table(["goal-id", "任务名", "目标", "完整验证方式", "对应 S-unit", "状态"],
-                  [[g.get("id"), g.get("name", ""), g.get("text"),
-                    g.get("verify", "") or "见下方 ✅ Verification Contract 区块（VC 全集）",
-                    ", ".join(g.get("s_units", [])) or "-", g.get("status", "pending")]
-                   for g in _arr(doc, "goals")]),
-        "", "## Phases（阶段状态）",
-        _md_table(["id", "status", "s_units", "v_checks", "name", "started", "tags"],
-                  [[p.get("id"), p.get("status"), p.get("s_units", []), p.get("v_checks", []),
-                    p.get("name", ""), p.get("started", ""), p.get("tags", [])]
-                   for p in _arr(doc, "phases")]),
-        "", "## R→VC 映射",
-        # [2026-11-22 task-planctl-exec-surface-20261122] What: 标题去空格（原「R → VC 映射」不命中
-        # attest 51.1 第 3 锚 ^#{2,3}.*R→VC 映射）；并在其后补「🧮 根源覆盖表」（第 4 锚 ^##[^#].*根源覆盖表，
-        # 数据源=root_causes 五列；未登记时输出补登指引行，禁静默空表）。
-        _md_table(["requirement", "vcs"],
-                  [[r.get("id"), r.get("vc", [])] for r in _arr(doc, "requirements")]),
-        "## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）",
-        _md_table(["工序", "缺陷面", "修复点", "VC"],
-                  [[rc.get("process"), rc.get("defect"), rc.get("fix"), rc.get("vc", "-")]
-                   for rc in _arr(doc, "root_causes")] or
-                  [["（root_causes 未登记）",
-                    "结果级需求须 planctl add --section root_causes 逐工序补登；非结果级任务在本行写「不适用（非结果级）」+定性理由",
-                    "-", "-"]]),
-        "", "## ✅ Verification Contract（VC 状态与判据）",
-        _md_table(["#", "判定标准", "验证方式", "证据路径/命令"],
-                  [[v.get("id"), v.get("criterion"), v.get("command"), v.get("evidence")]
-                   for v in _arr(doc, "vcs")]),
-    ]
-    # [2026-11-25 task-output-example-contract] What: 渲染 Rule 113「🧩 输出示例与格式契约」区块。
-    # Why: task_plan.md 由本函数全量重建，模板 MD 中的示例区块会被抹掉；必须在此从 JSON 派生，
-    #      否则用户「看不到可直接查看的示例」= 改造无效。mini/L0-lite 不豁免（Rule 113.2）。
-    out_examples = _arr(doc, "output_examples")
-    lines += ["", "## 🧩 输出示例与格式契约（Rule 113）"]
-    if out_examples:
-        lines += [_md_table(["id", "交付物", "格式", "对应 VC", "完整示例", "可复用模板"],
-                           [[_cell(ex.get("id", "")), _cell(ex.get("deliverable", "")),
-                             _cell(ex.get("format", "")),
-                             ", ".join(str(x) for x in ex.get("vc_refs", [])) or "-",
-                             "见下方「完整示例」代码块", "见下方「可复用模板」代码块"]
-                            for ex in out_examples])]
-        for ex in out_examples:
-            lines += ["", f"### 示例 {_cell(ex.get('id', ''))} · {_cell(ex.get('deliverable', ''))}",
-                      f"- **格式**：{_cell(ex.get('format', ''))}",
-                      f"- **对应 VC**：{', '.join(str(x) for x in ex.get('vc_refs', [])) or '-'}",
-                      "", "**完整示例（可直接查看）**：", "",
-                      str(ex.get("example", "")).rstrip() or "（未填写 example —— Rule 113.2 违规）",
-                      "", "**可复用模板（占位符版）**：", "",
-                      str(ex.get("template", "")).rstrip() or "（未填写 template —— Rule 113.2 违规）"]
-    else:
-        lines += ["（尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，"
-                  "经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）"]
-    # [2026-11-22 task-planctl-exec-surface-20261122] What: 补「🔍 调研需求与检索计划」区块（Rule 75.1）。
-    # Why: check-plan-dispatch 75.1 advisory 按区块字面存在检测；数据源=research_status 对象。
-    #   mini/l0-lite 轻量档豁免不输出；无数据时输出显式 LOCAL-ONLY 声明行（诚实非空段，非占位符）。
-    # [2026-12-02 task-tpi-p0-fixes] l0-lite 与 mini 同属轻量档：不强制调研区块，避免轻任务噪音。
-    if doc.get("plan_tier") not in ("mini", "l0-lite"):
-        rs = _obj(doc, "research_status")
-        if rs and (rs.get("unit") or rs.get("state")):
-            rs_rows = [[rs.get("unit", "全局"), rs.get("state", "LOCAL-ONLY"),
-                        rs.get("keywords", "") or "（无 NET-* 检索项）",
-                        rs.get("channels", "") or "-", rs.get("output", "") or "-"]]
-        else:
-            rs_rows = [["全局", "LOCAL-ONLY",
-                        "（无 NET-* 检索项；执行期新增外部调研须先 planctl set --section research_status 补登）", "-", "-"]]
-        lines += ["", "## 🔍 调研需求与检索计划",
-                  _md_table(["unit", "三态(LOCAL-ONLY/NET-RESEARCH/NET-DATA-DEPENDENT)",
-                             "检索关键词", "渠道", "预期产出形态"], rs_rows)]
-    phases = _arr(doc, "phases")
-    # [2026-11-22 task-jsonderive-deploy-20261122] What: 逐 Phase 输出 ### 标题 + Status/Started 行。
-    # Why: check-3file-gate.sh 从 task_plan.md 取 in_progress Phase、从 progress.md取 Started 锚点；
-    #       简表无法提供 `### Phase N:` 标题，门控会静默退化为「无活动 Phase」。
-    # [C-1 修复] What: 每 Phase 块内追加 `- **Executor:**` 行 + 该 Phase 的 S-unit 表（10 列锁序）。
-    # Why: check-plan-dispatch.sh:59 以全文级 `^- \*\*Executor:\*\*` 判现代计划，:47/:51 以 `## ` 收段
-    #       ——S-unit 表必须在 ### Phase 块内（下一个 ## 之前）才落解析面；独立顶层段被跳过（CR-1）。
-    s_units_all = _arr(doc, "s_units")
-    if phases:
-        lines += ["", "## Phase 锚点明细（3file-gate/plan-dispatch 解析面）"]
-        for p in phases:
-            pid = _cell(p.get("id", ""))
-            ph_sus = [s for s in s_units_all if s.get("phase") == pid]
-            executors = "、".join(dict.fromkeys(
-                str(s.get("executor", "")).strip() for s in ph_sus if str(s.get("executor", "")).strip()
-            )) or "-"
-            su_rows = []
-            for s in ph_sus:
-                name = _cell(s.get("name", ""))
-                actions = _cell(s.get("actions", ""))
-                goal = f"[{_cell(pid)}] {name}" + (f"（{actions}）" if actions else "")
-                # [2026-11-24 task-sp-driven-invocation H5] What: 第8列「伴飞技能」改渲染 escort_skills 的 .md
-                #   路径（空→「无」）；parallel 组标识从第8列移出，落第9列「前置依赖」行内注解。
-                # Why: 原第8列填 parallel 使 Rule 59.2「路径+首动作 Read」无承载列；前置依赖列原恒渲 "-"
-                #   恰好可复用，零列变更、不动 SUNIT_HEADERS/31 个 variant。注解用 [parallel-group:<值>]
-                #   中性 token：check-plan-dispatch.sh 的 rule68_expand_deps 对非 ID token 原样输出，
-                #   H4 只查 ID→组映射，不会把注解误判为非法 S-unit ID（审计 H3 风险规避）。
-                _escort = _cell(s.get("escort_skills", "")).strip() or "无"
-                _parallel = _cell(s.get("parallel", "")).strip()
-                _deps = f"- [parallel-group:{_parallel}]" if _parallel else "-"
-                # [2026-11-25 task-json-template P1] What: S-unit 第 10 列状态由 s_units[].status 派生，
-                # Why: 原恒写 pending 使 JSON 中 pass/in_progress 状态在视图里永远不可见；缺省仍 pending。
-                _su_status = _cell(s.get("status") or "pending")
-                su_rows.append([_cell(s.get("id", "")), goal, _cell(s.get("executor", "")),
-                                _cell(s.get("files", "")), _cell(s.get("verify", "")),
-                                _cell(s.get("duration", "")), _cell(s.get("granularity", "")),
-                                _escort, _deps, _su_status])
-            _pno = _phase_no(p.get("id"))
-            lines += ["", f"### Phase {_pno}: {_cell(p.get('name', ''))}".rstrip(),
-                      f"- **Status:** {_cell(p.get('status', 'pending'))}",
-                      f"- **Started:** {_cell(p.get('started', ''))}",
-                      f"- **Executor:** {executors}"]
-            # [2026-12-01 task-git-version-control] goal-gate v168 逻辑层：每个 Phase 段须有
-            # `- **R 锚定**：` 行（逐段在案、计数对齐）。数据源=phases[].r_anchor（可选）。
-            if str(p.get("r_anchor") or "").strip():
-                lines.append(f"- **R 锚定**：{_cell(p.get('r_anchor'))}")
-            # [2026-12-02 task-todo-plan-integration] 每个 Phase 固定提示回顾与必选步骤。
-            lines.append(f"- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。")
-            # [2026-11-22 task-template-json-compat-20261122] R-1：V-N 映射行（check-complete
-            #   VC-GATE 按 `^- \[[ xX]\] V-<P号>.<N>\s*[:：]` 计数且校验 VC-x ∈ VC 定义集）；
-            #   数据源=phases[].v_checks（JSON 已有）。无 v_checks 时不输出（门按缺映射判缺口，
-            #   与旧行为一致，不开逃生口）。P 号必须与 Phase 标题一致，否则门 Skipped。
-            # [2026-11-25 task-json-template P1] What: V-N 映射 checkbox 由对应 vcs[].status 派生
-            #   （pass→[x]；pending/fail→[ ]）；找不到对应 VC 时保持旧 [x] 兼容存量计划。
-            # Why: 原恒写 [x] 使未验证 VC 在 task_plan.md 显示为已通过，check-complete 的 VC-GATE
-            #   只数映射行不验真实状态，形成假绿；勾选唯一权威源是 JSON 的 vcs[].status。
-            _vc_by_id = {str(v.get("id")): v for v in _arr(doc, "vcs") if isinstance(v, dict)}
-            for _vni, _vcid in enumerate(p.get("v_checks", []) or [], 1):
-                _vc_entry = _vc_by_id.get(str(_vcid))
-                _vc_mark = "x" if _vc_entry is None or _vc_entry.get("status") == "pass" else " "
-                lines.append(f"- [{_vc_mark}] V-{_pno}.{_vni}: {_cell(_vcid)}（Phase {_pno} 验证契约映射）")
-            if su_rows:
-                lines += [_md_table(SUNIT_HEADERS, su_rows)]
-
-    understanding = _obj(doc, "understanding")
-    if understanding:
-        lines += ["", "## 🧭 指令理解迭代草稿",
-                  _kv_table(understanding, ("original", "model", "options", "direction"),
-                            ("① 原始指令复述", "② 模型理解", "③ 思路与候选", "④ 大体执行方向"))]
-
-    root_causes = _arr(doc, "root_causes")
-    if root_causes:
-        lines += ["", "## 🧮 根源覆盖表",
-                  _table(["工序", "缺陷面", "修复点", "VC"],
-                         [[x.get("process"), x.get("defect"), x.get("fix"), x.get("vc")]
-                          for x in root_causes], _EMPTY % "根源记录")]
-
-    invariants = _arr(doc, "invariants")
-    if invariants:
-        lines += ["", "## 🔒 不变量声明区",
-                  _table(["三态", "条目", "来源锚"],
-                         [[x.get("state"), x.get("item"), x.get("anchor")] for x in invariants],
-                         _EMPTY % "不变量")]
-
-    spec_baseline = _arr(doc, "spec_baseline")
-    if spec_baseline:
-        # [2026-11-26 task-spec-consumption-chain S3] What: 既有 5 列顺序原样保留，右侧追加
-        #   槽/校验命令/适用S-unit/结果 4 列（取 S3 新增 STR_FIELD，空值渲染空单元格）。
-        # Why: check-spec-baseline.sh 与人工复核需在同一表内看到判定式、验证命令与最终结论，
-        #   前 5 列是历史门控消费面，改序会破坏存量计划；追加列对旧行保持空值兼容。
-        lines += ["", "## 🔒 规范基线（Spec-Baseline）",
-                  _table(["spec_id", "约束原文(verbatim)", "来源锚(path:line)", "双向判定式", "来源 sha256",
-                          "槽", "校验命令", "适用S-unit", "结果"],
-                         [[x.get("id"), x.get("verbatim"), x.get("anchor"), x.get("rule"), x.get("sha"),
-                           x.get("kind"), x.get("check"), x.get("applies"), x.get("result")]
-                          for x in spec_baseline], _EMPTY % "规范基线")]
-
-    progress_baseline = _arr(doc, "progress_baseline")
-    if progress_baseline:
-        lines += ["", "## 📦 进度产出基线",
-                  _table(["基线项", "动工前快照", "关键产出/指标", "禁倒退清单", "状态"],
-                         [[x.get("item"), x.get("snapshot"), x.get("metric"), x.get("ban"), x.get("status")]
-                          for x in progress_baseline], _EMPTY % "进度基线")]
-
-    scope_boundary = _obj(doc, "scope_boundary")
-    if scope_boundary:
-        sb_enabled = bool(scope_boundary.get("enabled", False))
-        sb_include = scope_boundary.get("include", [])
-        sb_exclude = scope_boundary.get("exclude", [])
-        sb_by = _cell(scope_boundary.get("declared_by", ""))
-        sb_at = _cell(scope_boundary.get("updated_at", ""))
-        lines += ["", "## ⚠️ 执行范围限制",
-                  _table(["enabled", "include", "exclude", "declared_by", "updated_at"],
-                         [["true" if sb_enabled else "false",
-                           ", ".join(str(x) for x in sb_include) if isinstance(sb_include, list) else _cell(sb_include),
-                           ", ".join(str(x) for x in sb_exclude) if isinstance(sb_exclude, list) else _cell(sb_exclude),
-                           sb_by, sb_at]],
-                         _EMPTY % "范围限制")]
-    scope_limits = _arr(doc, "scope_limits")
-    if scope_limits:
-        lines += ["", "## scope_limits 明细（兼容旧表）",
-                  _table(["类别", "允许的文件", "禁止"],
-                         [[x.get("category"), x.get("allow", []), x.get("deny", [])]
-                          for x in scope_limits], _EMPTY % "范围限制")]
-
-    changes = _arr(doc, "changes")
-    if changes:
-        lines += ["", "## 📋 变更标注表",
-                  _table(["编号", "对象（文件+锚点）", "类型", "吸收判定", "用户原话（逐字）", "依据（证据）", "执行动作"],
-                         [[x.get("id"), x.get("object"), x.get("type"), x.get("absorb"),
-                           x.get("quote"), x.get("basis"), x.get("action")] for x in changes],
-                         _EMPTY % "变更标注")]
-
-    knowledge = _arr(doc, "knowledge")
-    if knowledge:
-        lines += ["", "## 📚 必要知识储备（任务知识库对齐）",
-                  _table(["类别", "名称/主题", "定位（路径/URL/版本/commit SHA）", "必读级别", "已确认"],
-                         [[x.get("category"), x.get("name"), x.get("loc"), x.get("level"),
-                           x.get("confirmed")] for x in knowledge], _EMPTY % "知识储备")]
-
-    core_question = _obj(doc, "core_question")
-    if core_question:
-        lines += ["", "## ⚠️ 核心问题定义",
-                  _kv_table(core_question, ("text", "checks", "verdict"),
-                            ("核心问题", "核心问题判断", "裁决"))]
-
-    evidence_faces = _arr(doc, "evidence_faces")
-    if evidence_faces:
-        lines += ["", "## 🔍 证据面清单",
-                  _table(["证据面", "取证对象（可指名）", "取证方式", "落盘锚", "状态"],
-                         [[x.get("face"), x.get("target"), x.get("method"), x.get("anchor"),
-                           x.get("status")] for x in evidence_faces], _EMPTY % "证据面")]
-
-    active_phase = next((p for p in phases if p.get("status") == "in_progress"), None)
-    if active_phase:
-        lines += ["", "## Current Phase", f"Phase {_phase_no(active_phase.get('id'))}"]
-    if doc.get("next_step"):
-        lines += ["", "## Next Step", _cell(doc["next_step"])]
-
-    tool_use = _arr(doc, "tool_use")
-    if tool_use:
-        lines += ["", "## 🧰 工具选择与编排",
-                  _table(["Phase", "命中工具面（40.1 六类）", "选择理由"],
-                         [[x.get("phase"), x.get("tools"), x.get("why")] for x in tool_use],
-                         _EMPTY % "工具选择")]
-
-
-    anti_regress = _arr(doc, "anti_regress")
-    if anti_regress:
-        lines += ["", "## 🛡 防倒退终检",
-                  _table(["检查项", "判定方法（机器/可复核）", "证据锚", "结果"],
-                         [[x.get("item"), x.get("method"), x.get("anchor"), x.get("result")]
-                          for x in anti_regress], _EMPTY % "防倒退终检")]
-
-    # 收尾对齐与清理板块：在 outcome 判定与合并回前核对口径并清理 Skill 说明 Markdown 中的新增痕迹旁注，证据落 progress。
-    # 边界：代码文件注释属保护对象（不进 Agent 上下文、便于后期理解），禁止列入清理。
-    _lane = str(doc.get("execution_lane", "L1"))
-    # [2026-12-02 task-tpi-p0-fixes] l0-lite 与 mini 同属轻量档：不追加收尾对齐板块，保持轻任务收敛面最小。
-    if doc.get("plan_tier") not in ("mini", "l0-lite") and _lane not in ("L0", "L0-T", "L0-E"):
-        lines += ["", "## 🧹 收尾对齐与清理（交付前必填）",
-                  _table(["类别", "检查项", "判据", "证据"],
-                         [["对齐", "口径计数 / 冲突条款 / 行数快照", "冲突锚 grep 无本任务新增命中", "progress `[align-final]` 行"],
-                          ["清理", "Skill 说明 Markdown 中的历史旁注 / 过期注 / 残留物；代码文件注释不在清理范围、受保护", "本任务新增痕迹注为 0（代码注释不计入）", "progress `[cleanup-final]` 行"],
-                          ["精简", "新增重复/死代码/双源真相（D1-D8，Rule 124）", "零新增或已登记 KEEP/DEFER；报告含 E1-E3", "`lean-refine-report.md` + progress `[lean-refine]` 行"]],
-                         _EMPTY % "收尾对齐与清理"),
-                  "", "范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。"]
-
-    isolation = _obj(doc, "isolation")
-    if isolation:
-        lines += ["", "## 🔀 隔离决策",
-                  _kv_table(isolation, ("conflict", "path", "branch", "merge_back"),
-                            ("conflict_scan", "isolation/worktree_path", "branch", "merge_back"))]
-
-    fmea = _arr(doc, "fmea")
-    if fmea:
-        lines += ["", "## 📊 FMEA 预演",
-                  _table(["Phase", "失败模式", "S(1-10)", "O(1-10)", "D(1-10)", "RPN=S×O×D", "预设兜底动作"],
-                         [[x.get("phase"), x.get("mode"), x.get("severity"), x.get("occurrence"),
-                           x.get("detection"), x.get("rpn"), x.get("fallback")] for x in fmea],
-                         _EMPTY % "FMEA")]
-
-    todo_sync = _arr(doc, "todo_sync")
-    if todo_sync:
-        lines += ["", "## 🔁 原生 Todo 同步",
-                  _table(["Phase/触发", "Todo 已建/动作", "最近同步时间", "备注"],
-                         [[x.get("trigger"), x.get("action"), "", ""] for x in todo_sync],
-                         _EMPTY % "Todo 同步")]
-
-    key_questions = _arr(doc, "key_questions")
-    if key_questions:
-        lines += ["", "## Key Questions"]
-        lines += _bullets([f"{x.get('question', '')} — {x.get('answer', '')}" for x in key_questions],
-                          _EMPTY % "关键问题")
-
-    decisions = _arr(doc, "decisions")
-    if decisions:
-        lines += ["", "## Decisions Made",
-                  _table(["Decision", "Rationale"],
-                         [[x.get("decision"), x.get("rationale")] for x in decisions],
-                         _EMPTY % "决策记录")]
-
-    errors = _arr(doc, "errors")
-    if errors:
-        lines += ["", "## Errors Encountered",
-                  _table(["Error", "Attempt", "Resolution", "Prevention（Rule 31 指针）"],
-                         [[x.get("error"), x.get("attempt"), x.get("resolution"), x.get("prevention")]
-                          for x in errors], _EMPTY % "错误记录")]
-
-    batch = _obj(doc, "batch")
-    if batch:
-        lines += ["", "## 📦 Batch Report",
-                  _kv_table(batch, ("total", "success", "failed", "rate", "sampled_pass",
-                                    "sampled_fail", "pre_check", "rollback"),
-                            ("total", "success", "failed", "failure_rate", "sampled_pass",
-                             "sampled_fail", "pre_check", "rollback_point"))]
-
-    delegation_stats = _obj(doc, "delegation_stats")
-    if delegation_stats:
-        lines += ["", "## 📊 委派统计",
-                  _kv_table(delegation_stats, ("total", "subagent", "parallel_width", "verified"),
-                            ("总单元数", "子代理执行数", "最大并行宽度", "复验通过数"))]
-
-    chain = _obj(doc, "chain")
-    if chain:
-        lines += ["", "## 🔗 Chain 区块交接配置",
-                  _kv_table(chain, ("mode", "blocks", "handoffs"), ("chain_mode", "blocks", "handoffs"))]
-
-    # [2026-11-25 task-json-template P1] 核心段之后按序追加 JSON 模板 blocks 段（勾选派生自
-    #   template_checks）；有 template_doc 即新计划，不再吐旧 template_body 附录，避免双源。
-    _append_template_sections(doc, lines)
-
-    # [2026-11-22 task-template-json-compat-20261122] 兼容兜底：仅无 template_doc 的旧计划
-    #   才把 template_body 原文以附录吐出（标题降级 `^(#+ )`→`> \1` 避免与权威 51.1/66.5 锚竞争）。
-    # [2026-11-25 P1] 加 `not template_doc` 门：新计划禁用该附录，mini/l0-lite 轻量档仍豁免复杂段。
-    # [2026-12-02 task-tpi-p0-fixes] l0-lite 与 mini 同属轻量档：不追加 template_body 附录，避免派生视图膨胀。
-    if not _obj(doc, "template_doc") and doc.get("template_body") and doc.get("plan_tier") not in ("mini", "l0-lite"):
-        _tb_lines = []
-        for _ln in str(doc["template_body"]).splitlines():
-            _tb_lines.append(re.sub(r"^(#+ )", r"> \1", _ln) if re.match(r"^#+ ", _ln) else _ln)
-        lines += ["", "## 📎 领域模板原文附录（仅供参考；权威判据以 JSON 结构化段+机器门为准）",
-                  *(_tb_lines or ["（template_body 为空）"])]
-
-    return "\n".join(lines) + "\n"
-
-
-def _render_progress(doc: dict[str, Any], tid: str, stamp: str) -> str:
-    """重建 progress.md：保留 Phase 状态/审计/Delegations 表，补逐 Phase 明细与全部日志段。
-
-    What: Phase 段含 Status/Started/Actions/Files/Test Results；另含 Goals 证据行、Error Log、
-          知识储备使用记录、5Q、resume 检查点表。
-    Why: check-3file-gate.sh 解析 `### Phase N:` + `**Started:**`（mtime 锚），check-evidence-anchor
-         解析 `[goal:G<n>]` 整行，check-context-hygiene 统计 Phase 段行数——锚格式必须逐字保留。
-    """
-    phases = _arr(doc, "phases")
-    lines: list[str] = [
-        GENERATED_HEADER, f"# Progress: {tid}", "", stamp.rstrip(), "",
-        "## Phase 状态",
-        _md_table(["id", "status", "tags"],
-                  [[p.get("id"), p.get("status"), p.get("tags", [])] for p in phases]),
-        "", "## Goals（证据锚）",
-    ]
-    goal_lines = [f"[goal:{g.get('id')}] {_cell(g.get('evidence', ''))}"
-                  for g in _arr(doc, "goals") if g.get("evidence")]
-    # [2026-11-22 task-jsonderive-deploy-20261122] What: 仅 evidence 非空的 goal 输出证据行。
-    # Why: check-evidence-anchor.sh:300 按 `[goal:G<digits>]` 取整行；无 evidence 的 goal 不应产生空锚。
-    lines += _bullets(goal_lines, _EMPTY % "goal 证据记录")
-    lines += [
-        "", "## 审计轮次",
-        _md_table(["round", "verdict", "by", "C", "I", "W", "at", "tags"],
-                  [[a.get("round"), a.get("verdict"), a.get("by"),
-                    a.get("counts", {}).get("C"), a.get("counts", {}).get("I"),
-                    a.get("counts", {}).get("W"), a.get("at"), a.get("tags", [])]
-                   for a in _arr(doc, "audits")]),
-        "", "## Delegations（派发登记）",
-        _md_table(["id", "agent", "scope", "status", "tags"],
-                  [[d.get("id"), d.get("agent"), d.get("scope"), d.get("status"), d.get("tags", [])]
-                   for d in _arr(doc, "delegations")]),
-        "", "## Phase 执行明细",
-    ]
-    for p in phases:
-        pid = p.get("id")
-        lines += [f"### Phase {_phase_no(pid)}: {_cell(p.get('name', ''))}".rstrip(),
-                  f"- **Status:** {_cell(p.get('status', 'pending'))}",
-                  f"- **Started:** {_cell(p.get('started', ''))}"]
-        # [2026-12-01 task-git-version-control] goal-gate v168：progress 每个 Phase 段
-        # 必须有 `- **R 锚定**：` 行，数据源=phases[].r_anchor（可选；无则保持旧输出）。
-        if str(p.get("r_anchor") or "").strip():
-            lines.append(f"- **R 锚定**：{_cell(p.get('r_anchor'))}")
-        lines += ["- Actions taken:"]
-        actions = [_cell(a.get("text", "")) for a in _arr(doc, "actions")
-                   if _phase_match(a.get("phase", ""), pid)]
-        lines += _bullets(actions, _EMPTY % "动作记录", indent="  ")
-        lines += ["- Files created/modified:"]
-        files = [f"{_cell(f.get('path', ''))} — {_cell(f.get('change', ''))}".strip(" —")
-                 for f in _arr(doc, "files") if _phase_match(f.get("phase", ""), pid)]
-        lines += _bullets(files, _EMPTY % "文件记录", indent="  ")
-        lines += ["- Test Results:"]
-        tests = [t for t in _arr(doc, "test_results") if _phase_match(t.get("phase", ""), pid)]
-        lines += [_table(["Test", "Input", "Expected", "Actual", "Status"],
-                         [[t.get("test"), t.get("input"), t.get("expected"), t.get("actual"),
-                           t.get("status")] for t in tests], _EMPTY % "测试结果"), ""]
-
-    resume = _obj(doc, "resume_report")
-    resume_rows = [[resume.get("path"), resume.get("last")]] if resume else []
-    lines += [
-        "## 📚 必要知识储备使用记录",
-        _table(["Phase", "引用知识源", "用途(决策/实现/验证)"],
-               [[k.get("phase"), k.get("source"), k.get("purpose")]
-                for k in _arr(doc, "knowledge_use")], _EMPTY % "知识使用记录"),
-        "", "## Error Log",
-        # [2026-11-22 task-jsonderive-deploy-20261122] 7 列锁序与 templates/progress.md 对齐：
-        # check-complete.sh 按表头名 "Root Cause" 动态定位列号，表尾「触发命令/工具」增量增列不改列序。
-        _table(["Timestamp", "Error", "Attempt", "Resolution", "Root Cause", "Prevention", "触发命令/工具"],
-               [[e.get("timestamp"), e.get("error"), e.get("attempt"), e.get("resolution"),
-                 e.get("root_cause"), e.get("prevention"), e.get("trigger")]
-                for e in _arr(doc, "errors")], _EMPTY % "错误记录"),
-        "", "## 5-Question Reboot Check",
-        _table(["Question", "Answer"],
-               [[q.get("question"), q.get("answer")] for q in _arr(doc, "reboot5q")],
-               _EMPTY % "5Q 记录"),
-        "", "---", "## plan-resume 报告检查点",
-        _table(["plan-resume 报告路径", "上次更新"], resume_rows, _EMPTY % "plan-resume 检查点"),
-    ]
-    return "\n".join(lines) + "\n"
-
-
-def _render_findings(doc: dict[str, Any], tid: str, stamp: str,
-                     idx: dict[str, list[str]]) -> str:
-    """重建 findings.md：保留 Findings 表 + tag 倒排，补 Requirements/知识对齐/Research 等段。
-
-    What: Research Findings 由 research[] 与 findings[] 合并展示（各自带 source）。
-    Why: 模板锚 `## Research Findings` / `## Technical Decisions` / `## Issues Encountered` 是子代理
-          回填与终验引用面；空段用显式占位，避免 stub 判定且禁止推测填充（Rule 71）。
-    """
-    local_refs = sorted({ref for refs in idx.values() for ref in refs if ref.startswith(tid + "#")})
-    lines: list[str] = [
-        GENERATED_HEADER, f"# Findings: {tid}", "", stamp.rstrip(), "",
-        "## Requirements",
-    ]
-    lines += _bullets([_cell(r.get("text", "")) for r in _arr(doc, "requirements")],
-                      _EMPTY % "需求记录")
-    lines += [
-        "", "## Findings",
-        _md_table(["id", "text", "source", "tags"],
-                  [[f.get("id"), f.get("text"), f.get("source"), f.get("tags", [])]
-                   for f in _arr(doc, "findings")]),
-        "", "## 📚 必要知识储备对齐记录（Knowledge Base Alignment）",
-        _table(["知识源", "定位(路径/URL)", "是否已消费", "结论落点(本文件段落)"],
-               [[k.get("name"), k.get("loc"), k.get("consumed"), k.get("landing")]
-                for k in _arr(doc, "knowledge")], _EMPTY % "知识对齐记录"),
-        "", "## Research Findings",
-    ]
-    research_lines = [f"{_cell(x.get('claim', ''))} — {_cell(x.get('source', ''))}".rstrip(" —")
-                      for x in _arr(doc, "research")]
-    research_lines += [f"{_cell(x.get('text', ''))} — {_cell(x.get('source', ''))}".rstrip(" —")
-                       for x in _arr(doc, "findings")]
-    lines += _bullets(research_lines, _EMPTY % "调研发现")
-    lines += [
-        "", "## Technical Decisions",
-        _table(["Decision", "Rationale"],
-               [[d.get("decision"), d.get("rationale")] for d in _arr(doc, "decisions")],
-               _EMPTY % "技术决策"),
-        "", "## Issues Encountered",
-        _table(["Issue", "Resolution"],
-               [[i.get("issue"), i.get("resolution")] for i in _arr(doc, "issues")],
-               _EMPTY % "问题记录"),
-        "", "## Resources",
-    ]
-    lines += _bullets([_cell(r.get("locator", "")) for r in _arr(doc, "resources")],
-                      _EMPTY % "资源引用")
-    lines += ["", "## Visual/Browser Findings"]
-    lines += _bullets([f"{_cell(v.get('finding', ''))} — {_cell(v.get('source', ''))}".rstrip(" —")
-                       for v in _arr(doc, "visual")],
-                      _EMPTY % "多模态发现——未产生截图/PDF/网页证据")
-    lines += ["", "---", "## 本任务 tag 倒排引用",
-              "\n".join(f"- {ref}" for ref in local_refs) or f"- {_EMPTY % 'tag 引用'}", ""]
-    return "\n".join(lines)
-
-
-def _render_verification(doc: dict[str, Any], tid: str, stamp: str) -> str:
-    """重建 verification.md：保留 VC 表，补 Goal/Phase Gates/知识符合/质量门控/Goal Gate/交叉验证/5Q。
-
-    What: 对象段（goal_verdict/quality_gates/outcome）为空时不输出对应明细，仅给显式占位。
-    Why: 「终验全派生」要求这些判定面可机读；模板锚 `## Goal Gate` / `## Phase Gates` /
-          `## 5-Question Reboot Check` 必须逐字保留，供终验脚本与人工恢复消费。
-    """
-    lines: list[str] = [
-        GENERATED_HEADER, f"# Verification: {tid}", "", stamp.rstrip(), "",
-        "## Goal (1 sentence)",
-    ]
-    lines += _bullets([_cell(g.get("text", "")) for g in _arr(doc, "goals")], _EMPTY % "Goal 语句")
-    verdict = _obj(doc, "goal_verdict")
-    if verdict:
-        lines += ["", _kv_table(verdict, ("goal", "verdict", "evidence", "unresolved", "excluded", "next"))]
-        # [2026-12-03 task-gate-fix-20261203-a/A-6] What: 修复缺陷12/I12：LANE-L0 全量终验摘要在 JSON render 下无专用字段：
-        #   逐字段渲染 goal_verdict（含 result/summary/detail/message/outcome 等 _kv_table 未列字段），
-        #   并补一行行首 `Total:` 判定锚；evidence 自身含 Total: 时字段行原样保留其文本。
-        # Why: check-complete.sh LANE-L0 ① 只认 verification.md 的「全量终验」+行首 `Total:`+`FAIL=N`；
-        #   原 render 仅把 evidence 塞进表格单元格（行首不锚、无 FAIL=N），JSON 作者必须知道隐式门控暗号
-        #   才能让派生视图过门；新增专块让一次 JSON 写入即产出门可消费的终验摘要。
-        #   无 Total 证据时不伪造统计锚（避免误放行/误拦既有有效 Total 行），改输出显式缺失说明；
-        #   空 goal_verdict 不进入本分支，存量计划派生视图逐字节不变。
-        lines += ["", "## 全量终验摘要（Goal Verdict）"]
-        # 所有字段（含 result/verdict 等门侧等价摘要未覆盖者）都参与锚行提取，逐字段渲染不遗漏。
-        _gv_blob = "\n".join(_cell(_v) for _v in verdict.values())
-        _gv_total = re.search(r"Total\s*:\s*([^\r\n]+)", _gv_blob)
-        _gv_fail = re.search(r"FAIL\s*=\s*(\d+)", _gv_blob) or re.search(r"(\d+)\s*FAIL\b", _gv_blob, re.I)
-        if _gv_total:
-            # 锚行置于字段行之前：即使 evidence 多行内含 Total:，门取的 head -1 仍是本行。
-            _gv_seg = _gv_total.group(1).strip()
-            if _gv_fail and not re.search(r"FAIL\s*=\s*\d+", _gv_seg):
-                _gv_seg += f" / FAIL={_gv_fail.group(1)}"
-            lines += [f"Total: {_gv_seg}"]
-        elif _gv_fail and int(_gv_fail.group(1)) > 0:
-            lines += [f"Total: 未提供统计明细 / FAIL={_gv_fail.group(1)}"]
-        else:
-            lines += ["- 未提供全量终验统计明细（goal_verdict 无 Total 证据；须补 fresh-run 摘要）"]
-        lines += [f"- {_k}: {_cell(_v)}" for _k, _v in verdict.items()]
-    lines += [
-        "", "---", "## Verification Contract（VC 状态与判据）",
-        _md_table(["id", "status", "criterion", "command", "evidence", "tags"],
-                  [[v.get("id"), v.get("status"), v.get("criterion"), v.get("command"),
-                    v.get("evidence"), v.get("tags", [])] for v in _arr(doc, "vcs")]),
-        # [2026-11-25 task-output-example-contract] What: verification 视图附 Rule 113 示例对照指引 + 已登记示例索引。
-        # Why: VC 只判「可验证」，用户投诉的是「看不到产出长什么样」；验收时须能直接对照示例，禁仅凭退出码放行。
-        "", "> **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。",
-        "", "**本计划已登记输出示例**：" + (", ".join(
-            f"{ex.get('id')}（{ex.get('deliverable')} / {ex.get('format')} → {', '.join(str(x) for x in ex.get('vc_refs', []))}）"
-            for ex in _arr(doc, "output_examples")
-        ) if _arr(doc, "output_examples") else "（无 —— 若无格式交付物请写 none-justified 理由）"),
-        "", "## Phase Gates",
-        _table(["Goal", "Depends on", "Done when", "Checks", "Status"],
-               [[pg.get("goal"), pg.get("depends", []), pg.get("done_when"),
-                 pg.get("checks", []), pg.get("status")] for pg in _arr(doc, "phase_gates")],
-               _EMPTY % "Phase Gates 记录"),
-        "", "## 📚 必要知识储备符合性核验（终验项）",
-        _table(["必读知识源", "核验方式(交付物对照点)", "结论(符合/偏离+说明)"],
-               [[kc.get("item"), "-", kc.get("status")] for kc in _arr(doc, "knowledge_compliance")],
-               _EMPTY % "知识符合性记录"),
-    ]
-    quality = _obj(doc, "quality_gates")
-    lines += ["", "## 委派统计复验（Rule 25.4）"]
-    lines += _bullets([f"**机器统计复验:** {_cell(quality['delegation_reverify'])}"]
-                      if quality.get("delegation_reverify") else [], _EMPTY % "委派复验记录")
-    lines += ["", "## 质量门控统计（Rule 26）"]
-    lines += _bullets([f"**质量门控:** {_cell(quality['quality_control'])}"]
-                      if quality.get("quality_control") else [], _EMPTY % "质量门控记录")
-    outcome = _obj(doc, "outcome")
-    lines += ["", "## Goal Gate (终验，所有 phase complete 后执行)"]
-    if outcome:
-        lines += [f"outcome: {_cell(outcome.get('result', ''))}"]
-        if outcome.get("blocked_reason"):
-            lines += [f"blocked_reason: {_cell(outcome['blocked_reason'])}"]
-        # [2026-12-03 task-gate-fix-20261203-a/A-4] What: Goal Gate 段追加一行终验回执摘要：
-        #   rc=0 显示门名/时间，rc!=0 或 forced 显示"未经终验（forced）"。
-        # Why: 状态 JSON 有 verified 但派生视图不显示时，读 task_plan/verification 的人仍会把
-        #   强制写入当成正常完成；回执必须在人读的终验面上同样可见。
-        verified = outcome.get("verified")
-        if isinstance(verified, dict):
-            if verified.get("rc") == 0:
-                lines += [f"verified: check-complete rc=0 @{_cell(verified.get('at', ''))}"]
-            else:
-                lines += ["verified: 未经终验（forced）"]
-    else:
-        lines += [f"- {_EMPTY % 'Goal Gate 记录'}"]
-    lines += [
-        "", "---", "## 交叉验证记录（Rule 108）",
-        _table(["验证对象", "机械面路径（命令+结果）", "语义面路径（复检体+结论）", "判定（一致/分歧→108.4 处置）"],
-               [[cc.get("item"), cc.get("method"), cc.get("result"), "-"]
-                for cc in _arr(doc, "cross_checks")], _EMPTY % "交叉验证记录"),
-        "", "## 5-Question Reboot Check",
-        _table(["#", "Question", "Answer (fill on resume)"],
-               [[i, q.get("question"), q.get("answer")]
-                for i, q in enumerate(_arr(doc, "reboot5q"), 1)], _EMPTY % "5Q 记录"),
-    ]
-    # [2026-11-26 task-spec-consumption-chain S3] What: verification.md 尾部追加
-    #   「基线-产物逐条核验表（Rule 84.15）」：仅存在 SPEC-* 行时生成；观测取 observed、
-    #   结论取 result，空值显式写「待终验」，证据锚取基线 anchor。
-    # Why: 规范不消费的根因是「判定式只写在计划里、派发与终验均无逐条回执」；
-    #   该表把每条 SPEC 的判定式、校验命令、观测与结论落在终验视图，供 Rule 84.15 逐条核验。
-    _spec_rows = [x for x in _arr(doc, "spec_baseline")
-                  if isinstance(x, dict) and str(x.get("id") or "").startswith("SPEC-")]
-    if _spec_rows:
-        lines += ["", "## 基线-产物逐条核验表（Rule 84.15）",
-                  _table(["spec_id", "双向判定式", "校验命令", "观测", "证据锚(path:line 或回执)", "结论"],
-                         [[x.get("id"), x.get("rule"), x.get("check"),
-                           _cell(x.get("observed")).strip() or "待终验",
-                           x.get("anchor"),
-                           _cell(x.get("result")).strip() or "待终验"]
-                          for x in _spec_rows], _EMPTY % "基线核验记录")]
-    return "\n".join(lines) + "\n"
-
-
-def cmd_render(args: argparse.Namespace) -> int:
-    """从权威源生成 4 个 MD 视图（保留既有文件名以兼容 hook），全部原子写。
-
-    [2026-11-22 task-jsonderive-deploy-20261122] What: 4 视图全量重建模板语义段（原仅 4 张简表）。
-    Why: 视图只读派生，Agent/人不得直接编辑；每次 render 全量覆盖，杜绝 JSON 与 MD 漂移，
-         同时让 evidence-anchor / 3file-gate / context-hygiene / plan-dispatch 等机器门可消费稳定锚。
-    """
-    plan = check_plan_dir(args.plan_dir)
-    doc = read_state(plan)
-    try:
-        idx = read_tag_index(plan)
-    except PlanctlError:
-        idx = {}  # 索引损坏不影响视图生成（状态文件仍是权威源），但不吞掉写入错误
-    tid = doc["task_id"]
-    stamp = f"- task_id: `{tid}`\n- 时间: created_at={doc.get('created_at','')} / updated_at={doc.get('updated_at','')}\n"
-    # [2026-11-22 task-jsonderive-deploy-20261122 C-2 修复] What: meta 行改行首裸格式（无反引号）。
-    # Why: check-3file-gate/check-complete/check-plan-dispatch/check-tier-consistency 等门以
-    #       `plan_tier: mini`/`execution_lane: L0` 裸子串或行首锚 grep；反引号包裹使匹配全部落空
-    #       → L0/mini 门控静默失效（CR-1 C-2）。原行为=反引号列表行，删除。
-    # [2026-12-02 task-tpi-p0-fixes] 模板身份必须进派生视图；门控不再靠散文猜 l0-lite。
-    _tt = doc.get("template_type")
-    _tr = doc.get("template_ref")
-    meta_lines = [f"plan_tier: {doc['plan_tier']}",
-                  f"execution_lane: {doc['execution_lane']}",
-                  "schema_version: " + str(doc["schema_version"])]
-    if _tr:
-        meta_lines.insert(0, f"template_ref: {_tr}")
-    if _tt:
-        meta_lines.insert(0, f"template_type: {_tt}")
-    meta = "\n".join(meta_lines) + "\n"
-    top_tags = ", ".join(doc.get("tags") or []) or "（无）"
-
-    views: dict[str, str] = {
-        "task_plan.md": _render_task_plan(doc, tid, stamp, meta, top_tags, idx),
-        "progress.md": _render_progress(doc, tid, stamp),
-        "verification.md": _render_verification(doc, tid, stamp),
-        "findings.md": _render_findings(doc, tid, stamp, idx),
-    }
-
-    written = []
-    for name in VIEW_NAMES:
-        atomic_write(plan / name, views[name])
-        written.append(str(plan / name))
-    # [2026-12-03 task-stop-causes-20261203] 视图落盘后证据面才完整（progress.md 里的
-    # [recheck]/[recall-final] 等标记刚可见）。此时重算 next_step，若变化则回写权威源并重渲染
-    # task_plan.md，避免“下一步”滞后一轮、指回已完成的步骤。
-    _fresh_next = derive_next_step(doc, plan)
-    if _fresh_next != str(doc.get("next_step") or ""):
-        doc["next_step"] = _fresh_next
-        atomic_write(plan / "task_plan.md", _render_task_plan(doc, tid, stamp, meta, top_tags, idx))
-        try:
-            commit_state(plan, doc, backup=False, touch=False)
-        except PlanctlError as _e:
-            print(f"[render] WARN next_step 回写跳过（写前校验未过）: {_e}", file=sys.stderr)
-    emit({"rendered": written, "updated_at": doc.get("updated_at", "")})
-    return 0
+# [2026-12-03 S42] render 层已抽至 lib/planctl_render.py（机械拆分 2/3）。
+# What: _md_table/_arr-like helpers/_render_*/cmd_render/_render_self_via_subprocess 迁出。
+# Why: 条15 按功能拆文件；函数体逐字节保留，主文件通过显式 import 接线。
+# 见回报「分组表」与 lib/planctl_render.py 头部约束说明。
 
 
 def cmd_backup(args: argparse.Namespace) -> int:
@@ -4192,607 +1880,10 @@ def cmd_history(args: argparse.Namespace) -> int:
 # 机器门 check
 # ─────────────────────────────────────────────────────────────────────────────
 
-VACUOUS_HEADS = {"true", ":", "echo", "printf", "cat", "ok", "0"}
-ISO_IN_FILE_RE = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}")
+# [2026-12-03 S43] spec_brief/spec infra/disposition 组（428行）已迁至 lib/planctl_recovery.py。
+# 保留逐字节函数体；主文件通过显式 import 接线。见 planctl_recovery.py。
 
 
-def is_vacuous_command(command: str) -> bool:
-    """静态判 VC 命令是否真空，移植 check-vc-nonvacuous.sh 的字面集口径（读 JSON 而非正则扫 MD）。
-
-    WHY：管道尾段决定退出码（`echo x | grep -q y f` 有判定力），语句边界 ;/& 逐句独立；
-    剥变量赋值与 env 前缀后取 head 的 basename。任一语句尾段有真实命令 → 整链非真空。
-    不可判定形态（wrapper/命令替换）一律放行 fail-open，避免误伤合法命令。
-    """
-    cmd = command.replace("`", "").strip()
-    if not cmd:
-        return True
-    for statement in re.split(r"[;&]", cmd):
-        statement = statement.strip()
-        if not statement:
-            continue
-        segments = statement.split("|")
-        last = segments[-1].strip()
-        if not last:
-            continue
-        words = last.split()
-        i = 0
-        while i < len(words) and "=" in words[i] and not words[i].startswith("="):
-            i += 1
-        if i == len(words):
-            continue  # 纯赋值段
-        head = words[i].rsplit("/", 1)[-1]
-        if head == "env":
-            i += 1
-            while i < len(words) and "=" in words[i] and not words[i].startswith("="):
-                i += 1
-            if i == len(words):
-                continue
-            head = words[i].rsplit("/", 1)[-1]
-        if head == "cat":
-            # cat 仅当无参数或全部参数为 /dev/null 时真空
-            if all(w == "/dev/null" for w in words[i + 1:]):
-                continue
-            return False
-        if head not in VACUOUS_HEADS:
-            return False  # grep/test/diff 等真实判定命令
-    return True
-
-
-def check_vc_nonvacuous(doc: dict[str, Any], plan_dir: Path) -> tuple[bool, str]:
-    """vc-nonvacuous：所有 vcs[].command 均须有静态判定力。"""
-    vcs = doc["vcs"]
-    if not vcs:
-        return True, "无 vcs 条目（SKIP 无判定面）"
-    bad = [v.get("id", "?") for v in vcs if is_vacuous_command(str(v.get("command", "")))]
-    if bad:
-        return False, f"{len(bad)}/{len(vcs)} 条 VC 命令真空: {', '.join(map(str, bad))}"
-    return True, f"{len(vcs)} 条 VC 命令均有判定力"
-
-
-def check_rvc(doc: dict[str, Any], plan_dir: Path) -> tuple[bool, str]:
-    """rvc：每条 R 至少 1 个 VC，每个 VC 被某 R.vc 或某 phase.v_checks 引用。"""
-    vcs = doc["vcs"]
-    reqs = doc["requirements"]
-    if not reqs and not vcs:
-        return True, "无 requirements/vcs 条目（SKIP 无判定面）"
-    vids = {str(v.get("id")) for v in vcs}
-    problems: list[str] = []
-    referenced: set[str] = set()
-    for r in reqs:
-        refs = [str(x) for x in r.get("vc", [])]
-        if not refs:
-            problems.append(f"{r.get('id')} 无 VC 映射")
-        for ref in refs:
-            if ref not in vids:
-                problems.append(f"{r.get('id')} 引用不存在的 VC: {ref}")
-            else:
-                referenced.add(ref)
-    for p in doc["phases"]:
-        for ref in p.get("v_checks", []):
-            if str(ref) in vids:
-                referenced.add(str(ref))
-    for vid in sorted(vids - referenced):
-        problems.append(f"VC:{vid} 无 R/phase 引用")
-    if problems:
-        return False, f"覆盖缺口 {len(problems)} 项: " + "; ".join(problems[:8])
-    return True, f"R={len(reqs)} VC={len(vcs)} 双向覆盖完整"
-
-
-def check_audit(doc: dict[str, Any], plan_dir: Path) -> tuple[bool, str]:
-    """audit：先做无进展止损（两种触发→FAIL 并上报），再判末段形态。
-
-    [2026-11-21 task-audit-rework-cap-20261121] 原行为=仅校验末轮 APPROVED 且 0C/0I；
-    新增 no_progress 判定置于其后、原末段判定之前，且末轮 APPROVED 一律跳过（收敛不误伤）。
-    [2026-11-23 task-planner-lean 修3] 第二触发=累计 REJECTED≥4（key 逐轮换但反复打回），
-    与 NO_PROGRESS_STREAK_3 并列上报，各自独立 token 便于机器门与日志区分。
-    """
-    audits = doc["audits"]
-    if not audits:
-        return False, "无 audit 记录（末轮审计缺失）"
-    no_progress, details, trigger = audit_no_progress(audits)
-    if no_progress:
-        if trigger == "CUMULATIVE_REJECTED_4":
-            return (False, "CUMULATIVE_REJECTED_4 ESCALATE_USER_DECISION_REQUIRED "
-                           f"<details: {details}>（累计 4+ 轮 REJECTED 且末轮未 APPROVED，"
-                           "同一计划反复打回=真无进展，禁止继续自动派发同类修复，"
-                           "改走 decision-arbiter/AskUser 上报）")
-        return (False, "NO_PROGRESS_STREAK_3 ESCALATE_USER_DECISION_REQUIRED "
-                       f"<details: {details}>（连续 3 轮 REJECTED 开放 C/I key 集完全相同，"
-                       "禁止继续自动派发同类修复，改走 decision-arbiter/AskUser 上报）")
-    last = max(audits, key=lambda a: a.get("round", 0))
-    rnd = last.get("round")
-    if last.get("verdict") != "APPROVED":
-        return False, f"末轮 R{rnd} verdict={last.get('verdict')}（须 APPROVED）"
-    counts = last.get("counts", {})
-    c, i = counts.get("C"), counts.get("I")
-    if c != 0 or i != 0:
-        return False, f"末轮 R{rnd} counts C={c} I={i}（须 0C/0I）"
-    return True, f"末轮 R{rnd} APPROVED 0C/0I"
-
-
-def check_evidence(doc: dict[str, Any], plan_dir: Path) -> tuple[bool, str]:
-    """evidence：evidence 路径存在且文件头含 VC 编号 + ISO8601；空 evidence 记 SKIP 不计 FAIL。"""
-    problems: list[str] = []
-    checked = skipped = 0
-    for v in doc["vcs"]:
-        evidence = str(v.get("evidence", "")).strip()
-        if not evidence:
-            skipped += 1
-            continue
-        checked += 1
-        vc_id = str(v.get("id", ""))
-        path = Path(evidence)
-        if not path.is_absolute():
-            path = plan_dir / path
-        if not path.is_file():
-            problems.append(f"{vc_id} evidence 文件不存在: {path}")
-            continue
-        try:
-            head = path.read_text(encoding="utf-8", errors="replace")[:4096]
-        except OSError as exc:
-            problems.append(f"{vc_id} evidence 不可读: {exc}")
-            continue
-        if vc_id and vc_id not in head:
-            problems.append(f"{vc_id} evidence 文件头缺 VC 编号")
-        if not ISO_IN_FILE_RE.search(head):
-            problems.append(f"{vc_id} evidence 文件头缺 ISO8601 时间戳")
-    if problems:
-        return False, f"证据缺口 {len(problems)} 项: " + "; ".join(problems[:8])
-    return True, f"{checked} 条证据合格 / {skipped} 条空证据 SKIP"
-
-
-CHECKS: dict[str, Callable[[dict[str, Any], Path], tuple[bool, str]]] = {
-    "vc-nonvacuous": check_vc_nonvacuous,
-    "rvc": check_rvc,
-    "audit": check_audit,
-    "evidence": check_evidence,
-}
-
-
-def cmd_check(args: argparse.Namespace) -> int:
-    """机器门统一入口：stdout 单行 PLANCTL CHECK <name>: PASS|FAIL <reason>。"""
-    name = args.name
-    try:
-        plan = check_plan_dir(args.plan_dir)
-        doc = read_state(plan)
-        require_valid(doc)
-    except PlanctlError as exc:
-        print(f"PLANCTL CHECK {name}: FAIL 输入异常: {exc}")
-        print(f"planctl: {exc}", file=sys.stderr)
-        return 2
-    ok, reason = CHECKS[name](doc, plan)
-    print(f"PLANCTL CHECK {name}: {'PASS' if ok else 'FAIL'} {reason}")
-    return 0 if ok else 1
-
-
-def cmd_spec_brief(args: argparse.Namespace) -> int:
-    """输出可原样塞进派发 prompt 的「规范携带块」（Rule 22.4e）。
-
-    [2026-11-26 task-spec-consumption-chain S3] What: 按 --sunit 过滤 spec_baseline 中的
-      SPEC-* 行，打印固定头/逐行判定式+锚+sha 前 8 位/固定回执尾；无适用行打印显式 none。
-    Why: 规范携带块必须逐字注入执行体且禁改写，若靠 Agent 手抄会丢判定式；
-      由 CLI 从唯一权威源生成并固定文案，才能堵住「计划里有规范、执行体没看到」的断点。
-      空 applies 视为不限定单元（存量行无该字段，丢规范比多带一条更危险）。
-    [2026-11-26 task-source-registry] 也输出 disposition=must 的源条目（按 dimension 分组）。
-    """
-    plan = check_plan_dir(args.plan_dir)
-    doc = read_state(plan)
-    require_valid(doc)
-    sunit = str(args.sunit or "all").strip() or "all"
-    # [2026-11-26 task-source-registry] must 源条目分组输出
-    must_items = []
-    for item in _arr(doc, "spec_baseline"):
-        disp = item.get("disposition", "pending")
-        if disp != "must":
-            continue
-        # include if applies matches sunit or no applies
-        applies = str(item.get("applies") or "").strip()
-        if sunit.lower() != "all":
-            tokens = {t.strip() for t in applies.split(",") if t.strip()}
-            if tokens and not (tokens & {"all", "*", sunit}):
-                continue
-        must_items.append(item)
-    rows: list[str] = []
-    for item in _arr(doc, "spec_baseline"):
-        sid = str(item.get("id") or "")
-        if not sid.startswith("SPEC-"):
-            continue
-        if sunit.lower() != "all":
-            tokens = {t.strip() for t in str(item.get("applies") or "").split(",") if t.strip()}
-            if tokens and not (tokens & {"all", "*", sunit}):
-                continue
-        rule = _cell(item.get("rule")).replace("\n", " ")
-        anchor = _cell(item.get("anchor"))
-        sha8 = _cell(item.get("sha"))[:8]
-        rows.append(f"{sid} {rule} ｜源 {anchor} sha:{sha8}")
-    print("【规范携带块｜Rule 22.4e｜CLI 生成，禁改写/转译】")
-    if rows:
-        for row in rows:
-            print(row)
-    else:
-        print("spec_baseline:none(经 spec-scan 确认)")
-    if must_items:
-        # group by dimension/spec_kind
-        groups: dict[str, list[dict[str, Any]]] = {}
-        for it in must_items:
-            dim = str(it.get("dimension") or it.get("kind") or "unknown")
-            groups.setdefault(dim, []).append(it)
-        print("\n【必须保留的源基线条目（disposition=must）】")
-        for dim in sorted(groups.keys()):
-            print(f"## dimension={dim}")
-            for it in groups[dim]:
-                aid = str(it.get("id") or "")
-                anc = _cell(it.get("anchor"))
-                verb = _cell(it.get("verbatim"))
-                print(f"- {aid} | anchor={anc} | {verb}")
-    print("回执必须含逐条核验表：`SPEC-<nn> | 观测:… | PASS`；缺表=本单元不成立。")
-    return 0
-
-
-# ── spec-scan：规范候选扫描（2026-11-26 task-spec-consumption-chain S4）────────
-# What: 从项目指令正文、约定规范目录、计划模板、项目技能、需求文本、产物资产六个来源
-#       收集「实际存在的规范文件」，输出稳定排序候选；--write 时把候选登记为 spec_baseline
-#       的 SRC-* 行、sidecar 与 findings 收据（先删后写，保证幂等）。
-# Why: 规范散落在仓库多个位置，Agent 手抄会漏；把发现逻辑收口到 CLI + 权威源，
-#       spec-brief/机器门才能消费同一份稳定事实（Rule 22.4e）。
-
-_SPEC_TOKEN_RE = re.compile(r"(?<![A-Za-z0-9_./-])(?:\./)?(?:[A-Za-z0-9_.@-]+/)*[A-Za-z0-9_.@-]+\.[A-Za-z0-9]{1,8}")
-_SPEC_CONVENTION_DIRS = ("docs/standards", ".zcode/specs", "openspec/specs", "standards")
-_SPEC_TEMPLATE_DIRS = (".zcode/plan-templates", ".claude/plan-templates")
-_SPEC_SKILL_GLOBS = (".zcode/skills/*/SKILL.md", ".claude/skills/*/SKILL.md")
-_SPEC_ASSET_PATTERNS = ("bible*", "canon*", "continuity*", "*-map.*", "*registry*")
-_SPEC_CAPS = {"agents-path": 20, "skill": 30, "requirement": 20, "asset": 20}
-_SPEC_RECEIPT_ID = "F-SPEC-SCAN"
-
-
-def _spec_infer_project_root(plan_dir: Path) -> Path:
-    """向上走查含 AGENTS.md / CLAUDE.md / .git 的祖先作为项目根；兜底 plan-dir 父目录。"""
-    for p in (plan_dir, *plan_dir.parents):
-        if any((p / marker).exists() for marker in ("AGENTS.md", "CLAUDE.md", ".git")):
-            return p
-    return plan_dir.parent
-
-
-def _spec_rel(path: Path, project_root: Path) -> str:
-    """路径相对项目根的统一 POSIX 表示；根外路径保留原样，避免丢可追溯性。"""
-    try:
-        rel = os.path.relpath(str(path), str(project_root))
-    except ValueError:  # 跨盘符（Windows）等不可相对化场景
-        return str(path)
-    if rel == ".." or rel.startswith(".." + os.sep):
-        return str(path)
-    return Path(rel).as_posix()
-
-
-def _spec_sha12(path: Path) -> str:
-    """文件 sha256 前 12 位；分块读避免大文件一次性入内存，读失败返回空串（显式可见）。"""
-    digest = hashlib.sha256()
-    try:
-        with path.open("rb") as fh:
-            for chunk in iter(lambda: fh.read(65536), b""):
-                digest.update(chunk)
-    except OSError:
-        return ""
-    return digest.hexdigest()[:12]
-
-
-def _dedup(seq: list[str]) -> list[str]:
-    """按首次出现去重（保序），用于路径 token 上限裁剪前的稳定归一。"""
-    seen: set[str] = set()
-    out: list[str] = []
-    for item in seq:
-        if item not in seen:
-            seen.add(item)
-            out.append(item)
-    return out
-
-
-def _spec_tokens(text: str, project_root: Path, plan_dir: Path) -> list[str]:
-    """从正文抽「带扩展名的路径 token」并只保留实际存在者；URL 与不存在路径一律不算。"""
-    out: list[str] = []
-    for match in _SPEC_TOKEN_RE.finditer(text or ""):
-        token = match.group(0).rstrip(".,;:")
-        if not token or "://" in token:
-            continue
-        raw = Path(token)
-        probe = raw if raw.is_absolute() else project_root / token
-        if not probe.exists():
-            alt = plan_dir / token
-            if not alt.exists():
-                continue
-            probe = alt
-        out.append(_spec_rel(probe.resolve(), project_root))
-    return _dedup(out)
-
-
-def _spec_add(found: dict[str, dict[str, Any]], rel: str, cls: str, origin: str,
-              project_root: Path, source: Path) -> None:
-    """按路径去重写入候选；同路径 must 覆盖 ref，同级先到先得（配合源顺序保证确定性）。"""
-    if not rel:
-        return
-    rank = 0 if cls == "must" else 1
-    prev = found.get(rel)
-    if prev is not None and rank >= (0 if prev["cls"] == "must" else 1):
-        return
-    found[rel] = {"path": rel, "cls": cls, "origin": origin, "sha": _spec_sha12(source)}
-
-
-def _spec_scan_candidates(project_root: Path, plan: Path, doc: dict[str, Any],
-                          scope_raw: str) -> list[dict[str, Any]]:
-    """六源收集；源①先于②③...，最终统一按 (must 前 ref 后, 路径字典序) 排序编号。"""
-    found: dict[str, dict[str, Any]] = {}
-    # ① 项目指令文件（must）+ 正文中存在的路径 token（ref）
-    for name in ("AGENTS.md", "CLAUDE.md"):
-        p = project_root / name
-        if not p.is_file():
-            continue
-        _spec_add(found, name, "must", "agents", project_root, p)
-        for rel in _spec_tokens(p.read_text(encoding="utf-8", errors="replace"),
-                                project_root, plan)[:_SPEC_CAPS["agents-path"]]:
-            probe = project_root / rel
-            _spec_add(found, rel, "ref", "agents-path", project_root,
-                      probe if probe.is_file() else plan / rel)
-    # ② 约定规范目录：目录存在才扫其顶层 *.md（must）
-    for d in _SPEC_CONVENTION_DIRS:
-        base = project_root / d
-        if base.is_dir():
-            for p in sorted(base.glob("*.md")):
-                _spec_add(found, _spec_rel(p, project_root), "must", "convention", project_root, p)
-    # ③ 项目级计划模板目录（ref）
-    for d in _SPEC_TEMPLATE_DIRS:
-        base = project_root / d
-        if base.is_dir():
-            for p in sorted(list(base.glob("*.md")) + list(base.glob("*.template.json"))):
-                _spec_add(found, _spec_rel(p, project_root), "ref", "template", project_root, p)
-    # ④ 项目级技能（ref，上限 30）
-    skills: list[Path] = []
-    for pattern in _SPEC_SKILL_GLOBS:
-        skills.extend(project_root.glob(pattern))
-    for p in sorted(set(skills), key=lambda x: _spec_rel(x, project_root))[:_SPEC_CAPS["skill"]]:
-        _spec_add(found, _spec_rel(p, project_root), "ref", "skill", project_root, p)
-    # ⑤ 需求行文本中存在的路径 token（must，上限 20）
-    req_tokens: list[str] = []
-    for item in _arr(doc, "requirements"):
-        req_tokens.extend(_spec_tokens(str(item.get("text") or ""), project_root, plan))
-    for rel in _dedup(req_tokens)[:_SPEC_CAPS["requirement"]]:
-        probe = project_root / rel
-        _spec_add(found, rel, "must", "requirement", project_root,
-                  probe if probe.is_file() else plan / rel)
-    # ⑥ --scope（及 scope_limits）路径向上祖先 ≤3 层的设定资产（must，上限 20）
-    scopes = [s.strip() for s in str(scope_raw or "").split(",") if s.strip()]
-    for item in _arr(doc, "scope_limits"):
-        for key in ("allow", "deny"):
-            vals = item.get(key)
-            if isinstance(vals, list):
-                scopes.extend(str(v).strip() for v in vals if str(v).strip())
-    assets: list[Path] = []
-    for raw in scopes:
-        rp = Path(raw)
-        if rp.is_absolute():
-            base = rp
-        elif (project_root / raw).exists() or not (plan / raw).exists():
-            base = project_root / raw
-        else:
-            base = plan / raw
-        if base.is_file():
-            base = base.parent
-        for d in (base, base.parent, base.parent.parent):
-            if not d.is_dir():
-                continue
-            for child in d.iterdir():
-                if child.is_file() and any(fnmatch.fnmatch(child.name, pat)
-                                           for pat in _SPEC_ASSET_PATTERNS):
-                    assets.append(child)
-                elif child.is_dir() and child.name == "cards":
-                    assets.extend(p for p in child.iterdir() if p.is_file())
-    for p in sorted(set(assets), key=lambda x: _spec_rel(x, project_root))[:_SPEC_CAPS["asset"]]:
-        _spec_add(found, _spec_rel(p, project_root), "must", "asset", project_root, p)
-    ordered = sorted(found.values(), key=lambda c: (0 if c["cls"] == "must" else 1, c["path"]))
-    for i, cand in enumerate(ordered, 1):
-        cand["id"] = f"SRC-{i}"
-    return ordered
-
-
-# ── spec-scan 维度归纳（2026-11-26 task-spec-registry-generalization S4）──────────
-# What: 从种子注册表 <skill>/config/spec-registry.tsv 与项目级 <project-root>/.spec-registry.tsv
-#       的 dimension 行「别名关键词」列对候选 path/basename/内容头做子串匹配，标注 suggest_dims。
-# Why: 维度词表已外置注册表，scan 与门必须同源；只报候选不提示维度仍需 Agent 手工对照词表，
-#       归纳命中把可审查的候选维度输入送到计划期 SPEC 覆盖，避免把维度重新封闭编码进 CLI。
-# 实现边界：标准库按 TAB 切 5 列（与 check-spec-baseline.sh 的 load_spec_registry 同口径）；
-#       缺文件/坏行只跳过归纳，不改变候选扫描与既有回执语义。
-
-_SPEC_DIM_HEAD_CHARS = 2000
-_SPEC_SEED_REGISTRY = SKILL_DIR / "config" / "spec-registry.tsv"
-
-
-def _spec_head_text(path: Path) -> str:
-    """候选内容前 2000 字符；二进制（NUL/非 UTF-8）与读失败一律空串，避免噪声误命中。
-
-    UTF-8 单字最多 4 字节，先按 4 倍字节读取再截字符，避免中文文档在第 667 字左右被截断；
-    读取窗口末端可能切断多字节序列，回退最多 3 字节再失败才判为非文本。
-    """
-    try:
-        with path.open("rb") as fh:
-            raw = fh.read(_SPEC_DIM_HEAD_CHARS * 4)
-    except OSError:
-        return ""
-    if b"\x00" in raw:
-        return ""
-    try:
-        text = raw.decode("utf-8")
-    except UnicodeDecodeError:
-        for trim in range(1, 4):
-            try:
-                text = raw[:-trim].decode("utf-8")
-                break
-            except UnicodeDecodeError:
-                continue
-        else:
-            return ""
-    return text[:_SPEC_DIM_HEAD_CHARS]
-
-
-def _infer_dims(path: str, content_head: str, project_root: Path | None = None) -> list[str]:
-    """注册表 dimension 行别名归纳候选维度 id；先种子后项目级，按首次命中去重保序。
-
-    project_root 缺省用模块 REPO_ROOT（与直接调用两参签名兼容）；扫描时由 cmd_spec_scan
-    传入实际 --project-root，保证项目级声明随被扫项目走而非随工具安装位置走。
-    """
-    haystack = f"{path}\n{os.path.basename(str(path))}\n{content_head}".casefold()
-    sources = (_SPEC_SEED_REGISTRY, (project_root or REPO_ROOT) / ".spec-registry.tsv")
-    dims: list[str] = []
-    seen: set[str] = set()
-    for src in sources:
-        try:
-            lines = src.read_text(encoding="utf-8", errors="replace").splitlines()
-        except OSError:
-            continue
-        for line in lines:
-            if not line or line.lstrip().startswith("#"):
-                continue
-            cols = line.split("\t")
-            if len(cols) != 5 or cols[0] != "dimension":
-                continue
-            dim_id = cols[1].strip()
-            if not dim_id or dim_id in seen:
-                continue
-            aliases = [a.strip().casefold() for a in cols[3].split("|") if a.strip()]
-            if any(alias in haystack for alias in aliases):
-                seen.add(dim_id)
-                dims.append(dim_id)
-    return dims
-
-
-def _spec_suggested(entry: dict[str, Any]) -> list[str]:
-    """兼容旧 sidecar：无 suggest_dims（或类型异常）=归纳集为空，不报错、不猜值。"""
-    raw = entry.get("suggest_dims")
-    if not isinstance(raw, list):
-        return []
-    return _dedup([str(x) for x in raw if str(x)])
-
-
-
-
-def cmd_disposition(args: argparse.Namespace) -> int:
-    """设置 spec_baseline 条目的 disposition（must|na）。
-
-    [2026-11-26 task-source-registry] What: 按 anchor/id 精确定位 spec_baseline 条目，
-      写 disposition=must 或 disposition=na+fallback_reason。
-    Why: 源注册表扫描出的候选默认 pending，必须有显式处置动作才能通过 source-gate。
-    [2026-11-26 task-research-channels-20261126 P6 收口修复] What: disposition 同时生成/替换
-      C4/C5/C8 消费的约定处置行（must→SPEC-n, na→NA-n），携带 src/rule/applies/result/cls 等字段；
-      同一 src 原位替换防重复；emit 回传 marker_id。
-    Why: cmd_disposition 原仅写 disposition/fallback_reason，spec-baseline 门实际消费 SPEC-<n>/NA-<n>
-      行字段，导致处置后 C4/C5/C8 仍不满足（集成缺口）。
-    """
-    plan = check_plan_dir(args.plan_dir)
-    doc = read_state(plan)
-    require_valid(doc)
-    target = str(args.anchor or "").strip()
-    disposition = str(args.disposition or "").strip().lower()
-    if disposition not in ("must", "na"):
-        raise PlanctlError(f"disposition 非法: {disposition}（须为 must|na）")
-    reason = str(getattr(args, "reason", "") or "").strip()
-    rule = str(getattr(args, "rule", "") or "").strip()
-    applies = str(getattr(args, "applies", "") or "").strip() or "S1-S9"
-    if disposition == "na" and not reason:
-        raise PlanctlError("disposition=na 时必须提供 --reason")
-    if disposition == "must" and not rule:
-        raise PlanctlError("disposition=must 时必须提供 --rule（双向判定式，C5 消费）")
-    sb = _arr(doc, "spec_baseline")
-    hit = None
-    for item in sb:
-        if not isinstance(item, dict):
-            continue
-        if str(item.get("anchor") or "") == target or str(item.get("id") or "") == target:
-            hit = item
-            break
-    if hit is None:
-        raise PlanctlError(f"未找到 spec_baseline 条目: {target}")
-    hit["disposition"] = disposition
-    if disposition == "na":
-        hit["fallback_reason"] = reason
-    elif reason:
-        hit["fallback_reason"] = reason
-
-    # [2026-11-26 task-research-channels-20261126 P6 收口修复]
-    # 生成/替换 C4/C5/C8 消费的约定处置行：must->SPEC-n, na->NA-n。
-    # [2026-11-26 task-research-channels-20261126 P6 口径收敛] C4 按 src==候选ID(SRC-n) 匹配
-    # (check-spec-baseline.sh C4: awk $3==c, c 来自 must.txt 候选 id)。anchor 调用时 target!=SRC-n
-    # 会导致 C4 永不匹配；故 src 规范化为 hit.id(SRC-n) 优先、否则 target，且查重与写入用同一 src_value。
-    src_value = str(hit.get("id") or "").strip() if str(hit.get("id") or "").startswith("SRC-") else target
-    # next_n: 从 1 起找空号（最大号+1 语义等价于无空洞时；显式扫空号更稳健）。
-    prefix = "SPEC-" if disposition == "must" else "NA-"
-    used_nums: set[int] = set()
-    for item in sb:
-        if not isinstance(item, dict):
-            continue
-        iid = str(item.get("id") or "")
-        if iid.startswith("SPEC-") or iid.startswith("NA-"):
-            suffix = iid.split("-", 1)[1]
-            if suffix.isdigit():
-                used_nums.add(int(suffix))
-    next_n = 1
-    while next_n in used_nums:
-        next_n += 1
-
-    # 替换语义：同一 src==src_value 且 id 以 SPEC-/NA- 开头的行原位替换，防重复。
-    replace_idx = None
-    for idx, item in enumerate(sb):
-        if not isinstance(item, dict):
-            continue
-        iid = str(item.get("id") or "")
-        if str(item.get("src") or "") == src_value and (iid.startswith("SPEC-") or iid.startswith("NA-")):
-            replace_idx = idx
-            # 复用既有 marker id 的编号槽位，避免替换时 id 漏洞增长。
-            if iid.startswith(prefix):
-                suffix = iid.split("-", 1)[1]
-                if suffix.isdigit():
-                    next_n = int(suffix)
-            break
-
-    hit_kind = str(hit.get("dimension") or hit.get("kind") or "")
-    if disposition == "must":
-        marker = {
-            "id": f"SPEC-{next_n}",
-            "src": src_value,
-            "verbatim": str(hit.get("verbatim") or ""),
-            "anchor": str(hit.get("anchor") or ""),
-            "rule": rule,
-            "sha": str(hit.get("sha") or ""),
-            "kind": hit_kind,
-            "check": "",
-            "applies": applies,
-            "result": "",
-            "cls": "must",
-            "disposition": "must",
-            "fallback_reason": str(hit.get("fallback_reason") or ""),
-        }
-    else:
-        marker = {
-            "id": f"NA-{next_n}",
-            "src": src_value,
-            "verbatim": reason,
-            "anchor": str(hit.get("anchor") or ""),
-            "rule": reason,
-            "sha": "",
-            "kind": hit_kind,
-            "check": "n/a",
-            "applies": applies,
-            "result": "NA",
-            "cls": "na",
-            "disposition": "na",
-            "fallback_reason": reason,
-        }
-
-    if replace_idx is not None:
-        sb[replace_idx] = marker
-    else:
-        sb.append(marker)
-
-    commit_state(plan, doc)
-    emit({"anchor": target, "disposition": disposition, "fallback_reason": hit.get("fallback_reason", ""), "marker_id": marker["id"], "src_normalized": src_value})
-    return 0
 def _parse_scope_paths(raw: str) -> list[str]:
     """解析逗号分隔路径清单：去空白、去空串、保序去重。"""
     if raw is None:
@@ -4911,223 +2002,8 @@ def cmd_acceptance(args: argparse.Namespace) -> int:
     return 0
 
 
-def cmd_spec_scan(args: argparse.Namespace) -> int:
-    """扫描规范候选；缺省 dry-run 只打印，--write 才落盘三件（baseline/sidecar/findings）。"""
-    plan = Path(args.plan_dir).resolve()
-    if not state_path(plan).is_file():
-        print(f"planctl: spec-scan: plan-state.json 不存在: {state_path(plan)}", file=sys.stderr)
-        return 2  # 与 check 的输入异常口径一致；无权威源禁止扫描落盘
-    plan = check_plan_dir(args.plan_dir)
-    doc = read_state(plan)
-    project_root = (Path(args.project_root).resolve() if args.project_root
-                    else _spec_infer_project_root(plan))
-    if not project_root.is_dir():
-        raise PlanctlError(f"--project-root 缺失或非目录: {project_root}")
-    candidates = _spec_scan_candidates(project_root, plan, doc, str(args.scope or ""))
-    # 归纳只做只读标注：候选内容头取文件前 2000 字符（二进制/读失败为空串）；
-    # 命中才写 suggest_dims 字段，未命中候选保持旧结构，避免下游严格键集断言漂移。
-    for c in candidates:
-        probe = project_root / c["path"]
-        if not probe.is_file():
-            probe = plan / c["path"]
-        dims = _infer_dims(c["path"], _spec_head_text(probe), project_root)
-        if dims:
-            c["suggest_dims"] = dims
-    at = now_iso()
-    must = sum(1 for c in candidates if c["cls"] == "must")
-    ref = len(candidates) - must
-    receipt = f"[spec-scan] n={len(candidates)} must={must} ref={ref} at={at}"
-
-    def _print_candidates() -> None:
-        """既有候选行原样输出，命中候选补一行可核对的维度归纳回执。"""
-        for c in candidates:
-            print(f"id={c['id']} cls={c['cls']} origin={c['origin']} path={c['path']}")
-            dims = _spec_suggested(c)
-            if dims:
-                print(f"[spec-scan] suggest_dims: {c['path']} → {'|'.join(dims)}")
-
-    write = bool(getattr(args, "write", False)) and not bool(getattr(args, "dry_run", False))
-
-    # [2026-11-26 task-source-registry] 源注册表扫描（.source-registry.tsv）
-    source_reg_path = project_root / ".source-registry.tsv"
-    source_entries_added: list[tuple[str, int, str]] = []  # (source_path, count, spec_kind)
-    if source_reg_path.is_file():
-        try:
-            text = source_reg_path.read_text(encoding="utf-8", errors="replace")
-        except OSError as exc:
-            raise PlanctlError(f".source-registry.tsv 读取失败: {source_reg_path}: {exc}")
-        for line_no, raw_line in enumerate(text.splitlines(), start=1):
-            if not raw_line.strip() or raw_line.lstrip().startswith("#"):
-                continue
-            parts = raw_line.split("\t")
-            if len(parts) < 4:
-                # try spaces as fallback? spec says TAB; be strict but lenient on missing cols
-                parts = [p.strip() for p in raw_line.split("\t")]
-            if len(parts) < 4:
-                # try 4-space or multiple spaces? stick to TAB as specified
-                continue
-            src_path_pat = parts[0].strip()
-            spec_kind = parts[1].strip() if len(parts) > 1 else ""
-            anchors_kw = parts[2].strip() if len(parts) > 2 else ""
-            scope_tags_str = parts[3].strip() if len(parts) > 3 else "-"
-            if not src_path_pat or not spec_kind or not anchors_kw:
-                continue
-            keywords = [k.strip() for k in anchors_kw.split("|") if k.strip()]
-            if not keywords:
-                continue
-            # glob expand
-            matches = sorted(project_root.glob(src_path_pat))
-            if not matches:
-                # also try relative to plan dir? no, spec says relative to repo-root
-                print(f"[source-scan] {src_path_pat}: 0 candidates (kind={spec_kind}) (no matches)")
-                source_entries_added.append((src_path_pat, 0, spec_kind))
-                continue
-            seen_anchors: set[str] = set()
-            count = 0
-            for mf in matches:
-                if not mf.is_file():
-                    continue
-                try:
-                    lines = mf.read_text(encoding="utf-8", errors="replace").splitlines()
-                except OSError:
-                    continue
-                for lineno_f, fline in enumerate(lines, start=1):
-                    if count >= 10:
-                        break
-                    # grep any keyword
-                    matched_kw = None
-                    for kw in keywords:
-                        if kw in fline:
-                            matched_kw = kw
-                            break
-                    if not matched_kw:
-                        continue
-                    anchor = f"{_spec_rel(mf, project_root)}:{lineno_f}"
-                    if anchor in seen_anchors:
-                        continue
-                    seen_anchors.add(anchor)
-                    verbatim = fline.strip()
-                    if len(verbatim) > 120:
-                        verbatim = verbatim[:120]
-                    file_sha = _spec_sha12(mf)
-                    sha12 = file_sha[:12] if file_sha else ""
-                    src_entry = {
-                        "id": f"SRC-{anchor.replace('/', '_').replace(':', '_').replace('.', '_')[:60]}",
-                        "verbatim": verbatim,
-                        "anchor": anchor,
-                        "rule": "",
-                        "sha": sha12,
-                        "dimension": spec_kind,
-                        "disposition": "pending",
-                        "fallback_reason": "",
-                        "tags": [t.strip() for t in scope_tags_str.split(",") if t.strip()] if scope_tags_str != "-" else [],
-                        "kind": spec_kind,
-                        "origin": "source-registry",
-                    }
-                    # merge into doc baseline later if write
-                    candidates.append({
-                        "id": src_entry["id"],
-                        "cls": "source",
-                        "origin": "source-registry",
-                        "path": _spec_rel(mf, project_root),
-                        "sha": sha12,
-                        "_src_spec": src_entry,
-                    })
-                    count += 1
-                if count >= 10:
-                    break
-            if count >= 10:
-                print(f"[source-scan] warning: {src_path_pat} truncated to 10 candidates per source", file=sys.stderr)
-            print(f"[source-scan] {src_path_pat}: {count} candidates (kind={spec_kind})")
-            source_entries_added.append((src_path_pat, count, spec_kind))
-    else:
-        print("[source-scan] no .source-registry.tsv — skip")
-
-    if not write:
-        _print_candidates()
-        print(receipt + " (dry-run 未落盘)")
-        return 0
-    # ① spec_baseline：先删全部旧 SRC-* 再写新行 → 重复执行结果恒定
-    baseline = [x for x in _arr(doc, "spec_baseline")
-                if not str(x.get("id") or "").startswith("SRC-")]
-    # add existing candidates (from scan)
-    for c in candidates:
-        if c.get("_src_spec"):
-            # from source registry
-            continue
-        baseline.append(normalize_entry("spec_baseline", {
-            "id": c["id"], "verbatim": c["path"], "anchor": c["origin"],
-            "rule": "pending", "cls": c["cls"], "origin": c["origin"], "sha": c["sha"],
-        }))
-    # add source-registry entries (merge by anchor)
-    existing_anchors = {str(x.get("anchor") or "") for x in baseline}
-    for c in candidates:
-        if not c.get("_src_spec"):
-            continue
-        se = c["_src_spec"]
-        if se["anchor"] in existing_anchors:
-            continue  # dedupe: anchor same => no duplicate
-        baseline.append(normalize_entry("spec_baseline", se))
-        existing_anchors.add(se["anchor"])
-    doc["spec_baseline"] = baseline
-    commit_state(plan, doc)
-    # ② sidecar：扫描快照（机器门 B19 消费面）；旧文件缺 suggest_dims 按空集兼容
-    sidecar_candidates: list[dict[str, Any]] = []
-    for c in candidates:
-        if c.get("_src_spec"):
-            sidecar_candidates.append({"id": c["id"], "path": c["path"], "cls": "source", "origin": "source-registry", "sha": c.get("sha", "")})
-        else:
-            item: dict[str, Any] = {"id": c["id"], "path": c["path"], "cls": c["cls"],
-                                    "origin": c["origin"], "sha": c["sha"]}
-            dims = _spec_suggested(c)
-            if dims:
-                item["suggest_dims"] = dims
-            sidecar_candidates.append(item)
-    atomic_write(plan / ".spec-scan.json", json_bytes({
-        "at": at, "project_root": str(project_root), "must": must, "ref": ref,
-        "candidates": sidecar_candidates,
-    }))
-    # ②b 归纳副本：两列 path<TAB>dims(|分隔)，仅命中候选；无命中不写并清旧副本，保证幂等。
-    tsv_path = plan / ".spec-scan.tsv"
-    hit_rows = [(c["path"], _spec_suggested(c)) for c in candidates if not c.get("_src_spec")]
-    hit_rows = [(p, dims) for p, dims in hit_rows if dims]
-    if hit_rows:
-        atomic_write(tsv_path, "".join(f"{p}\t{'|'.join(dims)}\n" for p, dims in hit_rows))
-    elif tsv_path.exists():
-        tsv_path.unlink()
-    # ③ findings 收据：复用既有 add 通道；先移除旧收据保证幂等
-    fresh = read_state(plan)
-    fresh["findings"] = [f for f in _arr(fresh, "findings")
-                         if f.get("id") != _SPEC_RECEIPT_ID and f.get("source") != "spec-scan"]
-    commit_state(plan, fresh)
-    with contextlib.redirect_stdout(io.StringIO()):
-        cmd_add(argparse.Namespace(plan_dir=str(plan), section="findings",
-                                   json=json.dumps({"id": _SPEC_RECEIPT_ID, "text": receipt,
-                                                    "source": "spec-scan"}, ensure_ascii=False)))
-    _print_candidates()
-    print(receipt + " (--write 已落盘)")
-    return 0
-
-
-# ══════════════════════════════════════════════════════════════════════════
-# [2026-12-03 task-stop-causes-20261203 VC5] 存量计划幂等自愈子命令
-# What: migrate-builtin 补种缺失内置步骤；repair-tier 对齐 tier 身份（template_type/ref）。
-# Why: 判例专档 #1 — 存量计划缺 builtin_steps / tier 反向错配导致门失败后代理无可执行下一步而停摆；
-#      迁移而非 SKIP（D3），幂等可重入，修复后 commit+render 使派生视图与门证据一致。
-# ══════════════════════════════════════════════════════════════════════════
-
-def _render_self_via_subprocess(plan_dir: Path) -> None:
-    """子进程调自身 render --plan-dir，使派生视图与刚提交的权威源一致。
-
-    What: 用 sys.executable + 当前脚本路径调用 render，check=False 捕获输出避免污染 stdout。
-    Why: spec 要求 commit_state 后调 render（子进程调自身），复用 render 的完整派生逻辑而非内联复制。
-    """
-    subprocess.run(
-        [sys.executable, str(Path(__file__).resolve()), "render", "--plan-dir", str(plan_dir)],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
+# [2026-12-03 S43] spec_scan 组（207行）已迁至 lib/planctl_recovery.py。
+# 保留逐字节函数体；主文件通过显式 import 接线。见 planctl_recovery.py。
 
 
 def cmd_migrate_builtin(args: argparse.Namespace) -> int:
@@ -5284,7 +2160,7 @@ def build_parser() -> argparse.ArgumentParser:
   # Rule 113 输出示例契约：凡声明 JSON/Markdown 表格等格式，必须写完整示例+同结构模板+VC 引用；完整可照抄实例见 templates/task_plan.md「🧩 输出示例与格式契约」区块
   python3 planctl.py check     --plan-dir <计划目录> vc-nonvacuous
   python3 planctl.py render    --plan-dir <计划目录>
-  python3 planctl.py audit-add --plan-dir <计划目录> --round 1 --verdict APPROVED --by reviewer --c 3 --i 0 --w 0
+  python3 planctl.py audit-add --plan-dir <计划目录> --round 1 --verdict APPROVED --by reviewer --c 0 --i 0 --w 0 --artifact <子代理审计产出文件>
 
 输出约定：管理命令=JSON stdout；check=单行 PLANCTL CHECK <name>: PASS|FAIL <reason>；错误=stderr。
 写入安全：写操作先校验新文档→旧版备份到 <计划目录>/.history/（保留最近 20 版）→临时文件+fsync+os.replace 原子替换→回读校验，失败回滚。
@@ -5371,6 +2247,12 @@ def build_parser() -> argparse.ArgumentParser:
     # Why: 例外必须显式且默认关闭，才能保持"写完成=已终验"的默认语义；强制写入另记豁免账本。
     p.add_argument("--force-unverified", action="store_true", default=False,
                    help="收尾检查未通过时仍写 outcome COMPLETE（强制，另记豁免账本）")
+    # [2026-12-03 S34/P5-7] What: set 子命令新增降档声明开关与理由；默认关闭/空，行为不变。
+    # Why: 降档必须显式付出声明成本才能写入；理由进账本 via 摘要，供收尾汇总审计。
+    p.add_argument("--downgrade", action="store_true", default=False,
+                   help="显式声明 plan_tier 降档（须同时 --reason，记 DOWNGRADE 豁免账本）")
+    p.add_argument("--reason", default="",
+                   help="plan_tier 降档理由（降档时必填，写入豁免账本 via 摘要）")
 
     p = add_cmd("add", "新增条目", cmd_add)
     # [2026-11-22 S3] 补 help 示例减少试错（仅文案，不改参数定义）。
@@ -5423,14 +2305,25 @@ def build_parser() -> argparse.ArgumentParser:
                                      ("vc-fail", "VC → fail", cmd_vc_fail)):
         p = add_cmd(name, help_text, handler)
         p.add_argument("--id", required=True)
+        # [2026-12-03 S35/条8] --run 只给 vc-pass：修复「验证通过是自报的」，实跑 command，
+        # rc=0 才写 pass 并记凭证；缺省仍走原行为（仅 WARN），vc-fail 参数面零变化。
+        if name == "vc-pass":
+            p.add_argument("--run", action="store_true",
+                           help="实跑该 VC 的 command，rc=0 才写 pass 并记 verified 凭证")
 
     p = add_cmd("audit-add", "追加审计轮次", cmd_audit_add)
     # [2026-11-22 S3] 补 help 示例减少试错（仅文案，不改参数定义）。
+    # [2026-12-03 S36/条9] 示例同步带 --artifact；不写 argparse required=True（那会 rc=2），
+    #   由 cmd_audit_add 抛 PlanctlError 保证缺参 rc=1 与 stderr 说明。
     p.epilog = (
         "示例（可照抄，先把 <计划目录> 换成真实目录）：\n"
-        "  python3 planctl.py audit-add --plan-dir <计划目录> --round 1 --verdict APPROVED --by reviewer --c 3 --i 0 --w 0\n"
-        "  python3 planctl.py audit-add --plan-dir <计划目录> --round 2 --verdict REJECTED --by reviewer --issues-json '[{\"key\":\"C-1\",\"severity\":\"C\",\"state\":\"open\"}]'"
+        "  python3 planctl.py audit-add --plan-dir <计划目录> --round 1 --verdict APPROVED --by reviewer --c 0 --i 0 --w 0 --artifact <子代理审计产出文件>\n"
+        "  python3 planctl.py audit-add --plan-dir <计划目录> --round 2 --verdict REJECTED --by reviewer --artifact <子代理审计产出文件> --issues-json '[{\"key\":\"C-1\",\"severity\":\"C\",\"state\":\"open\"}]'"
     )
+    # [2026-12-03 S36/条9] What: 新写入的必填绑定参数（运行期强制，rc=1）。
+    # Why: 修复缺陷9：审计检查查的是模型自己写的 APPROVED 记录，无法保证真的做过独立审计。
+    p.add_argument("--artifact", default=None,
+                   help="必填（新写入）：子代理实际审计产出文件路径（存在/非空且含 APPROVED|REJECTED|VERDICT|结论）")
     p.add_argument("--round", type=int, required=True)
     p.add_argument("--verdict", choices=("APPROVED", "REJECTED"), required=True)
     p.add_argument("--by", required=True)

@@ -434,6 +434,10 @@ cp "$T/planmini/findings.md" "$T/planmini/progress.md" "$T/planautook/"
 #   来源锚沿用基座绝对路径（文件在夹具生命周期内常驻，sha 与副本一致），核验表/收据/state 一并复制。
 cp "$T/planmini/plan-state.json" "$T/planmini/verification.md" "$T/planmini/.spec-scan.json" "$T/planmini/spec-source.md" "$T/planmini/.git-baseline.json" "$T/planmini/route-receipts.jsonl" "$T/planmini/.spec-final.json" "$T/planautobad/"
 cp "$T/planmini/plan-state.json" "$T/planmini/verification.md" "$T/planmini/.spec-scan.json" "$T/planmini/spec-source.md" "$T/planmini/.git-baseline.json" "$T/planmini/route-receipts.jsonl" "$T/planmini/.spec-final.json" "$T/planautook/"
+# [2026-12-03 S34/P5-7] What: PT-31 夹具 lane 由 L0-T 改 L1（仅夹具数据，断言语义不变）。
+# Why: 新终验档位复核把「L0-T + 6 个 scope 文件」判为档位错配 rc=1；PT-31 只测 auto_tier
+#       超限的 warn 档不阻断（mini + 范围表>2 的触发面完整保留），改 L1 排除混入的 L0-T 违例。
+sed -i 's/"execution_lane": "L0-T"/"execution_lane": "L1"/' "$T/planautobad/plan-state.json"
 
 # PT-31 AUTO-TIER 复核触发态: 超限 → WARNING 点名 且 warn 档不阻断
 out="$(bash "$CC" "$T/planautobad/task_plan.md" 2>&1)"; rc=$?

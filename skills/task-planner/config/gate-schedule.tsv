@@ -3,7 +3,7 @@
 # Why: 缺陷13=自测只测「检查脚本本身」不测「有没有接上」；管控点必须同时具备必经检查点、门位声明、去接线即失败的端到端测试，三者缺一不可；本表即其中的门位声明面，供 selftest-gate-schedule.sh 逐行消费与变异负控制核验。
 check-research-footing.sh--F1	write-phases;attest;phase-start(first)	enforce	写阶段拆分;上锁;开工	工程面计划无 resources 或 locator 不可解析
 check-complete.sh	outcome=COMPLETE	enforce	声明完成	任一硬门 rc=1
-check-tier-consistency.sh	attest	enforce	上锁	档位与体量错配（outcome 复核=P5 深度阶段接线后扩）
+check-tier-consistency.sh	attest;outcome=COMPLETE	enforce	上锁;声明完成	档位与体量错配
 check-gate-degraded.sh	outcome=COMPLETE	enforce	声明完成	存在未留痕的降级
 check-verdict.sh	outcome=COMPLETE	enforce	声明完成	BLOCKED 未确认仍声明完成
 check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录

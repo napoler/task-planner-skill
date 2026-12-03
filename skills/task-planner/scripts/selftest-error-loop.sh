@@ -93,7 +93,9 @@ if grep -q 'Prevention（Rule 31 指针）' "$TPL_PLAN"; then ok 14 "task_plan.m
 # EL-15
 if grep -q 'Rule 31.4/31.5' "$TPL_NOTEPAD"; then ok 15 "notepad 模板消费侧契约"; else bad 15 "notepad 模板缺消费侧契约"; fi
 # EL-16
-if grep -q 'LEARNING-GATE' "$CHK_COMPLETE" && grep -q 'error_loop_enforce' "$CHK_COMPLETE"; then ok 16 "check-complete.sh Learning Gate 锚点"; else bad 16 "check-complete.sh 缺 Learning Gate"; fi
+# [S40 机械拆分] LEARNING-GATE/error_loop_enforce 锚点搬迁到 lib/cc-main-gates.sh，兼容查主文件+lib
+_CC_EL_SRC="$CHK_COMPLETE $SKILL_ROOT/scripts/lib/cc-main-gates.sh"
+if grep -q 'LEARNING-GATE' $_CC_EL_SRC && grep -q 'error_loop_enforce' $_CC_EL_SRC; then ok 16 "check-complete.sh Learning Gate 锚点"; else bad 16 "check-complete.sh 缺 Learning Gate"; fi
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
 exit $((FAIL > 0))

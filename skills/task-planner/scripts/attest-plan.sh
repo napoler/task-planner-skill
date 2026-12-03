@@ -103,6 +103,40 @@ _tp_attest_next() {
 trap '_tp_attest_next' EXIT
 attest_file="$plan_dir/.plan-attestation"
 
+# [2026-12-03 S37/条10] What: 计算 plan-state.json 的语义投影哈希（goals/requirements/vcs/
+#   phases/scope_limits/spec_baseline 六键，sort_keys + 紧凑 JSON + UTF-8 sha256），供锁文件
+#   semantic_sha256 字段与 verify 三级判定共用；与 planctl.py 的 semantic_projection_hash 同口径。
+# Why: 修复缺陷10：锁整文件哈希导致正常簿记必破锁（P1 活体判例），改锁语义投影。整文件锁把
+#   commit_state 记一条 action 这类合法簿记与真篡改在机器上混为一谈，逼出「自己登记一笔再重锁」
+#   的洗白路径；语义投影只覆盖语义字段，簿记演进不再破锁，语义变更仍必报 TAMPERED。
+#   取舍: 无 plan-state.json / JSON 非法 / python3 不可用 → 返回空串，verify 自动回落旧的
+#   整文件口径（存量计划零回归），异常在 stderr 显式 WARN，不静默吞错。
+_attest_semantic_sha256() {
+  local state="$plan_dir/plan-state.json" _sem _rc
+  [ -f "$state" ] || { printf ''; return 0; }
+  _sem="$(python3 - "$state" <<'PY'
+import hashlib, json, sys
+try:
+    doc = json.load(open(sys.argv[1], encoding='utf-8'))
+except (OSError, ValueError) as exc:
+    print(f'[attest] WARN: 语义投影读取失败（{exc}），退化为整文件锁口径', file=sys.stderr)
+    print('')
+else:
+    keys = ('goals', 'requirements', 'vcs', 'phases', 'scope_limits', 'spec_baseline')
+    proj = {k: doc.get(k) for k in keys}
+    raw = json.dumps(proj, sort_keys=True, separators=(',', ':'), ensure_ascii=False)
+    print(hashlib.sha256(raw.encode('utf-8')).hexdigest())
+PY
+  )"
+  _rc=$?
+  if [ "$_rc" -ne 0 ]; then
+    echo "[attest] WARN: 语义投影计算失败（python3 rc=$_rc），本轮退化为整文件锁口径" >&2
+    printf ''
+    return 0
+  fi
+  printf '%s' "$_sem"
+}
+
 # [2026-12-03 S3/A-3] What: 统一的豁免留痕入口（CLI 子进程调用 lib/waiver-log.sh record）。
 # Why: 需要让 --skip-* / *_ENFORCE=off 的跳过与降级可见可审计（brief §1 根因）；账本库属轨道 C
 #   产物、本工作树尚无，故库不存在或计划目录推导不出时静默跳过、不改门判定/rc/既有文案；
@@ -976,7 +1010,11 @@ PYEOF
     # [2026-09-13 task-v068 E2] 追加 attested_by_sid 字段: 记录锁定时会话 sid(同 sid 获取链,
     # 无 sid 时空串;向后兼容: verify 优先读 state_sha256, 缺失则回落 plan_sha256, 旧 attestation 不受影响)
     attest_sid="${ZCODE_SESSION_ID:-${CLAUDE_SESSION_ID:-}}"
-    printf 'plan_sha256=%s\nplan_file=%s\nattested_at=%s\nattested_by_sid=%s\nstate_sha256=%s\n' "$hash" "$(cd "$plan_dir" && pwd)/$(basename "$plan_file")" "$(date -Iseconds)" "$attest_sid" "$state_hash" > "$attest_file"
+    # [2026-12-03 S37/条10] What: 锁文件新增 semantic_sha256 一行（语义投影哈希）。
+    # Why: 修复缺陷10：锁整文件哈希导致正常簿记必破锁（P1 活体判例），改锁语义投影；
+    #       verify 侧据此区分「簿记演进」与「真篡改」，旧锁无该字段时行为逐字节不变。
+    semantic_hash="$(_attest_semantic_sha256)"
+    printf 'plan_sha256=%s\nplan_file=%s\nattested_at=%s\nattested_by_sid=%s\nstate_sha256=%s\nsemantic_sha256=%s\n' "$hash" "$(cd "$plan_dir" && pwd)/$(basename "$plan_file")" "$(date -Iseconds)" "$attest_sid" "$state_hash" "$semantic_hash" > "$attest_file"
     echo "[attest] ✅ 计划已锁定: $plan_file"
     echo "[attest]   SHA-256: $hash"
     echo "[attest]   存储于: $attest_file(计划重规划并重新获批后重跑本命令更新锁定)"
@@ -1020,7 +1058,21 @@ PYEOF
     if [ -n "$stored_state" ]; then
       [ -f "$plan_dir/plan-state.json" ] || exit 2
       actual_state="$(sha256sum "$plan_dir/plan-state.json" | awk '{print $1}')"
-      [ "$stored_state" = "$actual_state" ] && exit 0 || exit 1
+      # 三级判定(a): 整文件一致 → 最快路径，零额外子进程。
+      [ "$stored_state" = "$actual_state" ] && exit 0
+      # [2026-12-03 S37/条10] What: 三级判定(b)/(c)——整文件不一致但语义投影一致 → 打一行
+      #   "[attest] 簿记演进（语义未变）" 并 exit 0；投影也不一致 → exit 1（TAMPERED）。
+      # Why: 修复缺陷10：锁整文件哈希导致正常簿记必破锁（P1 活体判例），改锁语义投影；
+      #   旧锁无 semantic_sha256 → 维持原 rc1 口径，存量计划零回归。
+      stored_semantic="$(grep '^semantic_sha256=' "$attest_file" | head -1 | cut -d= -f2)"
+      if [ -n "$stored_semantic" ]; then
+        actual_semantic="$(_attest_semantic_sha256)"
+        if [ -n "$actual_semantic" ] && [ "$stored_semantic" = "$actual_semantic" ]; then
+          echo "[attest] 簿记演进（语义未变）"
+          exit 0
+        fi
+      fi
+      exit 1
     fi
     stored="$(grep '^plan_sha256=' "$attest_file" | head -1 | cut -d= -f2)"
     [ -z "$stored" ] && exit 2
