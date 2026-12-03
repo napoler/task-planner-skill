@@ -327,7 +327,10 @@ PY
     fail "ZCode hook contract: online hooks.events structure invalid in $zcode_cfg"
   else
     # 逐条输出不符原因；jq 失败（非空 rc）单独计 fail，不静默当作一致。
-    _hc_mismatches="$(jq -r --arg root "$TASK_PLANNER_ROOT" --slurpfile c "$_hc_contract" '
+    # [2026-12-03 修正] 占位展开根=部署位根（线上 command 指向部署位）；无部署位时回落 canonical（测试环境）。
+    # Why: 首次真实对账暴露——install 后 verify 用 canonical 根展开占位，与线上部署位路径必然不符（5 项假不符）。
+    local _hc_root="${TOOL_STUB_ROOT[zcode]:-$TASK_PLANNER_ROOT}"
+    _hc_mismatches="$(jq -r --arg root "$_hc_root" --slurpfile c "$_hc_contract" '
       def expand: gsub("\\$\\{TASK_PLANNER_ROOT\\}"; $root);
       . as $online
       | ($c[0].events | to_entries[]) as $ev
