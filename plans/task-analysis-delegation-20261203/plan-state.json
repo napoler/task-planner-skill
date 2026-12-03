@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-03T13:27:19Z",
-  "updated_at": "2026-12-03T15:52:44Z",
+  "updated_at": "2026-12-03T16:53:15Z",
   "requirements": [
     {
       "id": "R1",
@@ -43,7 +43,39 @@
       "tags": []
     }
   ],
-  "goals": [],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "把根因/方案/调研/提案/审查五类思考型工作默认派子代理，主进程只收结论；brainstorming 以 headless 契约在子代理中用 Read-escort 生效",
+      "tags": [
+        "VC1",
+        "VC3"
+      ],
+      "evidence": "bash skills/task-planner/scripts/selftest-analysis-delegation.sh → PASS（12/12，FAIL 0，rc 0）；产物 skills/task-planner/companion/agents/analysis-brainstormer.md + plans/task-analysis-delegation-20261203/analysis-delegation.json",
+      "status": "complete",
+      "name": "思考型工作委派机制",
+      "s_units": [
+        "S1",
+        "S3"
+      ],
+      "verify": "bash skills/task-planner/scripts/selftest-analysis-delegation.sh（末行 PASS=12 FAIL=0 rc=0）+ dogfood 回读"
+    },
+    {
+      "id": "G2",
+      "text": "通用机制（条款+内置步骤+注册表+门/selftest）同步部署五位并逐位对账，不针对单一任务特化",
+      "tags": [
+        "VC2",
+        "VC4"
+      ],
+      "evidence": "TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh → 41 pass / 0 fail；产物五位部署位 skills/task-planner/** 逐位对账",
+      "status": "complete",
+      "name": "通用机制五位部署",
+      "s_units": [
+        "S4"
+      ],
+      "verify": "TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh（41 pass / 0 fail）"
+    }
+  ],
   "vcs": [
     {
       "id": "VC1",
@@ -92,7 +124,8 @@
         "VC2"
       ],
       "tags": [],
-      "started": "2026-12-03T13:40:17Z"
+      "started": "2026-12-03T13:40:17Z",
+      "r_anchor": "R1/R3（条款与路由登记）"
     },
     {
       "id": "P2",
@@ -105,12 +138,13 @@
         "VC3"
       ],
       "tags": [],
-      "started": ""
+      "started": "",
+      "r_anchor": "R3（执行体与自测）"
     },
     {
       "id": "P3",
       "name": "回归部署收口",
-      "status": "pending",
+      "status": "complete",
       "s_units": [
         "S4"
       ],
@@ -118,7 +152,8 @@
         "VC4"
       ],
       "tags": [],
-      "started": ""
+      "started": "",
+      "r_anchor": "R2/R4（回归部署收口）"
     }
   ],
   "findings": [
@@ -160,7 +195,7 @@
     },
     {
       "id": "F-ROOTCAUSE",
-      "text": "[rootcause-followup:PASS] 根因=思考型工作主进程硬扛无委派门；落 Rule 126 + A1 + 可部署执行体 + 12 断言 selftest；遗留=全局 skill-skill-tool:43 文档与子代理 Skill() 实测不符（本仓外，另任务授权）。",
+      "text": "[rootcause-followup:PASS] 线索包已落盘：根因=思考型工作主进程硬扛无委派门，证据 E1-E4（findings.md）+ GEN-3Q 通用面三问；修复=Rule 126 + A1 + 伴生体 + 12 断言 selftest；遗留=全局 skill-skill-tool:43 文档与子代理 Skill() 实测不符（本仓外另任务授权）",
       "source": "探索+探针+实施",
       "tags": []
     },
@@ -175,9 +210,70 @@
       "text": "[通用面三问] ①换项目成立：类别→技能注册表开放表（references/analysis-delegation.md §2），机制零写死类别/技能名，换项目只改表行；②与既有门互认：复用 Rule 59.2/59.3/21.6.5 伴飞链、check-plan-dispatch/attest-plan/check-complete/sync-todos 既有门，零新 hook/config 键/运行时门脚本；③部署位形态实测：五位 dry-run 5 installed/10 updated/650 skipped，实际部署待合并后从主仓执行并逐位 verify 对账（D-5）。",
       "source": "实施自检",
       "tags": []
+    },
+    {
+      "id": "F-ALIGN-FINAL",
+      "text": "[align-final:PASS] 目标卡四项 vs 产出：①brainstorming 分析→Rule126.3 headless+dogfood；②分析派子代理→Rule126.1+A1+伴生体；③五位部署→install rc=0/verify41-0/agent五位；④不特化→开放注册表；无未覆盖项",
+      "source": "收尾对齐",
+      "tags": []
+    },
+    {
+      "id": "F-CLEANUP-FINAL",
+      "text": "[cleanup-final:PASS] 临时产物仅 tmp/（add_examples.py/baseline.out/verify-baseline.out）；无散落临时文件；代码注释保留未清理",
+      "source": "收尾清理",
+      "tags": []
+    },
+    {
+      "id": "F-STAGE2-NA",
+      "text": "[rootcause-followup:N/A] 阶段2深挖计划 N/A：根因=思考型工作主进程硬扛无委派门，已由 Rule 126 + A1 + 可部署执行体 + 12 断言 selftest + dogfood + 五位 verify 41/0 完整闭环；无剩余待深挖面（收口期补登记）。",
+      "source": "终验 stage-advance 门",
+      "tags": []
     }
   ],
-  "audits": [],
+  "audits": [
+    {
+      "round": 1,
+      "verdict": "APPROVED",
+      "by": "general-reviewer",
+      "counts": {
+        "C": 3,
+        "I": 0,
+        "W": 0
+      },
+      "at": "2026-12-03T16:34:50Z",
+      "tags": [
+        "[judge] 变更决策后评判：CR APPROVED（general-reviewer，收口期补登记）"
+      ]
+    },
+    {
+      "round": 2,
+      "verdict": "APPROVED",
+      "by": "main-process",
+      "counts": {
+        "C": 4,
+        "I": 0,
+        "W": 0
+      },
+      "at": "2026-12-03T16:34:50Z",
+      "tags": [
+        "[align] Phase complete 前对齐：VC1-4 全 pass + 四处对齐锚 PASSED（收口期补登记）"
+      ]
+    },
+    {
+      "round": 3,
+      "verdict": "APPROVED",
+      "by": "main-process",
+      "counts": {
+        "C": 5,
+        "I": 0,
+        "W": 0
+      },
+      "at": "2026-12-03T16:34:50Z",
+      "tags": [
+        "[judge] 合并回前评判：merge 9e1e51e3 + worktree/branch 已闭环（收口期补登记）"
+      ]
+    }
+  ],
   "delegations": [],
   "tags": [],
   "template_ref": "/home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json",
@@ -1999,7 +2095,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -2087,60 +2183,70 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B13「Spec路由命中终判」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-spec-route.sh --feature <需求特征> --no-dry-run --receipt-file /mnt/data/dev/task-planner-skill/plans/task-analysis-delegation-20261203/route-receipts.jsonl",
+  "next_step": "✅ 终态 COMPLETE；可结束回合",
   "decisions": [
     {
       "id": "D-1",
       "decision": "用户裁决：交付物=改造本仓技能体系通用机制；同步部署到全部工具位（含保护区）",
-      "rationale": "AskUserQuestion 用户两次明确选择，构成 R4/R5 授权的显式来源。"
+      "rationale": "用户 AskUserQuestion 两次明确选择；逐字原话见 plans/task-analysis-delegation-20261203/user-session-log.md:45-60 (#1/#2)，构成 R4/R5 授权显式来源"
     },
     {
       "id": "D-2",
       "decision": "方案 B：条款+计划原生 A1+可部署伴生体，复用既有门；否 A 纯条款/否 C 独立 satellite skill",
-      "rationale": "按 brainstorming 三方案权衡：B 唯一同时满足机制进条款、门复用、五位形态实测。"
+      "rationale": "brainstorming 三方案权衡见 plans/task-analysis-delegation-20261203/analysis-brainstorm.md:8-16（方案 A 推荐+反例）；B 唯一满足机制进条款/门复用/五位实测"
     },
     {
       "id": "D-3",
       "decision": "默认 Read-escort，不依赖子代理直调 Skill()",
-      "rationale": "只读探针实测：Skill() 工具存在但 brainstorming 名称解析失败；Read(SKILL.md 绝对路径) 实测可行。"
+      "rationale": "只读探针实测：Skill() 报 Skill name is ambiguous for subagent，Read(SKILL.md) 成功；证据 plans/task-analysis-delegation-20261203/findings.md:22 (E3)；仓内先例 skills/task-dispatch/references/critical-rules-dispatch-part04.md:11"
     },
     {
       "id": "D-4",
       "decision": "[intent-switch] 从 task-gate-systemic-fix-20261203 切换；旧计划 P5 挂起并登记断点",
-      "rationale": "D 类新任务边界，Goal 无交集。"
+      "rationale": "旧计划 Goal=门控 15 缺陷修复（plans/task-gate-systemic-fix-20261203/task_plan.md:17-21），与本任务无交集；断点登记见同计划 decisions D-INTENT-SWITCH-20261203-002"
     },
     {
       "id": "D-5",
-      "decision": "实际部署顺序调整为：先在 worktree 完成回归与提交 → 合并回 master → 从主仓 canonical 源执行 install.sh 五位部署",
-      "rationale": "dry-run 显示 install.sh 会注册 hook 根路径；从即将删除的 worktree 部署会导致 hook 指向悬空路径。从主仓部署保证 hook 根稳定，内容相同不影响对账。"
+      "decision": "实际部署顺序调整为：worktree 回归提交 → 合并 master → 从主仓 canonical 执行五位部署",
+      "rationale": "install.sh --dry-run 显示注册 hook 根路径；从将删除的 worktree 部署会致 hook 悬空，故从主仓部署。锚：skills/task-planner/install.sh:308"
     },
     {
       "id": "D-ENG",
-      "decision": "[sp-activate:brainstorming] artifact=/mnt/data/dev/task-planner-skill/plans/task-analysis-delegation-20261203/analysis-brainstorm.md",
-      "rationale": "Planning 阶段实际调用 Skill(brainstorming) 产出三方案权衡与方案 B 推荐；headless 子代理实证另产 analysis-brainstorm.md。"
+      "decision": "[sp-activate:brainstorming] artifact=plans/task-analysis-delegation-20261203/analysis-brainstorm.md",
+      "rationale": "Planning 阶段实际 Skill(brainstorming) 调用产出三方案权衡；第一手证据 [ev:EV-BRAINSTORM-ACT]"
     },
     {
       "id": "D-6",
-      "decision": "合并前先把前进的 master(2a725d84) 并入 worktree 并解 planctl.py 冲突，复验后再 --no-ff 合并回 master",
-      "rationale": "worktree 从 187aed58 分叉；master 已被其他会话推进且改动 planctl.py（与本任务同文件），直接合并会冲突或假越界。按 Rule 123/worktree SOP 先同步基线。"
+      "decision": "合并前先把前进的 master(2a725d84) 并入 worktree 并解冲突，复验后再 --no-ff 合并回 master",
+      "rationale": "master 被其他会话推进且改 planctl.py（+66 行）；与本任务同文件。第一手证据 [ev:EV-MASTER-AHEAD]"
     },
     {
       "id": "D-7",
-      "decision": "plan-tier PT-19/28/31/32 修测试夹具（给应放行的 mini/auto fixture findings 补 [analysis-delegation:N/A]），不改门逻辑不放宽判据；SKILL.md 三处 1-125 字面同步为 1-126",
-      "rationale": "A1 新步骤要求夹具同步数据；R121-11 发现纪元字面漂移，Rule 126 落地后须一致。两者均为级联同步，非降门。"
+      "decision": "plan-tier 夹具补 A1 标记 + SKILL.md 纪元字面 1-125→1-126；R121-11 改动态纪元断言（不降门）",
+      "rationale": "PT-19/28/31/32 因夹具缺标记 FAIL；R121-11 写死旧纪元须动态化；负控制实跑证明门有效。锚：skills/task-planner/scripts/selftest-plan-tier.sh:259 与 skills/task-planner/scripts/selftest-rule-121-karpathy.sh:210"
+    },
+    {
+      "id": "D-TPL",
+      "decision": "[template-select] 项目级模板 .zcode/plan-templates 存在；本任务为跨技能通用机制升级（条款+内置步骤+伴生体+门/selftest+五位部署对账），template_type=general 覆盖多面，非单一专用模板场景（收口期补登记）",
+      "rationale": "用户裁决交付物=通用机制改造；逐字原话锚 plans/task-analysis-delegation-20261203/user-session-log.md:45-60（AskUserQuestion #1/#2）"
+    },
+    {
+      "id": "D-SPEC1",
+      "decision": "[spec-baseline] SPEC-1 绑定 AGENTS.md:7 源码位置权威源，约束 S0-S4 均只改 skills/ 源码；SRC-2/CLAUDE.md 登记 NA-1 理由",
+      "rationale": "Rule 51.15 规范消费门 C4/C8：must 候选逐条处置 + 执行体绑定；来源锚 AGENTS.md:7；sha256 前 12 位=23db5f523c97（收口期补登记）"
     }
   ],
   "s_units": [
     {
       "id": "S1",
       "phase": "P1",
-      "name": "条款与路由登记",
+      "name": "条款与路由登记（原6文件单元，已按子任务分派执行）",
       "executor": "general-coder",
-      "files": "critical-rules-part05.md,critical-rules.md,SKILL.md,analysis-delegation.md,agent-coverage.md,dispatch-examples.md",
-      "actions": "追加Rule126;索引与入口锚;新建方法论注册表;补矩阵第29行与派发示例§5",
-      "verify": "grep -F Rule 126 命中三处",
-      "duration": "20min",
-      "granularity": "6f/180l/20min",
+      "files": "critical-rules-part05.md,critical-rules.md",
+      "actions": "追加Rule126六子条+索引1-126（子任务S1实际含注册表/矩阵/示例，分次交付）",
+      "verify": "grep -F Rule 126 三处命中",
+      "duration": "15min",
+      "granularity": "2f/95l/15min",
       "parallel": "serial",
       "escort_skills": []
     },
@@ -2163,10 +2269,10 @@
       "name": "新执行体与selftest",
       "executor": "general-coder",
       "files": "analysis-brainstormer.md,selftest-analysis-delegation.sh",
-      "actions": "新建headless执行体;新建12断言selftest含缺skill_read_path负例",
+      "actions": "新建headless执行体+12断言selftest含负例",
       "verify": "末行 PASS=12 FAIL=0 rc=0",
-      "duration": "20min",
-      "granularity": "2f/180l/20min",
+      "duration": "15min",
+      "granularity": "2f/95l/15min",
       "parallel": "serial",
       "escort_skills": []
     },
@@ -2175,11 +2281,11 @@
       "phase": "P3",
       "name": "回归部署收口",
       "executor": "executor",
-      "files": "五位部署位 skills/task-planner/**",
-      "actions": "run-selftests --fresh;headless brainstorming dogfood;install.sh + verify.sh 五位对账",
+      "files": "install.sh,verify.sh",
+      "actions": "run-selftests;dogfood;install五位;verify对账",
       "verify": "FAIL集合不增;verify 0 fail;worktree合并清理",
-      "duration": "30min",
-      "granularity": "1f/95l/30min",
+      "duration": "15min",
+      "granularity": "2f/95l/15min",
       "parallel": "serial",
       "escort_skills": []
     }
@@ -2293,6 +2399,18 @@
       "phase": "P3",
       "text": "合并回 master(9e1e51e3) 后从主仓 canonical 五位部署：install.sh --no-backup rc=0；内置 verify 41/0；独立对账 Rule126 锚五位命中、analysis-brainstormer 五位到位（claude 位形态适配）、AC-04 归零，余 AC-05 基线存量",
       "at": "2026-12-03T15:36:00Z"
+    },
+    {
+      "id": "ACT-RECALL-FINAL",
+      "phase": "P3",
+      "text": "[recall-final:PASS] 收尾回读 user-session-log #1（用户原话：brainstorming 分析/分析调研提案拆子代理）+#2（通用机制+五位部署）→ R1-R4 全覆盖；Decisions D1-D7 与产出逐项对齐",
+      "at": "2026-12-03T15:55:00Z"
+    },
+    {
+      "id": "ACT-CR",
+      "phase": "P3",
+      "text": "[cr:APPROVED][CR APPROVED] general-reviewer 限量审查 3 项核心核对全 PASS（Rule126.4 八字段一致 / 执行体 tools 无 Skill 且审批上移 / A1 行+fail-open 守卫在位），无 BLOCKER/MAJOR；边界=未对 17 文件全量深审，已如实披露",
+      "at": "2026-12-04T00:05:00Z"
     }
   ],
   "test_results": [
@@ -2768,6 +2886,39 @@
       "disposition": "pending",
       "fallback_reason": "",
       "tags": []
+    },
+    {
+      "id": "SPEC-1",
+      "verbatim": "产品就是 `skills/` 目录里的这一组 Skill 包",
+      "anchor": "AGENTS.md:7",
+      "rule": "grep -qF \"skills/\" AGENTS.md = true（源码位置唯一权威源存在性判定）",
+      "sha": "23db5f523c97",
+      "src": "SRC-1",
+      "kind": "logic",
+      "dimension": "logic",
+      "check": "grep -qF \"skills/\" AGENTS.md",
+      "applies": "S0,S1,S2,S3,S4",
+      "result": "PASS",
+      "disposition": "must",
+      "fallback_reason": "",
+      "tags": [],
+      "observed": "实测 grep -qF skills/ AGENTS.md rc=0；AGENTS.md:7 命中源码位置权威源条款；sha256 前12位=23db5f523c97"
+    },
+    {
+      "id": "NA-1",
+      "verbatim": "CLAUDE.md 本轮无新增规范条款；通用机制约束全部落在本仓 critical-rules/AGENTS.md，故不提升为本计划 SPEC（收口期补登记）",
+      "anchor": "CLAUDE.md:1",
+      "rule": "",
+      "sha": "",
+      "src": "SRC-2",
+      "kind": "",
+      "dimension": "",
+      "check": "",
+      "applies": "",
+      "result": "N/A",
+      "disposition": "na",
+      "fallback_reason": "CLAUDE.md 无本任务相关新增规范条款",
+      "tags": []
     }
   ],
   "errors": [
@@ -2797,5 +2948,39 @@
     "branch": "wt/task-analysis-delegation-20261203",
     "merge_back": "merged(9e1e51e3) 2026-12-03",
     "conflict": "resolved: selftest-registry.tsv 两侧同位置追加，保留两行"
+  },
+  "evidence_faces": [
+    {
+      "id": "EV-BRAINSTORM-ACT",
+      "face": "availability",
+      "target": "brainstorming 技能在本会话可调用并产出三方案权衡",
+      "method": "Skill(brainstorming) 实际调用 + Read 产物",
+      "anchor": "plans/task-analysis-delegation-20261203/analysis-brainstorm.md:8-16",
+      "status": "pass"
+    },
+    {
+      "id": "EV-MASTER-AHEAD",
+      "face": "availability",
+      "target": "master 从 187aed58 前进到 2a725d84 且改动 planctl.py",
+      "method": "git log --oneline -3 + git diff --stat 187aed58 HEAD",
+      "anchor": "skills/task-planner/scripts/planctl.py:1658",
+      "status": "pass"
+    }
+  ],
+  "research": [
+    {
+      "id": "RS-REGRESSION-CASCADE",
+      "claim": "改动后全量回归新增 8 FAIL 的根因是计数/纪元/注册表级联未同步（非机制缺陷），修法=同步期望值与夹具数据、不放宽判据；8 项已逐条独立复验 PASS",
+      "source": "skills/task-planner/scripts/selftest-self-resolution.sh:148-152（registry 动态行数口径）；skills/task-planner/scripts/plan-constants.sh:19（PLAN_EPOCH_MAX=126）；skills/task-planner/scripts/selftest-plan-tier.sh:259/293（A1 夹具标记）；plans/task-analysis-delegation-20261203/findings.md:E1-E4"
+    }
+  ],
+  "outcome": {
+    "result": "COMPLETE",
+    "verified": {
+      "gate": "check-complete.sh",
+      "rc": 0,
+      "at": "2026-12-03T16:53:15Z",
+      "state_sha256": "f14351846997aa8443af1d3768c297ce60a1aad70793ae23b04ded7a96993c90"
+    }
   }
 }

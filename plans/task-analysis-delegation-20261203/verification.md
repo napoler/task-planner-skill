@@ -2,10 +2,11 @@
 # Verification: task-analysis-delegation-20261203
 
 - task_id: `task-analysis-delegation-20261203`
-- 时间: created_at=2026-12-03T13:27:19Z / updated_at=2026-12-03T15:52:44Z
+- 时间: created_at=2026-12-03T13:27:19Z / updated_at=2026-12-03T16:53:15Z
 
 ## Goal (1 sentence)
-- （本任务暂无Goal 语句）
+- 把根因/方案/调研/提案/审查五类思考型工作默认派子代理，主进程只收结论；brainstorming 以 headless 契约在子代理中用 Read-escort 生效
+- 通用机制（条款+内置步骤+注册表+门/selftest）同步部署五位并逐位对账，不针对单一任务特化
 
 ---
 ## Verification Contract（VC 状态与判据）
@@ -37,7 +38,8 @@
 - （本任务暂无质量门控记录）
 
 ## Goal Gate (终验，所有 phase complete 后执行)
-- （本任务暂无Goal Gate 记录）
+outcome: COMPLETE
+verified: check-complete rc=0 @2026-12-03T16:53:15Z
 
 ---
 ## 交叉验证记录（Rule 108）
@@ -49,3 +51,8 @@
 | # | Question | Answer (fill on resume) |
 |---|---|---|
 | （本任务暂无5Q 记录） |  |  |
+
+## 基线-产物逐条核验表（Rule 84.15）
+| spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
+|---|---|---|---|---|---|
+| SPEC-1 | grep -qF "skills/" AGENTS.md = true（源码位置唯一权威源存在性判定） | grep -qF "skills/" AGENTS.md | 实测 grep -qF skills/ AGENTS.md rc=0；AGENTS.md:7 命中源码位置权威源条款；sha256 前12位=23db5f523c97 | AGENTS.md:7 | PASS |
