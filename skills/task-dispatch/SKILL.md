@@ -48,6 +48,19 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 | `references/critical-rules-dispatch-part04.md` | dispatch 分卷 04 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part04 |
 | `references/critical-rules-dispatch-part05.md` | dispatch 分卷 05 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part05 |
 
+## 子代理路由与模型分级
+
+> 数值单一来源：**主进程直读上限 = 200 行**（超阈即大文件；判定式见 `references/critical-rules-dispatch-part01.md` Rule 13.1）。其他技能/规则一律引用本节；本 SKILL 内为可读性保留的复述必须与本节数值一致（由 `selftest-read-delegation.sh` 守护，禁另立数值）。
+
+| 读取任务 | 执行体 | 模型档 | 回执形态 |
+|---|---|---|---|
+| 单文件 >200 行：提取/摘要/定位 | Explore | haiku-1 | 结论 + `path:line` 锚 + ≤10 行摘要 |
+| 跨文件批量读取（≥2 文件） | Explore | haiku-1 | 同上，按文件分条 |
+| 日志/长输出消化 | log-distiller | haiku-1 | 错误模式/关键事件 + 行号 |
+| 读后需判断（根因/选型/对照审查） | general-analyst / Code Reviewer | sonnet-1 | 判断结论 + 证据链 |
+
+**反规避**：分段读、多次读、`sed/head/tail` 分块**不豁免**委派义务（Rule 13.3）。**豁免清单**见 Rule 13.6。
+
 ## 脚本
 
 | 脚本 | 用途 |
@@ -73,13 +86,14 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 - 禁止：同文件多执行体并行写 → 替代：按文件分组串行或拆 S-unit。
 - 禁止：派发 prompt 缺验收判据/绝对路径 → 替代：九字段模板 + 可执行验收命令。
 - 禁止：子代理自证完成即采信 → 替代：主进程 Read 产出复跑（Rule 84.4）。
+- 禁止：主进程直读 >200 行文件正文（含 `sed/head/tail` 分块、多次 Read offset）→ 替代：派子代理，只回收结论 + 证据锚（Rule 13.1-13.3）。
 - 三联细则：task-planner `references/review-prohibitions.md`（按域改写适用）。
 
 ## 交付前必要步骤（P0，Rule 120）
 
 本技能为规则/卫星型（无独立产物），执行或引用本技能后按 5 步收口，细则见 `../task-planner/references/skill-step-baseline.md`：
-1. [M] 读输入实物：Read 计划/被改文件当前全文，禁凭记忆作业。
-2. [M] 产出回读：Read 改动实物逐条核对。
+1. [M] 读输入实物：Read 计划/被改文件当前全文（**≤200 行直读；>200 行按 Rule 13.2 派子代理取结论 + 锚点核对，禁主进程全文通读**），禁凭记忆作业。
+2. [M] 产出回读：Read 改动实物逐条核对（单次 ≤200 行窗口，禁全文通读；Rule 13.6③）。
 3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）零丢弃。
 4. [M] 验证实跑：`bash ../task-planner/scripts/selftest-dispatch.sh`，贴关键输出；失败即修禁 skip。
 5. [M] 收口登记：证据行 + 遗留项 + 索引同步。

@@ -33,7 +33,8 @@
       "type": "string",
       "enum": [
         "standard",
-        "mini"
+        "mini",
+        "l0-lite"
       ]
     },
     "execution_lane": {

@@ -33,6 +33,11 @@
 
 set -uo pipefail
 
+# [2026-12-03 S21/C-2] 留痕库定位（不参与任何判定）
+# What: 只用于定位 lib/waiver-log.sh，供下方各放行分支 source 或经子进程调用。
+# Why: 门脚本可从任意 cwd 被调用，脚本目录必须从 BASH_SOURCE 推导（沿用仓库其它脚本口径）。
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 PLAN_DIR="${1:-}"
 MODE="${2:---enforce}"
 
@@ -48,6 +53,11 @@ fi
 if [ "${DECISION_GATE_SKIP:-0}" = "1" ]; then
   echo "[decision-gate] SKIP: DECISION_GATE_SKIP=1"
   echo "[decision-gate] WARN SKIP DECISION_GATE_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）"
+  # [2026-12-03 S21/C-2] 豁免留痕（永不阻断）
+  # What: SKIP=1 整门绕过前追加 SKIP 记录，计划目录取脚本既有参数 PLAN_DIR。
+  # Why: 跳过必须可见可审计（brief §1 根因）；账本库缺失或写入失败均不得改变 rc=0。
+  waiver_dir="$PLAN_DIR"
+  [ -f "$SCRIPT_DIR/lib/waiver-log.sh" ] && . "$SCRIPT_DIR/lib/waiver-log.sh" && waiver_record --plan-dir "$waiver_dir" --gate check-decision-evidence.sh --kind SKIP --via "DECISION_GATE_SKIP=1" || true
   exit 0
 fi
 
@@ -63,7 +73,7 @@ if [ -z "$REPO_ROOT" ]; then
   REPO_ROOT="$(cd "$PLAN_DIR" && pwd)"
 fi
 
-python3 - "$STATE_FILE" "$MODE" "$REPO_ROOT" <<'PY'
+python3 - "$STATE_FILE" "$MODE" "$REPO_ROOT" "$SCRIPT_DIR" <<'PY'
 import json, os, re, sys
 
 state_file, mode, repo_root = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -112,8 +122,36 @@ created_at = doc.get("created_at")
 if isinstance(created_at, str) and created_at.strip() < "2026-12-01":
     if os.environ.get("DECISION_GATE_FORCE_PLANS", "0") == "1":
         print(f"[decision-gate] WARN FORCE_PLANS=1 已解除 legacy 截止（created_at={created_at.strip()}），判定照常执行")
+        # [2026-12-03 S21/C-2] 豁免留痕（永不阻断）
+        # What: FORCE_PLANS=1 解除 legacy 截止属显式降级，追加 FORCE 记录。
+        # Why: 降级必须可审计（brief §1 根因）；用独立 bash 进程调账本 CLI，失败只 WARN，不参与本门判定。
+        import subprocess
+        waiver_lib = os.path.join(sys.argv[4], "lib", "waiver-log.sh")
+        if not os.path.isfile(waiver_lib):
+            print("[decision-gate] WARN 豁免账本库缺失，FORCE_PLANS 留痕跳过", file=sys.stderr)
+        else:
+            try:
+                subprocess.run(["bash", waiver_lib, "record", "--plan-dir", os.path.dirname(state_file),
+                                "--gate", "check-decision-evidence.sh", "--kind", "FORCE",
+                                "--via", "DECISION_GATE_FORCE_PLANS=1"], check=False)
+            except Exception as exc:
+                print(f"[decision-gate] WARN 豁免留痕失败：{exc}", file=sys.stderr)
     else:
         print(f"[decision-gate] SKIP: legacy plan（created_at={created_at.strip()} < 2026-12-01）")
+        # [2026-12-03 S21/C-2] 豁免留痕（永不阻断）
+        # What: legacy 截止 SKIP 是存量兼容放行，追加 LEGACY 记录。
+        # Why: 静默放行不可审计（brief §1 根因）；留痕失败只 WARN，仍保持原 rc=0 语义。
+        import subprocess
+        waiver_lib = os.path.join(sys.argv[4], "lib", "waiver-log.sh")
+        if not os.path.isfile(waiver_lib):
+            print("[decision-gate] WARN 豁免账本库缺失，legacy 留痕跳过", file=sys.stderr)
+        else:
+            try:
+                subprocess.run(["bash", waiver_lib, "record", "--plan-dir", os.path.dirname(state_file),
+                                "--gate", "check-decision-evidence.sh", "--kind", "LEGACY",
+                                "--via", "legacy created_at<2026-12-01"], check=False)
+            except Exception as exc:
+                print(f"[decision-gate] WARN 豁免留痕失败：{exc}", file=sys.stderr)
         sys.exit(0)
 
 decisions = doc.get("decisions")
@@ -280,6 +318,15 @@ for idx, item in enumerate(decisions):
             exempted += 1
             continue
         # 不满足结构化来源条件：照常走 D1/D2/D3
+
+    # [2026-12-02 task-tpi-p0-fixes] TU-* / tier-upgrade 自动决策豁免：
+    # What: TU-1 等 tier-upgrade 自动决策由 tier-upgrade 机制修锚，check-complete 侧不重复误判。
+    # Why:  协调器实证——tier-upgrade 自动注入决策携带 file:line/系统锚，不应被 D2/D3 误伤。
+    combined_tu = f"{did_str}\n{decision_text}\n{rationale_stripped}"
+    if (isinstance(did, str) and re.match(r'^TU-\d+', did.strip(), re.I)) or '[tier-upgrade]' in combined_tu.lower() or '[tier-upgrade]' in combined_tu:
+        if rationale_stripped:
+            exempted += 1
+            continue
 
     checked += 1
 

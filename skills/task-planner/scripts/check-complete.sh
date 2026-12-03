@@ -16,6 +16,8 @@
 
 PLAN_ARG="${1:-}"
 PLAN_FILE="${PLAN_ARG:-task_plan.md}"
+# [2026-12-03 S24/C-2] What: 从 BASH_SOURCE 定位 lib/waiver-log.sh 供各放行分支留痕；Why: 门可从任意 cwd 调用，账本库路径不能依赖 cwd（S21/S22/S23 既有口径），仅定位不参与判定。
+_CC_WAIVER_LIB="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)/lib/waiver-log.sh"
 
 # ─── stdin 单次读取（总期限 ≤2s、≤64KB；禁止二次读 stdin）────────────────────
 # [2026-11-30 task-avail-hardening-20261130] 缺陷3: 原逐行 read -t 1 无总上限，慢速分片可无限延长；
@@ -372,6 +374,13 @@ EOF_RSP
             : "$_rsp_rc2"
         fi
     fi
+    # [2026-12-03 task-stop-causes-20261203] 失败出口输出可执行下一步：终验 FAIL 只报原因会让代理
+    # 以"失败说明"收尾（形态B判例 task-tpi-real-task-002 终验两次 rc=1 后停在 attest 未锁定）。
+    # 带 [next] 后代理可同回合自愈。fail-open：取不到下一步时静默跳过，不影响原 rc。
+    if [ "$_rsp_exit_rc" -ne 0 ] && [ -n "$_rsp_plan_dir" ]; then
+        _rsp_next="$(python3 "$_rsp_skill_root/scripts/planctl.py" recover --plan-dir "$_rsp_plan_dir" --fields next_step --max-lines 3 2>/dev/null | sed -n 's/^Next Step: //p' | head -n1)"
+        [ -n "$_rsp_next" ] && echo "[next] $_rsp_next" >&2
+    fi
     exit "$_rsp_exit_rc"
 }
 trap '_rsp_scan_on_exit' EXIT
@@ -442,6 +451,8 @@ PYUG
         esac
     else
         printf '[user-gate] ⚠ python3 缺失，账本门 fail-open（不阻断终验）\n' >&2
+        # [2026-12-03 S24/C-2] What: python3 缺失放行前追加 FAILOPEN 留痕（目录=既有 USER_GATE_DIR）；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${USER_GATE_DIR:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$USER_GATE_DIR" --gate check-complete.sh --kind FAILOPEN --via "USER-GATE LEDGER GATE python3 缺失" || true
     fi
 fi
 
@@ -467,9 +478,20 @@ if [ -f "$_acg_gate" ] && [ -n "$_acg_dir" ]; then
         exit 1
     elif [ "$_acg_rc" -ne 0 ]; then
         printf '[avail-gate] ⚠ 门自身异常 rc=%s（fail-open 不阻断；请检查 plan-state.json 可解析性）\n' "$_acg_rc" >&2
+        # [2026-12-03 S24/C-2] What: 门自身异常 rc≠0/1 放行前追加 FAILOPEN 留痕（目录=既有 _acg_dir）；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${_acg_dir:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$_acg_dir" --gate check-complete.sh --kind FAILOPEN --via "AVAILABILITY-CLAIM GATE 门自身异常 rc=$_acg_rc" || true
     fi
 else
-    printf '[avail-gate] ⚠ 门脚本缺失或计划目录不可解析（fail-open 不阻断）\n' >&2
+    # [2026-12-03 S25/C-3] What: 门脚本缺失从 fail-open 改为终验 FAIL（exit 1，文案点名脚本并提示重新部署）；Why: 修复缺陷6——门不存在时仍可完成动作=静默绕过；计划目录不可解析仍维持原 fail-open 留痕口径，门自身 rc=2 分支不动。
+    if [ ! -f "$_acg_gate" ]; then
+        printf '[avail-gate] ✗ 门脚本缺失（终验 FAIL；请重新部署）: %s\n' "$_acg_gate" >&2
+        printf '[plan] AVAILABILITY-CLAIM GATE FAILED (门脚本缺失，无法执行检查，请重新部署后重跑终验)\n' >&2
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${_acg_dir:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$_acg_dir" --gate check-complete.sh --kind FAILOPEN --via "AVAILABILITY-CLAIM GATE 门脚本缺失或计划目录不可解析" || true
+        exit 1
+    fi
+    printf '[avail-gate] ⚠ 计划目录不可解析（fail-open 不阻断）\n' >&2
+    # [2026-12-03 S24/C-2] What: 目录不可解析放行前追加 FAILOPEN 留痕（目录推导不出则跳过）；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+    [ -f "$_CC_WAIVER_LIB" ] && [ -n "${_acg_dir:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$_acg_dir" --gate check-complete.sh --kind FAILOPEN --via "AVAILABILITY-CLAIM GATE 门脚本缺失或计划目录不可解析" || true
 fi
 
 # ─── [2026-11-30 task-avail-claim-gate] 纠正消费提醒（warn，不阻断）──────────────
@@ -499,9 +521,20 @@ if [ -f "$_dec_gate" ] && [ -n "$_dec_dir" ]; then
         exit 1
     elif [ "$_dec_rc" -ne 0 ]; then
         printf '[decision-gate] ⚠ 门自身异常 rc=%s（fail-open 不阻断；请检查 plan-state.json 可解析性）\n' "$_dec_rc" >&2
+        # [2026-12-03 S24/C-2] What: 门自身异常 rc≠0/1 放行前追加 FAILOPEN 留痕（目录=既有 _dec_dir）；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${_dec_dir:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$_dec_dir" --gate check-complete.sh --kind FAILOPEN --via "DECISION-EVIDENCE GATE 门自身异常 rc=$_dec_rc" || true
     fi
 else
-    printf '[decision-gate] ⚠ 门脚本缺失或计划目录不可解析（fail-open 不阻断）\n' >&2
+    # [2026-12-03 S25/C-3] What: 门脚本缺失从 fail-open 改为终验 FAIL（exit 1，文案点名脚本并提示重新部署）；Why: 修复缺陷6——门不存在时决策证据无从校验；计划目录不可解析维持原 fail-open 留痕口径，门自身 rc=2 分支不动。
+    if [ ! -f "$_dec_gate" ]; then
+        printf '[decision-gate] ✗ 门脚本缺失（终验 FAIL；请重新部署）: %s\n' "$_dec_gate" >&2
+        printf '[plan] DECISION-EVIDENCE GATE FAILED (门脚本缺失，无法校验决策证据，请重新部署后重跑终验)\n' >&2
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${_dec_dir:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$_dec_dir" --gate check-complete.sh --kind FAILOPEN --via "DECISION-EVIDENCE GATE 门脚本缺失或计划目录不可解析" || true
+        exit 1
+    fi
+    printf '[decision-gate] ⚠ 计划目录不可解析（fail-open 不阻断）\n' >&2
+    # [2026-12-03 S24/C-2] What: 目录不可解析放行前追加 FAILOPEN 留痕（目录推导不出则跳过）；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+    [ -f "$_CC_WAIVER_LIB" ] && [ -n "${_dec_dir:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$_dec_dir" --gate check-complete.sh --kind FAILOPEN --via "DECISION-EVIDENCE GATE 门脚本缺失或计划目录不可解析" || true
 fi
 
 # ─── [2026-11-30 task-decision-evidence] RESEARCH FOOTING GATE ──────────────────────
@@ -522,9 +555,20 @@ if [ -f "$_rf_gate" ] && [ -n "$_rf_dir" ]; then
         exit 1
     elif [ "$_rf_rc" -ne 0 ]; then
         printf '[research-gate] ⚠ 门自身异常 rc=%s（fail-open 不阻断；请检查 plan-state.json 可解析性）\n' "$_rf_rc" >&2
+        # [2026-12-03 S24/C-2] What: 门自身异常 rc≠0/1 放行前追加 FAILOPEN 留痕（目录=既有 _rf_dir）；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${_rf_dir:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$_rf_dir" --gate check-complete.sh --kind FAILOPEN --via "RESEARCH-FOOTING GATE 门自身异常 rc=$_rf_rc" || true
     fi
 else
-    printf '[research-gate] ⚠ 门脚本缺失或计划目录不可解析（fail-open 不阻断）\n' >&2
+    # [2026-12-03 S25/C-3] What: 门脚本缺失从 fail-open 改为终验 FAIL（exit 1，文案点名脚本并提示重新部署）；Why: 修复缺陷6——门不存在时调研依据无从校验；计划目录不可解析维持原 fail-open 留痕口径，门自身 rc=2 分支不动。
+    if [ ! -f "$_rf_gate" ]; then
+        printf '[research-gate] ✗ 门脚本缺失（终验 FAIL；请重新部署）: %s\n' "$_rf_gate" >&2
+        printf '[plan] RESEARCH-FOOTING GATE FAILED (门脚本缺失，无法校验调研依据，请重新部署后重跑终验)\n' >&2
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${_rf_dir:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$_rf_dir" --gate check-complete.sh --kind FAILOPEN --via "RESEARCH-FOOTING GATE 门脚本缺失或计划目录不可解析" || true
+        exit 1
+    fi
+    printf '[research-gate] ⚠ 计划目录不可解析（fail-open 不阻断）\n' >&2
+    # [2026-12-03 S24/C-2] What: 目录不可解析放行前追加 FAILOPEN 留痕（目录推导不出则跳过）；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+    [ -f "$_CC_WAIVER_LIB" ] && [ -n "${_rf_dir:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$_rf_dir" --gate check-complete.sh --kind FAILOPEN --via "RESEARCH-FOOTING GATE 门脚本缺失或计划目录不可解析" || true
 fi
 
 # [2026-09-06 task-v053 Rule 27.3 porcelain 预检]
@@ -651,13 +695,21 @@ check_scope_porcelain "$PLAN_FILE" || {
                 exit 1
             fi
         else
-            printf '[state-consistency] ⚠ 门脚本缺失（fail-open 不阻断终验）: %s\n' "$sc_gate" >&2
+            # [2026-12-03 S25/C-3] What: 门脚本缺失从 fail-open 改为终验 FAIL（exit 1，文案点名脚本并提示重新部署）；Why: 修复缺陷6——三源一致性门不存在时纸面 complete 可静默过关；门自身 rc=1 文案与 rc 不动。
+            printf '[state-consistency] ✗ 门脚本缺失（终验 FAIL；请重新部署）: %s\n' "$sc_gate" >&2
+            printf '[plan] STATE-CONSISTENCY GATE FAILED (门脚本缺失，无法完成三源一致性校验，请重新部署后重跑终验)\n' >&2
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "STATE-CONSISTENCY GATE 门脚本缺失" || true
+            exit 1
         fi
     fi
 
     # [2026-12-02 task-lean-refine-activation-20261202] Rule 124 收尾精简运行期门（默认 warn；
     # env TASK_PLANNER_LEAN_REFINE_ENFORCE=enforce 时 MISSING 阻断）。脚本缺失 fail-open。
     lr_gate="$SKILL_ROOT/scripts/check-lean-refine.sh"
+    # [2026-12-03 S24/C-2] What: LEAN-REFINE 门脚本缺失放行前追加 FAILOPEN 留痕；Why: 静默放行须可审计，独立前置 if 不改原门 if 的 L0/执行语义与 rc。
+    if [ ! -f "$lr_gate" ]; then
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "LEAN-REFINE GATE 门脚本缺失" || true
+    fi
     if [ -f "$lr_gate" ] && ! l0_gate_open "LEAN-REFINE GATE (Rule 124 收尾精简——L0 thin 无交付步骤面)"; then
         lr_mode="${TASK_PLANNER_LEAN_REFINE_ENFORCE:-warn}"
         case "$lr_mode" in warn|enforce) ;; *) printf '[lean-refine-gate] ⚠ 非法档位 %s，回退 warn\n' "$lr_mode" >&2; lr_mode=warn ;; esac
@@ -975,6 +1027,8 @@ if [ "$python_rc" -eq 0 ]; then
         # stats_rc 非 0 = violation(stats 自身 exit 1)or 错误(exit 1/2);继续解析
     else
         printf '[check-complete] check-delegation.sh not found or not executable — fail-open\n' >&2
+        # [2026-12-03 S24/C-2] What: 委派统计门脚本缺失放行前追加 FAILOPEN 留痕（目录=既有 PLAN_DIR_GUESS）；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "DELEGATION GATE check-delegation.sh 缺失或不可执行" || true
     fi
 
     if [ -n "$stats_output" ]; then
@@ -1044,6 +1098,8 @@ if [ "$python_rc" -eq 0 ]; then
         printf '[plan] DELEGATION GATE PASSED (rate=%s >= floor=%s, violations=%s)\n' "$delegation_rate" "$DELEGATION_RATE_FLOOR" "$violations_count" >&2
     else
         printf '[plan] DELEGATION GATE SKIPPED — check-delegation.sh stats produced no output (fail-open, see warning above)\n' >&2
+        # [2026-12-03 S24/C-2] What: stats 无输出放行前追加 FAILOPEN 留痕（目录=既有 PLAN_DIR_GUESS）；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "DELEGATION GATE stats 无输出" || true
     fi
     fi
     # [2026-10-11 task-v167] L0 跳过后 stats_output 为空 → 既有条款按 fail-open SKIPPED 处理, 不 exit 1
@@ -1123,7 +1179,12 @@ if [ "$python_rc" -eq 0 ]; then
     # [2026-09-27 task-v091 C-2] 四元键一致 → SKIP-BY-HASH 引用 attest 锁定结果(不重扫;余门照跑)
     if [ "$FG_SKIP" -eq 1 ]; then
         printf '[plan] PLAN-DISPATCH GATE SKIP-BY-HASH (task-v091 C-2: 四元内容键一致, 引用 attest 锁定结果)\n' >&2
-    elif [ -f "$cpl" ]; then bash "$cpl" "$PLAN_FILE" || { echo "[plan] PLAN-DISPATCH GATE FAILED (Rule 22.6/25.1)" >&2; exit 1; }; fi
+    elif [ -f "$cpl" ]; then
+        bash "$cpl" "$PLAN_FILE" || { echo "[plan] PLAN-DISPATCH GATE FAILED (Rule 22.6/25.1)" >&2; exit 1; }
+    else
+        # [2026-12-03 S24/C-2] What: 原脚本缺失静默分支补 FAILOPEN 留痕（目录=既有 PLAN_DIR_GUESS）；Why: 静默放行须可审计，补 else 不改原 rc 与门判定语义。
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "PLAN-DISPATCH GATE check-plan-dispatch.sh 缺失" || true
+    fi
 
     # [2026-09-16 task-v075 P4 B1] FMEA 门控终验点(fmea_enforce 双点消费之二,与 attest-plan.sh 同逻辑):
     # 档位解析范式同本文件既有 resolve_*_tier 段: env TASK_PLANNER_FMEA_ENFORCE > config.json fmea_enforce.default > warn
@@ -1140,6 +1201,10 @@ if [ "$python_rc" -eq 0 ]; then
         case "$m" in enforce|warn|off) printf '%s' "$m" ;; *) printf 'warn' ;; esac
     }
     FMEA_TIER="$(resolve_fmea_tier)"
+    # [2026-12-03 S24/C-2] What: legacy 无 Executor 行致 FMEA GATE 整段跳过时追加 FAILOPEN 留痕；Why: 静默放行须可审计，独立前置 if 不改原门条件与 rc。
+    if [ "$FMEA_TIER" != "off" ] && [ "${LANE_L0:-0}" != 1 ] && ! grep -qE '^- \*\*Executor:\*\*' "$PLAN_FILE" 2>/dev/null; then
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "FMEA GATE legacy 无 Executor 行" || true
+    fi
     # [2026-10-11 task-v167 Rule 38.7] L0 skip FMEA GATE（Why: FMEA=子代理派发预演门, L0 单 Phase
     # 主进程直做无派发面, 38.7 非适用项; 保留线=LANE-L0 GATE 全量终验锚不跳）
     [ "${LANE_L0:-0}" = 1 ] && { printf '[lane-L0] skip FMEA GATE（38.7 非适用项: L0 主进程直做无派发面）\n' >&2; FMEA_TIER="off"; }
@@ -1229,7 +1294,13 @@ if [ "$python_rc" -eq 0 ]; then
         if [ "$crc_rc" -eq 1 ]; then
             echo "[plan] RESCUE-CHAIN GATE FAILED (task-v065 F-1: failed/timeout 行缺 rescue 留痕/checkpoint)" >&2
             exit 1
+        elif [ "$crc_rc" -ne 0 ]; then
+            # [2026-12-03 S24/C-2] What: 门自身异常 rc≠0/1 放行前追加 FAILOPEN 留痕；Why: 静默放行须可审计，CLI 子进程不改 crc_rc 与判定语义。
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "RESCUE-CHAIN GATE 门自身异常 rc=$crc_rc" || true
         fi
+    else
+        # [2026-12-03 S24/C-2] What: 门脚本缺失静默放行前追加 FAILOPEN 留痕；Why: 静默放行须可审计，补 else 不改原 rc 与门判定语义。
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "RESCUE-CHAIN GATE check-rescue-chain.sh 缺失" || true
     fi
 
     # [2026-09-13 task-v065 T-3 V-9] 终验 VC/V-N 门控（goal-gate.md 规 1/2）:
@@ -1283,16 +1354,24 @@ if [ "$python_rc" -eq 0 ]; then
     # run_evidence_anchor <coverage|goal> — shell-out 本门并按档位裁决（enforce=exit 1 / warn=仅告警）
     run_evidence_anchor() {
         local src="$1" ea_out ea_rc
-        [ "$EVIDENCE_ANCHOR_TIER" = "off" ] && return 0
+        if [ "$EVIDENCE_ANCHOR_TIER" = "off" ]; then
+            # [2026-12-03 S24/C-2] What: off 档整门跳过追加 DOWNGRADE 留痕（via=对应 env）；Why: 降级须可审计，CLI 子进程不改 rc 与判定语义。
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind DOWNGRADE --via "TASK_PLANNER_EVIDENCE_ANCHOR_ENFORCE=off" || true
+            return 0
+        fi
         if [ ! -f "$SKILL_ROOT/scripts/check-evidence-anchor.sh" ]; then
             printf '[evidence-anchor] ⚠ 门脚本缺失（fail-open 不阻断）: %s\n' \
                 "$SKILL_ROOT/scripts/check-evidence-anchor.sh" >&2
+            # [2026-12-03 S24/C-2] What: 门脚本缺失放行前追加 FAILOPEN 留痕（source 写入 via）；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "EVIDENCE-ANCHOR GATE 门脚本缺失 source=$src" || true
             return 0
         fi
         ea_out="$(bash "$SKILL_ROOT/scripts/check-evidence-anchor.sh" "$PLAN_DIR_GUESS" "--source=$src")"
         ea_rc=$?
         if [ "$ea_rc" -eq 2 ]; then
             printf '[evidence-anchor] ⚠ 输入异常 rc=2（fail-open 不阻断，source=%s）\n' "$src" >&2
+            # [2026-12-03 S24/C-2] What: 输入异常 rc=2 放行前追加 FAILOPEN 留痕（source 写入 via）；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "EVIDENCE-ANCHOR GATE 输入异常 rc=2 source=$src" || true
             return 0
         fi
         if [ "$ea_rc" -eq 0 ]; then
@@ -1332,16 +1411,25 @@ if [ "$python_rc" -eq 0 ]; then
     VC_NONVACUOUS_TIER="$(resolve_vc_nonvacuous_tier)"
     run_vc_nonvacuous() {
         local vnv_out vnv_rc
-        [ "$VC_NONVACUOUS_TIER" = "off" ] && return 0
-        if [ ! -f "$SKILL_ROOT/scripts/check-vc-nonvacuous.sh" ]; then
-            printf '[vc-nonvacuous] ⚠ 门脚本缺失（fail-open 不阻断）: %s\n' \
-                "$SKILL_ROOT/scripts/check-vc-nonvacuous.sh" >&2
+        if [ "$VC_NONVACUOUS_TIER" = "off" ]; then
+            # [2026-12-03 S24/C-2] What: off 档整门跳过追加 DOWNGRADE 留痕（via=对应 env）；Why: 降级须可审计，CLI 子进程不改 rc 与判定语义。
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind DOWNGRADE --via "TASK_PLANNER_VC_NONVACUOUS_ENFORCE=off" || true
             return 0
+        fi
+        if [ ! -f "$SKILL_ROOT/scripts/check-vc-nonvacuous.sh" ]; then
+            # [2026-12-03 S25/C-3] What: 门脚本缺失从 return 0 放行改为 exit 1 终验 FAIL（文案点名脚本并提示重新部署）；Why: 修复缺陷6——调用方裸调用不检查返回值，仅改 return 1 仍会静默放行；门自身 rc=2 分支不动。
+            printf '[vc-nonvacuous] ✗ 门脚本缺失（终验 FAIL；请重新部署）: %s\n' \
+                "$SKILL_ROOT/scripts/check-vc-nonvacuous.sh" >&2
+            printf '[plan] VC-NONVACUOUS GATE FAILED (门脚本缺失，无法校验 VC 内容，请重新部署后重跑终验)\n' >&2
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "VC-NONVACUOUS GATE 门脚本缺失" || true
+            exit 1
         fi
         vnv_out="$(bash "$SKILL_ROOT/scripts/check-vc-nonvacuous.sh" "$PLAN_DIR_GUESS")"
         vnv_rc=$?
         if [ "$vnv_rc" -eq 2 ]; then
             printf '[vc-nonvacuous] ⚠ 输入异常 rc=2（fail-open 不阻断：plan-dir/verification.md 缺失或无判定面）\n' >&2
+            # [2026-12-03 S24/C-2] What: 输入异常 rc=2 放行前追加 FAILOPEN 留痕；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "VC-NONVACUOUS GATE 输入异常 rc=2" || true
             return 0
         fi
         if [ "$vnv_rc" -eq 0 ]; then
@@ -1376,16 +1464,25 @@ if [ "$python_rc" -eq 0 ]; then
     RVC_COVERAGE_TIER="$(resolve_rvc_coverage_tier)"
     run_rvc_coverage() {
         local rvc_out rvc_rc
-        [ "$RVC_COVERAGE_TIER" = "off" ] && return 0
-        if [ ! -f "$SKILL_ROOT/scripts/check-rvc-coverage.sh" ]; then
-            printf '[rvc-coverage] ⚠ 门脚本缺失（fail-open 不阻断）: %s\n' \
-                "$SKILL_ROOT/scripts/check-rvc-coverage.sh" >&2
+        if [ "$RVC_COVERAGE_TIER" = "off" ]; then
+            # [2026-12-03 S24/C-2] What: off 档整门跳过追加 DOWNGRADE 留痕（via=对应 env）；Why: 降级须可审计，CLI 子进程不改 rc 与判定语义。
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind DOWNGRADE --via "TASK_PLANNER_RVC_COVERAGE_ENFORCE=off" || true
             return 0
+        fi
+        if [ ! -f "$SKILL_ROOT/scripts/check-rvc-coverage.sh" ]; then
+            # [2026-12-03 S25/C-3] What: 门脚本缺失从 return 0 放行改为 exit 1 终验 FAIL（文案点名脚本并提示重新部署）；Why: 修复缺陷6——调用方裸调用不检查返回值，仅改 return 1 仍会静默放行；门自身 rc=2 分支不动。
+            printf '[rvc-coverage] ✗ 门脚本缺失（终验 FAIL；请重新部署）: %s\n' \
+                "$SKILL_ROOT/scripts/check-rvc-coverage.sh" >&2
+            printf '[plan] RVC-COVERAGE GATE FAILED (门脚本缺失，无法校验 R→VC 覆盖，请重新部署后重跑终验)\n' >&2
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "RVC-COVERAGE GATE 门脚本缺失" || true
+            exit 1
         fi
         rvc_out="$(bash "$SKILL_ROOT/scripts/check-rvc-coverage.sh" "$PLAN_DIR_GUESS")"
         rvc_rc=$?
         if [ "$rvc_rc" -eq 2 ]; then
             printf '[rvc-coverage] ⚠ 输入异常 rc=2（fail-open 不阻断：plan-dir/task_plan.md 缺失）\n' >&2
+            # [2026-12-03 S24/C-2] What: 输入异常 rc=2 放行前追加 FAILOPEN 留痕；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "RVC-COVERAGE GATE 输入异常 rc=2" || true
             return 0
         fi
         if [ "$rvc_rc" -eq 0 ]; then
@@ -1648,24 +1745,43 @@ PYEOF
     fi
 
     # [2026-11-26 task-spec-consumption-chain S11b] SPEC-GATE — 规范基线终验门接线（Rule 84.15）
-    # What: VC-GATE 块结束后 shell-out 同目录 check-spec-baseline.sh <plan-dir> --final，把
-    #       「基线-产物逐条核验表」的逐条验真结果接入完成判定：rc=0 → OK (N 条全 PASS)；
-    #       rc=1 → FAILED + exit 1（fail-closed，本门无 warn 档）；rc=2/判定器缺失 → SKIPPED。
-    # Why:  84.15 既有文本要求逐条核验表才能判完成，而 check-complete 此前对规范基线零引用——
-    #       VC 全计数通过也能报 COMPLETE（规范未消费）。本门是 84.15 的机器化，不新设档位、
-    #       不新增 config 键；判定器 stdout 明细中继，门自身判定走 stderr（同 run_vc_nonvacuous 范式）。
-    # Guard: l0-lite（plan_tier=l0-lite 或 template_ref 含 l0-lite）沿既有 lane-L0 薄化先例——
-    #       零 attest 自然无逐条核验表面 → SKIPPED；判定器缺失/rc=2 走 gate-degraded 先例不阻断；
-    #       插入点在主门链 fi 内、既有门链顺序与输出形态零改动。
+    # [2026-12-02 task-tpi-p0-fixes] 统一 l0-lite 识别：优先 plan-state.json，再兼容 MD meta。
+    # 合法 l0-lite = plan_tier:l0-lite && template_type/ref 含 l0-lite && execution_lane=L0 → 豁免。
+    # standard + lite 模板 = tier_upgrade_incomplete（非法半升级）→ 拒绝并提示迁移。
     _sg_checker="$SKILL_ROOT/scripts/check-spec-baseline.sh"
-    _sg_lite=0
-    if grep -qm1 -E '^(template_type|template_ref):.*l0-lite|^plan_tier:[[:space:]]*l0-lite' "$PLAN_FILE" 2>/dev/null; then
-        _sg_lite=1
+    _sg_tier=""; _sg_ref=""; _sg_lane=""
+    _sg_state="${PLAN_DIR_GUESS:-}/plan-state.json"
+    if [ -f "$_sg_state" ]; then
+        _sg_tier="$(grep -oE '"plan_tier"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sg_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/' || true)"
+        _sg_ref="$(grep -oE '"template_ref"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sg_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/' || true)"
+        _sg_lane="$(grep -oE '"execution_lane"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sg_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/' || true)"
     fi
-    if [ "$_sg_lite" -eq 1 ]; then
-        printf '[spec-gate] SKIPPED (l0-lite 档豁免, 零 attest 无逐条核验表面; 沿 lane-L0 薄化先例)\n' >&2
+    [ -n "$_sg_tier" ] || _sg_tier="$(grep -m1 -E '^plan_tier:' "$PLAN_FILE" 2>/dev/null | sed -E 's/^plan_tier:[[:space:]]*//' | tr -d '[:space:]' | tr 'A-Z' 'a-z' || true)"
+    [ -n "$_sg_ref" ] || _sg_ref="$(grep -m1 -E '^(template_type|template_ref):' "$PLAN_FILE" 2>/dev/null | sed -E 's/^[^:]+:[[:space:]]*//' | tr -d '[:space:]' || true)"
+    [ -n "$_sg_lane" ] || _sg_lane="$(grep -m1 -E '^execution_lane:' "$PLAN_FILE" 2>/dev/null | sed -E 's/^execution_lane:[[:space:]]*//' | tr -d '[:space:]' || true)"
+    _sg_ref_l="${_sg_ref,,}"; _sg_tier_l="${_sg_tier,,}"; _sg_lane_l="${_sg_lane,,}"
+    _sg_is_lite_ref=0
+    case "$_sg_ref_l" in *l0-lite*|*mini-lite*) _sg_is_lite_ref=1 ;; esac
+    _sg_is_l0lite_tier=0
+    [ "$_sg_tier_l" = "l0-lite" ] || [ "$_sg_tier_l" = "l0_lite" ] && _sg_is_l0lite_tier=1
+    _sg_is_standard=0
+    [ "$_sg_tier_l" = "standard" ] || [ "$_sg_tier_l" = "full" ] && _sg_is_standard=1
+    if [ "$_sg_is_standard" -eq 1 ] && [ "$_sg_is_lite_ref" -eq 1 ]; then
+        printf '[spec-gate] FAILED (tier_upgrade_incomplete: plan_tier=%s 但 template_ref=%s 为 lite；请迁移到标准模板或显式设置 plan_tier=l0-lite+execution_lane=L0)\n' "$_sg_tier" "$_sg_ref" >&2
+        exit 1
+    fi
+    _sg_lite_exempt=0
+    if [ "$_sg_is_l0lite_tier" -eq 1 ] && [ "$_sg_is_lite_ref" -eq 1 ] && [ "$_sg_lane_l" = "l0" ]; then
+        _sg_lite_exempt=1
+    fi
+    if [ "$_sg_lite_exempt" -eq 1 ]; then
+        printf '[spec-gate] SKIPPED (合法 l0-lite 豁免: plan_tier=l0-lite + lite 模板 + L0)\n' >&2
     elif [ ! -f "$_sg_checker" ]; then
-        printf '[spec-gate] SKIPPED (判定器缺失, gate-degraded 先例)\n' >&2
+        # [2026-12-03 S25/C-3] What: 判定器缺失从 SKIPPED 放行改为终验 FAIL（exit 1，文案点名脚本并提示重新部署）；Why: 修复缺陷6——规范基线门不在位却可交付；合法 l0-lite 豁免分支与判定器 rc=2 放行分支不动。
+        printf '[spec-gate] FAILED (判定器脚本缺失，终验 FAIL；请重新部署): %s\n' "$_sg_checker" >&2
+        printf '[plan] SPEC-GATE FAILED (判定器脚本缺失，无法完成规范基线终验，请重新部署后重跑终验)\n' >&2
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "SPEC-GATE 判定器缺失" || true
+        exit 1
     else
         _sg_out="$(bash "$_sg_checker" "$PLAN_DIR_GUESS" --final 2>&1)"
         _sg_rc=$?
@@ -1689,6 +1805,8 @@ PYEOF
             *)
                 [ -n "$_sg_out" ] && printf '%s\n' "$_sg_out" >&2
                 printf '[spec-gate] SKIPPED (判定器 rc=%s 输入异常, gate-degraded 先例)\n' "$_sg_rc" >&2
+                # [2026-12-03 S24/C-2] What: 判定器 rc≠0/1 输入异常 SKIPPED 放行前追加 FAILOPEN 留痕；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+                [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "SPEC-GATE 判定器 rc=$_sg_rc 输入异常" || true
                 ;;
         esac
     fi
@@ -1809,6 +1927,8 @@ f && /^[[:space:]]*[-*][[:space:]]*\**R[0-9]+/ {
             if [ ! -f "$rcov_file" ]; then
                 # FMEA F1 兜底: 旧计划无 delivery-summary/核对表 → fail-open INFO, 不阻断存量计划终验
                 printf '[rcov-gate] SKIPPED (fail-open: %s 不存在, 既有计划豁免口径 F1 兜底, 不影响本计划终验)\n' "$rcov_file" >&2
+                # [2026-12-03 S24/C-2] What: delivery-summary 缺失致 R-COVERAGE 放行前追加 FAILOPEN 留痕；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+                [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底" || true
             else
                 # 「需求覆盖核对」区块数据行解析(awk 程序存临时文件走 -f, 免内联 $() 截断陷阱, 同 Learning Gate 范式):
                 # 数据行=首列为 R<n> 的表格行; 首个含 covered/partial/uncovered 的单元格=状态列(uncovered 先判避免被 covered 子串吞);
@@ -1939,6 +2059,8 @@ f && /^\|/ {
         # 1. 定位 delivery-summary.md；不存在 → fail-open SKIPPED 直接返回（不影响终验 exit 语义）
         if [ ! -f "$ds_file" ]; then
             printf '[report-lint] SKIPPED (fail-open: 无 delivery-summary.md, 不影响终验)\n' >&2
+            # [2026-12-03 S24/C-2] What: delivery-summary 缺失致 report-lint 跳过前追加 FAILOPEN 留痕；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "REPORT-LINT 无 delivery-summary.md" || true
             return 0
         fi
         # 2. 检查① 产出清单路径形态：「## 2. 产出清单」标题行至下一个 ^## 之间的表格数据行
@@ -2079,6 +2201,10 @@ f && /^\|/ {
                 sl_bl_sha="$(head -n1 "$sl_baseline" 2>/dev/null | awk '{print $1}')"
                 sl_bl_cnt="$(head -n1 "$sl_baseline" 2>/dev/null | awk '{print $2}')"
                 case "${sl_bl_cnt:-}" in ''|*[!0-9]*) sl_bl_cnt="" ;; esac
+                # [2026-12-03 S24/C-2] What: 基线首行解析失败跳过校验前追加 FAILOPEN 留痕；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+                if [ -z "$sl_bl_cnt" ]; then
+                    [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "SESSION-LOG GATE append-only 基线解析失败" || true
+                fi
                 sl_cur_first_sha="$(grep -m1 -E '^## #[0-9]' "$sl_log" 2>/dev/null | sha256sum 2>/dev/null | awk '{print $1}')"
                 # 无 `## #[0-9]` 条目时 grep 输出空 → sha256sum 算的是空输入哈希（64 位非 `-`）→ 归一为 `-`
                 if [ -z "$(grep -m1 -E '^## #[0-9]' "$sl_log" 2>/dev/null || true)" ]; then
@@ -2104,10 +2230,15 @@ f && /^\|/ {
                 else
                     printf '[session-log-gate] OK append-only 基线一致（.session-log-baseline: entries≥%s ∧ 首条 sha 未变, task-v176 D4）\n' "${sl_bl_cnt:-?}" >&2
                 fi
+            else
+                # [2026-12-03 S24/C-2] What: 基线缺失静默跳过前追加 FAILOPEN 留痕；Why: 静默放行须可审计，补 else 不改原门条件与 rc。
+                [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "SESSION-LOG GATE append-only 基线缺失" || true
             fi
         elif grep -q '🗣️ 用户会话逐字记录' "$PLAN_FILE" 2>/dev/null; then
             # off 档：指针区块虽在案但整门 SKIP（off 语义=不校验会话记录）
             printf '[session-log-gate] SKIPPED (TASK_PLANNER_SESSION_LOG_ENFORCE=off 档整门跳过, 零新 config 键 env-only)\n' >&2
+            # [2026-12-03 S24/C-2] What: off 档整门跳过追加 DOWNGRADE 留痕（via=对应 env）；Why: 降级须可审计，CLI 子进程不改 rc 与判定语义。
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind DOWNGRADE --via "TASK_PLANNER_SESSION_LOG_ENFORCE=off" || true
         elif [ "$sl_tier" != "off" ]; then
             printf '[session-log-gate] SKIPPED (task_plan.md 无「🗣️ 用户会话逐字记录」指针区块=存量计划, 门控触发条件不满足, 放行)\n' >&2
         fi
@@ -2164,6 +2295,8 @@ f && /^\|/ {
         _gb_args+=(--final)
         if [ ! -f "$_gb" ]; then
             printf '[git-baseline] SKIP script-missing\n' >&2
+            # [2026-12-03 S24/C-2] What: 门脚本缺失 SKIP 放行前追加 FAILOPEN 留痕；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "GIT-BASELINE GATE git-baseline.sh 缺失" || true
         else
             _gb_out=""
             _gb_rc=0
@@ -2186,9 +2319,13 @@ f && /^\|/ {
                     ;;
                 2)
                     printf '[git-baseline] SKIP degraded: %s\n' "$_gb_last" >&2
+                    # [2026-12-03 S24/C-2] What: rc=2 降级 SKIP 放行前追加 FAILOPEN 留痕；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+                    [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "GIT-BASELINE GATE rc=2 degraded" || true
                     ;;
                 *)
                     printf '[git-baseline] SKIP degraded: 未知 rc=%s（fail-open 不阻断）\n' "$_gb_rc" >&2
+                    # [2026-12-03 S24/C-2] What: 未知 rc 降级 SKIP 放行前追加 FAILOPEN 留痕；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+                    [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "GIT-BASELINE GATE 未知 rc=$_gb_rc" || true
                     ;;
             esac
 
@@ -2266,6 +2403,8 @@ f && /^\|/ {
         fi
     else
         printf '[temp-hygiene] SKIP script-missing (fail-open)\n' >&2
+        # [2026-12-03 S24/C-2] What: 门脚本缺失 SKIP 放行前追加 FAILOPEN 留痕；Why: 静默放行须可审计，CLI 子进程不改 rc 与判定语义。
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "TEMP-HYGIENE GATE check-temp-hygiene.sh 缺失" || true
     fi
 
     # [2026-09-14 task-v072 Rule 31] 终验 Learning Gate — 错误学习闭环:
@@ -2575,8 +2714,26 @@ END {print n+0}'
         case "$m" in enforce|warn|off) printf '%s' "$m" ;; *) printf 'enforce' ;; esac
     }
     STEP_BASELINE_TIER="$(resolve_step_baseline_tier)"
+    # [2026-12-02 task-tpi-p0-fixes] 合法 l0-lite 不误伤 STEP-BASELINE GATE：四锚要求保持，但合法 l0-lite 豁免。
+    _sb2_state="$PLAN_DIR_GUESS/plan-state.json"; _sb2_t=""; _sb2_r=""; _sb2_l=""
+    if [ -f "$_sb2_state" ]; then
+        _sb2_t="$(grep -oE '"plan_tier"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sb2_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/')"
+        _sb2_r="$(grep -oE '"template_ref"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sb2_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/')"
+        _sb2_l="$(grep -oE '"execution_lane"[[:space:]]*:[[:space:]]*"[^"]*"' "$_sb2_state" 2>/dev/null | head -1 | sed -E 's/.*"([^"]*)"[[:space:]]*$/\1/')"
+    fi
+    [ -n "$_sb2_t" ] || _sb2_t="$(grep -m1 -E '^plan_tier:' "$PLAN_FILE" 2>/dev/null | sed -E 's/^plan_tier:[[:space:]]*//' | tr -d '[:space:]' | tr 'A-Z' 'a-z')"
+    [ -n "$_sb2_r" ] || _sb2_r="$(grep -m1 -E '^(template_type|template_ref):' "$PLAN_FILE" 2>/dev/null | sed -E 's/^[^:]+:[[:space:]]*//' | tr -d '[:space:]')"
+    [ -n "$_sb2_l" ] || _sb2_l="$(grep -m1 -E '^execution_lane:' "$PLAN_FILE" 2>/dev/null | sed -E 's/^execution_lane:[[:space:]]*//' | tr -d '[:space:]')"
+    _sb2_rl="${_sb2_r,,}"; _sb2_tl="${_sb2_t,,}"; _sb2_ll="${_sb2_l,,}"
+    _sb2_lite_ref=0; case "$_sb2_rl" in *l0-lite*|*mini-lite*) _sb2_lite_ref=1 ;; esac
+    _sb2_l0lite=0; { [ "$_sb2_tl" = "l0-lite" ] || [ "$_sb2_tl" = "l0_lite" ]; } && _sb2_l0lite=1
+    _sb2_legit=0; [ "$_sb2_l0lite" -eq 1 ] && [ "$_sb2_lite_ref" -eq 1 ] && [ "$_sb2_ll" = "l0" ] && _sb2_legit=1
     if [ "$STEP_BASELINE_TIER" != "off" ]; then
-        step_baseline_gate "$STEP_BASELINE_TIER" "$SKILL_ROOT" || exit 1
+        if [ "$_sb2_legit" -eq 1 ]; then
+            printf '[plan] STEP-BASELINE GATE SKIP (合法 l0-lite 豁免)\n' >&2
+        else
+            step_baseline_gate "$STEP_BASELINE_TIER" "$SKILL_ROOT" || exit 1
+        fi
     fi
 
     # [2026-09-20 task-v085 Rule 37] 机制画像抽查：内容组 (writing/research/publish) 计划声明 code_review: required 时，
@@ -2815,45 +2972,47 @@ END {print n+0}'
     fi
 
     # [2026-10-11 task-v167 Rule 38.7] LANE-L0 GATE — L0 微变更通道专属三段校验（插于 goal-gate 后、judge-gate 前）
-    # 定位=38.7「L0 薄 verification」的机器化保留线: 跳过的门（Batch/3File/FMEA/DELEGATION/VC计数/
-    # R-COVERAGE/LEARNING/REFLECT/COMPLIANCE 等）都不降完成性底线——本段三件校验缺一即 exit 1:
-    #   ① verification.md 存在且含「全量终验」字样 + Total 行（run=N 且 PASS=N=总脚本数——
-    #      交付前单波 fresh 全量终验锚; 缺=fail-closed, 38.7「相关 selftest 子集 + 交付前全量终验」的机器承载）
-    #      [task-perf-opt Change #4] Total 行格式=「Total: N PASS=x FAIL=y（+可选 reused=z）」，簿记可只抄前半
-    #      （PASS=FAIL=Total）；缓存命中时 reused 计入 Total 行。GATE 只 grep `Total:`（不校验 PASS=/reused=
-    #      是否存在），接受任意含 Total: 的行——缓存复用的 reused 行合法，无需修改校验口径（实测确认不误读）。
-    #   ② task_plan.md Phase 状态真实翻转: 至少 1 行 `- **Status:** complete`（防状态机假完成）
-    #   ③ 单 commit 惯性: 计划 scope 内 git log feat 提交数=1, 或计划 Decisions Made 区块声明
-    #      「单 commit」惯性偏差理由（38.7 簿记精简=单 commit, 多 commit 须显式声明机理由）
+    # [2026-12-02 task-tpi-p0-fixes] ① 接受 verification.md 文本锚 或 plan-state goal_verdict.evidence/outcome
+    # 结构化 fresh-run 摘要（含 `Total:` 且 FAIL=0）作为等价物，兼容现有文本检查。
     if [ "${LANE_L0:-0}" = 1 ]; then
         l0_fail=""
         l0_vf="$PLAN_DIR_GUESS/verification.md"
-        if [ ! -f "$l0_vf" ] || ! grep -q '全量终验' "$l0_vf" 2>/dev/null || ! grep -qE 'Total:' "$l0_vf" 2>/dev/null; then
-            l0_fail="${l0_fail}①verification.md 缺「全量终验」+Total 行（run=N/PASS=N 锚） "
-        else
-            # [M2-fix 2026-10-14] 结果性校验：Total 行 FAIL=N（N>0）→ ①不通过
-            # 原 GATE 只验存在性（Total: 行有值即可放行），升级：FAIL>0 须补 fresh 全量重跑
-            # [2026-11-25 defect-fix P1] 原实现 grep 全文首个 FAIL= 即取，若 Total 行之前存在
-            # [run] selftest-x (FAIL=0) 行会取到 0，使终验 FAIL=3 被假阴放行。
-            # 改为先锚定 ^Total: 行再提取其 FAIL=N。
+        _l0_has_fresh=0
+        if [ -f "$l0_vf" ] && grep -q '全量终验' "$l0_vf" 2>/dev/null && grep -qE 'Total:' "$l0_vf" 2>/dev/null; then
+            _l0_has_fresh=1
+            # 结果性校验：锚定 Total 行再提取 FAIL=N
             _l0_fail_n="$(grep -E '^Total:' "$l0_vf" 2>/dev/null | head -1 | grep -oE 'FAIL=[0-9]+' | grep -oE '[0-9]+' || true)"
             if [ -n "${_l0_fail_n:-}" ] && [ "$_l0_fail_n" -gt 0 ]; then
                 l0_fail="${l0_fail}①全量终验 FAIL=${_l0_fail_n}>0（L0 底线=0 FAIL；FAIL>0 须补 fresh 全量重跑） "
+                _l0_has_fresh=0
             fi
+        fi
+        if [ "$_l0_has_fresh" -eq 0 ] && [ -z "$l0_fail" ] && [ -f "$PLAN_DIR_GUESS/plan-state.json" ]; then
+            _l0_gv_ok="$(python3 - "$PLAN_DIR_GUESS/plan-state.json" <<'PYGV2'
+import json, re, sys
+try:
+    obj = json.load(open(sys.argv[1], encoding='utf-8'))
+except Exception:
+    print(0); raise SystemExit
+gv = obj.get('goal_verdict') or {}
+blob = '\n'.join(str(gv.get(k, '') or '') for k in ('evidence', 'outcome', 'summary', 'detail', 'message'))
+print(1 if (re.search(r'Total\s*:', blob) and re.search(r'FAIL\s*=\s*0\b', blob)) else 0)
+PYGV2
+)"
+            [ "${_l0_gv_ok:-0}" = "1" ] && _l0_has_fresh=1
+        fi
+        if [ "$_l0_has_fresh" -eq 0 ] && [ -z "$l0_fail" ]; then
+            l0_fail="${l0_fail}①缺全量终验锚（verification.md Total:...FAIL=0 或 plan-state goal_verdict.evidence/outcome 等价摘要） "
         fi
         l0_ph_n="$(grep -cE '\*\*Status:\*\*[[:space:]]*complete' "$PLAN_FILE" 2>/dev/null || true)"
         l0_ph_n="${l0_ph_n:-0}"
         [ "$l0_ph_n" -ge 1 ] || l0_fail="${l0_fail}②task_plan.md 无 complete Phase 行（状态未真实翻转） "
-        # ③ 单 commit 惯性: 在 git 仓内对计划 scope（执行范围限制表允许文件列）数 feat|fix 提交;
-        # [task-perf-opt Change #1④] feat→feat\|fix: trivial 代码修复档（Change #1）的 commit 前缀为 `fix:`，
-        # 原 `--grep='feat'` 不匹配 `fix:` → L0 GATE ③ 对代码修复误判（feat 提交数=0≠1 → 阻断）。
-        # 非 git 仓/无 git = fail-open（L0 定义在 git 体系内, 非 git 场景由人工兜底）
+        # ③ 单 commit 惯性
         repo_root="$(cd "$(dirname "$PLAN_FILE")" && git rev-parse --show-toplevel 2>/dev/null || true)"
         if [ -n "$repo_root" ]; then
             l0_ncommits="$(git -C "$repo_root" log --oneline --grep='feat\|fix' --since='30 days ago' 2>/dev/null | grep -c . || true)"
             if [ "${l0_ncommits:-0}" -ne 1 ] \
                && ! grep -qE '单[[:space:]]*commit|单commit' "$PLAN_FILE" 2>/dev/null; then
-                # Decisions 声明口径: 计划内任意位置含「单 commit」声明视为机理由登记（38.7 簿记精简口径）
                 [ -n "$(awk '/^##[[:space:]]*Decisions Made/{f=1; next} f && /^##[[:space:]]/{f=0} f' "$PLAN_FILE" 2>/dev/null | grep -E 'commit')" ] \
                     || l0_fail="${l0_fail}③单 commit 惯性缺口（feat|fix 提交数=${l0_ncommits:-0}≠1 且 Decisions 无机理由声明） "
             fi
@@ -2862,7 +3021,7 @@ END {print n+0}'
             printf '[lane-L0] LANE-L0 GATE FAILED（38.7 L0 保留线: %s — 补 fresh 全量终验/状态翻转/commit 声明后重跑）\n' "${l0_fail% }" >&2
             exit 1
         fi
-        printf '[lane-L0] LANE-L0 GATE PASS（①verification 全量终验+Total 锚在案 ②Phase complete 翻转在案 ③单 commit 惯性合规/声明在案）\n' >&2
+        printf '[lane-L0] LANE-L0 GATE PASS（①全量终验锚在案 ②Phase complete 翻转在案 ③单 commit 惯性合规/声明在案）\n' >&2
     fi
 
     # [2026-10-10 task-v156] Rule 73.4 [judge-gate] 强制评判点终验对照段
@@ -2876,7 +3035,11 @@ END {print n+0}'
     #       mini/legacy 计划走 SKIPPED 分支——否则 warn 对 mini 误报、enforce 对 mini exit 1 违背 C51「mini 档豁免」契约
     if grep -qm1 -E 'plan_tier:[[:space:]]*(standard|full)' "$PLAN_FILE" 2>/dev/null; then
       case "${TASK_PLANNER_DECISION_JUDGE:-warn}" in
-        off) printf '[judge-gate] SKIPPED (env TASK_PLANNER_DECISION_JUDGE=off)\n' >&2 ;;
+        off)
+          printf '[judge-gate] SKIPPED (env TASK_PLANNER_DECISION_JUDGE=off)\n' >&2
+          # [2026-12-03 S24/C-2] What: off 档整门跳过追加 DOWNGRADE 留痕（via=对应 env）；Why: 降级须可审计，CLI 子进程不改 case 分支与 rc。
+          [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind DOWNGRADE --via "TASK_PLANNER_DECISION_JUDGE=off" || true
+          ;;
         enforce|warn)
           _jl="$(grep -c '\[judge\]\|\[align\]' "$PLAN_DIR_GUESS/progress.md" 2>/dev/null || true)"
           case "$_jl" in ''|*[!0-9]*) _jl=0 ;; esac
@@ -3226,10 +3389,101 @@ if [ -f "${PLAN_DIR_GUESS:-}/plan-state.json" ] && [ -f "$SKILL_ROOT/scripts/pla
     fi
     printf '[LOCKED-DECISION-GATE] %s\n' "$(printf '%s' "$_ld_out" | tail -n1)" >&2
     # [critic W-2] 台账缺失但有规范 must 项时给出 WARN（不阻断，存量兼容）；提示应锁定既定项。
+    _ld_must_cnt="$(grep -c '"disposition": "must"' "$PLAN_DIR_GUESS/plan-state.json" 2>/dev/null || true)"
+    _ld_must_cnt="${_ld_must_cnt:-0}"
     if printf '%s' "$_ld_out" | grep -q 'LOCKED CHECK SKIP' \
-       && [ "$(grep -c '\"disposition\": \"must\"' "$PLAN_DIR_GUESS/plan-state.json" 2>/dev/null || echo 0)" -gt 0 ]; then
+       && [ "$_ld_must_cnt" -gt 0 ]; then
         printf '[LOCKED-DECISION-GATE] WARN: 存在 spec_baseline must 但无既定项台账（建议 planctl locked-add 锁定关键设定）\n' >&2
     fi
+fi
+
+# ─── [BUILTIN-STEP-GATE] 内置必选步骤终验拒绝（B1-B19+回顾）────────────────────
+# [2026-12-02 task-todo-plan-integration] What: 计划存在内置步骤(S0)时，终验前必须跑 sync-todos.sh --check final。
+# [2026-12-02 task-tpi-p0-fixes] 有 plan-state 但无 S0/builtin_steps → rc=1 拒绝（不再 SKIP）；仅无 plan-state 时可跳过。
+_bs_state_tail="${PLAN_DIR_GUESS:-}/plan-state.json"
+if [ "${TASK_PLANNER_BUILTIN_ENFORCE:-}" = "off" ]; then
+    printf '[BUILTIN-STEP-GATE] SKIP (TASK_PLANNER_BUILTIN_ENFORCE=off，须在交付报告披露)\n' >&2
+elif [ ! -f "$_bs_state_tail" ]; then
+    printf '[BUILTIN-STEP-GATE] SKIP (无 plan-state.json)\n' >&2
+elif ! grep -q '"id":"S0"\|"id": "S0"' "$_bs_state_tail" 2>/dev/null; then
+    printf '[BUILTIN-STEP-GATE] FAILED (plan-state 存在但缺少 section=builtin_steps/S0；拒绝完成，请重建计划注入内置步骤)\n' >&2
+    exit 1
+else
+    _bs_out="$(bash "$SKILL_ROOT/scripts/sync-todos.sh" --check final "$PLAN_DIR_GUESS" 2>&1)"; _bs_rc=$?
+    if [ "$_bs_rc" -ne 0 ]; then
+        printf '[BUILTIN-STEP-GATE] FAILED: %s\n' "$_bs_out" >&2
+        printf '[BUILTIN-STEP-GATE] 修法：补齐缺失内置步骤证据后重跑 check-complete；命令见 sync-todos --json 的 command 字段\n' >&2
+        exit 1
+    fi
+    printf '[BUILTIN-STEP-GATE] %s\n' "$(printf '%s' "$_bs_out" | tail -n1)" >&2
+fi
+
+# ─── [2026-12-03 S25/C-3+C-4] 收尾降级可见化 + 豁免汇总（主出口前）───────────────
+# [2026-12-03 S25/C-3] What: 修复缺陷6：收尾对门缺失/降级静默放行；check-gate-degraded 此前零调用方。
+# Why:  门链是否真跑过必须与「通过」可区分（P-07），跳过/降级/放行的授权状态必须在终验出口可见可审计；
+#       本块放在最终 exit 之前，rc=1 先留汇总再 FAIL，保证失败路径同样有账本可查；rc=2 仅 WARN 放行。
+_CC_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
+_CC_PLAN_OUT="${PLAN_DIR_GUESS:-}"
+_cc_gd_rc=0
+if [ -n "$_CC_PLAN_OUT" ] && [ -d "$_CC_PLAN_OUT" ]; then
+    # C-4: 降级可见化判定器接入（stdout 为判定输出，原样中继到 stderr；不得 2>/dev/null 吞掉）
+    if [ -f "$_CC_SCRIPT_DIR/check-gate-degraded.sh" ]; then
+        _cc_gd_out="$(bash "$_CC_SCRIPT_DIR/check-gate-degraded.sh" "$_CC_PLAN_OUT" 2>&1)"; _cc_gd_rc=$?
+        [ -n "$_cc_gd_out" ] && printf '%s\n' "$_cc_gd_out" >&2
+        case "$_cc_gd_rc" in
+            0|1) : ;;
+            2) printf '[gate-degraded] WARN 输入异常 rc=2（放行；门链未获可见化判定）\n' >&2 ;;
+            *) printf '[gate-degraded] WARN 未知 rc=%s（放行；门链未获可见化判定）\n' "$_cc_gd_rc" >&2 ;;
+        esac
+    else
+        printf '[gate-degraded] WARN 判定器脚本缺失，降级可见化检查跳过: %s\n' "$_CC_SCRIPT_DIR/check-gate-degraded.sh" >&2
+    fi
+    # [2026-12-03 S26/C-4] What: 三态裁决门接入终验审计段——verification.md 存在真实 outcome 时跑
+    #       check-verdict.sh；rc=1（BLOCKED 未 confirmed:true 等实质失败）→ 终验 FAIL，rc=2 → WARN 放行。
+    # Why:  check-verdict 此前零调用方，三态/BLOCKED 确认契约只由独立 selftest 守护，
+    #       verification.md 可写成 BLOCKED 未确认仍被 check-complete 报 COMPLETE；挂在 S25 审计段
+    #       （最终 exit 前、豁免汇总旁）使「裁决记录未过门」无法绕过，失败路径同样先留汇总账本。
+    #       存量兼容：verification.md 缺失或只有模板 outcome 行 → 显式 SKIP/WARN 留痕（不静默放行）；
+    #       不复制门内解析器，按门自身 rc1 输出文案区分「无 outcome」与实质裁决失败。
+    _cc_vf="${_CC_PLAN_OUT}/verification.md"
+    _cc_verdict_failed=0
+    if [ -f "$_CC_SCRIPT_DIR/check-verdict.sh" ]; then
+        _cc_v_out="$(bash "$_CC_SCRIPT_DIR/check-verdict.sh" "$_cc_vf" 2>&1)"; _cc_v_rc=$?
+        [ -n "$_cc_v_out" ] && printf '%s\n' "$_cc_v_out" >&2
+        case "$_cc_v_rc" in
+            0) : ;;
+            1)
+                case "$_cc_v_out" in
+                    *'rc1: no outcome')
+                        printf '[verdict] SKIP 无三态裁决面（verification.md 无真实 outcome 行；存量兼容，本轮未获裁决判定）\n' >&2
+                        ;;
+                    *)
+                        printf '[verdict] ✗ 终验 FAIL: verification.md 三态/确认门未通过（BLOCKED 须 confirmed:true）\n' >&2
+                        _cc_verdict_failed=1
+                        ;;
+                esac
+                ;;
+            2) printf '[verdict] WARN 输入异常 rc=2（verification.md 缺失/不可读，放行；裁决记录未获判定）\n' >&2 ;;
+            *) printf '[verdict] WARN 未知 rc=%s（放行；裁决记录未获判定）\n' "$_cc_v_rc" >&2 ;;
+        esac
+    else
+        printf '[verdict] WARN 判定器脚本缺失，三态裁决校验跳过: %s\n' "$_CC_SCRIPT_DIR/check-verdict.sh" >&2
+    fi
+    # C-3: 豁免账本汇总（含逐条清单）输出到 stderr；未授权项 > 0 追加 WARN
+    if [ -f "$_CC_WAIVER_LIB" ]; then
+        _cc_waiver_out="$(bash "$_CC_WAIVER_LIB" summary --plan-dir "$_CC_PLAN_OUT" 2>&1)"
+        [ -n "$_cc_waiver_out" ] && printf '%s\n' "$_cc_waiver_out" >&2
+        if printf '%s\n' "$_cc_waiver_out" | grep -q '（未授权 [1-9]'; then
+            printf '[waiver] WARN 存在未授权豁免\n' >&2
+        fi
+    fi
+else
+    printf '[waiver] WARN 计划目录不可解析，跳过豁免汇总与降级可见化检查\n' >&2
+fi
+if [ "$_cc_gd_rc" -eq 1 ] || [ "${_cc_verdict_failed:-0}" -eq 1 ]; then
+    [ "$_cc_gd_rc" -eq 1 ] && printf '[gate-degraded] ✗ 终验 FAIL: 门链存在降级/未跑（详见上方逐条，P-07）\n' >&2
+    # [2026-12-03 S26/C-4] verdict rc=1 已在上方案例分支逐条曝光，此处合并出口，保证汇总早于 FAIL。
+    exit 1
 fi
 
 exit $python_rc

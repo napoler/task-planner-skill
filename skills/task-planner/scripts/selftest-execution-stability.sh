@@ -70,6 +70,42 @@ EOF
 |---|---|---|---|---|---|
 | SPEC-1 | grep -c alpha $abs/spec-source.md = 1 | grep -c alpha | 1 hit (实测) | spec-source.md:2 | PASS |
 EOF
+  # [2026-12-02 task-tpi-p0-fixes] fail-closed: 有 plan-state 但无 builtin_steps/S0 时 attest 拒锁。
+  # T11a/T11b 夹具原本只测自动重锁/归属护栏；补最小 lock 证据保持原测试意图，不动断言。
+  PYTHONPATH="$SCRIPT_DIR" python3 - "$d" "$SCRIPT_DIR" <<'PY'
+import json, sys
+from pathlib import Path
+
+plan = Path(sys.argv[1])
+script_dir = sys.argv[2]
+sys.path.insert(0, script_dir)
+import planctl
+
+doc = json.loads((plan / 'plan-state.json').read_text(encoding='utf-8'))
+planctl._inject_builtin_steps(doc)
+for c in doc.get('template_checks', []):
+    if isinstance(c, dict) and c.get('id') in ('S0','B6','B8','B9','B12','B13','B14'):
+        c['checked'] = True
+
+iso = doc.setdefault('isolation', {})
+iso['merge_back'] = 'EXEMPT:selftest-fixture'
+
+doc.setdefault('actions', []).append({
+    'phase': 'P1', 'text': '[sp-activate:brainstorming] artifact=plans/fake/brainstorm.md',
+    'at': '2026-01-01T00:00:00+08:00',
+})
+
+(plan / 'plan-state.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding='utf-8')
+(plan / 'findings.md').write_text(
+    '# findings\n[sp-os-receipt] brainstorming -> plans/fake/brainstorm.md\n[rootcause-followup:N/A] fixture\n',
+    encoding='utf-8',
+)
+(plan / '.git-baseline.json').write_text(
+    json.dumps({'baseline_sha': 'deadbeef', 'baseline_ref': 'HEAD'}),
+    encoding='utf-8',
+)
+(plan / 'route-receipts.jsonl').write_text('{"ok":true}\n', encoding='utf-8')
+PY
 }
 
 # T1: check-scope.sh memory 写入豁免在位 (E1)

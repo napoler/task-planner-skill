@@ -1045,8 +1045,40 @@ oos_head_clean() { # <path> — 范围外文件是否被 HEAD 跟踪且相对当
   [ "$rc" -eq 0 ]
 }
 
+# [2026-12-02 task-tpi-p0-fixes] render 派生视图自动豁免；[2026-12-03 S29/I9] 扩面 + scope 判别：
+# What: planctl render 机械重建 4 个派生视图造成的删除行，不要求手工 D 决策；diff 报告中单列。
+# Why:  派生视图禁止手工 Edit，render 重建导致的 diff 是机械产物；旧版要求 plan-state.json 含
+#       updated_at/schema_version 且文件必须在 plan 目录根，缺字段的存量计划仍 unresolved=2，
+#       dispose retained 又要求证据含已消失的被删原文 → 死结（S29/I9 活体判例）。
+#       按任务书口径改为「位于 plan-dir 内 + 四个规范 basename」的纯路径判定，不依赖簿记元数据。
+# Scope: 仅 diff 侧车判定使用；MUSTKEEP / 越界文件 / 存量脏文件与 dispose 子命令逻辑不变。
+#       显式 scope（--scope 或 plan-state.config.scope_files）内的变更属任务交付面，不得豁免；
+#       此处不采用 in_scope() 的 plans/ 内置 OOS 豁免，否则 plans/ 下计划簿记将永远无法豁免。
+is_render_derived_auto_exempt() {
+  local p="$1" base rel_plan s
+  base="$(basename -- "$p")"
+  case "$base" in task_plan.md|progress.md|findings.md|verification.md) ;; *) return 1 ;; esac
+  case "$plan_dir" in
+    "$repo") rel_plan="" ;;
+    "$repo"/*) rel_plan="${plan_dir#"$repo"/}" ;;
+    *) return 1 ;;   # plan-dir 不在 repo 内，路径不可能属于该计划
+  esac
+  if [ -n "$rel_plan" ]; then
+    case "$p" in "$rel_plan"/*) ;; *) return 1 ;; esac
+  fi
+  for s in "${SCOPES[@]}"; do
+    [ -n "$s" ] || continue
+    if [ "$p" = "$s" ] || [[ "$p" == "$s"/* ]]; then return 1; fi
+  done
+  return 0
+}
+
 disposal_valid_for() { # 按 dispose 同规则重放 sidecar 中该 path 的每条 ok=true 记录（防事后篡改）
   local p="$1" mkitems="$2" i=0 cnt dp dok ds de
+  # [2026-12-02 task-tpi-p0-fixes; 2026-12-03 S29/I9] 机械 render 派生视图自动豁免（路径判定 + scope 判别）
+  if is_render_derived_auto_exempt "$p"; then
+    return 0
+  fi
   cnt="$(jq -r '.disposal|length' "$sidecar" 2>/dev/null || printf '0')"
   while [ "$i" -lt "$cnt" ]; do
     dp="$(jq -r --argjson i "$i" '.disposal[$i].path // ""' "$sidecar" 2>/dev/null || true)"
@@ -1266,7 +1298,7 @@ cmd_diff() {
   fi
 
   local mkitems="" unresolved=0
-  local -a UNRES_ITEMS=()
+  local -a UNRES_ITEMS=() BOOKKEEP_EXEMPT=()
   for p in "${UNIQ_PATHS[@]}"; do
     mkitems=""
     for j in "${!MK_LOST_PATHS[@]}"; do
@@ -1274,6 +1306,8 @@ cmd_diff() {
         mkitems+="${MK_LOST_IDS[$j]}"$'\t'"${MK_LOST_VERBS[$j]}"$'\n'
       fi
     done
+    # [2026-12-03 S29/I9] 簿记抖动只为报告留痕；unresolved 仍按原处置规则计数（此处自动豁免）。
+    if is_render_derived_auto_exempt "$p"; then BOOKKEEP_EXEMPT+=("$p"); fi
     if disposal_valid_for "$p" "$mkitems"; then
       F_OK+=("1")
     else
@@ -1312,9 +1346,11 @@ cmd_diff() {
     for i in "${!F_PATH[@]}"; do
       local fcell="${F_PATH[$i]}"
       fcell="${fcell//|/\\|}"
-      local is_pre=0 q2
+      local is_pre=0 is_bk=0 q2
       for q2 in "${PREEXIST_PATHS[@]}"; do [ "$q2" = "${F_PATH[$i]}" ] && is_pre=1; done
+      for q2 in "${BOOKKEEP_EXEMPT[@]}"; do [ "$q2" = "${F_PATH[$i]}" ] && is_bk=1; done
       if [ "$is_pre" -eq 1 ]; then ost="存量豁免"
+      elif [ "$is_bk" -eq 1 ]; then ost="簿记抖动·自动豁免"
       elif [ "${F_HEADCLEAN[$i]}" = 1 ]; then ost="范围外·HEAD 干净"
       elif [ "${F_OK[$i]}" = 1 ]; then ost="已处置/无需处置"; else ost="未处置"; fi
       # 二进制在 git numstat 中是 "-/-"，照原样呈现，不再伪装成 +0/-0
@@ -1354,6 +1390,15 @@ cmd_diff() {
     printf '\n## 存量脏文件（非本任务，锚定时已存在且未变）\n\n'
     if [ ${#PREEXIST_PATHS[@]} -eq 0 ]; then printf '(无)\n'
     else for p in "${PREEXIST_PATHS[@]}"; do printf -- '- %s\n' "$p"; done; fi
+    # [2026-12-03 S29/I9] 簿记抖动单列：render 派生视图的机械重建不计 unresolved，但必须可见可审计。
+    printf '\n## 簿记抖动（自动豁免）\n\n'
+    if [ ${#BOOKKEEP_EXEMPT[@]} -eq 0 ]; then printf '(无)\n'
+    else
+      for p in "${BOOKKEEP_EXEMPT[@]}"; do
+        printf -- '- %s | 原因: 本计划目录内 render 派生视图 %s 的机械重建，且不在 scope 表\n' \
+          "$p" "$(basename -- "$p")"
+      done
+    fi
     # [2026-11-24 可审计] 被授权豁免的删除必须在报告里一眼可见：逐行列出 sidecar.disposal
     printf '\n## 处置记录\n\n'
     local ndisp di dp ds de

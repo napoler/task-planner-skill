@@ -40,7 +40,7 @@ spec_fixture_scaffold() {
   } >> "$d/task_plan.md"
   printf '{"at":"2026-11-26T00:00:00Z","project_root":"%s","must":0,"ref":"selftest-fixture","candidates":[]}\n' "$abs" > "$d/.spec-scan.json"
   cat > "$d/plan-state.json" <<EOF
-{"schema_version":1,"task_id":"selftest-spec-fixture","plan_tier":"mini","execution_lane":"L0-T","created_at":"2026-11-26T00:00:00Z","updated_at":"2026-11-26T00:00:00Z","requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],"template_type":"mini-lite","output_examples":[{"id":"EX-1","deliverable":"task_plan.md","example":"{\"id\":1,\"name\":\"alpha\"}","template":"{\"id\":<INT>,\"name\":<STRING>}","format":"JSON","vc_refs":["VC-1"],"tags":["selftest"]}],"spec_baseline":[{"id":"SPEC-1","verbatim":"selftest 夹具约束","anchor":"$abs/spec-source.md:2","rule":"grep -c alpha $abs/spec-source.md = 1","sha":"$sha","kind":"check","check":"grep -c alpha $abs/spec-source.md","applies":"*","src":""}]}
+{"schema_version":1,"task_id":"selftest-spec-fixture","plan_tier":"mini","execution_lane":"L0-T","created_at":"2026-11-26T00:00:00Z","updated_at":"2026-11-26T00:00:00Z","requirements":[],"goals":[],"vcs":[],"phases":[],"findings":[],"audits":[],"delegations":[],"tags":[],"template_type":"mini-lite","isolation":{"path":"/tmp/wt","branch":"wt/x","merge_back":"EXEMPT:selftest"},"actions":[{"id":"A1","phase":"P1","text":"[sp-activate:brainstorming] artifact=plans/x/a.md","at":"2026-01-01T00:00:00+08:00"}],"output_examples":[{"id":"EX-1","deliverable":"task_plan.md","example":"{\"id\":1,\"name\":\"alpha\"}","template":"{\"id\":<INT>,\"name\":<STRING>}","format":"JSON","vc_refs":["VC-1"],"tags":["selftest"]}],"template_checks":[{"id":"S0","section":"builtin_steps","text":"S0","checked":true},{"id":"B6","section":"builtin_steps","text":"B6","checked":true},{"id":"B8","section":"builtin_steps","text":"B8","checked":true},{"id":"B9","section":"builtin_steps","text":"B9","checked":true},{"id":"B12","section":"builtin_steps","text":"B12","checked":true},{"id":"B13","section":"builtin_steps","text":"B13","checked":true},{"id":"B14","section":"builtin_steps","text":"B14","checked":true}],"spec_baseline":[{"id":"SPEC-1","verbatim":"selftest 夹具约束","anchor":"$abs/spec-source.md:2","rule":"grep -c alpha $abs/spec-source.md = 1","sha":"$sha","kind":"check","check":"grep -c alpha $abs/spec-source.md","applies":"*","src":""}]}
 EOF
   cat > "$d/verification.md" <<EOF
 # Verification: selftest fixture
@@ -50,6 +50,12 @@ EOF
 |---|---|---|---|---|---|
 | SPEC-1 | grep -c alpha $abs/spec-source.md = 1 | grep -c alpha | 1 hit (实测) | spec-source.md:2 | PASS |
 EOF
+  printf '[sp-os-receipt] brainstorming -> plans/x/a.md\n[rootcause-followup:N/A] fixture\n' > "$d/findings.md"
+  printf '[recheck] fixture\n' > "$d/progress.md"
+  printf '{"route":"plan","input":"fixture"}\n' > "$d/route-receipts.jsonl"
+  cat > "$d/.git-baseline.json" <<GB
+{"baseline_sha":"deadbeef","baseline_ref":"HEAD","checkpoints":[],"last_diff":{"at":"2026-01-01T00:00:00+08:00","unresolved":"0"}}
+GB
 }
 # 审计留痕注入：JSON 权威源下 planctl check audit 取末轮 verdict；用例切换 verdict 时同步改 state。
 ag_audit_set() { # <dir> <APPROVED|REJECTED>

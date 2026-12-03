@@ -24,10 +24,51 @@
 #   rc: 0=PASS/SKIP；1=有 FAIL；2=输入/环境错误（plan-state 不可读、根非 object、
 #       requirements/goals/phases/resources/research/errors 类型非法）
 #
-# Usage: check-research-footing.sh <plan-dir|plan-state.json> [--warn|--enforce]
+# Usage: check-research-footing.sh <plan-dir|plan-state.json> [--warn|--enforce] [--only F1|F2|F4|F5|F6]
 # Exit:  0=PASS/SKIP；1=FAIL；2=输入/环境错误
 # 依赖: bash + python3
+# [2026-12-03 task-gate-fix-20261203-a/A-1] --only 可出现在参数任意位置；不带该参数时原参数解析与输出逐字节不变。
 set -uo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# [2026-12-03 task-gate-fix-20261203-a/A-1] --only 预扫描：从参数流摘出 --only <code>，
+# 剩余参数交还下方原有解析逻辑；这样缺省路径的 TARGET/MODE 取值、错误文案与输出顺序完全沿用旧实现。
+# --only 出现时把位置参数规整到 mode 标志之前（支持 --only 出现在任意位置）；缺省时保持原顺序。
+ONLY=""
+_has_only=0
+_filtered=()
+_targets=()
+_modes=()
+_need_only=0
+for _arg in "$@"; do
+  if [ "$_need_only" -eq 1 ]; then
+    case "$_arg" in
+      F1|F2|F4|F5|F6) ONLY="$_arg" ;;
+      *) printf '[research-gate] ERROR --only 取值非法: %s（可用 F1|F2|F4|F5|F6）\n' "$_arg" >&2; exit 2 ;;
+    esac
+    _need_only=0
+    continue
+  fi
+  case "$_arg" in
+    --only) _has_only=1; _need_only=1 ;;
+    --warn|--enforce) _modes+=("$_arg") ;;
+    *) _targets+=("$_arg") ;;
+  esac
+  _filtered+=("$_arg")
+done
+if [ "$_need_only" -eq 1 ]; then
+  printf '[research-gate] ERROR --only 缺少取值（可用 F1|F2|F4|F5|F6）\n' >&2
+  exit 2
+fi
+_args=()
+if [ "$_has_only" -eq 1 ]; then
+  if [ "${#_targets[@]}" -gt 0 ]; then _args+=("${_targets[@]}"); fi
+  if [ "${#_modes[@]}" -gt 0 ]; then _args+=("${_modes[@]}"); fi
+elif [ "${#_filtered[@]}" -gt 0 ]; then
+  _args+=("${_filtered[@]}")
+fi
+if [ "${#_args[@]}" -gt 0 ]; then set -- "${_args[@]}"; else set --; fi
 
 TARGET="${1:-}"
 MODE="enforce"
@@ -38,7 +79,19 @@ case "${2:-}" in
 esac
 [ -n "$TARGET" ] || { printf '[research-gate] ERROR 用法: check-research-footing.sh <plan-dir|plan-state.json> [--warn|--enforce]\n' >&2; exit 2; }
 
-[ "${RESEARCH_FOOTING_SKIP:-0}" = "1" ] && { printf '[research-gate] SKIP RESEARCH_FOOTING_SKIP=1（须在 decisions 登记理由）\n'; printf '[research-gate] WARN SKIP RESEARCH_FOOTING_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）\n'; exit 0; }
+# [2026-12-03 task-gate-fix-20261203-a/A-7] SKIP 分支记一行豁免账本；账本库缺失或调用失败均不阻断本门。
+[ "${RESEARCH_FOOTING_SKIP:-0}" = "1" ] && {
+  printf '[research-gate] SKIP RESEARCH_FOOTING_SKIP=1（须在 decisions 登记理由）\n'
+  printf '[research-gate] WARN SKIP RESEARCH_FOOTING_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）\n'
+  _skip_dir="$TARGET"
+  [ -f "$_skip_dir" ] && _skip_dir="$(cd "$(dirname "$_skip_dir")" && pwd)"
+  if [ -f "$SCRIPT_DIR/lib/waiver-log.sh" ]; then
+    bash "$SCRIPT_DIR/lib/waiver-log.sh" record --plan-dir "$_skip_dir" --gate check-research-footing.sh \
+      --kind SKIP --via "RESEARCH_FOOTING_SKIP=1" >/dev/null 2>&1 \
+      || printf '[research-gate] WARN 豁免账本记录失败（SKIP/RESEARCH_FOOTING_SKIP=1）\n' >&2
+  fi
+  exit 0
+}
 
 if [ -d "$TARGET" ]; then
   PLAN_DIR="$TARGET"
@@ -56,10 +109,67 @@ fi
 
 command -v python3 >/dev/null 2>&1 || { printf '[research-gate] ERROR python3 缺失，无法解析 plan-state.json\n' >&2; exit 2; }
 
-python3 - "$PLAN_DIR" "$STATE_PATH" "$MODE" <<'PY'
-import json, os, re, sys
+python3 - "$PLAN_DIR" "$STATE_PATH" "$MODE" "$ONLY" "$SCRIPT_DIR" <<'PY'
+import json, os, re, subprocess, sys
 
 plan_dir, state_path, mode = sys.argv[1], sys.argv[2], sys.argv[3]
+# [2026-12-03 task-gate-fix-20261203-a/A-1] --only 只在 Python 侧做输出与 FAIL 过滤；
+# 缺省时保持原样直接 print，保证逐字节向后兼容。
+only = sys.argv[4] if len(sys.argv) > 4 else ""
+script_dir = sys.argv[5] if len(sys.argv) > 5 else ""
+_real_print = print
+_out_lines = []
+_last_code = None
+_ONLY_CODE_RE = re.compile(r'^\[research-gate\] (?:PASS|FAIL|SKIP|WARN) (F[12456])\b')
+
+
+def print(*args, **kwargs):  # noqa: A001 -- 仅 --only 模式聚合 stdout；stderr 永远直通
+    """--only 模式下暂存门输出供按项过滤；其它模式原样打印，保持旧行为。"""
+    if kwargs.get("file") is sys.stderr:
+        _real_print(*args, **kwargs)
+        return
+    line = " ".join(str(a) for a in args)
+    if only:
+        _out_lines.append(line)
+    else:
+        _real_print(*args, **kwargs)
+
+
+def flush_only():
+    """--only 模式下按 code 过滤并放出暂存输出；缺省模式为 no-op。"""
+    global _last_code
+    if not only:
+        return
+    _last_code = None
+    for line in _out_lines:
+        m = _ONLY_CODE_RE.match(line)
+        if m:
+            _last_code = m.group(1)
+            if _last_code == only:
+                _real_print(line)
+            continue
+        if line.startswith(("[research-gate] PASS: ", "[research-gate] WARN 档：")):
+            continue  # 汇总行由成功路径单独输出；warn 档汇总不属于任何单项
+        if _last_code is None or _last_code == only:
+            _real_print(line)  # 整门级提示（legacy/FORCE）或归属当前项的裸 WARN
+
+
+def waiver_record(kind, via, note=""):
+    """按 A-7 契约调用豁免账本 CLI；账本缺失时跳过，失败时仅 WARN，不阻断门判定。"""
+    ledger = os.path.join(script_dir, "lib", "waiver-log.sh")
+    if not os.path.isfile(ledger):
+        return  # A-7: 账本库由轨道 C 提供，未部署时静默跳过
+    cmd = ["bash", ledger, "record", "--plan-dir", plan_dir,
+           "--gate", "check-research-footing.sh", "--kind", kind, "--via", via]
+    if note:
+        cmd.extend(["--note", note])
+    try:
+        proc = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+    except OSError as exc:
+        _real_print(f"[research-gate] WARN 豁免账本调用失败（{kind}/{via}: {exc}）", file=sys.stderr)
+        return
+    if proc.returncode != 0:
+        _real_print(f"[research-gate] WARN 豁免账本记录失败（{kind}/{via} rc={proc.returncode}: {proc.stderr.strip()}）", file=sys.stderr)
 
 # ASCII 词表：词边界匹配，避免 "capital" 命中 "api" 等裸子串误判。
 # What: 仅在 token 前后非 [a-z0-9] 时命中（大小写不敏感）；允许词内常见扩展
@@ -101,10 +211,14 @@ SINCE = "2026-12-01"
 
 def err(msg):
     print(f"[research-gate] ERROR {msg}", file=sys.stderr)
+    flush_only()  # [2026-12-03 A-1] 输入错误前放出已暂存的整门级提示，避免丢输出
     sys.exit(2)
 
 
 def fail(code, msg):
+    # [2026-12-03 A-1] --only 只判定被选中项：其它项的失败不进入 fails，因而不影响 rc。
+    if only and only != code:
+        return
     fails.append((code, msg))
 
 
@@ -121,8 +235,13 @@ created = str(doc.get("created_at") or "")
 if created and created[:10] < SINCE:
     if os.environ.get("RESEARCH_FOOTING_FORCE_PLANS", "0") == "1":
         print(f"[research-gate] WARN FORCE_PLANS=1 已解除 legacy 截止（created_at={created[:10]}），判定照常执行")
+        # [2026-12-03 task-gate-fix-20261203-a/A-7] FORCE 分支留痕（kind=FORCE）。
+        waiver_record("FORCE", "RESEARCH_FOOTING_FORCE_PLANS=1")
     else:
+        # [2026-12-03 task-gate-fix-20261203-a/A-7] legacy 截止 SKIP 留痕（kind=LEGACY）。
         print(f"[research-gate] SKIP legacy(created_at={created[:10]} < {SINCE})")
+        waiver_record("LEGACY", "created_at<2026-12-01")
+        flush_only()
         sys.exit(0)
 
 
@@ -466,7 +585,27 @@ def _offline_evidenced():
     return [x for x in (doc.get("evidence_faces") or []) if _probe_shaped(x)]
 
 
-if ratio_data is not None:
+# [2026-12-02 task-tpi-p0-fixes] 显式声明非工程面时 F4 豁免，避免空壳证据伪造 SKIP。
+# [2026-12-03 task-gate-fix-20261203-a/A-5/I8] 关键词判非工程面致 F1 SKIP 时 F4 同样 SKIP，
+# 但必须打可见 WARN 并记行豁免账本（kind=SKIP, via=F4:keyword-non-engineering）——
+# 与「显式声明」路径分开留痕，便于审计区分自动判定与人工声明。
+_noneng_explicit = (explicit_class == "non-engineering") or _has_noneng_rationale(decisions)
+# 注意：decisions 里的非工程理由属「显式声明」，沿用旧 SKIP F4 文案，避免把人工声明误判为关键词豁免。
+_keyword_noneng = (class_reason == "keyword") and (not is_engineering) and (f1_status == "SKIP") and (not _noneng_explicit)
+_f4_applicable = is_engineering or (f1_status == "FAIL") or (not _noneng_explicit)
+if _keyword_noneng:
+    _f4_applicable = False
+if not _f4_applicable:
+    if _keyword_noneng:
+        f4_status = "SKIP(keyword-non-engineering)"
+        print("[research-gate] WARN F4 SKIP: 关键词判非工程面（未显式声明）")
+        if not only or only == "F4":
+            waiver_record("SKIP", "F4:keyword-non-engineering", note="F1 关键词判非工程面 SKIP，F4 跟随豁免")
+    else:
+        f4_status = "SKIP(non-engineering)"
+        print("[research-gate] SKIP F4: 已显式声明非工程面，本任务不按工程面网络配比硬判；"
+              "如实际为工程面，请补 resources[].locator(官方文档/接口 path:line) 或显式 RESEARCH_FOOTING_CLASS=engineering 并登记 decisions 理由后重跑")
+elif ratio_data is not None:
     if ratio_data >= NET_RATIO_MIN:
         f4_status = f"PASS(data {data_net:.0f}/{data_total:.0f}B)"
         print(f"[research-gate] PASS F4: 网络数据量 {data_net:.0f}/{data_total:.0f} 字节 ≥50%")
@@ -476,7 +615,8 @@ if ratio_data is not None:
     else:
         f4_status = f"FAIL(data {ratio_data:.0%})"
         fail("F4", f"网络数据量不足：{data_net:.0f}/{data_total:.0f} 字节 < 50%；"
-                   "网络允许时应至少一半调研来自网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据")
+                   "网络允许时应至少一半调研来自网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据。"
+                   "若本任务非工程面，请显式 RESEARCH_FOOTING_CLASS=non-engineering 并在 decisions 登记理由。")
 elif len(sourced) < 3:
     print(f"[research-gate] SKIP F4: 无 volume sidecar 且调研条目仅 {len(sourced)} 条（<3），不判网络配比")
     f4_status = "SKIP"
@@ -489,7 +629,8 @@ elif _offline_evidenced():
 else:
     f4_status = f"FAIL(entries {net_n}/{len(sourced)})"
     fail("F4", f"网络调研不足：research[] 中网络来源 {net_n}/{len(sourced)} < 50%；"
-               "网络允许时应至少一半走网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据")
+               "网络允许时应至少一半走网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据。"
+               "若本任务非工程面，请显式 RESEARCH_FOOTING_CLASS=non-engineering 并在 decisions 登记理由。")
 
 # 时间/数据量一致性（不阻断；偏差过大提示"耗时不产出"或"短结果刷量"）
 if ratio_data is not None and ratio_time is not None and abs(ratio_time - ratio_data) > VOL_DRIFT_MAX:
@@ -594,7 +735,9 @@ if fails:
         print(f"[research-gate] FAIL {code}: {msg}")
     if mode == "warn":
         print(f"[research-gate] WARN 档：{len(fails)} 项 FAIL 未阻断（mode=warn）")
+        flush_only()
         sys.exit(0)
+    flush_only()
     sys.exit(1)
 
 # Overall PASS (possible that F1 skipped, F2 skipped - that's still rc=0)
@@ -605,5 +748,11 @@ parts.append(f"F4={f4_status}")
 parts.append(f"F5={f5_status}")
 parts.append(f"F6={f6_status}")
 print(f"[research-gate] PASS: {' '.join(parts)}")
+flush_only()
+if only:
+    # [2026-12-03 A-1] --only 汇总只展示被选中项，避免把未判定项的状态呈现给用户。
+    status_map = {"F1": f1_status, "F2": "TRIGGERED" if f2_triggered else "SKIP",
+                  "F4": f4_status, "F5": f5_status, "F6": f6_status}
+    _real_print(f"[research-gate] PASS: {only}={status_map.get(only, '?')}")
 sys.exit(0)
 PY

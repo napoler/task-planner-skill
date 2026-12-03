@@ -17,8 +17,24 @@
 
 input="$(cat)"
 
-CWD="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
+# [2026-12-03 task-gate-systemic-fix B-2] What: 一次 jq -j 解析 cwd/session_id/prompt 三字段，
+#   NUL 分隔读入数组；原文三处 prompt jq（类型门控/邻近引用/纠正判定）与本处 cwd、sid 全部复用。
+# Why:  改前热路径 8 次 jq 进程（实测 ~74ms/轮，占本 hook 约 1/5），合并后仅 1 次；
+#       路径与 // 兜底逐字保留，jq 失败时字段为空 = 原逐次 jq 失败的 fail-open 行为。
+_ups_fields=()
+while IFS= read -r -d '' _uf; do _ups_fields+=("$_uf"); done < <(
+  printf '%s' "$input" | jq -j '
+    (.cwd? // empty), "\u0000",
+    (.session_id? // empty), "\u0000",
+    (.prompt? // .user_prompt? // .message? // empty), "\u0000"
+  ' 2>/dev/null || true
+)
+CWD="${_ups_fields[0]:-}"
 CWD="${CWD:-$PWD}"
+# prompt 字段统一缓存：下文三处消费同一份，禁止再各自 jq 解析 stdin
+_UPS_PROMPT="${_ups_fields[2]:-}"
+# [2026-12-03 B-2] 脚本根只解析一次：快照/attest/配置/冲突检测/resolver 共用，省 4 组 dirname+cd+pwd fork
+_SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # ─── 探测活跃计划(无则零开销静默退出)───────────────────────────────────────
 # [2026-09-05 task-active-plan] 指针优先(resolve-plan-dir.sh:.active_plan→mtime→legacy),
@@ -35,11 +51,19 @@ CWD="${CWD:-$PWD}"
 # [2026-09-13 task-v068 E3] tr 规范统一为 'a-zA-Z0-9' (CR 修复: 回退与全仓剥除 canon 一致——
 #   zcode-pretooluse.sh:17/30、zcode-posttooluse.sh:20、check-scope.sh:85、resolve-plan-dir.sh:40;
 #   含 '-' 的真实 sid 下 owner 写/读/比较三方同 canon, 委派门控失配消除; env 兜底链 E3 本体保留)
-UPS_SID="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
+UPS_SID="${_ups_fields[1]:-}"   # [2026-12-03 B-2] 复用顶部单次 jq 解析结果
 [ -z "$UPS_SID" ] && UPS_SID="${CLAUDE_CODE_SESSION_ID:-}"
 [ -z "$UPS_SID" ] && UPS_SID="${ZCODE_SESSION_ID:-}"
 [ -z "$UPS_SID" ] && UPS_SID="default"
-UPS_SID="$(printf '%s' "$UPS_SID" | tr -cd 'a-zA-Z0-9' | head -c 40)"
+# [2026-12-03 B-2] 纯 bash 版 tr -cd 'a-zA-Z0-9' | head -c 40（省 2 次 fork，canon 逐字节一致）
+_ups_sid_canon=""
+for (( _usi = 0; _usi < ${#UPS_SID}; _usi++ )); do
+  _usc="${UPS_SID:_usi:1}"
+  case "$_usc" in
+    [a-zA-Z0-9]) _ups_sid_canon+="$_usc"; [ "${#_ups_sid_canon}" -ge 40 ] && break ;;
+  esac
+done
+UPS_SID="$_ups_sid_canon"
 # [2026-09-13 task-v068 CR P2-3] 全非法字符剥空时防裸空串(如 sid 纯 '-' 输入): 补 default 兜底
 [ -z "$UPS_SID" ] && UPS_SID="default"
 
@@ -56,7 +80,7 @@ UPS_SID="$(printf '%s' "$UPS_SID" | tr -cd 'a-zA-Z0-9' | head -c 40)"
 #   git 顶层（快照本身无风险，不因目录形态漏做）。
 _carryover_note=""
 if command -v git >/dev/null 2>&1; then
-  _co_scripts="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  _co_scripts="$_SCRIPTS_DIR"
   _co_dir="$CWD"; _co_root=""; _co_i=0
   while [ "$_co_i" -lt 10 ]; do
     if [ -d "$_co_dir/plans" ]; then _co_root="$_co_dir"; break; fi
@@ -90,7 +114,7 @@ if command -v git >/dev/null 2>&1; then
 fi
 
 plan=""
-RESOLVER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/resolve-plan-dir.sh"
+RESOLVER="$_SCRIPTS_DIR/resolve-plan-dir.sh"
 [ -f "$RESOLVER" ] && plan="$(bash "$RESOLVER" "$CWD" "$UPS_SID" 2>/dev/null || true)"
 if [ -z "$plan" ] && [ ! -f "$RESOLVER" ] && [ -d "$CWD/plans" ]; then
   plan="$(ls -t "$CWD"/plans/*/task_plan.md 2>/dev/null | head -1)"
@@ -107,7 +131,9 @@ _emit_carryover_only() {
 [ -z "$plan" ] && _emit_carryover_only
 
 now="$(date +%s)"
-mt="$(stat -c %Y "$plan" 2>/dev/null || echo "$now")"
+# [2026-12-03 B-2] 同一次 stat 结果两用：24h 陈旧判定回退 now，CA-1 限频回退 0（各自原值不变）
+_plan_mt_stat="$(stat -c %Y "$plan" 2>/dev/null || true)"
+mt="${_plan_mt_stat:-$now}"
 [ $(( now - mt )) -gt 86400 ] && _emit_carryover_only
 
 # ─── 完结计划静默 ────────────────────────────────────────────────────────────
@@ -115,8 +141,24 @@ grep -qiE 'outcome: *(COMPLETE|BLOCKED)' "$plan" 2>/dev/null && _emit_carryover_
 
 plan_dir="$(dirname "$plan")"
 attest_file="$plan_dir/.plan-attestation"
-SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILL_ROOT="$_SCRIPTS_DIR"
 progress_file="$plan_dir/progress.md"
+
+# [2026-12-03 task-gate-systemic-fix B-2] What: config.json 三个阈值一次 jq 读齐，供类型门控/
+#   CA-1 限频/[plan-note] 节流三处共用（原三处各自启动一次 jq）。
+# Why:  改前每轮 3 次 config jq；合并后 1 次。缺省值与原 || echo 兜底一致：
+#       type_gate=off、interval=20、prompt_note_interval=10（后者非法/0 仍按原 case 归 10）。
+_cfg_fields=()
+while IFS= read -r -d '' _cf; do _cfg_fields+=("$_cf"); done < <(
+  jq -j '
+    (.properties.smart_inject_type_gate.default // ""), "\u0000",
+    (.properties.smart_inject_interval.default // ""), "\u0000",
+    (.properties.prompt_note_interval.default // ""), "\u0000"
+  ' "$SKILL_ROOT/config.json" 2>/dev/null || true
+)
+_gate_cfg="${_cfg_fields[0]:-off}"
+inject_interval="${_cfg_fields[1]:-20}"
+interval="${_cfg_fields[2]:-10}"
 
 # ─── attestation 校验(Rule 20.1)────────────────────────────────────────────
 attest_line=""
@@ -152,9 +194,9 @@ fi
 _smart_skip=0
 # [M7-fix 2026-10-14] 标记 type_gate 触发的跳过（区别于 CA-1 限频），用于最小复诵注入
 _type_gate_skip=0
-_gate_cfg="$(jq -r '.properties.smart_inject_type_gate.default // "off"' "$SKILL_ROOT/config.json" 2>/dev/null || echo off)"
+# [2026-12-03 B-2] _gate_cfg 已在上方单次 config jq 中取得；prompt 复用 _UPS_PROMPT
 if [ "$_gate_cfg" = "on" ]; then
-  _ups_prompt="$(printf '%s' "$input" | jq -r '.prompt // .user_prompt // .message // empty' 2>/dev/null || true)"
+  _ups_prompt="$_UPS_PROMPT"
   if [ -n "$_ups_prompt" ]; then
     _pl_len="${#_ups_prompt}"
     # Goal 行 = task_plan.md「## Goal」节首个非空行（同 smart 注入 awk 提取口径，sed 剥离 <!-- --> 注释区间）
@@ -183,12 +225,18 @@ fi
 #   ③ fail-open: 状态读写异常→照常注入(不跳);attest --verify 每轮不变(防篡改不降载)。
 # 状态文件独立于 [plan-note] 节流的 ups_state(零语义干扰,可各自清零/失效)。
 inject_state="/tmp/task-planner-ups-inject-${UPS_SID}.state"
-inject_interval="$(jq -r '.properties.smart_inject_interval.default // 20' "$SKILL_ROOT/config.json" 2>/dev/null || echo 20)"
+# [2026-12-03 B-2] inject_interval 已在上方单次 config jq 中取得（原为独立 jq 进程）
 case "$inject_interval" in ''|*[!0-9]*) inject_interval=20 ;; esac
 if [ "$inject_interval" != "0" ]; then
-  plan_mt="$(stat -c %Y "$plan" 2>/dev/null || echo 0)"
+  plan_mt="${_plan_mt_stat:-0}"   # [2026-12-03 B-2] 复用上方单次 stat 结果
   last_mt=""; last_rnd=0
-  [ -f "$inject_state" ] && { last_mt="$(sed -n '1p' "$inject_state" 2>/dev/null || true)"; last_rnd="$(sed -n '2p' "$inject_state" 2>/dev/null || true)"; }
+  # [2026-12-03 B-2] 两次 sed 子进程换为同一 fd 上两次内建 read（只取前两行，原口径逐字保留）
+  if [ -f "$inject_state" ]; then
+    {
+      IFS= read -r last_mt || true
+      IFS= read -r last_rnd || true
+    } < "$inject_state" 2>/dev/null
+  fi
   case "$last_rnd" in ''|*[!0-9]*) last_rnd=0 ;; esac
   last_rnd=$(( last_rnd + 1 ))
   if [ "$plan_mt" != "$last_mt" ]; then
@@ -315,7 +363,7 @@ fi
 rm -f "$tmpf"
 
 # ─── 会话级节流(仅 [plan-note];smart 注入走 CA-1 内容限频,变更触发+周期兜底)────
-interval="$(jq -r '.properties.prompt_note_interval.default // 10' "$SKILL_ROOT/config.json" 2>/dev/null || true)"
+# [2026-12-03 B-2] interval 已在上方单次 config jq 中取得（原为独立 jq 进程）
 case "$interval" in ''|*[!0-9]*|0) interval=10 ;; esac
 ups_state="/tmp/task-planner-ups-${UPS_SID}.state"
 
@@ -354,7 +402,7 @@ if [ "$n" -ge 1 ]; then  # [2026-11-04 R5 Rule 102.4] note 每 prompt 触发(与
   # [task-perf-opt Change #6] 同文件邻近行追豁免：D 类文案前增加邻近引用例外说明。
   # 邻近引用词检测：prompt 含「第 N 行 / 上一句 / 刚才那个 / 继续 / 接着」→ 归为 B 类（扩展）而非 D 类（新计划）。
   _near_ref=0
-  _ups_prompt_np="$(printf '%s' "$input" | jq -r '.prompt // .user_prompt // .message // empty' 2>/dev/null || true)"
+  _ups_prompt_np="$_UPS_PROMPT"   # [2026-12-03 B-2] 复用顶部单次 jq 解析结果
   if [ -n "$_ups_prompt_np" ]; then
     case "$_ups_prompt_np" in
       *第*[[:space:]]*[0-9]*[[:space:]]*行*|*上一句*|*上一行*|*刚才那个*|*刚才那句*|*继续*|*接着*|*下面那*|*那一行*) _near_ref=1 ;;
@@ -376,7 +424,7 @@ fi
 
 # ─── 并发冲突检测(Rule 23)────────────────────────────────────────────────
 conflict_msg=""
-SKILL_ROOT_FOR_CONFLICT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SKILL_ROOT_FOR_CONFLICT="$_SCRIPTS_DIR"
 bash "$SKILL_ROOT_FOR_CONFLICT/check-conflicts.sh" --runtime "$CWD" 2>/dev/null | grep -E '🔴|⚠️' | head -5 | while IFS= read -r line; do
   echo "$line"
 done > /tmp/task-planner-conflict-$$ 2>/dev/null
@@ -398,7 +446,16 @@ rm -f /tmp/task-planner-conflict-$$
 	#   3) 且含纠正词（错了/不对/还是不行/又错/方向性错误/完全错误/造谣/投毒）。
 	correction_msg=""
 	if [ -n "$plan_dir" ] && { [ -f "$plan_dir/plan-state.json" ] || [ -f "$plan_dir/.plan-attestation" ]; } && command -v jq >/dev/null 2>&1; then
-	  _corr_prompt="$(printf '%s' "$input" | jq -r '.prompt // .user_prompt // .message // empty' 2>/dev/null || true)"
+	  _corr_prompt="$_UPS_PROMPT"   # [2026-12-03 B-2] 复用顶部单次 jq 解析结果
+	  # [2026-12-03 task-gate-systemic-fix B-2] What: 纠正词前置短路——不含任一纠正词时
+	  #   下文第 3 步 _has_corr_word 必为 0，_is_correction 必为 0，置空以跳过整段元讨论/形态判定。
+	  # Why:  改前每轮都跑成对引号计数 awk、grep -E 形态匹配等多进程判定（实测 ~40ms/轮），
+	  #       而真实纠正 prompt 属少数；含词时原链逐字保留，登记/文案零改动。
+	  # 边界: 判据与下文第 3 步纠正词清单逐字一致（宁可多跑判定，绝不漏判）。
+	  case "$_corr_prompt" in
+	    *错了*|*不对*|*还是不行*|*又错*|*方向性错误*|*完全错误*|*造谣*|*投毒*) ;;
+	    *) _corr_prompt="" ;;
+	  esac
 	  _is_correction=0
 	  if [ -n "$_corr_prompt" ]; then
 	    # 1) 元讨论/引用排除（任一命中即不登记）

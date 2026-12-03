@@ -14,7 +14,8 @@
 set -u
 
 # 单一数值源：纪元+1 或授权新键只改这里，禁止脚本内再写死。
-PLAN_EPOCH_MAX=124
+PLAN_EPOCH_MAX=125
+# [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
 PLAN_CONFIG_KEY_COUNT=55
 
 # plan_epoch_window — 输出不含前导 `1-` 的正则备选体，覆盖 80..PLAN_EPOCH_MAX。

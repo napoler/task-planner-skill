@@ -65,7 +65,7 @@ description: 长文/连续创作连续性治理技能（小说/剧集长篇/长�
 
 ## 参考
 - 详细方法论：`skills/task-planner/references/longform-continuity-methodology.md`
-- 规则锚点：Rule 107、task-dispatch 22.4d、subagent_dispatch 模板序列/长文输入行、`templates/variant/longform-continuity-type.md`
+- 规则锚点：Rule 107、task-dispatch 22.4d、subagent_dispatch 模板序列/长文输入行、`skills/task-planner/templates/variant/longform-continuity-type.md`
 
 ## 交付前必要步骤（P0，Rule 120）
 

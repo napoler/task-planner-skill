@@ -3,6 +3,7 @@
 #
 # Usage:
 #   bash install.sh [--canonical <path>] [--tools claude,zcode,opencode,...] [--no-verify] [--no-backup] [--dry-run]
+#   bash install.sh --register-hooks zcode [--dry-run]   # 仅注册 ZCode hook（不跑安装流程）
 #
 # What it does:
 #   1. Pre-flight: checks git/bash availability
@@ -28,6 +29,8 @@ TOOLS_FILTER=""
 SKIP_BACKUP=0
 SKIP_VERIFY=0
 DRY_RUN=0
+REGISTER_HOOKS_TOOL=""
+TP_REGISTER_TMPDIR=""
 INSTALL_LOG=""
 
 # ─── Args ───────────────────────────────────────────────────────────────
@@ -38,13 +41,21 @@ while [ $# -gt 0 ]; do
     --no-verify) SKIP_VERIFY=1; shift ;;
     --no-backup) SKIP_BACKUP=1; shift ;;
     --dry-run) DRY_RUN=1; shift ;;
+    --register-hooks)
+      [ $# -ge 2 ] || { echo "ERROR: --register-hooks requires a tool name (zcode)" >&2; exit 2; }
+      REGISTER_HOOKS_TOOL="$2"; shift 2 ;;
     -h|--help)
-      sed -n '2,21p' "$0" | sed 's/^# \?//'
+      sed -n '2,22p' "$0" | sed 's/^# \?//'
       exit 0
       ;;
     *) echo "unknown arg: $1" >&2; exit 2 ;;
   esac
 done
+
+if [ -n "$REGISTER_HOOKS_TOOL" ] && [ "$REGISTER_HOOKS_TOOL" != "zcode" ]; then
+  echo "ERROR: unsupported --register-hooks tool: $REGISTER_HOOKS_TOOL (only zcode)" >&2
+  exit 2
+fi
 
 INSTALL_LOG="${INSTALL_LOG:-$TASK_PLANNER_ROOT/install.log}"
 mkdir -p "$(dirname "$INSTALL_LOG")"
@@ -52,6 +63,69 @@ exec > >(tee -a "$INSTALL_LOG") 2>&1
 
 log() { echo "[install $(date +%H:%M:%S)] $*"; }
 dry() { if [ "$DRY_RUN" -eq 1 ]; then echo "[dry-run] $*"; fi; }
+
+# [2026-12-03 task-gate-fix S15] What: 修复缺陷4：ZCode hook 注册此前人工维护、不在仓库（install.sh:193 旧注释），本命令按 config/hooks.zcode.json 唯一事实源写入；
+#   合并口径=所有权优先、matcher 无关：按 command 含 "/task-planner/scripts/" 判定本技能条目并整体删除（同 register-hooks-cj.ts:208-212 isTpHook），再追加契约条目；
+#   旧 PreToolUse（matcher 无 Bash）因此不会残留造成 Write/Edit 双触发；第三方条目原样保留，重复执行幂等。
+# Why: 避免整段覆盖 ~/.zcode/cli/config.json 冲掉插件条目；默认安装流程仍对该文件零读写。shell 只用 jq，不依赖 python/node。
+register_zcode_hooks() {
+  local contract="$TASK_PLANNER_ROOT/config/hooks.zcode.json"
+  local target="${HOME:?HOME 未设置，无法定位 ZCode 配置}/.zcode/cli/config.json"
+  local tmpdir expanded merged summary ts bak out
+  command -v jq >/dev/null 2>&1 || { log "ERROR: jq not found (register-hooks requires jq)"; exit 2; }
+  [ -f "$contract" ] || { log "ERROR: hook 契约不存在: $contract"; exit 2; }
+  [ -f "$target" ] || { log "ERROR: 目标文件不存在: $target（请先启动过 ZCode 或手工创建骨架，禁止凭空创建）"; exit 2; }
+  jq -e . "$target" >/dev/null 2>&1 || { log "ERROR: 目标文件非法 JSON: $target"; exit 2; }
+  jq -e '(.hooks|type)=="object" and (.hooks.events|type)=="object" and all(.hooks.events[]; type=="array")' "$target" >/dev/null 2>&1 \
+    || { log "ERROR: hooks.events 结构异常（须为对象，事件值须为数组）: $target"; exit 2; }
+  jq -e '(.events|type)=="object" and all(.events[]; type=="array")' "$contract" >/dev/null 2>&1 \
+    || { log "ERROR: 契约结构异常（events 须为对象，事件值须为数组）: $contract"; exit 2; }
+  tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/tp-register-hooks.XXXXXX")" || { log "ERROR: mktemp -d 失败"; exit 2; }
+  TP_REGISTER_TMPDIR="$tmpdir"; expanded="$tmpdir/contract.expanded.json"
+  merged="$tmpdir/merged.json"; summary="$tmpdir/summary.txt"
+  # [2026-12-03 修正] 占位展开根=部署位根（ZCode 运行时加载部署位；hook 指向源仓会脱离部署链）。
+  # Why: 首次真实写入暴露——canonical 展开把 command 写成源仓路径，verify 用部署位根对账必然假不符。
+  # 部署位根推导：注册命令在工具检测前早退（TOOL_STUB_ROOT 未初始化），自行检测 ~/.zcode/skills/task-planner。
+  local reg_root="$HOME/.zcode/skills/task-planner"
+  [ -d "$reg_root" ] || { reg_root="$TASK_PLANNER_ROOT"; log "WARN: 未检测到部署位 ~/.zcode/skills/task-planner，占位回落 canonical 根（仅测试环境预期）"; }
+  jq --arg root "$reg_root" '.events |= map_values(map(.hooks |= map(.command |= gsub("\\$\\{TASK_PLANNER_ROOT\\}"; $root))))' \
+    "$contract" > "$expanded" || { log "ERROR: 展开契约占位符失败: $contract"; exit 2; }
+  jq --slurpfile c "$expanded" '
+    def tp: contains("/task-planner/scripts/");
+    def is_tp_entry: any(.hooks[]?; ((.command // "") | tp));
+    reduce ($c[0].events | to_entries[]) as $ev (.;
+      .hooks.events[$ev.key] = (
+        [(.hooks.events[$ev.key] // [])[] | select(is_tp_entry | not)] + $ev.value
+      ))
+  ' "$target" > "$merged" || { log "ERROR: 合并 hook 失败: $target"; exit 2; }
+  jq -r --slurpfile c "$expanded" '
+    def tp: contains("/task-planner/scripts/");
+    def is_tp_entry: any(.hooks[]?; ((.command // "") | tp));
+    ($c[0].events | to_entries[]) as $ev
+    | (.hooks.events[$ev.key] // []) as $prior
+    | "\($ev.key): 保留第三方条目=\([$prior[] | select(is_tp_entry | not)] | length)"
+      + " 移除本技能hook=\([$prior[] | select(is_tp_entry) | .hooks[]? | select((.command // "") | tp)] | length)"
+      + " 新增条目=\($ev.value | length)"
+  ' "$target" > "$summary" || { log "ERROR: 生成变更摘要失败"; exit 2; }
+  log "register-hooks zcode: $target"
+  while IFS= read -r line; do log "  $line"; done < "$summary"
+  if [ "$DRY_RUN" -eq 1 ]; then log "dry-run: 仅预览，未写盘、未备份"; return 0; fi
+  ts="$(date +%Y%m%d%H%M%S)"; bak="$target.bak.$ts"
+  cp -p "$target" "$bak" || { log "ERROR: 备份失败: $bak"; exit 2; }
+  out="$(mktemp "${target}.tmp.XXXXXX")" || { log "ERROR: 临时文件创建失败"; exit 2; }
+  _mode="$(stat -c '%a' "$target" 2>/dev/null || stat -f '%Lp' "$target")" || { log "ERROR: 读取目标权限失败"; exit 2; }
+  chmod "$_mode" "$out" || { log "ERROR: 保持文件权限失败"; exit 2; }
+  cp "$merged" "$out" && mv -f "$out" "$target" || { log "ERROR: 原子替换失败: $target"; exit 2; }
+  log "备份: $bak"
+  log "提示: 请运行 TASK_PLANNER_ROOT=$TASK_PLANNER_ROOT bash $TASK_PLANNER_ROOT/lib/verify.sh 对账"
+}
+
+# --register-hooks 是独立命令：参数解析后即执行并退出，不进入 Phase 1-6（默认流程行为不变）。
+if [ -n "$REGISTER_HOOKS_TOOL" ]; then
+  trap 'rm -rf "$TP_REGISTER_TMPDIR"' EXIT
+  register_zcode_hooks
+  exit 0
+fi
 
 # ─── Pre-flight ─────────────────────────────────────────────────────────
 log "pre-flight checks"
@@ -190,7 +264,7 @@ fi
 
 # ─── Phase 5.5: Register hooks per tool ──────────────────────────────────
 # [2026-11-25 task-skill-deploy-fix] A3: 职责澄清。Claude 用 settings.local.json 显式注册（install.sh patch）；
-# ZCode 由 ~/.zcode/cli/config.json hooks.events 维护（用户/环境维护，install.sh 不自动改写全局 config）；
+# [2026-12-03 task-gate-fix S15] ZCode 由 ~/.zcode/cli/config.json hooks.events 维护；显式注册走 `install.sh --register-hooks zcode`（唯一事实源 config/hooks.zcode.json），默认流程仍不自动改写全局 config；
 # opencode/cursor/continue 走 SKILL.md frontmatter 声明，由平台运行时自动注册。
 log "Phase 5.5: register hooks for tools that need explicit config"
 for tool in "${TOOLS_DETECTED[@]}"; do
@@ -215,8 +289,8 @@ for tool in "${TOOLS_DETECTED[@]}"; do
       fi
       ;;
     zcode)
-      # [2026-11-25 task-skill-deploy-fix] A3: ZCode hooks 由 ~/.zcode/cli/config.json hooks.events 维护，
-      # install.sh 不自动改写用户全局 config；提示用户确认/注册。
+      # [2026-11-25 task-skill-deploy-fix] A3 / [2026-12-03 task-gate-fix S15] ZCode hooks 由 ~/.zcode/cli/config.json hooks.events 维护；
+      # 默认流程不自动改写用户全局 config；显式注册走 install.sh --register-hooks zcode [--dry-run]（契约 config/hooks.zcode.json）。
       log "  zcode: hooks 由 ~/.zcode/cli/config.json hooks.events 维护（用户/环境维护）"
       log "         install.sh 不自动改写全局 config；请确认 config.json 已注册 task-planner hooks"
       ;;

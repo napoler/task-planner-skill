@@ -23,17 +23,23 @@
 
 set -u
 
+# [2026-12-03 S23/C-2] What: 从 BASH_SOURCE 定位 lib/waiver-log.sh 供 rc=2 留痕；Why: 门可从任意 cwd 调用，账本库路径不能依赖 cwd（S21/S22 既有口径）。
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 PLAN_DIR="${1:-}"
 AG="[audit-gate]"
 
 # ── 入口与 rc2 分层 ──────────────────────────────────────────────
 if [ -z "$PLAN_DIR" ] || [ ! -d "$PLAN_DIR" ]; then
+  # [2026-12-03 S23/C-2] What: plan-dir 缺失/不存在时目录推导不出，跳过 rc=2 留痕；Why: 账本写入依赖可写目录，C-2 规定此情形只跳过不报错。
   echo "$AG WARN 判定器输入异常: plan-dir 缺失或不存在（fail-open rc2）" >&2
   exit 2
 fi
 PLAN_FILE="$PLAN_DIR/task_plan.md"
 PROG="$PLAN_DIR/progress.md"
 if [ ! -f "$PLAN_FILE" ]; then
+  # [2026-12-03 S23/C-2] What: rc=2 放行前追加 FAILOPEN 留痕（目录=入参 PLAN_DIR）；Why: 静默放行须可审计，CLI 子进程不改 shell 选项与既有判定语义/rc。
+  [ -f "$SCRIPT_DIR/lib/waiver-log.sh" ] && bash "$SCRIPT_DIR/lib/waiver-log.sh" record --plan-dir "$PLAN_DIR" --gate check-plan-audit-gate.sh --kind FAILOPEN --via "rc=2 task_plan.md 缺失" || true
   echo "$AG WARN 判定器输入异常: task_plan.md 缺失（fail-open rc2）" >&2
   exit 2
 fi
@@ -89,10 +95,14 @@ fi
 
 # ── 必审路径: progress.md 输入校验（缺失/不可读=rc2 fail-open; 存在但空=rc1 无留痕——R7 Q-2 分层）──
 if [ ! -e "$PROG" ]; then
+  # [2026-12-03 S23/C-2] What: rc=2 放行前追加 FAILOPEN 留痕（progress.md 缺失）；Why: 静默放行须可审计，CLI 子进程不改 shell 选项与既有判定语义/rc。
+  [ -f "$SCRIPT_DIR/lib/waiver-log.sh" ] && bash "$SCRIPT_DIR/lib/waiver-log.sh" record --plan-dir "$PLAN_DIR" --gate check-plan-audit-gate.sh --kind FAILOPEN --via "rc=2 progress.md 缺失" || true
   echo "$AG WARN 判定器输入异常: progress.md 缺失（fail-open rc2）" >&2
   exit 2
 fi
 if [ ! -r "$PROG" ]; then
+  # [2026-12-03 S23/C-2] What: rc=2 放行前追加 FAILOPEN 留痕（progress.md 不可读）；Why: 静默放行须可审计，CLI 子进程不改 shell 选项与既有判定语义/rc。
+  [ -f "$SCRIPT_DIR/lib/waiver-log.sh" ] && bash "$SCRIPT_DIR/lib/waiver-log.sh" record --plan-dir "$PLAN_DIR" --gate check-plan-audit-gate.sh --kind FAILOPEN --via "rc=2 progress.md 不可读" || true
   echo "$AG WARN 判定器输入异常: progress.md 不可读（fail-open rc2）" >&2
   exit 2
 fi
@@ -122,6 +132,8 @@ if [ -f "$PLAN_DIR/plan-state.json" ] && [ -f "$SHIM_SCRIPT_DIR/planctl.py" ]; t
       exit 1
       ;;
     *)
+      # [2026-12-03 S23/C-2] What: rc=2 放行前追加 FAILOPEN 留痕（JSON 审计判定输入异常）；Why: 静默放行须可审计，CLI 子进程不改 shell 选项与既有判定语义/rc。
+      [ -f "$SCRIPT_DIR/lib/waiver-log.sh" ] && bash "$SCRIPT_DIR/lib/waiver-log.sh" record --plan-dir "$PLAN_DIR" --gate check-plan-audit-gate.sh --kind FAILOPEN --via "rc=2 JSON 审计判定输入异常" || true
       echo "$AG WARN 判定器输入异常: JSON 审计判定输入异常: $_pc_reason" >&2
       exit 2
       ;;

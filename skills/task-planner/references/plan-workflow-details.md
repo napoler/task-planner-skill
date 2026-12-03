@@ -33,4 +33,5 @@
 - planctl-json-examples（语义段 JSON 示例）
 - planctl-four-piece（命令选择决策表/端到端示例/正反例/常见误用）
 - script-index（脚本发现性索引）
+- python-json-exec（执行期数据操作默认：JSON+Python recipes、脚本契约、高频包清单；触发：重复/结构化数据操作、批量文章 JSON、固定检查脚本时；关键词：JSON Python 脚本 原子写 高频包）
 - references-table（全量参考表）

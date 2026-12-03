@@ -92,8 +92,12 @@ else
 fi
 
 # ─── F4/F5/F6 ──────────────────────────────────────────────────────────
+# [2026-12-03 task-gate-fix-20261203-a/A-5/I8] F4 适用性跟随 F1 关键词判定：
+# requirements/goals/phases 无工程关键词且未显式声明时，F4 正确 SKIP+WARN 并记豁免账本。
+# 故所有「F4 硬门」夹具须在 requirements 写入工程关键词（如"接口对接"）回到工程面，
+# 断言语义与门脚本均不变——避免把口径变更误当回归，也不削弱任何断言强度。
 LOC="$SCRIPT_DIR/check-research-footing.sh:1"
-R4_1='{"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"history:abc:x"},{"claim":"c","source":"corpus:c:1"},{"claim":"d","source":"https://example.com/a"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}]}'
+R4_1='{"requirements":[{"text":"补齐接口对接"}],"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"history:abc:x"},{"claim":"c","source":"corpus:c:1"},{"claim":"d","source":"https://example.com/a"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}]}'
 PF="$ROOT/pf"; mkstate "$PF" "$R4_1"
 OUT="$(bash "$RF" "$PF" 2>&1)"; RC=$?
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F4'; then
@@ -102,7 +106,7 @@ else
   bad 05 "F4 未拦截网络配比不足（rc=$RC）"
 fi
 
-mkstate "$PF" '{"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"history:abc:x"},{"claim":"c","source":"corpus:c:1"},{"claim":"d","source":"https://example.com/a"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}],"evidence_faces":[{"id":"n1","face":"availability","target":"network","method":"probe-channel.sh","anchor":"rc=1;ts=2026-12-01T00:00:00Z;scope=global;out_sha=x","status":"UNREACHABLE"}]}'
+mkstate "$PF" '{"requirements":[{"text":"补齐接口对接"}],"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"history:abc:x"},{"claim":"c","source":"corpus:c:1"},{"claim":"d","source":"https://example.com/a"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}],"evidence_faces":[{"id":"n1","face":"availability","target":"network","method":"probe-channel.sh","anchor":"rc=1;ts=2026-12-01T00:00:00Z;scope=global;out_sha=x","status":"UNREACHABLE"}]}'
 OUT="$(bash "$RF" "$PF" 2>&1)"; RC=$?
 if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS F4'; then
   ok 06 "网络不可达 + 探针证据 → PASS F4（堵假称没网）"
@@ -191,7 +195,7 @@ else
 fi
 
 # ─── AS-13 伪造 UNREACHABLE（空壳无形状）→ 不得豁免 F4（审计 P1-4）───
-PF2="$ROOT/pf2"; mkstate "$PF2" '{"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"history:abc:x"},{"claim":"c","source":"corpus:c:1"},{"claim":"d","source":"https://example.com/a"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}],"evidence_faces":[{"id":"n1","face":"availability","target":"network","status":"UNREACHABLE"}]}'
+PF2="$ROOT/pf2"; mkstate "$PF2" '{"requirements":[{"text":"补齐接口对接"}],"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"history:abc:x"},{"claim":"c","source":"corpus:c:1"},{"claim":"d","source":"https://example.com/a"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}],"evidence_faces":[{"id":"n1","face":"availability","target":"network","status":"UNREACHABLE"}]}'
 OUT="$(bash "$RF" "$PF2" 2>&1)"; RC=$?
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F4'; then
   ok 13 "空壳 UNREACHABLE（无 probe 形状）→ 不豁免 F4"
@@ -229,7 +233,7 @@ else
 fi
 
 # ─── AS-16 数据量硬门：条目网络占比低但网络字节 ≥50% → PASS ───
-P10="$ROOT/p10"; mkstate "$P10" '{"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"local:y:2"},{"claim":"c","source":"local:z:3"},{"claim":"d","source":"https://e.com"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}]}'
+P10="$ROOT/p10"; mkstate "$P10" '{"requirements":[{"text":"补齐接口对接"}],"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"local:y:2"},{"claim":"c","source":"local:z:3"},{"claim":"d","source":"https://e.com"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}]}'
 printf '{"local":{"hits":1,"bytes":20,"ms":100},"history":{"hits":0,"bytes":0,"ms":0},"network":{"hits":1,"bytes":80,"ms":400},"corpus":{"hits":0,"bytes":0,"ms":0}}\n' > "$P10/research-volume.json"
 OUT="$(bash "$RF" "$P10" 2>&1)"; RC=$?
 if [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -q 'PASS F4: 网络数据量'; then
@@ -239,7 +243,7 @@ else
 fi
 
 # ─── AS-17 数据量硬门：条目网络占比高但网络字节 <50% → FAIL（数据量优先）───
-P11="$ROOT/p11"; mkstate "$P11" '{"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"https://e.com/1"},{"claim":"c","source":"https://e.com/2"},{"claim":"d","source":"https://e.com/3"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}]}'
+P11="$ROOT/p11"; mkstate "$P11" '{"requirements":[{"text":"补齐接口对接"}],"research":[{"claim":"a","source":"local:x:1"},{"claim":"b","source":"https://e.com/1"},{"claim":"c","source":"https://e.com/2"},{"claim":"d","source":"https://e.com/3"}],"resources":[{"id":"R1","locator":"'"$LOC"'"}]}'
 printf '{"local":{"hits":1,"bytes":90,"ms":100},"history":{"hits":0,"bytes":0,"ms":0},"network":{"hits":3,"bytes":10,"ms":400},"corpus":{"hits":0,"bytes":0,"ms":0}}\n' > "$P11/research-volume.json"
 OUT="$(bash "$RF" "$P11" 2>&1)"; RC=$?
 if [ "$RC" -eq 1 ] && printf '%s' "$OUT" | grep -q 'FAIL F4.*字节'; then

@@ -44,7 +44,7 @@ git worktree list
 路径不存在跳过。用户参数映射: "30 天阈值"→`--time-threshold 2592000`；"只看 X"→`--only 'X'`；"只扫 plans/"→传 `<root>/plans`；默认 7 天。报告必含实际生效阈值(§5)。
 
 ### 2. 提取元数据 [M]
-每个 `task_plan.md` 提取(grep/`scripts/extract-meta.sh`,>500 行派 `Explore`;多为 5-12KB 可 Read 头 100 行): `task_id`/`goal`(`## Goal` 首句)/`current_phase`/`next_step`/`phase_status_map`(`Status:`)/`last_update`(`git log -1 --format=%ct` 或 `stat -c %Y`)。
+每个 `task_plan.md` 提取(grep/`scripts/extract-meta.sh`,超阈派 `Explore`——阈值与判定式见 task-dispatch Rule 13.1，本处不重复数值；多为 5-12KB 可定向读头 100 行): `task_id`/`goal`(`## Goal` 首句)/`current_phase`/`next_step`/`phase_status_map`(`Status:`)/`last_update`(`git log -1 --format=%ct` 或 `stat -c %Y`)。
 
 ### 3. 判断完成度 [M]
 全部 complete→跳过(仅汇总)；含 in_progress→过期判定(可能慢)；含 pending→中断/未开始,过期判定(核心)；Goal/Next Step 缺失→`[corrupt]`。

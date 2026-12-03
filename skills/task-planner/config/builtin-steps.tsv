@@ -1,0 +1,25 @@
+# id	gate	group	title	evidence_kind	command_tmpl	note
+# gate: lock=attest前 | phase=每个Phase翻转前(phase-done) | final=check-complete终验前
+# evidence_kind: template_check | phase_action | git_sidecar | findings_marker | progress_marker | planctl_pass | command_rc | merged_back | index_listed | recall_final | align_final | cleanup_final | spec_final | lock_waived
+S0	lock	plan	开工前回顾用户原话	template_check	python3 <skill>/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir <plan-dir>	逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的
+B6	lock	plan	SP/OS 实际激活（具体步骤）	command_rc	python3 <skill>/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[sp-activate:brainstorming] artifact=<产物路径>"}' --plan-dir <plan-dir>	必须实际调用 Superpowers 或 OpenSpec 具体步骤并记录 [sp-activate:<brainstorming|writing-plans|openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] artifact=<非空产物路径>（或 [os-activate:...]）；仅探测/N/A 不通过
+B8	lock	plan	worktree核验或EXEMPT声明	command_rc	test -f <plan-dir>/.git-baseline.json -o "$(python3 -c \"import json;print(json.load(open('<plan-dir>/plan-state.json')).get('isolation',{}).get('merge_back',''))\")" = "EXEMPT"	实现类需worktree；明确豁免写EXEMPT
+B9	lock	plan	Git基线快照（首次写入前）	git_sidecar	bash <skill>/scripts/git-baseline.sh snapshot <plan-dir> --repo <repo-root>	B9证据读.git-baseline.json
+B12	lock	plan	SP/OS 技能承接收据（技能->产物）	findings_marker	echo "[sp-os-receipt] brainstorming -> docs/superpowers/specs/<name>.md" >> <plan-dir>/findings.md	必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过
+B13	lock	plan	Spec路由命中终判	route_receipt	bash <skill>/scripts/check-spec-route.sh --feature <需求特征> --no-dry-run --receipt-file <plan-dir>/route-receipts.jsonl	命中路由须有route-receipts.jsonl末行
+B14	lock	plan	根因/风险线索包或N/A	findings_marker	python3 <skill>/scripts/planctl.py add --section findings --item '{"id":"RF","text":"[rootcause-followup:N/A] 理由"}' --plan-dir <plan-dir>	修复类PASS+后续任务；非修复类N/A+理由
+B19	lock	plan	规范基线扫描	spec_scan	bash <skill>/scripts/check-spec-baseline.sh --scan <plan-dir>	spec-scan/.spec-baseline侧车
+
+R1	phase	phase	开工前回顾本Phase服务哪条原话	phase_action	python3 <skill>/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-<P>","phase":"<P>","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir <plan-dir>	重读user-session-log最新条目；偏离先纠正再开工
+B1	phase	phase	修改后验证留痕	progress_marker	# 在progress写 [recheck] 本阶段改动已验证/无改动N/A	无改动写[recheck:N/A]
+B10	phase	phase	Git修改后备份（S-unit/Phase）	git_sidecar	bash <skill>/scripts/git-baseline.sh checkpoint <plan-dir> --label <S-unit或Phase> --repo <repo-root>	侧车有checkpoint
+B11	phase	phase	Git差异分析与处置（unresolved=0）	git_sidecar	bash <skill>/scripts/git-baseline.sh diff <plan-dir> --repo <repo-root>	last_diff.unresolved=0
+
+B3	final	final	终验VC全部通过	planctl_pass	python3 <skill>/scripts/planctl.py gate <plan-dir>	全部VC pass
+B4	final	final	收尾回读对账	recall_final	# 在progress写 [recall-final:PASS] 并勾选B4/对应template_check	全量回读专档#1→最新
+B7	final	final	对齐核查	align_anchor	bash <skill>/scripts/check-complete.sh <plan-dir>	复用ALIGN-ANCHOR门
+B17	final	final	口径对齐	align_final	grep -nF '[align-final]' <plan-dir>/progress.md <plan-dir>/findings.md	[align-final:PASS]
+B18	final	final	垃圾清理（仅Skill说明MD旁注）	cleanup_final	grep -nF '[cleanup-final]' <plan-dir>/progress.md <plan-dir>/findings.md	[cleanup-final:PASS];代码注释不清理
+B5	final	final	Todo/索引终态	index_listed	bash <skill>/scripts/sync-todos.sh --index	INDEX列出本计划
+B16	final	final	合并回主分支+回归核验	merged_back	# isolation.merge_back 含 merged( 或 EXEMPT:理由	merge --no-ff+worktree清理+回归不增FAIL
+B19F	final	final	规范基线终验	spec_final	bash <skill>/scripts/check-spec-baseline.sh --final <plan-dir>	.spec-final.json PASS

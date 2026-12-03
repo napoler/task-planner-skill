@@ -1,0 +1,5 @@
+selftest-agent-coverage
+selftest-evidence-anchor
+selftest-git-commit
+selftest-locked-decisions
+selftest-template-json

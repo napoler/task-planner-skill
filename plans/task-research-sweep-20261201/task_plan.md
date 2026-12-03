@@ -3,6 +3,7 @@
 
 - task_id: `task-research-sweep-20261201`
 - 时间: created_at=2026-12-01T14:58:15Z / updated_at=2026-12-01T19:15:56Z
+template_ref: skills/task-planner/templates/json/mini-lite.template.json
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -84,51 +85,61 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-01T15:47:02Z
 - **Executor:** -
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 1: 环境与夹具(worktree/夹具仓)
 - **Status:** complete
 - **Started:** 2026-12-01T15:46:51Z
 - **Executor:** -
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 2: 一键兜底 sweep 工具
 - **Status:** complete
 - **Started:** 2026-12-01T15:46:53Z
 - **Executor:** -
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 3: 方法论层 L4.5+执行期强化
 - **Status:** complete
 - **Started:** 2026-12-01T15:46:54Z
 - **Executor:** -
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 4: 纪律层 97.8.8/97.9.4-97.9.6
 - **Status:** complete
 - **Started:** 2026-12-01T15:46:56Z
 - **Executor:** -
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 5: 机器门 A9/F4/F5/F6
 - **Status:** complete
 - **Started:** 2026-12-01T15:46:58Z
 - **Executor:** -
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 6: 关联面四点对齐
 - **Status:** complete
 - **Started:** 2026-12-01T15:46:59Z
 - **Executor:** -
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 7: selftest 与注册表
 - **Status:** complete
 - **Started:** 2026-12-01T15:47:01Z
 - **Executor:** -
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 9: 优化：F4 数据量硬门+时间校验 / F5 覆盖率口径
 - **Status:** complete
 - **Started:** 2026-12-01T16:55:50Z
 - **Executor:** -
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 10: 执行形态子代理化：brief/out + SKILL 强制段
 - **Status:** in_progress
 - **Started:** 2026-12-01T18:25:19Z
 - **Executor:** -
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |

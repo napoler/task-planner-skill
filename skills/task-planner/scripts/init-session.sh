@@ -747,6 +747,18 @@ PLAN_TIER="${3:-${TASK_PLAN_TIER:-}}"
 # S5: 区分「调用方显式指定档位」与「缺省/自动 mini」——仅用于 JSON 档位推导与模板同源判定。
 _TIER_EXPLICIT=0
 if [ -n "$PLAN_TIER" ]; then _TIER_EXPLICIT=1; fi
+# [2026-12-02 task-tpi-p0-fixes] 显式 tier 规范化：保留 l0-lite 一等档位，不静默映射 standard；未知值 WARN。
+if [ -n "$PLAN_TIER" ]; then
+    case "$PLAN_TIER" in
+      mini) PLAN_TIER="mini" ;;
+      l0-lite|l0|trivial) PLAN_TIER="l0-lite" ;;
+      standard|full) PLAN_TIER="standard" ;;
+      *)
+        echo "[init] WARN: 未知 PLAN_TIER='${PLAN_TIER}'，回落 standard（显式支持: mini|l0-lite|l0|trivial|standard|full）；请显式传入合法 tier" >&2
+        PLAN_TIER="standard"
+        ;;
+    esac
+fi
 # [2026-09-21 task-v086 S6] 复制源命中项目级自造模板=1 (frontmatter 插入判定用)
 PROJECT_TPL_USED=0
 # [2026-09-27 task-v091 S22 A-1] auto-tier 四条件判定（Rule 38.6；慢源 R16=忘传 tier 即落
@@ -844,9 +856,9 @@ echo "Initializing planning files for: $PROJECT_NAME"
 #   白名单/默认/default 同口径；JSON-first 保留（不得回退纯 MD 路由）。
 JSON_DIR="${BUILTIN_TEMPLATES}/json"
 JSON_TEMPLATE_ABS=""
-# 轻量档集合与下方 planctl init 的 _json_init_tier 判定保持同源（mini|l0|trivial → mini）
+# 轻量档集合与下方 planctl init 的 _json_init_tier 判定保持同源（mini|l0-lite|l0|trivial → 轻量档）
 _LIGHT_TIER=0
-case "${PLAN_TIER:-}" in mini|l0|trivial) _LIGHT_TIER=1 ;; esac
+case "${PLAN_TIER:-}" in mini|l0-lite|l0|trivial) _LIGHT_TIER=1 ;; esac
 # 通用 JSON 模板兼容两种落盘命名：canonical general.template.json 与早期 task_plan.template.json
 #（catalog to-json 首轮产物为后者，2026-11-25 实测同仓并存；两者都按 general 权威源消费）。
 _GENERAL_JSON=""
@@ -1009,16 +1021,31 @@ if [ "$PLAN_TIER" = "mini" ]; then
         echo "Template routing: task_plan.md <- variant/mini-lite-type.md (plan_tier: mini, Rule 38.2)"
     fi
 fi
+# [2026-12-02 task-tpi-p0-fixes] 显式 l0-lite 一等档位路由：优先 l0-lite 模板，不被项目模板存在性静默提升为 standard。
+# Why: 真实会话显式 l0-lite 被静默映射 standard/lane L2；l0-lite 是独立档位，不是 mini 的别名。
+# 正交语义: 已命中定制 variant 且非轻量 stub 时，显式 l0-lite 默认保持 l0-lite 模板以防 silent promotion；
+# 若用户显式给出 template_type 且该模板确为项目/定制意图，仍可沿用但必须 WARN 暴露冲突。
+if [ "$PLAN_TIER" = "l0-lite" ] || [ "$PLAN_TIER" = "l0" ] || [ "$PLAN_TIER" = "trivial" ]; then
+    _l0_tpl="variant/l0-lite-type.md"
+    if [ -n "$TEMPLATE_TYPE" ] && [ "$TASK_PLAN_SRC" != "task_plan.md" ] && [ "$_TEMPLATE_SELECTED" -eq 1 ]; then
+        # 显式模板选择：尊重用户意图，但若会导致 l0-lite 被提升为 standard/heavy 形态必须 WARN。
+        # 这里不改 PLAN_TIER；只暴露冲突，保持 tier 一等性。
+        echo "[init] WARN: 显式 PLAN_TIER=${PLAN_TIER} 与显式 template_type=${TEMPLATE_TYPE} 并存；保持 plan_tier=${PLAN_TIER} 不静默提升 standard，请确认模板/检查面是否匹配（task-tpi-p0-fixes 2026-12-02）" >&2
+    else
+        TASK_PLAN_SRC="$_l0_tpl"
+        echo "Template routing: task_plan.md <- $_l0_tpl (plan_tier: ${PLAN_TIER}, explicit l0-lite routing)"
+    fi
+fi
 # [2026-11-25 task-json-template P3] mini/L0/trivial 档 MD 极简 stub 不变；JSON 权威源补齐：
-# What: 轻量档（与 planctl init 同源判定）优先 mini-lite.template.json（0 checklist，勾选段可为空），
+# What: 轻量档（与 planctl init 同源判定）优先对应 lite JSON（l0-lite→l0-lite, 其余→mini-lite，0 checklist，勾选段可为空），
 #       general JSON 仅兜底；planctl init 因此仍写 template_ref/template_doc。
 # Why: 轻量档不能因「无复杂领域段」丢掉模板溯源字段，也不能把 standard 模板的勾选段强塞进 stub。
 #       实测 general(task_plan.template.json) 带 19 条 checklist，mini-lite 带 0 条——按 tier 选档。
 # [2026-11-26 task-spec-consumption-chain S5] 轻量档 JSON 强制改选单一化：
-# What: 仅当「未显式指定 template_type 且未命中项目级模板」时才把 JSON 权威源改选 mini-lite；
+# What: 仅当「未显式指定 template_type 且未命中项目级模板」时才把 JSON 权威源改选 lite 模板；
 #       显式 template_type（位置参/env TASK_TEMPLATE_TYPE/默认模板）或项目级模板命中且已有 JSON
 #       权威源时，轻量档沿用所选 JSON 模板（原强制覆盖只在这些场景被条件化，非 mini 档零影响）。
-#       已选类型无 JSON（legacy MD 模板）仍走原 mini-lite/general 兜底，旧链路不断档。
+#       已选类型无 JSON（legacy MD 模板）仍走原 lite/general 兜底，旧链路不断档。
 # Why: 事故形态 tier=standard + template_ref=mini-lite 的同源反向错配——轻量档无条件覆盖会吞掉
 #       显式 longform/writing 等模板的权威源，规范化勾选段与基线被清零。档位与模板必须同源。
 _S5_ALLOW_LIGHT_OVERRIDE=1
@@ -1026,10 +1053,17 @@ if { [ "$_TEMPLATE_SELECTED" -eq 1 ] || [ "$_PROJECT_TEMPLATE_SELECTED" -eq 1 ];
    && [ -n "$JSON_TEMPLATE_ABS" ]; then
     _S5_ALLOW_LIGHT_OVERRIDE=0
 fi
+_light_json_default="${JSON_DIR}/mini-lite.template.json"
+case "${PLAN_TIER:-}" in l0-lite|l0|trivial) _light_json_default="${JSON_DIR}/l0-lite.template.json" ;; esac
 if [ "$_LIGHT_TIER" = "1" ] && [ "$_S5_ALLOW_LIGHT_OVERRIDE" -eq 1 ]; then
-    if [ -f "${JSON_DIR}/mini-lite.template.json" ]; then
+    if [ -f "$_light_json_default" ]; then
+        if [ "$JSON_TEMPLATE_ABS" != "$_light_json_default" ]; then
+            echo "Template routing: 轻量档 JSON 权威源改选 $(basename "$_light_json_default" .template.json)（不继承 standard 勾选段, task-tpi-p0-fixes 2026-12-02）"
+        fi
+        JSON_TEMPLATE_ABS="$_light_json_default"
+    elif [ -f "${JSON_DIR}/mini-lite.template.json" ]; then
         if [ "$JSON_TEMPLATE_ABS" != "${JSON_DIR}/mini-lite.template.json" ]; then
-            echo "Template routing: 轻量档 JSON 权威源改选 mini-lite（不继承 standard 勾选段, task-json-template P3）"
+            echo "Template routing: 轻量档 JSON 权威源回落 mini-lite（缺少 l0-lite JSON, task-tpi-p0-fixes 2026-12-02）"
         fi
         JSON_TEMPLATE_ABS="${JSON_DIR}/mini-lite.template.json"
     elif [ -z "$JSON_TEMPLATE_ABS" ] && [ -n "$_GENERAL_JSON" ]; then
@@ -1217,21 +1251,106 @@ fi
 # 当前 git 状态判定（BASE=env TASK_LANE_BASE, 默认 HEAD；非 git 仓/判不定 → lane-detect 兜底 L1,
 # fail-safe 向重侧）。lane=执行通道, 与 plan_tier=模板轻重正交（两者并存写入计划头）。
 # 写入行 execution_lane: L0|L1|L2 供 check-complete.sh L0 门组消费（缺 L1 行=零行为变化）。
+# [2026-12-02 task-tpi-p0-fixes] scope/tier 优先：显式 l0-lite 或仓库外/零实现改动 scope 默认 L0；
+# 全仓脏状态仅作 fallback，且与 scope 判定冲突时 WARN，不得把其他会话脏文件算成本任务 L2。
+# [2026-12-03 I2] fallback 收窄：scope 文件列表可解析时只喂 scope 路径给 lane-detect（--paths），
+# 未声明 scope 仍按全仓（stderr 一行提示）；scope 外脏文件不再抬升本任务 lane。
 if [ -f "task_plan.md" ] && [ -f "${SCRIPT_DIR}/lane-detect.sh" ]; then
     # 2>/dev/null + || true: 判不定 rc=2（非 git 仓/BASE 无效）不得经 set -e 传播中断 init 主流程
     #（lane-detect 已兜底 stdout 输出 L1, 此处取不到合法值时同样兜底 L1——fail-safe 向重侧）
     # [M1/M5-fix 2026-10-14] TRIVIAL_CODE_TIER=1 时传 --trivial，使 lane-detect 统一判定面内
     # 可审计「代码文件改动可进 L0」的 trivial 例外（取代原 L640 覆写：lane-detect L1 → init-session 强制 L0
     # 的分离判定逻辑，使 Rule 38.7 禁令与 trivial 例外在同一判定点内显式调和）。
-    if [ "${TRIVIAL_CODE_TIER:-0}" = "1" ]; then
-        _lane="$(bash "${SCRIPT_DIR}/lane-detect.sh" --diff "${TASK_LANE_BASE:-HEAD}" --trivial 2>/dev/null)" || true
+    _lane_source="lane-detect"
+    _lane_scope_hint="${TASK_SCOPE_FILE_LIST:-}"
+    _lane_repo_outside=0
+    _lane_scope_has_impl=0
+    _lane_scope_has_files=0
+    # [2026-12-03 I2] 解析后的非空 scope 路径：既供 tier/仓库外判定，也供 fallback --paths 使用。
+    # What: 保留修剪后的路径而非丢弃；Why: 全仓 fallback 把 scope 外脏文件算进 L2（本单元修复点）。
+    _lane_scope_paths=()
+    if [ -n "$_lane_scope_hint" ]; then
+        _lane_scope_has_files=1
+        IFS=',' read -r -a _lane_scope_arr <<< "$_lane_scope_hint"
+        _repo_root_for_lane="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+        for _sf in "${_lane_scope_arr[@]}"; do
+            _sf="$(printf '%s' "$_sf" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+            [ -z "$_sf" ] && continue
+            _lane_scope_paths+=("$_sf")
+            case "$_sf" in
+                *.sh|*.ts|*.cjs|*.js|*.py|*.json|*.mjs|*.tsx|*.jsx|*.go|*.rs|*.java|*.c|*.cc|*.cpp|*.h|*.hpp)
+                    _lane_scope_has_impl=1 ;;
+            esac
+            case "$_sf" in
+                /*)
+                    case "$_sf" in
+                        "$_repo_root_for_lane"/*) : ;;
+                        *) _lane_repo_outside=1 ;;
+                    esac
+                    ;;
+            esac
+        done
+    fi
+    _lane_scope_zero_impl=0
+    if [ "$_lane_scope_has_files" -eq 1 ] && [ "$_lane_scope_has_impl" -eq 0 ]; then
+        _lane_scope_zero_impl=1
+    fi
+
+    _lane_scope_prefers_l0=0
+    case "${PLAN_TIER:-}" in l0-lite|l0|trivial) _lane_scope_prefers_l0=1 ;; esac
+    if [ "${TRIVIAL_CODE_TIER:-0}" = "1" ]; then _lane_scope_prefers_l0=1; fi
+    if [ "$_lane_repo_outside" -eq 1 ] || [ "$_lane_scope_zero_impl" -eq 1 ]; then _lane_scope_prefers_l0=1; fi
+
+    # fallback + scope/tier 优先决策。[2026-12-03 I2] scope 可解析时只按 scope 路径判定：
+    # What: lane-detect 加 --paths 限定脏状态统计面；Why: 原全仓 --diff HEAD 会把别的会话/任务的脏文件
+    # 算成本任务 L2。scope 未声明时保持原全仓调用（逐字不变），仅补一行 stderr 提示判定口径。
+    _lane_scope_paths_declared=0
+    if [ "${#_lane_scope_paths[@]}" -gt 0 ]; then
+        _lane_scope_paths_declared=1
+    fi
+    _lane_fallback=""
+    _lane_fallback_source="lane-detect-fallback"
+    if [ "$_lane_scope_paths_declared" -eq 1 ]; then
+        _lane_scope_arg="$(IFS=,; printf '%s' "${_lane_scope_paths[*]}")"
+        if [ "${TRIVIAL_CODE_TIER:-0}" = "1" ]; then
+            _lane_fallback="$(bash "${SCRIPT_DIR}/lane-detect.sh" --diff "${TASK_LANE_BASE:-HEAD}" --paths "$_lane_scope_arg" --trivial 2>/dev/null)" || true
+        else
+            _lane_fallback="$(bash "${SCRIPT_DIR}/lane-detect.sh" --diff "${TASK_LANE_BASE:-HEAD}" --paths "$_lane_scope_arg" 2>/dev/null)" || true
+        fi
+        _lane_fallback_source="lane-detect-scope-fallback"
     else
-        _lane="$(bash "${SCRIPT_DIR}/lane-detect.sh" --diff "${TASK_LANE_BASE:-HEAD}" 2>/dev/null)" || true
+        echo "[init] lane-detect scope 未声明：按全仓脏状态判定（--diff ${TASK_LANE_BASE:-HEAD}）；可用 TASK_SCOPE_FILE_LIST 声明 scope，避免他任务脏文件污染 lane" >&2
+        if [ "${TRIVIAL_CODE_TIER:-0}" = "1" ]; then
+            _lane_fallback="$(bash "${SCRIPT_DIR}/lane-detect.sh" --diff "${TASK_LANE_BASE:-HEAD}" --trivial 2>/dev/null)" || true
+        else
+            _lane_fallback="$(bash "${SCRIPT_DIR}/lane-detect.sh" --diff "${TASK_LANE_BASE:-HEAD}" 2>/dev/null)" || true
+        fi
+    fi
+    _lane_fallback="${_lane_fallback#execution_lane: }"; case "${_lane_fallback}" in L0|L1|L2) ;; *) _lane_fallback="L1" ;; esac
+
+    if [ "$_lane_scope_prefers_l0" -eq 1 ]; then
+        _lane="L0"
+        _lane_source="scope/tier"
+        if [ "$_lane_fallback" = "L2" ]; then
+            echo "[init] WARN: lane-detect 回退检测判定 L2，但本任务 scope/tier 更轻（tier=${PLAN_TIER:-unset}, repo_outside=${_lane_repo_outside}, zero_impl_scope=${_lane_scope_zero_impl}）；优先采用 L0，避免全仓其他会话脏文件污染 lane（task-tpi-p0-fixes 2026-12-02；I2 2026-12-03）" >&2
+            _lane_source="scope/tier-override-dirty-L2"
+        fi
+    else
+        _lane="$_lane_fallback"
+        _lane_source="$_lane_fallback_source"
+        # 兜底冲突：fallback 判 L2，但 scope 信号明确轻量（仓库外/零实现改动）时保留 L0 并 WARN。
+        # （显式 l0-lite 已在 prefers_l0 分支处理；此处覆盖非 l0-lite 但 scope 轻量的边界信号）
+        if [ "$_lane" = "L2" ] && { [ "$_lane_scope_zero_impl" -eq 1 ] || [ "$_lane_repo_outside" -eq 1 ]; }; then
+            echo "[init] WARN: lane-detect 回退检测判定 L2，但本任务 scope 更轻（repo_outside=${_lane_repo_outside}, zero_impl_scope=${_lane_scope_zero_impl}）；保留 L0，避免全仓其他会话脏文件污染 lane（task-tpi-p0-fixes 2026-12-02；I2 2026-12-03）" >&2
+            _lane="L0"
+            _lane_source="scope-override-after-dirty-fallback"
+        fi
     fi
     _lane="${_lane#execution_lane: }"; case "${_lane}" in L0|L1|L2) ;; *) _lane=L1 ;; esac
     # 2i 而非 1i: 保持文件首行语义不变（自造模板 frontmatter 插入落在首行, 既有 selftest
     # plan-tier PT-24/27 断言 head -1；lane 行居第 2 行不位移任何既有首行锚）
     grep -qE '^[[:space:]]*execution_lane:' "task_plan.md" 2>/dev/null || sed -i "2i execution_lane: ${_lane}" "task_plan.md"
+    echo "    [lane] execution_lane=${_lane} (source=${_lane_source})"
     # Why if 块式: set -e 下「[ ... ] && echo」尾链在 L1 时返回 1 会中断脚本（实测 selftest 回归）
     if [ "$_lane" = "L0" ]; then
         echo "    [lane] L0 微变更通道已激活（相关 selftest 子集+交付前 fresh 全量终验）"
@@ -1420,9 +1539,15 @@ fi
 if [ -f "$SCRIPT_DIR/planctl.py" ] && [ ! -f "plan-state.json" ]; then
     _json_init_tier="standard"
     case "${PLAN_TIER:-}" in
-      mini|l0|trivial) _json_init_tier="mini" ;;
-      standard|full)   _json_init_tier="standard" ;;
-      *) : ;;  # 未声明/未知值 → standard（planctl --tier 仅接受 standard|mini）
+      mini)                _json_init_tier="mini" ;;
+      l0-lite|l0|trivial)  _json_init_tier="l0-lite" ;;
+      standard|full)       _json_init_tier="standard" ;;
+      "")
+        : ;;  # 未声明 → standard（维持现有策略；auto-tier 可能已在上游设定 PLAN_TIER）
+      *)
+        echo "[init] WARN: 未知 PLAN_TIER='${PLAN_TIER}'，回落 standard（显式支持: mini|l0-lite|l0|trivial|standard|full）" >&2
+        _json_init_tier="standard"
+        ;;
     esac
     # [2026-11-26 task-spec-consumption-chain S5] 档位与模板同源（仅无显式 tier 时）：
     # What: 模板命中内容/创作类（与 check-spec-baseline.sh:19 CONTENT_TEMPLATES 同清单）或

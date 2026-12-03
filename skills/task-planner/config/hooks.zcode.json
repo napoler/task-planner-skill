@@ -1,0 +1,65 @@
+{
+  "$comment": "2026-12-03 S14/task-gate-fix-20261203-b：ZCode 四类 hook 事件期望形态的唯一事实源，结构同构于 ~/.zcode/cli/config.json 的 hooks.events；对账方 = install.sh --register-hooks（注册时按实际安装根展开占位符）与 lib/verify.sh（校验已注册事件与本表一致）。占位约定：command 一律写成 bash ${TASK_PLANNER_ROOT}/scripts/<脚本名>，仓库内禁止固化部署位绝对路径。目标态相对线上注册的差异：PreToolUse matcher 多 Bash（缺陷3 修复；Bash 于 S15 安装命令达标后写入）；statusMessage/timeout 照抄线上。用户 2026-12-03 裁决不做 Stop 阻断，故本表不含 Stop 事件。",
+  "events": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${TASK_PLANNER_ROOT}/scripts/zcode-sessionstart.sh",
+            "enabled": true,
+            "statusMessage": "[task-planner] 检查计划哨兵...",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "bash ${TASK_PLANNER_ROOT}/scripts/zcode-sp-inject.sh",
+            "enabled": true,
+            "statusMessage": "[sp-os] 注入 using-superpowers 技能入口...",
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|Bash|Agent|CreateWorkflow|AmendWorkflow|SaveWorkflow|EvalWorkflowSnippet",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${TASK_PLANNER_ROOT}/scripts/zcode-pretooluse.sh",
+            "enabled": true,
+            "statusMessage": "[task-planner] 计划范围检查...",
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${TASK_PLANNER_ROOT}/scripts/zcode-posttooluse.sh",
+            "enabled": true,
+            "statusMessage": "[task-planner] 计划/Todo 同步检查...",
+            "timeout": 8
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash ${TASK_PLANNER_ROOT}/scripts/zcode-userpromptsubmit.sh",
+            "enabled": true,
+            "statusMessage": "[task-planner] 新指令计划影响提示...",
+            "timeout": 8
+          }
+        ]
+      }
+    ]
+  }
+}

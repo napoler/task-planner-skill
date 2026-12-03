@@ -7,9 +7,20 @@
 # （原行为=不读 stdin、init 无条件写全局 <CWD>/.plan-required 致跨会话互写竞态 B1-B4；现改为会话私有 side 哨兵）。
 # [2026-09-10 task-path-identity] 现象=L10 内嵌 node 绝对路径字面量,部署/迁移即坏;根因=硬编码 /home 拼写而非派生;修法=INIT_CJS 改 BASH_SOURCE 派生(对齐本文件 set-active-plan 调用既有范式),废除脚本内最后处路径字面量。
 input="$(cat 2>/dev/null || true)"
-sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'a-zA-Z0-9' | head -c 40)"
+# [2026-12-03 task-gate-systemic-fix B-2] What: 一次 jq 取 sid 后纯 bash 剥非字母数字取前 40；
+# Why: 原 tr+head 两次 fork 在 SessionStart 热路径上属可省开销，结果与 canon 逐字节一致。
+sid_raw="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null)"
+sid=""
+for (( _si = 0; _si < ${#sid_raw}; _si++ )); do
+  _sc="${sid_raw:_si:1}"
+  case "$_sc" in
+    [a-zA-Z0-9]) sid+="$_sc"; [ "${#sid}" -ge 40 ] && break ;;
+  esac
+done
 # [2026-09-10 task-path-identity] 原=内嵌绝对路径(部署迁移即坏);改 BASH_SOURCE 派生(对齐本文件既有范式)
-INIT_CJS="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/task-plan-init.cjs"
+# [2026-12-03 B-2] 脚本根只解析一次；下文恢复库/哨兵 gc/恢复注入共用，避免重复 dirname+cd+pwd。
+_SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+INIT_CJS="$_SCRIPTS_DIR/task-plan-init.cjs"
 out="$(TASK_PLANNER_SID="$sid" node "$INIT_CJS" 2>/dev/null)"
 rc=$?
 
@@ -17,7 +28,6 @@ rc=$?
 # Why: 本 hook 每次上下文压缩后触发，但旧逻辑只注入 init cjs 文案 + INDEX.md 未完成任务，从不叫会话重读手头计划；
 #       压缩后 SKILL.md 正文已不在上下文，「先读计划」文字规则失效（实证：某会话压缩后 6 分钟未读计划专档并误删既有设定事实）。
 # 边界: 无在途计划 / 库缺失 / 执行失败 → 完全维持现状路径（cjs stdout + 既有 task-resume），逐字节不变；hook 仍 exit 0。
-_SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 RECOVERY_LIB="$_SCRIPTS_DIR/lib/plan-recovery.sh"   # 仅用于 inflight 会话定位（在途判定），非核心数据获取
 # [2026-11-25 task-planctl-recover] 压缩恢复的核心数据获取收口到 planctl 权威脚本：
 #   下面两个变量=「压缩后注入哪些核心数据」的唯一定义处。升级数据面只改这里 + planctl.py 的 cmd_recover，
@@ -27,25 +37,37 @@ RECOVERY_LIB="$_SCRIPTS_DIR/lib/plan-recovery.sh"   # 仅用于 inflight 会话�
 #   --max-lines 只限任务状态块，技能正文不受限。
 PLANCTL_PY="$_SCRIPTS_DIR/planctl.py"
 RECOVER_FIELDS="skill_contract,requirements,goal,phase,recent_actions,next_step,decisions,mustkeep,git_baseline"
+# [2026-12-03 task-gate-systemic-fix B-2] What: 项目根向上扫描只做一次，恢复库/收尾兜底/stage2 探针共用。
+# Why:  原实现同一段 ≤10 层扫描在恢复库与 carryover 段各跑一遍（每层一次 cd+pwd fork）。
+#       判定口径不变：仍从 $PWD 向上按 -d plans/ 命中，最多 10 层。
+scan_dir="$PWD"
+scan_i=0
+scan_root=""
+while [ "$scan_i" -lt 10 ]; do
+  if [ -d "$scan_dir/plans" ]; then scan_root="$scan_dir"; break; fi
+  next_dir="$(cd "$scan_dir/.." 2>/dev/null && pwd)" || break
+  [ "$next_dir" = "$scan_dir" ] && break
+  scan_dir="$next_dir"
+  scan_i=$((scan_i + 1))
+done
 recovery_plan=""
-if [ -f "$RECOVERY_LIB" ]; then
-  # 项目根解析口径对齐 task-plan-init.cjs / plan-created.cjs（从 $PWD 向上最多 10 层找 plans/）
-  scan_dir="$PWD"
-  scan_i=0
-  scan_root=""
-  while [ "$scan_i" -lt 10 ]; do
-    if [ -d "$scan_dir/plans" ]; then scan_root="$scan_dir"; break; fi
-    next_dir="$(cd "$scan_dir/.." 2>/dev/null && pwd)" || break
-    [ "$next_dir" = "$scan_dir" ] && break
-    scan_dir="$next_dir"
-    scan_i=$((scan_i + 1))
-  done
-  if [ -n "$scan_root" ]; then
+if [ -f "$RECOVERY_LIB" ] && [ -n "$scan_root" ]; then
+  # [2026-12-03 B-2] O(1) 指针前置：plan-recovery.sh inflight 首判即 [ -f <sidkey>.active_plan ]，
+  #   指针文件不存在时调用它必然 rc=1；先做同路径纯文件系统判定可省一次 bash 子脚本孵化。
+  #   sidkey canon 与 inflight 完全一致：剥非字母数字取前 40、再剥开头 sess。
+  _sidkey="$sid"
+  case "$_sidkey" in sess*) _sidkey="${_sidkey#sess}" ;; esac
+  _side_ptr="$scan_root/plans/.active_plan_side/${_sidkey}.active_plan"
+  if [ -f "$_side_ptr" ]; then
     # inflight 只认本会话 side 指针：不看 mtime/TTL、不做「最近改动计划」兜底（避免别的会话的计划串进来）
     claim="$(bash "$RECOVERY_LIB" inflight "$scan_root" "$sid" 2>/dev/null)" || claim=""
     if [ -n "$claim" ]; then
       # 核心数据从 planctl 权威源读；python3 缺失/执行失败 → fail-open 维持现状路径
-      recovered="$(python3 "$PLANCTL_PY" recover --plan-dir "$claim" --fields "$RECOVER_FIELDS" --max-lines 150 2>/dev/null)" && recovery_plan="$claim" || recovery_plan=""
+      # [2026-12-03 B-2] What: 两处只读恢复调用加 -S（跳过 site 初始化）。
+      # Why:  实测 planctl.py 单次解释器启动 ~0.63s，其中 site 初始化 ~0.25s；
+      #       recover/recover-skill 均纯标准库路径，改前后 stdout 逐字节相同（本地双次 sha256 对照）。
+      # 边界: 仅本 hook 的只读恢复调用使用；写路径的 planctl 调用一律不碰，避免可选 jsonschema 环境差异。
+      recovered="$(python3 -S "$PLANCTL_PY" recover --plan-dir "$claim" --fields "$RECOVER_FIELDS" --max-lines 150 2>/dev/null)" && recovery_plan="$claim" || recovery_plan=""
       if [ -n "$recovery_plan" ] && [ -n "$recovered" ]; then
         out="$recovered"
       else
@@ -67,13 +89,8 @@ fi
 _carryover_note=""        # 第二段：主分支补提交说明
 _carryover_note_snap=""   # 第一段：wip 临时分支留档说明
 if command -v git >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
-  _co_dir="$PWD"; _co_root=""; _co_i=0
-  while [ "$_co_i" -lt 10 ]; do
-    if [ -d "$_co_dir/plans" ]; then _co_root="$_co_dir"; break; fi
-    _co_next="$(cd "$_co_dir/.." 2>/dev/null && pwd)" || break
-    [ "$_co_next" = "$_co_dir" ] && break
-    _co_dir="$_co_next"; _co_i=$(( _co_i + 1 ))
-  done
+  # [2026-12-03 B-2] 复用上文已算出的 scan_root（同一 ≤10 层 plans/ 口径），不再重复 fork cd/pwd。
+  _co_root="$scan_root"
   # ── 第一段（无条件）：脏树 → wip 临时分支零侵入快照；timeout 3 秒 ──
   if [ -n "$_co_root" ] && [ -f "$_SCRIPTS_DIR/git-baseline.sh" ]; then
     _co_dirty_any="$(git -C "$_co_root" status --porcelain -uall 2>/dev/null | wc -l | tr -d ' ')"
@@ -167,7 +184,7 @@ if [ -f "$idx" ]; then
       out="${out}
 [task-resume] 📋 检测到 ${n} 个未完成任务(plans/INDEX.md 待处理区):
 ${pending}
-开场时向用户提议是否继续;未经用户确认勿自动执行。"
+如需继续某项：调用 Skill('plan-resume')；开场默认继续本会话当前指令，不默认等待用户确认。"
     fi
     fi
   fi
@@ -177,7 +194,7 @@ ${pending}
   #       或空壳计划（指针存在但无 task_plan.md）时技能正文完全不注入，实证测试会话压缩后只剩开场白。
   # 边界: python3 缺失/执行失败 → fail-open（保留现状开场白，不阻塞会话）；有在途计划时 cmd_recover
   #       已内联技能正文且跳过本分支，不会重复注入。
-  skill_pkg="$(python3 "$PLANCTL_PY" recover-skill 2>/dev/null)" || skill_pkg=""
+  skill_pkg="$(python3 -S "$PLANCTL_PY" recover-skill 2>/dev/null)" || skill_pkg=""   # [2026-12-03 B-2] 同上 -S，输出逐字节一致
   if [ -n "$skill_pkg" ]; then
     out="${out}
 ${skill_pkg}"
@@ -188,13 +205,20 @@ fi
 # [2026-09-10 active-plan-race] 顺带清扫过期会话指针(.active_plan_side/ mtime>24h,会话残留)
 # fail-open: 失败静默,不阻塞会话启动
 # [2026-09-10 task-planrequired-race] gc stdout 原混入 hook stdout 破坏「单行 JSON」契约(ZCode 严格校验,既有缺陷)→ 1>/dev/null 抑出,stderr 保留
-bash "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/set-active-plan.sh" gc 1>/dev/null 2>/dev/null || true
+# [2026-12-03 B-2] 无本地 plans/ 时 gc 对 $PWD/plans 下的三类文件必然空操作，省一次子脚本孵化
+if [ -d "$PWD/plans" ]; then
+  bash "$_SCRIPTS_DIR/set-active-plan.sh" gc 1>/dev/null 2>/dev/null || true
+fi
 
 # [2026-11-27 task-boundary-advance-20261127 Rule 119] stage2-pending 只读探针
 # [stage-advance] marker: SessionStart probe — 只读注入, 不建计划/不切分支/不改状态
 # What: 扫描 plans 根 .tags-index.json 的 followup-of:* 未消费 tag（tag 在且对应 plans/<rc-id>/plan-state.json 不存在）
 #       → 注入 [stage2-pending] 提示块。多候选全列；损坏/异常→静默；无 pending→完全静默。
 # Why:  Comet resume-probe 蒸馏——只读探针纪律：不建计划/不跨分支/只输出文本，歧义不猜。
+# [2026-12-03 B-2] O(1) 索引前置：探针内的首个判据即 plans/.tags-index.json 存在；
+#   缺失时 Python 必然空输出，前置 [ -f ] 可省一次完整解释器启动（实测 ~90ms/次）。
+_stage2_probe_out=""
+if [ -n "$scan_root" ] && [ -f "$scan_root/plans/.tags-index.json" ]; then
 _stage2_probe_out="$(
   python3 - "$PWD" <<'PYPROBE' 2>/dev/null || true
 import json, os, sys
@@ -243,6 +267,7 @@ for task_id, rc_id in sorted(set(pending)):
 print('\n'.join(lines))
 PYPROBE
 )"
+fi
 if [ -n "$_stage2_probe_out" ]; then
   out="${out}
 ${_stage2_probe_out}"

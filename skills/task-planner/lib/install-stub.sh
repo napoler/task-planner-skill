@@ -74,6 +74,7 @@ DELIVERY_BLOCK='## 交付前必要步骤（Rule 120 + Rule 124）
 2. [M] **降复杂度精简（Rule 124 / lean-refine）**：任务大体完成后、`check-complete.sh` 前执行；产出 `<plan-dir>/lean-refine-report.md` + E1 行为输出 / E2 接口面 / E3 引用完整性；纯文档/单行修复登记 `SKIP:<理由>`，禁口头跳过。
 3. [M] 验证实跑：`bash scripts/check-complete.sh` + VC 逐条复验；失败即修禁 skip。
 4. [M] 收口登记：progress 证据行 + 遗留项 + `sync-todos.sh --index`。
+5. [M] **回合收尾纪律（Rule 125）**：回合不得以“接下来/下一步/我将……”文字收尾；任务未达终态时必须在本回合执行 task_plan.md 顶部 `▶ 现在做` 的命令后再收尾；计划模式完成计划必须调用 ExitPlanMode。
 > 细则：`${TASK_PLANNER_ROOT}/references/skill-step-baseline.md`；精简技能：`${TASK_PLANNER_ROOT}/../lean-refine/SKILL.md`。'
 
 # Per-tool SKILL.md frontmatter template generator
@@ -96,7 +97,7 @@ generate_stub_skill_md() {
 name: task-planner
 description: 任务规划与进度追踪 | 计划文档 ↔ 原生 Todo 双向同步 | 漂移检测 | 冲突分析
 model: opus
-allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, TaskCreate, TaskUpdate, TaskList, TaskGet"
+allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, AskUserQuestion, TaskCreate, TaskUpdate, TaskList, TaskGet"
 user-invocable: true
 ---
 
@@ -147,42 +148,30 @@ STUB_SKILL_EOF
     zcode-frontmatter)
       # [2026-11-25 task-skill-deploy-fix] What: FALLBACK 改为部署位 stub_dir（同 claude-settings 分支）。
       # Why: 未设 TASK_PLANNER_ROOT 时 fallback 到部署位绝对路径，不回落 canonical 源码。
+      # [2026-12-03 task-gate-fix-b B-7] What: 删除 ZCode 薄壳 frontmatter 的 hooks 块，正文声明
+      #   config/hooks.zcode.json 为 hook 唯一事实源，并把「一致性对齐核查」改为带斜杠锚。
+      # Why: ZCode 平台只从 cli/config.json（由 install.sh --register-hooks zcode 写入）读取 hook，
+      #   SKILL frontmatter 的 Stop 从未生效；且 check-complete.sh:2570 STEP-BASELINE GATE 精确 grep
+      #   「一致性/对齐核查」，旧薄壳无斜杠导致部署形态必失败。其它工具位模板不动。
+      # [2026-12-03 S19 纠偏] What: 内容引用行改为「终验强制对齐核查留痕（一致性/对齐核查）」。
+      # Why: 原句「终验一致性/对齐核查留痕」丢了 ALIGN-ANCHOR A3 字面锚「终验强制对齐」（:2509）；
+      #   只补斜杠锚会让部署形态在 ALIGN-ANCHOR 必失败。新句一句含三锚（A3 + STEP-BASELINE + A4）两门同过。
       local FALLBACK="$stub_dir"
       cat > "$out_path" <<STUB_SKILL_EOF
 ---
 name: task-planner
 agent: executor
 description: Use when planning, decomposing, or organizing multi-step projects or research tasks expected to require more than 5 tool calls. Also use when resuming work after /clear.
-allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, TodoWrite, TaskCreate, TaskUpdate, TaskList, TaskGet"
+allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, AskUserQuestion, TodoWrite, TaskCreate, TaskUpdate, TaskList, TaskGet"
 user-invocable: true
-hooks:
-- type: command
-  name: SessionStart
-  command: "bash \${TASK_PLANNER_ROOT:-${FALLBACK}}/scripts/task-plan-init.cjs"
-  statusMessage: "Checking task plan status..."
-- type: command
-  name: PreToolUse
-  matcher: "Write|Edit"
-  command: "bash \${TASK_PLANNER_ROOT:-${FALLBACK}}/scripts/check-scope.sh"
-  block_on_nonzero: true
-- type: command
-  name: PostToolUse
-  command: "bash \${TASK_PLANNER_ROOT:-${FALLBACK}}/scripts/check-doc-sync.sh"
-  statusMessage: "[task-planner] 计划/Todo 同步检查..."
-- type: command
-  name: UserPromptSubmit
-  command: "bash \${TASK_PLANNER_ROOT:-${FALLBACK}}/scripts/zcode-userpromptsubmit.sh"
-  statusMessage: "[task-planner] 新指令计划影响提示..."
-- type: command
-  name: Stop
-  command: "SD=\"\${TASK_PLANNER_ROOT:-${FALLBACK}}/scripts\"; powershell.exe -NoProfile -ExecutionPolicy Bypass -File \"\$SD/check-complete.ps1\" 2>/dev/null || sh \"\$SD/check-complete.sh\""
 model: opus
 ---
 
 # task-planner — ZCode 适配薄壳
 
+> ZCode 的 hook 注册以 config/hooks.zcode.json 为唯一事实源（install.sh --register-hooks zcode 写入；SKILL frontmatter 不是 ZCode 的 hook 来源）。
 > Canonical source: \`\${TASK_PLANNER_ROOT:-${FALLBACK}}\`。
-> 本薄壳只声明 ZCode 平台特定的 hook 配置（通过 SKILL.md frontmatter）。
+> 本薄壳只声明路径解析契约与交付前必要步骤基线；hook 注册见上方事实源说明。
 
 ${TOP0_BLOCK}
 ${METHOD_BLOCK}
@@ -190,7 +179,7 @@ ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 
 ## 内容引用
-修改完成后强制对齐：逐项核对关联面四族+部署位+引用面，终验强制对齐核查留痕（对齐核查）。
+修改完成后强制对齐：逐项核对关联面四族+部署位+引用面，终验强制对齐核查留痕（一致性/对齐核查）。
 
 | 资源 | 路径 |
 |------|------|
@@ -211,7 +200,7 @@ STUB_SKILL_EOF
 name: task-planner
 agent: executor
 description: Use when planning, decomposing, or organizing multi-step projects or research tasks expected to require more than 5 tool calls. Also use when resuming work after /clear.
-allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, TodoWrite, TaskCreate, TaskUpdate, TaskList, TaskGet"
+allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, AskUserQuestion, TodoWrite, TaskCreate, TaskUpdate, TaskList, TaskGet"
 user-invocable: true
 hooks:
 - type: command
