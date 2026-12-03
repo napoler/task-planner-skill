@@ -560,6 +560,49 @@ def case_render_placeholders_and_legacy(root: Path) -> None:
     ok(run_plan(plan, "render"), "legacy render")
 
 
+def case_get_projection_fields_format(root: Path) -> None:
+    """get --fields/--format: 数组段投影/单条投影/lines+tsv/兼容性/错误处理。"""
+    plan = new_plan(root, "t-proj")
+    ok(run_plan(plan, "add", "--section", "s_units", "--json",
+                '{"id":"S1","phase":"P1","name":"first","status":"done","executor":"executor"}'), "add S1")
+    ok(run_plan(plan, "add", "--section", "s_units", "--json",
+                '{"id":"S2","phase":"P1","name":"second","status":"pending"}'), "add S2")
+    ok(run_plan(plan, "add", "--section", "vcs", "--json",
+                '{"id":"VC1","criterion":"c1","status":"pass"}'), "add VC1")
+
+    # 向后兼容：无 --fields/--format 时返回完整数组 JSON
+    full = out_json(ok(run_plan(plan, "get", "--section", "s_units"), "get full"))
+    assert isinstance(full, list) and [x["id"] for x in full] == ["S1", "S2"]
+
+    # 数组段投影：json
+    proj = out_json(ok(run_plan(plan, "get", "--section", "s_units", "--fields", "id,status", "--format", "json"), "proj json"))
+    assert proj == [{"id": "S1", "status": "done"}, {"id": "S2", "status": "pending"}]
+
+    # 单条目投影：保持单对象语义
+    one = out_json(ok(run_plan(plan, "get", "--section", "s_units", "--id", "S1", "--fields", "id,name", "--format", "json"), "proj one"))
+    assert one == {"id": "S1", "name": "first"}
+
+    # lines：单字段一行一值（覆盖用户原始痛点）
+    lines = ok(run_plan(plan, "get", "--section", "s_units", "--fields", "id", "--format", "lines"), "lines").stdout.strip().splitlines()
+    assert lines == ["S1", "S2"]
+
+    # tsv：表头 + tab 分隔
+    tsv = ok(run_plan(plan, "get", "--section", "vcs", "--fields", "id,status", "--format", "tsv"), "tsv").stdout.rstrip("\n").splitlines()
+    assert tsv == ["id\tstatus", "VC1\tpass"]
+
+    # 缺失字段稳定输出 null（json）/空串（lines/tsv 单元格）
+    miss = out_json(ok(run_plan(plan, "get", "--section", "s_units", "--fields", "id,nonexistent", "--format", "json"), "missing"))
+    assert miss[0]["id"] == "S1" and miss[0]["nonexistent"] is None
+
+    # 错误：format lines/tsv 无 fields
+    bad = run_plan(plan, "get", "--section", "s_units", "--format", "lines")
+    assert bad.returncode != 0
+    assert "需配合 --fields" in (bad.stderr + bad.stdout)
+
+    # 错误：未知 format 被 argparse 拒绝
+    bad_fmt = run_plan(plan, "get", "--section", "s_units", "--fields", "id", "--format", "csv")
+    assert bad_fmt.returncode != 0
+
 CASES: tuple[tuple[str, Callable[[Path], None]], ...] = (
     ("init_get_roundtrip", case_init_get),
     ("crud_set_add_update_delete", case_crud),
@@ -584,6 +627,8 @@ CASES: tuple[tuple[str, Callable[[Path], None]], ...] = (
     # [2026-11-22 task-jsonderive-deploy-20261122] render 全链 / 空段占位 / legacy 兼容回归。
     ("render_full_semantics", case_render_full_semantics),
     ("render_placeholders_and_legacy", case_render_placeholders_and_legacy),
+    # [2026-12-02 task-planctl-query-coverage-20261202] get --fields/--format 通用投影（禁手写 python 解析 plan-state）。
+    ("get_projection_fields_format", case_get_projection_fields_format),
 )
 
 
