@@ -2,15 +2,15 @@
 # Progress: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-03T06:17:45Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-03T06:17:52Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
 | P2 | complete |  |
-| P3 | in_progress |  |
-| P4 | pending |  |
+| P3 | complete |  |
+| P4 | in_progress |  |
 | P5 | pending |  |
 | P6 | pending |  |
 
@@ -61,7 +61,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 接线测试（条 13）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-03T06:17:44Z
 - **R 锚定**：R2
 - Actions taken:
@@ -76,11 +76,12 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 4: 止血收口（主进程：合并、全量回归、部署五位、运行时口径复测）
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-03T06:17:51Z
 - **R 锚定**：R3
 - Actions taken:
   - P4 部署与对账完成：install 五位部署；契约对账门现场拦截两类真实不符（verify 占位根用 canonical→修正为部署位根；register 占位根同理→修正）——对账门按设计工作；install --register-hooks zcode 执行(授权③)：线上 PreToolUse matcher 含 Bash、command 全部指向部署位、无 Stop；verify 40 pass / 1 fail(该项=doc-sync 判本计划簿记 STALE, 环境态非代码缺陷, 本条即刷新)
+  - 开工前回顾：P4 服务原话#2（一次性挖出全部重大设计缺陷并解决不停表面）与#5 批准计划；[recheck] P4 产出已随单元回执与回归证据落档（tmp/p3-full-regression*.log、verify-final2.log 41/0）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
