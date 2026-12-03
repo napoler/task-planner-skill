@@ -2,12 +2,15 @@
 # Task Plan: task-research-channels-20261126
 
 - task_id: `task-research-channels-20261126`
-- 时间: created_at=2026-11-26T01:01:08Z / updated_at=2026-11-26T09:30:13Z
+- 时间: created_at=2026-11-26T01:01:08Z / updated_at=2026-12-03T20:39:54Z
+template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
+> ▶ 现在做（未执行不得结束回合）：补齐 B6「B6」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[sp-activate:brainstorming] artifact=<产物路径>"}' --plan-dir /home/terry/.zcode/worktrees/b98a/task-planner-skill/plans/task-research-channels-20261126
+
 
 ## 🎯 用户需求原文
 - **R1（手段）** 用户新建独立调研技能承载本地调研方法论（五层：枚举/索引/检索/阅读/外部），机制零写死目录，目录数据归项目索引与注册表
@@ -15,6 +18,22 @@ schema_version: 1
 - **R3（手段）** git 修改面对账：diff --final 产 manifest，删除行命中声明源锚词须处置；零commit 无用户原话锚治理
 - **R4（手段）** D类意图切换检查点交接+验收闭环（acceptance 字段+警告）
 - **R5（手段）** 判别性验证：负控制必须 FAIL（删已声明源锚定内容拦/未声明源放）；全量回归 FAIL==基线；StoryLab 真数据回放拦截事故形态
+
+## ✅ 内置必选步骤（计划内固定步骤；todo 从 plan-state 派生）
+> 证据以 plan-state/侧车/标记为准；todo 只是镜像。S0/R1/B4 为“回顾用户原话”固定步骤。
+
+### 计划期（写计划→锁定前）
+| 步骤 | 内容 | 状态 | 证据/说明 |
+|---|---|---|---|
+| S0 | S0 | [x] |  |
+
+### 每个 Phase（开工→翻转）
+| 步骤 | 内容 | 状态 | 证据/说明 |
+|---|---|---|---|
+
+### 收尾期（outcome 前）
+| 步骤 | 内容 | 状态 | 证据/说明 |
+|---|---|---|---|
 
 ## Requirements（用户需求）
 | id | type | text | vc | tags |
@@ -96,6 +115,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-11-26T01:10:40Z
 - **Executor:** executor
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S1 | [P1] research-channels 三件套创建 | executor |  |  |  |  | 无 | - | complete |
@@ -105,6 +125,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 
 - **Executor:** executor
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S-P2 | [P2] P2 交付实施（真实执行=executor 子代理派发+主进程亲验）（实施+验证） | executor | 见 A-1~A-6 台账 | 对应 VC |  |  | 无 | - | complete |
@@ -113,6 +134,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 
 - **Executor:** executor
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S-P3 | [P3] P3 交付实施（真实执行=executor 子代理派发+主进程亲验）（实施+验证） | executor | 见 A-1~A-6 台账 | 对应 VC |  |  | 无 | - | complete |
@@ -121,6 +143,7 @@ schema_version: 1
 - **Status:** pending
 - **Started:** 
 - **Executor:** executor
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S-P4 | [P4] P4 交付实施（真实执行=executor 子代理派发+主进程亲验）（实施+验证） | executor | 见 A-1~A-6 台账 | 对应 VC |  |  | 无 | - | complete |
@@ -129,6 +152,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 
 - **Executor:** executor
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S-P5 | [P5] P5 交付实施（真实执行=executor 子代理派发+主进程亲验）（实施+验证） | executor | 见 A-1~A-6 台账 | 对应 VC |  |  | 无 | - | complete |
@@ -137,6 +161,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 
 - **Executor:** executor
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S-P6 | [P6] P6 交付实施（真实执行=executor 子代理派发+主进程亲验）（实施+验证） | executor | 见 A-1~A-6 台账 | 对应 VC |  |  | 无 | - | complete |
@@ -174,11 +199,15 @@ schema_version: 1
 | SPEC-3 | AGENTS.md | AGENTS.md:81 | bash skills/task-planner/scripts/selftest-research-channels.sh ｜ grep -c 'FAIL=0' >= 1 | 8d5f3b56b1b2 |  |  | S1-S6 |  |
 | NA-2 | RETRIEVAL_EXCLUDE 类仓库配置锚，非本任务规范适用项 | agents | RETRIEVAL_EXCLUDE 类仓库配置锚，非本任务规范适用项 |  |  | n/a | S1-S9 | NA |
 
+## Next Step
+▶ 现在做（未执行不得结束回合）：补齐 B6「B6」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[sp-activate:brainstorming] artifact=<产物路径>"}' --plan-dir /home/terry/.zcode/worktrees/b98a/task-planner-skill/plans/task-research-channels-20261126
+
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
 |---|---|---|---|
 | 对齐 | 口径计数 / 冲突条款 / 行数快照 | 冲突锚 grep 无本任务新增命中 | progress `[align-final]` 行 |
 | 清理 | Skill 说明 Markdown 中的历史旁注 / 过期注 / 残留物；代码文件注释不在清理范围、受保护 | 本任务新增痕迹注为 0（代码注释不计入） | progress `[cleanup-final]` 行 |
+| 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
 
@@ -198,6 +227,7 @@ schema_version: 1
 |---|---|
 | P2 字面偏离已批准计划 M1 的“拆除词表枚举”条款：保留 check-spec-baseline 内置 fallback 词表 | 该 fallback 是 task-spec-registry-generalization 显式登记的 fail-safe 契约（种子缺失=现状逐字节），拆除违反向后兼容硬红线；通用性改由源注册表数据层实现（维度开放标签零新枚举），意图满足 M1 |
 | 锁定后因 A-7 台账回填触发 render 改哈希（PLAN TAMPERED），登记纠正后重锁 | render 刷新派生视图属簿记非语义重规划；按 Rule 51.7 重锁前置显式登记，重跑 attest 同步哈希 |
+| [intent-switch] D类切换至 task-wtg-autoprovision-20261204（worktree-gate 主动补全改造）；本计划挂起（遗留：P4○、acceptance=awaiting），断点已在 plan-state 完整留档 | 用户 2026-12-04 新指令优先（P0-1）；打断接续=在途单元已完 |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |
@@ -205,6 +235,7 @@ schema_version: 1
 | 并行派发事故：P3 执行体把 P2 未提交的 planctl.py 改动误判遗留而 git restore 还原 | 0 | P2 已重建改动；后续并行派发一律加禁 restore 条款 | 同 worktree 并行执行体的 prompt 必须显式列出 git 危险操作禁令 |
 | P2 末轮回报异常：自称被要求 TEXT ONLY 0 验证（prompt 无此约束=末轮自我限制幻觉）且 acceptance 0/5 自报 | 0 | 主进程盘面亲验为准：Task A done/Task B 未做；派 P2-repair 专补 | executor 回报一律与盘面交叉验证；partial/0 自报不采信为终态 |
 | dogfood 夹具 source-gate OK=0：template_type 直改 JSON 后未重 render，门读的是渲染视图旧 header | 0 | 夹具补 render；机制侧四态输出已被 P2-repair 夹具证明 | 改 template_type 后必须 render 再跑门 |
+| Rule 19.7 findings 回填积压（前会话调研结论未回填即会话压缩；挂起时登记不回填——内容属新任务域，按 Rule 8.1 不混入本计划） | 0 |  |  |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>
