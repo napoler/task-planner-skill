@@ -2,13 +2,13 @@
 # Progress: task-wtg-autoprovision-20261204
 
 - task_id: `task-wtg-autoprovision-20261204`
-- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T21:01:31Z
+- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T21:01:45Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
-| P2 | pending |  |
+| P2 | complete |  |
 | P3 | pending |  |
 | P4 | pending |  |
 
@@ -39,7 +39,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: selftest 更新（N-01..04 + 既有文案断言同步）
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - selftest-worktree-gate 增 N-01..04（含 MUT 需同目录/porcelain 计数含主仓两判例修正），18/18 PASS；selftest-worktree-required 回归 14/14
