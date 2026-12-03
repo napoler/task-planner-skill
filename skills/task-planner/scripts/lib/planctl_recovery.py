@@ -392,7 +392,10 @@ def derive_next_step(doc: dict[str, Any], plan_dir: Path) -> str:
                 f"phase-done --plan-dir {plan_dir} --id {pid}")
 
     # ③ 全部 Phase complete → 终验步骤
-    final_ids = ["B3", "B4", "B7", "B17", "B18", "B5", "B16", "B19F"]
+    # [2026-12-03 task-analysis-delegation-20261203 S2] What: 终验步骤派生链纳入 A1。
+    # Why: 缺少 A1 时 next_step 提示与终验消费链脱节；存量计划无 A1 条目天然不命中。
+    # [2026-12-04 task-gate-fix-20261203-e 合并移植] 原 planctl.py:367，随 S43 拆分迁至本模块。
+    final_ids = ["B3", "B4", "B7", "B17", "B18", "B5", "B16", "B19F", "A1"]
     bad = _first_bad_step(doc, plan_dir, final_ids)
     if bad:
         sid, text, cmd = bad

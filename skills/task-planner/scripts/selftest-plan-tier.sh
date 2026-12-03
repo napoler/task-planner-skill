@@ -254,7 +254,9 @@ s = s.replace('（派发时填写；全程主进程填「无」） | | pending |
 open(p, 'w', encoding='utf-8').write(s)
 print('planmini written')
 PYEOF
-printf '%s\n' "# Findings（selftest fake）" "- F1: mini 样例构造" "- F2: FMEA 段缺失豁免验证" "- F3: VC=2 降档验证" > "$T/planmini/findings.md"
+# [2026-12-03 task-analysis-delegation-20261203] What: mini 夹具 findings 补 A1 委派标记（档位测试无分析单元，用 N/A+理由）。
+# Why: A1 内置步骤落地后终验门要求 [analysis-delegation:PASS|N/A]，夹具缺标记会把合法档位测试误判 FAIL。
+printf '%s\n' "# Findings（selftest fake）" "- F1: mini 样例构造" "- F2: FMEA 段缺失豁免验证" "- F3: VC=2 降档验证" "- [analysis-delegation:N/A] 本夹具为档位/路由测试，无分析委派单元" > "$T/planmini/findings.md"
 printf '%s\n' "# Progress（selftest fake）" "- 2026-09-20 P1 实施 complete" "- 2026-09-20 P2 验收 complete" > "$T/planmini/progress.md"
 # [2026-11-26 S23/S24] mini 夹具升级到规范基线新契约（PT-18/19/28 + planbad/planautobad/planautook 继承基座）
 spec_fixture_scaffold "$T/planmini" ''
@@ -288,7 +290,9 @@ for c in doc.get('template_checks', []):
 (plan/'.git-baseline.json').write_text(json.dumps({'baseline_sha':'deadbeef','baseline_ref':'HEAD','checkpoints':[{'at':'2026-01-01T00:00:00+08:00','label':'P1'}],'last_diff':{'at':'2026-01-01T00:00:00+08:00','unresolved':'0'}}), encoding='utf-8')
 (plan/'route-receipts.jsonl').write_text('{"ok":true}\n', encoding='utf-8')
 (plan/'.spec-scan.json').write_text('{"must":0,"candidates":[]}', encoding='utf-8')
-(plan/'findings.md').write_text('# findings\n[sp-os-receipt] brainstorming -> plans/fake/brainstorm.md\n[rootcause-followup:N/A] fixture\n', encoding='utf-8')
+# [2026-12-03 task-analysis-delegation-20261203] What: auto 夹具 findings 同步补 A1 标记（clone 基座，PT-31/32 复用）。
+# Why: 同 mini 夹具，A1 终验门消费 findings/progress 文本；缺标记使 AUTO-TIER 合法态误判 FAIL。
+(plan/'findings.md').write_text('# findings\n[sp-os-receipt] brainstorming -> plans/fake/brainstorm.md\n[rootcause-followup:N/A] fixture\n[analysis-delegation:N/A] 本夹具为档位/路由测试，无分析委派单元\n', encoding='utf-8')
 (plan/'progress.md').write_text('# progress\n[recheck] fixture\n[recall-final:PASS] fixture\n[align-final:PASS] fixture\n[cleanup-final:PASS] fixture\n', encoding='utf-8')
 (plan/'.spec-final.json').write_text(json.dumps({'status':'PASS','spec':1,'pass':1}), encoding='utf-8')
 (plan.parent/'INDEX.md').write_text('planmini\nplanbad\nplanautobad\nplanautook\nplanstd\n', encoding='utf-8')

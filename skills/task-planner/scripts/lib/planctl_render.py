@@ -66,7 +66,10 @@ def emit(*args, **kwargs):
 
 # [2026-12-03 S42] 常量归属：以下常量仅 render 层使用，随迁至本模块（主文件不再定义同名常量，
 # 通过 from planctl_render import ... 复用；见回报常量归属清单）。
-BUILTIN_STEP_IDS = {"S0","B6","B8","B9","B12","B13","B14","B19","R1","B1","B10","B11","B3","B4","B7","B17","B18","B5","B16","B19F"}
+# [2026-12-03 task-analysis-delegation-20261203 S2] What: 内置 ID 白名单与终验 gate 集合纳入 A1（分析/调研/提案委派登记或N/A）。
+# Why: config/builtin-steps.tsv 已新增 A1；硬编码集合不同步会让 A1 在 task_plan.md 渲染与终验消费链中被静默丢弃。lock/phase 分组不变。
+# [2026-12-04 task-gate-fix-20261203-e 合并移植] 原 planctl.py:57，随 S42 拆分迁至本模块。
+BUILTIN_STEP_IDS = {"S0","B6","B8","B9","B12","B13","B14","B19","R1","B1","B10","B11","B3","B4","B7","B17","B18","B5","B16","B19F","A1"}
 GENERATED_HEADER = "<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->"
 VIEW_NAMES = ("task_plan.md", "progress.md", "verification.md", "findings.md")
 
@@ -251,7 +254,9 @@ def _render_builtin_steps(doc: dict[str, Any]) -> list[str]:
         return out
     lock = ["S0","B6","B8","B9","B12","B13","B14","B19"]
     phase = ["R1","B1","B10","B11"]
-    final = ["B3","B4","B7","B17","B18","B5","B16","B19F"]
+    # [2026-12-03 task-analysis-delegation-20261203 S2] What: task_plan.md 收尾期渲染分组纳入 A1。
+    # Why: A1 已是内置必选步骤，仅注入 plan-state 而不渲染会让计划文档与门控口径不一致；lock/phase 分组保持原样。
+    final = ["B3","B4","B7","B17","B18","B5","B16","B19F","A1"]
     lines = ["", "## ✅ 内置必选步骤（计划内固定步骤；todo 从 plan-state 派生）",
              "> 证据以 plan-state/侧车/标记为准；todo 只是镜像。S0/R1/B4 为“回顾用户原话”固定步骤。",
              "", "### 计划期（写计划→锁定前）",

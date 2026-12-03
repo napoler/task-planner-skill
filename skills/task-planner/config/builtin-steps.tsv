@@ -9,6 +9,7 @@ B12	lock	plan	SP/OS 技能承接收据（技能->产物）	findings_marker	echo 
 B13	lock	plan	Spec路由命中终判	route_receipt	bash <skill>/scripts/check-spec-route.sh --feature <需求特征> --no-dry-run --receipt-file <plan-dir>/route-receipts.jsonl	命中路由须有route-receipts.jsonl末行
 B14	lock	plan	根因/风险线索包或N/A	findings_marker	python3 <skill>/scripts/planctl.py add --section findings --item '{"id":"RF","text":"[rootcause-followup:N/A] 理由"}' --plan-dir <plan-dir>	修复类PASS+后续任务；非修复类N/A+理由
 B19	lock	plan	规范基线扫描	spec_scan	bash <skill>/scripts/check-spec-baseline.sh --scan <plan-dir>	spec-scan/.spec-baseline侧车
+A1	final	plan	分析/调研/提案委派登记或N/A	findings_marker	在 findings 写 [analysis-delegation:PASS|N/A] <产物/理由>	须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算
 
 R1	phase	phase	开工前回顾本Phase服务哪条原话	phase_action	python3 <skill>/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-<P>","phase":"<P>","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir <plan-dir>	重读user-session-log最新条目；偏离先纠正再开工
 B1	phase	phase	修改后验证留痕	progress_marker	# 在progress写 [recheck] 本阶段改动已验证/无改动N/A	无改动写[recheck:N/A]
