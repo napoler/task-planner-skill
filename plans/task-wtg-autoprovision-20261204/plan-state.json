@@ -4,7 +4,7 @@
   "plan_tier": "mini",
   "execution_lane": "L2",
   "created_at": "2026-12-03T20:40:09Z",
-  "updated_at": "2026-12-03T21:00:18Z",
+  "updated_at": "2026-12-03T21:01:31Z",
   "requirements": [
     {
       "id": "R1",
@@ -98,7 +98,7 @@
     {
       "id": "P1",
       "name": "门改造实现（_auto_provision + 文案重构）",
-      "status": "pending",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],

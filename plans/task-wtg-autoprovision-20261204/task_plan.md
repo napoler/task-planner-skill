@@ -2,7 +2,7 @@
 # Task Plan: task-wtg-autoprovision-20261204
 
 - task_id: `task-wtg-autoprovision-20261204`
-- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T21:00:18Z
+- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T21:01:31Z
 template_type: mini-lite
 template_ref: skills/task-planner/templates/json/mini-lite.template.json
 plan_tier: mini
@@ -77,7 +77,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | pending |  |  | 门改造实现（_auto_provision + 文案重构） |  |  |
+| P1 | complete |  |  | 门改造实现（_auto_provision + 文案重构） |  |  |
 | P2 | pending |  |  | selftest 更新（N-01..04 + 既有文案断言同步） |  |  |
 | P3 | pending |  |  | 条款同步（isolation.md §2 ⑥ + Rule 123.8 + critical-rules.md 索引行） |  |  |
 | P4 | pending |  |  | 合并部署与回归对账（merge+install+verify+selftests+部署位 diff） |  |  |
@@ -129,7 +129,7 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 门改造实现（_auto_provision + 文案重构）
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** -
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。

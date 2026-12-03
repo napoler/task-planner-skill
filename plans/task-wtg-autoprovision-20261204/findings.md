@@ -2,7 +2,7 @@
 # Findings: task-wtg-autoprovision-20261204
 
 - task_id: `task-wtg-autoprovision-20261204`
-- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T21:00:18Z
+- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T21:01:31Z
 
 ## Requirements
 - 「核心错误是 没有主动推进 遇到没有使用工作树 直接粗暴拦截 而不是主动补全 工作树」→ 门响应改为主动补全：REQUIRED 时自动建树并引导切树继续

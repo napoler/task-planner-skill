@@ -2,12 +2,12 @@
 # Progress: task-wtg-autoprovision-20261204
 
 - task_id: `task-wtg-autoprovision-20261204`
-- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T21:00:18Z
+- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T21:01:31Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | pending |  |
+| P1 | complete |  |
 | P2 | pending |  |
 | P3 | pending |  |
 | P4 | pending |  |
@@ -25,7 +25,7 @@
 
 ## Phase 执行明细
 ### Phase 1: 门改造实现（_auto_provision + 文案重构）
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - worktree 创建（wt/task-wtg-autoprovision-20261204 基于 master 0965171a）+ check-worktree-gate.sh 三处改造（响应注释/_auto_provision+双形态函数/阻断段替换）完成，bash -n PASS
