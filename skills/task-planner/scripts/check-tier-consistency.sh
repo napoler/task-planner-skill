@@ -54,8 +54,12 @@
 # 依赖: bash + grep/awk/sed/sort/wc（无 jq / 无 python，纯 bash 实现，同 check-evidence-anchor.sh 口径）
 set -u
 
+# [2026-12-03 S22/C-2] What: 定位 lib/waiver-log.sh 供 rc=2 留痕调用；Why: 门可从任意 cwd 调用，脚本目录须从 BASH_SOURCE 推导（S21 既有口径）。
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 PLAN_DIR="${1:-}"
 if [ -z "$PLAN_DIR" ] || [ ! -d "$PLAN_DIR" ]; then
+    # [2026-12-03 S22/C-2] What: 计划目录推导不出，跳过留痕（不报错）；Why: 账本写入依赖目录存在，brief C-2 规定此情形只跳过。
     printf '[tier-consistency] ERROR: plan-dir 缺失或非目录: %s\n' "${PLAN_DIR:-<empty>}" >&2
     exit 2
 fi
@@ -72,6 +76,8 @@ _tp_tier_next() {
 trap '_tp_tier_next' EXIT
 PLAN_FILE="$PLAN_DIR/task_plan.md"
 if [ ! -f "$PLAN_FILE" ]; then
+    # [2026-12-03 S22/C-2] What: rc=2 输入异常放行前追加 FAILOPEN 记录（目录=既有入参 PLAN_DIR）；Why: 静默放行须可审计，CLI 子进程不改动 shell 选项以守住 EXIT trap 下的 rc=2 与 stdout。
+    [ -f "$SCRIPT_DIR/lib/waiver-log.sh" ] && bash "$SCRIPT_DIR/lib/waiver-log.sh" record --plan-dir "$PLAN_DIR" --gate check-tier-consistency.sh --kind FAILOPEN --via "rc=2 input-error" || true
     printf '[tier-consistency] ERROR: task_plan.md 缺失: %s\n' "$PLAN_FILE" >&2
     exit 2
 fi
