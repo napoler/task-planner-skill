@@ -59,6 +59,9 @@ BUILTIN_STEP_IDS = {"S0","B6","B8","B9","B12","B13","B14","B19","R1","B1","B10",
 BUILTIN_GATE_LOCK = {"S0","B6","B8","B9","B12","B13","B14","B19"}
 BUILTIN_GATE_PHASE = {"R1","B1","B10","B11"}
 BUILTIN_GATE_FINAL = {"B3","B4","B7","B17","B18","B5","B16","B19F"}
+# [2026-12-03 task-gate-fix-20261203-a/A-4] What: 收尾检查子进程的有界超时（秒）。
+# Why: 终验门链可能调用多个子门；无上限会把「写完成」永久挂住，900s 与用户任务书契约一致。
+COMPLETE_GATE_TIMEOUT = 900
 
 def _load_builtin_steps() -> list[dict[str, str]]:
     """Load builtin step definitions from config/builtin-steps.tsv.
@@ -557,7 +560,12 @@ OBJECT_FIELD_SPECS: dict[str, tuple[set[str], dict[str, Callable[[Any], bool]], 
     "delegation_stats": (set(), {k: INT_FIELD for k in ("total", "subagent", "parallel_width", "verified")}, True),
     "chain": (set(), {k: STR_FIELD for k in ("mode", "blocks", "handoffs")}, False),
     "quality_gates": (set(), {"delegation_reverify": STR_FIELD, "quality_control": STR_FIELD}, False),
-    "outcome": ({"result"}, {"result": STR_FIELD, "blocked_reason": STR_FIELD}, False),
+    # [2026-12-03 task-gate-fix-20261203-a/A-4] What: outcome 增加可选子对象 verified（终验回执）。
+    # Why: 写 COMPLETE 必须同时落「哪个门、什么 rc、何时、写前 state 摘要」；不扩规格会把门回执
+    #      误判为未知字段，逼 Agent 绕过 planctl 直接改 JSON。对象内键由门写入，允许额外键以兼容
+    #      后续门补充的证据字段（与 config/batch 同口径）。
+    "outcome": ({"result"}, {"result": STR_FIELD, "blocked_reason": STR_FIELD,
+                             "verified": lambda v: isinstance(v, dict)}, False),
     # [2026-11-25 task-json-template P1] What: template_doc 顶层对象最小校验（深校验见 _validate_template_doc）。
     # Why: jsonschema 是可选依赖，手写校验必须独立拦住坏 meta/sections；其余字段允许扩展。
     "template_doc": ({"schema_version", "meta", "sections"},
@@ -833,6 +841,159 @@ def commit_state(plan_dir: Path, doc: dict[str, Any], *, backup: bool = True,
             atomic_write(src, bak.read_bytes())  # 回滚同样原子，避免恢复过程再产生半文件
         raise
     return src
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 调研门（写阶段拆分 / 首次开工的必经点）
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _research_footing_gate(plan: Path, doc: dict[str, Any], where: str) -> int:
+    """在「写阶段拆分」与「首次开工」前跑调研门 F1 判定；返回 0 放行 / 3 阻断。
+
+    What（2026-12-03 task-gate-fix-20261203-a/A-2，修复缺陷1：调研门只在收尾运行
+      （check-complete.sh:522 唯一调用点），本改动把它接到写阶段拆分与开工必经点）：
+      以子进程运行同目录 check-research-footing.sh <plan_dir> --enforce --only F1，只判
+      F1（工程面任务至少一条可解析权威来源）。子进程 stdin 置空、捕获输出。
+    Why：调研门原先只在收尾总检查触发，而收尾检查在部分运行时不自动触发，导致「先写方案/
+      先开工、后补一条来源」即可绕过。把门放到状态机真正必经的写入口，让「不调研就无法
+      推进阶段」成为结构性约束；FAIL 文本原样透传，使跳过/降级可见可审计。
+    判定口径（与任务书 A-2 一致）：
+      rc=1 → 门输出原样到 stderr + 一行 [next] 修法提示，返回 3（调用方不得写入/翻状态）；
+      rc=0 → 返回 0；
+      rc=2 或门脚本缺失/无法执行 → stderr 一行 WARN 放行，返回 0（保持既有 fail-open 口径，
+      关键门缺失改失败由 C 轨道统一处理，此处不抢先）。
+    """
+    gate = SCRIPT_DIR / "check-research-footing.sh"
+    if not gate.is_file():
+        print(f"planctl: [research-gate] WARN 门脚本缺失（{gate}），{where} 放行（fail-open）",
+              file=sys.stderr)
+        return 0
+    # 门的工程面/来源判定读的是磁盘 plan-state.json；为让门看到「写入之后」的 doc（新增
+    # phases 的名称参与关键词判定），把待写 doc 暂存为同计划目录内的临时 state 文件再传给门。
+    # 放在 plan 目录内是为了让 path:line 相对定位与 sidecar（research-volume.json 等）解析
+    # 与正式运行时一致；finally 清理，不污染计划目录。
+    staged: Path | None = None
+    try:
+        fd, tmp_name = tempfile.mkstemp(prefix=".plan-state-gate-", suffix=".json", dir=str(plan))
+        staged = Path(tmp_name)
+        with os.fdopen(fd, "wb") as fh:
+            fh.write(json_bytes(doc))
+        cmd = ["bash", str(gate), str(staged), "--enforce", "--only", "F1"]
+        try:
+            proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True)
+        except OSError as exc:
+            print(f"planctl: [research-gate] WARN F1 门无法执行（{where}: {exc}），放行（fail-open）",
+                  file=sys.stderr)
+            return 0
+        if proc.returncode == 1:
+            # 门输出原样透传到 stderr（不改写、不合并），保证 [research-gate] FAIL F1 可见。
+            for stream in (proc.stdout, proc.stderr):
+                if stream:
+                    for line in stream.splitlines():
+                        print(line, file=sys.stderr)
+            print("[next] 先调研，再用 planctl add --section resources --json "
+                  "'{\"id\":\"R1\",\"locator\":\"https://...\"}' 写入至少一条可解析来源"
+                  "（http(s):// 或 \"绝对路径:行号\"），然后重试当前命令", file=sys.stderr)
+            return 3
+        if proc.returncode == 2:
+            detail = ((proc.stderr or proc.stdout or "").strip().splitlines() or [""])[0]
+            print(f"planctl: [research-gate] WARN F1 门自身异常 rc=2（{where}），放行；"
+                  f"{detail}", file=sys.stderr)
+        return 0
+    finally:
+        if staged is not None:
+            try:
+                staged.unlink()
+            except OSError as exc:
+                # 清理失败也要可见（临时 state 残留会影响下一次判定），但不改变门判定结果。
+                print(f"planctl: [research-gate] WARN 临时 state 清理失败（{staged}: {exc}）",
+                      file=sys.stderr)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 完成态终验门（写 outcome=COMPLETE 的必经点）
+# ─────────────────────────────────────────────────────────────────────────────
+
+def _record_force_waiver(plan: Path) -> None:
+    """强制写 COMPLETE 时记一行豁免账本；账本库不存在按 A-7 契约跳过。
+
+    What（2026-12-03 task-gate-fix-20261203-a/A-4 + A-7）：以子进程调用
+      <SCRIPT_DIR>/lib/waiver-log.sh record --gate planctl.py --kind FORCE
+      --via --force-unverified。
+    Why: 强制放行必须是可审计的例外而不是静默后门；账本 CLI 契约 rc 恒 0、永不阻断调用方，
+      故本函数即使 rc!=0 / 超时也只把失败暴露到 stderr，不回滚已授权的完成态。
+    """
+    ledger = SCRIPT_DIR / "lib" / "waiver-log.sh"
+    if not ledger.is_file():
+        return
+    cmd = ["bash", str(ledger), "record", "--plan-dir", str(plan), "--gate", "planctl.py",
+           "--kind", "FORCE", "--via", "--force-unverified"]
+    try:
+        proc = subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+                              timeout=60)
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f"planctl: [waiver] WARN 豁免账本记录失败（{exc}）；强制写入仍继续", file=sys.stderr)
+        return
+    if proc.returncode != 0:
+        detail = ((proc.stderr or proc.stdout or "").strip().splitlines() or [""])[0]
+        print(f"planctl: [waiver] WARN 豁免账本 rc={proc.returncode}，未留痕：{detail}",
+              file=sys.stderr)
+
+
+def _completion_gate(plan: Path, outcome: dict[str, Any], *, force: bool) -> int:
+    """写 COMPLETE 前同步跑收尾检查；rc=0 填回执返回 0，rc!=0 返回 3（强制时填回执返回 0）。
+
+    What: 修复缺陷2：收尾总检查在 ZCode 上无自动扳机（config 无 Stop），故把完成声明绑定终验。
+      [2026-12-03 主进程裁决] 子进程运行 <SCRIPT_DIR>/check-complete.sh
+      <plan_dir>/task_plan.md：$1 的语义是 plan 文件（check-complete.sh:5,17-18），传目录会
+      命中 :455-458「No task_plan.md found」早退 rc=0，形成静默放行。stdin=DEVNULL，捕获
+      stdout+stderr，超时 COMPLETE_GATE_TIMEOUT；rc=0 时给 outcome 写 verified
+      {gate, rc, at, state_sha256}，state_sha256 取写入前 plan-state.json 的 sha256。
+      task_plan.md 缺失时按既有早退口径 rc=0 放行，但 stderr 打 WARN 明示终验未运行。
+    Why: 旧口径允许不跑终验就写完成，收尾检查只在别的运行时被 Stop hook 触发，ZCode 上等于
+      没有扳机。把门放进唯一写入口 commit_state 之前，失败时不触碰状态文件，强制时必须
+      留 verified.forced 与豁免账本，避免"口头完成"和"审计不到例外"两种假绿。目录早退路径
+      必须可见，否则「没有计划」与「终验通过」在审计面上不可区分。
+    """
+    gate = SCRIPT_DIR / "check-complete.sh"
+    if not gate.is_file():
+        raise PlanctlError(f"收尾检查门脚本缺失（{gate}）：拒绝无终验的 COMPLETE")
+    plan_file = plan / "task_plan.md"
+    if not plan_file.is_file():
+        print(f"planctl: [completion-gate] WARN {plan_file} 不存在；check-complete.sh 按既有口径"
+              "早退 rc=0，本次终验未运行", file=sys.stderr)
+    try:
+        before = state_path(plan).read_bytes()
+    except OSError as exc:
+        raise PlanctlError(f"读取写入前 plan-state.json 失败（无法计算 state_sha256）: {exc}") from exc
+    state_sha = hashlib.sha256(before).hexdigest()
+    try:
+        proc = subprocess.run(["bash", str(gate), str(plan_file)], stdin=subprocess.DEVNULL,
+                              capture_output=True, text=True, timeout=COMPLETE_GATE_TIMEOUT)
+    except subprocess.TimeoutExpired as exc:
+        raise PlanctlError(f"收尾检查超过 {COMPLETE_GATE_TIMEOUT}s，拒绝写入 COMPLETE: {exc}") from exc
+    except OSError as exc:
+        raise PlanctlError(f"收尾检查无法执行（{gate}: {exc}），拒绝写入 COMPLETE") from exc
+
+    rc = proc.returncode
+    if rc == 0:
+        outcome["verified"] = {"gate": gate.name, "rc": 0, "at": now_iso(),
+                               "state_sha256": state_sha}
+        return 0
+
+    # 门输出原样透传到 stderr（只截最后 40 行，避免终验长日志淹没 [next] 提示）。
+    lines = [ln for stream in (proc.stdout, proc.stderr) if stream for ln in stream.splitlines()]
+    for line in lines[-40:]:
+        print(line, file=sys.stderr)
+    if not force:
+        print("[next] 按上方收尾检查失败项修正后重试；确需先记录完成态时用 "
+              "--force-unverified（强制会记豁免账本，不代表终验通过）", file=sys.stderr)
+        return 3
+    outcome["verified"] = {"gate": gate.name, "rc": rc, "forced": True, "at": now_iso()}
+    print(f"planctl: [completion-gate] WARN 收尾检查 rc={rc}，--force-unverified 强制写入 COMPLETE"
+          "（已请求豁免账本记录）", file=sys.stderr)
+    _record_force_waiver(plan)
+    return 0
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -1221,6 +1382,16 @@ def validate_state(doc: Any) -> list[str]:
                     _pt.append("l0-lite")
             except Exception:
                 pass
+            # [2026-12-03 task-gate-fix-20261203-a/A-4] What: 内存补齐 schema 的 outcome.verified
+            #   （对象、允许额外键），使终验回执通过 jsonschema 叠加校验。
+            # Why: 本次白名单只含 planctl.py，schema 文件未同步；若不在同一判定面补齐，
+            #       手写校验放行的 verified 会被叠加层以 additionalProperties 拒绝，写操作回滚。
+            #       仅改内存副本，不改变磁盘 schema 文件或其他字段语义。
+            _defs = schema.get("definitions")
+            _outcome_def = _defs.get("outcome") if isinstance(_defs, dict) else None
+            _outcome_props = _outcome_def.get("properties") if isinstance(_outcome_def, dict) else None
+            if isinstance(_outcome_props, dict) and "verified" not in _outcome_props:
+                _outcome_props["verified"] = {"type": "object"}
             for err in _jsonschema.Draft7Validator(schema).iter_errors(doc):
                 errs.append("jsonschema: " + err.message)
         except Exception as exc:  # schema 文件本身损坏必须暴露，不算通过
@@ -1895,17 +2066,54 @@ def cmd_set(args: argparse.Namespace) -> int:
     plan = check_plan_dir(args.plan_dir)
     doc = read_state(plan)
     value = coerce_value(args.value)
+    # [2026-12-03 task-gate-fix-20261203-a/A-2] What: 兼容写 phases 整数组的两种入口形态——
+    #   ①顶层 --field phases --value '[…]'（当前 CLI）；②--section phases + --json/--item（包装层
+    #   直接构造 Namespace 的形态，CLI 目前不暴露）。Why: 两种形态都绕过 add/update，必须同样
+    #   过调研门，否则「换一条写路径即可跳过检查」。
+    _phases_payload: Any = None
+    if args.section == "phases":
+        for _key in ("json", "item"):
+            _raw = getattr(args, _key, None)
+            if _raw is None:
+                continue
+            try:
+                _candidate = json.loads(_raw) if isinstance(_raw, str) else _raw
+            except (json.JSONDecodeError, TypeError):
+                continue
+            if isinstance(_candidate, list):
+                _phases_payload = _candidate
+                break
     if not args.section:
         if args.id is not None:
             raise PlanctlError("写顶层字段时不得传 --id（要改条目请补 --section）")
         if args.field not in TOP_LEVEL_KEYS:
             raise PlanctlError(f"未知顶层字段: {args.field}")
         doc[args.field] = value
+        if args.field == "phases":
+            # 门须看到写入后的整个 phases 数组（名称参与工程面关键词判定）。
+            _rc = _research_footing_gate(plan, doc, "set --field phases")
+            if _rc != 0:
+                return _rc
+        # [2026-12-03 task-gate-fix-20261203-a/A-4] What: 写顶层 outcome 且 result=COMPLETE 时，
+        #   先跑收尾检查；放行则在同一次写入里填 verified 回执，失败则 rc=3 不写入。
+        # Why: 完成态是状态机的终点，绕过它的任何写入都会让下游把"未终验"误读为"已完成"。
+        #   getattr 兼容包装层直接构造 Namespace（无 force_unverified 属性）的旧调用。
+        if args.field == "outcome" and isinstance(value, dict) and \
+                str(value.get("result") or "").strip().upper() == "COMPLETE":
+            _rc = _completion_gate(plan, value, force=bool(getattr(args, "force_unverified", False)))
+            if _rc != 0:
+                return _rc
         commit_state(plan, doc)
         emit({"field": args.field, "value": value, "scope": "top_level"})
         return 0
     if args.id is None:
         raise PlanctlError("写条目字段必须同时传 --id")
+    if _phases_payload is not None:
+        _gate_doc = copy.deepcopy(doc)
+        _gate_doc["phases"] = _phases_payload
+        _rc = _research_footing_gate(plan, _gate_doc, "set --section phases --json/--item")
+        if _rc != 0:
+            return _rc
     hit = find_entry(doc, args.section, args.id)
     if hit is None:
         raise PlanctlError(f"{args.section} 中未找到 id={args.id!r}")
@@ -1962,6 +2170,12 @@ def cmd_add(args: argparse.Namespace) -> int:
         dup_id = getattr(args, "id", None) or entry.get("id") or entry.get("path")
         raise PlanctlError(f"{args.section} 条目已存在: {dup_id}")
     doc[args.section].append(entry)
+    if args.section == "phases":
+        # [2026-12-03 task-gate-fix-20261203-a/A-2] 写入前调研门：doc 已含待写条目，
+        # 门按「写入后的 phases 文本」判工程面与来源充分性；rc=3 时本函数直接返回，不落盘。
+        _rc = _research_footing_gate(plan, doc, "add --section phases")
+        if _rc != 0:
+            return _rc
     commit_state(plan, doc)
     result: dict[str, Any] = {"section": args.section, "added": entry}
     # [2026-11-24 task-perf-default-mini 包3] What: audits 写入落盘后重读权威源跑 audit_cap，
@@ -1995,6 +2209,12 @@ def cmd_update(args: argparse.Namespace) -> int:
             and str(hit[1].get("status", "")) != "complete":
         raise PlanctlError("phases[].status=complete 必须经 phase-done（Rule 122.3 阶段闸），禁 update 直改")
     doc[args.section][hit[0]] = entry
+    if args.section == "phases":
+        # [2026-12-03 task-gate-fix-20261203-a/A-2] 与 add 同口径：整条目替换后、落盘前过 F1；
+        # doc 已是替换后状态（改名可能改变关键词判定），rc=3 则放弃本次替换。
+        _rc = _research_footing_gate(plan, doc, "update --section phases")
+        if _rc != 0:
+            return _rc
     commit_state(plan, doc)
     emit({"section": args.section, "id": args.id, "updated": entry})
     return 0
@@ -2927,6 +3147,17 @@ def cmd_phase_start(args: argparse.Namespace) -> int:
     hit = find_entry(doc, "phases", args.id)
     if hit is None:
         raise PlanctlError(f"phases 中未找到 id={args.id!r}")
+    # [2026-12-03 task-gate-fix-20261203-a/A-2] 首次开工（没有任何 phase 处于 in_progress/
+    # complete）必经调研门；中途接手已开工计划不重复拦。Why: 开工是「开始执行」的结构性入口，
+    # 过了这一步才会产生执行证据，门必须在这里而不是收尾检查里生效；rc=3 则不翻状态。
+    _has_started = any(
+        isinstance(p, dict) and str(p.get("status", "")) in ("in_progress", "complete")
+        for p in _arr(doc, "phases")
+    )
+    if not _has_started:
+        _rc = _research_footing_gate(plan, doc, "phase-start 首次开工")
+        if _rc != 0:
+            return _rc
     started = now_iso()
     hit[1]["status"] = "in_progress"
     hit[1]["started"] = started
@@ -3750,6 +3981,30 @@ def _render_verification(doc: dict[str, Any], tid: str, stamp: str) -> str:
     verdict = _obj(doc, "goal_verdict")
     if verdict:
         lines += ["", _kv_table(verdict, ("goal", "verdict", "evidence", "unresolved", "excluded", "next"))]
+        # [2026-12-03 task-gate-fix-20261203-a/A-6] What: 修复缺陷12/I12：LANE-L0 全量终验摘要在 JSON render 下无专用字段：
+        #   逐字段渲染 goal_verdict（含 result/summary/detail/message/outcome 等 _kv_table 未列字段），
+        #   并补一行行首 `Total:` 判定锚；evidence 自身含 Total: 时字段行原样保留其文本。
+        # Why: check-complete.sh LANE-L0 ① 只认 verification.md 的「全量终验」+行首 `Total:`+`FAIL=N`；
+        #   原 render 仅把 evidence 塞进表格单元格（行首不锚、无 FAIL=N），JSON 作者必须知道隐式门控暗号
+        #   才能让派生视图过门；新增专块让一次 JSON 写入即产出门可消费的终验摘要。
+        #   无 Total 证据时不伪造统计锚（避免误放行/误拦既有有效 Total 行），改输出显式缺失说明；
+        #   空 goal_verdict 不进入本分支，存量计划派生视图逐字节不变。
+        lines += ["", "## 全量终验摘要（Goal Verdict）"]
+        # 所有字段（含 result/verdict 等门侧等价摘要未覆盖者）都参与锚行提取，逐字段渲染不遗漏。
+        _gv_blob = "\n".join(_cell(_v) for _v in verdict.values())
+        _gv_total = re.search(r"Total\s*:\s*([^\r\n]+)", _gv_blob)
+        _gv_fail = re.search(r"FAIL\s*=\s*(\d+)", _gv_blob) or re.search(r"(\d+)\s*FAIL\b", _gv_blob, re.I)
+        if _gv_total:
+            # 锚行置于字段行之前：即使 evidence 多行内含 Total:，门取的 head -1 仍是本行。
+            _gv_seg = _gv_total.group(1).strip()
+            if _gv_fail and not re.search(r"FAIL\s*=\s*\d+", _gv_seg):
+                _gv_seg += f" / FAIL={_gv_fail.group(1)}"
+            lines += [f"Total: {_gv_seg}"]
+        elif _gv_fail and int(_gv_fail.group(1)) > 0:
+            lines += [f"Total: 未提供统计明细 / FAIL={_gv_fail.group(1)}"]
+        else:
+            lines += ["- 未提供全量终验统计明细（goal_verdict 无 Total 证据；须补 fresh-run 摘要）"]
+        lines += [f"- {_k}: {_cell(_v)}" for _k, _v in verdict.items()]
     lines += [
         "", "---", "## Verification Contract（VC 状态与判据）",
         _md_table(["id", "status", "criterion", "command", "evidence", "tags"],
@@ -3785,6 +4040,16 @@ def _render_verification(doc: dict[str, Any], tid: str, stamp: str) -> str:
         lines += [f"outcome: {_cell(outcome.get('result', ''))}"]
         if outcome.get("blocked_reason"):
             lines += [f"blocked_reason: {_cell(outcome['blocked_reason'])}"]
+        # [2026-12-03 task-gate-fix-20261203-a/A-4] What: Goal Gate 段追加一行终验回执摘要：
+        #   rc=0 显示门名/时间，rc!=0 或 forced 显示"未经终验（forced）"。
+        # Why: 状态 JSON 有 verified 但派生视图不显示时，读 task_plan/verification 的人仍会把
+        #   强制写入当成正常完成；回执必须在人读的终验面上同样可见。
+        verified = outcome.get("verified")
+        if isinstance(verified, dict):
+            if verified.get("rc") == 0:
+                lines += [f"verified: check-complete rc=0 @{_cell(verified.get('at', ''))}"]
+            else:
+                lines += ["verified: 未经终验（forced）"]
     else:
         lines += [f"- {_EMPTY % 'Goal Gate 记录'}"]
     lines += [
@@ -5102,6 +5367,10 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--id", help="条目 id；写顶层字段时不得传")
     p.add_argument("--field", required=True)
     p.add_argument("--value", required=True)
+    # [2026-12-03 task-gate-fix-20261203-a/A-4] What: 收尾检查未过仍写 COMPLETE 的显式豁免开关。
+    # Why: 例外必须显式且默认关闭，才能保持"写完成=已终验"的默认语义；强制写入另记豁免账本。
+    p.add_argument("--force-unverified", action="store_true", default=False,
+                   help="收尾检查未通过时仍写 outcome COMPLETE（强制，另记豁免账本）")
 
     p = add_cmd("add", "新增条目", cmd_add)
     # [2026-11-22 S3] 补 help 示例减少试错（仅文案，不改参数定义）。
