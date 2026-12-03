@@ -90,8 +90,10 @@ json_rvc() {
     json_vc "$1" 'grep -q foo bar.txt'
 }
 json_audit() {  # $1=dir $2=verdict
+    # [2026-12-03 缺陷9 适配] audit-add 契约新增 --artifact 必填。
+    printf 'APPROVED\n' > "$1/audit-artifact.md"
     python3 "$PC" audit-add --plan-dir "$1" --round 1 --verdict "$2" \
-        --by tester --c 0 --i 0 >/dev/null 2>&1
+        --by tester --c 0 --i 0 --artifact "$1/audit-artifact.md" >/dev/null 2>&1
 }
 
 # ── SHIM-01..04: vc-nonvacuous 双读 ──────────────────────────────────────────

@@ -121,8 +121,9 @@ eq "T03 降级痕迹 rc" "$T3" 1
 has "T03 stderr 终验 FAIL" "$(cat "$C/err")" '[gate-degraded] ✗ 终验 FAIL'
 printf '[T03] 接线在→拦截 rc=%s | %s\n' "$T3" "$(grep -m1 -F '[gate-degraded] ✗ 终验 FAIL' "$C/err" || true)"
 M3="$WORK/m3"; cp -R "$C" "$M3" || die "快照 M3"
-sed -i 's|^[[:space:]]*_cc_gd_out=.*|        :|' "$M3/skills/task-planner/scripts/check-complete.sh"
-absent "$M3/skills/task-planner/scripts/check-complete.sh" '_cc_gd_out='
+# [2026-12-03 S39] 锚点迁移：_cc_gd_out= 随 S25 收尾段机械搬至 lib/cc-final-gates.sh
+sed -i 's|^[[:space:]]*_cc_gd_out=.*|        :|' "$M3/skills/task-planner/scripts/lib/cc-final-gates.sh"
+absent "$M3/skills/task-planner/scripts/lib/cc-final-gates.sh" '_cc_gd_out='
 run_complete "$M3"; M3RC=$?
 eq "M3 去接线同场景 rc（应放行）" "$M3RC" 0
 if [ "$T3" -ne 0 ] && [ "$M3RC" -eq 0 ]; then ok "T03 变异负控制：接线在拦截→删调用放行";
@@ -136,8 +137,9 @@ eq "T04 BLOCKED 无确认 rc" "$T4" 1
 has "T04 stderr verdict FAIL" "$(cat "$D/err")" '[verdict] ✗ 终验 FAIL'
 printf '[T04] 接线在→拦截 rc=%s | %s\n' "$T4" "$(grep -m1 -F '[verdict] ✗' "$D/err" || true)"
 M4="$WORK/m4"; cp -R "$D" "$M4" || die "快照 M4"
-sed -i 's|^[[:space:]]*_cc_v_out=.*|        :|' "$M4/skills/task-planner/scripts/check-complete.sh"
-absent "$M4/skills/task-planner/scripts/check-complete.sh" '_cc_v_out='
+# [2026-12-03 S39] 锚点迁移：_cc_v_out= 随 S25 收尾段机械搬至 lib/cc-final-gates.sh
+sed -i 's|^[[:space:]]*_cc_v_out=.*|        :|' "$M4/skills/task-planner/scripts/lib/cc-final-gates.sh"
+absent "$M4/skills/task-planner/scripts/lib/cc-final-gates.sh" '_cc_v_out='
 run_complete "$M4"; M4RC=$?
 eq "M4 去接线同场景 rc（应放行）" "$M4RC" 0
 if [ "$T4" -ne 0 ] && [ "$M4RC" -eq 0 ]; then ok "T04 变异负控制：接线在拦截→删调用放行";

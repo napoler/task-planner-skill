@@ -93,7 +93,9 @@ if [ "${mp_count:-0}" -ge 2 ]; then ok 14 "task_plan.md「机制画像」≥2 �
 tg_count="$(grep -c '机制画像' "$TGUIDE")"
 if [ "${tg_count:-0}" -ge 1 ]; then ok 15 "template-guide.md「机制画像」（实测 ${tg_count}）"; else bad 15 "template-guide.md 缺「机制画像」"; fi
 # MP-16
-if grep -q 'mechanism-profile' "$CC" && grep -q 'TASK_PLANNER_MECHANISM_PROFILE_ENFORCE' "$CC" && grep -q 'mechanism_profile_enforce' "$CC"; then ok 16 "check-complete.sh mechanism-profile 抽查段锚"; else bad 16 "check-complete.sh 缺抽查段锚"; fi
+# [S40 机械拆分] mechanism-profile 锚点搬迁到 lib/cc-main-gates.sh，兼容查主文件+lib
+_CC_MP_SRC="$CC $SKILL_ROOT/scripts/lib/cc-main-gates.sh"
+if grep -q 'mechanism-profile' $_CC_MP_SRC && grep -q 'TASK_PLANNER_MECHANISM_PROFILE_ENFORCE' $_CC_MP_SRC && grep -q 'mechanism_profile_enforce' $_CC_MP_SRC; then ok 16 "check-complete.sh mechanism-profile 抽查段锚"; else bad 16 "check-complete.sh 缺抽查段锚"; fi
 # MP-17/18/19 行为级双档（fake plan: writing + code_review required + 2 complete Phase + S-unit 表 + VC 表 5 行
 # + findings/progress 非 stub, 放行前置 3-File/委派率/VC/PLAN-DISPATCH gate, 归因到 mechanism-profile 段; mktemp 用完即清理）
 T="$(mktemp -d /tmp/mp-selftest.XXXXXX)"

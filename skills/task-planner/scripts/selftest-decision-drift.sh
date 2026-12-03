@@ -67,10 +67,13 @@ done
   && ok "DD-13 三态关键词（不变量/可变量/学得量）" || bad "DD-13" "三态关键词缺失"
 
 # ── DD-14~15 双承载脚本 ──
-[ "$(cnt 'judge-gate' "$GATE")" -ge 1 ] && ok "DD-14 check-complete [judge-gate] 锚" || bad "DD-14" "门控锚缺失"
+# [S40 机械拆分] judge-gate 锚点搬迁到 lib/cc-main-gates.sh，兼容查主文件+lib
+_GATE_JG="$GATE $SCRIPT_DIR/lib/cc-main-gates.sh"
+[ "$( (grep -h '' $_GATE_JG 2>/dev/null || true) | grep -c 'judge-gate' )" -ge 1 ] && ok "DD-14 check-complete [judge-gate] 锚" || bad "DD-14" "门控锚缺失"
 # DD-14b（CR S8 F2）：守护 [judge-gate] 段档位门控存在性——awk 抽 judge-gate 段（锚段头 [judge-gate] 注释至
 #   Rule 73.4/C51 else 分支），断言段内含 plan_tier 前置门 + standard|full 判据，使 F1「缺档位门控致 mini 误伤」可机检。
-_JG_SEC="$(awk '/task-v156\] Rule 73\.4 \[judge-gate\]/{f=1} f{print} /Rule 73\.4\/C51/{if(f)exit}' "$GATE" 2>/dev/null)"
+_JG_SEC="$(awk '/task-v156\] Rule 73\.4 \[judge-gate\]/{f=1} f{print} /Rule 73\.4\/C51/{if(f)exit}' "$SCRIPT_DIR/lib/cc-main-gates.sh" 2>/dev/null)"
+[ -z "$_JG_SEC" ] && _JG_SEC="$(awk '/task-v156\] Rule 73\.4 \[judge-gate\]/{f=1} f{print} /Rule 73\.4\/C51/{if(f)exit}' "$GATE" 2>/dev/null)"
 { [ "$(printf '%s\n' "$_JG_SEC" | grep -c 'plan_tier')" -ge 1 ] \
   && [ "$(printf '%s\n' "$_JG_SEC" | grep -c 'standard|full')" -ge 1 ]; } \
   && ok "DD-14b check-complete [judge-gate] 档位门控（plan_tier: standard|full）" || bad "DD-14b" "judge-gate 缺 plan_tier 档位门控"

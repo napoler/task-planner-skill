@@ -510,7 +510,8 @@ assert_exit "T_MEM 记忆目录白名单放行" "0" "$rc"
 
 # ── T_RATE_OK / T_RATE_LOW check-complete 比较方向防回归 ───────────────────
 # [2026-09-09 task-v057] 原 exit !(r<f) 双重取反 bug 防再次反转
-{ awk -v r=0.714 -v f=0.7 'BEGIN{exit (r+0 < f+0)}' && [ "$(grep -c "exit (r+0 < f+0)" "$SCRIPT_DIR/check-complete.sh")" = "1" ]; }
+# [S40 机械拆分] 比较式搬迁到 lib/cc-main-gates.sh，兼容查主文件+lib
+{ awk -v r=0.714 -v f=0.7 'BEGIN{exit (r+0 < f+0)}' && [ "$( (grep -h "exit (r+0 < f+0)" "$SCRIPT_DIR/check-complete.sh" "$SCRIPT_DIR/lib/cc-main-gates.sh" 2>/dev/null || true) | wc -l)" = "1" ]; }
 assert_exit "T_RATE_OK rate>=floor exit0 且比较式 1 处" "0" "$?"
 awk -v r=0.5 -v f=0.7 'BEGIN{exit (r+0 < f+0)}'
 assert_exit "T_RATE_LOW rate<floor exit1" "1" "$?"

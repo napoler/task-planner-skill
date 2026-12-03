@@ -47,6 +47,10 @@ mkdir -p "$S" "$FIXTURE/repo/skills/task-planner/schemas" \
 for f in planctl.py check-research-footing.sh attest-plan.sh check-complete.sh; do
   cp "$SCRIPT_DIR/$f" "$S/$f" || { echo "[pchk] rc2: 复制 $f 失败" >&2; exit 2; }
 done
+# [2026-12-03 task-gate-fix-20261203-e 条15拆分回归] planctl.py 拆分后运行时依赖 scripts/lib/planctl_*.py；
+# check-complete.sh 依赖 scripts/lib/cc-*.sh。夹具必须复制 lib/，否则 import/source 失败（rc2 假阴性）。
+mkdir -p "$S/lib" || { echo "[pchk] rc2: 建 lib 目录失败" >&2; exit 2; }
+cp "$SCRIPT_DIR"/lib/*.py "$SCRIPT_DIR"/lib/*.sh "$S/lib/" || { echo "[pchk] rc2: 复制 lib/* 失败" >&2; exit 2; }
 cp "$SCRIPT_DIR/../schemas/plan-state.schema.json" "$FIXTURE/repo/skills/task-planner/schemas/" || {
   echo "[pchk] rc2: 复制 schema 失败" >&2; exit 2;
 }

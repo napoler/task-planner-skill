@@ -211,9 +211,12 @@ fi
 # ── PAG-20 JSON shim 无进展 reason 全文透传（2026-11-21 task-audit-rework-cap-20261121）────
 D="$ROOT/c20"; mkplan "$D" standard L1; : > "$D/progress.md"
 python3 "$SCRIPT_DIR/planctl.py" init --task-id t20 --plan-dir "$D" >/dev/null 2>&1
+# [2026-12-03 缺陷9 适配] audit-add 契约新增 --artifact 必填。
+printf 'APPROVED\n' > "$D/audit-artifact.md"
 for _r in 1 2 3; do
   python3 "$SCRIPT_DIR/planctl.py" audit-add --round "$_r" --verdict REJECTED --by critic \
-    --issues-json '[{"key":"I-5","severity":"I","state":"open"}]' --plan-dir "$D" >/dev/null 2>&1
+    --issues-json '[{"key":"I-5","severity":"I","state":"open"}]' --plan-dir "$D" \
+    --artifact "$D/audit-artifact.md" >/dev/null 2>&1
 done
 out=$(bash "$CK" "$D" 2>&1); rc=$?
 if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'NO_PROGRESS_STREAK_3 ESCALATE_USER_DECISION_REQUIRED' \

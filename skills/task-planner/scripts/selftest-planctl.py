@@ -71,8 +71,11 @@ def add_vc(plan: Path, vid: str, command: str, evidence: str = "") -> None:
 def add_audit(plan: Path, rnd: int, verdict: str, issues: str | None = None,
               c: int = 0, i: int = 0, w: int = 0) -> subprocess.CompletedProcess[str]:
     """[2026-11-21] 测试夹具：追加审计轮；issues=None 表示不传 --issues-json（旧行为）。"""
+    # [2026-12-03 缺陷9 适配] audit-add 契约新增 --artifact 必填。
+    artifact = plan / "audit-artifact.md"
+    artifact.write_text("APPROVED\n", encoding="utf-8")
     args = ["audit-add", "--round", str(rnd), "--verdict", verdict, "--by", "critic",
-            "--c", str(c), "--i", str(i), "--w", str(w)]
+            "--c", str(c), "--i", str(i), "--w", str(w), "--artifact", str(artifact)]
     if issues is not None:
         args.extend(("--issues-json", issues))
     return run_plan(plan, *args)
@@ -121,6 +124,20 @@ def case_status_transitions(root: Path) -> None:
     ok(run_plan(plan, "add", "--section", "phases",
                 "--json", '{"id":"P1","v_checks":["VC-1"]}'), "add P1")
     add_vc(plan, "VC-1", "grep -q x file")
+    # [2026-12-03 S42/TaskA 适配] What: 补齐 builtin-step-gate(R1/B1/B10/B11) 最小证据。
+    # Why: S34/S35 后 phase-done 强制校验内置步骤证据；原夹具仅覆盖 phase/vc 状态流转，
+    #      未提供门证据导致 rc=3。归类=夹具缺证据（非门语义回退），补夹具而非放宽断言/门。
+    ok(run_plan(plan, "add", "--section", "actions",
+                "--json", '{"id":"A-R1","phase":"P1","text":"开工前回顾: selftest fixture","at":"2026-12-03T00:00:00Z"}'),
+       "add R1 action")
+    prog = plan / "progress.md"
+    prog.write_text((prog.read_text(encoding="utf-8") if prog.exists() else "") + "\n[recheck] fixture\n",
+                    encoding="utf-8")
+    (plan / ".git-baseline.json").write_text(json.dumps({
+        "baseline_sha": "fixture", "baseline_ref": "fixture",
+        "checkpoints": [{"at": "2026-12-03T00:00:00Z", "label": "fixture"}],
+        "last_diff": {"at": "2026-12-03T00:00:00Z", "unresolved": "0"},
+    }, ensure_ascii=False), encoding="utf-8")
     ok(run_plan(plan, "phase-done", "--id", "P1"), "phase-done")
     ok(run_plan(plan, "vc-pass", "--id", "VC-1"), "vc-pass")
     assert out_json(ok(run_plan(plan, "get", "--section", "vcs", "--id", "VC-1"), "get VC"))["status"] == "pass"
@@ -236,20 +253,25 @@ def case_check_rvc(root: Path) -> None:
 
 
 def case_check_audit(root: Path) -> None:
+    # [2026-12-03 缺陷9 适配] audit-add 契约新增 --artifact 必填。
     plan = new_plan(root)
+    artifact = plan / "audit-artifact.md"
+    artifact.write_text("APPROVED\n", encoding="utf-8")
     cp = bad(run_plan(plan, "check", "audit"), "no audit")
     assert "audit" in assert_check_line(cp, "audit", "FAIL"), cp.stdout
-    ok(run_plan(plan, "audit-add", "--round", "1", "--verdict", "REJECTED", "--by", "c"), "audit REJECTED")
+    ok(run_plan(plan, "audit-add", "--round", "1", "--verdict", "REJECTED", "--by", "c",
+                "--artifact", str(artifact)), "audit REJECTED")
     cp = bad(run_plan(plan, "check", "audit"), "rejected audit")
     assert "REJECTED" in assert_check_line(cp, "audit", "FAIL"), cp.stdout
     ok(run_plan(plan, "audit-add", "--round", "2", "--verdict", "APPROVED",
-                "--by", "c", "--c", "1"), "audit APPROVED with C")
+                "--by", "c", "--c", "1", "--artifact", str(artifact)), "audit APPROVED with C")
     cp = bad(run_plan(plan, "check", "audit"), "C>0 audit")
     assert "C=1" in assert_check_line(cp, "audit", "FAIL"), cp.stdout
     ok(run_plan(plan, "audit-add", "--round", "3", "--verdict", "APPROVED",
-                "--by", "c", "--w", "3"), "audit clean")
+                "--by", "c", "--w", "3", "--artifact", str(artifact)), "audit clean")
     assert_check_line(ok(run_plan(plan, "check", "audit"), "clean audit"), "audit", "PASS")
-    bad(run_plan(plan, "audit-add", "--round", "3", "--verdict", "APPROVED", "--by", "c"), "dup round")
+    bad(run_plan(plan, "audit-add", "--round", "3", "--verdict", "APPROVED", "--by", "c",
+                 "--artifact", str(artifact)), "dup round")
 
 
 def case_check_evidence(root: Path) -> None:
@@ -501,7 +523,11 @@ def case_render_full_semantics(root: Path) -> None:
                    "5-Question Reboot Check", "[goal:G1]", "selftest-planctl.py 全 PASS"):
         assert anchor in progress, f"progress.md 缺锚 {anchor}"
     tp = texts["task_plan.md"]
-    for anchor in ("## Requirements", "## Goals", "## Phases", "## R → VC 映射",
+    # [2026-12-03 S42/TaskA 适配] What: "R → VC 映射" -> "R→VC 映射"（去空格）。
+    # Why: planctl.py render 已将标题改为无空格形式以命中 attest 51.1 锚
+    #      ^#{2,3}.*R→VC 映射（planctl.py:2606-2608 注释）；测试期望跟随实际渲染产物。
+    #      归类=锚格式变化→改断言期望，不放宽语义（仍断言该锚存在）。
+    for anchor in ("## Requirements", "## Goals", "## Phases", "## R→VC 映射",
                    "## ✅ Verification Contract", "| ID | 目标(≤1 句) | 执行体", "| S1 |",
                    "## Decisions Made"):
         assert anchor in tp, f"task_plan.md 缺锚 {anchor}"

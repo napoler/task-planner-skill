@@ -43,9 +43,12 @@ summary() {
 # DF-00 前置：锚清单必须从门的 for a in 行取得（禁止在 selftest 内另写一份四锚常量）。
 # What: grep 取行 → sed 剥掉 for a in 前缀与 ; do 后缀 → read 成数组。
 # Why: 门改锚而 selftest 不改会形成两套口径；解析失败/锚数≠4 直接 FAIL，不允许静默跳过。
-ANCHOR_LINE="$(grep -m1 'for a in 交付前必要步骤' "$GATE_SRC" 2>/dev/null || true)"
+# [S40 机械拆分] 锚行搬迁到 lib/cc-main-gates.sh，兼容查主文件+lib
+ANCHOR_LINE="$(grep -m1 'for a in 交付前必要步骤' "$GATE_SRC" "$SCRIPT_DIR/lib/cc-main-gates.sh" 2>/dev/null | head -1 || true)"
+# grep -h across files may prefix nothing; with multiple files grep prefixes filename - normalize
+ANCHOR_LINE="$(printf '%s\n' "$ANCHOR_LINE" | sed 's/^[^:]*://')"
 if [ -z "$ANCHOR_LINE" ]; then
-  fail "DF-00" "check-complete.sh 中未找到 for a in 交付前必要步骤 锚行（门已漂移）"
+  fail "DF-00" "check-complete.sh/lib 中未找到 for a in 交付前必要步骤 锚行（门已漂移）"
   summary
 fi
 ANCHOR_LIST="$(printf '%s\n' "$ANCHOR_LINE" | sed -E 's/^.*for a in[[:space:]]+([^;]*);.*$/\1/')"
@@ -135,7 +138,8 @@ fi
 #       逐串过生成样例；再显式核对「终验强制对齐」+「一致性/对齐核查」+「对齐核查」三串同时命中。
 # Why: S17 只补 STEP-BASELINE 斜杠锚时删掉了 A3「终验强制对齐」，部署形态 ALIGN-ANCHOR 必失败；
 #       一句模板同时含三锚才能两门同过，此断言防任一门修好而另一门回退。
-AA_SECTION="$(sed -n '/ALIGN-ANCHOR GATE FN BEGIN/,/ALIGN-ANCHOR GATE FN END/p' "$GATE_SRC")"
+# [S40 机械拆分] ALIGN-ANCHOR FN 段搬迁到 lib/cc-main-gates.sh，兼容查主文件+lib
+AA_SECTION="$(sed -n '/ALIGN-ANCHOR GATE FN BEGIN/,/ALIGN-ANCHOR GATE FN END/p' "$GATE_SRC" "$SCRIPT_DIR/lib/cc-main-gates.sh")"
 AA_LIST="$(printf '%s\n' "$AA_SECTION" \
   | grep -oE "grep -Fq ['\"][^'\"]+['\"]" \
   | sed -E "s/^grep -Fq ['\"]//; s/['\"]$//" \

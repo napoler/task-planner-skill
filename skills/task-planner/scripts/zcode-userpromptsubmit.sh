@@ -163,8 +163,13 @@ interval="${_cfg_fields[2]:-10}"
 # ─── attestation 校验(Rule 20.1)────────────────────────────────────────────
 attest_line=""
 if [ -f "$attest_file" ]; then
-  if bash "$SKILL_ROOT/attest-plan.sh" --verify "$plan" 2>/dev/null; then
+  # [2026-12-03 S37/条10] What: 捕获 attest --verify 的 stdout；三级判定(b)打出的
+  #   "[attest] 簿记演进（语义未变）" 行随 attest_line 进入回放块（可见可审计）。
+  # Why: 修复缺陷10：锁整文件哈希导致正常簿记必破锁（P1 活体判例），改锁语义投影；
+  #   原 `if bash ...` 丢弃输出，簿记演进只能靠 exit 0 静默放行，审计面为零。
+  if _attest_verify_out="$(bash "$SKILL_ROOT/attest-plan.sh" --verify "$plan" 2>/dev/null)"; then
     attest_line="[attest] Plan-SHA256 校验通过 ✅"
+    [ -n "$_attest_verify_out" ] && attest_line="$_attest_verify_out"
   else
     # [2026-10-05 task-v132 G3] 文案收紧（仅 msg 字符串改动，逻辑零改动）：
     # 原因: 重锁(重跑 attest)本身可抹平一切篡改痕迹，无登记约束的"重规划→重锁"是
@@ -177,6 +182,11 @@ if [ -f "$attest_file" ]; then
     # 原行为: 处置句仅"重跑 attest 重新锁定;若否 → STOP 报告"，未要求重锁前登记纠正/让步，
     #         用户可借"重规划"名义静默重锁被篡改计划（篡改信号无登记门禁）。
     msg="[PLAN TAMPERED] ⚠️ task_plan.md 与锁定哈希不符(文件在获批后被修改)。已拒绝注入计划内容。处置:若是你自己重规划了计划 → 重跑 bash $SKILL_ROOT/attest-plan.sh \"$plan\" 重新锁定（重锁前置：Decisions Made 须已登记本次纠正/让步编号——无登记的重锁视为篡改信号，应立即 STOP 报告用户，Rule 51.7）；若否 → 立即 STOP 并向用户报告计划被篡改。"
+    # [2026-12-03 S37/条10] What: TAMPERED 处置追加一行漂移账本提示（原处置句逐字保留）。
+    # Why: 修复缺陷10：锁整文件哈希导致正常簿记必破锁（P1 活体判例），改锁语义投影；
+    #       让真篡改的审计线索可见——planctl.py commit_state 已把语义漂移写入 plan-drift.jsonl。
+    msg="${msg}
+本次漂移已记入 plan-drift.jsonl"
     [ -n "${_carryover_note:-}" ] && msg="${msg}
 ${_carryover_note}"
     printf '{"additionalContext": %s}\n' "$(printf '%s' "$msg" | jq -Rs .)"
@@ -626,6 +636,13 @@ ${out}"
 # 纠正块置顶（先于计划回放，确保模型先处理用户纠正再读计划）
 [ -n "$correction_msg" ] && out="${correction_msg}
 ${out}"
+# [2026-12-03 S37/条10] What: smart 限频跳过计划回放时，attest 审计行独立置顶，不随 inject 消失。
+# Why: 修复缺陷10：锁整文件哈希导致正常簿记必破锁（P1 活体判例），改锁语义投影；
+#       簿记演进属静默放行的审计证据，CA-1 限频下也必须每轮可见。
+if [ -z "$inject" ] && [ -n "$attest_line" ]; then
+  out="${attest_line}
+${out}"
+fi
 # [2026-12-01 task-git-wip-prompt-20261201] 在途留档提示：追加到末尾，不抢占纠正/计划复诵。
 [ -n "${_carryover_note:-}" ] && out="${out}${out:+
 }${_carryover_note}"

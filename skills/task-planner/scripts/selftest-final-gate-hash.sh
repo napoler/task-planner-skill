@@ -3,8 +3,8 @@
 # 被测对象: scripts/check-complete.sh 的 PLAN-DISPATCH 门 + FMEA 门四元内容键复用逻辑
 #   (提案 §三 C-2 v3: plans/task-v091-efficiency-optimization/workflow-evidence/efficiency-proposal.md:139-146)。
 # 六夹具(任务书 v3 口径):
-#   ① TAMPERED — 篡改 plan(内容哈希≠attest 锁定) → attest --verify rc≠0 仍抓(TAMPERED 分支零改动) +
-#                check-complete 不 SKIP 走全量
+#   ① 整文件变但语义未变(S37 后) — state 追加换行 → attest --verify rc=0 + "簿记演进"(三级判定 b) +
+#                check-complete 不 SKIP 走全量(状态层 fg_key 仍按整文件哈希拦截)
 #   ② touch -r — 内容未变仅 mtime 变(plan 与 cpd 均 touch) → 仍按 SKIP 语义处理(键①为内容哈希,
 #                缓存键不进 mtime; 附断言: 状态文件内容禁 mtime/size 字样)
 #   ③ 未变重跑 — 两门 SKIP-BY-HASH + 余门照跑(VC-GATE/SKILL-MODIFY/DELEGATION 标记仍在)+ 终态 rc 不变
@@ -195,16 +195,24 @@ else
     bad "基线: rc=$rc skip=$(skip_lines) state=$(grep -c '^fg_key=' "$STATE_FILE" 2>/dev/null || echo missing); 输出尾部: $(tail -5 "$SB/cc.out" | tr '\n' ' ')"
 fi
 
-# ── 夹具① TAMPERED(篡改 plan 后哈希不符)仍抓 ───────────────────────────────
+# ── 夹具① 整文件变但语义未变 → 簿记演进(①b 仍验 check-complete 不 SKIP)──────
 cp "$PLAN" "$SB/plan.bak"
 # [2026-11-26 task-spec-consumption-chain 回归修复 C 段] attest --verify 自 2026-11-23 起以 state_sha256
 #   为权威（plan-state.json 存在时）；夹具补 JSON 权威源后，只改 task_plan.md 不再破锁。夹具同步篡改
-#   两个被锁文件（plan 追加探针 + state 追加合法换行），保持 ①「TAMPERED 仍抓」原断言语义零弱化。
+#   两个被锁文件（plan 追加探针 + state 追加合法换行），维持「被锁文件整文件哈希已变」的夹具条件。
+# [2026-12-03 S37/条10] What: ①a 改判 state 追加换行为「簿记演进」——verify rc=0 且输出含该标记。
+# Why: S37 锁的是 semantic_projection_hash（六语义键, 空白差异不入投影），整文件哈希变化不再是
+#   TAMPERED 判据；①b 的「不 SKIP」由状态层 fg_key 整文件键独立拦截，断言零弱化。
 cp "$PLAN_DIR/plan-state.json" "$SB/state.bak"
 printf '\n<!-- tamper-probe-① -->\n' >> "$PLAN"
 printf '\n' >> "$PLAN_DIR/plan-state.json"
-av="$(bash "$SKL/scripts/attest-plan.sh" --verify "$PLAN" > /dev/null 2>&1; echo $?)"
-if [ "$av" != "0" ]; then ok "①a: attest --verify 篡改后 rc=$av (TAMPERED 仍抓, attest 本体零改动)"; else bad "①a: 篡改后 attest --verify rc=0, TAMPERED 未抓"; fi
+av_out="$SB/attest-1a.out"
+av="$(bash "$SKL/scripts/attest-plan.sh" --verify "$PLAN" > "$av_out" 2>&1; echo $?)"
+if [ "$av" = "0" ] && grep -q '簿记演进' "$av_out"; then
+    ok "①a: state 追加换行 → verify rc=0 + 簿记演进(语义投影一致, S37 三级判定 b)"
+else
+    bad "①a: state 追加换行应判簿记演进 rc=0, 实测 rc=$av 输出: $(tail -3 "$av_out" | tr '\n' ' ')"
+fi
 rc="$(run_cc)"
 if [ "$rc" = "0" ] && [ "$(skip_lines)" = "0" ] && grep -q '\[plan-dispatch\]' "$SB/cc.out"; then
     ok "①b: check-complete 不 SKIP 走全量(rc=$rc, [plan-dispatch] 实跑在证), 篡改未被 SKIP 吞掉"
@@ -332,13 +340,21 @@ rc="$(run_cc)"
 [ "$(skip_lines)" = "2" ] || bad "⑥pre: 前置失败(应 SKIP,skip=$(skip_lines))"
 cp "$PLAN" "$SB/plan.bak"
 # [2026-11-26 task-spec-consumption-chain 回归修复 C 段] 同 ①：verify 以 state_sha256 为权威，
-#   夹具篡改同时覆盖 plan 与 state，保证「真变化必须破锁」断言在新权威源下仍有效。
+#   夹具篡改同时覆盖 plan 与 state。
+# [2026-12-03 S37/条10] What: ⑥a 改判 state 追加换行为「簿记演进」——verify rc=0 且输出含该标记；
+#   plan 侧 Executor→子代理的「真变化」仍由 ⑥b 的 check-complete PLAN-DISPATCH 门拦截。
+# Why: S37 语义投影不含空白差异，换行不构成 TAMPERED；把语义真变化塞进锁断言会错绑判据主体。
 cp "$PLAN_DIR/plan-state.json" "$SB/state.bak"
 # 注: 替换文本不得含半角冒号(check-delegation type_hint 的 #*: 冒号前缀剥离会误伤括号内说明)
 sed -i 's/- \*\*Executor:\*\* 主进程（白名单①：git 编排）/- **Executor:** explorer（夹具⑥调研定位）/' "$PLAN"
 printf '\n' >> "$PLAN_DIR/plan-state.json"
-av="$(bash "$SKL/scripts/attest-plan.sh" --verify "$PLAN" > /dev/null 2>&1; echo $?)"
-[ "$av" != "0" ] && ok "⑥a: 篡改后 attest --verify rc=$av(TAMPERED)" || bad "⑥a: verify rc=0"
+av_out="$SB/attest-6a.out"
+av="$(bash "$SKL/scripts/attest-plan.sh" --verify "$PLAN" > "$av_out" 2>&1; echo $?)"
+if [ "$av" = "0" ] && grep -q '簿记演进' "$av_out"; then
+    ok "⑥a: state 追加换行 → verify rc=0 + 簿记演进(真变化由⑥b门拦截)"
+else
+    bad "⑥a: state 追加换行应判簿记演进 rc=0, 实测 rc=$av 输出: $(tail -3 "$av_out" | tr '\n' ' ')"
+fi
 rc="$(run_cc)"
 if [ "$rc" = "1" ] && grep -q 'PLAN-DISPATCH GATE FAILED' "$SB/cc.out" && [ "$(skip_lines)" = "0" ]; then
     ok "⑥b: 真变化(Executor→子代理,缺 S-unit 表)全量重跑被拦 rc=1(SKIP 未吞掉门失败)"
