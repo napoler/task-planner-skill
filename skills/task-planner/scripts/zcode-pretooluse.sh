@@ -8,20 +8,151 @@
 #      → check-delegation.sh pretool 判定(enforce=exit2 阻断 / warn=注入警告)
 # 约束:fail-open —— 任何异常 exit 0 不阻塞指令
 input="$(cat)"
-tool="$(printf '%s' "$input" | jq -r '.tool_name // .toolName // empty' 2>/dev/null)"
-file="$(printf '%s' "$input" | jq -r '.tool_input.file_path // .tool_input.filePath // .tool_input.path // empty' 2>/dev/null)"
+# [2026-12-03 task-gate-systemic-fix S9] 单次 jq 解析全部输入字段
+# What: 一次 jq -j 以 NUL 分隔输出 10 个字段，bash 读入数组；替代原先 9+ 次独立 jq 进程。
+# Why:  实测单次 jq ~8ms，原热路径 9~12 次 jq 合计 ~80~100ms（PreToolUse 热路径）。
+#       判定语义不变：同一 JSON 路径、同样的 // 兜底，jq 失败时字段为空 = 原逐次 jq 失败的 fail-open。
+# 边界: 索引表达式统一加 `?`，非法 tool_input 类型时逐字段降级，不因单项异常截断其余字段；
+#       hook 载荷字段不含 NUL（JSON 文本态），故 NUL 分隔不产生字段错位。
+_hook_fields=()
+while IFS= read -r -d '' _hf; do _hook_fields+=("$_hf"); done < <(
+  printf '%s' "$input" | jq -j '
+    (.tool_name? // .toolName? // empty), "\u0000",
+    (.tool_input.file_path? // .tool_input.filePath? // .tool_input.path? // empty), "\u0000",
+    (.tool_input.command? // empty), "\u0000",
+    (.cwd? // empty), "\u0000",
+    (.session_id? // empty), "\u0000",
+    (.tool_input.old_string? // ""), "\u0000",
+    (.tool_input.new_string? // ""), "\u0000",
+    (.tool_input.content? // ""), "\u0000",
+    (.tool_input.subagent_type? // empty), "\u0000",
+    (.tool_input.prompt? // empty), "\u0000"
+  ' 2>/dev/null || true
+)
+_hook_parse_ok=1
+[ "${#_hook_fields[@]}" -eq 10 ] || _hook_parse_ok=0
+tool="${_hook_fields[0]:-}"
+file="${_hook_fields[1]:-}"
 # [2026-12-01 task-worktree-gate-hardening-20261201] Bash 写操作通道解析所需字段
 # What: 取 tool_input.command 与 hook 上报的 cwd。
 # Why: 判例 sess_c451b1bb——Write/Edit 被拦后改用 shell 落盘，原适配器只取 file_path，
 #      Bash 完全无门。命令交由 check-worktree-gate.sh 解析写入目标。
-cmd="$(printf '%s' "$input" | jq -r '.tool_input.command // empty' 2>/dev/null)"
-hook_cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
-hook_cwd="${hook_cwd:-$PWD}"
+cmd="${_hook_fields[2]:-}"
+hook_cwd_raw="${_hook_fields[3]:-}"
+hook_cwd="${hook_cwd_raw:-$PWD}"
+sid_raw="${_hook_fields[4]:-}"
+hf_old="${_hook_fields[5]:-}"
+hf_new="${_hook_fields[6]:-}"
+hf_content="${_hook_fields[7]:-}"
+hf_subagent="${_hook_fields[8]:-}"
+hf_prompt="${_hook_fields[9]:-}"
 SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # 原有哨兵检查
 # [2026-09-10 task-planrequired-race] 透传会话 sid（哨兵会话私有化，见 check-scope.sh）
-sid_scope="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'a-zA-Z0-9' | head -c 40)"
+# [2026-12-03 S9] 纯 bash 等价 tr -cd 'a-zA-Z0-9' | head -c 40（省 2 次 fork，原语义逐字节保留）
+sid_scope=""
+for (( _si = 0; _si < ${#sid_raw}; _si++ )); do
+  _sc="${sid_raw:_si:1}"
+  case "$_sc" in
+    [a-zA-Z0-9]) sid_scope+="$_sc"; [ "${#sid_scope}" -ge 40 ] && break ;;
+  esac
+done
+
+# [2026-12-03 task-gate-systemic-fix S9] Bash 非写入命令零 git 快路径
+# What: 纯 bash 词法预筛；只有命中写入形态才进 check-worktree-gate.sh（其内部多次调用 git）。
+# Why:  线上 matcher 纳入 Bash 后，ls/cat 等只读命令原本也要跑完整门与 git 解析；实测该段 ~180ms。
+#       判据取 check-worktree-gate.sh _extract_bash_targets 的超集——宁可多调门，绝不漏调门。
+# 边界: 覆盖 >/>>、sed -i、tee、cp/mv/install、dd、truncate/ln、patch、git apply/checkout/restore/stash；
+#       file 非空时不走本快路径（门仍可能按 --file 判定）。
+_bash_has_write_form() {
+  local c="$1" t b i
+  case "$c" in *'>'*) return 0 ;; esac
+  local -a tk=()
+  IFS=$' \t\n' read -r -a tk <<< "${c//[|;&]/ }"
+  for i in "${!tk[@]}"; do
+    t="${tk[$i]}"
+    b="${t##*/}"
+    case "$b" in
+      tee|sed|cp|mv|install|dd|truncate|ln|patch) return 0 ;;
+      git)
+        case "${tk[$((i + 1))]:-}" in
+          apply|checkout|restore|stash|am|rebase|merge|pull|fetch|reset|clean|switch) return 0 ;;
+        esac
+        ;;
+    esac
+  done
+  return 1
+}
+if [ "$tool" = "Bash" ] && [ -n "$cmd" ] && [ -z "$file" ]; then
+  if ! _bash_has_write_form "$cmd"; then
+    exit 0
+  fi
+fi
+
+# [2026-12-03 task-gate-systemic-fix S9] 无哨兵 + 无活跃计划快路径（判定语义不变）
+# What: 纯文件系统 O(1) 探测。两条件同时成立时，check-scope（无哨兵/无 scope_boundary/非派生 MD）
+#       与 check-delegation（① 无活跃计划必然 exit 0）判定恒为放行，故跳过两次子脚本与其中 git。
+# Why:  这两段是 pretooluse 最慢两项（实测 ~65ms + ~86ms），在无计划会话里做的是必然放行的空转。
+# 边界: 哨兵/指针/计划文件任一存在即不启用；派生 MD 与 legacy 根 task_plan.md 亦不启用；
+#       工作树门仍在快路径之前照常执行，阻断语义不受影响。
+_fp_root_of() {
+  local d="$1"
+  d="${d%/}"; [ -n "$d" ] || d="/"
+  while :; do
+    [ -d "$d/plans" ] && { printf '%s\n' "$d"; return 0; }
+    [ "$d" = "/" ] && break
+    d="${d%/*}"; [ -n "$d" ] || d="/"
+  done
+  return 1
+}
+_fp_no_sentinel=1
+# check-scope 的解析链只认项目根本地 plans/；check-delegation 还回退 ~/.zcode/plans。
+# 两者必须分开判定，否则本机存在历史全局计划时会把本可跳过的 scope 检查也拖慢。
+_fp_no_local_plan=1
+_fp_root_a="$(_fp_root_of "$PWD")"
+_fp_root_b="$(_fp_root_of "$hook_cwd")"
+_fp_sidkey="$sid_scope"
+case "$_fp_sidkey" in sess*) _fp_sidkey="${_fp_sidkey#sess}" ;; esac
+for _fp_root in "$_fp_root_a" "$_fp_root_b"; do
+  [ -n "$_fp_root" ] || continue
+  [ -f "$_fp_root/.plan-required" ] && _fp_no_sentinel=0
+  for _fp_s in "$_fp_sidkey" "sess$_fp_sidkey"; do
+    [ -f "$_fp_root/plans/.plan_required_side/$_fp_s.plan_required" ] && _fp_no_sentinel=0
+  done
+  [ -n "$(compgen -G "$_fp_root/plans/.plan_required_side/*.sidmap" 2>/dev/null)" ] && _fp_no_sentinel=0
+  [ -f "$_fp_root/plans/.active_plan" ] && _fp_no_local_plan=0
+  [ -f "$_fp_root/task_plan.md" ] && _fp_no_local_plan=0
+  [ -n "$(compgen -G "$_fp_root/plans/*/task_plan.md" 2>/dev/null)" ] && _fp_no_local_plan=0
+  [ -n "$(compgen -G "$_fp_root/plans/.active_plan_side/*.active_plan" 2>/dev/null)" ] && _fp_no_local_plan=0
+done
+_fp_no_plan="$_fp_no_local_plan"
+if [ -d "$HOME/.zcode/plans" ]; then
+  [ -f "$HOME/.zcode/plans/task_plan.md" ] && _fp_no_plan=0
+  [ -n "$(compgen -G "$HOME/.zcode/plans/*/task_plan.md" 2>/dev/null)" ] && _fp_no_plan=0
+fi
+_fp_derived_md=0
+case "$file" in
+  */plans/*/task_plan.md|*/plans/*/findings.md|*/plans/*/progress.md|*/plans/*/verification.md) _fp_derived_md=1 ;;
+esac
+case "${file##*/}" in
+  task_plan.md|findings.md|progress.md|verification.md) _fp_derived_md=1 ;;
+esac
+_fp_skip_scope=0
+_fp_skip_delegation=0
+if [ "$_fp_no_sentinel" = 1 ] && [ "$_fp_no_local_plan" = 1 ] && [ "$_fp_derived_md" = 0 ]; then
+  [ -f "$SKILL_ROOT/check-worktree-gate.sh" ] && _fp_skip_scope=1
+fi
+if [ "$_fp_no_sentinel" = 1 ] && [ "$_fp_no_plan" = 1 ] && [ "$_fp_derived_md" = 0 ]; then
+  _fp_skip_delegation=1
+fi
+[ -n "$file" ] || _fp_skip_scope=0
+# check-skill-modify 对非技能文件恒 exit 0（is_skill_file 早退），与计划无关，可无条件跳过
+_fp_skip_skill_modify=0
+case "/$file" in
+  */skills/*) ;;
+  *) _fp_skip_skill_modify=1 ;;
+esac
 
 # [2026-12-01 task-worktree-gate-hardening-20261201] 工作树隔离强制门（独立执行点）
 # What: Write/Edit/ApplyPatch/MultiEdit 与 Bash 均先过 check-worktree-gate.sh；rc=2 阻断。
@@ -45,12 +176,15 @@ if [ -f "$SKILL_ROOT/check-worktree-gate.sh" ]; then
   esac
 fi
 
+# 工作树门未真正执行（脚本缺失/参数异常）时不得跳过 check-scope 内的兜底工作树检查
+if [ "$_fp_skip_scope" -eq 0 ] || [ "${TASK_WORKTREE_GATE_DONE:-0}" != "1" ]; then
 TASK_PLANNER_SID="$sid_scope" bash "$SKILL_ROOT/check-scope.sh" "$tool" "$file"
 rc=$?
 if [ "$rc" -eq 1 ]; then
   echo 'task-planner: 检测到 .plan-required 哨兵——本会话尚无有效计划，禁止写入 plans/ 之外路径。轻量/单文件小改（L0-T 纯文本档，≤2 文件 ∧ ≤15min）：写一个 ≤12 行极简 task_plan.md stub（mkdir -p plans/task-{id}/ 后填 Goal/一行 VC/一行 scope，含 `plan_tier: mini`，见 templates/variant/l0-lite-type.md）即解除本写入门并放行受管文件 ≤30 行（check-scope D10 mtime + check-delegation ④b mini 双门，零新脚本零 attest）；中/重任务请调用 Skill("task-planner") 建全量计划。' >&2
   exit 2
 fi
+fi  # [2026-12-03 S9] 无哨兵无计划快路径：check-scope 恒放行，跳过
 
 # [2026-09-07 task-v055] 委派门控(Rule 25 执行期拦截)
 # 仅 Write/Edit/ApplyPatch 触发;其他工具直接 return 0
@@ -72,11 +206,13 @@ case "$tool" in
         esac
         _norm="$(realpath -m -- "$_f" 2>/dev/null || printf '%s' "$_f")"
         case "$_norm" in /*) ;; *) return 0 ;; esac
-        _sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'a-zA-Z0-9' | head -c 40)"
+        # [2026-12-03 S9] 复用顶部单次 jq 解析后的规范化 sid
+        _sid="$sid_scope"
         _sid="${_sid:-default}"
         _flag="/tmp/task-planner-temphygiene-${_sid}.warned"
         [ -f "$_flag" ] && return 0
-        _cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null || printf '')"
+        # [2026-12-03 S9] 复用顶部单次 jq 解析结果
+        _cwd="$hook_cwd_raw"
         _cwd="${_cwd:-$PWD}"
         _root="$(git -C "$_cwd" rev-parse --show-toplevel 2>/dev/null || printf '')"
         [ -n "$_root" ] || _root="$_cwd"
@@ -99,7 +235,8 @@ case "$tool" in
             *)
               # [2026-11-16 task-mdedit-repeatfix-20261116] 同文件重复编辑计数 (What: 会话内同一 .md 第 2 次起编辑触发漂移提醒; Why: 真实故障模式=逐处单行小改使行号/锚点漂移——前次改动移位后续目标位置致改错(用户判例), 单次体量判据漏掉该序列风险; Write 重置=新基线; jq 失败 fail-open 默认第 1 次不提醒)
               _md_seq=1
-              _md_sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null || printf '')"
+              # [2026-12-03 S9] 复用顶部单次 jq 解析结果（原为第 4 次 session_id jq）
+              _md_sid="$sid_raw"
               _md_cdir="/tmp/task-planner-mdedit-count-${_md_sid:-nosid}"
               _md_ckey="$(printf '%s' "$file" | md5sum 2>/dev/null | cut -c1-12)"
               _md_cfile="$_md_cdir/${_md_ckey:-x}.count"
@@ -112,15 +249,17 @@ case "$tool" in
               fi
               _md_hit=0
               if [ "$tool" = "Edit" ]; then
-                _os="$(printf '%s' "$input" | jq -r '.tool_input.old_string // ""' 2>/dev/null || printf '')"
-                _ns="$(printf '%s' "$input" | jq -r '.tool_input.new_string // ""' 2>/dev/null || printf '')"
+                # [2026-12-03 S9] 复用顶部单次 jq 解析结果（原为 2 次独立 jq）
+                _os="$hf_old"
+                _ns="$hf_new"
                 if [[ "$_os" == *$'\n'* || "$_ns" == *$'\n'* ]]; then
                   _md_hit=1
                 elif [ $(( ${#_os} + ${#_ns} )) -ge 200 ] 2>/dev/null; then
                   _md_hit=1
                 fi
               elif [ "$tool" = "Write" ]; then
-                _ct="$(printf '%s' "$input" | jq -r '.tool_input.content // ""' 2>/dev/null || printf '')"
+                # [2026-12-03 S9] 复用顶部单次 jq 解析结果
+                _ct="$hf_content"
                 if [ "${#_ct}" -ge 600 ] 2>/dev/null; then
                   _md_hit=1
                 fi
@@ -138,16 +277,20 @@ case "$tool" in
           ;;
       esac
     fi
-    sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'a-zA-Z0-9' | head -c 40)"
+    # [2026-12-03 S9] 复用顶部单次 jq 解析后的规范化 sid（原为独立 jq + tr + head）
+    sid="$sid_scope"
     sid="${sid:-default}"
     lines_arg="-"
     if [ "$tool" = "Edit" ]; then
       # 截前 4KB 后 wc -l(防 mega-string 撑爆)
-      ns="$(printf '%s' "$input" | jq -r '.tool_input.new_string // empty' 2>/dev/null | head -c 4096)"
+      # [2026-12-03 S9] 复用顶部单次 jq 解析结果，仍按原逻辑截前 4KB
+      ns="$(printf '%s' "$hf_new" | head -c 4096)"
       if [ -n "$ns" ]; then
         lines_arg="$(printf '%s\n' "$ns" | wc -l | tr -d ' ')"
       fi
     fi
+    # [2026-12-03 S9] 无活跃计划时 check-delegation ① 必然 exit 0，跳过省 ~86ms 子脚本+git
+    if [ "$_fp_skip_delegation" -eq 0 ]; then
     bash "$SKILL_ROOT/check-delegation.sh" pretool "$file" "$sid" "$lines_arg"
     rc=$?
     if [ "$rc" -eq 2 ]; then
@@ -163,11 +306,14 @@ case "$tool" in
       printf '%s\n' "$msg" >&2
       exit 2
     fi
+    fi  # [2026-12-03 S9] 无活跃计划快路径：check-delegation 恒放行，跳过
     # [2026-09-17 task-v079] Rule 36 技能修改保守化门(36.7①): 技能文件写入授权检查(主进程+子代理一致生效,
     # 补 check-delegation 对子代理 sid≠owner exit 0 放行的空档); rc=2 透传阻断(镜像上方既有惯例)
-    bash "$SKILL_ROOT/check-skill-modify.sh" pretool "$file" "$sid"
-    rc=$?
-    [ "$rc" -eq 2 ] && exit 2
+    if [ "$_fp_skip_skill_modify" -eq 0 ]; then
+      bash "$SKILL_ROOT/check-skill-modify.sh" pretool "$file" "$sid"
+      rc=$?
+      [ "$rc" -eq 2 ] && exit 2
+    fi  # [2026-12-03 S9] 非技能文件恒放行，跳过
     # rc=0 时 check-skill-modify 自身可能已输出 warn JSON(注入);不重复
     ;;
   Agent)
@@ -176,7 +322,8 @@ case "$tool" in
     # [2026-09-10 task-planrequired-race] B5 根因注记：Agent 工具 hook 输入的 session_id 实测解析
     # 常落不到主会话 side 指针（子代理 sid/命名空间分裂），回退全局指针被并发会话翻转 → 误拦合规
     # 派发（当日实锤 4 次）。守卫侧修复见 check-dispatch.sh（prompt 自声明计划目录优先 + warn 降级）。
-    sid="$(printf '%s' "$input" | jq -r '.session_id // empty' 2>/dev/null | tr -cd 'a-zA-Z0-9' | head -c 40)"
+    # [2026-12-03 S9] 复用顶部单次 jq 解析后的规范化 sid（原为独立 jq + tr + head）
+    sid="$sid_scope"
     sid="${sid:-default}"
 
     # [2026-11-24 task-perf-default-mini 包3] What: 在 check-dispatch 之前加两层客观刹车——
@@ -195,9 +342,11 @@ case "$tool" in
     printf '%s\n' "$_agent_count" > "$_agent_count_file" 2>/dev/null || :
 
     # 活跃计划解析：复用 check-dispatch 同款 resolve-plan-dir.sh "$CWD" "$sid"；无 plan → 跳过 cap
-    _cap_plan_dir=""
-    if [ -f "$SKILL_ROOT/resolve-plan-dir.sh" ]; then
-      _cap_cwd="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null || printf '')"
+        _cap_plan_dir=""
+        # [2026-12-03 S9] 无活跃计划时解析必然为空（原解析结果本就丢弃），前置跳过省一次子脚本
+        if [ "$_fp_no_plan" -eq 0 ] && [ -f "$SKILL_ROOT/resolve-plan-dir.sh" ]; then
+      # [2026-12-03 S9] 复用顶部单次 jq 解析结果（与 hook_cwd_raw 同源）
+      _cap_cwd="$hook_cwd_raw"
       _cap_cwd="${_cap_cwd:-$PWD}"
       _cap_plan_file="$(bash "$SKILL_ROOT/resolve-plan-dir.sh" "$_cap_cwd" "$sid" 2>/dev/null | head -n 1 || printf '')"
       _cap_plan_dir="${_cap_plan_file%/task_plan.md}"
@@ -220,7 +369,8 @@ case "$tool" in
       case "$_cap_rejected" in ''|*[!0-9]*) _cap_rejected=0 ;; esac
       _cap_converged="$(grep -l '\[audit-converge\]' "$_cap_plan_dir/task_plan.md" "$_cap_plan_dir/progress.md" 2>/dev/null || printf '')"
       if [ "$_cap_rejected" -ge 2 ] && [ "$_cap_approved" != "true" ] && [ -z "$_cap_converged" ]; then
-        _cap_subagent="$(printf '%s' "$input" | jq -r '.tool_input.subagent_type // empty' 2>/dev/null || printf '')"
+        # [2026-12-03 S9] 复用顶部单次 jq 解析结果
+        _cap_subagent="$hf_subagent"
         if [ "$_cap_subagent" != "decision-arbiter" ]; then
           printf '%s\n' '[audit-cap] ⛔ 本计划审计已累计 2 轮 REJECTED（AUDIT_CAP_2）：禁止再派任何第 3 轮审计体（换 critic key/换审计体名不构成合法理由）。唯一出口：派一次 decision-arbiter 终裁，按裁决由主进程收口并在计划登记 [audit-converge] 行 + 遗留风险清单。' >&2
           exit 2
@@ -242,7 +392,12 @@ case "$tool" in
     fi
 
     pf="$(mktemp "${TMPDIR:-/tmp}/task-planner-dispatch-XXXXXX" 2>/dev/null)" || exit 0
-    printf '%s' "$input" | jq -r '.tool_input.prompt // empty' > "$pf" 2>/dev/null || { rm -f "$pf"; exit 0; }
+    # [2026-12-03 S9] 复用顶部单次 jq 解析结果；解析失败沿用原 fail-open exit 0
+    if [ "$_hook_parse_ok" -eq 1 ]; then
+      printf '%s' "$hf_prompt" > "$pf" 2>/dev/null || { rm -f "$pf"; exit 0; }
+    else
+      rm -f "$pf"; exit 0
+    fi
     # [2026-09-10 active-plan-race] 传会话 sid 给 check-dispatch → 其 resolve 走 .active_plan_side/<sid>.active_plan,
     # 并行会话的派发守卫各查各的计划,不再被并发覆写的全局层误拦
     # [2026-10-10 task-v164] 原措辞"并发翻转全局指针误拦"叙事退役:plans/.active_plan 现为工作树内
@@ -270,7 +425,8 @@ if [ "$tool" = "Write" ] || [ "$tool" = "Edit" ]; then
   plan=""
   # [2026-09-26 task-v091 C-1a①：cwd 来源修复] 原 $PWD 是宿主进程 cwd 非目标项目根，改从 stdin JSON .cwd 取（兜底链保留）
   # 范式对齐 zcode-posttooluse.sh:18-19 / zcode-userpromptsubmit.sh:16（.cwd // empty → ${CWD:-$PWD}）
-  CWD="$(printf '%s' "$input" | jq -r '.cwd // empty' 2>/dev/null)"
+  # [2026-12-03 S9] 复用顶部单次 jq 解析结果（原为独立 jq 进程）
+  CWD="$hook_cwd_raw"
   CWD="${CWD:-$PWD}"
   if [ -d "$CWD/plans" ]; then
     plan="$(ls -t "$CWD"/plans/*/task_plan.md 2>/dev/null | head -1)"

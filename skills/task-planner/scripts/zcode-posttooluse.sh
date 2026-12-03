@@ -33,19 +33,50 @@ if [ "$tool" = "Agent" ]; then
     [ -n "$pc" ] && rm -f "$(dirname "$pc")/subagent-state/.dispatch-inflight" 2>/dev/null || true
   fi
 fi
-# ─── 探测活跃计划（无则零开销静默退出）───────────────────────────────────────
-plan=""
-if [ -d "$CWD/plans" ]; then
-  plan="$(ls -t "$CWD"/plans/*/task_plan.md 2>/dev/null | head -1)"
-fi
+# ─── 探测活跃计划（O(1) 会话级指针前置；无指针且无本地 plans 时零扫描静默退出）──
+# [2026-12-03 task-gate-systemic-fix B-2] 减重（What+Why）
+# What: 先用纯 [ -f ] 探测本会话私有指针 .active_plan_side/<sidkey>.active_plan
+#       （与 resolve-plan-dir.sh:50-57 D11 canon 对齐：剥非字母数字取前 40、再剥 sess 前缀），
+#       并兼容 resolver:75-95 的双形态 sess<sidkey> 与 .plan_required_side/<sidkey>.sidmap 转译；
+#       无指针时仅当 CWD/plans 存在才回退到原有 ls -t mtime 扫描一次；两者皆无立即 exit 0。
+# Why:  原实现每次 PostToolUse 都先 ls -t 全量 plans/*/task_plan.md、再孵化
+#       resolve-plan-dir.sh；无活跃计划的会话承担无意义开销（改前实测见回报）。指针/本地 plans
+#       命中后仍走原 resolver 解析链与全部后续职责，判定与输出语义不变。
 # [2026-09-05 task-active-plan] 指针优先(resolve-plan-dir.sh:.active_plan→mtime→legacy)
-RESOLVER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/resolve-plan-dir.sh"
 # [2026-09-10 active-plan-race] 带会话 sid 二参 → .active_plan_side/<sid>.active_plan 优先(权威层,2026-10-07 fix-pointer-race 后),
 # 并行会话各自解析本会话的计划
 # [2026-10-10 task-v164] 原措辞以「legacy 全局指针被互顶」描述本行,改述如下:全局
 #   plans/.active_plan 实为工作树内瞬态 fallback(路径随 $PWD 本地化;git rm --cached+
 #   .gitignore,与 .active_plan_side/ 同族瞬态运行态),非跨树共享单例;退役"互顶"叙事
 #   (该叙事即并行可见漂移来源)
+SIDE_DIR="$CWD/plans/.active_plan_side"
+SIDKEY="$SID"
+case "$SIDKEY" in sess*) SIDKEY="${SIDKEY#sess}" ;; esac
+_active_pointer=""
+for _cand in "${SIDE_DIR}/${SIDKEY}.active_plan" "${SIDE_DIR}/sess${SIDKEY}.active_plan"; do
+  [ -f "$_cand" ] && { _active_pointer="$_cand"; break; }
+done
+# env-only 调用方经 sidmap 把指针落到映射键名下；与 resolver:85-95 同顺序探测，避免"写得出读不到"
+_sidmap="$CWD/plans/.plan_required_side/${SIDKEY}.sidmap"
+if [ -z "$_active_pointer" ] && [ -f "$_sidmap" ]; then
+  _mapped="$(head -n 1 < "$_sidmap" 2>/dev/null | tr -cd 'a-zA-Z0-9' | head -c 40)"
+  if [ -n "$_mapped" ] && [ "$_mapped" != "$SIDKEY" ]; then
+    for _cand in "${SIDE_DIR}/${_mapped}.active_plan" "${SIDE_DIR}/sess${_mapped}.active_plan"; do
+      [ -f "$_cand" ] && { _active_pointer="$_cand"; break; }
+    done
+  fi
+fi
+
+plan=""
+if [ -n "$_active_pointer" ]; then
+  :  # 会话指针命中：跳过 ls -t，直接沿用下方 resolver 权威解析链（含 TTL/slug 校验）
+elif [ -d "$CWD/plans" ]; then
+  # 无指针但有本地 plans：保留旧 mtime 探测能力（仅一次扫描）
+  plan="$(ls -t "$CWD"/plans/*/task_plan.md 2>/dev/null | head -1)"
+else
+  exit 0
+fi
+RESOLVER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/resolve-plan-dir.sh"
 [ -f "$RESOLVER" ] && plan="$(bash "$RESOLVER" "$CWD" "$SID" 2>/dev/null || true)"
 [ -z "$plan" ] && exit 0
 

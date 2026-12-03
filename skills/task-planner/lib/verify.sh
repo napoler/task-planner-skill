@@ -245,7 +245,7 @@ verify_installation() {
   # [2026-11-25 task-skill-deploy-fix] A3: 增强校验。What: 不只 grep task-planner，还用 jq/python 提取
   #   hooks.events 里含 task-planner 的 command，逐个验证 command 中脚本路径真实存在([ -f ])。
   # Why: 原检查只看关键字，路径失效/漂移无法发现；沿用 pass()/fail() 结构，不改函数签名。
-  #   Stop 事件缺失仅提示不 fail（平台差异）。
+  #   Stop 提示已移除（2026-12-03 用户裁决不注册；契约对账见紧随其后的 S16 节）。
   local zcode_cfg="$HOME/.zcode/cli/config.json"
   if [ -n "${TOOL_STUB_ROOT[zcode]:-}" ] && [ -f "$zcode_cfg" ]; then
     if grep -q 'task-planner' "$zcode_cfg" 2>/dev/null; then
@@ -298,14 +298,77 @@ PY
       else
         fail "ZCode: hook command paths missing:${_zp_missing}"
       fi
-      # Stop 事件缺失仅提示不 fail（平台差异）
-      if ! grep -q '"Stop"' "$zcode_cfg" 2>/dev/null && ! grep -q "'Stop'" "$zcode_cfg" 2>/dev/null; then
-        echo "[verify] · ZCode: $zcode_cfg missing Stop event (hint only, platform-dependent)"
-      fi
     else
       fail "ZCode: $zcode_cfg missing task-planner hooks"
     fi
   fi
+
+  # [2026-12-03 task-gate-fix S16] 修复缺陷4：线上 hook 配置与仓库契约不一致此前仅提示。
+  # What: 读取本技能部署位 config/hooks.zcode.json（仓库事实源），把 command 中的
+  #       ${TASK_PLANNER_ROOT} 展开为本技能部署位根，逐事件对账线上 ~/.zcode/cli/config.json
+  #       的 hooks.events：契约每个事件的每个 command 须存在同 matcher、同 timeout 的线上条目；
+  #       事件缺失/command 不在/matcher 不等/timeout 不等均逐项 fail 并计入既有 summary。
+  #       契约文件缺失或结构异常 = 部署不完整 → fail；线上 config.json 不存在 = 未安装，
+  #       按本脚本既有“未安装跳过”口径仅打印 [verify] · 提示行（本脚本无 WARN 计数器，不计 PASS/FAIL）。
+  # Why: 原 ZCode 检查只 grep 关键字并验证脚本路径存在，线上 matcher 少 Bash、事件漏注册、
+  #       timeout 漂移均静默放过（缺陷4）；注册端 install.sh --register-hooks 已按同一契约写入，
+  #       校验端必须同口径对账才能拦截漂移。Stop 按用户 2026-12-03 裁决不注册，契约不含该事件。
+  local _hc_contract="$TASK_PLANNER_ROOT/config/hooks.zcode.json"
+  local _hc_mismatches="" _hc_rc=0
+  if [ ! -f "$_hc_contract" ]; then
+    fail "ZCode hook contract missing: $_hc_contract (incomplete deployment)"
+  elif [ ! -f "$zcode_cfg" ]; then
+    echo "[verify] · ZCode: 未安装 ZCode hook（跳过契约对账）: $zcode_cfg"
+  elif ! command -v jq >/dev/null 2>&1; then
+    fail "ZCode hook contract: jq unavailable (cannot reconcile against $zcode_cfg)"
+  elif ! jq -e '(.events|type)=="object" and all(.events[]; type=="array")' "$_hc_contract" >/dev/null 2>&1; then
+    fail "ZCode hook contract invalid: $_hc_contract (events must be object of arrays)"
+  elif ! jq -e '(.hooks|type)=="object" and (.hooks.events|type)=="object" and all(.hooks.events[]; type=="array")' "$zcode_cfg" >/dev/null 2>&1; then
+    fail "ZCode hook contract: online hooks.events structure invalid in $zcode_cfg"
+  else
+    # 逐条输出不符原因；jq 失败（非空 rc）单独计 fail，不静默当作一致。
+    _hc_mismatches="$(jq -r --arg root "$TASK_PLANNER_ROOT" --slurpfile c "$_hc_contract" '
+      def expand: gsub("\\$\\{TASK_PLANNER_ROOT\\}"; $root);
+      . as $online
+      | ($c[0].events | to_entries[]) as $ev
+      | $ev.key as $ename
+      | ($online.hooks.events[$ename] // null) as $oe
+      | if ($oe | type) != "array" then
+          "事件缺失: \($ename)"
+        else
+          ($ev.value[]) as $centry
+          | ($centry.matcher // null) as $cm
+          | ($centry.hooks[]?) as $chook
+          | (($chook.command // "") | expand) as $cmd
+          | ($chook.timeout // null) as $ct
+          | ([ $oe[]
+              | select(any(.hooks[]?; (.command // "") == $cmd and (.timeout // null) == $ct)
+                       and ((.matcher // null) == $cm)) ] | length) as $full
+          | if $full > 0 then empty
+            else
+              ([ $oe[] | select(any(.hooks[]?; (.command // "") == $cmd)) ]) as $withcmd
+              | if ($withcmd | length) == 0 then
+                  "command 不在: \($ename) \($cmd)"
+                elif ([ $withcmd[] | select((.matcher // null) == $cm) ] | length) == 0 then
+                  "matcher 不等: \($ename) 期望=\($cm // "(无)") 实际=\([$withcmd[].matcher // "(无)"] | unique | join(","))"
+                else
+                  "timeout 不等: \($ename) \($cmd) 期望=\($ct // "(无)") 实际=\([$withcmd[] | .hooks[]? | select((.command // "") == $cmd) | (.timeout // "(无)")] | unique | join(","))"
+                end
+            end
+        end
+    ' "$zcode_cfg" 2>&1)" || _hc_rc=$?
+    if [ "$_hc_rc" -ne 0 ]; then
+      fail "ZCode hook contract: reconciliation failed (jq rc=$_hc_rc): $_hc_mismatches"
+    elif [ -z "$_hc_mismatches" ]; then
+      pass "ZCode hook contract matches online hooks.events (0 不符)"
+    else
+      while IFS= read -r _hc_line; do
+        [ -n "$_hc_line" ] || continue
+        fail "ZCode hook contract mismatch: $_hc_line"
+      done <<< "$_hc_mismatches"
+    fi
+  fi
+  echo "[verify] · ZCode: Stop 事件按用户 2026-12-03 裁决不注册（契约不含 Stop）"
   # OpenCode/Cursor/Continue(薄壳实体模型+全量实体副本): SKILL.md frontmatter must contain hooks: block
   # [2026-11-28 task-skill-fix-defs-20261128 DEF-05] What: 全量实体副本位也检查 SKILL.md frontmatter hooks: 块存在性。
   # Why: 根因=审计 DEF-05 盲区（verify.sh:26 hooks N/A=对账盲区）；原行为=N/A 跳过；现=hooks 存在性检查进对账，缺失计 fail。

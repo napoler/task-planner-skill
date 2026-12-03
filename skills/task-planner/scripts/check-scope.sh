@@ -38,6 +38,28 @@ set -eu
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# [2026-12-03 perf/B-2] sid 规范化原为 tr -cd + head -c 40 两次外部进程，且本文件出现 4 处。
+# LC_ALL=C 下 glob 的 [!a-zA-Z0-9] 与 tr -cd 同口径，${s:0:40} 与 head -c 40 同为字节上限。
+# 子 shell 隔离 locale，调用方及各判定分支的取值不变。
+_norm_alnum40() {
+  local LC_ALL=C
+  local s="$1"
+  s="${s//[!a-zA-Z0-9]/}"
+  printf '%s' "${s:0:40}"
+}
+
+# [2026-12-03 perf/B-2] 同一次调用内 ⑤ 两轮 + scope-boundary 第三轮重复解析同一 sid /
+# 哨兵 created_epoch / resolve-plan-dir 结果，D10'' 哈希更被计算 3 次。原实现每轮 fork
+# 一个 bash resolve-plan-dir.sh（实测 17~28ms）。以下仅缓存纯读值；所有 echo/exit 位置、
+# 文案与优先级保持原样，故 rc/stdout/stderr 判定语义不变。
+_scope_sidkey=""
+_scope_epoch_done=0
+_scope_created_epoch=""
+_scope_rp_done=0
+_scope_rp=""
+_scope_d10pp_dir=""
+_scope_d10pp_ok=0
+
 TOOL="${1:-}"
 FILE_PATH="${2:-}"
 
@@ -55,7 +77,9 @@ for _ in 1 2 3 4 5 6; do
     break
   fi
   [ "$_dir" = "/" ] && break
-  _dir="$(dirname "$_dir")"
+  # [2026-12-03 perf/B-2] $PWD 恒为绝对路径；参数展开替代外部 dirname（最多 6 次 fork）。
+  _dir="${_dir%/*}"
+  [ -n "$_dir" ] || _dir="/"
 done
 # 无项目根 → 无拦截语义（无 plans/ 项目不产生哨兵）
 [ -z "$ROOT" ] && exit 0
@@ -88,13 +112,25 @@ esac
 
 # ─── ② plans/ 目录豁免（abs 化已在节②前置完成，其余原样保留）────────────────
 # Walk up from abs_path to find plans/ ancestor
-_check_dir="$(dirname "$abs_path")"
+# [2026-12-03 perf/B-2] 原每级两次外部 dirname/basename；abs_path 经 realpath -m 恒为绝对路径，
+# 用参数展开等价替代（/a → /a 的父 /，/ → 终止）；相对路径（realpath 异常兜底）仍走原命令。
+case "$abs_path" in
+  /*) _check_dir="${abs_path%/*}"; [ -n "$_check_dir" ] || _check_dir="/" ;;
+  *)  _check_dir="$(dirname "$abs_path")" ;;
+esac
 while [ "$_check_dir" != "/" ] && [ -n "$_check_dir" ]; do
-  if [ "$(basename "$_check_dir")" = "plans" ]; then
+  case "$_check_dir" in
+    /*) _cb="${_check_dir##*/}" ;;
+    *)  _cb="$(basename "$_check_dir")" ;;
+  esac
+  if [ "$_cb" = "plans" ]; then
     # 写入 plans/ 目录 → 允许（创建计划本身）
     exit 0
   fi
-  _check_dir="$(dirname "$_check_dir")"
+  case "$_check_dir" in
+    /*) _check_dir="${_check_dir%/*}"; [ -n "$_check_dir" ] || _check_dir="/" ;;
+    *)  _check_dir="$(dirname "$_check_dir")" ;;
+  esac
 done
 
 # ─── ③ 特殊豁免：init-session.sh 等计划初始化文件（原豁免表保留）────────────
@@ -103,7 +139,11 @@ case "$abs_path" in
   "$HOME/.zcode/cli/memories/"*)
     exit 0 ;;
 esac
-_base="$(basename "$abs_path")"
+# [2026-12-03 perf/B-2] 同上：绝对路径用参数展开，basename "/" 的边界也对齐。
+case "$abs_path" in
+  /*) _base="${abs_path##*/}"; [ -n "$_base" ] || _base="/" ;;
+  *)  _base="$(basename "$abs_path")" ;;
+esac
 case "$_base" in
   task_plan.md|findings.md|progress.md|notepad-learnings.md|verification.md|knowledge-brief.md)
     exit 0 ;;
@@ -129,11 +169,14 @@ esac
 # 边界：两个口径均不放开「仓库受管文件」的写入拦截（非 tmp/output/.cache/gitignore 区的路径语义不变）。
 _lightweight_marker_path() {
   [ -n "${TASK_PLANNER_SID:-}" ] || return 1
-  local _k
-  _k="$(printf '%s' "$TASK_PLANNER_SID" | tr -cd 'a-zA-Z0-9' | head -c 40)"
-  case "$_k" in
-    sess*) _k="${_k#sess}" ;;
-  esac
+  # [2026-12-03 perf/B-2] ⑤ 已算过同一 sidkey 时直接复用；否则按原口径现算。
+  local _k="${_scope_sidkey:-}"
+  if [ -z "$_k" ]; then
+    _k="$(_norm_alnum40 "$TASK_PLANNER_SID")"
+    case "$_k" in
+      sess*) _k="${_k#sess}" ;;
+    esac
+  fi
   [ -n "$_k" ] || return 1
   printf '%s' "$ROOT/plans/.plan_required_side/$_k.plan_lightweight"
 }
@@ -201,30 +244,46 @@ _lightweight_release() {
 _side_sentinel=""
 if [ -n "${TASK_PLANNER_SID:-}" ]; then
   # sidkey 规范：剥非字母数字取前 40，再剥 sess 前缀（对齐 norm_sid / check-dispatch 侧）
-  _sidkey="$(printf '%s' "$TASK_PLANNER_SID" | tr -cd 'a-zA-Z0-9' | head -c 40)"
-  case "$_sidkey" in
-    sess*) _sidkey="${_sidkey#sess}" ;;
+  # [2026-12-03 perf/B-2] 原值只算一次并缓存，供本段两轮与 scope-boundary 复用。
+  _scope_sidkey="$(_norm_alnum40 "$TASK_PLANNER_SID")"
+  case "$_scope_sidkey" in
+    sess*) _scope_sidkey="${_scope_sidkey#sess}" ;;
   esac
+  _sidkey="$_scope_sidkey"
   [ -n "$_sidkey" ] && _side_sentinel="$ROOT/plans/.plan_required_side/$_sidkey.plan_required"
 fi
 
 if [ -n "$_side_sentinel" ] && [ -f "$_side_sentinel" ]; then
   # 读取 created_epoch:（D10 check-time 仲裁锚点；兼容秒/毫秒，取不到 → 视为存在即拦，保守）
-  _created_epoch=""
-  while IFS= read -r _line; do
-    case "$_line" in
-      created_epoch:*)
-        _created_epoch="$(printf '%s' "${_line#created_epoch:}" | tr -d '[:space:]')"
-        break ;;
-    esac
-  done < "$_side_sentinel"
+  # [2026-12-03 perf/B-2] 原第二节重复读同一哨兵并重复 tr；这里读一次后缓存。
+  if [ "$_scope_epoch_done" -eq 0 ]; then
+    _created_epoch=""
+    while IFS= read -r _line; do
+      case "$_line" in
+        created_epoch:*)
+          _created_epoch="$(printf '%s' "${_line#created_epoch:}" | tr -d '[:space:]')"
+          break ;;
+      esac
+    done < "$_side_sentinel"
+    _scope_created_epoch="$_created_epoch"
+    _scope_epoch_done=1
+  else
+    _created_epoch="$_scope_created_epoch"
+  fi
 
   # D10'（2026-09-10 Code Review P0 修正）：仲裁仅锚定【本会话解析链命中的计划目录】
   # （resolve-plan-dir.sh：side→global→mtime），不再全计划目录扫描——原实现下活跃仓里
   # 任一他会话的新计划都会替本会话解锁哨兵（VC-2 保护回归）。解析未命中 → 存在即拦（保守）。
   if [ -n "$_created_epoch" ]; then
-    _skill_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-    _rp="$(bash "$_skill_dir/resolve-plan-dir.sh" "$ROOT" "$_sidkey" 2>/dev/null || true)"
+    # [2026-12-03 perf/B-2] _skill_dir 与脚本开头 SCRIPT_DIR 完全同源；resolve-plan-dir
+    # 子进程结果缓存复用（第二节与 scope-boundary 原各再起一次，合计 3 次）。
+    if [ "$_scope_rp_done" -eq 0 ]; then
+      _rp="$(bash "$SCRIPT_DIR/resolve-plan-dir.sh" "$ROOT" "$_scope_sidkey" 2>/dev/null || true)"
+      _scope_rp="$_rp"
+      _scope_rp_done=1
+    else
+      _rp="$_scope_rp"
+    fi
     if [ -n "$_rp" ] && [ -f "$_rp" ]; then
       # created_epoch 兼容毫秒（Date.now()）与秒：≥11 位截前 10 位（GNU date -d @ 只吃秒）
       _case_epoch="$_created_epoch"
@@ -258,6 +317,9 @@ if [ -n "$_side_sentinel" ] && [ -f "$_side_sentinel" ]; then
       fi
     fi
   done
+  # [2026-12-03 perf/B-2] 解析出的目录名与哈希判定缓存给下一节复用；原紧随其后的
+  # _ap_hash2/_cur_hash2 复算段无任何副作用（只命中 `: # already handled`），整段删除。
+  _scope_d10pp_dir="$_d10pp_plan_dir"
   if [ -n "$_d10pp_plan_dir" ] && [ -f "$ROOT/plans/$_d10pp_plan_dir/.plan-attestation" ]; then
     _ap_hash="$(sed -n 's/^plan_sha256=//p' "$ROOT/plans/$_d10pp_plan_dir/.plan-attestation" 2>/dev/null | head -1 | tr 'A-F' 'a-f')"
     _cur_hash="$(sha256sum "$ROOT/plans/$_d10pp_plan_dir/task_plan.md" 2>/dev/null | awk '{print $1}' | tr 'A-F' 'a-f')"
@@ -266,18 +328,11 @@ if [ -n "$_side_sentinel" ] && [ -f "$_side_sentinel" ]; then
       # [task-kb-cr-lits-20261023 S3 L-8②] 放行留痕 → >&2（消费面核查：zcode-pretooluse.sh 仅消费 rc，
       #   无 stdout 展示为放行原因文本的证据；对齐 zcode-pretooluse.sh 阻断反馈走 stderr 惯例）
       echo "[PLAN-GUARD] ✅ D10'' attestation 仲裁放行: $ROOT/plans/$_d10pp_plan_dir/.plan-attestation (plan_sha256 一致)" >&2
+      _scope_d10pp_ok=1
       # [2026-11-27 worktree-required] 在已通过计划门的前提下，继续做 worktree REQUIRED 检查
       :
     else
       _d10pp_plan_dir=""
-    fi
-  fi
-  # 如果 D10'' 放行了，上面已经 echo 并且我们需要继续检查 worktree；但这里结构复杂，改为：只有未通过 D10'' 时才走后续
-  if [ -n "$_d10pp_plan_dir" ] && [ -f "$ROOT/plans/$_d10pp_plan_dir/.plan-attestation" ]; then
-    _ap_hash2="$(sed -n 's/^plan_sha256=//p' "$ROOT/plans/$_d10pp_plan_dir/.plan-attestation" 2>/dev/null | head -1 | tr 'A-F' 'a-f')"
-    _cur_hash2="$(sha256sum "$ROOT/plans/$_d10pp_plan_dir/task_plan.md" 2>/dev/null | awk '{print $1}' | tr 'A-F' 'a-f')"
-    if [ -n "$_ap_hash2" ] && [ "$_ap_hash2" = "$_cur_hash2" ]; then
-      : # already handled
     fi
   fi
 fi
@@ -292,40 +347,38 @@ fi
 # 重新实现 D10'' 放行逻辑（简洁版）
 if [ -n "${_side_sentinel:-}" ] && [ -f "${_side_sentinel:-}" ]; then
   # D10'' check
-  _d10pp_plan_dir2=""
-  if [ -n "${TASK_PLANNER_SID:-}" ]; then
-    _sidkey2="$(printf '%s' "$TASK_PLANNER_SID" | tr -cd 'a-zA-Z0-9' | head -c 40)"
-    case "$_sidkey2" in sess*) _sidkey2="${_sidkey2#sess}" ;; esac
-    for _ap in "$ROOT/plans/.active_plan_side/$_sidkey2.active_plan" "$ROOT/plans/.active_plan_side/sess$_sidkey2.active_plan"; do
-      if [ -f "$_ap" ]; then
-        _ap_dir2="$(tr -d '[:space:]' < "$_ap" 2>/dev/null || true)"
-        if [ -n "$_ap_dir2" ] && [ -f "$ROOT/plans/$_ap_dir2/task_plan.md" ]; then
-          _d10pp_plan_dir2="$_ap_dir2"
-          break
-        fi
-      fi
-    done
-  fi
-  if [ -n "$_d10pp_plan_dir2" ] && [ -f "$ROOT/plans/$_d10pp_plan_dir2/.plan-attestation" ]; then
-    _ap_hash3="$(sed -n 's/^plan_sha256=//p' "$ROOT/plans/$_d10pp_plan_dir2/.plan-attestation" 2>/dev/null | head -1 | tr 'A-F' 'a-f')"
-    _cur_hash3="$(sha256sum "$ROOT/plans/$_d10pp_plan_dir2/task_plan.md" 2>/dev/null | awk '{print $1}' | tr 'A-F' 'a-f')"
-    if [ -n "$_ap_hash3" ] && [ "$_ap_hash3" = "$_cur_hash3" ]; then
-      echo "[PLAN-GUARD] ✅ D10'' attestation 仲裁放行: $ROOT/plans/$_d10pp_plan_dir2/.plan-attestation (plan_sha256 一致)" >&2
-      _d10pp_released="true"
-    fi
+  # [2026-12-03 perf/B-2] 上一节已用同一 sidkey 解析出目录并算过哈希；这里只复用结果，
+  # 保留原 echo 位置与文案（attested 场景下原实现本就输出两行同样的留痕，逐字节不变）。
+  _d10pp_plan_dir2="${_scope_d10pp_dir:-}"
+  if [ "$_scope_d10pp_ok" -eq 1 ]; then
+    echo "[PLAN-GUARD] ✅ D10'' attestation 仲裁放行: $ROOT/plans/$_d10pp_plan_dir2/.plan-attestation (plan_sha256 一致)" >&2
+    _d10pp_released="true"
   fi
 
   if [ "$_d10pp_released" != "true" ]; then
     # do D10 epoch arbitration (original)
-    _created_epoch2=""
-    while IFS= read -r _line; do
-      case "$_line" in
-        created_epoch:*) _created_epoch2="$(printf '%s' "${_line#created_epoch:}" | tr -d '[:space:]')"; break ;;
-      esac
-    done < "$_side_sentinel"
+    # [2026-12-03 perf/B-2] 哨兵 created_epoch 与 resolve-plan-dir 结果均为上一节同参纯读值，
+    # 直接复用缓存；原 sed 's/^sess//' 与本节 case 剥前缀等价，判定与留痕位置不变。
+    if [ "$_scope_epoch_done" -eq 1 ]; then
+      _created_epoch2="$_scope_created_epoch"
+    else
+      _created_epoch2=""
+      while IFS= read -r _line; do
+        case "$_line" in
+          created_epoch:*) _created_epoch2="$(printf '%s' "${_line#created_epoch:}" | tr -d '[:space:]')"; break ;;
+        esac
+      done < "$_side_sentinel"
+      _scope_created_epoch="$_created_epoch2"
+      _scope_epoch_done=1
+    fi
     if [ -n "$_created_epoch2" ]; then
-      _skill_dir2="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-      _rp2="$(bash "$_skill_dir2/resolve-plan-dir.sh" "$ROOT" "$(printf '%s' "${TASK_PLANNER_SID:-}" | tr -cd 'a-zA-Z0-9' | head -c 40 | sed 's/^sess//')" 2>/dev/null || true)"
+      if [ "$_scope_rp_done" -eq 1 ]; then
+        _rp2="$_scope_rp"
+      else
+        _rp2="$(bash "$SCRIPT_DIR/resolve-plan-dir.sh" "$ROOT" "$_scope_sidkey" 2>/dev/null || true)"
+        _scope_rp="$_rp2"
+        _scope_rp_done=1
+      fi
       if [ -n "$_rp2" ] && [ -f "$_rp2" ]; then
         _case_epoch2="$_created_epoch2"
         if [ "${#_created_epoch2}" -ge 11 ]; then _case_epoch2="${_created_epoch2:0:10}"; fi
@@ -395,11 +448,20 @@ fi
 _scope_boundary_check() {
   local _fp="$1" _root="$2"
   local _sidkey="" _rp="" _plan_dir="" _state=""
-  if [ -n "${TASK_PLANNER_SID:-}" ]; then
-    _sidkey="$(printf '%s' "$TASK_PLANNER_SID" | tr -cd 'a-zA-Z0-9' | head -c 40)"
+  # [2026-12-03 perf/B-2] 第三轮同参解析：sidkey 与 resolve-plan-dir 结果命中缓存则不再 fork。
+  _sidkey="${_scope_sidkey:-}"
+  if [ -z "$_sidkey" ] && [ -n "${TASK_PLANNER_SID:-}" ]; then
+    _sidkey="$(_norm_alnum40 "$TASK_PLANNER_SID")"
     case "$_sidkey" in sess*) _sidkey="${_sidkey#sess}" ;; esac
+    _scope_sidkey="$_sidkey"
   fi
-  _rp="$(bash "$SCRIPT_DIR/resolve-plan-dir.sh" "$_root" "$_sidkey" 2>/dev/null || true)"
+  if [ "$_scope_rp_done" -eq 1 ]; then
+    _rp="$_scope_rp"
+  else
+    _rp="$(bash "$SCRIPT_DIR/resolve-plan-dir.sh" "$_root" "$_sidkey" 2>/dev/null || true)"
+    _scope_rp="$_rp"
+    _scope_rp_done=1
+  fi
   if [ -z "$_rp" ]; then
     return 0
   fi

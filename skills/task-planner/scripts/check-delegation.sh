@@ -39,6 +39,16 @@ ALLOW_TTL_SECONDS=1800          # 30 分钟 allow-direct 有效期
 LEDGER_FILE="ledger-delegation.jsonl"
 
 # ── 工具函数 ─────────────────────────────────────────────────────────────────
+# [2026-12-03 perf/B-2] 归一 sid/owner：原 `tr -cd 'a-zA-Z0-9' | head -c 40` 两次外部进程。
+# LC_ALL=C 下 bash glob 的 [!a-zA-Z0-9] 与 tr -cd 同口径，${s:0:40} 与 head -c 40 同为字节上限。
+# 只替换过滤实现，调用方与返回值不变；用子 shell 隔离 LC_ALL，避免污染调用方 locale。
+_norm_alnum40() {
+    local LC_ALL=C
+    local s="$1"
+    s="${s//[!a-zA-Z0-9]/}"
+    printf '%s' "${s:0:40}"
+}
+
 SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # [2026-09-07 task-v055] BASH_SOURCE 推导出的 SKILL_ROOT 是 scripts/ 目录,
 # config.json 在 skill 根(上一级);写错层级会让 get_enforce_mode 恒走 failopen
@@ -52,7 +62,11 @@ resolve_plan_dir() {
         plan_file="$(bash "$SKILL_ROOT/resolve-plan-dir.sh" "$cwd" 2>/dev/null || true)"
     fi
     if [ -n "$plan_file" ] && [ -f "$plan_file" ]; then
-        dirname "$plan_file"
+        # [2026-12-03 perf/B-2] resolve-plan-dir.sh 恒输出绝对路径；原外部 dirname 每调用 fork 一次。
+        # 参数展开等价：/a/b → /a，/a → ""（归一为 /，与 dirname /a 一致）。
+        local _pd="${plan_file%/*}"
+        [ -n "$_pd" ] || _pd="/"
+        printf '%s\n' "$_pd"
     fi
 }
 
@@ -63,8 +77,15 @@ resolve_plan_dir_any() {
     local d
     d="$(resolve_plan_dir "$cwd")"
     [ -n "$d" ] && { printf '%s' "$d"; return 0; }
-    # 兜底:从 CWD 向上找 plans/<slug>/task_plan.md
-    local p="$cwd"
+    # 兜底:从 CWD 的父目录向上找 plans/<slug>/task_plan.md
+    # [2026-12-03 perf/B-2] 原循环首轮 p="$cwd" 与上方 resolve_plan_dir "$cwd" 完全同参，
+    # 每次调用多起一次 bash resolve-plan-dir.sh（实测约 15ms）。上方已覆盖该输入，故从父目录起；
+    # 静态输入下第二次同参调用结果必然相同，判定语义不变。
+    local p
+    case "$cwd" in
+        /*) p="${cwd%/*}"; [ -n "$p" ] || p="/" ;;
+        *)  p="$(dirname "$cwd")" ;;
+    esac
     while [ "$p" != "/" ] && [ -n "$p" ]; do
         if [ -d "$p/plans" ]; then
             d="$(resolve_plan_dir "$p")"
@@ -92,8 +113,11 @@ read_session_owner() {
         printf 'NO_OWNER'
         return 1
     fi
+    # [2026-12-03 perf/B-2] 原流水线两次 fork（tr + head -c）；保留 head -n 1 读取语义，
+    # 过滤/截断改走 _norm_alnum40（LC_ALL=C 同口径），观察模式/严格相等判定不变。
     local raw
-    raw="$(head -n 1 "$owner_file" 2>/dev/null | tr -cd 'a-zA-Z0-9' | head -c 40)"
+    raw="$(head -n 1 "$owner_file" 2>/dev/null)"
+    raw="$(_norm_alnum40 "$raw")"
     case "$raw" in
         "")
             printf 'EMPTY_OWNER'
@@ -157,9 +181,20 @@ is_whitelisted_path() {
         *)  fp="$(cd "$(dirname "$fp")" 2>/dev/null && pwd)/$(basename "$fp")" || fp="$PWD/$fp" ;;
     esac
     # 1. 祖先含 plans/(计划三件套/INDEX/ledger/attest/plan 模板)→ 放行,仅 .md/.json 扩展名
-    local d="$(dirname "$fp")"
+    # [2026-12-03 perf/B-2] 原每级循环各起一次外部 dirname/basename（实测 4 级约 8 次 fork）。
+    # fp 在上方已绝对化；绝对路径用参数展开等价替代，相对路径仍走原外部命令兜底。
+    local d
+    case "$fp" in
+        /*) d="${fp%/*}"; [ -n "$d" ] || d="/" ;;
+        *)  d="$(dirname "$fp")" ;;
+    esac
     while [ "$d" != "/" ] && [ -n "$d" ]; do
-        if [ "$(basename "$d")" = "plans" ]; then
+        local _dbase
+        case "$d" in
+            /*) _dbase="${d##*/}" ;;
+            *)  _dbase="$(basename "$d")" ;;
+        esac
+        if [ "$_dbase" = "plans" ]; then
             local ext="${fp##*.}"
             case "$ext" in
                 md|json) return 0 ;;
@@ -292,8 +327,9 @@ mode_pretool() {
     #   b) owner 缺失/空 → 不放行也不拦截:输出观察模式提示 + 视为主进程继续走白名单链
     #   c) 对比 = 规范化后严格相等
     if [ -n "$sid" ] && [ "$sid" != "default" ]; then
+        # [2026-12-03 perf/B-2] 同上归一实现替换；子代理 sid 判定/观察模式 flag 名逐字节不变。
         local sid_norm
-        sid_norm="$(printf '%s' "$sid" | tr -cd 'a-zA-Z0-9' | head -c 40)"
+        sid_norm="$(_norm_alnum40 "$sid")"
         local owner
         owner="$(read_session_owner "$plan_dir")"
         if [ "$owner" = "NO_OWNER" ] || [ "$owner" = "EMPTY_OWNER" ]; then
