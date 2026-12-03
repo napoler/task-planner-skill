@@ -2,7 +2,7 @@
 # Task Plan: task-wtg-autoprovision-20261204
 
 - task_id: `task-wtg-autoprovision-20261204`
-- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T22:39:58Z
+- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T22:40:16Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -80,7 +80,7 @@ schema_version: 1
 | P1 | complete |  |  | 门改造实现（_auto_provision + 文案重构） |  |  |
 | P2 | complete |  |  | selftest 更新（N-01..04 + 既有文案断言同步） |  |  |
 | P3 | complete |  |  | 条款同步（isolation.md §2 ⑥ + Rule 123.8 + critical-rules.md 索引行） |  |  |
-| P4 | in_progress |  |  | 合并部署与回归对账（merge+install+verify+selftests+部署位 diff） | 2026-12-03T22:28:12Z |  |
+| P4 | complete |  |  | 合并部署与回归对账（merge+install+verify+selftests+部署位 diff） | 2026-12-03T22:28:12Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -161,7 +161,7 @@ schema_version: 1
 | SU-P3 | [P3] 条款三处同步（§2 ⑥ / Rule 123.8 / 索引行） | main | worktree-isolation.md,critical-rules-part05.md,critical-rules.md | grep 锚 + VC-5 diff 空 | 5min | section | 无 | - [parallel-group:no] | pending |
 
 ### Phase 4: 合并部署与回归对账（merge+install+verify+selftests+部署位 diff）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-03T22:28:12Z
 - **Executor:** main
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -178,9 +178,6 @@ schema_version: 1
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/scripts/check-worktree-gate.sh, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/scripts/selftest-worktree-gate.sh, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/references/worktree-isolation.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/references/critical-rules-part05.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/references/critical-rules.md, /mnt/data/dev/task-planner-skill/plans/task-wtg-autoprovision-20261204/** |  | plan+user | 2026-12-03T20:48:26Z |
-
-## Current Phase
-Phase 4
 
 ## Next Step
 ▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /home/terry/.zcode/skills/task-planner/scripts/check-spec-baseline.sh --scan /home/terry/.zcode/worktrees/b98a/task-planner-skill/plans/task-wtg-autoprovision-20261204

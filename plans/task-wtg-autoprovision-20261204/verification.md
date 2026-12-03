@@ -2,7 +2,7 @@
 # Verification: task-wtg-autoprovision-20261204
 
 - task_id: `task-wtg-autoprovision-20261204`
-- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T22:39:58Z
+- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T22:40:16Z
 
 ## Goal (1 sentence)
 - worktree-gate 命中 REQUIRED 时主动补全 worktree（自动 git worktree add + 引导切树继续），建树失败降级提示词型；判定分类器零改动

@@ -2,7 +2,7 @@
 # Progress: task-wtg-autoprovision-20261204
 
 - task_id: `task-wtg-autoprovision-20261204`
-- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T22:39:58Z
+- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T22:40:16Z
 
 ## Phase 状态
 | id | status | tags |
@@ -10,7 +10,7 @@
 | P1 | complete |  |
 | P2 | complete |  |
 | P3 | complete |  |
-| P4 | in_progress |  |
+| P4 | complete |  |
 
 ## Goals（证据锚）
 - [goal:G1] VC-1..VC-5
@@ -67,7 +67,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 4: 合并部署与回归对账（merge+install+verify+selftests+部署位 diff）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-03T22:28:12Z
 - Actions taken:
   - VC-2 复用实现树回放 PASS（rc=2 外层仓正确）；VC-3 非 git 安全位回放 PASS（提示词降级 rc=2）；VC-5 判定器 diff 空 PASS
