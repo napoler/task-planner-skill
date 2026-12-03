@@ -2,7 +2,7 @@
 # Progress: task-research-channels-20261126
 
 - task_id: `task-research-channels-20261126`
-- 时间: created_at=2026-11-26T01:01:08Z / updated_at=2026-11-26T09:30:13Z
+- 时间: created_at=2026-11-26T01:01:08Z / updated_at=2026-12-03T20:39:54Z
 
 ## Phase 状态
 | id | status | tags |
@@ -111,6 +111,7 @@
 | 2026-11-26T09:20:00Z | 并行派发事故：P3 执行体把 P2 未提交的 planctl.py 改动误判遗留而 git restore 还原 | 0 | P2 已重建改动；后续并行派发一律加禁 restore 条款 | 派发 prompt 只禁 commit 未禁 restore/checkout/stash 对非自有文件的操作 | 同 worktree 并行执行体的 prompt 必须显式列出 git 危险操作禁令 | 并行执行体观察 git status 见非自有脏文件 |
 | 2026-11-26T10:05:00Z | P2 末轮回报异常：自称被要求 TEXT ONLY 0 验证（prompt 无此约束=末轮自我限制幻觉）且 acceptance 0/5 自报 | 0 | 主进程盘面亲验为准：Task A done/Task B 未做；派 P2-repair 专补 | 执行体末轮上下文异常；其静态观察与盘面事实不符（Task A 实际已落盘且 py_compile 过） | executor 回报一律与盘面交叉验证；partial/0 自报不采信为终态 | 长会话执行体收尾轮 |
 | 2026-11-26T10:35:00Z | dogfood 夹具 source-gate OK=0：template_type 直改 JSON 后未重 render，门读的是渲染视图旧 header | 0 | 夹具补 render；机制侧四态输出已被 P2-repair 夹具证明 | 夹具顺序缺陷（非机制缺陷）：改 plan-state 后未 render 即跑门 | 改 template_type 后必须 render 再跑门 | dogfood-dual.sh 自制夹具 |
+| 2026-12-03T20:39:45Z | Rule 19.7 findings 回填积压（前会话调研结论未回填即会话压缩；挂起时登记不回填——内容属新任务域，按 Rule 8.1 不混入本计划） | 0 |  |  |  |  |
 
 ## 5-Question Reboot Check
 | Question | Answer |

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-11-26T01:01:08Z",
-  "updated_at": "2026-11-26T09:30:13Z",
+  "updated_at": "2026-12-03T20:39:54Z",
   "requirements": [
     {
       "id": "R1",
@@ -1767,6 +1767,15 @@
       "checked": false,
       "note": "",
       "tags": []
+    },
+    {
+      "id": "S0",
+      "section": "sec-knowledge",
+      "block": "checks",
+      "text": "S0",
+      "checked": true,
+      "note": "",
+      "tags": []
     }
   ],
   "fmea": [
@@ -1866,6 +1875,11 @@
       "id": "D-2",
       "decision": "锁定后因 A-7 台账回填触发 render 改哈希（PLAN TAMPERED），登记纠正后重锁",
       "rationale": "render 刷新派生视图属簿记非语义重规划；按 Rule 51.7 重锁前置显式登记，重跑 attest 同步哈希"
+    },
+    {
+      "id": "D-iswitch",
+      "decision": "[intent-switch] D类切换至 task-wtg-autoprovision-20261204（worktree-gate 主动补全改造）；本计划挂起（遗留：P4○、acceptance=awaiting），断点已在 plan-state 完整留档",
+      "rationale": "用户 2026-12-04 新指令优先（P0-1）；打断接续=在途单元已完"
     }
   ],
   "errors": [
@@ -1898,6 +1912,16 @@
       "prevention": "改 template_type 后必须 render 再跑门",
       "trigger": "dogfood-dual.sh 自制夹具",
       "attempt": 0
+    },
+    {
+      "id": "E-19.7-suspend",
+      "error": "Rule 19.7 findings 回填积压（前会话调研结论未回填即会话压缩；挂起时登记不回填——内容属新任务域，按 Rule 8.1 不混入本计划）",
+      "timestamp": "2026-12-03T20:39:45Z",
+      "attempt": 0,
+      "resolution": "",
+      "root_cause": "",
+      "prevention": "",
+      "trigger": ""
     }
   ],
   "test_results": [
@@ -2437,5 +2461,6 @@
       "parallel": "",
       "escort_skills": []
     }
-  ]
+  ],
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B6「B6」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py add --section decisions --item '{\"id\":\"D-ENG\",\"text\":\"[sp-activate:brainstorming] artifact=<产物路径>\"}' --plan-dir /home/terry/.zcode/worktrees/b98a/task-planner-skill/plans/task-research-channels-20261126"
 }
