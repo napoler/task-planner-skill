@@ -83,7 +83,12 @@ register_zcode_hooks() {
   tmpdir="$(mktemp -d "${TMPDIR:-/tmp}/tp-register-hooks.XXXXXX")" || { log "ERROR: mktemp -d 失败"; exit 2; }
   TP_REGISTER_TMPDIR="$tmpdir"; expanded="$tmpdir/contract.expanded.json"
   merged="$tmpdir/merged.json"; summary="$tmpdir/summary.txt"
-  jq --arg root "$TASK_PLANNER_ROOT" '.events |= map_values(map(.hooks |= map(.command |= gsub("\\$\\{TASK_PLANNER_ROOT\\}"; $root))))' \
+  # [2026-12-03 修正] 占位展开根=部署位根（ZCode 运行时加载部署位；hook 指向源仓会脱离部署链）。
+  # Why: 首次真实写入暴露——canonical 展开把 command 写成源仓路径，verify 用部署位根对账必然假不符。
+  # 部署位根推导：注册命令在工具检测前早退（TOOL_STUB_ROOT 未初始化），自行检测 ~/.zcode/skills/task-planner。
+  local reg_root="$HOME/.zcode/skills/task-planner"
+  [ -d "$reg_root" ] || { reg_root="$TASK_PLANNER_ROOT"; log "WARN: 未检测到部署位 ~/.zcode/skills/task-planner，占位回落 canonical 根（仅测试环境预期）"; }
+  jq --arg root "$reg_root" '.events |= map_values(map(.hooks |= map(.command |= gsub("\\$\\{TASK_PLANNER_ROOT\\}"; $root))))' \
     "$contract" > "$expanded" || { log "ERROR: 展开契约占位符失败: $contract"; exit 2; }
   jq --slurpfile c "$expanded" '
     def tp: contains("/task-planner/scripts/");
