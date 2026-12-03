@@ -96,7 +96,9 @@ assert_contains "$N_ASK" "❓ 等待用户决策" "A3 等用户决策前缀"
 assert_not_contains "$N_ASK" "▶ 现在做" "A3 等用户优先于继续做（判别性）"
 
 # A2 终态：outcome.result=COMPLETE 覆盖等用户分支（set 支持顶层对象字段，实测）
-python3 "$PLANCTL" set --plan-dir "$FIX" --field outcome --value '{"result":"COMPLETE"}' >/dev/null 2>&1
+# [2026-12-03 缺陷2 适配] outcome=COMPLETE 现绑定收尾检查（planctl _completion_gate）；本自测
+#   测的是 next_step 派生而非收尾门，夹具用 --force-unverified 写入（留痕 verified.forced，语义不变）。
+python3 "$PLANCTL" set --plan-dir "$FIX" --field outcome --value '{"result":"COMPLETE"}' --force-unverified >/dev/null 2>&1
 assert_rc 0 "$?" "A2 set outcome.result=COMPLETE"
 N_TERM="$(recover_next_line)"
 assert_contains "$N_TERM" "✅ 终态 COMPLETE" "A2 终态前缀"

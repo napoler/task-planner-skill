@@ -106,3 +106,4 @@ if (( fails > 0 )); then
 fi
 printf '[latency] PASS: %d/%d 组合在阈值内（p95基准=%dms max基准=%dms reps=%d）\n' \
   "$total" "$total" "$P95_LIMIT" "$MAX_LIMIT" "$REPS"
+printf '[latency] Total: PASS=%d FAIL=%d\n' "$total" 0
