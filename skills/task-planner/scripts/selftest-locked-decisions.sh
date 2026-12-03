@@ -173,6 +173,15 @@ PY
 # ── 09 阶段闸：无 stamp 拒锁 / stamp 后通过 / stamp 后改动 FAIL ─────────────
 # master 的 git-commit 门要求 phase-done 前 scope 干净；先提交夹具（不影响 locked 门断言）。
 ( cd "$T/repo" && git add -A && git commit -qm fixture >/dev/null 2>&1 )
+# [2026-12-04 task-gate-fix-20261203-f R1-5] S34/S35 后 phase-done 强制 builtin-step-gate
+#   (R1/B1/B10/B11)。T09a 预期 locked-gate 先触发(仍在 builtin 前)保持不变；T09b 需补齐证据。
+#   归类=夹具缺口（非门语义回退），最小补证据不改断言语义。
+python3 "$PLANCTL" add --plan-dir "$PD" --section actions \
+    --json '{"id":"A-R1","phase":"P1","text":"开工前回顾: locked-decisions fixture","at":"2026-12-04T00:00:00Z"}' >/dev/null 2>&1 || true
+printf '\n[recheck] locked-decisions fixture\n' >> "$PD/progress.md"
+cat > "$PD/.git-baseline.json" <<'GBL'
+{"baseline_sha":"fixture","baseline_ref":"fixture","checkpoints":[{"at":"2026-12-04T00:00:00Z","label":"fixture"}],"last_diff":{"at":"2026-12-04T00:00:00Z","unresolved":"0"}}
+GBL
 out="$(python3 "$PLANCTL" phase-done --plan-dir "$PD" --id P1 2>&1)"; rc=$?
 if [ "$rc" -eq 3 ] && printf '%s' "$out" | grep -q 'locked-gate'; then
     ok "T09a 无 stamp → phase-done rc=3 拒锁"
@@ -194,7 +203,9 @@ fi
 grep -qF 'Rule 122 既定项不可篡改链' "$RULES" && ok "T10a part05 含 Rule 122 标题" || bad "T10a 缺 Rule 122 标题"
 grep -qF '⑦ 选项生成前' "$SLOG_TPL" && ok "T10b 消费点表含 ⑦ 选项生成前" || bad "T10b 缺 ⑦ 选项生成前"
 grep -qF '{locked_decisions}' "$DISPATCH_TPL" && ok "T10c dispatch 模板含 {locked_decisions}" || bad "T10c 缺 {locked_decisions}"
-grep -qF 'LOCKED-DECISION-GATE' "$SCRIPT_DIR/check-complete.sh" && ok "T10d check-complete 含终验门" || bad "T10d 缺终验门"
+# [2026-12-04 task-gate-fix-20261203-f R1-5] P5 合并后 LOCKED-DECISION-GATE 实现在 lib/cc-final-gates.sh，锚查主+lib。
+_ld_gate_src="$(cat "$SCRIPT_DIR/check-complete.sh" "$SCRIPT_DIR"/lib/cc-*.sh 2>/dev/null)"
+printf '%s' "$_ld_gate_src" | grep -qF 'LOCKED-DECISION-GATE' && ok "T10d check-complete 含终验门" || bad "T10d 缺终验门"
 
 # ── 11 薄壳入口（check-locked-decisions.sh）--final 可用 ────────────────────
 python3 "$PLANCTL" locked-stamp --plan-dir "$PD" --phase P1 >/dev/null 2>&1

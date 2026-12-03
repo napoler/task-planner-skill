@@ -57,7 +57,10 @@ fg_logical_keys() {
 pre_key4_integrity() {
     local seg="$SB/cc-fmea-seg.txt"
     # 与实现同锚: 首锚匹配(sed 命令行自身)→挽救门注释行, = 键③哈希覆盖段
-    sed -n '/FMEA 门控终验点/,/失败挽救链路终验门控/p' "$CC" > "$seg" 2>/dev/null
+    # [2026-12-04 task-gate-fix-20261203-f R2-10] S38-P2 拆分后 FMEA 门控段在 lib/cc-main-gates.sh，
+    #   主文件 check-complete.sh 仅保留 source 接线。锚聚合 CC+lib/cc-*.sh，语义不变。
+    # 排除 FG_FMEA_SEG_HASH 计算行（该行自身含 sed 范围锚，会导致 sed 在同一行起止、提取为空段）。
+    cat "$CC" "$SKILL_ROOT/scripts"/lib/cc-*.sh 2>/dev/null | grep -v 'FG_FMEA_SEG_HASH' | sed -n '/FMEA 门控终验点/,/失败挽救链路终验门控/p' > "$seg"
     { fg_logical_keys "$CPD"; fg_logical_keys "$seg"; } | sort -u > "$SB/keys.actual"
     printf 'fmea_enforce\nplan_tier_enforce\nsubagent.step_max_files\nsubagent.step_max_lines\nsubagent.step_max_minutes\nsubagent.step_max_steps\n' \
         | sort > "$SB/keys.expected"

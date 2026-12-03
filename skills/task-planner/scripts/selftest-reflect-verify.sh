@@ -54,12 +54,16 @@ else
   bad 08 "config.json reflect_verify_enforce 缺失/默认非 enforce/enum 非三档"
 fi
 # RV-09
-if grep -q 'REFLECT-GATE' "$CHK" && grep -q 'TASK_PLANNER_REFLECT_VERIFY_ENFORCE' "$CHK" \
-   && grep -qF -- '- [reflect] ' "$CHK" \
-   && [ "$(grep -c 'REFLECT-GATE SKIPPED' "$CHK")" -ge 2 ] && [ "$(grep -c 'REFLECT-GATE' "$CHK")" -ge 4 ]; then
-  ok 09 "check-complete.sh REFLECT-GATE 锚点（gate/env/[reflect] 计数/SKIPPED 双分支）"
+# [2026-12-04 task-gate-fix-20261203-f R2-3] S38-P2 拆分后 REFLECT-GATE 实现在 lib/cc-main-gates.sh，
+#   主文件仅保留 source 接线。锚聚合 check-complete.sh+lib/cc-*.sh，语义不变。
+_rv09_src="$(cat "$CHK" "$SCRIPT_DIR/lib/cc-"*.sh 2>/dev/null)"
+if printf '%s' "$_rv09_src" | grep -q 'REFLECT-GATE' && printf '%s' "$_rv09_src" | grep -q 'TASK_PLANNER_REFLECT_VERIFY_ENFORCE' \
+   && printf '%s' "$_rv09_src" | grep -qF -- '- [reflect] ' \
+   && [ "$(printf '%s' "$_rv09_src" | grep -c 'REFLECT-GATE SKIPPED' || true)" -ge 2 ] \
+   && [ "$(printf '%s' "$_rv09_src" | grep -c 'REFLECT-GATE' || true)" -ge 4 ]; then
+  ok 09 "check-complete.sh/lib REFLECT-GATE 锚点（gate/env/[reflect] 计数/SKIPPED 双分支）"
 else
-  bad 09 "check-complete.sh 缺 REFLECT-GATE 锚点"
+  bad 09 "check-complete.sh/lib 缺 REFLECT-GATE 锚点"
 fi
 # RV-10 [2026-10-08 task-v144 合并级联: SKILL References/索引锚演进 1-62（58/59/60/62 落地）,宽容正则扩 6x 纪元][2026-10-10 task-v158 扩 7x 纪元 1-(3[5-9]|[4-7]x)][2026-10-11 task-v169 扩 8x 纪元 1-(3[5-9]|[4-8][0-9])（Rule 80 落地, SKILL.md 索引锚演进 1-80）]
 # [2026-10-10 task-v160 合并并集: 保留演进记录，Rule 72 落地 1-72 纪元]

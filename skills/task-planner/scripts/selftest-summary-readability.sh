@@ -156,11 +156,14 @@ else
 fi
 
 # ── SRV-10: check-complete.sh run_report_lint 含 Rule 76 ──
-SRV10_R76=$(cnt 'Rule 76' "$CC")
+# [2026-12-04 task-gate-fix-20261203-f R2-8] S38-P2 拆分后 run_report_lint/Rule 76 实现在 lib/cc-main-gates.sh，
+#   主文件仅保留 source 接线。锚聚合 check-complete.sh+lib/cc-*.sh，语义不变。
+_srv10_src="$(cat "$CC" "$SCRIPT_DIR/lib/cc-"*.sh 2>/dev/null)"
+SRV10_R76="$(printf '%s' "$_srv10_src" | grep -c 'Rule 76' || true)"
 if [ "$SRV10_R76" -ge 1 ]; then
-    ok "SRV-10" "check-complete.sh run_report_lint Rule 76>=1"
+    ok "SRV-10" "check-complete.sh/lib run_report_lint Rule 76>=1"
 else
-    bad "SRV-10" "check-complete.sh run_report_lint Rule 76(got $SRV10_R76 expect>=1)"
+    bad "SRV-10" "check-complete.sh/lib run_report_lint Rule 76(got $SRV10_R76 expect>=1)"
 fi
 
 # ── SRV-11: registry 登记 + registry.sh PASS ──

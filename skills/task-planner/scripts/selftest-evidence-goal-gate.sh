@@ -295,12 +295,15 @@ fi
 # Why：variant 路由任务（cp variant/<x>-type.md 直拷，含 research-type——Rule 58 首要覆盖面）产物
 #      不含主模板双区块；无兜底注入则 58.1/58.7「init 全任务注入」声明在 variant 路径为死文
 #      （51.1 注入兜底 task-v131 先例同构）；定义与调用双向锁定（只定义不调用=假接线）。
-n="$(grep -cE '^inject_evidence_goal_block\(\) \{' "$SKILL_ROOT/scripts/init-session.sh" || true)"
-c="$(grep -cE '^inject_evidence_goal_block$' "$SKILL_ROOT/scripts/init-session.sh" || true)"
+# [2026-12-04 task-gate-fix-20261203-f R2-1] S44 拆分后 inject_evidence_goal_block 定义搬迁至
+#   lib/is-render-inject.sh，init-session.sh 仅保留调用。锚聚合 init-session.sh+lib/is-*.sh，语义不变。
+_eg21_src="$(cat "$SKILL_ROOT/scripts/init-session.sh" "$SKILL_ROOT/scripts/lib/is-"*.sh 2>/dev/null)"
+n="$(printf '%s' "$_eg21_src" | grep -cE '^inject_evidence_goal_block\(\) \{' || true)"
+c="$(printf '%s' "$_eg21_src" | grep -cE '^inject_evidence_goal_block$' || true)"
 if [ "$n" -eq 1 ] && [ "$c" -eq 1 ]; then
-  ok 21 "init-session.sh inject_evidence_goal_block 定义=1 + 调用=1（variant 兜底在位）"
+  ok 21 "init-session.sh/lib inject_evidence_goal_block 定义=1 + 调用=1（variant 兜底在位）"
 else
-  bad 21 "init-session.sh inject_evidence_goal_block 定义=$n（应 =1）/ 调用=$c（应 =1，兜底缺失或假接线）"
+  bad 21 "init-session.sh/lib inject_evidence_goal_block 定义=$n（应 =1）/ 调用=$c（应 =1，兜底缺失或假接线）"
 fi
 
 # EG-22/EG-23 check-complete.sh goal-gate 证据行三要素窗口·行为级双向断言

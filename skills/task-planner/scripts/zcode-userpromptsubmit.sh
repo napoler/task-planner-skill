@@ -167,9 +167,26 @@ if [ -f "$attest_file" ]; then
   #   "[attest] 簿记演进（语义未变）" 行随 attest_line 进入回放块（可见可审计）。
   # Why: 修复缺陷10：锁整文件哈希导致正常簿记必破锁（P1 活体判例），改锁语义投影；
   #   原 `if bash ...` 丢弃输出，簿记演进只能靠 exit 0 静默放行，审计面为零。
+  # [2026-12-04 R1/f] What: attest verify 结果按三文件内容键缓存——hook-latency ups-planned 回归修复。
+  # Why: S37 捕获 verify stdout 进注入块后，ups-planned p95 413ms>300ms 阈值（重部署后全量回归活体判例）；
+  #   verify 结果只依赖 .plan-attestation/task_plan.md/plan-state.json 三文件内容，用 mtime+size 键缓存：
+  #   任一变化即重验（TAMPERED 检测零延迟损失），内容不变时省 attest 子进程；
+  #   TAMPERED 分支不缓存——篡改状态须每轮持续暴露，重锁后立即恢复；缓存写入失败静默降级为每轮重验。
+  _av_ck="$(stat -c '%s:%Y' "$attest_file" "$plan" "$plan_dir/plan-state.json" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+  _av_cache="${TMPDIR:-/tmp}/task-planner-attest-vc/$(printf '%s' "$plan_dir" | sha256sum | cut -d' ' -f1).out"
+  _av_run=1
+  if [ -n "$_av_ck" ] && [ -f "$_av_cache" ] \
+     && [ "$(cat "${_av_cache}.ck" 2>/dev/null)" = "$_av_ck" ] \
+     && attest_line="$(cat "$_av_cache" 2>/dev/null)" && [ -n "$attest_line" ]; then
+    _av_run=0  # 缓存命中：attest_line 已就位，跳过 attest 子进程
+  fi
+  if [ "$_av_run" = 1 ]; then
   if _attest_verify_out="$(bash "$SKILL_ROOT/attest-plan.sh" --verify "$plan" 2>/dev/null)"; then
     attest_line="[attest] Plan-SHA256 校验通过 ✅"
     [ -n "$_attest_verify_out" ] && attest_line="$_attest_verify_out"
+    # [2026-12-04 R1/f] rc=0（通过/簿记演进）才写缓存；写失败静默降级为每轮重验（不掩错）。
+    mkdir -p "${_av_cache%/*}" 2>/dev/null && printf '%s' "$attest_line" > "$_av_cache" 2>/dev/null \
+      && printf '%s' "$_av_ck" > "${_av_cache}.ck" 2>/dev/null
   else
     # [2026-10-05 task-v132 G3] 文案收紧（仅 msg 字符串改动，逻辑零改动）：
     # 原因: 重锁(重跑 attest)本身可抹平一切篡改痕迹，无登记约束的"重规划→重锁"是
@@ -191,6 +208,7 @@ if [ -f "$attest_file" ]; then
 ${_carryover_note}"
     printf '{"additionalContext": %s}\n' "$(printf '%s' "$msg" | jq -Rs .)"
     exit 0
+  fi
   fi
 fi
 

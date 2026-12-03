@@ -55,7 +55,15 @@ if [ -f "$GUARD" ] && [ -x "$GUARD" ] && bash -n "$GUARD" 2>/dev/null; then ok 0
 # SM-06
 if grep -qc 'check-skill-modify' "$PRETOOL"; then ok 06 "zcode-pretooluse.sh 接线"; else bad 06 "pretooluse 缺 check-skill-modify 接线"; fi
 # SM-07
-if grep -qc 'SKILL-MODIFY GATE' "$COMPLETE" && grep -qc 'resolve_skill_modify_tier' "$COMPLETE"; then ok 07 "check-complete.sh GATE 锚+tier 函数"; else bad 07 "GATE 锚/tier 函数缺失"; fi
+# [2026-12-04 task-gate-fix-20261203-f R2-7] S38-P2 拆分后 SKILL-MODIFY GATE / resolve_skill_modify_tier
+#   实现在 lib/cc-main-gates.sh，主文件仅保留 source 接线。锚聚合 check-complete.sh+lib/cc-*.sh，语义不变。
+_sm07_src="$(cat "$COMPLETE" "$SCRIPT_DIR/lib/cc-"*.sh 2>/dev/null)"
+if printf '%s' "$_sm07_src" | grep -qc 'SKILL-MODIFY GATE' >/dev/null \
+   && printf '%s' "$_sm07_src" | grep -qc 'resolve_skill_modify_tier' >/dev/null; then
+  ok 07 "check-complete.sh/lib GATE 锚+tier 函数"
+else
+  bad 07 "check-complete.sh/lib GATE 锚/tier 函数缺失"
+fi
 # SM-08 两段策略: 存在则校验非空(计入 PASS)，不存在则 SKIP（不计 FAIL/PASS；P4 联动后自动转实断言）
 A=$(grep -c 'Rule 36' "$SKILLMD"); B=$(grep -c '| C24 |' "$SKILLMD")
 if [ "$A" -gt 0 ]; then ok 08 "SKILL.md Rule 36 行（P4 联动已实，A=$A B=$B）"; else skip 08 "SKILL.md Rule 36 行缺失（SKIP: P4 联动后自动转实断言, B=$B）"; fi

@@ -103,9 +103,12 @@ if [ "$n" -ge 1 ] && [ "$skip" -ge 1 ]; then ok 05 "check-plan-dispatch.sh 'Goal
 # What：断言 check-complete.sh 中 goal-gate 输出前缀与 [goal:Gn] 证据行 grep 逻辑均在位。
 # Why：66.3 声明的终验对照=check-complete.sh 逐行对照 status=complete 的 goal 行与 progress.md [goal:Gn] 证据行；
 #      goal-gate 输出前缀便于 selftest 锚定。
-n="$(grep -cE 'goal-gate' "$SKILL_ROOT/scripts/check-complete.sh" || true)"
-grep_logic="$(grep -cE '\[goal:G' "$SKILL_ROOT/scripts/check-complete.sh" || true)"
-if [ "$n" -ge 1 ] && [ "$grep_logic" -ge 1 ]; then ok 06 "check-complete.sh 'goal-gate' 锚=$n（≥1）+ '[goal:G' grep 锚=$grep_logic（≥1）"; else bad 06 "check-complete.sh 'goal-gate' 锚=$n（应 ≥1）/ '[goal:G' grep 锚=$grep_logic（应 ≥1）"; fi
+# [2026-12-04 task-gate-fix-20261203-f R2-2] S38-P2 拆分后 goal-gate 实现在 lib/cc-main-gates.sh，
+#   主文件仅保留 source 接线。锚聚合 check-complete.sh+lib/cc-*.sh，语义不变。
+_g06_src="$(cat "$SKILL_ROOT/scripts/check-complete.sh" "$SKILL_ROOT/scripts/lib/cc-"*.sh 2>/dev/null)"
+n="$(printf '%s' "$_g06_src" | grep -cE 'goal-gate' || true)"
+grep_logic="$(printf '%s' "$_g06_src" | grep -cE '\[goal:G' || true)"
+if [ "$n" -ge 1 ] && [ "$grep_logic" -ge 1 ]; then ok 06 "check-complete.sh/lib 'goal-gate' 锚=$n（≥1）+ '[goal:G' grep 锚=$grep_logic（≥1）"; else bad 06 "check-complete.sh/lib 'goal-gate' 锚=$n（应 ≥1）/ '[goal:G' grep 锚=$grep_logic（应 ≥1）"; fi
 
 # G-07 selftest-registry.tsv 含 `selftest-goal-unit-goal-mode.sh`（并集口径）
 # What：断言 registry 全表含本脚本登记行（2026-10-09 健壮化：末行口径改含口径——

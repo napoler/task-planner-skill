@@ -200,7 +200,11 @@ flow_group() {
     fi
     ok 04a "init --template-json rc=0"
     if python3 - "$PLAN/plan-state.json" <<'PY'
-"""TJ-04: 断言 template_ref/template_doc/template_checks 落库且无 template_body。"""
+"""TJ-04: 断言 template_ref/template_doc/template_checks 落库且无 template_body。
+[2026-12-04 task-gate-fix-20261203-f R2-12] task-tpi-p0-fixes (19f5207a) 将 init 改为
+   自动注入 builtin_steps(S0/B6/...) 到 template_checks，原“恰好 2 项”契约过时。
+   适配：保留核心语义——template_ref/template_doc 在位、EV-SELF/EV-BENCH 存在且 checked=false、
+   无 template_body；允许 builtin_steps 共存（行为变化，非放宽核心断言）。"""
 import json
 import sys
 
@@ -208,12 +212,14 @@ doc = json.load(open(sys.argv[1], encoding="utf-8"))
 assert doc.get("template_ref"), "缺 template_ref"
 assert isinstance(doc.get("template_doc"), dict) and doc["template_doc"].get("sections"), "缺 template_doc.sections"
 checks = doc.get("template_checks")
-assert isinstance(checks, list) and len(checks) == 2, f"template_checks 异常: {checks!r}"
-assert {c.get("id") for c in checks} == {"EV-SELF", "EV-BENCH"}, checks
-assert all(c.get("checked") is False for c in checks), checks
+assert isinstance(checks, list) and len(checks) >= 2, f"template_checks 异常: {checks!r}"
+ids = {c.get("id") for c in checks}
+assert {"EV-SELF", "EV-BENCH"}.issubset(ids), f"缺用户勾选项: {ids}"
+user = [c for c in checks if c.get("id") in ("EV-SELF", "EV-BENCH")]
+assert all(c.get("checked") is False for c in user), user
 assert "template_body" not in doc, "新计划不得写 template_body（勾选双源）"
 PY
-    then ok 04b "plan-state.json 三字段到位、两项 checked=false、无 template_body"
+    then ok 04b "plan-state.json 三字段到位、用户勾选项 checked=false、无 template_body（允许 builtin_steps 共存）"
     else bad 04b "init 落库字段不符契约"; diag "$(python3 -m json.tool "$PLAN/plan-state.json" 2>/dev/null | grep -E 'template_(ref|doc|checks|body)' | head -5 || true)"
     fi
     if ! python3 "$PLANCTL" render --plan-dir "$PLAN" >"$OUT" 2>"$ERR"; then

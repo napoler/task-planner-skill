@@ -13,6 +13,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TP_SCRIPTS="$SCRIPT_DIR"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 
 RC_SKILL="$REPO_ROOT/skills/research-channels/SKILL.md"
@@ -507,8 +508,10 @@ else
 fi
 
 # ── RC-13 check-complete.sh 静态锚：diff-audit] FAILED ≥1 && zero-commit] WARN ≥1 ──
-DA_CNT=$(grep -c 'diff-audit\] FAILED' "$CHECK_COMPLETE" || true)
-ZC_CNT=$(grep -c 'zero-commit\] WARN' "$CHECK_COMPLETE" || true)
+# [2026-12-04 task-gate-fix-20261203-f R1-3] P5 合并后 diff-audit/zero-commit 实现在 lib/cc-main-gates.sh，锚查主+lib。
+_CC_ALL_SRC="$(cat "$CHECK_COMPLETE" "$TP_SCRIPTS"/lib/cc-*.sh 2>/dev/null)"
+DA_CNT=$(printf '%s' "$_CC_ALL_SRC" | grep -c 'diff-audit\] FAILED' || true)
+ZC_CNT=$(printf '%s' "$_CC_ALL_SRC" | grep -c 'zero-commit\] WARN' || true)
 if [ "$DA_CNT" -ge 1 ] && [ "$ZC_CNT" -ge 1 ]; then
   ok "13" "check-complete.sh 含 diff-audit] FAILED($DA_CNT) + zero-commit] WARN($ZC_CNT)"
 else
@@ -537,12 +540,15 @@ fi
 
 # ── RC-16 静态锚：planctl.py 含 cmd_acceptance、disposition 子命令注册、[source-scan] 输出锚；
 #         SKILL.md/模板 含「Rule 115 通道接线」锚（以盘面实测为准）──
-P_ACC=$(grep -c 'def cmd_acceptance' "$PLANCTL" || true)
-P_DISP=$(grep -c 'def cmd_disposition' "$PLANCTL" || true)
-P_SSCAN=$(grep -c '\[source-scan\]' "$PLANCTL" || true)
+# [2026-12-04 task-gate-fix-20261203-f R1-3] P5 合并后 cmd_disposition/[source-scan] 实现在
+#   lib/planctl_recovery.py，planctl.py 保留 import+add_cmd 注册。锚查主+lib/planctl_*.py（语义不变）。
+_PLANCTL_ALL_SRC="$(cat "$PLANCTL" "$TP_SCRIPTS"/lib/planctl_*.py 2>/dev/null)"
+P_ACC=$(printf '%s' "$_PLANCTL_ALL_SRC" | grep -c 'def cmd_acceptance' || true)
+P_DISP=$(printf '%s' "$_PLANCTL_ALL_SRC" | grep -c 'def cmd_disposition' || true)
+P_SSCAN=$(printf '%s' "$_PLANCTL_ALL_SRC" | grep -c '\[source-scan\]' || true)
 # 注册命令锚：add_cmd("acceptance"... cmd_acceptance) / add_cmd("disposition"... cmd_disposition)
-P_REG_ACC=$(grep -c 'add_cmd("acceptance"' "$PLANCTL" || true)
-P_REG_DISP=$(grep -c 'add_cmd("disposition"' "$PLANCTL" || true)
+P_REG_ACC=$(printf '%s' "$_PLANCTL_ALL_SRC" | grep -c 'add_cmd("acceptance"' || true)
+P_REG_DISP=$(printf '%s' "$_PLANCTL_ALL_SRC" | grep -c 'add_cmd("disposition"' || true)
 # Rule 115 通道接线锚：templates/task_plan.md 存在字面锚；SKILL 锚改断言 critical-rules.full.md
 # 的 `### 115 ` 标题（部署位为薄壳：SKILL.md 只有指针壳，Rule 115 全文在 references 全量拷贝中；
 # [2026-11-26 修复] 部署位形态实测 15/16 假 FAIL 根因=薄壳无正文，本断言原读 $TP_SKILL）。

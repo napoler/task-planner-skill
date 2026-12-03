@@ -352,9 +352,12 @@ fi
 rm -rf "$F16" "$F17"
 
 # ── EA-18 接线静态锚（两调用点 + 无 2>/dev/null + config 键默认 enforce）────────
-_c1="$(grep -c 'run_evidence_anchor coverage' "$CC" 2>/dev/null || true)"
-_c2="$(grep -c 'run_evidence_anchor goal' "$CC" 2>/dev/null || true)"
-_suppressed="$(grep -c 'check-evidence-anchor.sh.*2>/dev/null' "$CC" 2>/dev/null || true)"
+# [2026-12-04 task-gate-fix-20261203-f R2-11] S38-P2 拆分后 run_evidence_anchor coverage/goal
+#   调用实现在 lib/cc-main-gates.sh，主文件仅保留 source 接线。锚聚合 check-complete.sh+lib/cc-*.sh，语义不变。
+_ea18_src="$(cat "$CC" "$SCRIPT_DIR/lib/cc-"*.sh 2>/dev/null)"
+_c1="$(printf '%s' "$_ea18_src" | grep -c 'run_evidence_anchor coverage' || true)"
+_c2="$(printf '%s' "$_ea18_src" | grep -c 'run_evidence_anchor goal' || true)"
+_suppressed="$(printf '%s' "$_ea18_src" | grep -c 'check-evidence-anchor.sh.*2>/dev/null' || true)"
 _tier_ok=0
 if command -v jq >/dev/null 2>&1; then
     [ "$(jq -r '.properties.evidence_anchor_enforce.default // empty' "$CONFIG" 2>/dev/null)" = "enforce" ] && _tier_ok=1
@@ -487,8 +490,35 @@ rm -rf "$F22"
 
 # ── EA-23 sync-todos --json 基线组含 B14 + B1-B13（B12/B13 归方案A/H3）───────
 # mktemp 空 plans 目录，不依赖真实 plans 状态；B14 为两段式修复脚本内置基线项。
+# [2026-12-04 task-gate-fix-20261203-f R2-11] task-tpi-p0-fixes (19f5207a) 将 sync-todos --json
+#   基线组改为仅从 plan-state.template_checks(section=builtin_steps,含S0) 派生，无 legacy fallback。
+#   原空 plans 夹具返回 []。适配：在夹具中创建含 S0+B1-B18 builtin_steps 的最小 plan-state.json，
+#   断言语义不变（仍验 B14/B1-B18 在输出中）。
 F23="$(mktemp -d "${TMPDIR:-/tmp}/ea23.XXXXXX")"
-mkdir -p "$F23/plans"
+mkdir -p "$F23/plans/tp1"
+cat > "$F23/plans/tp1/plan-state.json" <<'S23JSON'
+{"template_checks":[
+  {"id":"S0","section":"builtin_steps","text":"S0 开工前回顾","checked":false,"note":"","tags":[]},
+  {"id":"B1","section":"builtin_steps","text":"B1","checked":false,"note":"","tags":[]},
+  {"id":"B2","section":"builtin_steps","text":"B2","checked":false,"note":"","tags":[]},
+  {"id":"B3","section":"builtin_steps","text":"B3","checked":false,"note":"","tags":[]},
+  {"id":"B4","section":"builtin_steps","text":"B4","checked":false,"note":"","tags":[]},
+  {"id":"B5","section":"builtin_steps","text":"B5","checked":false,"note":"","tags":[]},
+  {"id":"B6","section":"builtin_steps","text":"B6","checked":false,"note":"","tags":[]},
+  {"id":"B7","section":"builtin_steps","text":"B7","checked":false,"note":"","tags":[]},
+  {"id":"B8","section":"builtin_steps","text":"B8","checked":false,"note":"","tags":[]},
+  {"id":"B9","section":"builtin_steps","text":"B9","checked":false,"note":"","tags":[]},
+  {"id":"B10","section":"builtin_steps","text":"B10","checked":false,"note":"","tags":[]},
+  {"id":"B11","section":"builtin_steps","text":"B11","checked":false,"note":"","tags":[]},
+  {"id":"B12","section":"builtin_steps","text":"B12","checked":false,"note":"","tags":[]},
+  {"id":"B13","section":"builtin_steps","text":"B13","checked":false,"note":"","tags":[]},
+  {"id":"B14","section":"builtin_steps","text":"B14 根因/风险线索包或N/A","checked":false,"note":"","tags":[]},
+  {"id":"B15","section":"builtin_steps","text":"B15","checked":false,"note":"","tags":[]},
+  {"id":"B16","section":"builtin_steps","text":"B16","checked":false,"note":"","tags":[]},
+  {"id":"B17","section":"builtin_steps","text":"B17","checked":false,"note":"","tags":[]},
+  {"id":"B18","section":"builtin_steps","text":"B18","checked":false,"note":"","tags":[]}
+]}
+S23JSON
 _sync_out="$(bash "$SCRIPT_DIR/sync-todos.sh" --json "$F23/plans" 2>&1)"
 _ea23_ok=1; _ea23_reason=""
 if ! printf '%s' "$_sync_out" | grep -qF '"task_id":"B14"'; then
