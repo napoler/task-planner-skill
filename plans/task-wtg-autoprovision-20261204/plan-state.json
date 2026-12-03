@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-03T20:40:09Z",
-  "updated_at": "2026-12-03T22:40:16Z",
+  "updated_at": "2026-12-03T22:57:07Z",
   "requirements": [
     {
       "id": "R1",
@@ -2261,6 +2261,12 @@
       "id": "MERGE-P4",
       "phase": "P4",
       "text": "[merge] git merge --no-ff wt/task-wtg-autoprovision-20261204 → ffe2f618；worktree remove + branch -d 完成；install.sh 部署五位；verify 41/0",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "DEPLOY-FINAL",
+      "phase": "P4",
+      "text": "[deploy] master 90bf5507 install.sh --no-backup 五位部署，install 内嵌 verify 41 pass/0 fail；五槽×五文件逐位 diff 25/25 identical；独立 verify 曾因本计划 task_plan.md 16min 未回填判 doc-sync STALE，按 [next] 回填后复验",
       "at": "2026-12-04"
     }
   ],
