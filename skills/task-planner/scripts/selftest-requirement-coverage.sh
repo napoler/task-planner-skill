@@ -276,12 +276,15 @@ fi
 # Why：R 锚「R-COVERAGE 门锚」= 终验门控落点的静态守护（防后续任务重构 check-complete.sh 时
 #      误删 R-COVERAGE 段——门没了=缺行/裸 uncovered 负例重新全链绿灯，72h 事故形态回归）；
 #      双字面（语义名+输出前缀）对齐 03-executor 实测「锚字面量 rcov-gate 计数=5 行」口径的最低断言面。
-_rc18_a="$(grep -c 'R-COVERAGE' "$CC_SCRIPT" || true)"
-_rc18_b="$(grep -c 'rcov-gate' "$CC_SCRIPT" || true)"
+# [2026-12-04 task-gate-fix-20261203-f R2-5] S38-P2 拆分后 R-COVERAGE/rcov-gate 实现在 lib/cc-main-gates.sh，
+#   主文件仅保留 source 接线。锚聚合 check-complete.sh+lib/cc-*.sh，语义不变。
+_rc18_src="$(cat "$CC_SCRIPT" "$SCRIPT_DIR/lib/cc-"*.sh 2>/dev/null)"
+_rc18_a="$(printf '%s' "$_rc18_src" | grep -c 'R-COVERAGE' || true)"
+_rc18_b="$(printf '%s' "$_rc18_src" | grep -c 'rcov-gate' || true)"
 if [ "$_rc18_a" -ge 1 ] && [ "$_rc18_b" -ge 1 ]; then
-  ok 18 "check-complete.sh R-COVERAGE 门锚在位（R-COVERAGE=$_rc18_a rcov-gate=$_rc18_b，均 ≥1）"
+  ok 18 "check-complete.sh/lib R-COVERAGE 门锚在位（R-COVERAGE=$_rc18_a rcov-gate=$_rc18_b，均 ≥1）"
 else
-  bad 18 "check-complete.sh R-COVERAGE 门锚缺失: R-COVERAGE=$_rc18_a rcov-gate=$_rc18_b（门段被删？）"
+  bad 18 "check-complete.sh/lib R-COVERAGE 门锚缺失: R-COVERAGE=$_rc18_a rcov-gate=$_rc18_b（门段被删？）"
 fi
 
 # RC-19 R-COVERAGE 负例（task-v132 G1 机器守护）：夹具计划 R1 行+summary 缺行 → enforce 档 exit≠0
@@ -516,12 +519,15 @@ fi
 # Why：G3「防窗口期篡改」行为落点的静态守护——INFO 行是 silent 档 attest 即时锁定的可观察
 #      证据面（实测节跑 silent init 时双行之一须出现）；双锚缺任一 = silent 路径落盘逻辑
 #      被删（窗口期重新敞开）。
-_rc22_a="$(grep -c 'silent 路径已即时落盘 .plan-attestation' "$INIT_SH" || true)"
-_rc22_b="$(grep -c 'silent 路径兜底锁已落盘 .plan-attestation' "$INIT_SH" || true)"
+# [2026-12-04 task-gate-fix-20261203-f R2-5] S44 拆分后 silent attestation INFO 锚搬迁至 lib/is-finalize.sh，
+#   init-session.sh 仅 source 该 lib。锚聚合 init-session.sh+lib/is-*.sh，语义不变。
+_rc22_src="$(cat "$INIT_SH" "$SCRIPT_DIR/lib/is-"*.sh 2>/dev/null)"
+_rc22_a="$(printf '%s' "$_rc22_src" | grep -c 'silent 路径已即时落盘 .plan-attestation' || true)"
+_rc22_b="$(printf '%s' "$_rc22_src" | grep -c 'silent 路径兜底锁已落盘 .plan-attestation' || true)"
 if [ "$_rc22_a" -eq 1 ] && [ "$_rc22_b" -eq 1 ]; then
-  ok 22 "init-session.sh silent 路径 INFO 锚双行各 =1（主锁+兜底锁，G3 即时落盘在位）"
+  ok 22 "init-session.sh/lib silent 路径 INFO 锚双行各 =1（主锁+兜底锁，G3 即时落盘在位）"
 else
-  bad 22 "init-session.sh silent 路径 INFO 锚异常: 主锁=$_rc22_a 兜底锁=$_rc22_b（应各 =1，G3 即时落盘逻辑被删/重复插入？）"
+  bad 22 "init-session.sh/lib silent 路径 INFO 锚异常: 主锁=$_rc22_a 兜底锁=$_rc22_b（应各 =1，G3 即时落盘逻辑被删/重复插入？）"
 fi
 
 # RC-23 51.8 行锚 + SKILL.md 51.8 联动锚（task-v133：未测试就声称完成禁令）

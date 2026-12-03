@@ -77,10 +77,13 @@ t "SL-05 SKILL.md 纪元锚 '1-(8x|9x|10x|12x)' ≥3（覆盖 1-80..120 宽窗, 
     [ \"\$(echo '1-130' | grep -cE '$_EPOCH_RE')\" -eq 0 ]"
 
 # SL-06: check-complete.sh SESSION-LOG GATE 三件套（[session-log-gate] 前缀 + env 开关名 + 零新 config 键/env-only 注释）
+# [2026-12-04 task-gate-fix-20261203-f R1-1] P5 合并后 session-log gate 实现在 lib/cc-main-gates.sh，
+#   主文件 check-complete.sh 仅保留 source 接线。锚改为查主文件+lib/cc-*.sh（语义不变：三符号仍须在位）。
 t "SL-06 check-complete.sh SESSION-LOG GATE('[session-log-gate]'∧TASK_PLANNER_SESSION_LOG_ENFORCE∧零新 config 键|env-only)" bash -c "
-    [ \"\$(grep -cF '[session-log-gate]' '$CHECK')\" -ge 1 ] &&
-    [ \"\$(grep -c 'TASK_PLANNER_SESSION_LOG_ENFORCE' '$CHECK')\" -ge 1 ] &&
-    [ \"\$(grep -cE '零新 config 键|env-only' '$CHECK')\" -ge 1 ]"
+    _sl_src=\"\$(cat '$CHECK' '$SCRIPT_DIR'/lib/cc-*.sh 2>/dev/null)\"
+    printf '%s' \"\$_sl_src\" | grep -qF '[session-log-gate]' &&
+    printf '%s' \"\$_sl_src\" | grep -q 'TASK_PLANNER_SESSION_LOG_ENFORCE' &&
+    printf '%s' \"\$_sl_src\" | grep -qE '零新 config 键|env-only'"
 
 # SL-07: init-session.sh 建档（copy_template 专档调用 ≥1 且 verify 回显语句在位）
 # [2026-10-24 task-tplrender S13 级联适配]

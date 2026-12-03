@@ -158,12 +158,15 @@ fi
 # [2026-10-10 task-v155 修正] 原 `grep -c 'report-lint'` 命中 6 次（含 5 次注释行），
 # 若删除 run_report_lint 可执行体仅留注释头，断言仍 PASS（守卫可腐化）。
 # 修法：双锚精确化——锚可执行代码行（函数定义 + printf 输出行），排除注释行计入。
-RRV07_FUNC=$(cnt 'run_report_lint()' "$CHECKCOMPLETE")
-RRV07_PRINTF=$(cnt "printf '\[report-lint\]" "$CHECKCOMPLETE")
+# [2026-12-04 task-gate-fix-20261203-f R2-4] S38-P2 拆分后 report-lint 实现在 lib/cc-main-gates.sh，
+#   主文件仅保留 source 接线。锚聚合 check-complete.sh+lib/cc-*.sh，语义不变。
+_rrv07_src="$CHECKCOMPLETE $SKILL_ROOT/scripts/lib/cc-"*.sh
+RRV07_FUNC=$(cat $_rrv07_src 2>/dev/null | grep -v '^\s*#' | grep -c 'run_report_lint()' || true)
+RRV07_PRINTF=$(cat $_rrv07_src 2>/dev/null | grep -v '^\s*#' | grep -c "printf '\[report-lint\]" || true)
 if [ "$RRV07_FUNC" -ge 1 ] && [ "$RRV07_PRINTF" -ge 1 ]; then
-    ok "RRV-07" "check-complete report-lint 段在位(双锚: func=$RRV07_FUNC printf=$RRV07_PRINTF)"
+    ok "RRV-07" "check-complete/lib report-lint 段在位(双锚: func=$RRV07_FUNC printf=$RRV07_PRINTF)"
 else
-    bad "RRV-07" "check-complete report-lint 段缺失(双锚: func=$RRV07_FUNC printf=$RRV07_PRINTF)"
+    bad "RRV-07" "check-complete/lib report-lint 段缺失(双锚: func=$RRV07_FUNC printf=$RRV07_PRINTF)"
 fi
 
 # ── RRV-08: 模板面组（FAIL 档）──

@@ -157,9 +157,12 @@ if [ "$n" -eq 1 ]; then ok 12 "subagent_dispatch.md「需求锚（Rule 51.1a」=
 # 口径：init-session.sh 的 51.1a 生成面挂点——函数定义（function 行）+ 调用（init 主流程）各 ≥1，
 # 合计 ≥2 防「函数写好但零调用」的死代码回归；「根源覆盖表」≥1 锁 critic P1-3 对称性修复（🧮 区块同步注入脚手架，
 # 不只有 🎯 单区块）。≥1 口径：多行复现合法（注释/echo），锁存在不锁唯一。
-n="$(grep -cF 'inject_requirement_block' "$INIT" || true)"
-m="$(grep -cF '根源覆盖表' "$INIT" || true)"
-if [ "$n" -ge 2 ] && [ "$m" -ge 1 ]; then ok 13 "init-session.sh inject_requirement_block=$n≥2（定义+调用）且「根源覆盖表」=$m≥1"; else bad 13 "init-session.sh inject_requirement_block=$n（应 ≥2）或「根源覆盖表」=$m（应 ≥1）"; fi
+# [2026-12-04 task-gate-fix-20261203-f R2-6] S44 拆分后 inject_requirement_block 定义搬迁至
+#   lib/is-render-inject.sh，init-session.sh 仅保留调用。锚聚合 init-session.sh+lib/is-*.sh，语义不变。
+_rr13_src="$(cat "$INIT" "$SCRIPT_DIR/lib/is-"*.sh 2>/dev/null)"
+n="$(printf '%s' "$_rr13_src" | grep -cF 'inject_requirement_block' || true)"
+m="$(printf '%s' "$_rr13_src" | grep -cF '根源覆盖表' || true)"
+if [ "$n" -ge 2 ] && [ "$m" -ge 1 ]; then ok 13 "init-session.sh/lib inject_requirement_block=$n≥2（定义+调用）且「根源覆盖表」=$m≥1"; else bad 13 "init-session.sh/lib inject_requirement_block=$n（应 ≥2）或「根源覆盖表」=$m（应 ≥1）"; fi
 
 # RR-14 锁定面门锚：`grep -cF '第 4 锚'` ≥1 且 `grep -cF '[requirement-gate]'` ≥2
 # 口径（如实披露）：「第 4 锚」是 critic P1-3 对称性修复的锁定门字面（attest 51.1 三锚 + 53.1 根源覆盖表第 4 锚，

@@ -42,7 +42,11 @@ else
   bad "PL-05" "staging/post-verify 锚缺失"
 fi
 # PL-06: check-complete 含移交提醒（S3 实现: 提醒行走 stderr, 断言用 2>&1 等价 grep 校验 stderr 锚在位）
-[ "$(cnt '移交提醒' "$COMPL")" -ge 1 ] && [ "$(cnt '移交提醒.*>&2' "$COMPL")" -ge 1 ] && ok "PL-06 check-complete 移交提醒在位（stderr 通道锚已校验）" || bad "PL-06" "移交提醒或 stderr 通道锚缺失"
+# [2026-12-04 task-gate-fix-20261203-f R1-2] P5 合并后移交提醒实现在 lib/cc-main-gates.sh，锚查主+lib。
+_compl_src="$(cat "$COMPL" "$SCRIPT_DIR"/lib/cc-*.sh 2>/dev/null)"
+_compl_remind="$(printf '%s' "$_compl_src" | grep -c '移交提醒' || true)"
+_compl_stderr="$(printf '%s' "$_compl_src" | grep -c '移交提醒.*>&2' || true)"
+[ "$_compl_remind" -ge 1 ] && [ "$_compl_stderr" -ge 1 ] && ok "PL-06 check-complete 移交提醒在位（stderr 通道锚已校验）" || bad "PL-06" "移交提醒或 stderr 通道锚缺失"
 # PL-07 [task-v171 核心瘦身] SKILL.md 含指针清理纪律行（锚措辞演进重定向）
 #   现象：SKILL.md 瘦身后旧「指针清理 25 完成项」纪律行（曾挂原合规清单/交付段）随瘦身移除，'指针清理' 命中=0，PL-07 恒 FAIL。
 #   根因：指针清理语义（残留 side 指针清扫）在瘦身后由「初始化 → 会话隔离指针」bullet 承载
@@ -164,11 +168,14 @@ fi
 #       需构造哨兵 mtime 与命名空间，成本高且脆弱，故降级为静态锚：init-session.sh 须同时含
 #       `_sid_fallback=1` 标记设置与「会话 id 未确定」WARN 文案。守住 fallback 时保留 skip+WARN、
 #       不覆盖他会话 side 键（D3 事故路径）的门控语义不被后续改动删除。
-if [ "$(cnt '_sid_fallback=1' "$INIT")" -ge 1 ] \
-   && [ "$(cnt '会话 id 未确定' "$INIT")" -ge 1 ]; then
+# [2026-12-04 task-gate-fix-20261203-f R1-2] P5 合并后 _sid_fallback/未确定WARN 实现在 lib/is-finalize.sh，锚查主+lib。
+_init_src="$(cat "$INIT" "$SCRIPT_DIR"/lib/is-*.sh 2>/dev/null)"
+_init_fallback="$(printf '%s' "$_init_src" | grep -c '_sid_fallback=1' || true)"
+_init_warn="$(printf '%s' "$_init_src" | grep -c '会话 id 未确定' || true)"
+if [ "$_init_fallback" -ge 1 ] && [ "$_init_warn" -ge 1 ]; then
   ok "PL-14 fallback 门控保留（G1: 静态锚 _sid_fallback=1 + 「会话 id 未确定」WARN 在位）"
 else
-  bad "PL-14" "fallback 门控保留场景异常: init-session.sh 缺 _sid_fallback=1 或未确定 WARN 锚"
+  bad "PL-14" "fallback 门控保留场景异常: init-session.sh/lib 缺 _sid_fallback=1 或未确定 WARN 锚"
 fi
 
 echo "Total: 14 PASS=$PASS FAIL=$FAIL"

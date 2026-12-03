@@ -42,7 +42,9 @@ chk "LR-05" "报告模板含 等价证据/保留项/回滚/DEFER" "grep -q '等�
 #   旧期望会把合法纪元升级误报 FAIL；仍用 head -1 精确匹配首行，回退 1-125 或其它乱改继续 FAIL。
 chk "LR-06" "Rule 124 在 part05+索引，索引头 1-126" "grep -q '^#### Rule 124 ' '$RULES_P05' && grep -q 'Rule 124' '$RULES_IDX' && head -1 '$RULES_IDX' | grep -q '1-126'"
 chk "LR-07" "SKILL.md 交付前步骤含 Rule 124 + lean-refine" "grep -q 'Rule 124' '$SKILL_MD' && grep -q 'lean-refine' '$SKILL_MD'"
-chk "LR-08" "planctl.py 收尾清理表含「精简」行" "grep -q '\"精简\", \"新增重复/死代码/双源真相' '$SCRIPT_DIR/planctl.py'"
+# [2026-12-04 task-gate-fix-20261203-f R2-9] planctl.py 按功能拆分后收尾清理表渲染在 lib/planctl_render.py，
+# 主入口仅做 import 分发。锚聚合 planctl.py+lib/planctl_*.py，语义不变。
+chk "LR-08" "planctl.py/lib 收尾清理表含「精简」行" "grep -q '\"精简\", \"新增重复/死代码/双源真相' '$SCRIPT_DIR/planctl.py' '$SCRIPT_DIR'/lib/planctl_*.py"
 chk "LR-09" "task_plan 模板收尾清理表含「精简」行" "grep -q '^| 精简 | 新增重复/死代码/双源真相' '$SKILL_ROOT/templates/task_plan.md'"
 if [ -d "$REPO_ROOT/examples/lean-refine-demo" ]; then
   chk "LR-10" "demo 报告存在且含等价证据" "test -f '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md' && grep -q '等价证据' '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md'"

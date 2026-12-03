@@ -15,6 +15,13 @@ fail() { FAIL=$((FAIL + 1)); echo "[FAIL] $1 $2"; }
 
 REG="$SKILL_ROOT/config/step-baseline-registry.tsv"
 GATE_SRC="$SKILL_ROOT/scripts/check-complete.sh"
+# [2026-12-04 task-gate-fix-20261203-f R1-4] P5 合并后 step_baseline_gate 定义在 lib/cc-main-gates.sh，
+#   自包含可 sed 抽取 source。GATE_SRC 指向实际承载文件（fallback 主文件保持兼容）。
+if ! grep -qF 'STEP-BASELINE GATE FN BEGIN' "$GATE_SRC" 2>/dev/null; then
+  for _cc_lib in "$SCRIPT_DIR"/lib/cc-*.sh; do
+    if grep -qF 'STEP-BASELINE GATE FN BEGIN' "$_cc_lib" 2>/dev/null; then GATE_SRC="$_cc_lib"; break; fi
+  done
+fi
 
 # SB-01 注册表一致性：注册表存在；数据行（非 # 开头）=34；每行>=3列；
 # 仓库模式下每行顶层或 src_path 至少一个可解析（运行时加载恒为顶层，src_path 仅仓库权威源回退）。
