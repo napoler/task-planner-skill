@@ -6,7 +6,7 @@
 >
 > **底稿来源**：plans/task-v125/subagent-state/2-coverage.md（覆盖交叉审计，登记面锚 D1=SKILL.md:333-357 / D2=skill-agent-router:25-101 / D3=template-mapping.md:258-312）与 1-inventory.md（87 agent/14 族全量盘点）。
 
-## 一、类型族 × 专用体 × 登记状态（审计矩阵转写，28 行）
+## 一、类型族 × 专用体 × 登记状态（审计矩阵转写，29 行）
 
 | # | 类型族 | 专用体（登记面） | 登记状态/兜底 |
 |---|---|---|---|
@@ -38,8 +38,9 @@
 | 26 | 规则/模板组、迁移/部署组、轻量档、调研/诊断组、general | executor+worktree 隔离(D3:309) / 主进程 git 编排+executor(D3:310) / code-assistant 或主进程白名单(D3:311) / explore/web-search/debugger(D3:312) / 按 Phase Executor 逐案路由(D3:289) | 在位（general=设计如此） |
 | 27 | 偏移检查/漂移检测 | drift-checker(D1) | 在位（Rule 61 载体，haiku-1 档） |
 | 28 | 判断/裁决 | decision-arbiter(D1, GLM-5.4 强档) | 在位（Rule 69 载体，task-v154；../../task-planner/companion/agents/decision-arbiter.md；低频单派禁驻留） |
+| 29 | 方案分析/brainstorming | analysis-brainstormer(D1/D3 登记) | 登记位（Rule 126 思考型工作委派；headless 契约见 ../../task-planner/references/analysis-delegation.md；伴生体源码已落 ../../task-planner/companion/agents/analysis-brainstormer.md，部署位未部署前按 executor(sonnet-1) 兜底并登记） |
 
-注：「登记面」D1=SKILL.md 路由表、D2=skill-agent-router、D3=template-mapping §九/§十；行 26 为底稿 5 行（规则/模板组、迁移/部署组、轻量档、调研/诊断组、general）合并，矩阵行号 1-28 对应底稿原 26 行类型族（行 27=task-v146 新增，行 28=task-v154 新增）。
+注：「登记面」D1=SKILL.md 路由表、D2=skill-agent-router、D3=template-mapping §九/§十；行 26 为底稿 5 行（规则/模板组、迁移/部署组、轻量档、调研/诊断组、general）合并，矩阵行号 1-29 对应底稿原 26 行类型族（行 27=task-v146 新增，行 28=task-v154 新增，行 29=task-analysis-delegation-20261203 新增）。
 
 ## 二、三类缺口处置表
 

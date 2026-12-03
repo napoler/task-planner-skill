@@ -105,3 +105,41 @@ confidence: HIGH
 「组内全同」后果：同组内 `subagent_type(model)` 列全部相同时，check-plan-dispatch.sh
 68.6 advisory 档输出 WARN（不拒锁）——并行负载集中于单一 agent/模型档位，资源消耗
 不可控；处理=按 68.3 调整组内分工（换专用体/通用体或可承载档位），而非升档迁就。
+
+## 5. 分析/brainstorming 任务派发示例（Rule 126 — 思考型工作委派，task-analysis-delegation-20261203）
+
+<!-- 定位（Rule 45 What+Why 双层）:
+  ① 何时用: 任务画像为根因/方案/调研/提案/审查等思考型工作且需子代理结构化分析时（Rule 126.1）;
+     纯机械搬运/单文件小改不走本节（按 Code Assistant 边界直做）。
+  ② 为何示例: 子代理内 Skill() 实测报 "Skill name is ambiguous for subagent"，唯一可泛化通道
+     是任务书给 SKILL.md 绝对路径 + 首动作 Read（Rule 59.2/126.2）; brainstorming 为交互式技能，
+     子代理内逐问/等批准会挂起，须 headless 契约 + 审批上移父进程（126.3）。
+  ③ 与既有字段关系: 六段式不新增模板字段——第 3 段复用 §2「### 伴飞技能（Rule 59.2）」既有注入格式,
+     返回仍走 §7 严格 8 字段契约; A1 登记写 findings/tags + analysis-delegation.json。 -->
+
+填好的六段式 prompt（方案分析单元 S2；`skill_read_path` 派发前须 `test -f` 校验）：
+
+```
+[analysis-delegation] 单元 S2-方案分析（subagent_type: analysis-brainstormer；未部署按 executor/sonnet-1 兜底并登记）
+1. 目标与类型: 类别=方案；为「分析委派默认派发」给出 2-3 个方案并推荐一个，不做实现。
+2. 输入与范围: 只读 /abs/plan/task_plan.md、findings.md、user-session-log.md；只写 /abs/plan/subagent-state/02-analysis.md 与 findings.md 【sub:02-analysis】追加段；禁改既有内容与计划三文件状态列。
+3. 伴飞技能（Rule 59.2 既有字段）: 技能名 brainstorming；伴飞技能 SKILL.md 绝对路径: /home/terry/.zcode/skills/brainstorming/SKILL.md；子代理首动作：Read 该路径对齐方法论后再执行本任务（160 行，可全文读）；回执须引用该路径+至少一处对齐点。
+4. 材料与证据源: 四文件绝对路径 /abs/plan/{task_plan,findings,progress,knowledge-brief}.md；证据锚 Rule 126 = /abs/repo/skills/task-planner/references/critical-rules-part05.md:192,196-201；既定项 locked_decisions:none（planctl locked-list 确认）。
+5. headless 契约与回执: 方法论生效（探索→2-3 方案+权衡→推荐+反例）；禁逐问用户/禁逐段等批准/禁写 spec 后等复核/禁调用 writing-plans；摘要 ≤10 行 + ≥1 证据锚，审批上移父进程。
+6. 验收与写隔离: checkpoint=/abs/plan/subagent-state/02-analysis.md；返回严格 8 字段（§7 契约，无第 9 行）；无回执路径或无首动作 Read 证据=[analysis-delegation:FAIL]（Rule 126.6）。
+```
+
+子代理返回示例（严格 8 字段；A1 标签放 acceptance，不新增第 9 行）：
+
+```
+status: done
+acceptance: 3/3 pass — [analysis-delegation:PASS]; 2-3 方案+权衡+推荐+反例齐备，摘要 9 行 ≤10
+files: /abs/plan/subagent-state/02-analysis.md(+42/-0); /abs/plan/analysis-delegation.json(+14/-0)
+evidence: 首动作 Read /home/terry/.zcode/skills/brainstorming/SKILL.md 成功(160 行); 方案 B 锚 critical-rules-part05.md:196-201; 权衡/反例见 checkpoint:12-18
+checkpoint: /abs/plan/subagent-state/02-analysis.md (status: done)
+findings_written: findings.md #### [sub:02-analysis] 方案分析 2-3 案（≤10 行摘要）
+blockers: none — 审批项「是否采纳方案 B」已上移父进程，本单元未实现
+confidence: HIGH
+```
+
+> 收口：主进程 Read 回执路径复核后写 `[analysis-delegation:PASS]` 到 findings/tags，并校验 `skill_read_path` 非空，禁以子代理自报为证据（Rule 25.4/120.1）；N/A 须附理由，存量无锚 fail-open。

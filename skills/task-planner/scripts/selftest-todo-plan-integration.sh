@@ -81,15 +81,17 @@ PY
 echo "=== selftest-todo-plan-integration ==="
 
 # T1: injects builtin steps for standard, mini, and l0-lite; l0-lite init accepted
+# [2026-12-03 task-analysis-delegation-20261203] What: 三档内置步骤期望 20→21；Why: A1 内置步骤加入 builtin-steps.tsv，
+#   仍用 assert_eq 精确比对注入数量，少一步或多一步都 FAIL（不删除断言、不放宽判据）。
 P1="$TMPROOT/p1"; mk_plan "$P1" standard
 n1="$(inject_builtin "$P1")"
-assert_eq "$n1" "20" "T1 standard injects 20 builtin steps"
+assert_eq "$n1" "21" "T1 standard injects 21 builtin steps"
 P1m="$TMPROOT/p1m"; mk_plan "$P1m" mini
 nm="$(inject_builtin "$P1m")"
-assert_eq "$nm" "20" "T1 mini also injects 20 builtin steps"
+assert_eq "$nm" "21" "T1 mini also injects 21 builtin steps"
 P1l="$TMPROOT/p1l"; mk_plan "$P1l" l0-lite
 nl="$(inject_builtin "$P1l")"
-assert_eq "$nl" "20" "T1 l0-lite injects 20 builtin steps"
+assert_eq "$nl" "21" "T1 l0-lite injects 21 builtin steps"
 # planctl init --tier l0-lite should be accepted
 P1i="$TMPROOT/p1-init-l0lite"
 mkdir -p "$P1i"
