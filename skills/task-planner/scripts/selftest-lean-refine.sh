@@ -6,12 +6,12 @@
 #   LR-03 分类学 D1-D8 八类标题齐全
 #   LR-04 协议含 E1/E2/E3/UNVERIFIED/STOP 面
 #   LR-05 报告模板含 等价证据/保留项/回滚/DEFER
-#   LR-06 Rule 124 在 part05 与索引中，索引头 1-125
+#   LR-06 Rule 124 在 part05 与索引中，索引头 1-126
 #   LR-07 task-planner SKILL.md 交付前步骤含 Rule 124 + lean-refine
 #   LR-08 planctl.py 收尾清理表含「精简」行
 #   LR-09 task_plan 模板收尾清理表含「精简」行
 #   LR-10 可审查实物 demo 报告存在且含等价证据
-#   LR-11 PLAN_EPOCH_MAX=125 且 SKILL.md 无 1-123 残留
+#   LR-11 PLAN_EPOCH_MAX=126 且 SKILL.md 无 1-123 残留
 #   LR-12 路由登记：template-mapping / agent-coverage 含 lean-refine
 # 只读守护，不修改任何文件。2026-12-02 task-lean-refine-20261202 新建。
 
@@ -38,7 +38,9 @@ chk "LR-03" "分类学 D1-D8 八类齐全" "[ \"\$(grep -c '^### D[1-8]' '$LEAN/
 chk "LR-04" "协议含 E1/E2/E3/UNVERIFIED/STOP" "grep -q 'E1' '$LEAN/references/protocol.md' && grep -q 'E2' '$LEAN/references/protocol.md' && grep -q 'E3' '$LEAN/references/protocol.md' && grep -q 'UNVERIFIED' '$LEAN/references/protocol.md' && grep -q 'STOP' '$LEAN/references/protocol.md'"
 chk "LR-05" "报告模板含 等价证据/保留项/回滚/DEFER" "grep -q '等价证据' '$LEAN/references/report-template.md' && grep -q '保留项' '$LEAN/references/report-template.md' && grep -q '回滚' '$LEAN/references/report-template.md' && grep -q 'DEFER' '$LEAN/references/report-template.md'"
 # [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延（索引头同步，否则 LR-06 误 FAIL）
-chk "LR-06" "Rule 124 在 part05+索引，索引头 1-125" "grep -q '^#### Rule 124 ' '$RULES_P05' && grep -q 'Rule 124' '$RULES_IDX' && head -1 '$RULES_IDX' | grep -q '1-125'"
+# [2026-12-03 task-analysis-delegation-20261203] What: LR-06 索引头期望 1-125→1-126；Why: Rule 126 已落地，
+#   旧期望会把合法纪元升级误报 FAIL；仍用 head -1 精确匹配首行，回退 1-125 或其它乱改继续 FAIL。
+chk "LR-06" "Rule 124 在 part05+索引，索引头 1-126" "grep -q '^#### Rule 124 ' '$RULES_P05' && grep -q 'Rule 124' '$RULES_IDX' && head -1 '$RULES_IDX' | grep -q '1-126'"
 chk "LR-07" "SKILL.md 交付前步骤含 Rule 124 + lean-refine" "grep -q 'Rule 124' '$SKILL_MD' && grep -q 'lean-refine' '$SKILL_MD'"
 chk "LR-08" "planctl.py 收尾清理表含「精简」行" "grep -q '\"精简\", \"新增重复/死代码/双源真相' '$SCRIPT_DIR/planctl.py'"
 chk "LR-09" "task_plan 模板收尾清理表含「精简」行" "grep -q '^| 精简 | 新增重复/死代码/双源真相' '$SKILL_ROOT/templates/task_plan.md'"
@@ -48,7 +50,9 @@ else
   sk "LR-10" "部署位无 examples 目录（仓库专属，跳过）"
 fi
 # [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
-chk "LR-11" "PLAN_EPOCH_MAX=125 且无 1-123 残留" "grep -q '^PLAN_EPOCH_MAX=125$' '$PLAN_CONST' && ! grep -q '1-123' '$SKILL_MD'"
+# [2026-12-03 task-analysis-delegation-20261203] What: LR-11 期望同步为 PLAN_EPOCH_MAX=126；Why: 单一数值源随 Rule 126
+#   顺延，仍以精确锚定匹配常量，其它取值（含回退 125）继续 FAIL，不放宽判据。
+chk "LR-11" "PLAN_EPOCH_MAX=126 且无 1-123 残留" "grep -q '^PLAN_EPOCH_MAX=126$' '$PLAN_CONST' && ! grep -q '1-123' '$SKILL_MD'"
 chk "LR-12" "路由登记含 lean-refine（mapping+coverage）" "grep -q 'lean-refine' '$SKILL_ROOT/../plan-template-kit/references/template-mapping.md' && grep -q 'lean-refine' '$SKILL_ROOT/../task-dispatch/references/agent-coverage.md'"
 
 # ── 运行期激活面（task-lean-refine-activation-20261202）──────────────────────

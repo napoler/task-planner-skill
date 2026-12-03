@@ -55,10 +55,12 @@ HISTORY_LIMIT = 20
 GENERATED_HEADER = "<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->"
 VIEW_NAMES = ("task_plan.md", "progress.md", "verification.md", "findings.md")
 BUILTIN_STEPS_PATH = SKILL_DIR / "config" / "builtin-steps.tsv"
-BUILTIN_STEP_IDS = {"S0","B6","B8","B9","B12","B13","B14","B19","R1","B1","B10","B11","B3","B4","B7","B17","B18","B5","B16","B19F"}
+# [2026-12-03 task-analysis-delegation-20261203 S2] What: 内置 ID 白名单与终验 gate 集合纳入 A1（分析/调研/提案委派登记或N/A）。
+# Why: config/builtin-steps.tsv 已新增 A1；硬编码集合不同步会让 A1 在 task_plan.md 渲染与终验消费链中被静默丢弃。lock/phase 分组不变。
+BUILTIN_STEP_IDS = {"S0","B6","B8","B9","B12","B13","B14","B19","R1","B1","B10","B11","B3","B4","B7","B17","B18","B5","B16","B19F","A1"}
 BUILTIN_GATE_LOCK = {"S0","B6","B8","B9","B12","B13","B14","B19"}
 BUILTIN_GATE_PHASE = {"R1","B1","B10","B11"}
-BUILTIN_GATE_FINAL = {"B3","B4","B7","B17","B18","B5","B16","B19F"}
+BUILTIN_GATE_FINAL = {"B3","B4","B7","B17","B18","B5","B16","B19F","A1"}
 # [2026-12-03 task-gate-fix-20261203-a/A-4] What: 收尾检查子进程的有界超时（秒）。
 # Why: 终验门链可能调用多个子门；无上限会把「写完成」永久挂住，900s 与用户任务书契约一致。
 COMPLETE_GATE_TIMEOUT = 900
@@ -365,7 +367,9 @@ def derive_next_step(doc: dict[str, Any], plan_dir: Path) -> str:
                 f"phase-done --plan-dir {plan_dir} --id {pid}")
 
     # ③ 全部 Phase complete → 终验步骤
-    final_ids = ["B3", "B4", "B7", "B17", "B18", "B5", "B16", "B19F"]
+    # [2026-12-03 task-analysis-delegation-20261203 S2] What: 终验步骤派生链纳入 A1。
+    # Why: 缺少 A1 时 next_step 不会提示补齐委派登记锚，规则条款与可执行提示脱节；存量计划无 A1 条目天然不命中。
+    final_ids = ["B3", "B4", "B7", "B17", "B18", "B5", "B16", "B19F", "A1"]
     bad = _first_bad_step(doc, plan_dir, final_ids)
     if bad:
         sid, text, cmd = bad
@@ -3493,7 +3497,9 @@ def _render_builtin_steps(doc: dict[str, Any]) -> list[str]:
         return out
     lock = ["S0","B6","B8","B9","B12","B13","B14","B19"]
     phase = ["R1","B1","B10","B11"]
-    final = ["B3","B4","B7","B17","B18","B5","B16","B19F"]
+    # [2026-12-03 task-analysis-delegation-20261203 S2] What: task_plan.md 收尾期渲染分组纳入 A1。
+    # Why: A1 已是内置必选步骤，仅注入 plan-state 而不渲染会让计划文档与门控口径不一致；lock/phase 分组保持原样。
+    final = ["B3","B4","B7","B17","B18","B5","B16","B19F","A1"]
     lines = ["", "## ✅ 内置必选步骤（计划内固定步骤；todo 从 plan-state 派生）",
              "> 证据以 plan-state/侧车/标记为准；todo 只是镜像。S0/R1/B4 为“回顾用户原话”固定步骤。",
              "", "### 计划期（写计划→锁定前）",

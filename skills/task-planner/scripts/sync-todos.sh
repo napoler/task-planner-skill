@@ -192,6 +192,13 @@ if mode == 'final':
     mb=str((doc.get('isolation',{}) or {}).get('merge_back',''))
     need('B16', ('merged(' in mb or mb.startswith('EXEMPT')), '合并回主分支并登记 isolation.merge_back', 'B16 未合并')
     need('B19F', (plan/'.spec-final.json').exists(), 'check-spec-baseline.sh --final <plan-dir>', 'B19F 无 spec-final')
+    # [2026-12-03 task-analysis-delegation-20261203 S2] What: 终验校验 A1「分析/调研/提案委派登记或N/A」，
+    #   证据 = findings.md/progress.md 中 [analysis-delegation:PASS|N/A] 标记（findings 变量已含两份文本）。
+    # Why: A1 为新计划原生必选步骤；存量计划 template_checks 无 A1 条目时跳过，保证 fail-open 不新增 FAIL。
+    if 'A1' in checks:
+        need('A1', bool(re.search(r'\[analysis-delegation:(?:PASS|N/A)', findings)),
+             'planctl add --section findings "[analysis-delegation:PASS|N/A] ..."',
+             'A1 缺分析/调研委派登记标记')
 if missing:
     print(f'[sync-todos] FAIL builtin step check mode={mode} plan={plan.name} missing={len(missing)}')
     for i,cmd,detail in missing:

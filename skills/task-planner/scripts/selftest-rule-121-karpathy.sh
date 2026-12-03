@@ -10,9 +10,9 @@
 #   R121-07 critical-rules.md 含 `TOP0 第一原则` 标题，且该标题行号 < 第一个 `- Rule 1 ` 行号（排序断言）
 #   R121-08 SKILL.md 同时满足 ①含 TOP0 ②含 `唯一执行引擎` ③含 `planctl.py`；任一缺失→FAIL；TOP0 行号 < `唯一执行引擎` 行号
 #   R121-09 TOP0 区块（从含 TOP0 的标题行到下一个 ^## 前的最小闭合区间，≤12行）内同时含 `冲突` 与 `以本六原则为准`
-#   R121-10 plan-constants.sh PLAN_EPOCH_MAX=125（纪元随 Rule 125 顺延）
-#   R121-11 SKILL.md 纪元字面 `1-125` >= 1
-#   R121-12 负断言：part05 中最大 #### Rule 编号 == PLAN_EPOCH_MAX（125）
+#   R121-10 plan-constants.sh PLAN_EPOCH_MAX=126（纪元随 Rule 126 顺延）
+#   R121-11 SKILL.md 纪元字面 `1-${PLAN_EPOCH_MAX}` >= 1（动态读取，消除写死漂移）
+#   R121-12 负断言：part05 中最大 #### Rule 编号 == PLAN_EPOCH_MAX（动态读取，当前 126）
 #   R121-13 负断言：config.json properties 键数==55（source plan-constants.sh；jq 缺失 SKIPPED）
 #   R121-14 part05 以 `#### Rule 121` 开头的段落存在，其后仅允许顺延规则（122+）
 #   R121-15 mutation 负控制：SKILL.md 副本将 `唯一执行引擎`→`唯一执行_变异` 后 R121-08 断言必须 FAIL；原文件必须 PASS（负控制真实翻转）
@@ -189,36 +189,43 @@ else
 fi
 
 # R121-10
-if grep -qE '^PLAN_EPOCH_MAX=125$' "$PLAN_CONST"; then
+# [2026-12-03 task-analysis-delegation-20261203] What: 期望值 125→126；Why: Rule 126 落地后常量顺延，
+#   精确匹配保持，其它取值（含回退 125、越界值）仍 FAIL，不放宽判据。
+if grep -qE '^PLAN_EPOCH_MAX=126$' "$PLAN_CONST"; then
   # [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
-  ok 10 "plan-constants.sh PLAN_EPOCH_MAX=125"
+  ok 10 "plan-constants.sh PLAN_EPOCH_MAX=126"
 else
-  bad 10 "plan-constants.sh PLAN_EPOCH_MAX 非 125"
+  bad 10 "plan-constants.sh PLAN_EPOCH_MAX 非 126"
 fi
 
 # R121-11
+# [2026-12-03 task-analysis-delegation-20261203] What: 纪元字面检查从写死 1-125 改为动态读取 1-${PLAN_EPOCH_MAX}；
+#   Why: Rule 126 落地后写死旧字面导致 SKILL.md 已同步仍 FAIL（假阴性）；动态化后随 plan-constants.sh 顺延，
+#   旧纪元残留（如仅 1-125）不等于当前纪元，仍 FAIL（保留漂移检出力）。
 if [ -f "$SKILL_MD" ]; then
-  cnt_121="$(grep -oE '1-125' "$SKILL_MD" | wc -l | tr -d ' ')"
-  # [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
-  if [ "${cnt_121:-0}" -ge 1 ]; then
-    ok 11 "SKILL.md 含纪元字面 1-125（出现 ${cnt_121} 次，>=1）"
+  epoch_literal="1-${PLAN_EPOCH_MAX}"
+  cnt_epoch="$(grep -oF "$epoch_literal" "$SKILL_MD" | wc -l | tr -d ' ')"
+  if [ "${cnt_epoch:-0}" -ge 1 ]; then
+    ok 11 "SKILL.md 含纪元字面 ${epoch_literal}（出现 ${cnt_epoch} 次，>=1）"
   else
-    bad 11 "SKILL.md 未发现纪元字面 1-125"
+    bad 11 "SKILL.md 未发现纪元字面 ${epoch_literal}（PLAN_EPOCH_MAX=${PLAN_EPOCH_MAX}）"
   fi
 else
   bad 11 "SKILL.md 不存在"
 fi
 
 # R121-12: part05 中最大 #### Rule 编号 = 当前纪元（PLAN_EPOCH_MAX；Rule 122 起不再固定 121）
+# [2026-12-03 task-analysis-delegation-20261203] What: 移除过期的 ${PLAN_EPOCH_MAX:-125} 回退，直接比较 source 进来的 $PLAN_EPOCH_MAX；
+#   Why: Rule 126 落地后旧回退值 125 会误导判据；仍逐字比对末尾编号，越界编号继续 FAIL；set -u 下常量缺失即报错，不静默放行。
 if [ -f "$PART05" ]; then
   last_rule_line="$(grep -nE '^#### Rule [0-9]+ ' "$PART05" | tail -1 || true)"
   if [ -n "$last_rule_line" ]; then
     last_num="$(printf '%s\n' "$last_rule_line" | grep -oE '#### Rule [0-9]+' | grep -oE '[0-9]+' | tail -1 || true)"
-    if [ "$last_num" = "$(printf '%s' "${PLAN_EPOCH_MAX:-125}")" ]; then
+    if [ "$last_num" = "$PLAN_EPOCH_MAX" ]; then
       # [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
       ok 12 "part05 末尾 #### Rule 编号为 ${last_num}（=PLAN_EPOCH_MAX，无更大编号规则）"
     else
-      bad 12 "part05 末尾 #### Rule 编号为 ${last_num:-unknown}，非 PLAN_EPOCH_MAX=${PLAN_EPOCH_MAX:-125}"
+      bad 12 "part05 末尾 #### Rule 编号为 ${last_num:-unknown}，非 PLAN_EPOCH_MAX=${PLAN_EPOCH_MAX}"
     fi
   else
     bad 12 "part05 未找到任何 #### Rule 标题"

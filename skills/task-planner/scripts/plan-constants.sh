@@ -14,7 +14,9 @@
 set -u
 
 # 单一数值源：纪元+1 或授权新键只改这里，禁止脚本内再写死。
-PLAN_EPOCH_MAX=125
+# [2026-12-03 task-analysis-delegation-20261203] What: 纪元上限 125→126；Why: Rule 126 落地，
+#   依赖方 source 本文件自动取得新上界，避免 selftest/正则窗口内硬编码旧纪元造成漂移。
+PLAN_EPOCH_MAX=126
 # [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
 PLAN_CONFIG_KEY_COUNT=55
 
