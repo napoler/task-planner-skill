@@ -30,9 +30,9 @@ skills/task-planner/
 │   ├── findings.md       ← 调研发现记录
 │   ├── progress.md       ← 会话进度日志
 │   ├── notepad-learnings.md
-│   └── knowledge-brief.md ← 任务知识简略要点（第 6 文件，v067 起 init-session 生成，五段结构）
+│   └── knowledge-brief.md ← 任务知识简略要点（第 6 文件，v067 起 init-session 生成，六段结构） <!-- 2026-12-04 alignment-fix 对齐实态：模板 §1-§6 共 6 段，原「五段」过期 -->
 └── references/
-    ├── critical-rules.md ← Rules 1-121 核心执行约束 <!-- 2026-10-09 task-v152 对齐实态 --> <!-- 2026-10-09 task-v153 对齐实态（Rule 66/68 已落地） --> <!-- 2026-10-10 task-v158 演进 1-69→1-71（Rule 71 落地，67/70 已并集） --> <!-- 2026-10-10 task-v163 级联 1-72→1-75（Rule 75 网络调研主动激活落地） --> <!-- 2026-10-14 对齐 1-75→1-83（Rule 81/82/83 落地，核心 14 条） --> <!-- 2026-10-19 task-v191 对齐 1-91→1-92（Rule 92 落地，核心 14 条，task-v190 后实态） --> <!-- 2026-10-21 task-v195 演进 1-92→1-93（Rule 93 规范再召回落地，核心 14 条不变） --> <!-- 2026-10-23 task-focus-plan-split-20261023: Rules 1-93→1-94 --> <!-- 2026-10-23 task-nopause-execfirst-20261023: Rules 1-94→1-95（Rule 95 非必要暂停禁令落地，核心 14 条不变） --> <!-- 2026-10-24 并集解: Rules 1-95→1-96（Rule 96 子代理激活默认落地，task-subagent-boost-20261023） --> <!-- 2026-11-02 task-lazy-escalation-20261102: Rules 1-96→1-97（Rule 97 惰性上抛禁令与不可用判词证据门落地，纪律域，核心 14 条不变） --> <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；后续已演进至 1-121 -->
+    ├── critical-rules.md ← Rules 1-126 核心执行约束 <!-- 2026-10-09 task-v152 对齐实态 --> <!-- 2026-10-09 task-v153 对齐实态（Rule 66/68 已落地） --> <!-- 2026-10-10 task-v158 演进 1-69→1-71（Rule 71 落地，67/70 已并集） --> <!-- 2026-10-10 task-v163 级联 1-72→1-75（Rule 75 网络调研主动激活落地） --> <!-- 2026-10-14 对齐 1-75→1-83（Rule 81/82/83 落地，核心 14 条） --> <!-- 2026-10-19 task-v191 对齐 1-91→1-92（Rule 92 落地，核心 14 条，task-v190 后实态） --> <!-- 2026-10-21 task-v195 演进 1-92→1-93（Rule 93 规范再召回落地，核心 14 条不变） --> <!-- 2026-10-23 task-focus-plan-split-20261023: Rules 1-93→1-94 --> <!-- 2026-10-23 task-nopause-execfirst-20261023: Rules 1-94→1-95（Rule 95 非必要暂停禁令落地，核心 14 条不变） --> <!-- 2026-10-24 并集解: Rules 1-95→1-96（Rule 96 子代理激活默认落地，task-subagent-boost-20261023） --> <!-- 2026-11-02 task-lazy-escalation-20261102: Rules 1-96→1-97（Rule 97 惰性上抛禁令与不可用判词证据门落地，纪律域，核心 14 条不变） --> <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；后续已演进至 1-126 -->
     ├── completion-gate.md← 子代理验证 + 串行同步协议
     ├── goal-gate.md      ← VC 规则 + COMPLETE/PARTIAL/BLOCKED 退出标准
     └── [billing.md → skills/plan-cost-guard/references/billing.md] ← 计费模式说明（已迁出至卫星 skill plan-cost-guard；2026-10-19 task-v191 修正：仓根相对路径应为 skills/ 前缀，原 `../plan-cost-guard/...` 在仓根不解析）
@@ -51,7 +51,7 @@ skills/task-planner/
 
 **关键设计决策：**
 
-- `check-scope.sh` 通过 PreToolUse hook 拦截，防止计划外文件写入（exit 1 = blocked, exit 2 = 需初始化 plan）
+- `check-scope.sh` 通过 PreToolUse hook 拦截，防止计划外文件写入（exit 1 = blocked；exit 码全表以脚本 `--help` 为准） <!-- 2026-12-04 alignment-fix 对齐实态：check-scope.sh 现仅 exit 0/1，原「exit 2 = 需初始化 plan」已不存在，删除防误导 -->
 - `config.json` 是运行时唯一配置入口，所有阈值中心化管理（`max_vc`, `retry_count`, `escalation_threshold` 等）
 - 子代理完成"done"后必须 Read 实际文件验证，禁止信任子代理自述——见 `completion-gate.md`
 - `session-catchup.ts` 在 workflow 第一步运行，检测上一轮中断点，避免重复劳动
@@ -95,6 +95,6 @@ cd /tmp/test-plan && bash <repo>/skills/task-planner/scripts/check-scope.sh Writ
 
 ## 版本与许可
 
-- 许可：MIT（见 `LICENSE`）
-- 初始提交：2026-08-08
-- 当前分支：`main`，无其他分支
+- 许可：GPL-3.0（见 `LICENSE`） <!-- 2026-12-04 alignment-fix 对齐实体：LICENSE 文件为 GNU GPL v3（29 June 2007），原「MIT」与实体不符 -->
+- 初始提交：2026-08-29 <!-- 2026-12-04 alignment-fix 对齐 git 实态：仓史首提交 feat: initial task-planner canonical source -->
+- 当前分支：`master`；`main` 与 `master` 无共同祖先，分支管理约定见 `AGENTS.md` §6 <!-- 2026-12-04 alignment-fix 对齐 git 实态，原「main，无其他分支」过期 -->
