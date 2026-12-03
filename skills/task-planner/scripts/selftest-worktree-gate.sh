@@ -12,6 +12,10 @@
 #     G-11     过期令牌 → rc=2 BLOCKED
 #     G-12     无写入的 Bash（echo/git status）→ rc=0 放行
 #     G-13     mutation 判别（坏门恒放行 → 同一个 G-01 输入不再 BLOCKED）
+#     N-01     git 夹具 REQUIRED → 自动建树（rc=2 + 文案含已自动补全 + worktree 注册 + ledger 留痕）
+#     N-02     同输入二触发 → 复用既有树不重建（worktree 数不变）
+#     N-03     非 git 目标 → 提示词降级（rc=2 + allow-direct 兜底文案 + 无建树）
+#     N-04     mutation（拆掉自动补全调用 → 建树行为消失，判别有效）
 #
 # Why:
 #   判例 sess_c451b1bb：Write/Edit 被拦后改用 shell 落盘，原门只挂 Write/Edit，
@@ -59,6 +63,21 @@ mkdir -p "$WTREPO"
   git worktree add -q "$WTREPO/wtlink" -b wt-gate-test HEAD
 ) >/dev/null 2>&1 || true
 
+# git 夹具仓（供 N-01..04 主动补全面：主树内 PROTECTED 目标 → REQUIRED → 自动建树）
+GREPO="$FIX/grepo"
+mkdir -p "$GREPO"
+(
+  set -u
+  cd "$GREPO"
+  git init -q
+  git config user.email t@e.com
+  git config user.name t
+  mkdir -p skills/demo
+  echo x > skills/demo/SKILL.md
+  git add -A
+  git commit -qm init
+) >/dev/null 2>&1 || true
+
 _run() { # $1=desc $2=expected_rc, rest=args
   local desc="$1" exp="$2"; shift 2
   local out rc
@@ -102,6 +121,62 @@ printf '%s' "$(( $(date +%s) - 10 ))" > "$FIX/plans/task-x/.allow-direct"
 _run "11-token-expired" 2 --tool Write --file "$FIX/AGENTS.md" --cwd "$FIX" --plan-dir "$FIX/plans/task-x"
 
 _run "12-no-write" 0 --tool Bash --command "git status --short" --cwd "$FIX"
+
+# --- 主动补全面（2026-12-04 task-wtg-autoprovision-20261204）---
+# N-01 REQUIRED → 自动建树 + 切树指引 + worktree 注册 + ledger 留痕
+n01_out="$(bash "$GATE" --tool Write --file "$GREPO/skills/demo/SKILL.md" --cwd "$FIX" --plan-dir "$FIX/plans/task-x" 2>&1)"; n01_rc=$?
+n01_wt="$GREPO/tmp/worktrees/task-x"
+if [ "$n01_rc" -eq 2 ] \
+   && printf '%s' "$n01_out" | grep -q '已自动补全 worktree' \
+   && printf '%s' "$n01_out" | grep -qF "$n01_wt" \
+   && git -C "$GREPO" worktree list --porcelain 2>/dev/null | grep -Fxq "worktree $n01_wt" \
+   && [ -f "$FIX/plans/task-x/ledger-worktree.jsonl" ] \
+   && grep -q '"event":"auto_provisioned"' "$FIX/plans/task-x/ledger-worktree.jsonl"; then
+  ok "N-01-autoprovision" "REQUIRED→自动建树+切树指引+worktree 注册+ledger"
+else
+  bad "N-01-autoprovision" "rc=$n01_rc out=$(printf '%s' "$n01_out" | head -3 | tr '\n' ' ')"
+fi
+
+# N-02 同输入二触发 → 复用既有树不重建
+n02_before="$(git -C "$GREPO" worktree list --porcelain 2>/dev/null | grep -c '^worktree ')"
+n02_out="$(bash "$GATE" --tool Edit --file "$GREPO/skills/demo/SKILL.md" --cwd "$FIX" --plan-dir "$FIX/plans/task-x" 2>&1)"; n02_rc=$?
+n02_after="$(git -C "$GREPO" worktree list --porcelain 2>/dev/null | grep -c '^worktree ')"
+if [ "$n02_rc" -eq 2 ] \
+   && printf '%s' "$n02_out" | grep -qF "$n01_wt" \
+   && [ "$n02_before" -eq "$n02_after" ]; then
+  ok "N-02-reuse" "同输入二触发→复用既有树不重建"
+else
+  bad "N-02-reuse" "rc=$n02_rc before=$n02_before after=$n02_after out=$(printf '%s' "$n02_out" | head -2 | tr '\n' ' ')"
+fi
+
+# N-03 非 git 目标 → 提示词降级（$FIX 非 git 仓，AGENTS.md=PROTECTED）
+n03_out="$(bash "$GATE" --tool Write --file "$FIX/AGENTS.md" --cwd "$FIX" --plan-dir "$FIX/plans/task-x" 2>&1)"; n03_rc=$?
+if [ "$n03_rc" -eq 2 ] \
+   && printf '%s' "$n03_out" | grep -q '自动补全 worktree 未成功' \
+   && printf '%s' "$n03_out" | grep -q 'allow-direct' \
+   && printf '%s' "$n03_out" | grep -q '源码仓'; then
+  ok "N-03-fallback" "非 git 目标→提示词降级（含 allow-direct 兜底+源码仓指引）"
+else
+  bad "N-03-fallback" "rc=$n03_rc out=$(printf '%s' "$n03_out" | head -3 | tr '\n' ' ')"
+fi
+
+# N-04 mutation：拆掉自动补全调用 → 建树行为消失（判别有效）
+# 边界：mutant 必须与真门同目录（SCRIPT_DIR 解析 REQUIRED_CHECK），否则整门 fail-open 不触达目标段
+MUT4="$SCRIPT_DIR/.mut4-gate-$$.sh"
+trap 'rm -f "$MUT4" 2>/dev/null' EXIT
+sed 's|_auto_provision "$_block_path" "$_block_cls"|:|' "$GATE" > "$MUT4"
+n04_before="$(git -C "$GREPO" worktree list --porcelain 2>/dev/null | grep -c '^worktree ')"
+bash "$MUT4" --tool Write --file "$GREPO/skills/demo/SKILL.md" --cwd "$FIX" --plan-dir "$FIX/plans/task-x" 2> "$FIX/n04.err"
+n04_rc=$?
+n04_after="$(git -C "$GREPO" worktree list --porcelain 2>/dev/null | grep -c '^worktree ')"
+rm -f "$MUT4"
+if [ "$n04_rc" -eq 0 ] \
+   && ! grep -q '已自动补全' "$FIX/n04.err" \
+   && [ "$n04_before" -eq "$n04_after" ]; then
+  ok "N-04-mutation" "拆掉自动补全段→建树行为消失（判别有效）"
+else
+  bad "N-04-mutation" "rc=$n04_rc before=$n04_before after=$n04_after err=$(head -2 "$FIX/n04.err" 2>/dev/null | tr '\n' ' ')"
+fi
 
 # --- Mutation：坏门恒放行，同一输入不得再 BLOCKED ---
 cat > "$MUT" <<'MUTEOF'

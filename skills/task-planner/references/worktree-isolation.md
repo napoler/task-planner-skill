@@ -39,6 +39,7 @@
 ③ **通道全覆盖**：Write/Edit/ApplyPatch 与 Bash 写操作（重定向、`tee`、`sed -i`、`cp/mv/install`、`dd of=`、`truncate`、`ln`、`git apply`、`patch`）同等受门；禁止换工具绕过。
 ④ **豁免仅两条**：目标仓 linked worktree 内；或用户终端执行 `allow-direct.sh on --confirm-user-requested` 生成的 30 分钟令牌（ledger 留痕）。agent 不得自助生成令牌。
 ⑤ 用户显式说“直接改不用 worktree”仍按 AGENTS.md §11.5 处理，但**不因 .md 后缀或体积小自动生效**，必须同时满足 §11.5 并可审计登记。
+⑥ **响应形态=主动补全（2026-12-04 task-wtg-autoprovision-20261204）**：命中 REQUIRED 时门不再止于拦截——`check-worktree-gate.sh` 主动 `git worktree add` 建树（路径 `<主仓根>/tmp/worktrees/<task-id>`、分支 `wt/<task-id>`、基于 HEAD；已注册同名树直接复用；冲突加 `-2` 后缀重试一次），文案=「已自动补全+切树指引」，ledger 记 `auto_provisioned`；非 git 目标（部署位/非受管面）或建树失败 → 降级提示词型（解析好真实路径的完整命令，allow-direct 兜底保留），ledger 记 `provision_failed`。本条只改响应形态，判定面（①-⑤）语义零改动。
 
 ## 3. 路径规范（消除散落 — 2026-08-29 立；2026-11-04 修订为 Rule 100 内放）
 

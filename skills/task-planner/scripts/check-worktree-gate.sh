@@ -18,6 +18,12 @@
 #   ② 当前计划目录存在有效 .allow-direct 令牌（用户终端执行
 #      `allow-direct.sh on --confirm-user-requested` 生成，30 分钟，ledger 留痕）。
 #
+# 响应（2026-12-04 task-wtg-autoprovision-20261204）：REQUIRED 不再止于拦截——
+#   门主动 git worktree add 建树（已注册同名树直接复用），文案=「已自动补全+切树指引」；
+#   非 git 目标/建树失败 → 提示词降级（解析好真实路径的完整命令）。
+#   判定分类器语义零改动（sess_c451b1bb 防绕过契约保留），只改响应形态；
+#   原行为=手工模板文案 exit 2，零建树动作。
+#
 # 用法：
 #   check-worktree-gate.sh --tool <Write|Edit|Bash|...> [--file <p>] [--command <cmd>]
 #                          [--cwd <dir>] [--sid <sid>] [--plan-dir <dir>]
@@ -121,6 +127,125 @@ _allow_direct_valid() {
   exp="$(tr -cd '0-9' < "$marker" 2>/dev/null | head -c 20)"
   [[ -n "$exp" ]] || return 1
   [[ "$exp" -gt "$now" ]]
+}
+
+# ─── 响应：主动补全（2026-12-04 task-wtg-autoprovision-20261204）──────────────
+# What: 命中 REQUIRED 后门先主动 git worktree add 建树（已注册同名树直接复用），
+#       文案变为「已自动补全+切树指引」；非 git 目标或建树失败 → 提示词降级。
+# Why:  用户裁决 2026-12-04「遇到没有使用工作树直接粗暴拦截，而不是主动补全工作树」
+#       ——门从裁判升级为裁判+施工队，任务零人工推进；脚本建树复杂时降级为提示词型
+#       （用户原话「直接搞一个提示词要求使用工作树」）。判定分类器语义零改动
+#       （sess_c451b1bb 防绕过契约保留），只改响应形态；原行为=手工模板文案 exit 2。
+_wt_registered() {
+  # $1=wtpath $2=repo：该路径是否已注册为 linked worktree
+  git -C "$2" worktree list --porcelain 2>/dev/null | grep -Fxq "worktree $1"
+}
+
+_emit_provisioned() {
+  # $1=target $2=cls $3=wtpath $4=branch：切树指引文案 + ledger 留痕，恒 exit 2
+  _ledger "auto_provisioned" "$1" "$2" "wt=$3 branch=$4 tool=$TOOL"
+  {
+    echo "[worktree-gate] BLOCKED $2"
+    echo "  Tool: $TOOL"
+    echo "  Target: $1"
+    [[ "$TOOL" == "Bash" ]] && echo "  Command: $COMMAND"
+    echo ""
+    echo "  ✅ 已自动补全 worktree（无需人工操作）："
+    echo "     路径: $3"
+    echo "     分支: $4（基于当前 HEAD）"
+    echo "  ▶ 请把本次写入切到该路径继续：目标改为 $3/…（file_path 或 command 内路径）"
+    echo "     任务完成后按 worktree-isolation.md §6 合并回收（smart-merge-back）"
+    echo "  （本仓存在未提交改动时，worktree 基于 HEAD，不含未提交内容——需要时先提交/备份）"
+    echo "  禁止改用 shell/cp/sed 等通道绕过本门——绕过=投毒事件（Rule 123.5）。"
+  } >&2
+  exit 2
+}
+
+_prompt_fallback() {
+  # $1=target $2=cls $3=reason $4=repo(可空) $5=wtpath(可空) $6=branch(可空)
+  # 提示词降级形态：给解析好真实路径的完整命令（非占位符模板）；令牌路径保留兜底。
+  local target="$1" cls="$2" reason="$3" repo="$4" wtpath="$5" branch="$6"
+  _ledger "provision_failed" "$target" "$cls" "reason=$reason tool=$TOOL"
+  {
+    echo "[worktree-gate] BLOCKED $cls"
+    echo "  Tool: $TOOL"
+    echo "  Target: $target"
+    [[ "$TOOL" == "Bash" ]] && echo "  Command: $COMMAND"
+    echo ""
+    echo "  自动补全 worktree 未成功：$reason"
+    if [[ -n "$repo" ]]; then
+      echo "  ▶ 请先执行（已解析好本仓真实路径的完整命令）再在该树内继续本任务："
+      echo "    git -C $repo worktree add ${wtpath:-<主仓根>/tmp/worktrees/<task-id>} -b ${branch:-wt/<task-id>} HEAD"
+    else
+      echo "  ▶ 目标不在 git 仓内（典型=部署位/非受管面）：改为在其源码仓的 worktree 中修改源文件并走部署/同步链路；源码仓未知时向用户确认。"
+    fi
+    echo "  若用户已明文要求直接改（不经 worktree），请用户在终端执行一次："
+    echo "    bash <skill>/scripts/allow-direct.sh on --confirm-user-requested"
+    echo "  （30 分钟窗口，ledger 留痕；agent 不得自助生成令牌）"
+    echo "  禁止改用 shell/cp/sed 等通道绕过本门——绕过=投毒事件（Rule 123.5）。"
+  } >&2
+  exit 2
+}
+
+_auto_provision() {
+  # $1=block_path $2=block_cls；两态均 exit 2（不返回放行）：建树成功=切树指引，失败=提示词降级
+  local target="$1" cls="$2"
+  local tdir repo common mainroot taskid branch wtpath
+  _ledger "blocked" "$target" "$cls" "tool=$TOOL"
+
+  if [[ "$target" == "__REPO__" ]]; then
+    tdir="$CWD"
+  else
+    tdir="$(dirname "$target")"
+    while [[ ! -d "$tdir" && "$tdir" != "/" ]]; do tdir="$(dirname "$tdir")"; done
+  fi
+
+  # 非 git 目标（典型=$HOME 部署位/非受管面）：无树可建 → 提示词降级
+  # repo 解析取「最外层仓」（2026-12-04 真数据回放判例 VC-2：本仓 skills/task-planner
+  # 内嵌 .git 使 --show-toplevel 停在内层导致 worktree add 失败、主动补全失效；
+  # 嵌套/vendor 场景下外层仓的 worktree 才是内容消费位，故向上遍历取最外层非空结果，
+  # 遍历上界=$HOME——$HOME 之上的仓不拥有项目内容）
+  repo=""
+  _ard="$tdir"
+  while :; do
+    _arr="$(git -C "$_ard" rev-parse --show-toplevel 2>/dev/null || true)"
+    [[ -n "$_arr" ]] && repo="$_arr"
+    [[ "$_ard" == "/" || "$_ard" == "$HOME" ]] && break
+    _ard="$(dirname "$_ard")"
+  done
+  if [[ -z "$repo" ]]; then
+    _prompt_fallback "$target" "$cls" "非 git 目标（无 worktree 可建）" "" "" ""
+    return
+  fi
+
+  # 主仓根 = git-common-dir 父目录；树路径对齐契约 §3：<主仓根>/tmp/worktrees/<task-id>
+  common="$(git -C "$repo" rev-parse --git-common-dir 2>/dev/null || true)"
+  [[ -n "$common" ]] || common="$repo/.git"
+  mainroot="$(cd "$repo" && cd "$(dirname "$common")" && pwd)"
+
+  # task-id：优先活跃计划目录名（basename 即 task-id 语义），无计划回退时间戳
+  taskid="$(basename "${PLAN_DIR:-}")"
+  [[ -n "$taskid" ]] || taskid="auto-wt-$(date +%Y%m%d-%H%M%S)"
+
+  wtpath="$mainroot/tmp/worktrees/$taskid"
+  branch="wt/$taskid"
+  if _wt_registered "$wtpath" "$repo"; then
+    _emit_provisioned "$target" "$cls" "$wtpath" "$branch"
+  fi
+
+  if [[ -e "$wtpath" ]] || ! git -C "$repo" worktree add -b "$branch" "$wtpath" HEAD >/dev/null 2>&1; then
+    # 残留未注册目录/分支占用等冲突 → -2 后缀重试一次
+    local taskid2="${taskid}-2"
+    local wtpath2="$mainroot/tmp/worktrees/$taskid2" branch2="wt/$taskid2"
+    if git -C "$repo" worktree add -b "$branch2" "$wtpath2" HEAD >/dev/null 2>&1; then
+      wtpath="$wtpath2"; branch="$branch2"
+    else
+      _prompt_fallback "$target" "$cls" "git worktree add 失败（重跑上方解析好的命令可见 git 报错）" "$repo" "$wtpath" "$branch"
+      return
+    fi
+  fi
+
+  _emit_provisioned "$target" "$cls" "$wtpath" "$branch"
 }
 
 # ─── Bash 目标解析 ─────────────────────────────────────────────────────────────
@@ -318,22 +443,11 @@ for _t in "${_targets[@]}"; do
   esac
 done
 
+# 响应（2026-12-04 task-wtg-autoprovision-20261204）：不再手工模板文案，交由主动补全器：
+#   建树成功 → 「已自动补全+切树指引」exit 2；非 git/建树失败 → 提示词降级 exit 2。
+# 原行为：_ledger "blocked" + 手工 git worktree add 模板文案 + allow-direct 指引。
 if [[ "$_blocked" == "1" ]]; then
-  _ledger "blocked" "$_block_path" "$_block_cls" "tool=$TOOL"
-  {
-    echo "[worktree-gate] BLOCKED ${_block_cls}"
-    echo "  Tool: $TOOL"
-    echo "  Target: $_block_path"
-    [[ "$TOOL" == "Bash" ]] && echo "  Command: $COMMAND"
-    echo ""
-    echo "  该写入必须在目标仓的 git worktree 内执行（契约真源：skills/task-planner/references/worktree-isolation.md §2）："
-    echo "    git worktree add <project-root>/tmp/worktrees/<task-id> -b wt/<task-id> master"
-    echo "  若用户已明文要求直接改（不经 worktree），请用户在终端执行一次："
-    echo "    bash <skill>/scripts/allow-direct.sh on --confirm-user-requested"
-    echo "  （30 分钟窗口，ledger 留痕；agent 不得自助生成令牌）"
-    echo "  禁止改用 shell/cp/sed 等通道绕过本门——绕过=投毒事件（Rule 123.5）。"
-  } >&2
-  exit 2
+  _auto_provision "$_block_path" "$_block_cls"
 fi
 
 exit 0
