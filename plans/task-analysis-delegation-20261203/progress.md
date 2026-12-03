@@ -2,12 +2,12 @@
 # Progress: task-analysis-delegation-20261203
 
 - task_id: `task-analysis-delegation-20261203`
-- 时间: created_at=2026-12-03T13:27:19Z / updated_at=2026-12-03T15:51:05Z
+- 时间: created_at=2026-12-03T13:27:19Z / updated_at=2026-12-03T15:52:17Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | in_progress |  |
+| P1 | complete |  |
 | P2 | pending |  |
 | P3 | pending |  |
 
@@ -24,7 +24,7 @@
 
 ## Phase 执行明细
 ### Phase 1: 条款与门
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-03T13:40:17Z
 - Actions taken:
   - S1 条款与路由登记已落 worktree：Rule 126 六子条+索引1-126+SKILL单行锚+analysis-delegation.md 注册表+agent-coverage 第29行+dispatch-examples §5；字段已统一为 EX-A 8 字段

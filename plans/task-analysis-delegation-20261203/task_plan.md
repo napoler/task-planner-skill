@@ -2,7 +2,7 @@
 # Task Plan: task-analysis-delegation-20261203
 
 - task_id: `task-analysis-delegation-20261203`
-- 时间: created_at=2026-12-03T13:27:19Z / updated_at=2026-12-03T15:51:05Z
+- 时间: created_at=2026-12-03T13:27:19Z / updated_at=2026-12-03T15:52:17Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -73,7 +73,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress | S1, S2 | VC1, VC2 | 条款与门 | 2026-12-03T13:40:17Z |  |
+| P1 | complete | S1, S2 | VC1, VC2 | 条款与门 | 2026-12-03T13:40:17Z |  |
 | P2 | pending | S3 | VC3 | 执行体与自测 |  |  |
 | P3 | pending | S4 | VC4 | 回归部署收口 |  |  |
 
@@ -199,7 +199,7 @@ bash skills/task-planner/scripts/selftest-analysis-delegation.sh                
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 条款与门
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-03T13:40:17Z
 - **Executor:** general-coder
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -263,9 +263,6 @@ bash skills/task-planner/scripts/selftest-analysis-delegation.sh                
 | SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-
-## Current Phase
-Phase 1
 
 ## Next Step
 ▶ 现在做（未执行不得结束回合）：补齐 B13「Spec路由命中终判」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-spec-route.sh --feature <需求特征> --no-dry-run --receipt-file /mnt/data/dev/task-planner-skill/plans/task-analysis-delegation-20261203/route-receipts.jsonl
