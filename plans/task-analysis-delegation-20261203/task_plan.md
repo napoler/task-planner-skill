@@ -2,7 +2,7 @@
 # Task Plan: task-analysis-delegation-20261203
 
 - task_id: `task-analysis-delegation-20261203`
-- 时间: created_at=2026-12-03T13:27:19Z / updated_at=2026-12-03T15:52:17Z
+- 时间: created_at=2026-12-03T13:27:19Z / updated_at=2026-12-03T15:52:44Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -74,7 +74,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete | S1, S2 | VC1, VC2 | 条款与门 | 2026-12-03T13:40:17Z |  |
-| P2 | pending | S3 | VC3 | 执行体与自测 |  |  |
+| P2 | complete | S3 | VC3 | 执行体与自测 |  |  |
 | P3 | pending | S4 | VC4 | 回归部署收口 |  |  |
 
 ## R→VC 映射
@@ -211,7 +211,7 @@ bash skills/task-planner/scripts/selftest-analysis-delegation.sh                
 | S2 | [P1] A1内置步骤与门（TSV加A1行;final分支加need(A1)且无A1即跳过） | general-coder | builtin-steps.tsv,sync-todos.sh | bash -n + 存量旧计划 --check final 不新增FAIL | 15min | 2f/60l/15min | 无 | - [parallel-group:serial] | pending |
 
 ### Phase 2: 执行体与自测
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** general-coder
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。

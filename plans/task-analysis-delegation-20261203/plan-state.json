@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-03T13:27:19Z",
-  "updated_at": "2026-12-03T15:52:17Z",
+  "updated_at": "2026-12-03T15:52:44Z",
   "requirements": [
     {
       "id": "R1",
@@ -97,7 +97,7 @@
     {
       "id": "P2",
       "name": "执行体与自测",
-      "status": "pending",
+      "status": "complete",
       "s_units": [
         "S3"
       ],
