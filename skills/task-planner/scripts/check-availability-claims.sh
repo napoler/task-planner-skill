@@ -71,6 +71,11 @@
 
 set -uo pipefail
 
+# [2026-12-03 S21/C-2] 留痕库定位（不参与任何判定）
+# What: 只用于定位 lib/waiver-log.sh，供下方各放行分支 source 或经子进程调用。
+# Why: 门脚本可从任意 cwd 被调用，脚本目录必须从 BASH_SOURCE 推导（沿用仓库其它脚本口径）。
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 TARGET="${1:-}"; MODE="enforce"
 case "${2:-}" in
   ""|--enforce) MODE="enforce" ;;
@@ -79,7 +84,16 @@ case "${2:-}" in
 esac
 [ -n "$TARGET" ] || { printf '[avail-gate] ERROR 用法: check-availability-claims.sh <plan-dir|file.md> [--warn|--enforce]\n' >&2; exit 2; }
 
-[ "${AVAIL_GATE_SKIP:-0}" = "1" ] && { printf '[avail-gate] SKIP AVAIL_GATE_SKIP=1（须在 decisions 登记理由）\n'; printf '[avail-gate] WARN SKIP AVAIL_GATE_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）\n'; exit 0; }
+[ "${AVAIL_GATE_SKIP:-0}" = "1" ] && {
+  printf '[avail-gate] SKIP AVAIL_GATE_SKIP=1（须在 decisions 登记理由）\n'
+  printf '[avail-gate] WARN SKIP AVAIL_GATE_SKIP=1 绕过本门；本次 SKIP 须在 decisions 登记理由（未被机器校验）\n'
+  # [2026-12-03 S21/C-2] 豁免留痕（永不阻断）
+  # What: SKIP=1 整门绕过前追加 SKIP 记录；此分支尚未推导 PLAN_DIR，计划目录由入参 TARGET 推导。
+  # Why: 跳过必须可见可审计（brief §1 根因）；推不出目录或账本缺失时仍保持 rc=0。
+  waiver_dir="$TARGET"
+  [ -d "$waiver_dir" ] || waiver_dir="$(cd "$(dirname "$TARGET")" && pwd 2>/dev/null || true)"
+  [ -f "$SCRIPT_DIR/lib/waiver-log.sh" ] && . "$SCRIPT_DIR/lib/waiver-log.sh" && waiver_record --plan-dir "$waiver_dir" --gate check-availability-claims.sh --kind SKIP --via "AVAIL_GATE_SKIP=1" || true
+  exit 0; }
 
 if [ -d "$TARGET" ]; then PLAN_DIR="$TARGET"; else PLAN_DIR="$(cd "$(dirname "$TARGET")" && pwd)"; fi
 [ -d "$PLAN_DIR" ] || { printf '[avail-gate] ERROR 目录不存在: %s\n' "$PLAN_DIR" >&2; exit 2; }
@@ -89,7 +103,7 @@ command -v python3 >/dev/null 2>&1 || {
   exit 0
 }
 
-python3 - "$PLAN_DIR" "$MODE" <<'PY'
+python3 - "$PLAN_DIR" "$MODE" "$SCRIPT_DIR" <<'PY'
 import json, os, re, sys
 
 plan_dir, mode = sys.argv[1], sys.argv[2]
@@ -262,9 +276,37 @@ force_old = os.environ.get("AVAIL_GATE_FORCE_PLANS", "0") == "1"
 is_legacy = bool(created and created[:10] < AVAIL_SINCE)
 if is_legacy and not force_old:
     print(f"[avail-gate] SKIP legacy(created_at={created[:10]} < {AVAIL_SINCE})；AVAIL_GATE_FORCE_PLANS=1 可强制")
+    # [2026-12-03 S21/C-2] 豁免留痕（永不阻断）
+    # What: legacy 截止 SKIP 是存量兼容放行，追加 LEGACY 记录。
+    # Why: 静默放行不可审计（brief §1 根因）；留痕失败只 WARN，仍保持原 rc=0 语义。
+    import subprocess
+    waiver_lib = os.path.join(sys.argv[3], "lib", "waiver-log.sh")
+    if not os.path.isfile(waiver_lib):
+        print("[avail-gate] WARN 豁免账本库缺失，legacy 留痕跳过", file=sys.stderr)
+    else:
+        try:
+            subprocess.run(["bash", waiver_lib, "record", "--plan-dir", plan_dir,
+                            "--gate", "check-availability-claims.sh", "--kind", "LEGACY",
+                            "--via", "legacy created_at<2026-12-01"], check=False)
+        except Exception as exc:
+            print(f"[avail-gate] WARN 豁免留痕失败：{exc}", file=sys.stderr)
     sys.exit(0)
 if is_legacy and force_old:
     print(f"[avail-gate] WARN FORCE_PLANS=1 已解除 legacy 截止（created_at={created[:10]}），判定照常执行")
+    # [2026-12-03 S21/C-2] 豁免留痕（永不阻断）
+    # What: FORCE_PLANS=1 解除 legacy 截止属显式降级，追加 FORCE 记录。
+    # Why: 降级必须可审计（brief §1 根因）；用独立 bash 进程调账本 CLI，失败只 WARN，不参与本门判定。
+    import subprocess
+    waiver_lib = os.path.join(sys.argv[3], "lib", "waiver-log.sh")
+    if not os.path.isfile(waiver_lib):
+        print("[avail-gate] WARN 豁免账本库缺失，FORCE_PLANS 留痕跳过", file=sys.stderr)
+    else:
+        try:
+            subprocess.run(["bash", waiver_lib, "record", "--plan-dir", plan_dir,
+                            "--gate", "check-availability-claims.sh", "--kind", "FORCE",
+                            "--via", "AVAIL_GATE_FORCE_PLANS=1"], check=False)
+        except Exception as exc:
+            print(f"[avail-gate] WARN 豁免留痕失败：{exc}", file=sys.stderr)
 
 
 def _parse_ts(anchor_str):
@@ -458,6 +500,44 @@ class LineInfo:
 # 与既有「task_plan/verification 是规格面默认不扫」同口径，避免规则文案自触发。
 SPEC_HEADINGS = ("## Requirements", "## Goals", "## 需求", "## 目标")
 
+# [2026-12-03 S28/C-5-I6] 缺陷登记面豁免（只收窄扫描面，不动 A1..A9 判定规则）
+# What: 形如 `- **I6 ...` / `- [issue I7] ...` / `缺陷：` / `问题：` / `bug：` 的行，以及
+#       `## Error Log` 段落（到下一个同级或更高级标题为止）内的行，一律不作为 availability claim。
+# Why:  这些是「登记他处已观测到的失败」而非「本通道不可用」的能力断言；判例
+#       plans/task-tpi-real-task-002-20261202/findings.md I6 正是描述缺陷时命中词表被误拦，
+#       要求为缺陷登记补 probe-channel 记录在语义上无解。不改变真断言的判定（差异对照见 selftest）。
+# 边界: `<!-- ` 注释行已由 EXEMPT_PREFIXES 覆盖；这里不豁免普通正文里的能力否定措辞。
+_DEFECT_LINE_RE = re.compile(
+    r'^(?:[-*+]\s+)?(?:\*\*I\d+\b|\[issue\b|(?:缺陷|问题|bug)[：:])', re.I
+)
+_ERROR_LOG_HEADING_RE = re.compile(r'^#{1,6}\s+Error Log\s*$', re.I)
+
+
+def defect_registration_mask(infos):
+    """标记缺陷登记行与 Error Log 段落行（供 precompute 统一置 is_exempt）。
+
+    What: 行级匹配登记前缀；段级从 Error Log 标题起，到下一个级别<=起始级别的标题结束，
+          段内子标题仍属该段。
+    Why: 错误登记是事实记录，不是对工具/通道能力的否定断言；用结构（前缀+段落）判定，
+          不做散文推断，避免误放真正的能力否定断言。
+    """
+    mask = [False] * len(infos)
+    cur_level = 0
+    for i, info in enumerate(infos):
+        s = info.raw.strip()
+        hm = re.match(r'^(#{1,6})\s+\S', s)
+        if hm:
+            level = len(hm.group(1))
+            if _ERROR_LOG_HEADING_RE.match(s):
+                cur_level = level
+                mask[i] = True
+                continue
+            if cur_level and level <= cur_level:
+                cur_level = 0
+        if cur_level or _DEFECT_LINE_RE.match(info.raw.lstrip()):
+            mask[i] = True
+    return mask
+
 
 def spec_mask(infos):
     mask = [False] * len(infos)
@@ -473,6 +553,7 @@ def spec_mask(infos):
 def precompute(lines):
     n = len(lines)
     infos = [LineInfo(l) for l in lines]
+    _defect = defect_registration_mask(infos)  # [2026-12-03 S28/C-5-I6] 缺陷登记面先标记
 
     # Pass 1: fence detection only (code/list classification depends on list context)
     in_fence = False
@@ -542,6 +623,10 @@ def precompute(lines):
     # Pass 3: classify code/exempt/eligible and compute claim/anchor metadata
     for i, info in enumerate(infos):
         if info.in_fence or info.is_exempt:
+            continue
+        if _defect[i]:
+            # [2026-12-03 S28/C-5-I6] 缺陷登记段不参与 claim/锚收集，A1..A9 与 A9 段扫描均跳过
+            info.is_exempt = True
             continue
         raw = info.raw
         if raw.startswith("    ") or raw.startswith("\t"):

@@ -46,7 +46,13 @@
 set -u
 
 PLAN_FILE="${1:-}"
+# [2026-12-03 S22/C-2] What: 定位账本库，并由入参 dirname 推导计划目录（推不出留空供各分支跳过）；Why: 门可从任意 cwd 调用，拿不到目录时跳过留痕且不报错（brief C-2）。
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_PD_WAIVER_DIR="$([ -n "$PLAN_FILE" ] && cd "$(dirname "$PLAN_FILE")" 2>/dev/null && pwd 2>/dev/null || true)"
+
 if [ -z "$PLAN_FILE" ] || [ ! -f "$PLAN_FILE" ] || [ ! -r "$PLAN_FILE" ]; then
+    # [2026-12-03 S22/C-2] What: 输入异常 fail-open 前追加 FAILOPEN 记录；Why: 静默放行须可审计，CLI 子进程不改 shell 选项与既有 rc/stdout。
+    [ -n "$_PD_WAIVER_DIR" ] && [ -f "$SCRIPT_DIR/lib/waiver-log.sh" ] && bash "$SCRIPT_DIR/lib/waiver-log.sh" record --plan-dir "$_PD_WAIVER_DIR" --gate check-plan-dispatch.sh --kind FAILOPEN --via "input-error: no readable task_plan.md" || true
     echo "[plan-dispatch] fail-open: no readable task_plan.md"
     exit 0
 fi
@@ -96,6 +102,8 @@ if grep -qm1 'plan_tier: mini' "$PLAN_FILE" 2>/dev/null; then
     if [ "$PTIER" = "off" ]; then
         # off = mini 声明也走全量门控: 豁免关闭 + MISMATCH 不提示 (Rule 38.5)
         PLAN_TIER_MINI=0
+        # [2026-12-03 S22/C-2] What: ENFORCE=off 生效时追加 DOWNGRADE 记录；Why: 降级须可审计，CLI 子进程不改动 shell 选项以守住既有 rc/stdout。
+        [ -n "$_PD_WAIVER_DIR" ] && [ -f "$SCRIPT_DIR/lib/waiver-log.sh" ] && bash "$SCRIPT_DIR/lib/waiver-log.sh" record --plan-dir "$_PD_WAIVER_DIR" --gate check-plan-dispatch.sh --kind DOWNGRADE --via "TASK_PLANNER_PLAN_TIER_ENFORCE=off" || true
     fi
 fi
 if [ "$PLAN_TIER_MINI" = 1 ]; then

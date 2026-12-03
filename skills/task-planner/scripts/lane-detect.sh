@@ -2,6 +2,8 @@
 # lane-detect.sh — 执行通道（execution_lane）机器判定（Rule 38.7 L0/L1/L2 分级机器面，task-v167）
 # 用途: 计划创建期按 git diff 体量与变更性质判定执行通道；init-session.sh 接线写入计划头 execution_lane 行
 # 输入: --diff BASE（须给，如 origin/master/HEAD~1） | --plan FILE（透传校验计划头既有 execution_lane 行）
+#   [--paths P[,P...] ...]（可选，2026-12-03 I2：只统计给定 scope 路径的脏状态；可重复传/逗号分隔；
+#   路径按仓库根解释，cwd 在 plans/<id> 时亦有效。无此参数=原全仓口径，行为逐字不变）
 # 输出/exit: stdout 单行 execution_lane: L0|L1|L2, stderr 判定依据; exit 0=成功, 2=无法判定（非 git 仓/BASE 无效/计划
 #   无 lane 行）→ stdout 兜底 L1（fail-safe 向重侧）
 # 判定（38.7）: L0=文件数≤3 ∧ 增删行≤20 ∧ 全 .md 无代码; L2=>8 文件 ∨ register-hooks-cj.ts ∨ 顶层
@@ -12,7 +14,7 @@
 
 set -u
 
-usage() { echo "usage: lane-detect.sh [--diff BASE] [--trivial] | [--plan FILE]" >&2; exit 2; }
+usage() { echo "usage: lane-detect.sh [--diff BASE] [--paths P[,P...] ...] [--trivial] | [--plan FILE]" >&2; exit 2; }
 fallback_l1() { # 无法判定兜底：stdout 给 L1（fail-safe 向重侧）+ stderr 说明，exit 2
     echo "execution_lane: L1"
     echo "[lane-detect] 无法判定: $1（兜底 L1=现行默认全流程）" >&2
@@ -25,10 +27,29 @@ BASE=""
 # 使「代码文件改动可进 L0」的 trivial 例外在 lane-detect 统一判定面内可审计（M5 消除两处分离），
 # 同时 Rule 38.7 的 trivial 例外在 lane-detect.sh 内显式声明，消除与 critical-rules-template.md:49 禁令的矛盾（M1）。
 TRIVIAL_MODE=0
+# [2026-12-03 I2] --paths：scope 路径白名单（逗号分隔或多次传参均可）。What: 把判定面从全仓脏状态
+# 收窄到给定路径；Why: 全仓 fallback 会把其他会话/任务的脏文件算成本任务 L2（init-session 已声明 scope
+# 时不应发生）。未传时 PATHS_GIVEN=0，下面所有 git 调用逐字沿用原全仓口径（向后兼容）。
+PATHS_GIVEN=0
+PATHS_RAW=()
 while [ $# -gt 0 ]; do case "$1" in
     --plan) PLAN_FILE="${2:-}"; [ -n "$PLAN_FILE" ] || usage; shift 2 ;;
     --diff) BASE="${2:-}"; [ -n "$BASE" ] || usage; shift 2 ;;
     --trivial) TRIVIAL_MODE=1; shift ;;
+    --paths)
+        shift
+        PATHS_GIVEN=1
+        _got=0
+        while [ $# -gt 0 ] && [ "${1#-}" = "$1" ]; do
+            IFS=',' read -r -a _parts <<< "$1"
+            for _p in "${_parts[@]}"; do
+                _p="$(printf '%s' "$_p" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+                [ -n "$_p" ] && PATHS_RAW+=("$_p") && _got=1
+            done
+            shift
+        done
+        [ "$_got" -eq 1 ] || usage
+        ;;
     *) usage ;;
 esac; done
 # ── --plan 模式: 计划文件头读已有 execution_lane: 行原样透传校验（init-session 写入消费闭环）──
@@ -45,19 +66,55 @@ fi
 # 非 git 仓 / BASE 不是有效 ref → 对照面不可得 → L1 兜底
 git rev-parse --git-dir >/dev/null 2>&1 || fallback_l1 "非 git 仓（lane 判定依赖 git diff 对照面）"
 git rev-parse --verify --quiet "${BASE}^{commit}" >/dev/null 2>&1 || fallback_l1 "BASE=$BASE 不是有效 commit ref"
+# [2026-12-03 I2] scope 路径归一化为仓库根相对 pathspec：
+# What: 绝对路径剥仓库根前缀；仓库外路径剔除；:(top,literal) 使 cwd=plans/<id> 时路径仍按仓库根解释。
+# Why: init-session 在计划目录内运行，裸路径会被 git 当 cwd 相对路径 → scope 过滤静默失效。
+PSPEC=()
+if [ "$PATHS_GIVEN" -eq 1 ]; then
+    _repo_root_for_paths="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+    for _p in "${PATHS_RAW[@]}"; do
+        case "$_p" in
+            "$_repo_root_for_paths"/*) _p="${_p#$_repo_root_for_paths/}" ;;
+            /*) echo "[lane-detect] --paths 忽略仓库外路径: $_p" >&2; continue ;;
+        esac
+        _p="${_p#./}"
+        [ -n "$_p" ] && PSPEC+=(":(top,literal)${_p}")
+    done
+    if [ "${#PSPEC[@]}" -eq 0 ]; then
+        # scope 全在仓库外 → scope 内零变更；用不可能命中的 pathspec 保持「只看 scope」口径（不回退全仓）
+        PSPEC=(":(top,literal)__lane_scope_outside_repo_no_match__")
+        echo "[lane-detect] --paths 全部路径在仓库外，按 scope 内零变更判定" >&2
+    fi
+    echo "[lane-detect] --paths 限定 scope（${#PSPEC[@]} 条），仅统计这些路径的脏状态: ${PSPEC[*]}" >&2
+fi
 # 并集: 工作区 vs BASE ∪ 提交面 BASE→HEAD（name-status 去重取文件面）——变更文件集两面可不同
-nstat="$( { git diff --name-status "$BASE" 2>/dev/null || true; git diff --name-status "$BASE" HEAD 2>/dev/null || true; } )"
+if [ "${#PSPEC[@]}" -gt 0 ]; then
+    nstat="$( { git diff --name-status "$BASE" -- "${PSPEC[@]}" 2>/dev/null || true; git diff --name-status "$BASE" HEAD -- "${PSPEC[@]}" 2>/dev/null || true; } )"
+else
+    nstat="$( { git diff --name-status "$BASE" 2>/dev/null || true; git diff --name-status "$BASE" HEAD 2>/dev/null || true; } )"
+fi
 FILES="$(printf '%s\n' "$nstat" | awk 'NF>=2{print $2}' | sort -u)"
 NFILES="$(printf '%s' "$FILES" | grep -c . || true)"
 # 行数口径: shortstat BASE 单侧（工作区 diff 天然含 committed+uncommitted; 两面求和双算已提交部分, S1 11 行误算 22 行）
-LINES_TOTAL="$(git diff --shortstat "$BASE" 2>/dev/null | grep -oE '[0-9]+ (insertion|deletion)' | grep -oE '^[0-9]+' | awk '{s+=$1} END{print s+0}')"
+if [ "${#PSPEC[@]}" -gt 0 ]; then
+    LINES_TOTAL="$(git diff --shortstat "$BASE" -- "${PSPEC[@]}" 2>/dev/null | grep -oE '[0-9]+ (insertion|deletion)' | grep -oE '^[0-9]+' | awk '{s+=$1} END{print s+0}')"
+else
+    LINES_TOTAL="$(git diff --shortstat "$BASE" 2>/dev/null | grep -oE '[0-9]+ (insertion|deletion)' | grep -oE '^[0-9]+' | awk '{s+=$1} END{print s+0}')"
+fi
 CODE_HIT="$(printf '%s\n' "$FILES" | grep -E '\.(sh|ts|cjs|js|py|mjs|json)$' || true)"
 NEW_HIT="$(printf '%s\n' "$nstat" | awk '$1=="A"{print $2}' | sort -u || true)"
 # 未追踪面并入（定数盲区修补: 未追踪文件不进 git diff——init 定级时点新文件多为未追踪态, 不并入则
 # 行数漏计+新增文件禁滥用①漏报→L0 误判轻通道）; plans/ 下未追踪文件=init 会话簿记面非变更面
 # （并入会使「init 在 plans/<id>/ 内跑 lane-detect」场景恒 L1/L2 失去 L0 可用性, 三面统一豁免）
 RULE_NEW=0
-UNTRACKED="$(printf '%s\n' "$(git ls-files --others --exclude-standard 2>/dev/null || true)" | grep -vE '^plans/' || true)"
+# --paths 模式加 --full-name：cwd=计划目录时 ls-files 默认输出 cwd 相对路径，scope 过滤会失效；
+# 归一根相对后与下面的 plans/ 簿记豁免及 FILES 并集口径一致（无 --paths 时命令逐字不变）。
+if [ "${#PSPEC[@]}" -gt 0 ]; then
+    _untracked_raw="$(git ls-files --others --exclude-standard --full-name -- "${PSPEC[@]}" 2>/dev/null || true)"
+else
+    _untracked_raw="$(git ls-files --others --exclude-standard 2>/dev/null || true)"
+fi
+UNTRACKED="$(printf '%s\n' "$_untracked_raw" | grep -vE '^plans/' || true)"
 if [ -n "$UNTRACKED" ]; then
     LINES_TOTAL=$((LINES_TOTAL + $(for _f in $UNTRACKED; do [ -f "$_f" ] && wc -l < "$_f" 2>/dev/null; done | awk '{s+=$1} END{print s+0}')))
     CODE_HIT="${CODE_HIT}$(printf '%s\n' "$UNTRACKED" | grep -E '\.(sh|ts|cjs|js|py|mjs|json)$' || true)"
@@ -69,7 +126,12 @@ if [ -n "$UNTRACKED" ]; then
 fi
 # ② 探测（提交面）: critical-rules.md 在变更面内且提交面 + 行命中 Rule 段形态（未提交追加已命中①/上方未追踪探测, 无漏判）
 if printf '%s\n' "$FILES" | grep -q 'critical-rules\.md$'; then
-    _rule_new_commit="$(git diff "$BASE" HEAD -- '*critical-rules.md' 2>/dev/null | grep -cE '^\+([0-9]+\.[0-9]+[[:space:]]*\*\*|##[[:space:]]*Rule)' || true)"
+    # [I2] --paths 模式同一面：Rule 段探测也限定 scope，避免 scope 外 committed 变更抬升禁滥用计数。
+    if [ "${#PSPEC[@]}" -gt 0 ]; then
+        _rule_new_commit="$(git diff "$BASE" HEAD -- '*critical-rules.md' "${PSPEC[@]}" 2>/dev/null | grep -cE '^\+([0-9]+\.[0-9]+[[:space:]]*\*\*|##[[:space:]]*Rule)' || true)"
+    else
+        _rule_new_commit="$(git diff "$BASE" HEAD -- '*critical-rules.md' 2>/dev/null | grep -cE '^\+([0-9]+\.[0-9]+[[:space:]]*\*\*|##[[:space:]]*Rule)' || true)"
+    fi
     [ "${_rule_new_commit:-0}" -ge 1 ] && RULE_NEW=1
 fi
 
