@@ -166,6 +166,7 @@
 - **123.5 绕过即投毒事件**：以 shell/cp/sed 等通道规避本门完成的写入，按投毒事件处置——`progress.md` 登记 `[worktree-violation]`，`check-complete.sh` 的 WORKTREE-CLOSE 门阻断 `COMPLETE`，直至补建 worktree 并合并，或 `isolation.merge_back=EXEMPT:<理由>` / ledger 留 `allow_direct` 记录。
 - **123.6 门链脚本不可豁免**：`check-worktree-required.sh`、`check-worktree-gate.sh`、`zcode-pretooluse.sh`、`check-scope.sh`、`check-complete.sh` 自身的修改同样 REQUIRED，禁止列入 `check-scope.sh` 的 basename 豁免表。
 - **123.7 机制与判别性验证**：判定器 `scripts/check-worktree-required.sh --paths`；执行门 `scripts/check-worktree-gate.sh`（独立 PreToolUse 执行点，不进 check-scope 早退链）；终验 `check-complete.sh` WORKTREE-CLOSE 扩展；selftest `selftest-worktree-required.sh`（含 PROTECTED/UNKNOWN/mutation）+ `selftest-worktree-gate.sh`（Write/Edit、`sed -i`、heredoc、白名单、令牌、worktree 六通道判别）。零新 config 键；部署位生效须部署 + `lib/verify.sh` 对账（Rule 120.7）。
+- **123.8 响应形态=主动补全（2026-12-04 task-wtg-autoprovision-20261204）**：命中 REQUIRED 时门主动 `git worktree add <主仓根>/tmp/worktrees/<task-id> -b wt/<task-id> HEAD`（task-id 优先活跃计划目录名，无计划回退 `auto-wt-<时间戳>`；已注册同名树直接复用；冲突加 `-2` 后缀重试一次；全程零删除/零清理动作，失败 fail-open 降级），文案=「已自动补全+切树指引」，ledger 记 `auto_provisioned`；非 git 目标或建树失败 → 提示词降级（解析好真实路径的完整命令，allow-direct 兜底保留），ledger 记 `provision_failed`。判定面 123.1-123.4 语义零改动；判别面=selftest-worktree-gate N-01..N-04（建树/复用/降级/mutation 四态）。
 
 #### Rule 124 收尾降复杂度精简（Lean Refine，P0, 2026-12-02 task-lean-refine-20261202；治理目标：根治「任务完成后产出膨胀、重复实现/死代码/双源真相/文档冗余无人收敛，交付即屎山」）
 

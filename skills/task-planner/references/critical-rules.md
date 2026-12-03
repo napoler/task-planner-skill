@@ -52,7 +52,7 @@
 - Rule 120 技能交付前必要步骤基线（P0, 2026-11-29 task-skill-step-baseline-20261129）
 - Rule 121 编码行为六原则（Karpathy 六原则升格，P0，2026-11-30）
 - Rule 122 既定项不可篡改链（P0，2026-12-01 task-canon-lock-option-legality-20261201；治理目标：既定项在建议/计划/执行/派发/汇总/交付任一环节被增删改拆省或降级均可检测并按 PLAN TAMPERED 级处置）
-- Rule 123 工作树隔离强制门（P0, 2026-12-01 task-worktree-gate-hardening-20261201；目标：判定改为路径类别优先、Bash 写操作同等受门、仓外部署位纳入、豁免只认 worktree 或用户令牌；机制=check-worktree-required.sh --paths + check-worktree-gate.sh + check-complete WORKTREE-CLOSE 扩展 + 双 selftest；零新 config 键）
+- Rule 123 工作树隔离强制门（P0, 2026-12-01 task-worktree-gate-hardening-20261201；目标：判定改为路径类别优先、Bash 写操作同等受门、仓外部署位纳入、豁免只认 worktree 或用户令牌；机制=check-worktree-required.sh --paths + check-worktree-gate.sh + check-complete WORKTREE-CLOSE 扩展 + 双 selftest；零新 config 键；响应=主动补全，2026-12-04 task-wtg-autoprovision-20261204：REQUIRED→自动 git worktree add+切树指引，非 git/失败→提示词降级，判定零改动）
 - Rule 124 收尾降复杂度精简（Lean Refine，P0, 2026-12-02 task-lean-refine-20261202；目标：任务完成后/提交前消除重复·死代码·过度抽象·双源真相·文档冗余，功能等价三证据 E1-E3；SKIP 须登记；机制=lean-refine 技能 + SKILL.md 交付前步骤 + 收尾清理表「精简」行 + selftest）
 - Rule 125 回合收尾纪律（P0, 2026-12-03 task-stop-causes-20261203；目标：回合不得以"接下来/下一步/我将…"文字收尾，未达终态必须在本回合执行 task_plan.md 顶部 `▶ 现在做` 命令，计划模式完成计划必须调用 ExitPlanMode；机制=planctl derive_next_step 三态派生 + render 置顶/recover 带出 + 四门失败 [next] 出口 + 三自愈命令 + 薄壳 DELIVERY_BLOCK 第 5 条 + selftest 三件套）
 - Rule 126 思考型工作委派与子代理技能调用（P0, 2026-12-03 task-analysis-delegation-20261203；目标：根因/方案/调研/提案/审查默认派子代理，主进程只收 ≤10 行摘要+≥1 证据锚；Read-escort 伴飞为默认、Skill() 仅实测确认时允许；brainstorming headless 契约=方法学生效但交互动作跳过、审批上移父进程；[analysis-delegation:PASS|N/A]+analysis-delegation.json 登记；机制=references/analysis-delegation.md 类别→技能注册表 + Rule 59.2/59.3/21.6.5 互认，零新 config 键）
