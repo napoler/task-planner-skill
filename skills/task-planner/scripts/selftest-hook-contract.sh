@@ -61,10 +61,18 @@ make_old_online_config() {
 }
 
 # 对账基准线上配置：由契约逐字展开 ${TASK_PLANNER_ROOT} 得到，等价于安装器实跑后的目标态。
+# [2026-12-04 task-gate-fix-20261203-g] What: 展开根改为 verify.sh 实际使用的部署位根
+#   (TOOL_STUB_ROOT[zcode]=$HOME/.zcode/skills/task-planner)，而非 canonical SKILL_ROOT。
+# Why: verify.sh S16 对账用 _hc_root="${TOOL_STUB_ROOT[zcode]:-$TASK_PLANNER_ROOT}"；
+#   夹具 HOME 下 detect-tools 会探测到 ~/.zcode 并把 stub root 设为 $HOME/.zcode/skills/task-planner，
+#   若仍按 SKILL_ROOT 展开则 command 路径与线上不符，产生 5 项假 FAIL（T03a baseline 即失败）。
+#   断言语义不变：T03a 仍验"一致场景 0 不符"，T03b-d 仍验漂移被检出且 fail 增加。
 make_consistent_config() {
   local out="$1"
+  local home="$2"
+  local deploy_root="$home/.zcode/skills/task-planner"
   mkdir -p "$(dirname "$out")"
-  jq --arg root "$SKILL_ROOT" \
+  jq --arg root "$deploy_root" \
     '{hooks:{events:(.events | with_entries(.value |= map(.hooks |= map(.command |= gsub("\\$\\{TASK_PLANNER_ROOT\\}"; $root)))))}}' \
     "$CONTRACT" > "$out"
 }
@@ -171,7 +179,7 @@ fi
 
 # ── T03 对账判定（伪造 HOME + 真实 lib/verify.sh）─────────────────────────
 H_VERIFY_BASE="$TMPBASE/home-verify-base"
-make_consistent_config "$H_VERIFY_BASE/.zcode/cli/config.json"
+make_consistent_config "$H_VERIFY_BASE/.zcode/cli/config.json" "$H_VERIFY_BASE"
 run_verify "$H_VERIFY_BASE"
 BASE_FAILS="$VERIFY_FAILS"
 BASE_SUMMARY="$(first_match "$VERIFY_OUT" '[verify] summary:')"
@@ -199,22 +207,36 @@ check_variant() {
   evidence "$id" "$(first_match "$VERIFY_OUT" "$needle")"
 }
 
+# [2026-12-04 task-gate-fix-20261203-g] 变体夹具必须把 command 根从 base home 改写为
+# 变体自身 home，否则 verify.sh 按变体 HOME 的 TOOL_STUB_ROOT[zcode] 展开契约后命令路径
+# 全部不匹配，产生“command 不在”假阳性而掩盖真正的 matcher/timeout/event 漂移断言。
+BASE_DEPLOY_ROOT="$H_VERIFY_BASE/.zcode/skills/task-planner"
+
 H_VERIFY_MATCHER="$TMPBASE/home-verify-matcher"
 mkdir -p "$H_VERIFY_MATCHER/.zcode/cli"
-jq '.hooks.events.PreToolUse |= map(if ((.matcher // "") | contains("Bash")) then .matcher |= gsub("Bash\\|"; "") else . end)' \
-  "$H_VERIFY_BASE/.zcode/cli/config.json" > "$H_VERIFY_MATCHER/.zcode/cli/config.json"
+MATCHER_DEPLOY_ROOT="$H_VERIFY_MATCHER/.zcode/skills/task-planner"
+jq --arg from "$BASE_DEPLOY_ROOT" --arg to "$MATCHER_DEPLOY_ROOT" '
+  .hooks.events.PreToolUse |= map(if ((.matcher // "") | contains("Bash")) then .matcher |= gsub("Bash\\|"; "") else . end)
+  | .hooks.events |= with_entries(.value |= map(.hooks |= map(.command |= gsub($from; $to))))
+' "$H_VERIFY_BASE/.zcode/cli/config.json" > "$H_VERIFY_MATCHER/.zcode/cli/config.json"
 check_variant "T03b" "$H_VERIFY_MATCHER" 'ZCode hook contract mismatch: matcher 不等: PreToolUse' 'matcher 去 Bash'
 
 H_VERIFY_EVENT="$TMPBASE/home-verify-event"
 mkdir -p "$H_VERIFY_EVENT/.zcode/cli"
-jq 'del(.hooks.events.UserPromptSubmit)' \
-  "$H_VERIFY_BASE/.zcode/cli/config.json" > "$H_VERIFY_EVENT/.zcode/cli/config.json"
+EVENT_DEPLOY_ROOT="$H_VERIFY_EVENT/.zcode/skills/task-planner"
+jq --arg from "$BASE_DEPLOY_ROOT" --arg to "$EVENT_DEPLOY_ROOT" '
+  del(.hooks.events.UserPromptSubmit)
+  | .hooks.events |= with_entries(.value |= map(.hooks |= map(.command |= gsub($from; $to))))
+' "$H_VERIFY_BASE/.zcode/cli/config.json" > "$H_VERIFY_EVENT/.zcode/cli/config.json"
 check_variant "T03c" "$H_VERIFY_EVENT" 'ZCode hook contract mismatch: 事件缺失: UserPromptSubmit' '删 UserPromptSubmit'
 
 H_VERIFY_TIMEOUT="$TMPBASE/home-verify-timeout"
 mkdir -p "$H_VERIFY_TIMEOUT/.zcode/cli"
-jq '.hooks.events.PreToolUse |= map(.hooks |= map(.timeout = 999))' \
-  "$H_VERIFY_BASE/.zcode/cli/config.json" > "$H_VERIFY_TIMEOUT/.zcode/cli/config.json"
+TIMEOUT_DEPLOY_ROOT="$H_VERIFY_TIMEOUT/.zcode/skills/task-planner"
+jq --arg from "$BASE_DEPLOY_ROOT" --arg to "$TIMEOUT_DEPLOY_ROOT" '
+  .hooks.events.PreToolUse |= map(.hooks |= map(.timeout = 999))
+  | .hooks.events |= with_entries(.value |= map(.hooks |= map(.command |= gsub($from; $to))))
+' "$H_VERIFY_BASE/.zcode/cli/config.json" > "$H_VERIFY_TIMEOUT/.zcode/cli/config.json"
 check_variant "T03d" "$H_VERIFY_TIMEOUT" 'ZCode hook contract mismatch: timeout 不等: PreToolUse' 'timeout 改值'
 
 printf 'SUMMARY: PASS=%d FAIL=%d Total=%d\n' "$PASS" "$FAIL" "$((PASS + FAIL))"
