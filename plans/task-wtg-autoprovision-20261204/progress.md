@@ -2,15 +2,15 @@
 # Progress: task-wtg-autoprovision-20261204
 
 - task_id: `task-wtg-autoprovision-20261204`
-- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T21:01:45Z
+- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T22:39:58Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
 | P2 | complete |  |
-| P3 | pending |  |
-| P4 | pending |  |
+| P3 | complete |  |
+| P4 | in_progress |  |
 
 ## Goals（证据锚）
 - [goal:G1] VC-1..VC-5
@@ -53,7 +53,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 条款同步（isolation.md §2 ⑥ + Rule 123.8 + critical-rules.md 索引行）
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - 条款三处：isolation.md §2 ⑥ 响应形态 / part05 Rule 123.8 / critical-rules.md Rule 123 索引行同步
@@ -67,10 +67,17 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 4: 合并部署与回归对账（merge+install+verify+selftests+部署位 diff）
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-03T22:28:12Z
 - Actions taken:
   - VC-2 复用实现树回放 PASS（rc=2 外层仓正确）；VC-3 非 git 安全位回放 PASS（提示词降级 rc=2）；VC-5 判定器 diff 空 PASS
+  - 开工前回顾：本Phase服务 R1/R2——合并、部署、五位对账与验收证据落盘
+  - [recheck] P4 复检：verify 41 pass/0 fail；selftest-worktree-gate 18/18、required 14/14；五槽门文件新行为在位；worktree 与分支已清理
+  - [align-final] 口径计数：18/18+14/14；冲突锚 grep 无本任务新增命中；条款三处同向；五槽与 canonical 一致
+  - [cleanup-final] 说明文档无本任务新增历史旁注/过期注；代码注释属保护对象未清理
+  - [lean-refine] lean-refine-report.md 落盘：E1 行为输出/E2 接口面/E3 引用完整性三证齐，无新增重复死代码（KEEP 全部）
+  - [recall-final:PASS] 回读 user-session-log 全条目与 R1-R4：门主动补全+判定零改动，无偏移
+  - [merge] git merge --no-ff wt/task-wtg-autoprovision-20261204 → ffe2f618；worktree remove + branch -d 完成；install.sh 部署五位；verify 41/0
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
