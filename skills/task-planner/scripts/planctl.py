@@ -1662,11 +1662,63 @@ def cmd_init(args: argparse.Namespace) -> int:
     return 0
 
 
+def _project_fields(obj: Any, fields: list[str], *, context: str) -> Any:
+    """按字段列表投影单个对象/标量。缺失字段返回 null（稳定输出，便于脚本消费）。"""
+    if isinstance(obj, dict):
+        return {f: obj.get(f) for f in fields}
+    # 标量或 list：仅允许单字段投影，返回 {"value": ...} 会破坏预期；直接报错更诚实。
+    if len(fields) == 1:
+        return {fields[0]: obj}
+    raise PlanctlError(f"{context} 不是对象，无法按多字段投影: {fields!r}")
+
+
+def _emit_projected(out: Any, fields: list[str], fmt: str, *, context: str) -> None:
+    """输出投影结果。默认 json 保持机器可读；lines/tsv 供快速 CLI 查询。"""
+    # 规范化为行列表：数组段 -> 每条一行；单对象/标量 -> 单行。
+    if isinstance(out, list):
+        rows = [_project_fields(item, fields, context=context) for item in out]
+    else:
+        rows = [_project_fields(out, fields, context=context)]
+
+    if fmt == "json":
+        # 单对象查询（--id）保持单对象语义；数组段保持数组语义。
+        if isinstance(out, list):
+            emit(rows)
+        else:
+            emit(rows[0] if rows else {})
+        return
+
+    def cell(v: Any) -> str:
+        if v is None:
+            return ""
+        if isinstance(v, (str, int, float, bool)):
+            return str(v)
+        return json.dumps(v, ensure_ascii=False, separators=(",", ":"))
+
+    if fmt == "tsv":
+        print("\t".join(fields))
+        for row in rows:
+            print("\t".join(cell(row.get(f)) for f in fields))
+        return
+
+    # lines: 单字段输出裸值（一行一值，用户最常用）；多字段输出 tab-joined 行。
+    for row in rows:
+        if len(fields) == 1:
+            print(cell(row.get(fields[0])))
+        else:
+            print("\t".join(cell(row.get(f)) for f in fields))
+
+
 def cmd_get(args: argparse.Namespace) -> int:
     """输出整份状态 / 某段 / 某条目 JSON，供脚本直接消费。"""
     doc = read_state(check_plan_dir(args.plan_dir))
+    fields = [f.strip() for f in (getattr(args, "fields", "") or "").split(",") if f.strip()]
+    fmt = getattr(args, "format", "json") or "json"
     if not args.section:
         out: Any = doc
+        if fields:
+            _emit_projected(out, fields, fmt, context="state")
+            return 0
     elif args.section in ("tags", *ARRAY_SECTIONS):
         # [2026-11-25 task-json-template P4] What: 可选数组段（template_checks）缺省时输出 []，
         #   而非 KeyError traceback（cmd_get 数组分支先于 TOP_LEVEL_KEYS 分支命中）。
@@ -1682,16 +1734,25 @@ def cmd_get(args: argparse.Namespace) -> int:
                 out = hit[1] if hit else None
             if out is None:
                 raise PlanctlError(f"{args.section} 中未找到 id={args.id!r}")
+        if fields:
+            _emit_projected(out, fields, fmt, context=args.section)
+            return 0
     elif args.section in TOP_LEVEL_KEYS:
-        # [2026-11-22 task-jsonderive-deploy-20261122] What: 支持 get --section <顶层对象/标量字段>。
+        # [2026-11-22 task-jsonderive-deploy-20221122] What: 支持 get --section <顶层对象/标量字段>。
         # Why: 原行为只认 tags 与原 7 个数组；新语义段可缺省，必须区分「未设置」与空值。
         if args.id:
             raise PlanctlError(f"顶层字段 {args.section} 不支持 --id")
         if args.section not in doc:
             raise PlanctlError(f"{args.section} 未设置（该顶层字段可选）")
         out = doc[args.section]
+        if fields:
+            _emit_projected(out, fields, fmt, context=args.section)
+            return 0
     else:
         raise PlanctlError(f"未知 section: {args.section}")
+    if fmt != "json":
+        # 无 --fields 的非 json 格式没有稳定语义：避免静默错形。保留 json 为默认。
+        raise PlanctlError("--format lines/tsv 需配合 --fields 使用（避免对复杂对象输出不稳定文本）")
     emit(out)
     return 0
 
@@ -5330,10 +5391,13 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--template-body-from", metavar="FILE",
                    help="DEPRECATED：读取该文件全文写入 template_body（仅供旧计划兼容，勿与 --template-json 同传）")
 
-    p = add_cmd("get", "输出整份/某段/某条目 JSON", cmd_get)
+    p = add_cmd("get", "输出整份/某段/某条目 JSON（支持 --fields 投影 + --format lines/tsv 快速查询）", cmd_get)
     # [2026-11-22 task-jsonderive-deploy-20261122] choices 扩到顶层全集，使新对象/标量字段可读。
     p.add_argument("--section", choices=("tags", *TOP_LEVEL_KEYS))
     p.add_argument("--id")
+    # [2026-12-02 task-planctl-query-coverage-20261202] 通用投影：避免模型手写 python -c/heredoc 解析 plan-state。
+    p.add_argument("--fields", help="逗号分隔字段名投影（数组段按条目投影；缺失字段输出 null/空串）")
+    p.add_argument("--format", choices=("json","lines","tsv"), default="json", help="输出格式：json(默认,兼容)/lines(单字段一行一值;多字段tab)/tsv(表头+tab)")
 
     # [2026-11-25 task-planctl-recover] 压缩恢复专用命令：核心数据获取能力收口到 planctl；
     #   升级「恢复时能拿到什么」只改 cmd_recover 一处，hook 与 selftest 不再各自引用旁路实现。
