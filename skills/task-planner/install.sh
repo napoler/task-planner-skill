@@ -159,12 +159,21 @@ elif [ -d "$SCRIPT_DIR/.git" ] && [ "$SCRIPT_DIR" != "$TASK_PLANNER_ROOT" ]; the
     git clone "$SCRIPT_DIR" "$TASK_PLANNER_ROOT" 2>&1
   fi
 else
-  log "  initializing new git repo at $TASK_PLANNER_ROOT"
-  dry "git init $TASK_PLANNER_ROOT"
-  if [ "$DRY_RUN" -eq 0 ]; then
-    mkdir -p "$TASK_PLANNER_ROOT"
-    cd "$TASK_PLANNER_ROOT" || { log "ERROR: 无法进入 $TASK_PLANNER_ROOT"; exit 2; }
-    git init --quiet
+  # [2026-12-04 alignment-fix-20261204] What: git-init 前守卫——目标已在 git 工作树内（含 canonical
+  #   自装 TASK_PLANNER_ROOT==SCRIPT_DIR 场景）则跳过 git init。现象：canonical 自装时旧逻辑在源目录内
+  #   `git init` 产出嵌套空 .git（2026-12-04 02:52 实证），且后续运行误入 git-pull 分支对无提交嵌套仓
+  #   反复 skip。根因：else 分支只判「目标无 .git」，未判「目标已受上层仓 git 管辖」。修法：rev-parse
+  #   命中即跳过 init，日志显式说明。
+  if git -C "$TASK_PLANNER_ROOT" rev-parse --git-dir >/dev/null 2>&1; then
+    log "  skip git init: $TASK_PLANNER_ROOT 已处于 git 工作树内（canonical 自装保护）"
+  else
+    log "  initializing new git repo at $TASK_PLANNER_ROOT"
+    dry "git init $TASK_PLANNER_ROOT"
+    if [ "$DRY_RUN" -eq 0 ]; then
+      mkdir -p "$TASK_PLANNER_ROOT"
+      cd "$TASK_PLANNER_ROOT" || { log "ERROR: 无法进入 $TASK_PLANNER_ROOT"; exit 2; }
+      git init --quiet
+    fi
   fi
 fi
 

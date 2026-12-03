@@ -44,7 +44,7 @@ bash skills/task-planner/uninstall.sh
 bash skills/task-planner/uninstall.sh --dry-run
 
 # 重新验证已有安装
-bash skills/task-planner/lib/verify.sh
+TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh
 ```
 
 如果 LLM 遇到 `Permission denied` 无法写入工具目录（如 `~/.claude/skills/` 或 `~/.zcode/skills/`），可先 `chmod` 修复父目录权限，或用 `TASK_PLANNER_ROOT` 环境变量/`--canonical <路径>` 将规范源指向用户可写位置再安装。
@@ -81,7 +81,7 @@ bash skills/task-planner/install.sh --dry-run
 bash skills/task-planner/install.sh
 
 # 4. 验证安装
-bash skills/task-planner/lib/verify.sh
+TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh
 
 # 5. 重启 Claude Code，然后：
 #    让 Claude 规划一个多步骤任务，或使用 Skill 工具。
@@ -109,8 +109,8 @@ bash skills/task-planner/install.sh --canonical /path/to/task-planner-skill/skil
 ls -la ~/.claude/skills/task-planner/SKILL.md
 ls -la ~/.claude/skills/task-planner/scripts/*.sh
 
-# 显式运行验证器
-bash skills/task-planner/lib/verify.sh
+# 显式运行验证器（verify.sh 强制要求 TASK_PLANNER_ROOT 指向 canonical 目录）
+TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh
 # 预期输出：[verify] summary: N pass / 0 fail
 ```
 
@@ -126,7 +126,8 @@ cd task-planner-skill
 # 使用 Git Bash 运行安装器（Git for Windows 自带 Git Bash）
 & "C:\Program Files\Git\bin\bash.exe" skills/task-planner/install.sh
 
-# 用同样方式验证
+# 用同样方式验证（PowerShell 设置环境变量后由 Git Bash 子进程继承）
+$env:TASK_PLANNER_ROOT = "$PWD\skills\task-planner"
 & "C:\Program Files\Git\bin\bash.exe" skills/task-planner/lib/verify.sh
 ```
 
@@ -158,7 +159,7 @@ WSL 中的 Claude Code 会自动通过 `$HOME/.claude/skills/task-planner/SKILL.
 # 在本地 clone 中执行
 git pull
 bash skills/task-planner/install.sh   # 重新安装（自动覆盖已有软壳）
-bash skills/task-planner/lib/verify.sh          # 确认安装正常
+TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh          # 确认安装正常
 ```
 
 Skill 目录本身是无状态的，升级不会保留任何自定义内容。你的**计划文件**（位于 `plans/` 目录）不受影响——它们在项目目录中，不在 Skill 安装路径。
@@ -268,7 +269,7 @@ for f in init-session.sh check-scope.sh sync-todos.sh check-complete.sh; do
 done
 
 # 3. 验证器通过
-bash skills/task-planner/lib/verify.sh
+TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh
 
 # 4. 端到端：启动一个测试计划
 mkdir -p /tmp/planner-smoke && cd /tmp/planner-smoke
@@ -287,30 +288,35 @@ ls task_plan.md   # 应存在
 ```
 ~/.claude/skills/task-planner/   （软壳指向规范源 skills/task-planner/；下列以规范源为准）
 ├── SKILL.md                       (入口文件)
-├── config.json                    (JSON-Schema 阈值配置, 53 键 properties <!-- 2026-10-19 task-v191 对齐实态（42→53） -->)
+├── config.json                    (JSON-Schema 阈值配置, 55 键 properties <!-- 2026-10-19 task-v191 对齐实态（42→53） --> <!-- 2026-12-04 alignment-fix 对齐实态（53→55） -->)
 ├── reference.md                   (Manus 原则 + Chain Handoff Contract)
 ├── examples.md                    (实战示例)
-├── scripts/                       (146 项: .sh 137 个（含 92 selftest）; <!-- 2026-10-08 task-v149 对齐实态 --> <!-- 2026-10-19 task-v191 对齐实态（106/96/62→146/137/92） -->
+├── scripts/                       (236 项: .sh 221 个（含 151 selftest）; <!-- 2026-10-08 task-v149 对齐实态 --> <!-- 2026-10-19 task-v191 对齐实态（106/96/62→146/137/92） --> <!-- 2026-12-04 alignment-fix 对齐实态（146/137/92→236/221/151） -->
 │   │                               另有 .ps1/.ts/.cjs 镜像与 lib/ 辅助)
-├── templates/                     (42 个模板: 顶层 13 个 md
+├── templates/                     (46 个模板: 顶层 15 个 md
 │   │                               （task_plan / verification / findings / progress /
 │   │                                notepad-learnings / knowledge-brief /
 │   │                                subagent_dispatch / shared-tracker / batch_report /
 │   │                                delivery-summary / user-session-log / session-handoff /
-│   │                                deprecated）
-│   │                               + variant/ 29 类 template_type 变体
-│   │                                （*-*-type.md，含 video/image 家族 12 类）)
-├── references/                    (6 个: critical-rules / completion-gate / goal-gate / <!-- 2026-10-08 task-v149 对齐实态 --> <!-- 2026-10-19 task-v191 对齐实态（10→6：methodology/todo-sync/worktree-isolation 在位，dispatch-examples/batch-quality-gate/agent-coverage/capability-registry 已按域迁至 task-dispatch/task-discipline 卫星） -->
-│   │                               methodology / todo-sync / worktree-isolation)
-└── companion/agents/              (8 个配套 agent: plan-writer / <!-- 2026-10-08 task-v149 对齐实态 --> <!-- 2026-10-19 task-v191 对齐实态（7→8，+decision-arbiter） -->
+│   │                                decision-point / dirty-worktree / deprecated）
+│   │                               + variant/ 31 类 template_type 变体
+│   │                                （*-*-type.md，含 video/image/motion/storyboard/audio 等媒体家族 8 类）)
+├── references/                    (22 个: critical-rules 索引 + critical-rules-part01~05 五卷 / <!-- 2026-10-08 task-v149 对齐实态 --> <!-- 2026-10-19 task-v191 对齐实态（10→6） --> <!-- 2026-12-04 alignment-fix 对齐实态（6→22） -->
+│   │                               completion-gate / goal-gate / methodology / todo-sync /
+│   │                               worktree-isolation / spec-mode / skill-step-baseline /
+│   │                               plan-workflow-details + plan-workflow-part01~04 /
+│   │                               analysis-delegation / review-prohibitions /
+│   │                               review-report-template / longform-continuity-methodology)
+└── companion/agents/              (10 个配套 agent: plan-writer / <!-- 2026-10-08 task-v149 对齐实态 --> <!-- 2026-10-19 task-v191 对齐实态（7→8，+decision-arbiter） --> <!-- 2026-12-04 alignment-fix 对齐实态（8→10，+history-miner/+analysis-brainstormer） -->
                                      article-batch-publisher / article-field-fixer /
                                      complex-planner / image-generation-executor /
                                      video-generation-executor / drift-checker /
-                                     decision-arbiter,
+                                     decision-arbiter / history-miner /
+                                     analysis-brainstormer,
                                      部署到 ~/.zcode/agents/ 等)
 ```
 
-> 实际清单以 `ls -R skills/task-planner/` 为准（2026-10-19 task-v191 实测：42 个模板（顶层 13 个 md + variant 29 类）、146 项 scripts（137 .sh 含 92 selftest）、6 个 references、8 个 companion agent）；companion agent 变更后需重跑 `lib/install-companion.sh` 或定向 cp 到各平台 agents/ 目录。 <!-- 2026-10-08 task-v149 对齐实态 --> <!-- 2026-10-19 task-v191 对齐实态（39/10/106/62/10refs/7agent → 42/13/146/92/6refs/8agent） -->
+> 实际清单以 `ls -R skills/task-planner/` 为准（2026-12-04 alignment-fix 实测：46 个模板（顶层 15 个 md + variant 31 类）、236 项 scripts（221 .sh 含 151 selftest）、22 个 references、10 个 companion agent）；companion agent 变更后需重跑 `lib/install-companion.sh` 或定向 cp 到各平台 agents/ 目录。 <!-- 2026-10-08 task-v149 对齐实态 --> <!-- 2026-10-19 task-v191 对齐实态（39/10/106/62/10refs/7agent → 42/13/146/92/6refs/8agent） --> <!-- 2026-12-04 alignment-fix（42/13/146/92/6refs/8agent → 46/15/236/151/22refs/10agent） -->
 
 总大小约 2.0 MB（2026-10-02 `du -sh` 实测），安装过程不会在 Skill 目录外写入任何内容。
 
@@ -326,12 +332,14 @@ ls task_plan.md   # 应存在
 
 重启 Claude Code 后，Skill 会自动发现。可以通过三种方式激活：
 
-### 斜杠命令（推荐）
+### 通过 Skill 工具调用（推荐）
+
+本仓库不部署斜杠命令文件（各工具 commands/ 目录无 `/task-planner` 等实体，2026-12-04 实测），技能经 Skill 工具加载：
 
 ```
-/task-planner         # 创建或恢复任务计划
-/task-drift-guard     # 对当前计划运行漂移检测
-/todo                 # 通过 todo-skill 创建持久化待办
+Skill(skill="task-planner")      # 创建或恢复任务计划
+Skill(skill="task-drift-guard")  # 对当前计划运行漂移检测
+Skill(skill="todo-skill")        # 创建持久化待办
 ```
 
 ### 自然语言触发

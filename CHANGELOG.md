@@ -8,6 +8,9 @@
 ## [Unreleased]
 
 ### 变更
+- **2026-12-04 alignment-fix-20261204（本条）**：对齐审计修复轮（用户裁决「按照以上发现的问题进行纠正」）——根文档四件（AGENTS/CLAUDE/README/INSTALL）计数族 22 处、LICENSE 实态对齐（MIT→GPL-3.0，LICENSE 文件本身为 GPL v3 未动）、verify.sh 裸调用 8 处补 `TASK_PLANNER_ROOT` 必设 env、SKILL.md 核心计数 27/99→30/96+part05 范围 115-124→115-126、part03 Rule 82 边界沿革补 123-126、斜杠命令节改述 Skill 工具调用实态、install.sh canonical 自装 git-init 守卫（嵌套空 .git 根治）、agent-coverage 行 29 声称对齐实态（D1/D3 登记面泊车）；配套 deploy 侧：progress-tracker@zcode 孤儿 scripts 清退、嵌套 .git 隔离。
+- **2026-12-04 task-gate-systemic-fix-20261203 P5（merge 0965171a/45b4871f）**：门系统性修复深度阶段——`check-complete.sh`/`init-session.sh`/`planctl.py` 拆分为 `scripts/lib/` 11 单元（7 sh + 4 py），行为级 selftest 打 shim 回归，`PLAN_EPOCH_MAX` 125→126，task-analysis-delegation 融合（A1 三处 + get 投影移植到拆分后结构）。
+- **2026-12-03 task-analysis-delegation-20261203（merge 9e1e51e3/78b125c1）**：Rule 126 思考型工作委派通用机制——分析/调研/提案类工作下沉子代理（伴生体 `companion/agents/analysis-brainstormer.md` + `references/analysis-delegation.md` + A1 步骤 + sync-todos 守卫；核心集 30 条 / 纪元 1-126）。
 - **2026-12-02 task-authority-ledger-20261202**：新增 `authority-ledger` 技能与仓库根 `authority/` 权威目录——只收用户一手明确指令（逐字引文+provenance，缺引文拒写），CLI 唯一写入口（init/add/collect/search/brief/supersede/render/check），单文件 ≤64KB 按主题分片滚动；task-planner 四时点与 task-drift-guard 接线（Rule 80.9-80.13），用于跨会话防定位漂移（判例：web3.0 存储项目被问“是否将钱包上链”）。
 
 ## [2026-11-26] 规范维度注册表化（task-spec-registry-generalization-20261126）

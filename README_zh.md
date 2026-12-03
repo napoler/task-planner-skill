@@ -81,7 +81,7 @@ bash skills/task-planner/install.sh
 ### 2. 验证安装
 
 ```bash
-bash skills/task-planner/lib/verify.sh
+TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh
 # 预期输出：[verify] summary: N pass / 0 fail
 ```
 
@@ -115,7 +115,7 @@ task-planner-skill/
 ├── CHANGELOG.md                   ← 版本历史
 ├── CONTRIBUTING.md                ← 开发流程与 PR 规范
 ├── CONTRIBUTING_zh.md             ← 中文贡献指南
-├── LICENSE                        ← MIT
+├── LICENSE                        ← GPL-3.0 <!-- 2026-12-04 alignment-fix 对齐实体：LICENSE 文件为 GNU GPL v3 -->
 ├── CLAUDE.md                      ← Claude Code 仓库指南
 │
 ├── examples/
@@ -128,7 +128,7 @@ task-planner-skill/
     ├── examples.md                ← 实战示例
     ├── INSTALL.md                 ← 安装说明（LLM 自动安装 + 手动安装）
     ├── install.sh                 ← 一键安装（同目录 uninstall.sh 安全卸载）
-    ├── companion/agents/          ← 8 个伴生 agent（plan-writer / article-batch-publisher / article-field-fixer / complex-planner / image-generation-executor / video-generation-executor / drift-checker / decision-arbiter） <!-- 2026-10-08 task-v149 对齐实态 --> <!-- 2026-10-19 task-v191 对齐实态（+decision-arbiter，共 8 个） -->
+    ├── companion/agents/          ← 10 个伴生 agent（plan-writer / article-batch-publisher / article-field-fixer / complex-planner / image-generation-executor / video-generation-executor / drift-checker / decision-arbiter / history-miner / analysis-brainstormer） <!-- 2026-10-08 task-v149 对齐实态 --> <!-- 2026-10-19 task-v191 对齐实态（+decision-arbiter，共 8 个） --> <!-- 2026-12-04 alignment-fix 对齐实态：+history-miner、+analysis-brainstormer，共 10 个 -->
     ├── scripts/
     │   ├── init-session.sh        ← 初始化计划文件
     │   ├── check-scope.sh         ← PreToolUse Hook：范围守护
@@ -144,16 +144,16 @@ task-planner-skill/
     ├── templates/
     │   ├── task_plan.md           ← 阶段 + VC 模板
     │   ├── knowledge-brief.md     ← 必要知识储备（6 个计划文件之一）
-    │   ├── variant/               ← 29 类 template_type 变体（*-*-type.md，含 video/image 家族 12 类）
+    │   ├── variant/               ← 31 类 template_type 变体（*-*-type.md，含 video/image/motion/storyboard/audio 等媒体家族 8 类） <!-- 2026-12-04 alignment-fix 对齐实态：29→31，媒体家族 12→8（audio-voice/image/motion-camera/multiview-ref/storyboard/video-fix/video-prompt/video） -->
     │   ├── verification.md        ← VC + 阶段门控模板
     │   ├── findings.md            ← 发现与决策记录
     │   ├── progress.md            ← 会话进度日志
     │   └── notepad-learnings.md
     └── references/
-        ├── critical-rules.md      ← Rules 1-121 核心执行约束 <!-- 2026-10-09 task-v152 对齐实态 --> <!-- 2026-10-09 task-v153 对齐实态 --> <!-- 2026-10-10 task-v158 演进 1-69→1-71（Rule 71 落地） --> <!-- 2026-10-10 task-v163 级联 1-72→1-75（Rule 75 网络调研主动激活落地） --> <!-- 2026-10-14 对齐 1-75→1-83（Rule 81/82/83 落地，核心 14 条） --> <!-- 2026-10-19 task-v191 对齐 1-91→1-92（Rule 92 落地，核心 14 条，task-v190 后实态） --> <!-- 2026-10-21 task-v195 演进 1-92→1-93（Rule 93 规范再召回落地，核心 14 条不变） --> <!-- 2026-10-23 task-focus-plan-split-20261023: Rules 1-93→1-94 --> <!-- 2026-10-23 task-nopause-execfirst-20261023: Rules 1-94→1-95（Rule 95 非必要暂停禁令落地，核心 14 条不变） --> <!-- 2026-10-24 并集解: Rules 1-95→1-96（Rule 96 子代理激活默认落地，task-subagent-boost-20261023） --> <!-- 2026-11-02 task-lazy-escalation-20261102: Rules 1-96→1-97（Rule 97 惰性上抛禁令与不可用判词证据门落地，纪律域，核心 14 条不变） --> <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；后续已演进至 1-121 -->
+        ├── critical-rules.md      ← Rules 1-126 核心执行约束 <!-- 2026-10-09 task-v152 对齐实态 --> <!-- 2026-10-09 task-v153 对齐实态 --> <!-- 2026-10-10 task-v158 演进 1-69→1-71（Rule 71 落地） --> <!-- 2026-10-10 task-v163 级联 1-72→1-75（Rule 75 网络调研主动激活落地） --> <!-- 2026-10-14 对齐 1-75→1-83（Rule 81/82/83 落地，核心 14 条） --> <!-- 2026-10-19 task-v191 对齐 1-91→1-92（Rule 92 落地，核心 14 条，task-v190 后实态） --> <!-- 2026-10-21 task-v195 演进 1-92→1-93（Rule 93 规范再召回落地，核心 14 条不变） --> <!-- 2026-10-23 task-focus-plan-split-20261023: Rules 1-93→1-94 --> <!-- 2026-10-23 task-nopause-execfirst-20261023: Rules 1-94→1-95（Rule 95 非必要暂停禁令落地，核心 14 条不变） --> <!-- 2026-10-24 并集解: Rules 1-95→1-96（Rule 96 子代理激活默认落地，task-subagent-boost-20261023） --> <!-- 2026-11-02 task-lazy-escalation-20261102: Rules 1-96→1-97（Rule 97 惰性上抛禁令与不可用判词证据门落地，纪律域，核心 14 条不变） --> <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；后续已演进至 1-126 -->
         ├── completion-gate.md     ← 子代理验证协议
         ├── goal-gate.md           ← COMPLETE / PARTIAL / BLOCKED 判定标准
-        └── [billing.md → ../plan-cost-guard/references/billing.md] ← 计费模式说明（已迁出至卫星 skill plan-cost-guard）
+        └── [billing.md → skills/plan-cost-guard/references/billing.md] ← 计费模式说明（已迁出至卫星 skill plan-cost-guard）
 ```
 
 ---
@@ -199,7 +199,7 @@ init-session.sh        ← 创建 plans/task-XXX/ 及 6 个计划文件
 |---|----------|----------|----------|
 | VC-1 | README ≥3000 字符 | wc -c README.md | README.md |
 | VC-2 | install.sh 退出码 0 | bash skills/task-planner/install.sh --dry-run | stdout |
-| VC-3 | lib/verify.sh 退出码 0 | bash skills/task-planner/lib/verify.sh | 退出码 |
+| VC-3 | lib/verify.sh 退出码 0 | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh | 退出码 |
 | ... | | | |
 ```
 
@@ -288,7 +288,7 @@ Skill 包内英文文档：`skills/task-planner/INSTALL.md`（英文安装说明
 | `examples/full-workflow.md` | 端到端演示：从用户请求到 COMPLETE |
 | `skills/task-planner/examples.md` | Skill 包内实战示例 |
 | `skills/task-planner/reference.md` | Manus Context Engineering 原则 + 决策矩阵 |
-| `skills/task-planner/references/critical-rules.md` | Rules 1-121 —— 自定义前必读 <!-- 2026-10-09 task-v152 对齐实态 --> <!-- 2026-10-09 task-v153 对齐实态 --> <!-- 2026-10-10 task-v158 演进 1-69→1-71（Rule 71 落地） --> <!-- 2026-10-10 task-v163 级联 1-72→1-75（Rule 75 网络调研主动激活落地） --> <!-- 2026-10-14 对齐 1-75→1-83（Rule 81/82/83 落地，核心 14 条） --> <!-- 2026-10-19 task-v191 对齐 1-91→1-92（Rule 92 落地，核心 14 条，task-v190 后实态） --> <!-- 2026-10-21 task-v195 演进 1-92→1-93（Rule 93 规范再召回落地，核心 14 条不变） --> <!-- 2026-10-23 task-focus-plan-split-20261023: Rules 1-93→1-94 --> <!-- 2026-10-23 task-nopause-execfirst-20261023: Rules 1-94→1-95（Rule 95 非必要暂停禁令落地，核心 14 条不变） --> <!-- 2026-10-24 并集解: Rules 1-95→1-96（Rule 96 子代理激活默认落地，task-subagent-boost-20261023） --> <!-- 2026-11-02 task-lazy-escalation-20261102: Rules 1-96→1-97（Rule 97 惰性上抛禁令与不可用判词证据门落地，纪律域，核心 14 条不变） --> <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；后续已演进至 1-121 --> |
+| `skills/task-planner/references/critical-rules.md` | Rules 1-126 —— 自定义前必读 <!-- 2026-10-09 task-v152 对齐实态 --> <!-- 2026-10-09 task-v153 对齐实态 --> <!-- 2026-10-10 task-v158 演进 1-69→1-71（Rule 71 落地） --> <!-- 2026-10-10 task-v163 级联 1-72→1-75（Rule 75 网络调研主动激活落地） --> <!-- 2026-10-14 对齐 1-75→1-83（Rule 81/82/83 落地，核心 14 条） --> <!-- 2026-10-19 task-v191 对齐 1-91→1-92（Rule 92 落地，核心 14 条，task-v190 后实态） --> <!-- 2026-10-21 task-v195 演进 1-92→1-93（Rule 93 规范再召回落地，核心 14 条不变） --> <!-- 2026-10-23 task-focus-plan-split-20261023: Rules 1-93→1-94 --> <!-- 2026-10-23 task-nopause-execfirst-20261023: Rules 1-94→1-95（Rule 95 非必要暂停禁令落地，核心 14 条不变） --> <!-- 2026-10-24 并集解: Rules 1-95→1-96（Rule 96 子代理激活默认落地，task-subagent-boost-20261023） --> <!-- 2026-11-02 task-lazy-escalation-20261102: Rules 1-96→1-97（Rule 97 惰性上抛禁令与不可用判词证据门落地，纪律域，核心 14 条不变） --> <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；后续已演进至 1-126 --> |
 | `skills/task-planner/references/goal-gate.md` | VC 门控工作原理、COMPLETE/PARTIAL/BLOCKED 规则 |
 | `skills/task-planner/references/completion-gate.md` | 子代理验证协议 |
 | `CONTRIBUTING.md` / `CONTRIBUTING_zh.md` | 开发流程、脚本规范、PR 检查清单 |
