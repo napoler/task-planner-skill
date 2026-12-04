@@ -52,10 +52,13 @@ is_temp_basename() {
 }
 
 # ① tmp/ 超龄产物（gitignore 丢弃区；--execute 才 rm）
+# 2026-12-04 task-posttask-cleanup-20261204 ① prune：
+# What: tmp 扫描 prune 排除 tmp/worktrees/**（find -prune 跳过整个工作树目录）
+# Why:  worktree 内可能有未提交产物，只能走 git worktree remove（Rule 123/§十一）；--execute 直接 rm 会误删在途任务工作树；dogfooding 判例=主仓 dry-run 曾把 wt 内文件列为 tmp 项。
 if [ -d "$ROOT/tmp" ]; then
   while IFS= read -r -d '' f; do
     add_item "${f#$ROOT/}" "tmp_task_artifact" "低" "mtime>${DAYS}天" "--execute 时 rm（tmp=gitignore 丢弃区）" 2
-  done < <(find "$ROOT/tmp" -type f -mtime "+$DAYS" -print0 2>/dev/null || true)
+  done < <(find "$ROOT/tmp" -path "$ROOT/tmp/worktrees" -prune -o -type f -mtime "+$DAYS" -print0 2>/dev/null || true)
 fi
 
 # ② 受管路径临时后缀（复用 check-temp-hygiene 污染面：已跟踪/staged，仓根 tmp/ 豁免）

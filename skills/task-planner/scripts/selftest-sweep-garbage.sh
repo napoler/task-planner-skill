@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # selftest-sweep-garbage.sh — sweep-garbage.sh 行为级回归（task-posttask-cleanup-20261204）
 # What: T1 dry-run 不动文件+合法报告 / T2 受管判废 mv trash 且内容保留 / T3 tmp 超龄 rm 非超龄保留
-#       / T4 会话 sidecar 残留与活跃 sid 判别 / T5 wt 分支仅 hint 不入 items / T6 summary 与 items 一致。
+#       / T4 会话 sidecar 残留与活跃 sid 判别 / T5 wt 分支仅 hint 不入 items / T6 summary 与 items 一致
+#       / T7 tmp/worktrees/** 扫描 prune 不入 items（dogfooding 判例 task-posttask-cleanup-20261204）。
 # Why:  门②一旦误删受管文件或把提示当判废即造成不可逆损害；必须用真实夹具锁死处置边界。
 # 风格: 沿用 selftest-temp-hygiene.sh（mktemp -d + T# 断言 + PASS/FAIL 汇总），纯 shell。
 set -u
@@ -132,6 +133,29 @@ run_sweep() { run env -u SYNC_CLEANUP_ENFORCE bash "$CHECK" --plan-dir "$1/plans
   else
     OUT="total=$total paths=$paths hints=$hints htypes=$htypes"
     bad "T6 summary 计数应一致 (rc=$RC)"
+  fi
+}
+
+# T7：① tmp 扫描 prune 排除 tmp/worktrees/**；dry-run 两文件均保留（dogfooding 判例）。
+# 2026-12-04 task-posttask-cleanup-20261204：防止 --execute 误删在途任务工作树（Rule 123/§十一）。
+{
+  B="$(mk t7)"
+  # What: 夹具补 wt/fixture 分支；Why: 无 wt 分支时 sweep 既有 HINTS 构造式会 set -e 提前退出（与本 prune 判例无关，本轮零改动）。
+  git -C "$B/repo" branch wt/fixture >/dev/null 2>&1
+  mkdir -p "$B/repo/tmp/worktrees/wt-fixture"
+  printf 'in-flight worktree payload\n' > "$B/repo/tmp/worktrees/wt-fixture/file.old"
+  printf 'garbage payload\n' > "$B/repo/tmp/normal.old"
+  touch -d '10 days ago' "$B/repo/tmp/worktrees/wt-fixture/file.old" "$B/repo/tmp/normal.old"
+  run_sweep "$B/repo"
+  R="$B/repo/plans/p1/sweep-report.json"
+  items="$(awk '/"items"/,/"hints"/' "$R" 2>/dev/null || true)"
+  if [ "$RC" -eq 0 ] && printf '%s\n' "$items" | grep -qF 'tmp/normal.old' \
+     && ! printf '%s\n' "$items" | grep -qF 'tmp/worktrees/wt-fixture' \
+     && [ -f "$B/repo/tmp/worktrees/wt-fixture/file.old" ] && [ -f "$B/repo/tmp/normal.old" ]; then
+    ok "T7 tmp/worktrees/** 不入 items，dry-run 两文件均保留"
+  else
+    OUT="$items"
+    bad "T7 worktree 内产物应 prune 且 dry-run 不动文件 (rc=$RC)"
   fi
 }
 
