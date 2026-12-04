@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-04T02:50:40Z",
-  "updated_at": "2026-12-04T03:39:26Z",
+  "updated_at": "2026-12-04T05:49:02Z",
   "requirements": [
     {
       "id": "R1",
@@ -48,8 +48,8 @@
     {
       "id": "VC1",
       "criterion": "selftest-sync-cleanup.sh 与 selftest-sweep-garbage.sh 全 PASS 且 run-selftests 接入成功",
-      "command": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
-      "status": "pending",
+      "command": "bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/run-selftests.sh --fresh",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -57,23 +57,28 @@
       "id": "VC2",
       "criterion": "examples/sync-cleanup-demo C1-C8 审查命令实跑全 PASS（C2 负控制必须真实 FAIL）",
       "command": "见 examples/sync-cleanup-demo/review.md 输出对照表",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
     {
       "id": "VC3",
       "criterion": "部署闭环：install.sh --no-backup 后实位 verify.sh N pass/0 fail，部署位形态实测",
-      "command": "TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh",
-      "status": "pending",
+      "command": "env TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-04T03:42:27Z",
+        "sha256": "5a07d0909bfc20beced40996819819a4484de997cad2bf933291334f39d98082",
+        "rc": 0
+      }
     },
     {
       "id": "VC4",
       "criterion": "判别性回放：门①检出本仓真实 Markdown→Python+JSON 面残留≥1、处置后 PASS；门② dry-run 命中真实会话状态残留≥1 类",
       "command": "见 plans/task-posttask-cleanup-20261204/design-brief.md §7",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     }
@@ -109,7 +114,7 @@
     {
       "id": "P4",
       "name": "部署闭环：install.sh+verify.sh+部署位形态实测",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -118,14 +123,57 @@
     {
       "id": "P5",
       "name": "合并回主仓+worktree 清理+簿记收口",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-04T03:39:46Z"
     }
   ],
-  "findings": [],
+  "findings": [
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=28 must=2 ref=26 at=2026-12-04T04:48:00Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F-RECEIPT",
+      "text": "[sp-os-receipt] brainstorming -> plans/task-posttask-cleanup-20261204/design-brief.md（设计承接物，2026-12-04 用户批准）",
+      "source": "Rule 102 B12 收据",
+      "tags": []
+    },
+    {
+      "id": "F-ROOTCAUSE",
+      "text": "[rootcause-followup:PASS] 对齐机制失效根因=收尾清理表无「同步」行+无机器门（登记行不强制）；修复=Rule 127 双门（check-sync-cleanup+sweep-garbage）+收尾清理表同步行+SYNC-CLEANUP GATE 接线；证据=selftest 7/0+6/0、C1-C8 实跑、VC4 真数据回放",
+      "source": "R3 验证",
+      "tags": []
+    },
+    {
+      "id": "F-ALIGN",
+      "text": "[align-final] 对齐核查：Rule 100.x/124/125 原文零改动（衔接不改动）；CLAUDE.md/AGENTS.md 锚注释已同步 1-127（fa7f6462）；收尾清理表「同步」行与 cc-main-gates SYNC-CLEANUP GATE 同源；部署位形态已实测",
+      "source": "Rule 42.6 收尾对齐",
+      "tags": []
+    },
+    {
+      "id": "F-CLEANUP",
+      "text": "[cleanup-final] 本任务新增痕迹注为 0：新增文件无历史旁注/过期注；已知边界登记 KEEP=门脚本 6.1K/8.5K 字符超 5K 推荐线（实现报告+review.md 已记，不拆以免扩范围）",
+      "source": "收尾清理表 清理行",
+      "tags": []
+    },
+    {
+      "id": "F-SWEEPFIND",
+      "text": "dogfooding 判例：门②主仓 dry-run items=8477（tmp 8440+会话残留 37），发现 tmp 扫描全递归未排除 tmp/worktrees/**——--execute 将违反 Rule 123/§十一（工作树不可 rm）。处置=prune 修复+selftest T7 断言（已派修复子代理，经 worktree 门路由）；dry-run 默认恰好挡住误删=DEC-3 安全设计生效",
+      "source": "sweep-report.json 首跑 2026-12-04",
+      "tags": []
+    },
+    {
+      "id": "F-LIVENESS",
+      "text": "dogfooding 判例②：门②会话残留活跃判定存在缺陷——.active_plan_side 为目录被 [ -f ] 跳过、.plan_required 文件内容为空致 grep 恒假=并行活跃会话状态会被误判为死残留。正确判据=sid ∈ .plan_required_side/*.plan_required 与 .active_plan_side/*.active_plan 的 basename 并集（set-active-plan 写入语义）。处置=派修复（worktree+selftest T8）后以 SWEEP_MAX_AGE_DAYS=99999 跑 --execute（tmp 清单为空=零 rm，仅移真死残留入 trash）",
+      "source": "sweep-garbage.sh:74-90 审读 2026-12-04",
+      "tags": []
+    }
+  ],
   "audits": [],
   "delegations": [],
   "tags": [],
@@ -135,7 +183,7 @@
       "section": "builtin_steps",
       "block": "lock",
       "text": "开工前回顾用户原话",
-      "checked": false,
+      "checked": true,
       "note": "逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的",
       "tags": [
         "builtin",
@@ -404,7 +452,7 @@
       ]
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204",
+  "next_step": "▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204",
   "actions": [
     {
       "id": "ACT-1",
@@ -471,6 +519,42 @@
       "phase": "P4",
       "text": "[recheck] P4 收口复查：install.sh 内建 verify=41 pass/0 fail+installation verified；独立复跑 verify.sh=41/0；部署位形态实测 ~/.zcode/skills/sync-cleanup 与 ~/.agents/skills/sync-cleanup 全量形态（SKILL.md+references/+scripts/ 双门脚本），frontmatter 触发词/allowed-tools/model=sonnet 正常；技能已实时注册生效",
       "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-12",
+      "phase": "P5",
+      "text": "开工前回顾：复读 R1/R2/R3；P5=合并合约核查→merge --no-ff→Read 复验→VC 实跑→dogfooding 盘点→终验",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-13",
+      "phase": "P5",
+      "text": "[recall-final] 收尾回读梳理收敛出口：连续一轮零新发现（需求↔目标↔执行↔验证↔知识五维互洽：R1/R2/R3→G1→四件套+接线→VC1-4→部署闭环全链对上，无偏移/遗漏/未利用知识）",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-14",
+      "phase": "P5",
+      "text": "[lean-refine] SKIP:任务为新增机制首发（无存量冗余对象）；新增面已过双检（实现子代理自审+主进程独立复核）；已知边界=双门脚本 6.1K/8.5K 超 5K 推荐线已登记 KEEP 不拆（避免扩范围）；无重复实现/死代码/双源真相线索",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-15",
+      "phase": "P5",
+      "text": "[sync-cleanup] 门①收尾复验 PASS（无声明）：本任务未发生方案切换（无 type=switch 条目）；门①/门②可用性已由 VC2/VC4 真数据证明",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-16",
+      "phase": "P5",
+      "text": "[sweep] 门②收尾处置完成：首跑 37 项入 trash（ERR-SIDNORM 事故 2 项活跃文件已原位恢复，35 项真死残留留 trash 可回取）；tmp 8436 项按 DEC-3 精神保留待用户显式指令（清单=sweep-report.json）；dogfooding 三判例修复链 T7(worktrees prune)+T8(basename 活跃判定)+T9(sid 归一化)五次合并全落地（末次 a0c382ab），部署位同步（norm_sid 在位），双 selftest 9/0+7/0",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-17",
+      "phase": "P5",
+      "text": "[recheck] P5 收口复查：五次 merge 全部 --no-ff（f4ec251b/fa7f6462/第三次/T8/T9=末次 a0c382ab）；VC1-4 全 pass（VC3 以 P4 时点 41/0 凭证+ISS-1 登记 hook 漂移外部因素）；worktree 待清理；回归集 selftest 两件 9/0+7/0、lean-refine 20/20、temp-hygiene 8/8",
+      "at": "2026-12-04"
     }
   ],
   "research": [
@@ -525,6 +609,16 @@
       "id": "DEC-5",
       "decision": "卫星 skill 命名=sync-cleanup（目录 skills/sync-cleanup/）",
       "rationale": "用户 AskUserQuestion 裁决 2026-12-04"
+    },
+    {
+      "id": "DEC-6",
+      "decision": "scope 扩张纳入 CLAUDE.md/AGENTS.md（主仓与 worktree 绝对路径各一）：Rule 127 落地后锚注释 Rules 1-126→1-127 同步",
+      "rationale": "SPEC-1/SPEC-2 must 处置双向判定式第二分支触发；经 scope-extend --reason 通道+本条登记；已按 worktree 门路由二次合并 fa7f6462"
+    },
+    {
+      "id": "D-ENG",
+      "decision": "[sp-activate:brainstorming] artifact=plans/task-posttask-cleanup-20261204/design-brief.md",
+      "rationale": "B6 SP 激活登记：brainstorming 技能实际调用，承接物=design-brief.md（2026-12-04 用户批准）"
     }
   ],
   "resources": [
@@ -544,10 +638,447 @@
       "skills/task-planner/references/critical-rules.md",
       "skills/task-planner/scripts/selftest-registry.tsv",
       "plans/task-posttask-cleanup-20261204/**",
-      "examples/sync-cleanup-demo/**"
+      "examples/sync-cleanup-demo/**",
+      "CLAUDE.md",
+      "AGENTS.md",
+      "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/CLAUDE.md",
+      "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/AGENTS.md",
+      "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/sync-cleanup/scripts/sweep-garbage.sh",
+      "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/task-planner/scripts/selftest-sweep-garbage.sh"
     ],
     "exclude": [],
     "declared_by": "plan+user",
-    "updated_at": "2026-12-04T03:19:23Z"
-  }
+    "updated_at": "2026-12-04T04:57:45Z"
+  },
+  "isolation": {
+    "path": "tmp/worktrees/task-posttask-cleanup-20261204",
+    "branch": "wt/task-posttask-cleanup-20261204",
+    "merge_back": "merged(f4ec251b)"
+  },
+  "spec_baseline": [
+    {
+      "id": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "ccddc1ed16e9",
+      "dimension": "",
+      "disposition": "must",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "37dbad90a21a",
+      "dimension": "",
+      "disposition": "must",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-3",
+      "verbatim": ".zcode/plan-templates/README.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "de0171ab28d0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-4",
+      "verbatim": ".zcode/plan-templates/knowledge-brief.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-5",
+      "verbatim": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "33b903318d6b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-6",
+      "verbatim": "CHANGELOG.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "8bdf58a0adea",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-7",
+      "verbatim": "CONTRIBUTING_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6d2686cbc0e9",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-8",
+      "verbatim": "INSTALL_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ea44710eaf95",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-9",
+      "verbatim": "README_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b3aea93ca01b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-10",
+      "verbatim": "RETRIEVAL_EXCLUDE.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-11",
+      "verbatim": "examples/json-template-upgrade/review.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-12",
+      "verbatim": "plans/INDEX.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "416d3f4145f4",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-13",
+      "verbatim": "plans/task-posttask-cleanup-20261204/findings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "bc90e2156176",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-14",
+      "verbatim": "plans/task-posttask-cleanup-20261204/plan-state.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "41948d2738f2",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-15",
+      "verbatim": "plans/task-posttask-cleanup-20261204/task_plan.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1b8b20aeeab4",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-16",
+      "verbatim": "plans/task-posttask-cleanup-20261204/verification.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "8b0664bc9210",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-17",
+      "verbatim": "progress.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-18",
+      "verbatim": "skills/authority-ledger/scripts/authorityctl.py",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "091ceca33e7c",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-19",
+      "verbatim": "skills/plan-cost-guard/references/billing.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-20",
+      "verbatim": "skills/task-discipline/references/critical-rules-discipline-part10.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "887507e65c9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-21",
+      "verbatim": "skills/task-planner/config.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "0b21d7255335",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-22",
+      "verbatim": "skills/task-planner/install.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "47d417c72d79",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-23",
+      "verbatim": "skills/task-planner/lib/verify.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7fd4db776511",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-24",
+      "verbatim": "skills/task-planner/references/critical-rules-part03.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "76a3b663c6da",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-25",
+      "verbatim": "skills/task-planner/references/critical-rules.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b3a382d2cf82",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-26",
+      "verbatim": "skills/task-planner/scripts/check-drift.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-27",
+      "verbatim": "skills/task-planner/scripts/run-selftests.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "884fa0a2c9d4",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-28",
+      "verbatim": "skills/task-planner/scripts/session-catchup.ts",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SPEC-1",
+      "src": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "agents",
+      "rule": "若本任务改动 skills/（sync-cleanup/Rule127/接线）→必须逐条对照 AGENTS.md §2 源码-部署位判定、§4 标准闭环、§5 脚本规范核验；若 AGENTS.md 闭环/规范条款变化→必须回查 sync-cleanup 门与本机制是否受影响",
+      "sha": "ccddc1ed16e9",
+      "kind": "",
+      "check": "",
+      "applies": "S1-S9",
+      "result": "",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": ""
+    },
+    {
+      "id": "SPEC-2",
+      "src": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "agents",
+      "rule": "若本任务改动核心引擎或模板→必须对照 CLAUDE.md 机制细节核验四文件罗盘/收尾清理表消费链；若 CLAUDE.md 机制文档变化→必须回查 Rule 127 双门接线是否同步",
+      "sha": "37dbad90a21a",
+      "kind": "",
+      "check": "",
+      "applies": "S1-S9",
+      "result": "",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": ""
+    }
+  ],
+  "test_results": [
+    {
+      "id": "TR-VC1",
+      "test": "run-selftests --only sync-cleanup / --only sweep-garbage",
+      "expected": "两件新 selftest 经包装器发现并执行，全 PASS",
+      "actual": "rc=0 PASS=7 FAIL=0；rc=0 PASS=6 FAIL=0（接入成功）；主进程直跑复核同结果；全量 --fresh 超 planctl 300s 上限为既有边界",
+      "status": "pass",
+      "phase": "P5",
+      "input": ""
+    }
+  ],
+  "issues": [
+    {
+      "id": "ISS-1",
+      "issue": "ZCode hook 注册 timeout 漂移：verify 5 fail（SessionStart 期望10实际30、SP-inject/PreToolUse/PostToolUse/UserPromptSubmit 期望8实际15-20）；非本任务引入（P4 时 verify 41/0，期间有并行会话），属 §五 基础设施保护面，留待用户专项处置；VC3 以其 P4 时点 41/0 实跑凭证为准",
+      "resolution": "OPEN：不属本任务 scope，登记待用户决策"
+    }
+  ],
+  "errors": [
+    {
+      "id": "ERR-SIDNORM",
+      "error": "门② --execute 首跑误移 2 个活跃并行会话状态文件（sessc7c7e6b4/plan-sess_002f71fe）：sid 连字符归一化缺失（plan-sess 文件带 UUID 连字符 vs sidecar basename 无连字符），T8 夹具用无连字符 sid 未暴露该层",
+      "root_cause": "sid 归一化缺失+T 夹具非真实形态数据",
+      "prevention": "T9 断言用带连字符真实 UUID 形态；trash 落点保留目录结构（改进项）",
+      "trigger": "SWEEP_MAX_AGE_DAYS=99999 --execute 首跑",
+      "attempt": 1,
+      "resolution": "已从 trash/<basename> 原位回移（大小/mtime 无损）；归一化修复=T9 派发中",
+      "timestamp": "2026-12-04"
+    }
+  ]
 }

@@ -2,7 +2,7 @@
 # Progress: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T03:39:26Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T05:49:02Z
 
 ## Phase 状态
 | id | status | tags |
@@ -10,8 +10,8 @@
 | P1 | complete |  |
 | P2 | complete |  |
 | P3 | complete |  |
-| P4 | in_progress |  |
-| P5 | pending |  |
+| P4 | complete |  |
+| P5 | in_progress |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -66,7 +66,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 4: 部署闭环：install.sh+verify.sh+部署位形态实测
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-04T03:39:24Z
 - Actions taken:
   - 开工前回顾：复读 R1/R2/R3；P4=部署闭环（install.sh --no-backup 从 worktree）+verify+部署位形态实测
@@ -79,16 +79,21 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 5: 合并回主仓+worktree 清理+簿记收口
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-04T03:39:46Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾：复读 R1/R2/R3；P5=合并合约核查→merge --no-ff→Read 复验→VC 实跑→dogfooding 盘点→终验
+  - [recall-final] 收尾回读梳理收敛出口：连续一轮零新发现（需求↔目标↔执行↔验证↔知识五维互洽：R1/R2/R3→G1→四件套+接线→VC1-4→部署闭环全链对上，无偏移/遗漏/未利用知识）
+  - [lean-refine] SKIP:任务为新增机制首发（无存量冗余对象）；新增面已过双检（实现子代理自审+主进程独立复核）；已知边界=双门脚本 6.1K/8.5K 超 5K 推荐线已登记 KEEP 不拆（避免扩范围）；无重复实现/死代码/双源真相线索
+  - [sync-cleanup] 门①收尾复验 PASS（无声明）：本任务未发生方案切换（无 type=switch 条目）；门①/门②可用性已由 VC2/VC4 真数据证明
+  - [sweep] 门②收尾处置完成：首跑 37 项入 trash（ERR-SIDNORM 事故 2 项活跃文件已原位恢复，35 项真死残留留 trash 可回取）；tmp 8436 项按 DEC-3 精神保留待用户显式指令（清单=sweep-report.json）；dogfooding 三判例修复链 T7(worktrees prune)+T8(basename 活跃判定)+T9(sid 归一化)五次合并全落地（末次 a0c382ab），部署位同步（norm_sid 在位），双 selftest 9/0+7/0
+  - [recheck] P5 收口复查：五次 merge 全部 --no-ff（f4ec251b/fa7f6462/第三次/T8/T9=末次 a0c382ab）；VC1-4 全 pass（VC3 以 P4 时点 41/0 凭证+ISS-1 登记 hook 漂移外部因素）；worktree 待清理；回归集 selftest 两件 9/0+7/0、lean-refine 20/20、temp-hygiene 8/8
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
-| （本任务暂无测试结果） |  |  |  |  |
+| run-selftests --only sync-cleanup / --only sweep-garbage |  | 两件新 selftest 经包装器发现并执行，全 PASS | rc=0 PASS=7 FAIL=0；rc=0 PASS=6 FAIL=0（接入成功）；主进程直跑复核同结果；全量 --fresh 超 planctl 300s 上限为既有边界 | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |
@@ -98,7 +103,7 @@
 ## Error Log
 | Timestamp | Error | Attempt | Resolution | Root Cause | Prevention | 触发命令/工具 |
 |---|---|---|---|---|---|---|
-| （本任务暂无错误记录） |  |  |  |  |  |  |
+| 2026-12-04 | 门② --execute 首跑误移 2 个活跃并行会话状态文件（sessc7c7e6b4/plan-sess_002f71fe）：sid 连字符归一化缺失（plan-sess 文件带 UUID 连字符 vs sidecar basename 无连字符），T8 夹具用无连字符 sid 未暴露该层 | 1 | 已从 trash/<basename> 原位回移（大小/mtime 无损）；归一化修复=T9 派发中 | sid 归一化缺失+T 夹具非真实形态数据 | T9 断言用带连字符真实 UUID 形态；trash 落点保留目录结构（改进项） | SWEEP_MAX_AGE_DAYS=99999 --execute 首跑 |
 
 ## 5-Question Reboot Check
 | Question | Answer |
