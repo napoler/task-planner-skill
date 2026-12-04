@@ -223,4 +223,14 @@
 - **128.3 一致性门（P0）**：`scripts/spec-contract.py check` 四项（JSON 自洽 / SKILL.md 嵌入段 sha 锚 / install-stub.sh SPEC_BLOCK sha 锚+3 拼装引用 / enforced_by 逐锚 probe 在位）；bash 薄封装 `scripts/check-spec-contract.sh` 挂 attest/check-complete 链；守护=`scripts/selftest-format-contract.sh`（含 SU1 负例回放与 tamper 自证）。判据命令：`bash skills/task-planner/scripts/check-spec-contract.sh` rc=0 输出 4/4 + selftest 全 PASS。
 - **128.4 tier 分层（P1）**：tier=hard（拒锁级，渲染进加载面区块）/ advisory（提示级，`spec-contract.py list` 查看）；加载面只渲染 hard 档（保加载预算），advisory 契约同样须 JSON 登记与门锚。
 - **128.5 通用性（P0）**：契约条目=开放清单，条目按项目侧门脚本与条款锚声明（机制零写死单一契约，换项目/换技能成立）；JSON 只登记既有门行为、不改任何门 fail-closed 语义；部署位形态实测（薄壳/全量三态中至少薄壳实测）。判据命令：`grep -c '"tier"' skills/task-planner/spec/format-contracts.json` ≥11 且 hard/advisory 两档齐。
-- **128.6 增补记录**：2026-12-05 task-format-contract-spec-20261205（用户裁决三诉求：ID 统一 / py+json / 加载初期内联）；判别性验证=SU1 负例回放（`| SU1 |` 行不被门正则识别→违规、`| S1 |` 识别通过）+ tamper 嵌入段 check FAIL 自证 + sync 幂等回放。
+- **128.6 增补记录**：2026-12-05 task-format-contract-spec-20261205（用户裁决三诉求：ID 统一 / py+json / 加载初期内联）；判别性验证=SU1 负例回放（`| SU1 |` 行不被门正则识别→违规、`| S1 |` 识别全部触发）+ tamper 嵌入段 check FAIL 自证 + sync 幂等回放。
+
+#### Rule 129 git-baseline 簿记出口与 monotonic 权威源判定（Ledger Dispose，P0, 2026-12-05 task-gitbaseline-ledger-20261205；治理目标：根治「dispose 四态对执行期合法登记无出口——planctl 权威源簿记与 hook 快照在 diff --final 恒 unresolved，mini 档多轮登记后收尾形式不可达 PASS」；F9 判例=task-format-contract-spec-20261205 活体）
+
+**建制**：F9 判例暴露 dispose 四态（retained/authorized/restored/fixed+volatile 窄口）对两类机器产物无出口：①planctl 权威源 `plan-state.json` 执行期登记（add/set 后的条目追加/字段更新）②hook 快照 `.compact-recovery.md`。retained 双条件死锁（evidence 须同时命中当前文件且含被删原文——被替换行不可能两全）、authorized 需 anchor-auth 固化双段证据、volatile 白名单不含权威源。本条=对称补齐 S29/I9 四视图豁免的残留面，防倒退语义零削弱。
+
+- **129.1 hook 快照自动豁免（P0）**：`.compact-recovery.md` 纳入 `is_render_derived_auto_exempt` basename 白名单（hook 每 PreToolUse 更新=机器自动产物，与 render 四视图同性质；路径归属/scope 判别逻辑全复用）。判据命令：`grep -n '.compact-recovery.md' skills/task-planner/scripts/git-baseline.sh` 命中 auto_exempt case。
+- **129.2 权威源 monotonic 自动判定（P0）**：`disposal_valid_for` 对 plan-state.json 特判——baseline blob vs 当前 jq 差集（递归收集带 id 对象+顶层键，`ledger_deleted_ids`）为空（纯新增/字段更新）→ 自动放行免 dispose；检测到删除 → 落入 dispose 重放，须**新态 `ledger`**（`--state ledger --evidence "id1,id2"`）双向校验：①点名 id 须真在差集内（防伪点名）②差集须被全覆盖（防漏点名绕过）；ledger 仅适用 plan-state.json，其余文件用既有四态。判据命令：`grep -n 'ledger_deleted_ids\|state_arg in retained|.*ledger' skills/task-planner/scripts/git-baseline.sh`。
+- **129.3 防倒退语义零削弱（P0）**：diff --final 恒对 baseline 比对不变；mustkeep/越界文件/存量锚机制不变；scope 内文件不豁免；mustkeep_lost 时 ledger 点名不豁免 mustkeep 约束。通用面：换项目成立（任何 planctl 型 JSON 权威源的簿记防倒退通用规则=「条目只增不改 id 不删；删除须点名真删过」）。
+- **129.4 判例回放（P0）**：守护=`scripts/selftest-gitbaseline-ledger.sh`（monotonic 自动放行正例/ledger 正例/伪点名/漏点名/域外文件/空 dispose 六负例+`.compact-recovery.md` 豁免锚+jq -r raw 输出锚）；判例数据=task-format-contract-spec-20261205 真实 plan-state.json（+542/-17 纯增改场景）。
+- **129.5 增补记录**：2026-12-05 task-gitbaseline-ledger-20261205（用户裁决「1,2」确认 F9 修复+卫星契约扩展两线推进）；判别性验证=真实判例回放（unresolved 2→0，除任务自身交付面）+ 六负例自证 + 既有 selftest-git-baseline 回归。

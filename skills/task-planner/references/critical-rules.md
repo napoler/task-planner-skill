@@ -1,4 +1,4 @@
-# Critical Rules 核心域索引（Rules 1-128）
+# Critical Rules 核心域索引（Rules 1-129）
 
 > 触发：需要定位核心规则全文时；关键词：critical-rules 规则索引
 > 本文件为索引（S92 拆分）；机器读取见 `scripts/rules-lookup.sh path critical-rules` 与 `references/critical-rules-part*.md` 分卷集合。
@@ -58,4 +58,5 @@
 - Rule 126 思考型工作委派与子代理技能调用（P0, 2026-12-03 task-analysis-delegation-20261203；目标：根因/方案/调研/提案/审查默认派子代理，主进程只收 ≤10 行摘要+≥1 证据锚；Read-escort 伴飞为默认、Skill() 仅实测确认时允许；brainstorming headless 契约=方法学生效但交互动作跳过、审批上移父进程；[analysis-delegation:PASS|N/A]+analysis-delegation.json 登记；机制=references/analysis-delegation.md 类别→技能注册表 + Rule 59.2/59.3/21.6.5 互认，零新 config 键）
 - Rule 127 收尾同步清理（Sync Cleanup，P0, 2026-12-04 task-posttask-cleanup-20261204；目标：方案切换残留执行期当轮处置+收尾期兜底复验，任务垃圾盘点清单可审查；机制=skills/sync-cleanup 四件套 + changes 段 type=switch 声明 + check-complete SYNC-CLEANUP GATE + 模板「同步」行 + 双 selftest；判废只 mv trash/，零新 config 键；mini/L0-lite warn 照跑）
 - Rule 128 格式契约权威源与加载面内联（Format Contract Spec，P0, 2026-12-05 task-format-contract-spec-20261205；目标：根治「门强制格式契约只在门正则里、模型加载技能时不可见→写出 SU1 变体被拒锁返工」；机制=spec/format-contracts.json 唯一权威源 + spec-contract.py sync/check（SKILL.md 源+install-stub.sh 薄壳两处 SPEC-INLINE 区段渲染嵌入，sha 锚防漂移）+ check-spec-contract.sh 挂链 + selftest-format-contract.sh SU1 负例回放；tier hard/advisory 分层，零改既有门 fail-closed 语义）
+- Rule 129 git-baseline 簿记出口与 monotonic 权威源判定（Ledger Dispose，P0, 2026-12-05 task-gitbaseline-ledger-20261205；目标：根治「dispose 四态对执行期合法登记无出口——plan-state.json 权威源簿记与 .compact-recovery.md hook 快照在 diff --final 恒 unresolved，mini 档多轮登记后收尾形式不可达 PASS」（F9 判例）；机制=.compact-recovery.md 纳入 render 派生自动豁免 + plan-state.json monotonic 自动判定（jq 差集空=纯增改放行）+ dispose 新态 ledger（删除须点名真删过，双向校验防伪/漏点名）；mustkeep/diff --final 语义零削弱；守护=selftest-gitbaseline-ledger.sh）
 

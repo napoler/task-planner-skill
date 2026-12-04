@@ -552,6 +552,41 @@ validate_disposal() { # validate_disposal <path> <state> <evidence> [mkitems: �
         [ "$found" -eq 1 ] || { DREASON="retained/fixed 证据未包含被删原文（deleted 项）"; return 1; }
       fi
       return 0 ;;
+    ledger)
+      # [2026-12-05 task-gitbaseline-ledger-20261205 F9] 权威源簿记删除放行态（仅 plan-state.json）：
+      # evidence=逗号分隔被删 id/顶层键；双向校验——①每个点名 id 真在 baseline 存在且当前不存在
+      #（防点名未删项洗白）②差集须被 evidence 全覆盖（防漏点名绕过）。mustkeep 机制照常。
+      if [ "$(basename -- "$p")" != "plan-state.json" ]; then
+        DREASON="ledger 态仅适用于 plan-state.json（其他文件用 retained/authorized/restored/fixed）"; return 1
+      fi
+      local delsegs_all want_id cov found3
+      delsegs_all="$(ledger_deleted_ids "$p")" || { DREASON="${DREASON:-ledger 差集校验失败}"; return 1; }
+      [ -n "$delsegs_all" ] || { DREASON="无删除差异，无需 dispose（diff 自动放行）"; return 1; }
+      [ -n "$evidence" ] || { DREASON="ledger 需 --evidence 点名被删 id（逗号分隔）"; return 1; }
+      # ① evidence 逐个点名 → 必须真在差集内
+      local IFS=','
+      read -ra want_ids <<< "$evidence"
+      local IFS=$' \t\n'
+      for want_id in "${want_ids[@]}"; do
+        want_id="$(printf '%s' "$want_id" | tr -d '[:space:]')"
+        [ -n "$want_id" ] || continue
+        case ",$delsegs_all," in *",$want_id,"*) ;; *) DREASON="点名的 id 未真被删除（不在 baseline vs 当前差集）: $want_id"; return 1 ;; esac
+      done
+      # ② 差集逐个 → 必须被 evidence 点名（全覆盖，防漏报绕过）
+      cov=1
+      local IFS=','
+      read -ra all_arr <<< "$delsegs_all"
+      local IFS=$' \t\n'
+      for want_id in "${all_arr[@]}"; do
+        found3=0
+        for seg in "${want_ids[@]}"; do
+          seg="$(printf '%s' "$seg" | tr -d '[:space:]')"
+          [ "$seg" = "$want_id" ] && { found3=1; break; }
+        done
+        [ "$found3" -eq 1 ] || { DREASON="差集存在未被点名的删除项: $want_id"; cov=0; break; }
+      done
+      [ "$cov" -eq 1 ] || return 1
+      return 0 ;;
     authorized)
       local IFS='|'
       local -a parts=()
@@ -1054,10 +1089,41 @@ oos_head_clean() { # <path> — 范围外文件是否被 HEAD 跟踪且相对当
 # Scope: 仅 diff 侧车判定使用；MUSTKEEP / 越界文件 / 存量脏文件与 dispose 子命令逻辑不变。
 #       显式 scope（--scope 或 plan-state.config.scope_files）内的变更属任务交付面，不得豁免；
 #       此处不采用 in_scope() 的 plans/ 内置 OOS 豁免，否则 plans/ 下计划簿记将永远无法豁免。
+# ─────────────────────────── plan-state.json 权威源 monotonic 校验（F9） ───────────────────────────
+# [2026-12-05 task-gitbaseline-ledger-20261205] What: 对比 baseline blob 与当前 plan-state.json，
+#   返回「被删除的条目 id / 顶层键」逗号分隔列表（空串=无删除，纯新增/字段更新）。
+# Why: planctl 权威源的执行期登记（add/set）是合法簿记，但旧 dispose 四态对它无出口（retained 双条件
+#   死锁、authorized 需 anchor-auth 双段、volatile 白名单不含权威源）→ mini 档多轮登记后 diff --final
+#   形式不可达 PASS（F9 判例=task-format-contract-spec-20261205 unresolved=2 活体）。
+#   monotonic 原则=条目只增不改 id 不删：新增/更新自动放行；删除必须经 dispose ledger 显式点名真删过
+#   （防「删必保项后洗白」——mustkeep 机制不受影响，防倒退语义零削弱）。
+ledger_deleted_ids() { # ledger_deleted_ids <relpath> → stdout 差集（逗号分隔，空=无删除）；rc!=0=校验环境失败
+  local p="$1" sha tmpb tmpc out rc=0
+  sha="$(sc_get '.baseline_sha // ""')"
+  [ -n "$sha" ] || { DREASON="无基线 sha"; return 1; }
+  git -C "$repo" cat-file -e "${sha}:${p}" 2>/dev/null || { DREASON="基线中无此路径: $p"; return 1; }
+  tmpb="$(mktemp "${TMPDIR:-/tmp}/gb-base.XXXXXX")" || die 2 "mktemp 失败"
+  tmpc="$(mktemp "${TMPDIR:-/tmp}/gb-cur.XXXXXX")" || die 2 "mktemp 失败"
+  git -C "$repo" show "${sha}:${p}" > "$tmpb" 2>/dev/null
+  if ! cp -- "${repo}/${p}" "$tmpc" 2>/dev/null; then
+    rm -f "$tmpb" "$tmpc"; DREASON="当前文件不可读: $p"; return 1
+  fi
+  out="$(jq -rn --slurpfile b "$tmpb" --slurpfile c "$tmpc" '
+    def allids: [.. | objects | select(has("id")) | (.id | tostring)] | unique;
+    (($b[0] | allids) - ($c[0] | allids))
+    + (($b[0] | keys) - ($c[0] | keys))
+    | join(",")' 2>/dev/null)" || rc=1
+  rm -f "$tmpb" "$tmpc"
+  [ "$rc" -eq 0 ] || { DREASON="monotonic jq 校验失败（JSON 损坏?）: $p"; return 1; }
+  printf '%s' "$out"
+}
+
 is_render_derived_auto_exempt() {
   local p="$1" base rel_plan s
   base="$(basename -- "$p")"
-  case "$base" in task_plan.md|progress.md|findings.md|verification.md) ;; *) return 1 ;; esac
+  # [2026-12-05 task-gitbaseline-ledger-20261205 F9] 纳入 .compact-recovery.md（hook 每次 PreToolUse
+  # 更新的恢复快照=机器自动产物，与 render 视图同性质；同族死结 S29/I9 的残留面补齐）
+  case "$base" in task_plan.md|progress.md|findings.md|verification.md|.compact-recovery.md) ;; *) return 1 ;; esac
   case "$plan_dir" in
     "$repo") rel_plan="" ;;
     "$repo"/*) rel_plan="${plan_dir#"$repo"/}" ;;
@@ -1078,6 +1144,14 @@ disposal_valid_for() { # 按 dispose 同规则重放 sidecar 中该 path 的每�
   # [2026-12-02 task-tpi-p0-fixes; 2026-12-03 S29/I9] 机械 render 派生视图自动豁免（路径判定 + scope 判别）
   if is_render_derived_auto_exempt "$p"; then
     return 0
+  fi
+  # [2026-12-05 task-gitbaseline-ledger-20261205 F9] plan-state.json 权威源簿记 monotonic 自动判定：
+  # 纯新增/字段更新（无既有条目/顶层键删除）→ 直接放行（合法登记无需人工 dispose）；
+  # 检测到删除 → 落入下方 dispose 记录重放（须 ledger 态显式点名真删过的 id）。
+  if [ "$(basename -- "$p")" = "plan-state.json" ]; then
+    if [ -z "$(ledger_deleted_ids "$p")" ]; then
+      return 0
+    fi
   fi
   cnt="$(jq -r '.disposal|length' "$sidecar" 2>/dev/null || printf '0')"
   while [ "$i" -lt "$cnt" ]; do
@@ -1480,7 +1554,7 @@ cmd_manifest() {
 cmd_dispose() {
   require_sidecar_repo
   [ -n "$state_arg" ] || die 1 "dispose 需 --state"
-  case "$state_arg" in retained|authorized|restored|fixed|volatile) ;; *) die 1 "非法 --state: $state_arg" ;; esac
+  case "$state_arg" in retained|authorized|restored|fixed|volatile|ledger) ;; *) die 1 "非法 --state: $state_arg" ;; esac
   [ -n "$evidence_arg" ] || die 1 "dispose 需 --evidence"
   [ "${#RESTORE_FILES[@]}" -gt 0 ] || die 1 "dispose 需 --file"
   local p
