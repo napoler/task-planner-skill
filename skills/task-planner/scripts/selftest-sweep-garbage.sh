@@ -2,7 +2,8 @@
 # selftest-sweep-garbage.sh — sweep-garbage.sh 行为级回归（task-posttask-cleanup-20261204）
 # What: T1 dry-run 不动文件+合法报告 / T2 受管判废 mv trash 且内容保留 / T3 tmp 超龄 rm 非超龄保留
 #       / T4 会话 sidecar 残留与活跃 sid 判别 / T5 wt 分支仅 hint 不入 items / T6 summary 与 items 一致
-#       / T7 tmp/worktrees/** 扫描 prune 不入 items（dogfooding 判例 task-posttask-cleanup-20261204）。
+#       / T7 tmp/worktrees/** 扫描 prune 不入 items（dogfooding 判例 task-posttask-cleanup-20261204）
+#       / T8 .active_plan_side basename 活跃 sid 受保护、死 sid 移 trash（dogfooding 判例②）。
 # Why:  门②一旦误删受管文件或把提示当判废即造成不可逆损害；必须用真实夹具锁死处置边界。
 # 风格: 沿用 selftest-temp-hygiene.sh（mktemp -d + T# 断言 + PASS/FAIL 汇总），纯 shell。
 set -u
@@ -90,7 +91,8 @@ run_sweep() { run env -u SYNC_CLEANUP_ENFORCE bash "$CHECK" --plan-dir "$1/plans
   mkdir -p "$B/repo/plans/.content-drift" "$B/repo/plans/.plan_required_side"
   printf 'stale\n' > "$B/repo/plans/.content-drift/sessSTALE.state"
   printf 'live\n' > "$B/repo/plans/.content-drift/sessLIVE.state"
-  printf 'active sid sessLIVE\n' > "$B/repo/plans/.plan_required_side/p.plan_required"
+  # 2026-12-04 task-posttask-cleanup-20261204：活跃判定改为 marker basename=sid，夹具同步（旧内容编码不再生效）。
+  : > "$B/repo/plans/.plan_required_side/sessLIVE.plan_required"
   run_sweep "$B/repo"
   R="$B/repo/plans/p1/sweep-report.json"
   if [ "$RC" -eq 0 ] && grep -qF 'session_state_residue' "$R" \
@@ -156,6 +158,35 @@ run_sweep() { run env -u SYNC_CLEANUP_ENFORCE bash "$CHECK" --plan-dir "$1/plans
   else
     OUT="$items"
     bad "T7 worktree 内产物应 prune 且 dry-run 不动文件 (rc=$RC)"
+  fi
+}
+
+# T8：.active_plan_side/<sid>.active_plan 的 basename 即活跃 sid；死 sid 判废移 trash，活跃 sid 原地保留。
+# 2026-12-04 task-posttask-cleanup-20261204（dogfooding 判例②）：旧逻辑 [ -f ] 跳过目录 + grep 空文件内容，
+# 并行活跃会话状态被误列为死残留并在 --execute 时误移，故用真实空指针夹具锁死活跃保护与处置边界。
+{
+  B="$(mk t8)"
+  mkdir -p "$B/repo/plans/.content-drift" "$B/repo/plans/.active_plan_side"
+  printf 'dead\n' > "$B/repo/plans/.content-drift/sessDEAD1.state"
+  printf 'live\n' > "$B/repo/plans/.content-drift/sessLIVE1.state"
+  touch -d '10 days ago' "$B/repo/plans/.content-drift/sessDEAD1.state"
+  : > "$B/repo/plans/.active_plan_side/sessLIVE1.active_plan"
+  run_sweep "$B/repo"
+  R="$B/repo/plans/p1/sweep-report.json"
+  items="$(awk '/"items"/,/"hints"/' "$R" 2>/dev/null || true)"
+  dry_rc="$RC"
+  run_sweep "$B/repo" "--execute"
+  if [ "$dry_rc" -eq 0 ] && [ "$RC" -eq 0 ] \
+     && printf '%s\n' "$items" | grep -qF 'sessDEAD1.state' \
+     && ! printf '%s\n' "$items" | grep -qF 'sessLIVE1.state' \
+     && [ -f "$B/repo/trash/sessDEAD1.state" ] \
+     && [ ! -e "$B/repo/plans/.content-drift/sessDEAD1.state" ] \
+     && [ -f "$B/repo/plans/.content-drift/sessLIVE1.state" ] \
+     && [ ! -e "$B/repo/trash/sessLIVE1.state" ]; then
+    ok "T8 活跃 sid 受保护、死 sid 移 trash（dry-run+execute）"
+  else
+    OUT="$items"
+    bad "T8 basename 活跃判定应保护 sessLIVE1 并移 sessDEAD1 (rc=$dry_rc/$RC)"
   fi
 }
 
