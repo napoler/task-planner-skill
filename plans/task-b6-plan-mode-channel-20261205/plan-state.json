@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-04T18:53:11Z",
-  "updated_at": "2026-12-04T19:14:35Z",
+  "updated_at": "2026-12-04T19:21:24Z",
   "requirements": [
     {
       "id": "R1",
@@ -23,6 +23,12 @@
     {
       "id": "F1",
       "text": "复现证据：case-plan-mode{,-exit} 用 [plan-mode:approved]/[plan-mode:ExitPlanMode] artifact=... 时 sync-todos --check lock 报 B6 missing（missing=8），planctl B6=(False)；brainstorming 对照 missing=7、B6=True。修复后两者 B6=True、missing=7；全证据夹具 --check final rc=0，去掉 marker 后 missing=1 且仅 B6。",
+      "source": "",
+      "tags": []
+    },
+    {
+      "id": "F2",
+      "text": "修复后验证：master + 五个部署位一致；sync-todos --check final tmp/b6-final-gate rc=0（plan-mode:approved + artifact）；去掉 marker 后 missing=1 且仅 B6，证明 B6 是唯一阻断；planctl _builtin_evidence_status B6=True；selftest-todo-plan-integration 52 PASS/0 FAIL（含 plan-mode 正例、ExitPlanMode token、裸标记反例）；verify.sh 41 pass/0 fail。pre-existing 失败 selftest-execution-stability T11a/T13b 在 master 部署位同样 FAIL，与本任务无关。",
       "source": "",
       "tags": []
     }
@@ -1950,7 +1956,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B6「SP/OS 实际激活（具体步骤）」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py add --section decisions --item '{\"id\":\"D-ENG\",\"text\":\"[sp-activate:brainstorming] artifact=<产物路径>\"}' --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-b6-plan-mode-channel-20261205/plans/task-b6-plan-mode-channel-20261205",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B8「worktree核验或EXEMPT声明」；命令：test -f /mnt/data/dev/task-planner-skill/plans/task-b6-plan-mode-channel-20261205/.git-baseline.json -o \"$(python3 -c \\\"import json;print(json.load(open('/mnt/data/dev/task-planner-skill/plans/task-b6-plan-mode-channel-20261205/plan-state.json')).get('isolation',{}).get('merge_back',''))\\\")\" = \"EXEMPT\"",
   "scope_boundary": {
     "enabled": true,
     "include": [
