@@ -9,6 +9,22 @@ model: opus
 ---
 
 **[P0]** 禁止跨项目污染 · 禁止虚构 · 修改前必须 Read 并展示 diff · 技能文件修改需逐项授权。发现缺失=STOP 报告，禁止补全。
+
+<!-- SPEC-INLINE:BEGIN v=2 sha=177d76 generated=spec-contract.py -->
+### 加载期固定格式契约（P0 — 与机器门同源；写计划前必读）
+
+| 契约 | 格式要求 | 正例 | 反例（写出即 attest 拒锁返工） |
+|---|---|---|---|
+| task_plan.md 派发型 Phase S-unit 表数据行 | 行首必须为 \| S<纯数字> \|（S 后紧跟纯数字，禁字母前缀/后缀/连字符） | `\| S1 \| 实施 \| code-assistant(haiku-1) \| a.py \| PASS \| 10min \| 1f/60l/10min \| 9列含粒度三值 \| pending \|` | `\| SU1 \|` `\| S-1 \|` `\| S1a \|` |
+| S-unit 表头行 | 表头行以 \| ID \| 开头且整行含「执行体」字样，缺任一不计为有效表头 | `\| ID \| 目标 \| 输入 \| 执行体 \| 验收 \| 时长 \| 粒度 \| 风险 \| 状态 \|` | `\| ID \| 目标 \| 输入 \| （整行无执行体字样） \|` |
+| S-unit 数据行执行体列（第 4 列） | 执行体列非空且不能写 -（继承或具体类型） | `code-assistant(haiku-1)` | `（空）` `-` |
+| S-unit 数据行粒度三值列（第 8 列） | JSON 原生计划必填实值 Nf/Nl/Nmin，且 ≤2f/≤100l/≤15min；超限须行内「例外登记」放行 | `1f/60l/10min` | `（空，JSON 原生计划=拒锁）` `2h（格式不可解析）` `3f/60l/10min（超 2f 上限无例外登记）` |
+| task_plan.md 🎯 Goal 单元表区块 | standard/full 档必须有 🎯 Goal 单元表区块；表头行含 goal-id 且六列关键词齐（goal-id/任务名/目标/完整验证方式/对应 S-unit/状态） | `## 🎯 Goal 单元表\n\| goal-id \| 任务名 \| 目标 \| 完整验证方式 \| 对应 S-unit \| 状态 \|` | `（standard 档缺整个区块）` `表头缺「完整验证方式」列关键词` |
+| Goal 单元表数据行 goal-id 列 | goal-id 匹配 ^G([0-9]+)$ 且从 G1 起连续，禁 GU1/G-1/G1a | `G1` | `GU1` `G-1` `G2（跳号）` |
+| Goal 单元表「完整验证方式」列（第 5 列） | 非空/非 - / 非 <占位符> / 禁含「检查没问题」类无据表述 | `bash scripts/check-spec-contract.sh → rc=0 且输出 4/4` | `（空）` `<TBD>` `检查没问题` |
+
+反例即门拒锁判例（如 SU1 不被门正则识别→数据行 0→拒锁）；提示级（不阻断）契约用 `python3 scripts/spec-contract.py list` 查看。权威源 `spec/format-contracts.json`，本区块由其渲染（sync 写入），禁手工编辑本区段。
+<!-- SPEC-INLINE:END -->
 **完成总结（S58）**：交付前输出四字段中文总结——已完成事项 / 产出文件清单 / 遗留问题 / 下一步建议（≥2 条）；字段名逐字使用，禁用「应该没问题/已成功」等模糊语。
 
 ## TOP0 编码行为六原则（排序优先于一切其它规则）
@@ -55,8 +71,8 @@ model: opus
 | authority-ledger | 用户一手授权/禁令/裁决收录与检索（Rule 80.9-80.13） | `../authority-ledger/SKILL.md` |
 
 ## Critical Rules 指针（核心域）
-<!-- 纪元锚 1-126 宽容；Rule 126 落地后纪元字面同步 -->
-Rules 1-126 全集索引：核心 30 条（全文见 `references/critical-rules-partNN.md`；`critical-rules.md` 为索引）；其余 96 条已按域迁至上表 12 卫星（含 Rule 103 双轮索引核查与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a <!-- 2026-12-04 alignment-fix 对齐实态：核心 27→30 条（索引实列 30），其余 99→96（126-30） -->
+<!-- 纪元锚 1-128 宽容；Rule 128 落地后纪元字面同步 -->
+Rules 1-128 全集索引：核心 30 条（全文见 `references/critical-rules-partNN.md`；`critical-rules.md` 为索引）；其余 98 条已按域迁至上表 12 卫星（含 Rule 103 双轮索引核查与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a <!-- 2026-12-05 task-format-contract-spec-20261205 对齐实态：纪元 126→128（Rule 127/128 落地），其余 96→98（128-30） -->
 - **Rule 26 质量优先于速度**：6 类降质可观察触发+确定性惩罚（回炉→PARTIAL→BLOCKED），伪造证据无豁免
 - **Rule 51 需求覆盖与完成声称**：逐字锚+R→VC；未测试禁声称完成；51.14 档位自证
 - **Rule 62 四文件罗盘数据流转**：读写契约不可收窄+调研双落盘+kb 门控
@@ -89,11 +105,11 @@ Rules 1-126 全集索引：核心 30 条（全文见 `references/critical-rules-
 
 | 文档 | 触发 |
 |------|------|
-| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-126 全集索引；其余 96 条归 12 卫星） | 触发：查规则时 |
+| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-128 全集索引；其余 98 条归 12 卫星） | 触发：查规则时 |
 | `references/plan-workflow-details.md`（分卷索引；机器全文=`scripts/rules-lookup.sh path plan-workflow-details`） | 触发：查工作流 |
 | `completion-gate.md`、`goal-gate.md`、`todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：done/VC/Todo/Spec 时 |
 | `methodology.md`、`review-prohibitions.md`、`review-report-template.md`、`skill-step-baseline.md` | 触发：解构/审查/报告时 |
 | `longform-continuity-methodology.md` | 触发：长篇连续性时 |
-| `references/critical-rules-part01.md`…`critical-rules-part05.md`（实际覆盖：part01 1,2,3,5,19,20,26；part02 51,62,66；part03 80-83；part04 109,111-113；part05 115-126；权威索引见 `critical-rules.md`） | 触发：查规则分卷时 |
+| `references/critical-rules-part01.md`…`critical-rules-part05.md`（实际覆盖：part01 1,2,3,5,19,20,26；part02 51,62,66；part03 80-83；part04 109,111-113；part05 115-128；权威索引见 `critical-rules.md`） | 触发：查规则分卷时 |
 | `references/plan-workflow-part01.md`、`plan-workflow-part02.md`、`plan-workflow-part03.md`、`plan-workflow-part04.md` | 触发：查工作流分卷时 |
 | `references/plan-workflow-part04.md` §python-json-exec（执行期 JSON+Python 默认） | 触发：重复/结构化数据操作、批量文章 JSON、固定检查脚本、高频包选型时 |

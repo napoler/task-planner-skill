@@ -213,3 +213,14 @@
 - **127.6 证据登记（P0）**：progress 写 `[sync-cleanup]`/`[sweep]` 行（PASS/FAIL/清单路径）；纯文档或只读任务登记 `SKIP:<理由>`，禁口头跳过。What=证据行+SKIP 显式；Why=「做了没有」须可机器对账（Rule 54/80）。
 - **127.7 衔接与通用性（P0）**：复用既有 changes 七字段（零 schema 变更）、收尾清理表「同步」行、check-complete 门链与 Rule 100.6 trash；机制载体=`skills/sync-cleanup/`（SKILL.md + references/protocol.md + 双门脚本 + `examples/sync-cleanup-demo/review.md`），守护=`selftest-sync-cleanup.sh` + `selftest-sweep-garbage.sh`。换项目成立（关键词/阈值/路径皆项目侧声明）；零新 config 键。
 - **127.8 增补记录**：2026-12-04 task-posttask-cleanup-20261204（DEC-1~5 用户裁决：卫星 skill 形态 / changes 显式声明 / 判废 mv trash / 豁免收窄 / 命名 sync-cleanup）；判别性验证=本仓真实旧口径残留回放（门①真实命中→登记 keep 后 PASS）+ C1–C8 审查命令。
+
+#### Rule 128 格式契约权威源与加载面内联（Format Contract Spec，P0, 2026-12-05 task-format-contract-spec-20261205；治理目标：根治「机器门强制格式契约只存在于门脚本正则与维护注记，模型加载技能时不可见→凭直觉写出变体（如 SU1）→被门拒锁返工一轮」）
+
+**建制（为什么有这条）**：用户 2026-12-05 判例（S-unit 行写 SU1 被门拒，改 S1 才过）指出三缺陷——①最基本的 ID 契约混乱不可见（只在 bash/awk 正则与 selftest 注记里）②契约数据未按 py+json 承载 ③核心规范未在 skill 加载初期引入（references 全惰性加载且此类内容无触发时机）。本条把「门强制的格式契约」制度化为：JSON 唯一权威源 + 加载面内联渲染 + 三方 sha 锚同源门 + selftest 四点同步。
+
+- **128.1 权威源（P0）**：`spec/format-contracts.json` = 格式契约唯一权威源；条目字段 id / tier(hard|advisory) / scope / id_format / requirement / pattern / pattern_probe / good / bad / enforced_by（"path:line#probe" 形态，# 后=该锚行字面量证据）/ rule_anchor / lesson；新增格式契约 = JSON 登记+门消费+加载面内联+selftest 四点同步，缺一即未完成。判据命令：`python3 -m json.tool skills/task-planner/spec/format-contracts.json >/dev/null` + `python3 skills/task-planner/scripts/spec-contract.py list` 输出契约条目。
+- **128.2 加载面内联（P0）**：源 `SKILL.md` 与 `lib/install-stub.sh` SPEC_BLOCK（薄壳生成模板，3 处 heredoc 拼装引用）由 `scripts/spec-contract.py sync` 从 JSON 渲染写入 `<!-- SPEC-INLINE:BEGIN/END -->` 区段，位于正文最前部（加载初期可见，SKILL.md 内 ≤60 行处）；禁手工编辑嵌入区段，改动只走「改 JSON → sync → check 全绿」链。判据命令：`grep -n 'SPEC-INLINE:BEGIN' skills/task-planner/SKILL.md`（行号 ≤60）+ `grep -c '^\${SPEC_BLOCK}$' skills/task-planner/lib/install-stub.sh` = 3。
+- **128.3 一致性门（P0）**：`scripts/spec-contract.py check` 四项（JSON 自洽 / SKILL.md 嵌入段 sha 锚 / install-stub.sh SPEC_BLOCK sha 锚+3 拼装引用 / enforced_by 逐锚 probe 在位）；bash 薄封装 `scripts/check-spec-contract.sh` 挂 attest/check-complete 链；守护=`scripts/selftest-format-contract.sh`（含 SU1 负例回放与 tamper 自证）。判据命令：`bash skills/task-planner/scripts/check-spec-contract.sh` rc=0 输出 4/4 + selftest 全 PASS。
+- **128.4 tier 分层（P1）**：tier=hard（拒锁级，渲染进加载面区块）/ advisory（提示级，`spec-contract.py list` 查看）；加载面只渲染 hard 档（保加载预算），advisory 契约同样须 JSON 登记与门锚。
+- **128.5 通用性（P0）**：契约条目=开放清单，条目按项目侧门脚本与条款锚声明（机制零写死单一契约，换项目/换技能成立）；JSON 只登记既有门行为、不改任何门 fail-closed 语义；部署位形态实测（薄壳/全量三态中至少薄壳实测）。判据命令：`grep -c '"tier"' skills/task-planner/spec/format-contracts.json` ≥11 且 hard/advisory 两档齐。
+- **128.6 增补记录**：2026-12-05 task-format-contract-spec-20261205（用户裁决三诉求：ID 统一 / py+json / 加载初期内联）；判别性验证=SU1 负例回放（`| SU1 |` 行不被门正则识别→违规、`| S1 |` 识别通过）+ tamper 嵌入段 check FAIL 自证 + sync 幂等回放。

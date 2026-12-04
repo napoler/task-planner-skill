@@ -1,0 +1,222 @@
+{
+  "schema_version": 1,
+  "version": 2,
+  "description": "格式契约唯一权威源：机器门(bash/awk 正则)、加载面(SKILL.md 源入口内联区块)、薄壳生成模板(lib/install-stub.sh SPEC_BLOCK)三方同源。修改流程：改本文件 → python3 scripts/spec-contract.py sync → check 全绿。tier=hard(拒锁级,渲染进加载面)/advisory(提示级,list 查看)。新增格式契约=JSON 登记+门消费+加载面内联+selftest 四点同步。",
+  "contracts": [
+    {
+      "id": "s-unit-row",
+      "tier": "hard",
+      "scope": "task_plan.md 派发型 Phase S-unit 表数据行",
+      "id_format": "S<纯数字>",
+      "requirement": "行首必须为 | S<纯数字> |（S 后紧跟纯数字，禁字母前缀/后缀/连字符）",
+      "pattern": "^\\|[[:space:]]*S[0-9]+[[:space:]]*\\|",
+      "pattern_probe": "S[0-9]+",
+      "good": "| S1 | 实施 | code-assistant(haiku-1) | a.py | PASS | 10min | 1f/60l/10min | 9列含粒度三值 | pending |",
+      "bad": [
+        "| SU1 |",
+        "| S-1 |",
+        "| S1a |"
+      ],
+      "enforced_by": [
+        "scripts/check-plan-dispatch.sh:269#S([0-9]+)",
+        "scripts/check-spec-baseline.sh:325#S[0-9]+",
+        "scripts/check-dispatch.sh:505#S[0-9]+"
+      ],
+      "rule_anchor": "task-dispatch Rule 22.6/25.1",
+      "lesson": "task-v076 attest 拒锁教训（selftest-conclusion-discipline.sh:23 注记）；2026-12-05 用户判例 SU1→改 S1"
+    },
+    {
+      "id": "s-unit-table-header",
+      "tier": "hard",
+      "scope": "S-unit 表头行",
+      "id_format": "| ID | …（整行含「执行体」字样）",
+      "requirement": "表头行以 | ID | 开头且整行含「执行体」字样，缺任一不计为有效表头",
+      "pattern": "\"| ID |\"* 前缀 + 含\"执行体\"子串",
+      "pattern_probe": "执行体",
+      "good": "| ID | 目标 | 输入 | 执行体 | 验收 | 时长 | 粒度 | 风险 | 状态 |",
+      "bad": [
+        "| ID | 目标 | 输入 | （整行无执行体字样） |"
+      ],
+      "enforced_by": [
+        "scripts/check-plan-dispatch.sh:264#| ID |",
+        "scripts/check-plan-dispatch.sh:265#执行体"
+      ],
+      "rule_anchor": "Rule 22.6 S-unit 派发单元表契约",
+      "lesson": "表头缺执行体列字样→不计为有效表头→派发型 Phase 被判缺表拒锁"
+    },
+    {
+      "id": "s-unit-executor-column",
+      "tier": "hard",
+      "scope": "S-unit 数据行执行体列（第 4 列）",
+      "id_format": "非空且非 -",
+      "requirement": "执行体列非空且不能写 -（继承或具体类型）",
+      "pattern": "awk -F'|' 第4字段 trim 后非空非 -",
+      "pattern_probe": "执行体为空",
+      "good": "code-assistant(haiku-1)",
+      "bad": [
+        "（空）",
+        "-"
+      ],
+      "enforced_by": [
+        "scripts/check-plan-dispatch.sh:275#执行体为空"
+      ],
+      "rule_anchor": "Rule 22.6/25.1 执行体列非空",
+      "lesson": "执行体空=违规拒锁（执行体为空 add_violation 行）"
+    },
+    {
+      "id": "s-unit-granularity-triple",
+      "tier": "hard",
+      "scope": "S-unit 数据行粒度三值列（第 8 列）",
+      "id_format": "Nf/Nl/Nmin",
+      "requirement": "JSON 原生计划必填实值 Nf/Nl/Nmin，且 ≤2f/≤100l/≤15min；超限须行内「例外登记」放行",
+      "pattern": "^([0-9]+)f/([0-9]+)l/([0-9]+)min$",
+      "pattern_probe": "粒度三值",
+      "good": "1f/60l/10min",
+      "bad": [
+        "（空，JSON 原生计划=拒锁）",
+        "2h（格式不可解析）",
+        "3f/60l/10min（超 2f 上限无例外登记）"
+      ],
+      "enforced_by": [
+        "scripts/check-plan-dispatch.sh:310#f/([0-9]+)l/([0-9]+)min$",
+        "scripts/check-plan-dispatch.sh:328#粒度三值格式不可解析"
+      ],
+      "rule_anchor": "Rule 59.1 粒度三值硬门（JSON 原生计划 fail-closed）",
+      "lesson": "粒度超限回炉重拆（本计划 S4/S5 曾被此门拦两次——判例见 plan-state findings）"
+    },
+    {
+      "id": "goal-table-block-header",
+      "tier": "hard",
+      "scope": "task_plan.md 🎯 Goal 单元表区块",
+      "id_format": "区块标题「🎯 Goal 单元表」+ 表头含 goal-id 与六列关键词",
+      "requirement": "standard/full 档必须有 🎯 Goal 单元表区块；表头行含 goal-id 且六列关键词齐（goal-id/任务名/目标/完整验证方式/对应 S-unit/状态）",
+      "pattern": "^##[[:space:]]*🎯[[:space:]]*Goal[[:space:]]*单元表",
+      "pattern_probe": "Goal 单元表",
+      "good": "## 🎯 Goal 单元表\\n| goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |",
+      "bad": [
+        "（standard 档缺整个区块）",
+        "表头缺「完整验证方式」列关键词"
+      ],
+      "enforced_by": [
+        "scripts/check-plan-dispatch.sh:353#Goal 单元表"
+      ],
+      "rule_anchor": "Rule 66.1/66.5 goal 单元固化（mini 豁免仅 WARN）",
+      "lesson": "区块/表头/列缺=Rule 66.5 违规拒锁；mini 档豁免仅 WARN 不拒锁"
+    },
+    {
+      "id": "goal-unit-id",
+      "tier": "hard",
+      "scope": "Goal 单元表数据行 goal-id 列",
+      "id_format": "G<纯数字> 从 G1 连续递增",
+      "requirement": "goal-id 匹配 ^G([0-9]+)$ 且从 G1 起连续，禁 GU1/G-1/G1a",
+      "pattern": "^G([0-9]+)$",
+      "pattern_probe": "G[0-9]+",
+      "good": "G1",
+      "bad": [
+        "GU1",
+        "G-1",
+        "G2（跳号）"
+      ],
+      "enforced_by": [
+        "scripts/check-plan-dispatch.sh:404#G[0-9]+",
+        "scripts/check-plan-dispatch.sh:419#^G([0-9]+)$"
+      ],
+      "rule_anchor": "Rule 66.1 goal-id 纯数字递增",
+      "lesson": "gid 不匹配/不连续=Rule 66.5 违规拒锁"
+    },
+    {
+      "id": "goal-verify-column",
+      "tier": "hard",
+      "scope": "Goal 单元表「完整验证方式」列（第 5 列）",
+      "id_format": "命令+判据 / 路径+关键行 / diff 输出形态",
+      "requirement": "非空/非 - / 非 <占位符> / 禁含「检查没问题」类无据表述",
+      "pattern": "非空且非 < 开头且不含黑名单词",
+      "pattern_probe": "检查没问题",
+      "good": "bash scripts/check-spec-contract.sh → rc=0 且输出 4/4",
+      "bad": [
+        "（空）",
+        "<TBD>",
+        "检查没问题"
+      ],
+      "enforced_by": [
+        "scripts/check-plan-dispatch.sh:434#检查没问题"
+      ],
+      "rule_anchor": "Rule 66.1 完整验证方式三选一必填",
+      "无据表述禁令": "禁「检查没问题」类无据表述",
+      "lesson": "占位符/黑名单词=Rule 66.5 违规拒锁"
+    },
+    {
+      "id": "s-unit-duration-format",
+      "tier": "advisory",
+      "scope": "S-unit 数据行预估时长列（第 7 列）",
+      "id_format": "NNmin",
+      "requirement": "预估时长写法 NNmin（纯数字+min）；不可解析/超 step_max_minutes 打 SKIPPED 提示不阻断",
+      "pattern": "^([0-9]+)min$",
+      "pattern_probe": "min$",
+      "good": "10min",
+      "bad": [
+        "2h",
+        "10 分钟"
+      ],
+      "enforced_by": [
+        "scripts/check-plan-dispatch.sh:287"
+      ],
+      "rule_anchor": "Rule 59.1（提示级：拆分判断归模型）",
+      "lesson": "advisory 提示不阻断；加载面只渲染 hard 档，提示级经 list 查看"
+    },
+    {
+      "id": "s-unit-input-files",
+      "tier": "advisory",
+      "scope": "S-unit 数据行输入列（第 5 列）文件 token 数",
+      "id_format": "≤ step_max_files(默认 2) 个路径 token",
+      "requirement": "输入列后缀类路径 token（.sh/.md/.json/.ts/.js/.py 等）计数 ≤ step_max_files，超限提示不阻断",
+      "pattern": "grep -oE 后缀 token 计数",
+      "pattern_probe": "step_max_files",
+      "good": "a.py b.py",
+      "bad": [
+        "a.py b.py c.py d.py（超限提示）"
+      ],
+      "enforced_by": [
+        "scripts/check-plan-dispatch.sh:295"
+      ],
+      "rule_anchor": "Rule 59.1/21.1b（提示级）",
+      "lesson": "advisory 提示不阻断"
+    },
+    {
+      "id": "s-unit-steps-count",
+      "tier": "advisory",
+      "scope": "S-unit 数据行目标列步骤枚举数",
+      "id_format": "distinct 步骤序号 ≤ step_max_steps(默认 4)",
+      "requirement": "目标列 distinct 步骤枚举序号（StepN/步骤N/第N步/①-⑮）≤ step_max_steps，超限提示不阻断",
+      "pattern": "count_step_markers 去重计数",
+      "pattern_probe": "step_max_steps",
+      "good": "实施+验证（2 步）",
+      "bad": [
+        "①②③④⑤⑥（≥5 步枚举）"
+      ],
+      "enforced_by": [
+        "scripts/check-plan-dispatch.sh:341"
+      ],
+      "rule_anchor": "Rule 21.1b 步级粒度（提示级）",
+      "lesson": "advisory 提示不阻断"
+    },
+    {
+      "id": "mini-tier-conditions",
+      "tier": "advisory",
+      "scope": "plan_tier: mini 声明的机器条件",
+      "id_format": "Goal 段含 ≤15min 字样 + 执行范围表行数达标",
+      "requirement": "声明 mini 时 Goal 段须含 ≤15min 字样且执行范围表数据行数达标，否则 MISMATCH（warn 默认/enforce 档阻断）",
+      "pattern": "grep -qE '≤15min|<=15min'",
+      "pattern_probe": "plan_tier",
+      "good": "Goal 行含「全 phase ≤15min」字样",
+      "bad": [
+        "声明 mini 但 Goal 无 ≤15min 字样（MISMATCH）"
+      ],
+      "enforced_by": [
+        "scripts/check-plan-dispatch.sh:91#plan_tier: mini"
+      ],
+      "rule_anchor": "Rule 38.1/38.4④ mini 判定与豁免",
+      "lesson": "enforce 档 MISMATCH 阻断锁定；warn 默认提示"
+    }
+  ]
+}
