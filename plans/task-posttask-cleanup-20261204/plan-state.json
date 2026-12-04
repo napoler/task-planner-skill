@@ -1,0 +1,511 @@
+{
+  "schema_version": 1,
+  "task_id": "task-posttask-cleanup-20261204",
+  "plan_tier": "standard",
+  "execution_lane": "L2",
+  "created_at": "2026-12-04T02:50:40Z",
+  "updated_at": "2026-12-04T03:21:20Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "用户原话①：「我希望可以创建一个就是用于清理这些垃圾的流程。也就是说，每次执行完任务之后，对所产生的非可用内容，也就是垃圾内容进行清理。确保产出内容的纯粹性，或者说是干净……将那些乱七八糟的无用的东西清理掉」（任务收尾垃圾清理流程）",
+      "type": "目标",
+      "vc": [
+        "VC1"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R2",
+      "text": "用户原话②（核心）：「问题不出在只出在工作处新产生的内容上，而出在就是说修改后，其他相关的内容可能没有同步对齐，这个问题才是最大的问题。就比如上面这个问题，现在已经全部转向了Python加JSON的方案执行，但是还遗留大量的Markdown的方案。那么这就是遗留的垃圾，导致执行过程中会去选用Markdown执行，这就是最大的问题。这些需要在执行任务的时候一起同步清理掉，这才是解快解决问题最大的」（方案切换后旧内容未同步对齐清理=最大痛点）",
+      "type": "目标",
+      "vc": [
+        "VC2"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R3",
+      "text": "用户原话③：「之前我记得做要求做过对齐之类的文档，对齐同步之类的好像没有起效，那也就是出现问题的地地方之一」（既有对齐机制未起效，需查明失效原因并修复）",
+      "type": "目标",
+      "vc": [
+        "VC3"
+      ],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "任务收尾同步清理机制落地为卫星 skill skills/sync-cleanup/（四件套：SKILL.md+protocol+门①残留扫描+门②垃圾盘点判废）+核心消费点接线+Rule 127 条款+selftest+可审查实物+部署闭环",
+      "tags": [
+        "目标"
+      ],
+      "evidence": ""
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC1",
+      "criterion": "selftest-sync-cleanup.sh 与 selftest-sweep-garbage.sh 全 PASS 且 run-selftests 接入成功",
+      "command": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "status": "pending",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC2",
+      "criterion": "examples/sync-cleanup-demo C1-C8 审查命令实跑全 PASS（C2 负控制必须真实 FAIL）",
+      "command": "见 examples/sync-cleanup-demo/review.md 输出对照表",
+      "status": "pending",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC3",
+      "criterion": "部署闭环：install.sh --no-backup 后实位 verify.sh N pass/0 fail，部署位形态实测",
+      "command": "TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh",
+      "status": "pending",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC4",
+      "criterion": "判别性回放：门①检出本仓真实 Markdown→Python+JSON 面残留≥1、处置后 PASS；门② dry-run 命中真实会话状态残留≥1 类",
+      "command": "见 plans/task-posttask-cleanup-20261204/design-brief.md §7",
+      "status": "pending",
+      "evidence": "",
+      "tags": []
+    }
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "name": "计划与设计承接（design-brief+条款+scope+基线）",
+      "status": "in_progress",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-04T03:19:36Z"
+    },
+    {
+      "id": "P2",
+      "name": "worktree 内实现 skills/sync-cleanup/ 四件套+核心消费点接线+Rule 127",
+      "status": "in_progress",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-04T03:19:37Z"
+    },
+    {
+      "id": "P3",
+      "name": "验证：selftest 两件+registry 登记+C1-C8 实跑+判别性回放",
+      "status": "pending",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P4",
+      "name": "部署闭环：install.sh+verify.sh+部署位形态实测",
+      "status": "pending",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P5",
+      "name": "合并回主仓+worktree 清理+簿记收口",
+      "status": "pending",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    }
+  ],
+  "findings": [],
+  "audits": [],
+  "delegations": [],
+  "tags": [],
+  "template_checks": [
+    {
+      "id": "S0",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "开工前回顾用户原话",
+      "checked": false,
+      "note": "逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B6",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "SP/OS 实际激活（具体步骤）",
+      "checked": false,
+      "note": "必须实际调用 Superpowers 或 OpenSpec 具体步骤并记录 [sp-activate:<brainstorming|writing-plans|openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] artifact=<非空产物路径>（或 [os-activate:...]）；仅探测/N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B8",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "worktree核验或EXEMPT声明",
+      "checked": false,
+      "note": "实现类需worktree；明确豁免写EXEMPT",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B9",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Git基线快照（首次写入前）",
+      "checked": false,
+      "note": "B9证据读.git-baseline.json",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B12",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "SP/OS 技能承接收据（技能->产物）",
+      "checked": false,
+      "note": "必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B13",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Spec路由命中终判",
+      "checked": false,
+      "note": "命中路由须有route-receipts.jsonl末行",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B14",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "根因/风险线索包或N/A",
+      "checked": false,
+      "note": "修复类PASS+后续任务；非修复类N/A+理由",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B19",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "规范基线扫描",
+      "checked": false,
+      "note": "spec-scan/.spec-baseline侧车",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "A1",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "分析/调研/提案委派登记或N/A",
+      "checked": false,
+      "note": "须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "R1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "开工前回顾本Phase服务哪条原话",
+      "checked": false,
+      "note": "重读user-session-log最新条目；偏离先纠正再开工",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "修改后验证留痕",
+      "checked": false,
+      "note": "无改动写[recheck:N/A]",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B10",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git修改后备份（S-unit/Phase）",
+      "checked": false,
+      "note": "侧车有checkpoint",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B11",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git差异分析与处置（unresolved=0）",
+      "checked": false,
+      "note": "last_diff.unresolved=0",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B3",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "终验VC全部通过",
+      "checked": false,
+      "note": "全部VC pass",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B4",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "收尾回读对账",
+      "checked": false,
+      "note": "全量回读专档#1→最新",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B7",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "对齐核查",
+      "checked": false,
+      "note": "复用ALIGN-ANCHOR门",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B17",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "口径对齐",
+      "checked": false,
+      "note": "[align-final:PASS]",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B18",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "垃圾清理（仅Skill说明MD旁注）",
+      "checked": false,
+      "note": "[cleanup-final:PASS];代码注释不清理",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B5",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "Todo/索引终态",
+      "checked": false,
+      "note": "INDEX列出本计划",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B16",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "合并回主分支+回归核验",
+      "checked": false,
+      "note": "merge --no-ff+worktree清理+回归不增FAIL",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B19F",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "规范基线终验",
+      "checked": false,
+      "note": ".spec-final.json PASS",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    }
+  ],
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204",
+  "actions": [
+    {
+      "id": "ACT-1",
+      "phase": "P0",
+      "text": "[intent-switch] D类切换登记：新任务=任务收尾同步清理机制设计+落地；旧计划 task-wtg-autoprovision-20261204 已挂起（checkpoint=intent-switch-cleanupflow-20261204）；当前阶段=勘察+设计选型，条款/方案经用户批准后再写",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-2",
+      "phase": "P0",
+      "text": "[judge] 四项用户裁决落盘（DEC-1~4）+ authority/ 核查无冲突裁决；进入设计呈现（含 §2.5 产出示例实物）",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-3",
+      "phase": "P1",
+      "text": "[recheck] P1 收口复查：design-brief.md 已落盘（含 §2.5 产出示例实物与 C1-C8）；DEC-1~5/G1/VC1-4/P1-P5/scope 已入权威源；旧计划 checkpoint=001-intent-switch-cleanupflow-20261204；本计划 checkpoint=001-p1-design-accepted；diff unresolved=0",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-4",
+      "phase": "P1",
+      "text": "开工前回顾：复读用户原话 R1（清理流程）/R2（方案切换同步清理=最大问题）/R3（对齐机制没起效）；P1 交付=design-brief+条款+scope+checkpoint 001-p1-design-accepted，验收=§2.5 实物在位+条款可机读；无偏离",
+      "at": "2026-12-04"
+    }
+  ],
+  "research": [
+    {
+      "id": "RES-1",
+      "claim": "收尾清理表已存在于 templates/task_plan.md:477-484「🧹 收尾对齐与清理（交付前必填）」三行：对齐[align-final]/清理[cleanup-final]/精简[lean-refine]；时机=outcome判定前+合并回前；mini/L0-lite 豁免；全部为登记行无机器门=失效根因之一",
+      "source": "skills/task-planner/templates/task_plan.md:477"
+    },
+    {
+      "id": "RES-2",
+      "claim": "Rule 124.8 lean-refine 机制模式=卫星技能(skills/lean-refine/)+core消费点(SKILL.md交付前步骤+planctl收尾清理表精简行)+selftest+可审查实物 examples/lean-refine-demo/；新机制可复制此模式",
+      "source": "skills/task-planner/references/critical-rules-part05.md:182"
+    },
+    {
+      "id": "RES-3",
+      "claim": "Rule 112 检索排除清单 RETRIEVAL_EXCLUDE.md=既有「噪声不入检索」机制；Rule 82 分层=非核心域归卫星；Rule 100.6 trash/=判废文件唯一去处(不物理删)",
+      "source": "skills/task-planner/references/critical-rules.md:56"
+    },
+    {
+      "id": "RES-4",
+      "claim": "plan-state changes 段字段{id,object,type,absorb,quote,basis,action}已存在——方案切换 from→to 声明可落 changes 段作为机器门检测源",
+      "source": "skills/task-planner/scripts/planctl.py schema"
+    },
+    {
+      "id": "RES-5",
+      "claim": "§2.5 权威示例形态=examples/json-template-upgrade/review.md：实物清单+字段级对照+C1-C8实跑审查命令+已知边界+后期审查流程；PASS标准=全部实测",
+      "source": "examples/json-template-upgrade/review.md:48"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "DEC-1",
+      "decision": "机制载体=新建卫星 skill（完整 lean-refine 模式：SKILL.md+references 协议+scripts+selftest+可审查实物），非仅条款+表行",
+      "rationale": "用户 AskUserQuestion 裁决 2026-12-04，否决轻量方案；卫星 skill 保证机制自包含可演进（Rule 82 分层：非核心域归卫星）"
+    },
+    {
+      "id": "DEC-2",
+      "decision": "方案切换残留检测源=计划显式声明 from→to：任务做方案切换时在 plan-state changes 段登记（from 关键词/to 方案/处置），机器门按声明关键词扫 Agent 可读面",
+      "rationale": "用户裁决采纳推荐项；通用零写死（§2.6），检测源机器可判"
+    },
+    {
+      "id": "DEC-3",
+      "decision": "垃圾处置=盘点门 fail-closed 出清单 + Rule 100.6 判废 mv 入 trash/（不物理删）+ --execute 显式才动",
+      "rationale": "用户裁决采纳推荐项；R5 安全 + trash 可回取"
+    },
+    {
+      "id": "DEC-4",
+      "decision": "豁免收窄：mini/L0-lite 也必跑同步清理门（轻量模式=方案切换残留关键词+垃圾盘点）；仅纯文档/只读任务可 SKIP 登记",
+      "rationale": "用户裁决采纳推荐项；小任务是垃圾累积源头，豁免面宽=继续漏"
+    },
+    {
+      "id": "DEC-5",
+      "decision": "卫星 skill 命名=sync-cleanup（目录 skills/sync-cleanup/）",
+      "rationale": "用户 AskUserQuestion 裁决 2026-12-04"
+    }
+  ],
+  "resources": [
+    {
+      "id": "RESRC-1",
+      "locator": "/mnt/data/dev/task-planner-skill/skills/task-planner/templates/task_plan.md:477"
+    }
+  ],
+  "scope_boundary": {
+    "enabled": true,
+    "include": [
+      "skills/sync-cleanup/**",
+      "skills/task-planner/templates/task_plan.md",
+      "skills/task-planner/SKILL.md",
+      "skills/task-planner/scripts/lib/cc-main-gates.sh",
+      "skills/task-planner/references/critical-rules-part05.md",
+      "skills/task-planner/references/critical-rules.md",
+      "skills/task-planner/scripts/selftest-registry.tsv",
+      "plans/task-posttask-cleanup-20261204/**",
+      "examples/sync-cleanup-demo/**"
+    ],
+    "exclude": [],
+    "declared_by": "plan+user",
+    "updated_at": "2026-12-04T03:19:23Z"
+  }
+}
