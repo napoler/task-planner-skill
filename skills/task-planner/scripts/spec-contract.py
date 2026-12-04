@@ -134,11 +134,19 @@ def sync(root, tier):
 
 
 def atomic_write(path, text):
-    """原子写（tmp + os.replace，对齐 planctl.py 范式）。"""
+    """原子写（tmp + os.replace，对齐 planctl.py 范式）。
+
+    2026-12-05 修复：mkstemp 默认 0644 会丢原执行位（install-stub.sh 755→644 判例），
+    故写前取原文件 mode 并 chmod 到 tmp 再 replace（新文件保留默认 644）。
+    """
     d = os.path.dirname(path)
     fd, tmp = tempfile.mkstemp(dir=d, suffix=".tmp")
     with os.fdopen(fd, "w", encoding="utf-8") as f:
         f.write(text)
+    try:
+        os.chmod(tmp, os.stat(path).st_mode & 0o777)
+    except FileNotFoundError:
+        pass  # 新文件：保留 mkstemp 默认权限
     os.replace(tmp, path)
 
 
@@ -148,6 +156,7 @@ def check(root, tier="hard"):
     data = load_contracts(root)  # 第 1 项: JSON 自洽（load_contracts 内含基础校验，fail 即 exit 3）
     block = render_block(data, tier)
     expect_body = block[len(re.search(r"[^\n]*\n", block).group(0)):-len(END_MARK) - 1]
+    expect_sha = hashlib.sha256(expect_body.encode("utf-8")).hexdigest()[:6]
     # 第 2 项: 源 SKILL.md 嵌入段
     with open(os.path.join(root, "SKILL.md"), "r", encoding="utf-8") as f:
         skill = f.read()
@@ -171,11 +180,9 @@ def check(root, tier="hard"):
     if not m2:
         problems.append("install-stub.sh 缺 SPEC_BLOCK 定义（薄壳生成器未携带格式契约段）")
     else:
-        body2 = m2.group(1)
-        mm = re.search(re.escape(BEGIN_MARK) + r" v=(\d+) sha=([0-9a-f]{6})", block)
-        sha2 = hashlib.sha256(body2.encode("utf-8")).hexdigest()[:6]
-        if sha2 != mm.group(2):
-            problems.append("install-stub.sh SPEC_BLOCK sha 不匹配（期望=%s 实算=%s）" % (mm.group(2), sha2))
+        sha2 = hashlib.sha256(m2.group(1).encode("utf-8")).hexdigest()[:6]
+        if sha2 != expect_sha:
+            problems.append("install-stub.sh SPEC_BLOCK sha 不匹配（期望=%s 实算=%s）" % (expect_sha, sha2))
     # 拼装引用行（^${SPEC_BLOCK}$）应恰 3 处 heredoc
     refs = len(re.findall(r"^\$\{SPEC_BLOCK\}$", stub, re.M))
     if refs != 3:

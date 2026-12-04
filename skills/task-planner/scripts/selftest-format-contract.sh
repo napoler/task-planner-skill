@@ -14,11 +14,9 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 SPEC_PY="$SCRIPT_DIR/spec-contract.py"
-CHECK_SH="$SCRIPT_DIR/check-spec-contract.sh"
 DISPATCH_SH="$SCRIPT_DIR/check-plan-dispatch.sh"
 SKILL="$ROOT/SKILL.md"
 STUB="$ROOT/lib/install-stub.sh"
-JSON="$ROOT/spec/format-contracts.json"
 
 total=0; ok=0; bad=0
 check() {
@@ -119,8 +117,7 @@ cat > "$good_plan" <<'PLAN'
 | G1 | t | t | bash echo ok -> rc=0 | S1 | pending |
 PLAN
 good_out="$TMPDIR_ST/good.out"
-good_rc=0
-bash "$DISPATCH_SH" "$good_plan" >"$good_out" 2>&1 || good_rc=$?
+bash "$DISPATCH_SH" "$good_plan" >"$good_out" 2>&1 || true
 check "! grep -q '缺 S-unit 表或数据行' \"$good_out\"" "正例: S1 样例不含「缺 S-unit 表或数据行」"
 
 # FC-05 SKILL.md 含 "<!-- SPEC-INLINE:BEGIN" 且区块位于前 60 行内
