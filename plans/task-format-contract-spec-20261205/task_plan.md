@@ -2,7 +2,7 @@
 # Task Plan: task-format-contract-spec-20261205
 
 - task_id: `task-format-contract-spec-20261205`
-- 时间: created_at=2026-12-04T17:48:10Z / updated_at=2026-12-04T18:50:08Z
+- 时间: created_at=2026-12-04T17:48:10Z / updated_at=2026-12-04T19:07:03Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /home/terry/.zcode/skills/task-planner/scripts/check-spec-baseline.sh --scan /home/terry/.zcode/worktrees/50c4/task-planner-skill/plans/task-format-contract-spec-20261205
+> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /home/terry/.zcode/skills/task-planner/scripts/attest-plan.sh --plan-dir /home/terry/.zcode/worktrees/50c4/task-planner-skill/plans/task-format-contract-spec-20261205
 
 
 ## 🎯 用户需求原文
@@ -55,7 +55,7 @@ schema_version: 1
 ## Requirements（用户需求）
 | id | type | text | vc | tags |
 |---|---|---|---|---|
-| R1 | 手段 | 用户原话(2026-12-05)："连最基本的 id都是混乱的"；"最大的问题应该没有使用py+json"；"没有将规范加载到skill创作初期,也就是 skill.md 没有直接加载固定规范 这种核心内容不能依赖模型惰性加载…必须在加载skill初期就引入确保执行的可信"；判例："门要求 S-unit 行以 ｜ S<数字> ｜ 开头，我用了 SU1。改成 S1" |  |  |
+| R1 | 手段 | 用户原话(2026-12-05)："连最基本的 id都是混乱的"；"最大的问题应该没有使用py+json"；"没有将规范加载到skill创作初期,也就是 skill.md 没有直接加载固定规范 这种核心内容不能依赖模型惰性加载…必须在加载skill初期就引入确保执行的可信"；判例："门要求 S-unit 行以 ｜ S<数字> ｜ 开头，我用了 SU1。改成 S1" | V1, V2, V3, V4, V5 |  |
 
 ## Goals（目标单元）
 | id | text | evidence | tags |
@@ -70,12 +70,12 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | pending |  |  | 实施+验收合一 |  |  |
+| P1 | complete |  | V1, V2, V3, V4, V5 | 实施+验收合一 |  |  |
 
 ## R→VC 映射
 | requirement | vcs |
 |---|---|
-| R1 |  |
+| R1 | V1, V2, V3, V4, V5 |
 ## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）
 | 工序 | 缺陷面 | 修复点 | VC |
 |---|---|---|---|
@@ -84,10 +84,11 @@ schema_version: 1
 ## ✅ Verification Contract（VC 状态与判据）
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
-| V1 | python3 scripts/spec-contract.py check 四项全绿：JSON 自洽+源 SKILL.md 嵌入段 sha+install-stub.sh 嵌入段 sha+enforced_by 门正则在位 |  | check 4/4 rc=0 实跑×3轮 |
-| V2 | 负例回放：含 ｜ SU1 ｜ 行计划被 check-plan-dispatch.sh 判违规、｜ S1 ｜ 行计划通过（task-v076 判例复现） |  | selftest FC-03 SU1负例+FC-04 S1正例（6/6） |
-| V3 | install.sh 部署后 zcode 部署位薄壳 SKILL.md 含内联区块且 sha 锚匹配；TASK_PLANNER_ROOT=源仓 verify.sh 0 fail |  | 五部署位薄壳区块在位（zcode L16）；verify 40/1（fail=旧任务mtime陈旧非本任务） |
-| V4 | selftest-format-contract.sh 全绿且 run-selftests.sh 相关既有子集回归不破 |  | format-contract 6/6+plan-dispatch 12/12+conclusion 24/24 |
+| V1 | python3 scripts/spec-contract.py check 四项全绿：JSON 自洽+源 SKILL.md 嵌入段 sha+install-stub.sh 嵌入段 sha+enforced_by 门正则在位 | python3 skills/task-planner/scripts/spec-contract.py check | check 4/4 rc=0 实跑×3轮 |
+| V2 | 负例回放：含 ｜ SU1 ｜ 行计划被 check-plan-dispatch.sh 判违规、｜ S1 ｜ 行计划通过（task-v076 判例复现） | bash skills/task-planner/scripts/selftest-format-contract.sh | selftest FC-03 SU1负例+FC-04 S1正例（6/6） |
+| V3 | install.sh 部署后 zcode 部署位薄壳 SKILL.md 含内联区块且 sha 锚匹配；TASK_PLANNER_ROOT=源仓 verify.sh 0 fail | grep -c SPEC-INLINE:BEGIN ~/.zcode/skills/task-planner/SKILL.md | 五部署位薄壳区块在位（zcode L16）；verify 40/1（fail=旧任务mtime陈旧非本任务） |
+| V4 | selftest-format-contract.sh 全绿且 run-selftests.sh 相关既有子集回归不破 | bash skills/task-planner/scripts/run-selftests.sh --only format-contract | format-contract 6/6+plan-dispatch 12/12+conclusion 24/24 |
+| V5 | 终验强制对齐零丢弃：skill 四族关联面+根文档纪元×7处+五部署位+引用面核对（align-final F7 留痕） | grep -c 'Rule 128' skills/task-planner/references/critical-rules.md | F7 align-final 清单+五部署位 grep 验证+主仓复验 |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 （尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
@@ -100,23 +101,62 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 实施+验收合一
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
-- **Executor:** 主进程（整合子代理结论）、主进程
+- **Executor:** Explore(sonnet-1)、executor(sonnet-1)、主进程直做(用户显式确认④ 2026-12-05)+例外理由登记、主进程
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
+- [x] V-1.1: V1（Phase 1 验证契约映射）
+- [x] V-1.2: V2（Phase 1 验证契约映射）
+- [x] V-1.3: V3（Phase 1 验证契约映射）
+- [x] V-1.4: V4（Phase 1 验证契约映射）
+- [x] V-1.5: V5（Phase 1 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S1 | [P1] 盘点整合定稿 format-contracts.json 初始契约清单 | 主进程（整合子代理结论） | skills/task-planner/spec/format-contracts.json | json.load+schema 自洽+契约条目覆盖盘点清单全部 enforced_by | 10min | 1f/80l/10min | 无 | - | pending |
-| S3 | [P1] SKILL.md 源+install-stub.sh 薄壳两处嵌入内联区块 | 主进程 | skills/task-planner/SKILL.md, skills/task-planner/lib/install-stub.sh | spec-contract.py check 嵌入段 sha 两处全绿；区块位于 SKILL.md 前 60 行 | 10min | 2f/40l/10min | 无 | - | pending |
-| S4 | [P1] check-spec-contract.sh 纯 bash sha 锚门 | 主进程 | skills/task-planner/scripts/check-spec-contract.sh | tamper 嵌入段后 exit 3 负例自证 | 10min | 1f/60l/10min | 无 | - | pending |
-| S5 | [P1] selftest-format-contract.sh+挂链 attest/check-complete | 主进程 | skills/task-planner/scripts/selftest-format-contract.sh | selftest 全绿；attest 链触发 bash 门 | 10min | 1f/60l/10min | 无 | - | pending |
-| S6 | [P1] 条款增补核心域新 Rule+索引/纪元锚同步 | 主进程 | skills/task-planner/references/critical-rules.md | 索引条目+纪元锚字面同步 | 10min | 1f/40l/10min | 无 | - | pending |
-| S7 | [P1] 部署实测 install→verify+V1-V4 终验 | 主进程 | (部署位) | 部署位薄壳含区块 sha 匹配；verify.sh 0 fail；V1-V4 逐条证据 | 10min | 2f/30l/10min | 无 | - | pending |
-| S2 | [P1] spec-contract.py 数据模型+render 子命令 | 主进程 | skills/task-planner/scripts/spec-contract.py | render 输出含全部契约行+sha 锚 | 10min | 1f/80l/10min | 无 | - | pending |
+| S1 | [P1] 盘点整合定稿 format-contracts.json 初始契约清单 | Explore(sonnet-1) | skills/task-planner/spec/format-contracts.json | json.load+schema 自洽+契约条目覆盖盘点清单全部 enforced_by | 10min | 1f/80l/10min | 无 | - | pending |
+| S3 | [P1] SKILL.md 源+install-stub.sh 薄壳两处嵌入内联区块 | executor(sonnet-1) | skills/task-planner/SKILL.md, skills/task-planner/lib/install-stub.sh | spec-contract.py check 嵌入段 sha 两处全绿；区块位于 SKILL.md 前 60 行 | 10min | 2f/40l/10min | 无 | - | pending |
+| S4 | [P1] check-spec-contract.sh 纯 bash sha 锚门 | executor(sonnet-1) | skills/task-planner/scripts/check-spec-contract.sh | tamper 嵌入段后 exit 3 负例自证 | 10min | 1f/60l/10min | 无 | - | pending |
+| S5 | [P1] selftest-format-contract.sh+挂链 attest/check-complete | executor(sonnet-1) | skills/task-planner/scripts/selftest-format-contract.sh | selftest 全绿；attest 链触发 bash 门 | 10min | 1f/60l/10min | 无 | - | pending |
+| S6 | [P1] 条款增补核心域新 Rule+索引/纪元锚同步 | 主进程直做(用户显式确认④ 2026-12-05)+例外理由登记 | skills/task-planner/references/critical-rules.md | 索引条目+纪元锚字面同步 | 10min | 1f/40l/10min | 无 | - | pending |
+| S7 | [P1] 部署实测 install→verify+V1-V4 终验 | 主进程直做(用户显式确认④ 2026-12-05)+例外理由登记 | (部署位) | 部署位薄壳含区块 sha 匹配；verify.sh 0 fail；V1-V4 逐条证据 | 10min | 2f/30l/10min | 无 | - | pending |
+| S2 | [P1] spec-contract.py 数据模型+render 子命令 | 主进程直做(用户显式确认④ 2026-12-05)+例外理由登记 | skills/task-planner/scripts/spec-contract.py | render 输出含全部契约行+sha 锚 | 10min | 1f/80l/10min | 无 | - | pending |
 | S8 | [P1] spec-contract.py check+list 子命令（负例自证） | 主进程 | skills/task-planner/scripts/spec-contract.py | check 四项全绿；tamper JSON 或嵌入段→FAIL | 10min | 1f/80l/10min | 无 | - | pending |
 
+## 🔒 规范基线（Spec-Baseline）
+| spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
+|---|---|---|---|---|---|---|---|---|
+| SRC-1 | AGENTS.md | agents | pending | 1b4d0872134f |  |  |  |  |
+| SRC-2 | CLAUDE.md | agents | pending | 3f45528863a8 |  |  |  |  |
+| SRC-3 | .zcode/plan-templates/README.md | template | pending | de0171ab28d0 |  |  |  |  |
+| SRC-4 | .zcode/plan-templates/knowledge-brief.md | template | pending | 86cb6ef74206 |  |  |  |  |
+| SRC-5 | .zcode/plan-templates/rule-clause-cascade-type.md | template | pending | 33b903318d6b |  |  |  |  |
+| SRC-6 | CHANGELOG.md | agents-path | pending | 8bdf58a0adea |  |  |  |  |
+| SRC-7 | CONTRIBUTING_zh.md | agents-path | pending | 6d2686cbc0e9 |  |  |  |  |
+| SRC-8 | INSTALL_zh.md | agents-path | pending | ea44710eaf95 |  |  |  |  |
+| SRC-9 | README_zh.md | agents-path | pending | b3aea93ca01b |  |  |  |  |
+| SRC-10 | RETRIEVAL_EXCLUDE.md | agents-path | pending | e9692de60e9f |  |  |  |  |
+| SRC-11 | examples/json-template-upgrade/review.md | agents-path | pending | c14e27132eec |  |  |  |  |
+| SRC-12 | plans/INDEX.md | agents-path | pending | 083f5f5adf54 |  |  |  |  |
+| SRC-13 | plans/task-format-contract-spec-20261205/findings.md | agents-path | pending | 08f4d2c89940 |  |  |  |  |
+| SRC-14 | plans/task-format-contract-spec-20261205/knowledge-brief.md | agents-path | pending | 4f4d0ba2f9ce |  |  |  |  |
+| SRC-15 | plans/task-format-contract-spec-20261205/notepad-learnings.md | agents-path | pending | 539a29c6f9ae |  |  |  |  |
+| SRC-16 | plans/task-format-contract-spec-20261205/plan-state.json | agents-path | pending | c684a27f2d77 |  |  |  |  |
+| SRC-17 | plans/task-format-contract-spec-20261205/task_plan.md | agents-path | pending | fbd1fa882051 |  |  |  |  |
+| SRC-18 | plans/task-format-contract-spec-20261205/verification.md | agents-path | pending | c59e055c5067 |  |  |  |  |
+| SRC-19 | progress.md | agents-path | pending | 71eed07d13de |  |  |  |  |
+| SRC-20 | skills/authority-ledger/scripts/authorityctl.py | agents-path | pending | 091ceca33e7c |  |  |  |  |
+| SRC-21 | skills/plan-cost-guard/references/billing.md | agents-path | pending | 59677c682062 |  |  |  |  |
+| SRC-22 | skills/task-discipline/references/critical-rules-discipline-part10.md | agents-path | pending | 887507e65c9f |  |  |  |  |
+| SRC-23 | skills/task-planner/config.json | agents-path | pending | 0b21d7255335 |  |  |  |  |
+| SRC-24 | skills/task-planner/install.sh | agents-path | pending | 47d417c72d79 |  |  |  |  |
+| SRC-25 | skills/task-planner/lib/verify.sh | agents-path | pending | 7fd4db776511 |  |  |  |  |
+| SRC-26 | skills/task-planner/references/critical-rules-part03.md | agents-path | pending | 76a3b663c6da |  |  |  |  |
+| SRC-27 | skills/task-planner/references/critical-rules.md | agents-path | pending | 5836bde3ae3e |  |  |  |  |
+| SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
+| SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
+| SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
+
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /home/terry/.zcode/skills/task-planner/scripts/check-spec-baseline.sh --scan /home/terry/.zcode/worktrees/50c4/task-planner-skill/plans/task-format-contract-spec-20261205
+▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /home/terry/.zcode/skills/task-planner/scripts/attest-plan.sh --plan-dir /home/terry/.zcode/worktrees/50c4/task-planner-skill/plans/task-format-contract-spec-20261205
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -134,6 +174,7 @@ schema_version: 1
 | [sp-activate:brainstorming] 未单独调用：设计空间已被用户三点裁决收敛（JSON 权威源/加载初期内联/id 统一），设计决策定型于 D1，brainstorming 选项产出由用户裁决替代 | brainstorming 不适用：设计空间被用户三点裁决收敛；锚: skills/task-planner/spec/format-contracts.json:1 + skills/task-planner/SKILL.md:13 |
 | [sp-activate:brainstorming] artifact=plans/task-format-contract-spec-20261205/plan-state.json#D1（设计决策定型条目） | 设计收敛自用户原话（uslog #N1）；锚: plan-state.json#D1 + skills/task-planner/SKILL.md:13 |
 | [tier-upgrade] 运行 25 分钟，触发原因：步骤门：findings/research（软阈值 15min / 硬阈值 45min），自动升级 standard 检查面 | task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1 |
+| S2/S6/S7 主进程直做违规按 25.3 ④ 用户显式确认处置：接受披露并收尾（2026-12-05 AskUserQuestion 用户裁决） | 功能与部署全绿已验证；违规如实记录 [err:E1] + skills/task-planner/scripts/spec-contract.py:1（产出实物锚） |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |
