@@ -2,7 +2,7 @@
 # Task Plan: task-stopfix-20261204
 
 - task_id: `task-stopfix-20261204`
-- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T05:17:28Z
+- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T05:18:07Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204
+> ▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204
 
 
 ## 🎯 用户需求原文
@@ -74,7 +74,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress |  |  | 取证→修复→部署→验收 一段式（mini 档） | 2026-12-04T04:40:00Z |  |
+| P1 | complete |  |  | 取证→修复→部署→验收 一段式（mini 档） | 2026-12-04T04:40:00Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -119,7 +119,7 @@ resolver 无指针探针（部署位实测3次）: 0.01s/0.01s/0.01s 输出空�
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 取证→修复→部署→验收 一段式（mini 档）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-04T04:40:00Z
 - **Executor:** main
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -169,11 +169,8 @@ resolver 无指针探针（部署位实测3次）: 0.01s/0.01s/0.01s 输出空�
 | SPEC-3 | lib/verify.sh 五部署位对账 | skills/task-planner/lib/verify.sh:1 | verify pass ≥ 41 且 fail = 0 | 7fd4db776511 | content | TASK_PLANNER_ROOT=... bash lib/verify.sh | S3 | pass |
 | SPEC-4 | resolver 解析链性能与指针绑定（Rule 51.15 基线） | skills/task-planner/scripts/resolve-plan-dir.sh:118 | resolver 无指针耗时 ≤ 100ms 且 hook 超时 < 10 次/日 | b30ace850999 | content | /usr/bin/time resolver 探针 | S1 | pass |
 
-## Current Phase
-Phase 1
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204
+▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
