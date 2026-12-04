@@ -16,7 +16,7 @@
 # 解析链:
 #   1. plans/.active_plan_side/<sidkey>.active_plan 会话私有指针(TTL 24h;2026-09-10 active-plan-race)
 #   2. plans/.active_plan 全局 fallback → 指向的有效计划(slug 校验+task_plan.md 存在) [2026-10-10 task-v164 补注:原措辞"全局指针",降级为 fallback]
-#   3. mtime 最新的 plans/<dir>/task_plan.md(跳过隐藏目录与非 slug 名)
+#   [2026-12-04 task-stopfix-20261204] 原 3「mtime 最新的 plans/<dir>/task_plan.md」启发式兜底已删除（见 118 行区块注释），后续编号保持不变仅省缺。
 #   4. legacy: <root>/task_plan.md(项目根单文件模式)
 #   5. 全部未命中 → 空 stdout(caller 自行静默)
 #
@@ -115,30 +115,18 @@ if [ -f "$ACTIVE_FILE" ] && [ ! -d "$ACTIVE_FILE" ]; then
     fi
 fi
 
-# 3. mtime 最新(跳过隐藏目录/非法 slug/无 task_plan.md 的目录)
-latest=""
-latest_mt=0
-for d in "${PLAN_ROOT}"/*/; do
-    [ -f "${d}task_plan.md" ] || continue
-    name="$(basename "${d}")"
-    case "$name" in .*) continue ;; esac
-    # task-v170/S5 [2026-10-11] 防御性跳过 archive/: 本 glob 仅匹配 plans/ 直接子目录,
-    # archive 内任务(task_plan.md 位于 archive/<id>/, 深度 3)天然不被解析; 此处加显式
-    # 判据防未来形态变化(如 glob 放宽深度/在 archive 旁建指向性目录)时误把已归档计划
-    # 解析为活跃计划。Why=归档目录仅为历史记录, 活跃解析面只认根目录在途任务
-    # (口径同 sync-todos.sh INDEX/findings Technical Decisions)。
-    [ "$name" = "archive" ] && continue
-    slug_is_valid "$name" || continue
-    mt="$(stat -c %Y "${d}" 2>/dev/null || echo 0)"
-    if [ "${mt}" -gt "${latest_mt}" ]; then
-        latest_mt="${mt}"
-        latest="${d}task_plan.md"
-    fi
-done
-if [ -n "$latest" ]; then
-    printf '%s\n' "$latest"
-    exit 0
-fi
+# 3. [2026-12-04 task-stopfix-20261204] 「mtime 最新」启发式兜底已删除（原 119-141 行整段）。
+#    What: 原兜底 glob plans/*/ 逐目录 basename+stat 双 fork 取 mtime 最新者（plans/ 实测 114 目录时
+#          解析器 1.18-1.26s/次），并返回 mtime 最新的 task_plan.md。
+#    Why: ① 性能——双 fork×114 目录是 PostToolUse/UserPromptSubmit 每次 hook 的主要耗时源，
+#          12-03/12-04 hook 8s 超时 278/589 次/日（~/.zcode/cli/log 实测）,本兜底为主因之一;
+#          ② 正确性——mtime 最新 ≠ 本会话的计划：并行会话各自推进不同任务时,无指针会话被劫持到
+#          他会话计划(2026-12-04 本会话实证:无指针时 [plan-sync]/[plan-compass] 全部指向
+#          task-posttask-cleanup-20261204 他会话计划并升级警告)。跨会话串扰根治取严格档(计划 D2)。
+#    原行为: 指针层(side/sidmap/全局)未命中 → 返回 mtime 最新的 plans/<dir>/task_plan.md。
+#    新行为: 指针层未命中 → 跳过本段,落到「4. legacy 根目录单文件」;仍无 → 空 stdout(caller 静默)。
+#           会话与计划的绑定改由 init-session/set-active-plan 写 side 指针显式声明;显式全局指针
+#           (stage 2)保留服务 sid-less 调用方。
 
 # 4. legacy 根目录单文件
 if [ -f "${ROOT}/task_plan.md" ]; then

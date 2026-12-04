@@ -93,7 +93,11 @@ if command -v git >/dev/null 2>&1 && command -v jq >/dev/null 2>&1; then
   _co_root="$scan_root"
   # ── 第一段（无条件）：脏树 → wip 临时分支零侵入快照；timeout 3 秒 ──
   if [ -n "$_co_root" ] && [ -f "$_SCRIPTS_DIR/git-baseline.sh" ]; then
-    _co_dirty_any="$(git -C "$_co_root" status --porcelain -uall 2>/dev/null | wc -l | tr -d ' ')"
+    # [2026-12-04 task-stopfix-20261204] What: 脏检查降重——`-uall`→目录级 untracked（untracked 目录折叠为单行，
+    #       本仓 plans/tmp 大量 untracked 时省全量枚举），并包 timeout 3 防大仓慢盘拖满 10s hook 窗口。
+    #       原行为=无界 `git status --porcelain -uall`（12-04 SessionStart hook 超时 20 次/日贡献项）。
+    #       Why: 脏检查只用于"是否需要快照"的布尔判定，目录级计数足够；快照本体已有 timeout 3 护栏（:99）。
+    _co_dirty_any="$(timeout 3 git -C "$_co_root" status --porcelain 2>/dev/null | wc -l | tr -d ' ')"
     if [ "${_co_dirty_any:-0}" -ge 1 ] 2>/dev/null; then
       _co_branch="wip/carryover/$(date +%Y%m%d)-$(printf '%s' "$sid" | cut -c1-8)"
       _co_snap="$(timeout 3 bash "$_SCRIPTS_DIR/git-baseline.sh" branch-snapshot --all \

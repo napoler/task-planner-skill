@@ -233,11 +233,14 @@ _auto_provision() {
     _emit_provisioned "$target" "$cls" "$wtpath" "$branch"
   fi
 
-  if [[ -e "$wtpath" ]] || ! git -C "$repo" worktree add -b "$branch" "$wtpath" HEAD >/dev/null 2>&1; then
+  if [[ -e "$wtpath" ]] || ! timeout 5 git -C "$repo" worktree add -b "$branch" "$wtpath" HEAD >/dev/null 2>&1; then
+    # [2026-12-04 task-stopfix-20261204] What: worktree add 包 timeout 5（原=无界 git worktree add，两次尝试同护栏）。
+    # Why: 建树=全树 checkout，大仓/慢盘可达秒级，包在 8s PreToolUse 窗口内有超时风险；
+    #      超时/失败 → 走既有 _prompt_fallback 降级（语义不变，只加护栏）。
     # 残留未注册目录/分支占用等冲突 → -2 后缀重试一次
     local taskid2="${taskid}-2"
     local wtpath2="$mainroot/tmp/worktrees/$taskid2" branch2="wt/$taskid2"
-    if git -C "$repo" worktree add -b "$branch2" "$wtpath2" HEAD >/dev/null 2>&1; then
+    if timeout 5 git -C "$repo" worktree add -b "$branch2" "$wtpath2" HEAD >/dev/null 2>&1; then
       wtpath="$wtpath2"; branch="$branch2"
     else
       _prompt_fallback "$target" "$cls" "git worktree add 失败（重跑上方解析好的命令可见 git 报错）" "$repo" "$wtpath" "$branch"
