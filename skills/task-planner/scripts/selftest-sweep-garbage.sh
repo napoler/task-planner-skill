@@ -3,7 +3,8 @@
 # What: T1 dry-run 不动文件+合法报告 / T2 受管判废 mv trash 且内容保留 / T3 tmp 超龄 rm 非超龄保留
 #       / T4 会话 sidecar 残留与活跃 sid 判别 / T5 wt 分支仅 hint 不入 items / T6 summary 与 items 一致
 #       / T7 tmp/worktrees/** 扫描 prune 不入 items（dogfooding 判例 task-posttask-cleanup-20261204）
-#       / T8 .active_plan_side basename 活跃 sid 受保护、死 sid 移 trash（dogfooding 判例②）。
+#       / T8 .active_plan_side basename 活跃 sid 受保护、死 sid 移 trash（dogfooding 判例②）
+#       / T9 连字符 UUID sid 与无连字符 sidecar basename 归一化匹配（dogfooding 判例③ ERR-SIDNORM，共 9 件）。
 # Why:  门②一旦误删受管文件或把提示当判废即造成不可逆损害；必须用真实夹具锁死处置边界。
 # 风格: 沿用 selftest-temp-hygiene.sh（mktemp -d + T# 断言 + PASS/FAIL 汇总），纯 shell。
 set -u
@@ -187,6 +188,28 @@ run_sweep() { run env -u SYNC_CLEANUP_ENFORCE bash "$CHECK" --plan-dir "$1/plans
   else
     OUT="$items"
     bad "T8 basename 活跃判定应保护 sessLIVE1 并移 sessDEAD1 (rc=$dry_rc/$RC)"
+  fi
+}
+
+# T9：.state 文件名带连字符 UUID、sidecar basename 无连字符 → sid 归一化后活跃 sid 不误判、死 sid 入 items（dogfooding 判例③）。
+# 2026-12-04 task-posttask-cleanup-20261204：旧逻辑按原样 sid 比对，不归一化则活跃会话被误列死残留（ERR-SIDNORM 实损 2 文件后恢复）。
+{
+  B="$(mk t9)"
+  mkdir -p "$B/repo/plans/.content-drift" "$B/repo/plans/.active_plan_side"
+  # What: 两侧 sid 均保留 sess 前缀，唯一差异=连字符（.state 的 strip 逻辑只去 plan-sess_ 前缀，不去 sess）。
+  # Why:  若 sidecar 不带 sess，差异升级为前缀不一致，测不到判例③的连字符归一化本身。
+  printf 'live\n' > "$B/repo/plans/.content-drift/sessaaaabbbb-cccc-dddd-eeee-ffff00001111.state"
+  printf 'dead\n' > "$B/repo/plans/.content-drift/sessdead-beef-0000-0000-0000-000000000000.state"
+  : > "$B/repo/plans/.active_plan_side/sessaaaabbbbccccddddeeeeffff00001111.active_plan"
+  run_sweep "$B/repo"
+  R="$B/repo/plans/p1/sweep-report.json"
+  items="$(awk '/"items"/,/"hints"/' "$R" 2>/dev/null || true)"
+  if [ "$RC" -eq 0 ] && printf '%s\n' "$items" | grep -qF 'sessdead-beef-0000-0000-0000-000000000000.state' \
+     && ! printf '%s\n' "$items" | grep -qF 'sessaaaabbbb-cccc-dddd-eeee-ffff00001111.state'; then
+    ok "T9 连字符 sid 归一化后活跃受保护、死 sid 入 items（dry-run）"
+  else
+    OUT="$items"
+    bad "T9 归一化应保护 sessaaaabbbb-... 并列出 sessdead-beef-... (rc=$RC)"
   fi
 }
 
