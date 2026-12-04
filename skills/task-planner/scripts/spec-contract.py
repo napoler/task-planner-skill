@@ -43,8 +43,12 @@ def load_contracts(root):
     path = os.path.join(root, "spec", "format-contracts.json")
     if not os.path.isfile(path):
         fail("权威源缺失: " + path)
-    with open(path, "r", encoding="utf-8") as f:
-        data = json.load(f)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        # [CR P2-3 修复 2026-12-05] JSON 损坏走 fail() 统一出口（原裸抛 traceback）
+        fail("权威源 JSON 损坏: %s（%s）" % (path, e))
     seen = set()
     for c in data.get("contracts", []):
         for key in ("id", "scope", "requirement", "tier", "pattern", "good", "bad", "enforced_by", "rule_anchor"):
@@ -67,7 +71,8 @@ def render_block(data, tier="hard"):
     """从权威源渲染内联区块（含 BEGIN/END 锚行，sha 锚=区段正文 sha256 前 6 位）。"""
     rows = []
     for c in data["contracts"]:
-        if tier == "hard" and c["tier"] != "hard":
+        # [CR P2-2 修复 2026-12-05] tier 精确过滤（原条件 advisory 与 all 语义相同）
+        if tier != "all" and c["tier"] != tier:
             continue
         bad = " ".join("`%s`" % esc(b) for b in c["bad"][:4])  # bad 同走 esc（裸 | 破坏表格列——2026-12-05 复核判例）
         rows.append("| %s | %s | `%s` | %s |" % (esc(c["scope"]), esc(c["requirement"]), esc(c["good"]), bad))
@@ -146,7 +151,7 @@ def atomic_write(path, text):
     try:
         os.chmod(tmp, os.stat(path).st_mode & 0o777)
     except FileNotFoundError:
-        pass  # 新文件：保留 mkstemp 默认权限
+        pass  # 新文件：保留 mkstemp 默认权限（0600——CR INFO 修正措辞）
     os.replace(tmp, path)
 
 
@@ -176,13 +181,18 @@ def check(root, tier="hard"):
     # 第 3 项: install-stub.sh 嵌入段 + 拼装引用
     with open(os.path.join(root, "lib", "install-stub.sh"), "r", encoding="utf-8") as f:
         stub = f.read()
-    m2 = re.search(r"SPEC_BLOCK='" + re.escape(BEGIN_MARK) + r"[^\n]*\n(.*?)" + re.escape(END_MARK) + r"'", stub, re.S)
+    m2 = re.search(r"SPEC_BLOCK='" + re.escape(BEGIN_MARK) + r" v=(\d+) sha=([0-9a-f]{6})[^\n]*\n(.*?)" + re.escape(END_MARK) + r"'", stub, re.S)
     if not m2:
         problems.append("install-stub.sh 缺 SPEC_BLOCK 定义（薄壳生成器未携带格式契约段）")
     else:
-        sha2 = hashlib.sha256(m2.group(1).encode("utf-8")).hexdigest()[:6]
+        # [CR P1 修复 2026-12-05] 锚值与实算双向比对（对齐 SKILL.md 侧对称性——原实现只比 body 实算，
+        # stub 锚行 sha 被篡改仍 4/4 通过，违反 Rule 128.3 三方 sha 锚承诺）
+        body2 = m2.group(3)
+        sha2 = hashlib.sha256(body2.encode("utf-8")).hexdigest()[:6]
+        if sha2 != m2.group(2):
+            problems.append("install-stub.sh SPEC_BLOCK 锚 sha 不匹配（锚=%s 实算=%s）——被手工编辑" % (m2.group(2), sha2))
         if sha2 != expect_sha:
-            problems.append("install-stub.sh SPEC_BLOCK sha 不匹配（期望=%s 实算=%s）" % (expect_sha, sha2))
+            problems.append("install-stub.sh SPEC_BLOCK sha 不匹配（期望=%s 实算=%s）——JSON 已更新未 sync" % (expect_sha, sha2))
     # 拼装引用行（^${SPEC_BLOCK}$）应恰 3 处 heredoc
     refs = len(re.findall(r"^\$\{SPEC_BLOCK\}$", stub, re.M))
     if refs != 3:
