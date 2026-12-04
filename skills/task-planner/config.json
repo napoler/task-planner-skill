@@ -286,15 +286,15 @@
     },
     "todo_sync_interval_calls": {
       "type": "integer",
-      "default": 10,
+      "default": 20,
       "minimum": 1,
-      "description": "Tool calls threshold before PostToolUse hook emits a native-Todo sync reminder (see references/todo-sync.md)"
+      "description": "Tool calls threshold before PostToolUse hook emits a native-Todo sync reminder (see references/todo-sync.md) [2026-12-04 task-stopfix 10→20 注入降载]"
     },
     "plan_update_interval_minutes": {
       "type": "integer",
-      "default": 15,
+      "default": 30,
       "minimum": 1,
-      "description": "Max allowed age of task_plan.md before PostToolUse hook forces a plan-doc write-back reminder; also check-doc-sync.sh default"
+      "description": "Max allowed age of task_plan.md before PostToolUse hook forces a plan-doc write-back reminder; also check-doc-sync.sh default [2026-12-04 task-stopfix 15→30 注入降载]"
     },
     "autonomous_resume": {
       "type": "boolean",

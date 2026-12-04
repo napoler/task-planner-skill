@@ -67,16 +67,13 @@ if [ -z "$_active_pointer" ] && [ -f "$_sidmap" ]; then
   fi
 fi
 
-plan=""
-if [ -n "$_active_pointer" ]; then
-  :  # 会话指针命中：跳过 ls -t，直接沿用下方 resolver 权威解析链（含 TTL/slug 校验）
-elif [ -d "$CWD/plans" ]; then
-  # 无指针但有本地 plans：保留旧 mtime 探测能力（仅一次扫描）
-  plan="$(ls -t "$CWD"/plans/*/task_plan.md 2>/dev/null | head -1)"
-else
-  exit 0
-fi
+# [2026-12-04 task-stopfix-20261204] What: 删除无指针时的 `ls -t` mtime 探测（原 70-81 行探测块）。
+# Why: ① resolver 权威解析链会覆写该结果（纯浪费一次全目录扫描）；② resolver 的 mtime 兜底已删
+#      （计划 D2 严格档），无指针 → 解析为空 → 静默退出，跨会话串扰与 hook 延迟同源根治。
+# 原行为: 无 side 指针但有本地 plans → ls -t 取 mtime 最新计划继续执行后续提醒链。
+# 新行为: 无指针 → resolver（指针层）→ 空 → exit 0 零注入。
 RESOLVER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/resolve-plan-dir.sh"
+plan=""
 [ -f "$RESOLVER" ] && plan="$(bash "$RESOLVER" "$CWD" "$SID" 2>/dev/null || true)"
 [ -z "$plan" ] && exit 0
 
@@ -484,7 +481,7 @@ if [ "$due" -eq 1 ] && ! plan_is_mini "$plan" "$plan_dir"; then
     if [ "${TASK_PLANNER_DECISION_JUDGE:-on}" != "off" ]; then
       _jr="$(printf '\n%s' '[judge] 变更型决策点评判（Rule 73.1/73.4）：凡改风格/范围/采信可疑结论/收口声称前过对齐三问（73.2）并留 [align]/[judge] 行')"
     fi
-    emit "[drift-rhythm] 距上次偏移检查已 ≥${rhythm_n} 次工具调用：活跃执行期按 Rule 15 派发 drift-checker（Rule 61 载体）并按 Rule 64.1 留痕三件套（复合审查=读 user-session-log.md 全原话对照当前执行，偏移→打回重做/修正，Rule 80.4/61）${_cp}${_jr}"
+    emit "[drift-rhythm] 距上次偏移检查已 ≥${rhythm_n} 次工具调用：活跃执行期按 Rule 15 派发 drift-checker（Rule 61 载体）并按 Rule 64.1 留痕三件套（复合审查=读 user-session-log.md 全原话对照当前执行，偏移→打回重做/修正，Rule 80.4/61）。派发契约速记：prompt 须含计划三文件绝对路径与 status:/acceptance:/checkpoint:/subagent-state/ 字段（templates/subagent_dispatch.md §2/§7/§8）；缺项会被 dispatch 门拦截或降档告警。${_cp}${_jr}"
     printf 'count %s\nlast_inject %s\ndue 0\n' "$rhythm_count" "$rhythm_last" > "$rhythm_sfile" 2>/dev/null || true
   fi
 fi

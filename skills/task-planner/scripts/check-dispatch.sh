@@ -323,7 +323,14 @@ cmd_pretool() {
             fi
         done
         if [ -n "$pd" ]; then
-            pd_mode="enforce"
+            # [2026-12-04 task-stopfix-20261204] 自声明锚定降档 enforce→warn（原行为=pd_mode="enforce"）。
+            # What: prompt 出现真实存在的 task_plan.md 路径字面量即自声明锚定，原判 enforce，缺 8 字段
+            #       契约即 exit 2 拒绝派发（本会话实证误拦：只读取证 prompt 引用他会话计划路径即被拒）。
+            # Why: 路径字面量≠派发契约自证——引用/转述他会话计划路径的 prompt 同样命中此分支；
+            #      实证 2026-04 误拦 + 12-03 门旁证（B5 线C 注释已把 resolve 兜底降 warn）。
+            #      降 warn 后：缺项→warn 告警放行（:332 warn 分支既有处置）；契约齐全→检测不变；
+            #      仅 TASK_PLANNER_PLAN_DIR env 显式锚定保留 enforce。
+            pd_mode="warn"
         else
             pd="$(resolve_plan_dir)"
             pd_mode="warn"
