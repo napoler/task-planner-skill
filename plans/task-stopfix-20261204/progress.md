@@ -2,7 +2,7 @@
 # Progress: task-stopfix-20261204
 
 - task_id: `task-stopfix-20261204`
-- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T05:21:42Z
+- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T05:22:31Z
 
 ## Phase 状态
 | id | status | tags |
@@ -31,6 +31,7 @@
   - [recheck] 六文件修改后探针复验：resolver 1.2s→0.01s；posttooluse 1.62s→0.07s 零注入；dispatch 误拦场景 exit 0+warn；worktree-gate timeout5×2；部署位 verify 41/0
   - [CR APPROVED] 六文件 diff 逐块复核（Rule 42.7）：resolver 兜底删除块/posttooluse resolver-first/sessionstart timeout3/dispatch warn 分支/worktree-gate timeout5×2/config 两 default；复核通道=定向 selftest 8/9 绿+部署位 verify 41/0+三探针复绿+A/B 延迟对照
   - [align-final:PASS] 对齐终检：六文件源码=五部署位（verify 41/0）；引用面 grep 无漂移；索引面 INDEX 55→35；residual=O6（他会话churn竞态，已登记 E1/O6）
+  - [analysis-delegation:N/A] 根因分析主进程完成；曾委派 3 只读取证子代理，2 个被运行时崩溃击杀（owner disconnected）；取证结论以主进程逐日日志量化为准（见 F-AD/E1）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
