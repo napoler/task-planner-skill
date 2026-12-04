@@ -2,7 +2,7 @@
 # Findings: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-03T06:17:52Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:30:13Z
 
 ## Requirements
 - 一次性把门控体系的 15 条重大设计缺陷全部修复，不停留在表面；每条交付修复前失效证据、修复后拦截证据、部署位实测输出三样（用户 #2 逐字要求）
@@ -16,6 +16,7 @@
 |---|---|---|---|
 | F-SPEC-SCAN | [spec-scan] n=30 must=2 ref=28 at=2026-12-03T02:58:51Z | spec-scan |  |
 | F-ROOTCAUSE | [rootcause-followup:PASS] 门控体系六类根因已定案（扳机缺失/自证/静默豁免/超时放行/部署漂移/接线无测试），修复方案=15 条清单已获批（详见 plan-state requirements/decisions） | audit |  |
+| F-INTENT-CHECKPOINT | [checkpoint] 挂起时 P5 进行中；工作树未提交变更为其他在途计划所有，本任务不触碰。 | intent-switch |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -29,6 +30,7 @@
 - 自测只验证检查脚本自身逻辑，从不验证检查是否被接上；需要 gate-schedule + 变异负控制才能证伪（条 13） — brief.md:55 / brief.md:96
 - [spec-scan] n=30 must=2 ref=28 at=2026-12-03T02:58:51Z — spec-scan
 - [rootcause-followup:PASS] 门控体系六类根因已定案（扳机缺失/自证/静默豁免/超时放行/部署漂移/接线无测试），修复方案=15 条清单已获批（详见 plan-state requirements/decisions） — audit
+- [checkpoint] 挂起时 P5 进行中；工作树未提交变更为其他在途计划所有，本任务不触碰。 — intent-switch
 
 ## Technical Decisions
 | Decision | Rationale |
@@ -40,11 +42,14 @@
 | 第 14 条权威账本入账由主进程执行、不设 S 单元；写前须用户确认逐字引文 | user-session-log.md #5 仍需逐次确认权威账本写引文 |
 | P4/P6 由主进程执行、只设 VC；Plan Writer 保留两个非派发标记 S 单元仅为满足 check-plan-dispatch 的「派发型 Phase 必附 S-unit 表」机械门 | check-plan-dispatch.sh settle_phase：有 **Executor:** 行且无 主进程 即要求 S-unit 表 |
 | goal_verdict 的 OBJECT_FIELD_SPECS 暂不扩字段（result/summary 写入仍被 schema 拒）；渲染块已可读全部键，收口全量回归若有真实拦截再扩 | S5 遗留风险3 裁决：避免为本单元扩 schema 面，YAGNI |
+| [intent-switch] 2026-12-03 本会话目标切换至 task-analysis-delegation-20261203（思考型工作委派通用机制）；旧计划 task-gate-systemic-fix-20261203 挂起于 P5，断点=最近 wip 187aed58；未完成任务保留不改。 | 用户新指令与门控15缺陷修复无目标交集，按 Rule 102 D 类切换登记。 |
 
 ## Issues Encountered
 | Issue | Resolution |
 |---|---|
-| （本任务暂无问题记录） |  |
+| planctl update 为整条替换语义（未提供字段静默置空），批量 status:done 更新把 S1-S43 元数据清空；已从 git HEAD 备份恢复 43 条。修复方向：update 未提供字段应 merge 保留或至少 stderr WARN | open |
+| s_units 全 done 后 render 不再渲染该 Phase 的 S-unit 表，而 check-plan-dispatch 门仍要求表→attest 重锁永久 FAIL。门与渲染对已完成 Phase 口径不一致 | open |
+| 主进程簿记调用用 >/dev/null 2>&1 吞掉 schema 拒绝输出+管道 tail 掩盖 rc，导致 ISSUE/ACT-032 三条写入被拒而误判为已登记（R6 违例，自纠）。教训：planctl 调用禁吞输出，失败必须可见 | fixed |
 
 ## Resources
 - /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh:522

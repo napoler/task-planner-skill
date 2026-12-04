@@ -1,0 +1,5 @@
+[run]    selftest-worktree-gate (rc=0 PASS=18 FAIL=0)
+[run]    selftest-worktree-required (rc=0 PASS=14 FAIL=0)
+[ASSERTION-GUARD-FAIL] selftest-deploy-sync (no captured output)
+Total: 150 PASS=144 FAIL=6 (run=150 reused=0)
+Failed: selftest-agent-coverage selftest-dual-qc selftest-enumerate-first selftest-media-agents selftest-template-json selftest-deploy-sync

@@ -1,0 +1,14 @@
+# Drift Checkpoint — P5 closeout
+- time: 2026-12-04 (session drift-check)
+- trigger: P5 全部完成+三批回归修复+两次部署后（P5收口前复核）
+- verdict: PARTIAL
+- evidence:
+  - plan-state: P1-P4 complete, P5 in_progress, P6 pending; VC1-VC14 all pending; outcome null (`plan-state.json`)
+  - S-units: S1-S45 done; S46-S49 pending (P1/P4/P6 marker units) (`plan-state.json:s_units`)
+  - split: check-complete 159 / planctl 2533 / init-session 988; 11 lib files present (`wc -l`, `ls scripts/lib`)
+  - baseline: 5 fails (`baseline-fails.txt`); ACT-034 142/8, ACT-035 4th run "预期残留6 并行任务连带" — 未见第四次实跑日志落盘
+  - worktree: `wt/task-gate-fix-20261203-f` still exists+dirty (`git worktree list`); ACT-033 claims cleaned
+  - evidence dir missing: `plans/.../evidence/` absent; VC13 artifact `fifteen-items-evidence.md` not found
+  - skills/ git status clean; unstaged dirty are plan bookkeeping + parallel task-read-delegation artifacts
+- gaps: VC状态全pending未回填; P5未phase-done; P6未启动; evidence/三样证据缺失; f worktree残留与ACT-033矛盾; S44/S45 phase字段空(与P5.s_units成员一致但s_unit.phase=''); P1 complete但S48/S49 pending
+- suggestion: 补齐VC回填+evidence三样+f worktree处置+P5 phase-done门禁证据后再P6; 第四次回归落盘比对基线

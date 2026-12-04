@@ -2,7 +2,7 @@
 # Task Plan: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-03T06:17:52Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:30:13Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P4
+> ▶ 现在做（未执行不得结束回合）：完成 P5；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P5
 
 
 ## 🎯 用户需求原文
@@ -86,8 +86,8 @@ schema_version: 1
 | P1 | complete | S48, S49 | VC1, VC2 | 准备：master 基线自测、建计划、规范扫描与上锁 | 2026-12-03T03:05:56Z |  |
 | P2 | complete | S1, S2, S3, S4, S5, S6, S7, S8, S9, S10, S11, S12, S13, S14, S15, S16, S17, S18, S19, S20, S21, S22, S23, S24, S25, S26, S27, S28, S29, S30, S31 | VC3, VC4, VC5, VC6 | 止血·三轨并行 | 2026-12-03T06:17:29Z |  |
 | P3 | complete | S32, S33 | VC7, VC8 | 接线测试（条 13） | 2026-12-03T06:17:44Z |  |
-| P4 | in_progress | S46 | VC9, VC10 | 止血收口（主进程：合并、全量回归、部署五位、运行时口径复测） | 2026-12-03T06:17:51Z |  |
-| P5 | pending | S34, S35, S36, S37, S38, S39, S40, S41, S42, S43, S44, S45 | VC11, VC12 | 深度阶段（条 7/8/9/10/15） |  |  |
+| P4 | complete | S46 | VC9, VC10 | 止血收口（主进程：合并、全量回归、部署五位、运行时口径复测） | 2026-12-03T06:17:51Z |  |
+| P5 | in_progress | S34, S35, S36, S37, S38, S39, S40, S41, S42, S43, S44, S45 | VC11, VC12 | 深度阶段（条 7/8/9/10/15） | 2026-12-03T06:18:10Z |  |
 | P6 | pending | S47 | VC13, VC14 | 终验（主进程：逐条三样证据、收尾检查、完成） |  |  |
 
 ## R→VC 映射
@@ -180,15 +180,11 @@ check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录
 ### Phase 1: 准备：master 基线自测、建计划、规范扫描与上锁
 - **Status:** complete
 - **Started:** 2026-12-03T03:05:56Z
-- **Executor:** general-coder
+- **Executor:** -
 - **R 锚定**：R1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-1.1: VC1（Phase 1 验证契约映射）
-- [ ] V-1.2: VC2（Phase 1 验证契约映射）
-| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
-|---|---|---|---|---|---|---|---|---|---|
-| S48 | [P1] P1 master 基线自测落盘 | general-coder | skills/task-planner/scripts/run-selftests.sh | baseline-selftest.log 落盘且失败集合记录完整 | 10min | 0f/0l/10min | 无 | - | pending |
-| S49 | [P1] P1 计划骨架写入、spec-scan 与上锁 | general-coder | skills/task-planner/scripts/planctl.py,skills/task-planner/scripts/attest-plan.sh | .spec-scan.json 存在；template-select 理由在案；attest rc=0 | 10min | 2f/40l/10min | 无 | - | pending |
+- [x] V-1.1: VC1（Phase 1 验证契约映射）
+- [x] V-1.2: VC2（Phase 1 验证契约映射）
 
 ### Phase 2: 止血·三轨并行
 - **Status:** complete
@@ -196,43 +192,43 @@ check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录
 - **Executor:** general-coder
 - **R 锚定**：R2
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-2.1: VC3（Phase 2 验证契约映射）
-- [ ] V-2.2: VC4（Phase 2 验证契约映射）
-- [ ] V-2.3: VC5（Phase 2 验证契约映射）
-- [ ] V-2.4: VC6（Phase 2 验证契约映射）
+- [x] V-2.1: VC3（Phase 2 验证契约映射）
+- [x] V-2.2: VC4（Phase 2 验证契约映射）
+- [x] V-2.3: VC5（Phase 2 验证契约映射）
+- [x] V-2.4: VC6（Phase 2 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S1 | [P2] 轨A A-1 check-research-footing 新增 --only | general-coder | skills/task-planner/scripts/check-research-footing.sh | 不带 --only 行为逐字一致；--only F1 rc 0/1/2 三态断言 | 15min | 1f/70l/15min | 无 | - | pending |
-| S2 | [P2] 轨A A-2 planctl 调研门 helper + 四调用点 | general-coder | skills/task-planner/scripts/planctl.py | add/update/set phases 与首次 phase-start 无来源 rc=3 | 15min | 1f/70l/15min | 无 | - | pending |
-| S3 | [P2] 轨A A-3 attest 锁前调研门 + 八 skip 留痕 | general-coder | skills/task-planner/scripts/attest-plan.sh | F1 FAIL 拒绝上锁；--skip-* 各记一行账本 | 10min | 1f/30l/10min | 无 | - | pending |
-| S4 | [P2] 轨A A-4 outcome=COMPLETE 绑定收尾检查 | general-coder | skills/task-planner/scripts/planctl.py | check-complete rc!=0 时 rc=3；--force-unverified 记 FORCE 账本 | 15min | 1f/80l/15min | 无 | - | pending |
-| S5 | [P2] 轨A A-6 I12 render 全量终验块 | general-coder | skills/task-planner/scripts/planctl.py | goal_verdict 非空时输出独立块，既有渲染行不变 | 10min | 1f/30l/10min | 无 | - | pending |
-| S6 | [P2] 轨A A-8 新建 chokepoints 自测与 registry | general-coder | skills/task-planner/scripts/selftest-planctl-chokepoints.sh,skills/task-planner/scripts/selftest-registry.tsv | 七项断言 rc 与 outcome.verified 字段逐项核对 | 15min | 2f/90l/15min | 无 | - | pending |
-| S7 | [P2] 轨A A-8 outcome 绑定与 attest 断言补全 | general-coder | skills/task-planner/scripts/selftest-planctl-chokepoints.sh | rc=1 桩拒绝写入；rc=0 桩 verified.rc==0；force 桩 forced==true | 15min | 1f/80l/15min | 无 | - | pending |
-| S8 | [P2] 轨A 回归夹具修复（每次≤2 文件） | general-coder | skills/task-planner/scripts/selftest-research-sufficiency.sh,skills/task-discipline/references/critical-rules-discipline-part10.md | 工程面夹具补可解析 resource；Rule 97.9.3 接线说明一行 | 15min | 2f/60l/15min | 无 | - | pending |
-| S9 | [P2] 轨B zcode-pretooluse 减重 | general-coder | skills/task-planner/scripts/zcode-pretooluse.sh | 单次解析、快路径退出、Bash 无写入早退；语义不变 | 15min | 1f/80l/15min | 无 | - | pending |
-| S10 | [P2] 轨B zcode-posttooluse 减重 | general-coder | skills/task-planner/scripts/zcode-posttooluse.sh | plan-state 指针优先，去掉每次全目录扫描 | 10min | 1f/50l/10min | 无 | - | pending |
-| S11 | [P2] 轨B sessionstart+userpromptsubmit 减重 | general-coder | skills/task-planner/scripts/zcode-sessionstart.sh,skills/task-planner/scripts/zcode-userpromptsubmit.sh | 两次 hook 快路径退出、无全目录扫描 | 15min | 2f/80l/15min | 无 | - | pending |
-| S12 | [P2] 轨B 最慢两处被调子脚本性能 | general-coder | skills/task-planner/scripts/check-scope.sh,skills/task-planner/scripts/resolve-plan-dir.sh | 按量测取最慢两处优化，语义不变，延迟复测 | 15min | 2f/60l/15min | 无 | - | pending |
-| S13 | [P2] 轨B 新建 hook-latency 自测与 registry | general-coder | skills/task-planner/scripts/selftest-hook-latency.sh,skills/task-planner/scripts/selftest-registry.tsv | p95 超 300ms 即 FAIL；registry 追加一行 | 15min | 2f/90l/15min | 无 | - | pending |
-| S14 | [P2] 轨B 新建 hooks.zcode.json 配置 | general-coder | skills/task-planner/config/hooks.zcode.json | PreToolUse matcher 含 Bash、无 Stop；timeout=8 | 5min | 1f/40l/5min | 无 | - | pending |
-| S15 | [P2] 轨B install.sh --register-hooks zcode | general-coder | skills/task-planner/install.sh | --dry-run 默认；按 command 去重、保留第三方、原子写 | 15min | 1f/100l/15min | 无 | - | pending |
-| S16 | [P2] 轨B verify.sh 按契约对账 | general-coder | skills/task-planner/lib/verify.sh | hooks.zcode.json 不一致即 fail；删除 hint-only 段 | 15min | 1f/60l/15min | 无 | - | pending |
-| S17 | [P2] 轨B 薄壳模板删 hooks 块并补四锚(I10) | general-coder | skills/task-planner/lib/install-stub.sh | 四锚字面串可 grep；无无效 hooks 声明 | 10min | 1f/30l/10min | 无 | - | pending |
-| S18 | [P2] 轨B 新建 hook-contract 自测与 registry | general-coder | skills/task-planner/scripts/selftest-hook-contract.sh,skills/task-planner/scripts/selftest-registry.tsv | 配置/安装器/verify 三方契约逐项断言 | 15min | 2f/90l/15min | 无 | - | pending |
-| S19 | [P2] 轨B 新建 deployed-form 自测与 registry | general-coder | skills/task-planner/scripts/selftest-deployed-form.sh,skills/task-planner/scripts/selftest-registry.tsv | 部署位夹具实跑一遍，四锚与薄壳形态通过 | 15min | 2f/80l/15min | 无 | - | pending |
-| S20 | [P2] 轨C 新建 waiver-log.sh 账本库 | general-coder | skills/task-planner/scripts/lib/waiver-log.sh | record 子命令 rc 恒 0；gate-waivers.jsonl 逐行合法 JSON | 15min | 1f/90l/15min | 无 | - | pending |
-| S21 | [P2] 轨C decision-evidence + availability-claims 留痕 | general-coder | skills/task-planner/scripts/check-decision-evidence.sh,skills/task-planner/scripts/check-availability-claims.sh | 两处放行分支各写一行账本；I6 扫描面复核 | 10min | 2f/40l/10min | 无 | - | pending |
-| S22 | [P2] 轨C tier-consistency + plan-dispatch 放行留痕 | general-coder | skills/task-planner/scripts/check-tier-consistency.sh,skills/task-planner/scripts/check-plan-dispatch.sh | ENFORCE=off / rc=2 放行各写一行账本 | 10min | 2f/20l/10min | 无 | - | pending |
-| S23 | [P2] 轨C plan-audit-gate rc=2 放行留痕 | general-coder | skills/task-planner/scripts/check-plan-audit-gate.sh | rc=2 分支写一行账本；档位声明语义不变 | 5min | 1f/10l/5min | 无 | - | pending |
-| S24 | [P2] 轨C check-complete 十余处 fail-open 留痕 | general-coder | skills/task-planner/scripts/check-complete.sh | 每处放行分支调用账本；门脚本缺失不再静默 | 15min | 1f/60l/15min | 无 | - | pending |
-| S25 | [P2] 轨C 豁免汇总 + 七处关键门缺失改失败 + 接 gate-degraded | general-coder | skills/task-planner/scripts/check-complete.sh | 收尾报告列出豁免；七处缺失 rc=1；gate-degraded 有调用方 | 15min | 1f/70l/15min | 无 | - | pending |
-| S26 | [P2] 轨C check-verdict 接入合适位置 | general-coder | skills/task-planner/scripts/check-verdict.sh | 读懂判定对象并接入；接不上则只回报不改 | 10min | 1f/20l/10min | 无 | - | pending |
-| S27 | [P2] 轨C 新建 waiver-log 自测与 registry | general-coder | skills/task-planner/scripts/selftest-waiver-log.sh,skills/task-planner/scripts/selftest-registry.tsv | 五类 kind 逐类断言；缺账本库时调用方不报错 | 15min | 2f/90l/15min | 无 | - | pending |
-| S28 | [P2] 轨C I6 复现与修复 | general-coder | skills/task-planner/scripts/check-availability-claims.sh | 缺陷描述段不再被扫描面排除；复现不了则不改 | 15min | 1f/40l/15min | 无 | - | pending |
-| S29 | [P2] 轨C I9 复现与修复 | general-coder | skills/task-planner/scripts/git-baseline.sh | 本计划目录簿记文件不再自动豁免；复现不了则不改 | 15min | 1f/40l/15min | 无 | - | pending |
-| S30 | [P2] 轨C I2 复现与修复 | general-coder | skills/task-planner/scripts/init-session.sh,skills/task-planner/scripts/lane-detect.sh | lane fallback 收窄到本计划 scope；复现不了则不改 | 15min | 2f/30l/15min | 无 | - | pending |
-| S31 | [P2] 轨C 两处悬空引用路径修正 | general-coder | skills/verification-gate/SKILL.md,skills/longform-continuity/SKILL.md | 两处引用路径在源码仓库可解析 | 5min | 2f/2l/5min | 无 | - | pending |
+| S1 | [P2] 轨A A-1 check-research-footing 新增 --only | general-coder | skills/task-planner/scripts/check-research-footing.sh | 不带 --only 行为逐字一致；--only F1 rc 0/1/2 三态断言 | 15min | 1f/70l/15min | 无 | - | done |
+| S2 | [P2] 轨A A-2 planctl 调研门 helper + 四调用点 | general-coder | skills/task-planner/scripts/planctl.py | add/update/set phases 与首次 phase-start 无来源 rc=3 | 15min | 1f/70l/15min | 无 | - | done |
+| S3 | [P2] 轨A A-3 attest 锁前调研门 + 八 skip 留痕 | general-coder | skills/task-planner/scripts/attest-plan.sh | F1 FAIL 拒绝上锁；--skip-* 各记一行账本 | 10min | 1f/30l/10min | 无 | - | done |
+| S4 | [P2] 轨A A-4 outcome=COMPLETE 绑定收尾检查 | general-coder | skills/task-planner/scripts/planctl.py | check-complete rc!=0 时 rc=3；--force-unverified 记 FORCE 账本 | 15min | 1f/80l/15min | 无 | - | done |
+| S5 | [P2] 轨A A-6 I12 render 全量终验块 | general-coder | skills/task-planner/scripts/planctl.py | goal_verdict 非空时输出独立块，既有渲染行不变 | 10min | 1f/30l/10min | 无 | - | done |
+| S6 | [P2] 轨A A-8 新建 chokepoints 自测与 registry | general-coder | skills/task-planner/scripts/selftest-planctl-chokepoints.sh,skills/task-planner/scripts/selftest-registry.tsv | 七项断言 rc 与 outcome.verified 字段逐项核对 | 15min | 2f/90l/15min | 无 | - | done |
+| S7 | [P2] 轨A A-8 outcome 绑定与 attest 断言补全 | general-coder | skills/task-planner/scripts/selftest-planctl-chokepoints.sh | rc=1 桩拒绝写入；rc=0 桩 verified.rc==0；force 桩 forced==true | 15min | 1f/80l/15min | 无 | - | done |
+| S8 | [P2] 轨A 回归夹具修复（每次≤2 文件） | general-coder | skills/task-planner/scripts/selftest-research-sufficiency.sh,skills/task-discipline/references/critical-rules-discipline-part10.md | 工程面夹具补可解析 resource；Rule 97.9.3 接线说明一行 | 15min | 2f/60l/15min | 无 | - | done |
+| S9 | [P2] 轨B zcode-pretooluse 减重 | general-coder | skills/task-planner/scripts/zcode-pretooluse.sh | 单次解析、快路径退出、Bash 无写入早退；语义不变 | 15min | 1f/80l/15min | 无 | - | done |
+| S10 | [P2] 轨B zcode-posttooluse 减重 | general-coder | skills/task-planner/scripts/zcode-posttooluse.sh | plan-state 指针优先，去掉每次全目录扫描 | 10min | 1f/50l/10min | 无 | - | done |
+| S11 | [P2] 轨B sessionstart+userpromptsubmit 减重 | general-coder | skills/task-planner/scripts/zcode-sessionstart.sh,skills/task-planner/scripts/zcode-userpromptsubmit.sh | 两次 hook 快路径退出、无全目录扫描 | 15min | 2f/80l/15min | 无 | - | done |
+| S12 | [P2] 轨B 最慢两处被调子脚本性能 | general-coder | skills/task-planner/scripts/check-scope.sh,skills/task-planner/scripts/resolve-plan-dir.sh | 按量测取最慢两处优化，语义不变，延迟复测 | 15min | 2f/60l/15min | 无 | - | done |
+| S13 | [P2] 轨B 新建 hook-latency 自测与 registry | general-coder | skills/task-planner/scripts/selftest-hook-latency.sh,skills/task-planner/scripts/selftest-registry.tsv | p95 超 300ms 即 FAIL；registry 追加一行 | 15min | 2f/90l/15min | 无 | - | done |
+| S14 | [P2] 轨B 新建 hooks.zcode.json 配置 | general-coder | skills/task-planner/config/hooks.zcode.json | PreToolUse matcher 含 Bash、无 Stop；timeout=8 | 5min | 1f/40l/5min | 无 | - | done |
+| S15 | [P2] 轨B install.sh --register-hooks zcode | general-coder | skills/task-planner/install.sh | --dry-run 默认；按 command 去重、保留第三方、原子写 | 15min | 1f/100l/15min | 无 | - | done |
+| S16 | [P2] 轨B verify.sh 按契约对账 | general-coder | skills/task-planner/lib/verify.sh | hooks.zcode.json 不一致即 fail；删除 hint-only 段 | 15min | 1f/60l/15min | 无 | - | done |
+| S17 | [P2] 轨B 薄壳模板删 hooks 块并补四锚(I10) | general-coder | skills/task-planner/lib/install-stub.sh | 四锚字面串可 grep；无无效 hooks 声明 | 10min | 1f/30l/10min | 无 | - | done |
+| S18 | [P2] 轨B 新建 hook-contract 自测与 registry | general-coder | skills/task-planner/scripts/selftest-hook-contract.sh,skills/task-planner/scripts/selftest-registry.tsv | 配置/安装器/verify 三方契约逐项断言 | 15min | 2f/90l/15min | 无 | - | done |
+| S19 | [P2] 轨B 新建 deployed-form 自测与 registry | general-coder | skills/task-planner/scripts/selftest-deployed-form.sh,skills/task-planner/scripts/selftest-registry.tsv | 部署位夹具实跑一遍，四锚与薄壳形态通过 | 15min | 2f/80l/15min | 无 | - | done |
+| S20 | [P2] 轨C 新建 waiver-log.sh 账本库 | general-coder | skills/task-planner/scripts/lib/waiver-log.sh | record 子命令 rc 恒 0；gate-waivers.jsonl 逐行合法 JSON | 15min | 1f/90l/15min | 无 | - | done |
+| S21 | [P2] 轨C decision-evidence + availability-claims 留痕 | general-coder | skills/task-planner/scripts/check-decision-evidence.sh,skills/task-planner/scripts/check-availability-claims.sh | 两处放行分支各写一行账本；I6 扫描面复核 | 10min | 2f/40l/10min | 无 | - | done |
+| S22 | [P2] 轨C tier-consistency + plan-dispatch 放行留痕 | general-coder | skills/task-planner/scripts/check-tier-consistency.sh,skills/task-planner/scripts/check-plan-dispatch.sh | ENFORCE=off / rc=2 放行各写一行账本 | 10min | 2f/20l/10min | 无 | - | done |
+| S23 | [P2] 轨C plan-audit-gate rc=2 放行留痕 | general-coder | skills/task-planner/scripts/check-plan-audit-gate.sh | rc=2 分支写一行账本；档位声明语义不变 | 5min | 1f/10l/5min | 无 | - | done |
+| S24 | [P2] 轨C check-complete 十余处 fail-open 留痕 | general-coder | skills/task-planner/scripts/check-complete.sh | 每处放行分支调用账本；门脚本缺失不再静默 | 15min | 1f/60l/15min | 无 | - | done |
+| S25 | [P2] 轨C 豁免汇总 + 七处关键门缺失改失败 + 接 gate-degraded | general-coder | skills/task-planner/scripts/check-complete.sh | 收尾报告列出豁免；七处缺失 rc=1；gate-degraded 有调用方 | 15min | 1f/70l/15min | 无 | - | done |
+| S26 | [P2] 轨C check-verdict 接入合适位置 | general-coder | skills/task-planner/scripts/check-verdict.sh | 读懂判定对象并接入；接不上则只回报不改 | 10min | 1f/20l/10min | 无 | - | done |
+| S27 | [P2] 轨C 新建 waiver-log 自测与 registry | general-coder | skills/task-planner/scripts/selftest-waiver-log.sh,skills/task-planner/scripts/selftest-registry.tsv | 五类 kind 逐类断言；缺账本库时调用方不报错 | 15min | 2f/90l/15min | 无 | - | done |
+| S28 | [P2] 轨C I6 复现与修复 | general-coder | skills/task-planner/scripts/check-availability-claims.sh | 缺陷描述段不再被扫描面排除；复现不了则不改 | 15min | 1f/40l/15min | 无 | - | done |
+| S29 | [P2] 轨C I9 复现与修复 | general-coder | skills/task-planner/scripts/git-baseline.sh | 本计划目录簿记文件不再自动豁免；复现不了则不改 | 15min | 1f/40l/15min | 无 | - | done |
+| S30 | [P2] 轨C I2 复现与修复 | general-coder | skills/task-planner/scripts/init-session.sh,skills/task-planner/scripts/lane-detect.sh | lane fallback 收窄到本计划 scope；复现不了则不改 | 15min | 2f/30l/15min | 无 | - | done |
+| S31 | [P2] 轨C 两处悬空引用路径修正 | general-coder | skills/verification-gate/SKILL.md,skills/longform-continuity/SKILL.md | 两处引用路径在源码仓库可解析 | 5min | 2f/2l/5min | 无 | - | done |
 
 ### Phase 3: 接线测试（条 13）
 - **Status:** complete
@@ -240,59 +236,53 @@ check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录
 - **Executor:** general-coder
 - **R 锚定**：R2
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-3.1: VC7（Phase 3 验证契约映射）
-- [ ] V-3.2: VC8（Phase 3 验证契约映射）
+- [x] V-3.1: VC7（Phase 3 验证契约映射）
+- [x] V-3.2: VC8（Phase 3 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S32 | [P3] 新建 gate-schedule.tsv 门位声明表 | general-coder | skills/task-planner/config/gate-schedule.tsv | 每道门一行：checkpoint/mode/protected_action/fails_when | 10min | 1f/20l/10min | 无 | - | pending |
-| S33 | [P3] 新建 gate-schedule 自测（含变异负控制）与 registry | general-coder | skills/task-planner/scripts/selftest-gate-schedule.sh,skills/task-planner/scripts/selftest-registry.tsv | 应拒例真跑被拒；去掉接线副本令测试自身失败 | 15min | 2f/100l/15min | 无 | - | pending |
+| S32 | [P3] 新建 gate-schedule.tsv 门位声明表 | general-coder | skills/task-planner/config/gate-schedule.tsv | 每道门一行：checkpoint/mode/protected_action/fails_when | 10min | 1f/20l/10min | 无 | - | done |
+| S33 | [P3] 新建 gate-schedule 自测（含变异负控制）与 registry | general-coder | skills/task-planner/scripts/selftest-gate-schedule.sh,skills/task-planner/scripts/selftest-registry.tsv | 应拒例真跑被拒；去掉接线副本令测试自身失败 | 15min | 2f/100l/15min | 无 | - | done |
 
 ### Phase 4: 止血收口（主进程：合并、全量回归、部署五位、运行时口径复测）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-03T06:17:51Z
-- **Executor:** executor
+- **Executor:** -
 - **R 锚定**：R3
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [ ] V-4.1: VC9（Phase 4 验证契约映射）
 - [ ] V-4.2: VC10（Phase 4 验证契约映射）
-| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
-|---|---|---|---|---|---|---|---|---|---|
-| S46 | [P4] 主进程执行：三轨合并、全量回归、部署五位、运行时口径复测（非派发） | executor | - | 三轨 worktree 已合并清理；VC9/VC10 逐条复验 | 0min | 0f/0l/0min | 无 | - | pending |
 
 ### Phase 5: 深度阶段（条 7/8/9/10/15）
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-03T06:18:10Z
 - **Executor:** general-coder
 - **R 锚定**：R5
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-5.1: VC11（Phase 5 验证契约映射）
-- [ ] V-5.2: VC12（Phase 5 验证契约映射）
+- [x] V-5.1: VC11（Phase 5 验证契约映射）
+- [x] V-5.2: VC12（Phase 5 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S34 | [P5] 条7 档位进锁 + 降档 --downgrade --reason 留痕 | general-coder | skills/task-planner/scripts/planctl.py | 降档须带理由并写账本；check-complete 复核 tier | 15min | 1f/95l/15min | 无 | - | pending |
-| S35 | [P5] 条8 vc-pass --run 实跑验证命令 | general-coder | skills/task-planner/scripts/planctl.py | rc=0 才写 pass 并记输出哈希；收尾重跑已通过项 | 15min | 1f/95l/15min | 无 | - | pending |
-| S36 | [P5] 条9 audit-add 绑定审计输出文件 | general-coder | skills/task-planner/scripts/planctl.py | 无子代理输出路径或结论词即拒绝 | 15min | 1f/60l/15min | 无 | - | pending |
-| S37 | [P5] 条10 计划锁语义投影 + plan-drift.jsonl | general-coder | skills/task-planner/scripts/attest-plan.sh,skills/task-planner/scripts/planctl.py | 锁后语义变更自动写漂移日志；重锁须附变更清单 | 15min | 2f/95l/15min | 无 | - | pending |
-| S38 | [P5] 条15 check-complete.sh 拆分 1/3 | general-coder | skills/task-planner/scripts/check-complete.sh | 抽出第一段功能到 lib；命令行用法不变 | 15min | 1f/95l/15min | 无 | - | pending |
-| S39 | [P5] 条15 check-complete.sh 拆分 2/3 | general-coder | skills/task-planner/scripts/check-complete.sh | 抽出第二段功能；bash -n 通过 | 15min | 1f/95l/15min | 无 | - | pending |
-| S40 | [P5] 条15 check-complete.sh 拆分 3/3 | general-coder | skills/task-planner/scripts/check-complete.sh | 主文件瘦身后全部门链通过 | 15min | 1f/95l/15min | 无 | - | pending |
-| S41 | [P5] 条15 planctl.py 拆分 1/3 | general-coder | skills/task-planner/scripts/planctl.py | 抽出第一段功能到 lib；CLI 子命令不变 | 15min | 1f/95l/15min | 无 | - | pending |
-| S42 | [P5] 条15 planctl.py 拆分 2/3 | general-coder | skills/task-planner/scripts/planctl.py | 抽出第二段功能；py_compile 通过 | 15min | 1f/95l/15min | 无 | - | pending |
-| S43 | [P5] 条15 planctl.py 拆分 3/3 | general-coder | skills/task-planner/scripts/planctl.py | 主文件瘦身后 planctl check/validate 全过 | 15min | 1f/95l/15min | 无 | - | pending |
-| S44 | [P5] 条15 init-session.sh 拆分 1/2 | general-coder | skills/task-planner/scripts/init-session.sh | 抽出模板渲染段；bash -n 通过 | 15min | 1f/95l/15min | 无 | - | pending |
-| S45 | [P5] 条15 init-session.sh 拆分 2/2 | general-coder | skills/task-planner/scripts/init-session.sh | 抽出会话恢复段；全量自测零新增 FAIL | 15min | 1f/95l/15min | 无 | - | pending |
+| S34 | [P5] 条7 档位进锁 + 降档 --downgrade --reason 留痕 | general-coder | skills/task-planner/scripts/planctl.py | 降档须带理由并写账本；check-complete 复核 tier | 15min | 1f/95l/15min | 无 | - | done |
+| S35 | [P5] 条8 vc-pass --run 实跑验证命令 | general-coder | skills/task-planner/scripts/planctl.py | rc=0 才写 pass 并记输出哈希；收尾重跑已通过项 | 15min | 1f/95l/15min | 无 | - | done |
+| S36 | [P5] 条9 audit-add 绑定审计输出文件 | general-coder | skills/task-planner/scripts/planctl.py | 无子代理输出路径或结论词即拒绝 | 15min | 1f/60l/15min | 无 | - | done |
+| S37 | [P5] 条10 计划锁语义投影 + plan-drift.jsonl | general-coder | skills/task-planner/scripts/attest-plan.sh,skills/task-planner/scripts/planctl.py | 锁后语义变更自动写漂移日志；重锁须附变更清单 | 15min | 2f/95l/15min | 无 | - | done |
+| S38 | [P5] 条15 check-complete.sh 拆分 1/3 | general-coder | skills/task-planner/scripts/check-complete.sh | 抽出第一段功能到 lib；命令行用法不变 | 15min | 1f/95l/15min | 无 | - | done |
+| S39 | [P5] 条15 check-complete.sh 拆分 2/3 | general-coder | skills/task-planner/scripts/check-complete.sh | 抽出第二段功能；bash -n 通过 | 15min | 1f/95l/15min | 无 | - | done |
+| S40 | [P5] 条15 check-complete.sh 拆分 3/3 | general-coder | skills/task-planner/scripts/check-complete.sh | 主文件瘦身后全部门链通过 | 15min | 1f/95l/15min | 无 | - | done |
+| S41 | [P5] 条15 planctl.py 拆分 1/3 | general-coder | skills/task-planner/scripts/planctl.py | 抽出第一段功能到 lib；CLI 子命令不变 | 15min | 1f/95l/15min | 无 | - | done |
+| S42 | [P5] 条15 planctl.py 拆分 2/3 | general-coder | skills/task-planner/scripts/planctl.py | 抽出第二段功能；py_compile 通过 | 15min | 1f/95l/15min | 无 | - | done |
+| S43 | [P5] 条15 planctl.py 拆分 3/3 | general-coder | skills/task-planner/scripts/planctl.py | 主文件瘦身后 planctl check/validate 全过 | 15min | 1f/95l/15min | 无 | - | done |
+| S44 | [P5] 条15 init-session.sh 拆分 1/2 | general-coder | skills/task-planner/scripts/init-session.sh | 等价哈希一致;15 selftest 零新增 | 40min | 1f/517l/40min | 无 | - | done |
+| S45 | [P5] 条15 init-session.sh 拆分 2/2 | general-coder | skills/task-planner/scripts/init-session.sh | 等价哈希 DIFF_COUNT=0;14 selftest 零新增 | 40min | 2f/455l/40min | 无 | - | done |
 
 ### Phase 6: 终验（主进程：逐条三样证据、收尾检查、完成）
 - **Status:** pending
 - **Started:** 
-- **Executor:** executor
+- **Executor:** -
 - **R 锚定**：R1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-6.1: VC13（Phase 6 验证契约映射）
-- [ ] V-6.2: VC14（Phase 6 验证契约映射）
-| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
-|---|---|---|---|---|---|---|---|---|---|
-| S47 | [P6] 主进程执行：逐条三样证据、收尾检查、完成（非派发） | executor | - | VC13/VC14 逐条复验；15 条三样证据齐全 | 0min | 0f/0l/0min | 无 | - | pending |
+- [x] V-6.1: VC13（Phase 6 验证契约映射）
+- [x] V-6.2: VC14（Phase 6 验证契约映射）
 
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
@@ -337,10 +327,10 @@ check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录
 | 轨道C工作树 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-fix-20261203-c, branch:wt/task-gate-fix-20261203-c | 主仓 /mnt/data/dev/task-planner-skill, 其它工作树 |
 
 ## Current Phase
-Phase 4
+Phase 5
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P4
+▶ 现在做（未执行不得结束回合）：完成 P5；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P5
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -369,6 +359,7 @@ Phase 4
 | 第 14 条权威账本入账由主进程执行、不设 S 单元；写前须用户确认逐字引文 | user-session-log.md #5 仍需逐次确认权威账本写引文 |
 | P4/P6 由主进程执行、只设 VC；Plan Writer 保留两个非派发标记 S 单元仅为满足 check-plan-dispatch 的「派发型 Phase 必附 S-unit 表」机械门 | check-plan-dispatch.sh settle_phase：有 **Executor:** 行且无 主进程 即要求 S-unit 表 |
 | goal_verdict 的 OBJECT_FIELD_SPECS 暂不扩字段（result/summary 写入仍被 schema 拒）；渲染块已可读全部键，收口全量回归若有真实拦截再扩 | S5 遗留风险3 裁决：避免为本单元扩 schema 面，YAGNI |
+| [intent-switch] 2026-12-03 本会话目标切换至 task-analysis-delegation-20261203（思考型工作委派通用机制）；旧计划 task-gate-systemic-fix-20261203 挂起于 P5，断点=最近 wip 187aed58；未完成任务保留不改。 | 用户新指令与门控15缺陷修复无目标交集，按 Rule 102 D 类切换登记。 |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>

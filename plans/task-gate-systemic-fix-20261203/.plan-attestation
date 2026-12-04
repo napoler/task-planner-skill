@@ -1,5 +1,5 @@
-plan_sha256=e34bbf77fc1e57c1f490a3c14ba9b43718753575f01a89b9d01fda7b74b121b1
+plan_sha256=b8d214521c1c27db4ceb1c4f60d22ac193f28777fedaba65678f8b56bb94a9cd
 plan_file=/mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203/task_plan.md
-attested_at=2026-12-03T11:06:58+08:00
+attested_at=2026-12-03T20:45:00+08:00
 attested_by_sid=sess_cec009fa-4b5e-43db-93d0-37810fe3815a
-state_sha256=cf5eb879be00396ec40d311807ac39f23fddc1f788ee5489edcafb26cf84a220
+state_sha256=c22460912390e63f2a2d5620a6afa23de864b0919afac1be366e73c52f3667ef
