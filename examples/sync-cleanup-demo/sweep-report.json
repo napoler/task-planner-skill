@@ -1,0 +1,13 @@
+{
+  "task_id": "fixture-plan",
+  "generated_at": "2026-12-04T03:32:06Z",
+  "mode": "dry-run",
+  "summary": {"garbage_total": 1, "movable": 1, "hint_only": 1},
+  "items": [
+    {"path": "tmp/old-artifact.tmp", "category": "tmp_task_artifact", "risk": "低", "evidence": "mtime>7天", "disposition": "--execute 时 rm（tmp=gitignore 丢弃区）"}
+  ],
+  "hints": [
+    {"type": "trash_audit", "detail": "无 trash/ 目录（无需审计）", "action": "只报告；清空需用户显式指令"}
+  ],
+  "disposition": {"executed": false, "moved_to_trash": [], "removed": []}
+}

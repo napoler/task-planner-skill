@@ -56,4 +56,5 @@
 - Rule 124 收尾降复杂度精简（Lean Refine，P0, 2026-12-02 task-lean-refine-20261202；目标：任务完成后/提交前消除重复·死代码·过度抽象·双源真相·文档冗余，功能等价三证据 E1-E3；SKIP 须登记；机制=lean-refine 技能 + SKILL.md 交付前步骤 + 收尾清理表「精简」行 + selftest）
 - Rule 125 回合收尾纪律（P0, 2026-12-03 task-stop-causes-20261203；目标：回合不得以"接下来/下一步/我将…"文字收尾，未达终态必须在本回合执行 task_plan.md 顶部 `▶ 现在做` 命令，计划模式完成计划必须调用 ExitPlanMode；机制=planctl derive_next_step 三态派生 + render 置顶/recover 带出 + 四门失败 [next] 出口 + 三自愈命令 + 薄壳 DELIVERY_BLOCK 第 5 条 + selftest 三件套）
 - Rule 126 思考型工作委派与子代理技能调用（P0, 2026-12-03 task-analysis-delegation-20261203；目标：根因/方案/调研/提案/审查默认派子代理，主进程只收 ≤10 行摘要+≥1 证据锚；Read-escort 伴飞为默认、Skill() 仅实测确认时允许；brainstorming headless 契约=方法学生效但交互动作跳过、审批上移父进程；[analysis-delegation:PASS|N/A]+analysis-delegation.json 登记；机制=references/analysis-delegation.md 类别→技能注册表 + Rule 59.2/59.3/21.6.5 互认，零新 config 键）
+- Rule 127 收尾同步清理（Sync Cleanup，P0, 2026-12-04 task-posttask-cleanup-20261204；目标：方案切换残留执行期当轮处置+收尾期兜底复验，任务垃圾盘点清单可审查；机制=skills/sync-cleanup 四件套 + changes 段 type=switch 声明 + check-complete SYNC-CLEANUP GATE + 模板「同步」行 + 双 selftest；判废只 mv trash/，零新 config 键；mini/L0-lite warn 照跑）
 

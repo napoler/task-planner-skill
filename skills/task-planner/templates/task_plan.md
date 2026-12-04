@@ -479,9 +479,10 @@ Phase 1
 |---|---|---|---|
 | 对齐 | 口径计数 / 冲突条款 / 行数快照 | 冲突锚 grep 无本任务新增命中 | progress `[align-final]` 行 |
 | 清理 | Skill 说明 Markdown（SKILL.md/references/templates）中的历史旁注 / 过期注 / 残留物；**代码文件注释不在清理范围、受保护** | 本任务新增痕迹注为 0（代码注释不计入） | progress `[cleanup-final]` 行 |
+| 同步 | 方案切换残留（changes 段 type=switch 声明的旧方案关键词 → Agent 可读面残留 0 命中）+ 垃圾盘点 | 门① PASS 或 SKIP:<理由>；门② 清单已复核 | progress `[sync-cleanup]`/`[sweep]` 行 |
 | 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
-范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释不进 Agent 上下文、便于后期理解，属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释不进 Agent 上下文、便于后期理解，属保护对象，禁止清理。清理范围另含方案切换残留（changes 段 type=switch 声明的旧方案关键词，门① `check-sync-cleanup.sh` 扫描）+ 任务垃圾盘点（`sweep-garbage.sh`，dry-run 默认；判废只 mv trash/）。执行时机：outcome 判定之前、合并回动作之前；mini/L0-lite 轻量档必跑（SYNC_CLEANUP_ENFORCE=warn），其余精简板块维持原豁免。
 
 ## 🔀 隔离决策（冲突分析 — 实现类默认首选 worktree）
 <!-- 

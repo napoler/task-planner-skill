@@ -1758,6 +1758,31 @@ f && /^\|/ {
         [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "TEMP-HYGIENE GATE check-temp-hygiene.sh 缺失" || true
     fi
 
+    # [2026-12-04 task-posttask-cleanup-20261204 Rule 127] SYNC-CLEANUP GATE — 方案切换残留终验门
+    # What: 调用 check-sync-cleanup.sh --plan-dir 扫描 Agent 可读面的旧方案关键词残留。
+    # Why:  用户 2026-12-04 指出方案已切换但旧口径未同步、会被 Agent 选用；沿用 TEMP-HYGIENE 的接线与 fail-open 风格。
+    # 档位: 标准档 enforce；mini/L0-lite 轻量档 warn（DEC-4 豁免收窄：照跑不阻断）；off 显式跳过；脚本缺失 fail-open。
+    if [ -z "${SYNC_CLEANUP_ENFORCE:-}" ]; then
+        if grep -qm1 -E 'plan_tier:[[:space:]]*(mini|l0-lite)' "$PLAN_FILE" 2>/dev/null || [ "${LANE_L0:-0}" = 1 ]; then
+            SYNC_CLEANUP_ENFORCE=warn
+        else
+            SYNC_CLEANUP_ENFORCE=enforce
+        fi
+    fi
+    if [ "${SYNC_CLEANUP_ENFORCE:-enforce}" != "off" ]; then
+        _sc_gate="$(dirname "$(readlink -f "$0")")/check-sync-cleanup.sh"
+        if [ -f "$_sc_gate" ]; then
+            _sc_out=""
+            _sc_rc=0
+            _sc_out="$(SYNC_CLEANUP_ENFORCE="$SYNC_CLEANUP_ENFORCE" bash "$_sc_gate" --plan-dir "$PLAN_DIR_GUESS" 2>&1)" || _sc_rc=$?
+            [ -n "$_sc_out" ] && printf '%s\n' "$_sc_out" >&2
+            if [ "$_sc_rc" -ne 0 ]; then exit 1; fi
+        else
+            printf '[sync-cleanup] SKIP script-missing (fail-open)\n' >&2
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "SYNC-CLEANUP GATE check-sync-cleanup.sh 缺失" || true
+        fi
+    fi
+
     # [2026-09-14 task-v072 Rule 31] 终验 Learning Gate — 错误学习闭环:
     # progress.md 若含数据行(非模板占位)的「Root Cause」/「Prevention」列,则各行 Root Cause 非空
     # (<待沉淀> 占位/空 均 FAIL)。列识别:表头含 "Root Cause" 列;无表头/无该列/无 Error Log → PASS 静默(存量计划兼容)。

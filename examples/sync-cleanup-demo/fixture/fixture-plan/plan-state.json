@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "task_id": "sync-cleanup-demo-fixture",
+  "changes": [
+    {
+      "id": "CHG-1",
+      "object": "Markdown 方案",
+      "type": "switch",
+      "absorb": "",
+      "quote": "方案切换：markdown 管线→python+json 管线",
+      "basis": "skills/task-planner/scripts/planctl.py",
+      "action": ""
+    }
+  ]
+}

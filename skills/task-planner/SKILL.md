@@ -77,6 +77,7 @@ Rules 1-126 全集索引：核心 30 条（全文见 `references/critical-rules-
 ## 交付前必要步骤（P0，Rule 120；细则见 `references/skill-step-baseline.md`）
 1. [M] 读输入实物：初始化与 Phase 3 前 Read 现状（Rule 19.1）。
 2. [M] 产出回读：子代理返回后 Read 实际文件（Rule 84.4；3h 双轮质检 103.2）。
+2.5 [M] **收尾同步清理（Rule 127）**：方案切换残留扫描（check-sync-cleanup.sh）+ 垃圾盘点（sweep-garbage.sh，dry-run 默认）；证据行 progress [sync-cleanup]/[sweep] 行；纯文档/只读任务登记 SKIP:<理由>，禁口头跳过。
 3. [M] 一致性/对齐核查：步骤 4「对齐必选步骤」+「终验强制对齐」，关联面四族+部署位+引用面零丢弃（Rule 103.6 同步核对清单/114）。
 4. [M] 验证实跑：`bash scripts/check-complete.sh` + VC 逐条复验（Rule 84.1/84.5），失败即修禁 skip。
 5. [M] 收口登记：progress 证据行 + 遗留项 + `sync-todos.sh --index`（S4）。
