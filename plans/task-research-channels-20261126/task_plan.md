@@ -9,7 +9,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 B6「B6」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[sp-activate:brainstorming] artifact=<产物路径>"}' --plan-dir /home/terry/.zcode/worktrees/b98a/task-planner-skill/plans/task-research-channels-20261126
+> ▶ 现在做（未执行不得结束回合）：补齐 B6「B6」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[sp-activate:brainstorming] artifact=<产物路径>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-research-channels-20261126
 
 
 ## 🎯 用户需求原文
@@ -200,7 +200,7 @@ schema_version: 1
 | NA-2 | RETRIEVAL_EXCLUDE 类仓库配置锚，非本任务规范适用项 | agents | RETRIEVAL_EXCLUDE 类仓库配置锚，非本任务规范适用项 |  |  | n/a | S1-S9 | NA |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 B6「B6」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[sp-activate:brainstorming] artifact=<产物路径>"}' --plan-dir /home/terry/.zcode/worktrees/b98a/task-planner-skill/plans/task-research-channels-20261126
+▶ 现在做（未执行不得结束回合）：补齐 B6「B6」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[sp-activate:brainstorming] artifact=<产物路径>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-research-channels-20261126
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
