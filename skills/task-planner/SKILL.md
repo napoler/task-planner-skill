@@ -10,7 +10,7 @@ model: opus
 
 **[P0]** 禁止跨项目污染 · 禁止虚构 · 修改前必须 Read 并展示 diff · 技能文件修改需逐项授权。发现缺失=STOP 报告，禁止补全。
 
-<!-- SPEC-INLINE:BEGIN v=2 sha=177d76 generated=spec-contract.py -->
+<!-- SPEC-INLINE:BEGIN v=3 sha=8d88ec generated=spec-contract.py -->
 ### 加载期固定格式契约（P0 — 与机器门同源；写计划前必读）
 
 | 契约 | 格式要求 | 正例 | 反例（写出即 attest 拒锁返工） |
@@ -22,6 +22,26 @@ model: opus
 | task_plan.md 🎯 Goal 单元表区块 | standard/full 档必须有 🎯 Goal 单元表区块；表头行含 goal-id 且六列关键词齐（goal-id/任务名/目标/完整验证方式/对应 S-unit/状态） | `## 🎯 Goal 单元表\n\| goal-id \| 任务名 \| 目标 \| 完整验证方式 \| 对应 S-unit \| 状态 \|` | `（standard 档缺整个区块）` `表头缺「完整验证方式」列关键词` |
 | Goal 单元表数据行 goal-id 列 | goal-id 匹配 ^G([0-9]+)$ 且从 G1 起连续，禁 GU1/G-1/G1a | `G1` | `GU1` `G-1` `G2（跳号）` |
 | Goal 单元表「完整验证方式」列（第 5 列） | 非空/非 - / 非 <占位符> / 禁含「检查没问题」类无据表述 | `bash scripts/check-spec-contract.sh → rc=0 且输出 4/4` | `（空）` `<TBD>` `检查没问题` |
+| 子代理回执块（subagent-state 回执） | 回执块必须包含 8 字段（status/acceptance/files/evidence/checkpoint/findings_written/blockers/confidence），行首锚定 ^[[:space:]]*<field>:；缺字段/契约外字段/块尾附加/值域越界均违规 | `status: done
+acceptance: 1/1 pass
+files: none
+evidence: bash -n ok
+checkpoint: /p/subagent-state/1.md
+findings_written: none
+blockers: none
+confidence: HIGH` | `缺 status 行（8 字段不全）` `status 与 acceptance 之间插入 summary: 契约外字段` |
+| Subagent Handoff 登记表 failed/timeout 行（task_plan.md） | Handoff 登记表中状态含 failed 或 timeout 的行必须回填 checkpoint 路径且对应检查点文件存在，并填写 rescue 挽救档位留痕；enforce 档违规 exit 1 | `\| 1 \| executor \| failed \| /abs/subagent-state/1-executor.md \| ①改派:done \|` | `failed 行 checkpoint 列为空或 -（无检查点续跑证据）` `failed 行 rescue 列空（无挽救档位留痕）` |
+| sync-cleanup changes 处置登记（action 字段） | 命中已声明旧方案关键词后，changes 段必须登记处置：resolved: 后证据剥空格非空，或 keep: 清单与命中路径有前缀/子串交集；enforce 档未处置 exit 1 | `resolved: 已删除旧符号引用并通过 grep 复核` | `unresolved:...（仅子串含 resolved: 但非段首标记，不算处置）` `resolved:   （证据为空壳）` |
+| plan-template-kit 模板谱系头（template-lineage spec_version） | 模板文件必须携带 template-lineage: 头且 spec_version=N 与当前 kit spec_version 一致；OUTDATED/MISSING 判为失败（exit 1） | `<!-- template-lineage: plan-template-kit@x.y.z spec_version=3 ... -->` | `缺 template-lineage: 头（MISSING）` `spec_version=1 但当前 spec_version=3（OUTDATED）` |
+| verification.md 终验结论行（outcome） | verification 文本必须包含真实 outcome 行（跳过含 ` / ` 的模板示例行）；取最后一个真实 outcome；BLOCKED 必须紧邻 confirmed:true，否则 rc1 | `outcome: COMPLETE` | `缺 outcome 行（无真实结论）` `outcome: BLOCKED 但无 confirmed:true（未获用户确认）` |
+| verification.md VC 条目与 Verify command 成对绑定 | 每个 VC-N 条目必须存在成对的 **Verify command**: 行且命令文本非真空（可判定）；缺命令/真空命令为违规 | `- [x] VC-1 ...
+  - **Verify command**: `bash scripts/check-x.sh`` | `VC-1 条目存在但无 **Verify command**: 行` `**Verify command**: （空/真空命令）` |
+| task_plan.md R/VC 映射表与 VC 段解析行格式 | R/VC 覆盖核对依赖可解析的 R 行、映射表行、VC 行；行格式须匹配解析正则，否则 R→VC 双向覆盖无法机械判定 | `- **R1**: ...
+\| R1 \| VC-1, VC-2 \|
+- [ ] VC-1 ...` | `R 行不符合 - **R<n>**: 格式（解析漏检）` `映射表行 R 列不可解析或 VC 列为空` |
+| evidence/*.out 机器落盘痕迹头（VC 编号 + ISO8601 时间戳） | evidence/*.out 机器落盘痕迹必须在头 3 行内包含 VC 编号与 ISO8601 时间戳；缺任一则判定不可辨识（degraded） | `# VC-1
+# 2026-12-05T10:00:00Z
+<command output>` | `头部缺 VC-N（无法绑定到具体 VC）` `头部缺 ISO8601 时间戳（无法判定新鲜度/时序）` |
 
 反例即门拒锁判例（如 SU1 不被门正则识别→数据行 0→拒锁）；提示级（不阻断）契约用 `python3 scripts/spec-contract.py list` 查看。权威源 `spec/format-contracts.json`，本区块由其渲染（sync 写入），禁手工编辑本区段。
 <!-- SPEC-INLINE:END -->
@@ -71,8 +91,8 @@ model: opus
 | authority-ledger | 用户一手授权/禁令/裁决收录与检索（Rule 80.9-80.13） | `../authority-ledger/SKILL.md` |
 
 ## Critical Rules 指针（核心域）
-<!-- 纪元锚 1-128 宽容；Rule 128 落地后纪元字面同步 -->
-Rules 1-128 全集索引：核心 30 条（全文见 `references/critical-rules-partNN.md`；`critical-rules.md` 为索引）；其余 98 条已按域迁至上表 12 卫星（含 Rule 103 双轮索引核查与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a <!-- 2026-12-05 task-format-contract-spec-20261205 对齐实态：纪元 126→128（Rule 127/128 落地），其余 96→98（128-30） -->
+<!-- 纪元锚 1-129 宽容；Rule 129 落地后纪元字面同步 -->
+Rules 1-129 全集索引：核心 30 条（全文见 `references/critical-rules-partNN.md`；`critical-rules.md` 为索引）；其余 99 条已按域迁至上表 12 卫星（含 Rule 103 双轮索引核查与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a <!-- 2026-12-05 task-gitbaseline-ledger-20261205 对齐实态：纪元 128→129（Rule 129 落地），其余 98→99（129-30） -->
 - **Rule 26 质量优先于速度**：6 类降质可观察触发+确定性惩罚（回炉→PARTIAL→BLOCKED），伪造证据无豁免
 - **Rule 51 需求覆盖与完成声称**：逐字锚+R→VC；未测试禁声称完成；51.14 档位自证
 - **Rule 62 四文件罗盘数据流转**：读写契约不可收窄+调研双落盘+kb 门控
@@ -105,11 +125,11 @@ Rules 1-128 全集索引：核心 30 条（全文见 `references/critical-rules-
 
 | 文档 | 触发 |
 |------|------|
-| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-128 全集索引；其余 98 条归 12 卫星） | 触发：查规则时 |
+| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-129 全集索引；其余 99 条归 12 卫星） | 触发：查规则时 |
 | `references/plan-workflow-details.md`（分卷索引；机器全文=`scripts/rules-lookup.sh path plan-workflow-details`） | 触发：查工作流 |
 | `completion-gate.md`、`goal-gate.md`、`todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：done/VC/Todo/Spec 时 |
 | `methodology.md`、`review-prohibitions.md`、`review-report-template.md`、`skill-step-baseline.md` | 触发：解构/审查/报告时 |
 | `longform-continuity-methodology.md` | 触发：长篇连续性时 |
-| `references/critical-rules-part01.md`…`critical-rules-part05.md`（实际覆盖：part01 1,2,3,5,19,20,26；part02 51,62,66；part03 80-83；part04 109,111-113；part05 115-128；权威索引见 `critical-rules.md`） | 触发：查规则分卷时 |
+| `references/critical-rules-part01.md`…`critical-rules-part05.md`（实际覆盖：part01 1,2,3,5,19,20,26；part02 51,62,66；part03 80-83；part04 109,111-113；part05 115-129；权威索引见 `critical-rules.md`） | 触发：查规则分卷时 |
 | `references/plan-workflow-part01.md`、`plan-workflow-part02.md`、`plan-workflow-part03.md`、`plan-workflow-part04.md` | 触发：查工作流分卷时 |
 | `references/plan-workflow-part04.md` §python-json-exec（执行期 JSON+Python 默认） | 触发：重复/结构化数据操作、批量文章 JSON、固定检查脚本、高频包选型时 |

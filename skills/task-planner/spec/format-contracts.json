@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "version": 2,
+  "version": 3,
   "description": "格式契约唯一权威源：机器门(bash/awk 正则)、加载面(SKILL.md 源入口内联区块)、薄壳生成模板(lib/install-stub.sh SPEC_BLOCK)三方同源。修改流程：改本文件 → python3 scripts/spec-contract.py sync → check 全绿。tier=hard(拒锁级,渲染进加载面)/advisory(提示级,list 查看)。新增格式契约=JSON 登记+门消费+加载面内联+selftest 四点同步。",
   "contracts": [
     {
@@ -20,7 +20,8 @@
       "enforced_by": [
         "scripts/check-plan-dispatch.sh:269#S([0-9]+)",
         "scripts/check-spec-baseline.sh:325#S[0-9]+",
-        "scripts/check-dispatch.sh:505#S[0-9]+"
+        "scripts/check-dispatch.sh:505#S[0-9]+",
+        "../task-dispatch/scripts/analyze-splits.sh:135#S([0-9]+)"
       ],
       "rule_anchor": "task-dispatch Rule 22.6/25.1",
       "lesson": "task-v076 attest 拒锁教训（selftest-conclusion-discipline.sh:23 注记）；2026-12-05 用户判例 SU1→改 S1"
@@ -79,7 +80,8 @@
       ],
       "enforced_by": [
         "scripts/check-plan-dispatch.sh:310#f/([0-9]+)l/([0-9]+)min$",
-        "scripts/check-plan-dispatch.sh:328#粒度三值格式不可解析"
+        "scripts/check-plan-dispatch.sh:328#粒度三值格式不可解析",
+        "../task-dispatch/scripts/analyze-splits.sh:159#f/([0-9]+)l/([0-9]+)min$"
       ],
       "rule_anchor": "Rule 59.1 粒度三值硬门（JSON 原生计划 fail-closed）",
       "lesson": "粒度超限回炉重拆（本计划 S4/S5 曾被此门拦两次——判例见 plan-state findings）"
@@ -217,6 +219,162 @@
       ],
       "rule_anchor": "Rule 38.1/38.4④ mini 判定与豁免",
       "lesson": "enforce 档 MISMATCH 阻断锁定；warn 默认提示"
+    },
+    {
+      "id": "subagent-return-block",
+      "tier": "hard",
+      "scope": "子代理回执块（subagent-state 回执）",
+      "id_format": "8 字段行（status/acceptance/files/evidence/checkpoint/findings_written/blockers/confidence）每字段各 ≥1 行",
+      "requirement": "回执块必须包含 8 字段（status/acceptance/files/evidence/checkpoint/findings_written/blockers/confidence），行首锚定 ^[[:space:]]*<field>:；缺字段/契约外字段/块尾附加/值域越界均违规",
+      "pattern": "^[[:space:]]*(status|acceptance|files|evidence|checkpoint|findings_written|blockers|confidence):",
+      "pattern_probe": "^[[:space:]]*${c}:",
+      "good": "status: done\nacceptance: 1/1 pass\nfiles: none\nevidence: bash -n ok\ncheckpoint: /p/subagent-state/1.md\nfindings_written: none\nblockers: none\nconfidence: HIGH",
+      "bad": [
+        "缺 status 行（8 字段不全）",
+        "status 与 acceptance 之间插入 summary: 契约外字段"
+      ],
+      "enforced_by": [
+        "../task-dispatch/scripts/check-subagent-return.sh:45#^[[:space:]]*${c}:"
+      ],
+      "rule_anchor": "task-dispatch 22.4b / subagent_dispatch.md §7（check-subagent-return.sh 头注释 Rule 22.4b）",
+      "lesson": "task-v152 实证：status 与 acceptance 之间混入 summary: 契约外字段，主进程无机器判据只能肉眼逐份看（check-subagent-return.sh 建立四判据强制）"
+    },
+    {
+      "id": "rescue-chain-handoff",
+      "tier": "hard",
+      "scope": "Subagent Handoff 登记表 failed/timeout 行（task_plan.md）",
+      "id_format": "failed/timeout 行须具备 checkpoint 非空 + rescue 列非空 + 检查点文件存在",
+      "requirement": "Handoff 登记表中状态含 failed 或 timeout 的行必须回填 checkpoint 路径且对应检查点文件存在，并填写 rescue 挽救档位留痕；enforce 档违规 exit 1",
+      "pattern": "*failed*|*timeout*（状态匹配）+ checkpoint 列非空/非 - + rescue 列非空/非 - + 检查点文件存在",
+      "pattern_probe": "*failed*|*timeout*",
+      "good": "| 1 | executor | failed | /abs/subagent-state/1-executor.md | ①改派:done |",
+      "bad": [
+        "failed 行 checkpoint 列为空或 -（无检查点续跑证据）",
+        "failed 行 rescue 列空（无挽救档位留痕）"
+      ],
+      "enforced_by": [
+        "../task-dispatch/scripts/check-rescue-chain.sh:184#*failed*|*timeout*"
+      ],
+      "rule_anchor": "task-dispatch Rule 22.8.4（failed/timeout 行必须回填 checkpoint 路径）+ Rule 22.7 连续失败强制换档挽救（check-rescue-chain.sh 头注释）",
+      "lesson": "task-v065 S-1：子代理失败挽救链路 100% 存在于文本、0% 存在于机械机制；本门把挽救留痕变成终验可机械校验闸门"
+    },
+    {
+      "id": "sync-cleanup-action",
+      "tier": "hard",
+      "scope": "sync-cleanup changes 处置登记（action 字段）",
+      "id_format": "resolved:<非空证据> 或 keep:<与命中路径交集的清单>（; 分隔段）",
+      "requirement": "命中已声明旧方案关键词后，changes 段必须登记处置：resolved: 后证据剥空格非空，或 keep: 清单与命中路径有前缀/子串交集；enforce 档未处置 exit 1",
+      "pattern": "resolved:<evidence> | keep:<path-list>（段首标记，; 分隔）",
+      "pattern_probe": "resolved:",
+      "good": "resolved: 已删除旧符号引用并通过 grep 复核",
+      "bad": [
+        "unresolved:...（仅子串含 resolved: 但非段首标记，不算处置）",
+        "resolved:   （证据为空壳）"
+      ],
+      "enforced_by": [
+        "../sync-cleanup/scripts/check-sync-cleanup.sh:123#resolved:"
+      ],
+      "rule_anchor": "sync-cleanup changes 处置契约（check-sync-cleanup.sh enforce 档未处置 exit 1）",
+      "lesson": "task-posttask-cleanup-20261204 CR：原子串匹配会把 unresolved: 误判为已处置，空壳与无关 keep 清单同样冒领处置"
+    },
+    {
+      "id": "template-lineage-version",
+      "tier": "hard",
+      "scope": "plan-template-kit 模板谱系头（template-lineage spec_version）",
+      "id_format": "spec_version=<N>（整数，位于 template-lineage: 头行）",
+      "requirement": "模板文件必须携带 template-lineage: 头且 spec_version=N 与当前 kit spec_version 一致；OUTDATED/MISSING 判为失败（exit 1）",
+      "pattern": "spec_version=[0-9]+",
+      "pattern_probe": "spec_version=",
+      "good": "<!-- template-lineage: plan-template-kit@x.y.z spec_version=3 ... -->",
+      "bad": [
+        "缺 template-lineage: 头（MISSING）",
+        "spec_version=1 但当前 spec_version=3（OUTDATED）"
+      ],
+      "enforced_by": [
+        "../plan-template-kit/scripts/scan-template-spec.sh:72#spec_version="
+      ],
+      "rule_anchor": "plan-template-kit 模板谱系 spec_version 漂移门（scan-template-spec.sh OUTDATED/MISSING → exit 1）",
+      "lesson": "模板谱系版本漂移会导致 plan-template-kit 与下游计划模板语义分叉；scan-template-spec.sh 以 spec_version 做机械比对"
+    },
+    {
+      "id": "verdict-outcome-line",
+      "tier": "hard",
+      "scope": "verification.md 终验结论行（outcome）",
+      "id_format": "outcome: COMPLETE|PARTIAL|BLOCKED（单值，非模板示例行）",
+      "requirement": "verification 文本必须包含真实 outcome 行（跳过含 ` / ` 的模板示例行）；取最后一个真实 outcome；BLOCKED 必须紧邻 confirmed:true，否则 rc1",
+      "pattern": "^\\s*outcome:\\s*(COMPLETE|PARTIAL|BLOCKED)\\b",
+      "pattern_probe": "outcome:",
+      "good": "outcome: COMPLETE",
+      "bad": [
+        "缺 outcome 行（无真实结论）",
+        "outcome: BLOCKED 但无 confirmed:true（未获用户确认）"
+      ],
+      "enforced_by": [
+        "scripts/check-verdict.sh:18#outcome:"
+      ],
+      "rule_anchor": "goal-gate 终验三态（COMPLETE/PARTIAL/BLOCKED）+ BLOCKED 须 confirmed:true（check-verdict.sh）",
+      "lesson": "2026-11-27 Task5 终审 P0 假绿：模板示例行 `outcome: COMPLETE / PARTIAL / BLOCKED` 排在真实值前导致误判；修为扫描全部并跳过模板行"
+    },
+    {
+      "id": "vc-verify-command-pair",
+      "tier": "hard",
+      "scope": "verification.md VC 条目与 Verify command 成对绑定",
+      "id_format": "- [x| ] VC-N 与其后 **Verify command**: <非空命令>",
+      "requirement": "每个 VC-N 条目必须存在成对的 **Verify command**: 行且命令文本非真空（可判定）；缺命令/真空命令为违规",
+      "pattern": "VC 条目行 /^ *- *\\[[xX ]\\] *VC-[0-9]+/ + 后续 **Verify command**: 行",
+      "pattern_probe": "Verify command",
+      "good": "- [x] VC-1 ...\n  - **Verify command**: `bash scripts/check-x.sh`",
+      "bad": [
+        "VC-1 条目存在但无 **Verify command**: 行",
+        "**Verify command**: （空/真空命令）"
+      ],
+      "enforced_by": [
+        "scripts/check-vc-nonvacuous.sh:187#VC-[0-9]+",
+        "scripts/check-vc-nonvacuous.sh:193#Verify command"
+      ],
+      "rule_anchor": "VC 非真空门（check-vc-nonvacuous.sh：VC 条目与 Verify command 成对、命令非真空）",
+      "lesson": "VC 缺 Verify command 或命令真空会让终验形同虚设（判定不可执行/不可复现）"
+    },
+    {
+      "id": "rvc-mapping-lines",
+      "tier": "hard",
+      "scope": "task_plan.md R/VC 映射表与 VC 段解析行格式",
+      "id_format": "R 行: - **R<n>**: ...；映射行: | R<n> | <VC 列表> | ...；VC 行: - [ ] VC-N ... 或 | VC-N | ... |",
+      "requirement": "R/VC 覆盖核对依赖可解析的 R 行、映射表行、VC 行；行格式须匹配解析正则，否则 R→VC 双向覆盖无法机械判定",
+      "pattern": "R: /^- *\\*\\*R[0-9]/ ; MAP: /^\\|[[:space:]]*R[0-9]+[[:space:]]*\\|/ ; VC: /^- +\\[[ xX]\\]/ 或 VC 表行",
+      "pattern_probe": "R[0-9]",
+      "good": "- **R1**: ...\n| R1 | VC-1, VC-2 |\n- [ ] VC-1 ...",
+      "bad": [
+        "R 行不符合 - **R<n>**: 格式（解析漏检）",
+        "映射表行 R 列不可解析或 VC 列为空"
+      ],
+      "enforced_by": [
+        "scripts/check-rvc-coverage.sh:99#R[0-9]",
+        "scripts/check-rvc-coverage.sh:110#R[0-9]+",
+        "scripts/check-rvc-coverage.sh:125#- +\\[[ xX]\\]"
+      ],
+      "rule_anchor": "R→VC 双向覆盖（check-rvc-coverage.sh：R 行/映射行/VC 行解析）",
+      "lesson": "R/VC 格式漂移会导致覆盖核对静默漏判；以解析锚固化行格式契约"
+    },
+    {
+      "id": "evidence-head-format",
+      "tier": "hard",
+      "scope": "evidence/*.out 机器落盘痕迹头（VC 编号 + ISO8601 时间戳）",
+      "id_format": "头 3 行内含 VC-N 编号与 ISO8601 时间戳（YYYY-MM-DDTHH:MM:SSZ）",
+      "requirement": "evidence/*.out 机器落盘痕迹必须在头 3 行内包含 VC 编号与 ISO8601 时间戳；缺任一则判定不可辨识（degraded）",
+      "pattern": "VC 编号: VC-[0-9]+ ；时间戳: [0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z",
+      "pattern_probe": "EVID_VC_RE",
+      "good": "# VC-1\n# 2026-12-05T10:00:00Z\n<command output>",
+      "bad": [
+        "头部缺 VC-N（无法绑定到具体 VC）",
+        "头部缺 ISO8601 时间戳（无法判定新鲜度/时序）"
+      ],
+      "enforced_by": [
+        "scripts/check-gate-degraded.sh:157#EVID_VC_RE",
+        "scripts/check-gate-degraded.sh:159#EVID_TS_RE"
+      ],
+      "rule_anchor": "P-07 gate-degraded 机器落盘痕迹契约（run-verification.sh 落盘契约；check-evidence-anchor ③c 先例）",
+      "lesson": "证据文件缺 VC/时间戳头会使门链判定不可辨识，形成假绿/不可追溯"
     }
   ]
 }
