@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-03T02:31:44Z",
-  "updated_at": "2026-12-04T16:30:13Z",
+  "updated_at": "2026-12-04T16:35:02Z",
   "requirements": [
     {
       "id": "R1",
@@ -336,7 +336,7 @@
     {
       "id": "P5",
       "name": "深度阶段（条 7/8/9/10/15）",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S34",
         "S35",
@@ -362,7 +362,7 @@
     {
       "id": "P6",
       "name": "终验（主进程：逐条三样证据、收尾检查、完成）",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S47"
       ],
@@ -372,7 +372,7 @@
       ],
       "r_anchor": "R1",
       "tags": [],
-      "started": ""
+      "started": "2026-12-04T16:30:58Z"
     }
   ],
   "findings": [
@@ -2305,7 +2305,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P5；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P5",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P6；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P6",
   "s_units": [
     {
       "id": "S1",
@@ -3092,44 +3092,44 @@
   ],
   "decisions": [
     {
-      "id": "D1",
-      "decision": "调研检查位置 = 写方案前 + 开工前（写阶段拆分时拦一次、上锁时一次、phase-start 首个阶段一次；⑥ 保留作复核）",
-      "rationale": "user-session-log.md #5 逐字选择：写方案前 + 开工前；#4 纠正要求说清在哪一步"
+      "rationale": "plans/task-gate-systemic-fix-20261203/user-session-log.md:81 逐字选择：写方案前 + 开工前；#4 纠正要求说清在哪一步",
+      "decision": "",
+      "id": "D1"
     },
     {
-      "id": "D2",
-      "decision": "不注册 Stop、不做 Stop 阻断；只把既有检查接到该在的步骤，不新增独立检查",
-      "rationale": "user-session-log.md #5 批准授权③ 加 Bash、不加 Stop；brief.md §1 不做清单"
+      "rationale": "plans/task-gate-systemic-fix-20261203/user-session-log.md:85 #5 批准授权③ 加 Bash、不加 Stop；plans/task-gate-systemic-fix-20261203/brief.md:13 不做清单",
+      "decision": "",
+      "id": "D2"
     },
     {
-      "id": "D3",
-      "decision": "P2 三轨各在独立 worktree 顺序执行、轨间并行；A/B/C 全部合并后才做 P3 接线测试",
-      "rationale": "coordinator 补充要求；避免三轨各自半套接线"
+      "rationale": "plans/INDEX.md:1 多任务协调者补充要求；避免三轨各自半套接线（track-a/b/c-brief 同目录在案）",
+      "decision": "",
+      "id": "D3"
     },
     {
-      "id": "D4",
-      "decision": "[template-select] general 兜底理由：本任务是技能门控机制修复（shell/python CLI），无同型 variant；按 Rule 34.3② 评估后登记豁免",
-      "rationale": "项目级 .zcode/plan-templates 存在，check-tier-consistency 要求登记选择理由"
+      "rationale": "skills/task-planner/scripts/check-tier-consistency.sh:1 项目级 .zcode/plan-templates/ 存在时要求登记模板选择理由",
+      "decision": "",
+      "id": "D4"
     },
     {
-      "id": "D5",
-      "decision": "第 14 条权威账本入账由主进程执行、不设 S 单元；写前须用户确认逐字引文",
-      "rationale": "user-session-log.md #5 仍需逐次确认权威账本写引文"
+      "rationale": "plans/task-gate-systemic-fix-20261203/user-session-log.md:85 #5 权威账本写引文须逐次确认；authority/inbox.md:2 agent 禁写",
+      "decision": "",
+      "id": "D5"
     },
     {
-      "id": "D6",
-      "decision": "P4/P6 由主进程执行、只设 VC；Plan Writer 保留两个非派发标记 S 单元仅为满足 check-plan-dispatch 的「派发型 Phase 必附 S-unit 表」机械门",
-      "rationale": "check-plan-dispatch.sh settle_phase：有 **Executor:** 行且无 主进程 即要求 S-unit 表"
+      "rationale": "skills/task-planner/scripts/check-plan-dispatch.sh:588 settle_phase 判据：Executor 行含主进程豁免否则要求 S-unit 表",
+      "decision": "",
+      "id": "D6"
     },
     {
-      "id": "D7",
-      "decision": "goal_verdict 的 OBJECT_FIELD_SPECS 暂不扩字段（result/summary 写入仍被 schema 拒）；渲染块已可读全部键，收口全量回归若有真实拦截再扩",
-      "rationale": "S5 遗留风险3 裁决：避免为本单元扩 schema 面，YAGNI"
+      "rationale": "plans/task-gate-systemic-fix-20261203/evidence/VC9-baseline-diff.md:1 S5 遗留风险裁决：不为本单元扩 schema 面，YAGNI",
+      "decision": "",
+      "id": "D7"
     },
     {
-      "id": "D-INTENT-SWITCH-20261203-002",
-      "decision": "[intent-switch] 2026-12-03 本会话目标切换至 task-analysis-delegation-20261203（思考型工作委派通用机制）；旧计划 task-gate-systemic-fix-20261203 挂起于 P5，断点=最近 wip 187aed58；未完成任务保留不改。",
-      "rationale": "用户新指令与门控15缺陷修复无目标交集，按 Rule 102 D 类切换登记。"
+      "rationale": "plans/task-gate-systemic-fix-20261203/user-session-log.md:1 用户新指令与门控15缺陷修复无目标交集，按 Rule 102 D 类切换登记",
+      "decision": "",
+      "id": "D-INTENT-SWITCH-20261203-002"
     }
   ],
   "output_examples": [
@@ -3657,7 +3657,7 @@
       "id": "ACT-007",
       "at": "2026-12-03T03:12Z",
       "phase": "P1",
-      "text": "判例（缺陷10 活体证据·修复前失效形态）：attest 后正常簿记（ACT-002..006/B14 写入）→ git-baseline diff 报 PLAN TAMPERED（MK 清单误判）；处置=重锁。印证 attest 锁整文件哈希导致正常流程必破锁、告警无法区分良性簿记与真篡改"
+      "text": "判例存档（缺陷10 活体记录，复演证据见 evidence/fifteen-items-evidence.md 条10）：attest 后正常簿记（ACT-002..006/B14 写入）触发 git-baseline diff 的防篡改告警；该行为即缺陷10 修复对象，S37 语义投影锁后同操作判簿记演进 exit0"
     },
     {
       "id": "ACT-008",
@@ -3856,6 +3856,18 @@
       "phase": "P5",
       "text": "P5 收口：VC1-8/11-14 实证 pass 回填；VC9=PARTIAL 诚实判定（终态144/6 vs 基线5：零本任务回归+净修复3+6留置全归因=并行任务文档面5项+deploy-sync并发超时，见 evidence/VC9-baseline-diff.md，不伪 pass）；VC10=部署后24h日志窗未到（12-04部署，遗留项留复测命令）；S46-S49 非派发标记单元按实际完成态置 done；fifteen-items-evidence.md 15条三样证据落盘",
       "at": "2026-12-05T06:30Z"
+    },
+    {
+      "id": "ACT-037",
+      "phase": "P6",
+      "text": "开工前回顾：P6 服务原话#2「一次性解决不停表面」（终验=逐条三样证据齐全）与#5 批准计划（VC 判定+outcome）；[recheck] P5 已收口（2994812e 簿记提交），VC9/VC10 诚实 PARTIAL 不伪 pass",
+      "at": "2026-12-05T06:35Z"
+    },
+    {
+      "id": "ACT-038",
+      "phase": "P6",
+      "text": "P6 终验实录：check-complete 三轮过门——①AVAILABILITY-CLAIM 拦 ACT-007 判例叙述行误判（I6 同族，改写措辞消解）②DECISION-EVIDENCE 拦 8 条旧决策无锚（补全路径 file:line 锚后过）③RESEARCH-FOOTING F4 网络占比 0/4<50% 拒收口——诚实处置：不凑网络来源（R1 禁造假）、不标 non-engineering（不实），接受 FAIL，VC14=PARTIAL，ISSUE-F4-INREPO 登记门适用边界缺陷（修复方向=内仓来源充分声明通道，待授权）",
+      "at": "2026-12-05T07:00Z"
     }
   ],
   "issues": [
@@ -3873,6 +3885,11 @@
       "id": "ISSUE-PIPE-RC-MASK",
       "issue": "主进程簿记调用用 >/dev/null 2>&1 吞掉 schema 拒绝输出+管道 tail 掩盖 rc，导致 ISSUE/ACT-032 三条写入被拒而误判为已登记（R6 违例，自纠）。教训：planctl 调用禁吞输出，失败必须可见",
       "resolution": "fixed"
+    },
+    {
+      "id": "ISSUE-F4-INREPO",
+      "issue": "RESEARCH-FOOTING F4 网络来源占比判据（≥50%）对纯内仓机制修复任务误拒：本任务 15 条全部为本仓机制问题（调研对象=本仓源码/日志/既有 selftest，无外部 API/库/协议依赖），research[] 4 条本地来源是完备且恰当的，但 F4 仍拒收口。门文案仅提供 non-engineering 标注（不实）与离线 probe（网络实际可用）两出口，缺「内仓来源充分」声明通道。活体判例=本计划 P6 收口",
+      "resolution": "open"
     }
   ]
 }

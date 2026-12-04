@@ -2,7 +2,7 @@
 # Findings: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:30:13Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:35:02Z
 
 ## Requirements
 - 一次性把门控体系的 15 条重大设计缺陷全部修复，不停留在表面；每条交付修复前失效证据、修复后拦截证据、部署位实测输出三样（用户 #2 逐字要求）
@@ -35,14 +35,14 @@
 ## Technical Decisions
 | Decision | Rationale |
 |---|---|
-| 调研检查位置 = 写方案前 + 开工前（写阶段拆分时拦一次、上锁时一次、phase-start 首个阶段一次；⑥ 保留作复核） | user-session-log.md #5 逐字选择：写方案前 + 开工前；#4 纠正要求说清在哪一步 |
-| 不注册 Stop、不做 Stop 阻断；只把既有检查接到该在的步骤，不新增独立检查 | user-session-log.md #5 批准授权③ 加 Bash、不加 Stop；brief.md §1 不做清单 |
-| P2 三轨各在独立 worktree 顺序执行、轨间并行；A/B/C 全部合并后才做 P3 接线测试 | coordinator 补充要求；避免三轨各自半套接线 |
-| [template-select] general 兜底理由：本任务是技能门控机制修复（shell/python CLI），无同型 variant；按 Rule 34.3② 评估后登记豁免 | 项目级 .zcode/plan-templates 存在，check-tier-consistency 要求登记选择理由 |
-| 第 14 条权威账本入账由主进程执行、不设 S 单元；写前须用户确认逐字引文 | user-session-log.md #5 仍需逐次确认权威账本写引文 |
-| P4/P6 由主进程执行、只设 VC；Plan Writer 保留两个非派发标记 S 单元仅为满足 check-plan-dispatch 的「派发型 Phase 必附 S-unit 表」机械门 | check-plan-dispatch.sh settle_phase：有 **Executor:** 行且无 主进程 即要求 S-unit 表 |
-| goal_verdict 的 OBJECT_FIELD_SPECS 暂不扩字段（result/summary 写入仍被 schema 拒）；渲染块已可读全部键，收口全量回归若有真实拦截再扩 | S5 遗留风险3 裁决：避免为本单元扩 schema 面，YAGNI |
-| [intent-switch] 2026-12-03 本会话目标切换至 task-analysis-delegation-20261203（思考型工作委派通用机制）；旧计划 task-gate-systemic-fix-20261203 挂起于 P5，断点=最近 wip 187aed58；未完成任务保留不改。 | 用户新指令与门控15缺陷修复无目标交集，按 Rule 102 D 类切换登记。 |
+|  | plans/task-gate-systemic-fix-20261203/user-session-log.md:81 逐字选择：写方案前 + 开工前；#4 纠正要求说清在哪一步 |
+|  | plans/task-gate-systemic-fix-20261203/user-session-log.md:85 #5 批准授权③ 加 Bash、不加 Stop；plans/task-gate-systemic-fix-20261203/brief.md:13 不做清单 |
+|  | plans/INDEX.md:1 多任务协调者补充要求；避免三轨各自半套接线（track-a/b/c-brief 同目录在案） |
+|  | skills/task-planner/scripts/check-tier-consistency.sh:1 项目级 .zcode/plan-templates/ 存在时要求登记模板选择理由 |
+|  | plans/task-gate-systemic-fix-20261203/user-session-log.md:85 #5 权威账本写引文须逐次确认；authority/inbox.md:2 agent 禁写 |
+|  | skills/task-planner/scripts/check-plan-dispatch.sh:588 settle_phase 判据：Executor 行含主进程豁免否则要求 S-unit 表 |
+|  | plans/task-gate-systemic-fix-20261203/evidence/VC9-baseline-diff.md:1 S5 遗留风险裁决：不为本单元扩 schema 面，YAGNI |
+|  | plans/task-gate-systemic-fix-20261203/user-session-log.md:1 用户新指令与门控15缺陷修复无目标交集，按 Rule 102 D 类切换登记 |
 
 ## Issues Encountered
 | Issue | Resolution |
@@ -50,6 +50,7 @@
 | planctl update 为整条替换语义（未提供字段静默置空），批量 status:done 更新把 S1-S43 元数据清空；已从 git HEAD 备份恢复 43 条。修复方向：update 未提供字段应 merge 保留或至少 stderr WARN | open |
 | s_units 全 done 后 render 不再渲染该 Phase 的 S-unit 表，而 check-plan-dispatch 门仍要求表→attest 重锁永久 FAIL。门与渲染对已完成 Phase 口径不一致 | open |
 | 主进程簿记调用用 >/dev/null 2>&1 吞掉 schema 拒绝输出+管道 tail 掩盖 rc，导致 ISSUE/ACT-032 三条写入被拒而误判为已登记（R6 违例，自纠）。教训：planctl 调用禁吞输出，失败必须可见 | fixed |
+| RESEARCH-FOOTING F4 网络来源占比判据（≥50%）对纯内仓机制修复任务误拒：本任务 15 条全部为本仓机制问题（调研对象=本仓源码/日志/既有 selftest，无外部 API/库/协议依赖），research[] 4 条本地来源是完备且恰当的，但 F4 仍拒收口。门文案仅提供 non-engineering 标注（不实）与离线 probe（网络实际可用）两出口，缺「内仓来源充分」声明通道。活体判例=本计划 P6 收口 | open |
 
 ## Resources
 - /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh:522

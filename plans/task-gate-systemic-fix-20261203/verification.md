@@ -2,7 +2,7 @@
 # Verification: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:30:13Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:35:02Z
 
 ## Goal (1 sentence)
 - brief §2 的 15 条每条交三样证据：修复前怎样失效、修复后同样操作如何被拦住/记录/不超时、部署位实测输出

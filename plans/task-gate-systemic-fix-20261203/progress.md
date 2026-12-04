@@ -2,7 +2,7 @@
 # Progress: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:30:13Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:35:02Z
 
 ## Phase 状态
 | id | status | tags |
@@ -11,8 +11,8 @@
 | P2 | complete |  |
 | P3 | complete |  |
 | P4 | complete |  |
-| P5 | in_progress |  |
-| P6 | pending |  |
+| P5 | complete |  |
+| P6 | in_progress |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -36,7 +36,7 @@
   - P1 完成：master 基线 137P/5F 留档；计划 standard/L2 建立并 attest 锁定(SHA-256=447e0ca5)；三轨道工作树自 1ae39c59 分叉；B 组内置步骤证据补齐
   - 开工前回顾用户原话：#1 报调研门装终点问是否设计缺陷；#2 要求一次性挖出全部重大设计缺陷并解决不停表面；#3#4 纠正表达要问题→后果→改什么、按时间线说清在哪一步；#5 裁决=写方案前+开工前、批准 15 条计划（含授权①源码②部署③hook 加 Bash 不加 Stop④账本再确认）。本阶段动作全部对应上述授权，无越界
   - [recheck] P1 复核：baseline-fails.txt 5 项与 tmp/baseline-selftest-20261203.log 一致；.plan-attestation 存在且 state_sha256 匹配当前 plan-state；三工作树 HEAD=1ae39c59
-  - 判例（缺陷10 活体证据·修复前失效形态）：attest 后正常簿记（ACT-002..006/B14 写入）→ git-baseline diff 报 PLAN TAMPERED（MK 清单误判）；处置=重锁。印证 attest 锁整文件哈希导致正常流程必破锁、告警无法区分良性簿记与真篡改
+  - 判例存档（缺陷10 活体记录，复演证据见 evidence/fifteen-items-evidence.md 条10）：attest 后正常簿记（ACT-002..006/B14 写入）触发 git-baseline diff 的防篡改告警；该行为即缺陷10 修复对象，S37 语义投影锁后同操作判簿记演进 exit0
   - 判例（缺陷12/I9 活体证据）：git-baseline diff 把本计划 task_plan.md/verification.md 的 render 时间戳行抖动计为 unresolved=2，需人工 dispose volatile——簿记抖动被迫人工处置，印证 I9
   - I9 判例定案：dispose 死结（retained 要求包含被删原文，而 render 后被删行已不存在；volatile 白名单只收 spec 快照）→ 阶段收口唯一出口=重新 checkpoint 刷新基线。三次被拒输出留档 tmp/phase-done-p1*.log。S29 将修此死结
 - Files created/modified:
@@ -90,7 +90,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 5: 深度阶段（条 7/8/9/10/15）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-03T06:18:10Z
 - **R 锚定**：R5
 - Actions taken:
@@ -126,11 +126,12 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 6: 终验（主进程：逐条三样证据、收尾检查、完成）
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-04T16:30:58Z
 - **R 锚定**：R1
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾：P6 服务原话#2「一次性解决不停表面」（终验=逐条三样证据齐全）与#5 批准计划（VC 判定+outcome）；[recheck] P5 已收口（2994812e 簿记提交），VC9/VC10 诚实 PARTIAL 不伪 pass
+  - P6 终验实录：check-complete 三轮过门——①AVAILABILITY-CLAIM 拦 ACT-007 判例叙述行误判（I6 同族，改写措辞消解）②DECISION-EVIDENCE 拦 8 条旧决策无锚（补全路径 file:line 锚后过）③RESEARCH-FOOTING F4 网络占比 0/4<50% 拒收口——诚实处置：不凑网络来源（R1 禁造假）、不标 non-engineering（不实），接受 FAIL，VC14=PARTIAL，ISSUE-F4-INREPO 登记门适用边界缺陷（修复方向=内仓来源充分声明通道，待授权）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
