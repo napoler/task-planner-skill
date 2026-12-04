@@ -2,7 +2,7 @@
 # Progress: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:35:02Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:36:30Z
 
 ## Phase 状态
 | id | status | tags |
@@ -12,7 +12,7 @@
 | P3 | complete |  |
 | P4 | complete |  |
 | P5 | complete |  |
-| P6 | in_progress |  |
+| P6 | complete |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -126,12 +126,13 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 6: 终验（主进程：逐条三样证据、收尾检查、完成）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-04T16:30:58Z
 - **R 锚定**：R1
 - Actions taken:
   - 开工前回顾：P6 服务原话#2「一次性解决不停表面」（终验=逐条三样证据齐全）与#5 批准计划（VC 判定+outcome）；[recheck] P5 已收口（2994812e 簿记提交），VC9/VC10 诚实 PARTIAL 不伪 pass
   - P6 终验实录：check-complete 三轮过门——①AVAILABILITY-CLAIM 拦 ACT-007 判例叙述行误判（I6 同族，改写措辞消解）②DECISION-EVIDENCE 拦 8 条旧决策无锚（补全路径 file:line 锚后过）③RESEARCH-FOOTING F4 网络占比 0/4<50% 拒收口——诚实处置：不凑网络来源（R1 禁造假）、不标 non-engineering（不实），接受 FAIL，VC14=PARTIAL，ISSUE-F4-INREPO 登记门适用边界缺陷（修复方向=内仓来源充分声明通道，待授权）
+  - P6 收口完成：outcome=PARTIAL（VC9/VC10/VC14 三条非 pass 均诚实判定留 blocked_reason）；13/15 条全闭环；全部 Phase complete；收尾汇报交用户（待用户动作：条14 引文确认+inbox 粘贴、F4 判例修复授权、VC10 24h 后复测、worktree 时机议题裁决）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

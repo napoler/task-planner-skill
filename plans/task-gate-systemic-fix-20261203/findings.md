@@ -2,7 +2,7 @@
 # Findings: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:35:02Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:36:30Z
 
 ## Requirements
 - 一次性把门控体系的 15 条重大设计缺陷全部修复，不停留在表面；每条交付修复前失效证据、修复后拦截证据、部署位实测输出三样（用户 #2 逐字要求）

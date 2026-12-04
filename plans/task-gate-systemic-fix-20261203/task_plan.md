@@ -2,7 +2,7 @@
 # Task Plan: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:35:02Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:36:30Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P6；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P6
+> ✅ 终态 PARTIAL：VC9=PARTIAL(终态144/6零本任务回归,6留置归因并行任务);VC10=部署后24h日志窗未到;VC14=PARTIAL(F4网络占比判据拒纯内仓任务收口,ISSUE-F4-INREPO在案);条14阻塞于用户引文确认。13/15条全闭环+部署五位verify 41/0。详见 evidence/fifteen-items-evidence.md；可结束回合
 
 
 ## 🎯 用户需求原文
@@ -88,7 +88,7 @@ schema_version: 1
 | P3 | complete | S32, S33 | VC7, VC8 | 接线测试（条 13） | 2026-12-03T06:17:44Z |  |
 | P4 | complete | S46 | VC9, VC10 | 止血收口（主进程：合并、全量回归、部署五位、运行时口径复测） | 2026-12-03T06:17:51Z |  |
 | P5 | complete | S34, S35, S36, S37, S38, S39, S40, S41, S42, S43, S44, S45 | VC11, VC12 | 深度阶段（条 7/8/9/10/15） | 2026-12-03T06:18:10Z |  |
-| P6 | in_progress | S47 | VC13, VC14 | 终验（主进程：逐条三样证据、收尾检查、完成） | 2026-12-04T16:30:58Z |  |
+| P6 | complete | S47 | VC13, VC14 | 终验（主进程：逐条三样证据、收尾检查、完成） | 2026-12-04T16:30:58Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -276,7 +276,7 @@ check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录
 | S45 | [P5] 条15 init-session.sh 拆分 2/2 | general-coder | skills/task-planner/scripts/init-session.sh | 等价哈希 DIFF_COUNT=0;14 selftest 零新增 | 40min | 2f/455l/40min | 无 | - | done |
 
 ### Phase 6: 终验（主进程：逐条三样证据、收尾检查、完成）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-04T16:30:58Z
 - **Executor:** -
 - **R 锚定**：R1
@@ -326,11 +326,8 @@ check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录
 | 轨道B工作树 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-fix-20261203-b, branch:wt/task-gate-fix-20261203-b | 主仓 /mnt/data/dev/task-planner-skill, 其它工作树 |
 | 轨道C工作树 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-fix-20261203-c, branch:wt/task-gate-fix-20261203-c | 主仓 /mnt/data/dev/task-planner-skill, 其它工作树 |
 
-## Current Phase
-Phase 6
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P6；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-systemic-fix-20261203 --id P6
+✅ 终态 PARTIAL：VC9=PARTIAL(终态144/6零本任务回归,6留置归因并行任务);VC10=部署后24h日志窗未到;VC14=PARTIAL(F4网络占比判据拒纯内仓任务收口,ISSUE-F4-INREPO在案);条14阻塞于用户引文确认。13/15条全闭环+部署五位verify 41/0。详见 evidence/fifteen-items-evidence.md；可结束回合
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

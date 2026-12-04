@@ -2,7 +2,7 @@
 # Verification: task-gate-systemic-fix-20261203
 
 - task_id: `task-gate-systemic-fix-20261203`
-- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:35:02Z
+- 时间: created_at=2026-12-03T02:31:44Z / updated_at=2026-12-04T16:36:30Z
 
 ## Goal (1 sentence)
 - brief §2 的 15 条每条交三样证据：修复前怎样失效、修复后同样操作如何被拦住/记录/不超时、部署位实测输出
@@ -50,7 +50,8 @@
 - （本任务暂无质量门控记录）
 
 ## Goal Gate (终验，所有 phase complete 后执行)
-- （本任务暂无Goal Gate 记录）
+outcome: PARTIAL
+blocked_reason: VC9=PARTIAL(终态144/6零本任务回归,6留置归因并行任务);VC10=部署后24h日志窗未到;VC14=PARTIAL(F4网络占比判据拒纯内仓任务收口,ISSUE-F4-INREPO在案);条14阻塞于用户引文确认。13/15条全闭环+部署五位verify 41/0。详见 evidence/fifteen-items-evidence.md
 
 ---
 ## 交叉验证记录（Rule 108）
