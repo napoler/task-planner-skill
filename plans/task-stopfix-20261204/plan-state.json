@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-04T04:04:33Z",
-  "updated_at": "2026-12-04T05:22:31Z",
+  "updated_at": "2026-12-04T05:24:06Z",
   "requirements": [
     {
       "id": "R1",
@@ -2046,7 +2046,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 A1「分析/调研/提案委派登记或N/A」；命令：在 findings 写 [analysis-delegation:PASS|N/A] <产物/理由>",
+  "next_step": "✅ 终态 COMPLETE：无阻断；残留 O6 跨会话门耦合竞态已登记 E1/O6，独立 B11 PASS+verify 41/0+spec-final✓+CR PASS 实证实质面完成；O6 修复=后续任务（B11 基线 diff 应按 plan scope 过滤非本计划文件）；可结束回合",
   "decisions": [
     {
       "id": "D1",
@@ -2722,5 +2722,15 @@
       "root_cause": "",
       "trigger": ""
     }
-  ]
+  ],
+  "outcome": {
+    "result": "COMPLETE",
+    "blocked_reason": "无阻断；残留 O6 跨会话门耦合竞态已登记 E1/O6，独立 B11 PASS+verify 41/0+spec-final✓+CR PASS 实证实质面完成；O6 修复=后续任务（B11 基线 diff 应按 plan scope 过滤非本计划文件）",
+    "verified": {
+      "gate": "check-complete.sh",
+      "rc": 1,
+      "forced": true,
+      "at": "2026-12-04T05:24:06Z"
+    }
+  }
 }

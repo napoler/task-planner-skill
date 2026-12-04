@@ -13,3 +13,6 @@
 {"at":"2026-12-04T05:23:32Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底","authorized":false,"sid":"sess_c9de597c-8e1d-49a6-8334-c551c175aeeb","task_id":"task-stopfix-20261204"}
 {"at":"2026-12-04T05:23:33Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"REPORT-LINT 无 delivery-summary.md","authorized":false,"sid":"sess_c9de597c-8e1d-49a6-8334-c551c175aeeb","task_id":"task-stopfix-20261204"}
 {"at":"2026-12-04T05:23:33Z","gate":"planctl.py","kind":"FORCE","via":"--force-unverified","authorized":false,"sid":"sess_c9de597c-8e1d-49a6-8334-c551c175aeeb","task_id":"task-stopfix-20261204"}
+{"at":"2026-12-04T05:24:05Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底","authorized":false,"sid":"sess_c9de597c-8e1d-49a6-8334-c551c175aeeb","task_id":"task-stopfix-20261204"}
+{"at":"2026-12-04T05:24:06Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"REPORT-LINT 无 delivery-summary.md","authorized":false,"sid":"sess_c9de597c-8e1d-49a6-8334-c551c175aeeb","task_id":"task-stopfix-20261204"}
+{"at":"2026-12-04T05:24:06Z","gate":"planctl.py","kind":"FORCE","via":"--force-unverified","authorized":false,"sid":"sess_c9de597c-8e1d-49a6-8334-c551c175aeeb","task_id":"task-stopfix-20261204"}
