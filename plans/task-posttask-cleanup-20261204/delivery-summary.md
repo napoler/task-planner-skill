@@ -44,6 +44,7 @@
 
 ## 4. 审查信息（尽量详细）
 - **VC 复验**: 4/4 条 PASS（指针: `/mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204/verification.md:10-17`）；VC3 带 `verified` 回执（rc=0, sha256=5a07d090…）。
+- **终验门状态（如实披露）**: `check-complete.sh` enforce 档 EXIT=1，唯一阻断=`[git-baseline] FAIL unresolved=6`（均为 `plans/task-gate-systemic-fix-20261203/` 的他会话并发提交；`git-baseline.sh:1029` 将 `plans/*` 一律判为 in-scope，DEC-9 登记）。`TASK_PLANNER_GIT_BASELINE_ENFORCE=warn` 显式档复核：F1/F4/spec/evidence-anchor/CR/委派/阶段/漂移门全过；B11 内置步骤门因同一基线 unresolved=6 仍 FAIL（同一外部根因），偏移检查点已落 `/mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204/subagent-state/drift-check-20261205.md`。`planctl set --field outcome` 以 `--force-unverified` 记录 COMPLETE（已记豁免账本，**不代表终验通过**）。复验命令：`cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/check-complete.sh plans/task-posttask-cleanup-20261204/task_plan.md`；待他会话计划文件稳定后应重跑并确认 EXIT=0。
 - **回归**: selftest-sync-cleanup 11/0 + selftest-sweep-garbage 9/0 + lean-refine 20/20 + temp-hygiene 8/8（指针: `/mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204/progress.md:96,104`）。
 - **快速复核入口（Rule 48.4）**: `cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/run-selftests.sh --only sync-cleanup`；`cd /mnt/data/dev/task-planner-skill && bash skills/task-planner/scripts/check-complete.sh plans/task-posttask-cleanup-20261204/task_plan.md`。
 - **对齐审查**: verdict=APPROVED（独立 Code Reviewer 初审三发现 → `56af883e` 修复 → 独立探针复审全关闭；指针: `/mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204/progress.md:96-97`）。

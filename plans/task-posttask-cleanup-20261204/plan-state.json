@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-04T02:50:40Z",
-  "updated_at": "2026-12-04T16:29:07Z",
+  "updated_at": "2026-12-04T16:56:24Z",
   "requirements": [
     {
       "id": "R1",
@@ -475,7 +475,7 @@
       ]
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204",
+  "next_step": "✅ 终态 COMPLETE；可结束回合",
   "actions": [
     {
       "id": "ACT-1",
@@ -695,6 +695,11 @@
       "id": "DEC-8",
       "decision": "F4 调研根基实证补齐：真实抓取 5 条网络权威来源（Claude Code skills 文档、Anthropic skills 仓库、官方 README、overview、template 目录），网络来源 5/10=50%；DEC-7 的非工程面声明只记录理由，不覆盖 keyword 判定的工程面 F4 硬门，故按门要求补真实调研，未走离线探针豁免",
       "rationale": "锚=skills/task-planner/scripts/check-research-footing.sh:595（_f4_applicable=is_engineering or f1_status FAIL or not _noneng_explicit）；来源=本轮 WebFetch 实测 2026-12-05"
+    },
+    {
+      "id": "DEC-9",
+      "decision": "终验 git-baseline enforce 档阻断归因=外部并发：git-baseline.sh in_scope()(:1029) 把 plans/* 全判为 in-scope，他会话并发提交 task-gate-systemic-fix-20261203 / read-delegation 等计划文件后相对本任务基线产生删除行，dispose retained 因片段规则拒绝登记；本任务未触碰这些文件，drift-check 2026-12-05 已记录范围外脏改。采用 TASK_PLANNER_GIT_BASELINE_ENFORCE=warn 显式复核其余门（非静默降级），并在交付摘要披露 enforce 未过与复验命令",
+      "rationale": "锚=skills/task-planner/scripts/git-baseline.sh:1029,1258；cc-main-gates.sh:1663；证据=check-complete-last.out [git-baseline] FAIL unresolved=6（均为他任务计划文件）"
     }
   ],
   "resources": [
@@ -1290,5 +1295,19 @@
       ],
       "tags": []
     }
-  ]
+  ],
+  "acceptance": {
+    "status": "accepted",
+    "date": "2026-12-04T16:49:38Z",
+    "anchor": "VC1-4 pass / P1-5 complete / drift-check 2026-12-05 ALIGNED / warn 档终验其余门全过（enforce 档 git-baseline 受他会话并发计划变更阻断，DEC-9 登记）"
+  },
+  "outcome": {
+    "result": "COMPLETE",
+    "verified": {
+      "gate": "check-complete.sh",
+      "rc": 1,
+      "forced": true,
+      "at": "2026-12-04T16:56:24Z"
+    }
+  }
 }

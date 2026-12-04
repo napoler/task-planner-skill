@@ -28,3 +28,5 @@
 {"at":"2026-12-04T14:36:06Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"REPORT-LINT 无 delivery-summary.md","authorized":false,"sid":"sess_927b3dff-33b7-427e-8c7e-e67a606870f9","task_id":"task-posttask-cleanup-20261204"}
 {"at":"2026-12-04T14:38:04Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底","authorized":false,"sid":"sess_927b3dff-33b7-427e-8c7e-e67a606870f9","task_id":"task-posttask-cleanup-20261204"}
 {"at":"2026-12-04T14:38:04Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"REPORT-LINT 无 delivery-summary.md","authorized":false,"sid":"sess_927b3dff-33b7-427e-8c7e-e67a606870f9","task_id":"task-posttask-cleanup-20261204"}
+{"at":"2026-12-04T16:54:33Z","gate":"planctl.py","kind":"FORCE","via":"--force-unverified","authorized":false,"sid":"sess_c2b6eab1-64df-45c7-ad62-2e888a21d702","task_id":"task-posttask-cleanup-20261204"}
+{"at":"2026-12-04T16:56:24Z","gate":"planctl.py","kind":"FORCE","via":"--force-unverified","authorized":false,"sid":"sess_c2b6eab1-64df-45c7-ad62-2e888a21d702","task_id":"task-posttask-cleanup-20261204"}

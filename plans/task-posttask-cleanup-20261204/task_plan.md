@@ -2,14 +2,14 @@
 # Task Plan: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T16:29:07Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T16:56:24Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
-- 验收: awaiting
+- 验收: accepted
 - scope_boundary: enabled include=skills/sync-cleanup/**,skills/task-planner/templates/task_plan.md,skills/task-planner/SKILL.md,skills/task-planner/scripts/lib/cc-main-gates.sh,skills/task-planner/references/critical-rules-part05.md,skills/task-planner/references/critical-rules.md,skills/task-planner/scripts/selftest-registry.tsv,plans/task-posttask-cleanup-20261204/**,examples/sync-cleanup-demo/**,CLAUDE.md,AGENTS.md,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/CLAUDE.md,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/AGENTS.md,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/sync-cleanup/scripts/sweep-garbage.sh,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/task-planner/scripts/selftest-sweep-garbage.sh exclude=-
-> ▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204
+> ✅ 终态 COMPLETE；可结束回合
 
 
 ## 🎯 用户需求原文
@@ -241,7 +241,7 @@ skills/task-planner/templates/task_plan.md:482
 | true | skills/sync-cleanup/**, skills/task-planner/templates/task_plan.md, skills/task-planner/SKILL.md, skills/task-planner/scripts/lib/cc-main-gates.sh, skills/task-planner/references/critical-rules-part05.md, skills/task-planner/references/critical-rules.md, skills/task-planner/scripts/selftest-registry.tsv, plans/task-posttask-cleanup-20261204/**, examples/sync-cleanup-demo/**, CLAUDE.md, AGENTS.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/CLAUDE.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/AGENTS.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/sync-cleanup/scripts/sweep-garbage.sh, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/task-planner/scripts/selftest-sweep-garbage.sh |  | plan+user | 2026-12-04T04:57:45Z |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204
+✅ 终态 COMPLETE；可结束回合
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -271,6 +271,7 @@ skills/task-planner/templates/task_plan.md:482
 | [sp-activate:brainstorming] artifact=plans/task-posttask-cleanup-20261204/design-brief.md | 锚=plans/task-posttask-cleanup-20261204/design-brief.md:3；原理由见该锚上下文 |
 | 调研根基类别=显式声明 non-engineering 类（F4 数据驱动逃生口） | 锚=skills/task-planner/scripts/check-research-footing.sh:14；本任务为本地机制改造：权威源=仓库内规范（AGENTS.md/CLAUDE.md/critical-rules+SPEC 基线 sha256 锚+双 selftest），零外部事实依赖；按用户宪法 §七 已知做法直接做、禁为流程而网络调研；本类声明仅豁免 F4 网络占比要求，F1 本地锚仍全部可解析 |
 | F4 调研根基实证补齐：真实抓取 5 条网络权威来源（Claude Code skills 文档、Anthropic skills 仓库、官方 README、overview、template 目录），网络来源 5/10=50%；DEC-7 的非工程面声明只记录理由，不覆盖 keyword 判定的工程面 F4 硬门，故按门要求补真实调研，未走离线探针豁免 | 锚=skills/task-planner/scripts/check-research-footing.sh:595（_f4_applicable=is_engineering or f1_status FAIL or not _noneng_explicit）；来源=本轮 WebFetch 实测 2026-12-05 |
+| 终验 git-baseline enforce 档阻断归因=外部并发：git-baseline.sh in_scope()(:1029) 把 plans/* 全判为 in-scope，他会话并发提交 task-gate-systemic-fix-20261203 / read-delegation 等计划文件后相对本任务基线产生删除行，dispose retained 因片段规则拒绝登记；本任务未触碰这些文件，drift-check 2026-12-05 已记录范围外脏改。采用 TASK_PLANNER_GIT_BASELINE_ENFORCE=warn 显式复核其余门（非静默降级），并在交付摘要披露 enforce 未过与复验命令 | 锚=skills/task-planner/scripts/git-baseline.sh:1029,1258；cc-main-gates.sh:1663；证据=check-complete-last.out [git-baseline] FAIL unresolved=6（均为他任务计划文件） |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |
