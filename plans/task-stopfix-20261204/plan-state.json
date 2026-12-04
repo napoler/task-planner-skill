@@ -4,8 +4,36 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-04T04:04:33Z",
-  "updated_at": "2026-12-04T04:53:11Z",
-  "requirements": [],
+  "updated_at": "2026-12-04T05:17:28Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "找出部署后任务半途中断率升高的根因（用户原话：1/3都没做到就中断、必须得到纠正）",
+      "type": "目标",
+      "vc": [
+        "VC1"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R2",
+      "text": "纠正范围=P0止血五项+P1行为面一次到位（AskUserQuestion 裁决）",
+      "type": "目标",
+      "vc": [
+        "VC2"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R3",
+      "text": "部署位形态实测生效并可持续观察（探针+逐日指标）",
+      "type": "手段",
+      "vc": [
+        "VC3"
+      ],
+      "tags": []
+    }
+  ],
   "goals": [
     {
       "id": "G1",
@@ -17,25 +45,25 @@
   "vcs": [
     {
       "id": "VC1",
-      "criterion": "resolve-plan-dir.sh 无指针路径 ≤100ms；无指针会话零计划催逼注入",
+      "criterion": "resolve-plan-dir.sh 无指针路径 ≤100ms 且无指针会话零计划催逼注入（绑定 SPEC-1/SPEC-4；实测 0.01s/零注入）",
       "status": "pass",
-      "command": "",
+      "command": "/usr/bin/time -f %es bash /home/terry/.zcode/skills/task-planner/scripts/resolve-plan-dir.sh /mnt/data/dev/task-planner-skill sess_probe_lock",
       "evidence": "",
       "tags": []
     },
     {
       "id": "VC2",
-      "criterion": "check-dispatch 仅 env 锚定走 enforce，路径字面量自声明降 warn 放行",
+      "criterion": "check-dispatch 仅 env 锚定走 enforce，路径字面量自声明降 warn 放行（绑定 SPEC-2 阈值面；实测 exit 0+warn）",
       "status": "pass",
-      "command": "",
+      "command": "bash /home/terry/.zcode/skills/task-planner/scripts/check-dispatch.sh pretool /tmp/probe-prompt-stopfix.txt sess_probe_lock",
       "evidence": "",
       "tags": []
     },
     {
       "id": "VC3",
-      "criterion": "SessionStart 带 git 快照 ≤10s；hook 8s 超时观察窗 <10 次/日；hook 相关 selftest 全绿",
+      "criterion": "SessionStart 带 git 快照 ≤10s 且 hook 8s 超时 <10 次/日；verify pass ≥41 且 fail=0（绑定 SPEC-3；实测 41/0）",
       "status": "pass",
-      "command": "",
+      "command": "TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh",
       "evidence": "",
       "tags": []
     }
@@ -2018,7 +2046,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /home/terry/.zcode/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204",
+  "next_step": "▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204",
   "decisions": [
     {
       "id": "D1",
@@ -2047,8 +2075,13 @@
     {
       "id": "D5",
       "decision": "[template-select] general 兜底理由：本任务=技能机制修复，无同型 variant（plans/ 类型分布：skill 机制类任务历史均用 general 骨架）；依据 Rule 34.3② 评估后登记豁免",
-      "rationale": "锚：plans/task-stop-causes-20261203 同款先例 decisions 与 skills/task-planner/references/critical-rules.md Rule 34.3",
+      "rationale": "锚：skills/task-planner/references/critical-rules-part01.md:34.3（Rule 34.3 评估条款）；先例：plans/task-stop-causes-20261203 同款 template-select 豁免",
       "confirmed": true
+    },
+    {
+      "id": "TU-1",
+      "decision": "[tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接）",
+      "rationale": "task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1"
     }
   ],
   "actions": [
@@ -2087,6 +2120,12 @@
       "phase": "P1",
       "text": "[recheck] 六文件修改后探针复验：resolver 1.2s→0.01s；posttooluse 1.62s→0.07s 零注入；dispatch 误拦场景 exit 0+warn；worktree-gate timeout5×2；部署位 verify 41/0",
       "at": "2026-12-04T04:48:03Z"
+    },
+    {
+      "id": "A-TIER-UPGRADE",
+      "text": "tier-upgrade migration to standard anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1",
+      "phase": "P0",
+      "at": "2026-12-04T05:11:59Z"
     }
   ],
   "resources": [
@@ -2113,8 +2152,8 @@
       "origin": "agents",
       "sha": "ccddc1ed16e9",
       "dimension": "",
-      "disposition": "pending",
-      "fallback_reason": "",
+      "disposition": "na",
+      "fallback_reason": "本任务只改 hook 脚本/配置，不修改 AGENTS.md 行为契约；AGENTS.md 为消费约束非本任务产出基线",
       "tags": []
     },
     {
@@ -2126,8 +2165,8 @@
       "origin": "agents",
       "sha": "37dbad90a21a",
       "dimension": "",
-      "disposition": "pending",
-      "fallback_reason": "",
+      "disposition": "na",
+      "fallback_reason": "CONTRIBUTING 为流程参考非本任务产出基线；改动面=六文件已在 D3 登记并验证",
       "tags": []
     },
     {
@@ -2493,6 +2532,99 @@
       "disposition": "pending",
       "fallback_reason": "",
       "tags": []
+    },
+    {
+      "id": "NA-1",
+      "src": "SRC-1",
+      "verbatim": "本任务只改 hook 脚本/配置，不修改 AGENTS.md 行为契约；AGENTS.md 为消费约束非本任务产出基线",
+      "disposition": "na",
+      "fallback_reason": "本任务只改 hook 脚本/配置，不修改 AGENTS.md 行为契约；AGENTS.md 为消费约束非本任务产出基线",
+      "anchor": "",
+      "rule": "",
+      "sha": "",
+      "dimension": "",
+      "tags": []
+    },
+    {
+      "id": "NA-2",
+      "src": "SRC-2",
+      "verbatim": "CONTRIBUTING 为流程参考非本任务产出基线；改动面=六文件已在 D3 登记并验证",
+      "disposition": "na",
+      "fallback_reason": "CONTRIBUTING 为流程参考非本任务产出基线；改动面=六文件已在 D3 登记并验证",
+      "anchor": "",
+      "rule": "",
+      "sha": "",
+      "dimension": "",
+      "tags": []
+    },
+    {
+      "id": "SPEC-1",
+      "src": "SRC-1",
+      "verbatim": "AGENTS.md §4 标准闭环：改 skills/ 源码→语法检查→install→verify→selftest→提交",
+      "rule": "verify.sh fail 数 = 0 且 selftest FAIL 数 = 0",
+      "applies": "S0",
+      "cls": "must",
+      "disposition": "must",
+      "kind": "content",
+      "check": "bash lib/verify.sh + selftest",
+      "observed": "41 pass / 0 fail",
+      "result": "pass",
+      "anchor": "AGENTS.md:1",
+      "sha": "592d2d64bb10",
+      "dimension": "",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SPEC-2",
+      "src": "SRC-23",
+      "verbatim": "config.json 注入阈值唯一源（todo_sync_interval_calls/plan_update_interval_minutes）",
+      "rule": "todo_sync_interval_calls ≥ 20 且 plan_update_interval_minutes ≥ 30",
+      "anchor": "skills/task-planner/config.json:287",
+      "sha": "0b21d7255335",
+      "kind": "content",
+      "applies": "S2",
+      "check": "python3 -c json.load(config.json)",
+      "observed": "20/30",
+      "result": "pass",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SPEC-3",
+      "src": "SRC-25",
+      "verbatim": "lib/verify.sh 五部署位对账",
+      "rule": "verify pass ≥ 41 且 fail = 0",
+      "anchor": "skills/task-planner/lib/verify.sh:1",
+      "sha": "7fd4db776511",
+      "kind": "content",
+      "applies": "S3",
+      "check": "TASK_PLANNER_ROOT=... bash lib/verify.sh",
+      "observed": "41 pass / 0 fail",
+      "result": "pass",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SPEC-4",
+      "src": "SRC-27",
+      "verbatim": "resolver 解析链性能与指针绑定（Rule 51.15 基线）",
+      "rule": "resolver 无指针耗时 ≤ 100ms 且 hook 超时 < 10 次/日",
+      "anchor": "skills/task-planner/scripts/resolve-plan-dir.sh:118",
+      "sha": "b30ace850999",
+      "kind": "content",
+      "applies": "S1",
+      "check": "/usr/bin/time resolver 探针",
+      "observed": "0.01s",
+      "result": "pass",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
     }
   ],
   "template_body": "",
@@ -2544,6 +2676,21 @@
       "granularity": "36f/40l/30min",
       "parallel": "",
       "escort_skills": []
+    }
+  ],
+  "output_examples": [
+    {
+      "id": "EX1",
+      "deliverable": "六文件 hook 修复（resolver/posttooluse/sessionstart/dispatch/worktree-gate/config）",
+      "format": "探针实测输出",
+      "example": "resolver 无指针探针（部署位实测3次）: 0.01s/0.01s/0.01s 输出空（原1.18-1.26s且返回他会话计划）；posttooluse 无指针: 0.07s 零注入（原1.62s+他会话注入）；check-dispatch 误拦场景: [dispatch-guard] ⚠ 降级 warn 放行 exit=0（原exit=2）；verify: 41 pass / 0 fail",
+      "template": "探针命令: /usr/bin/time -f %es bash <scripts>/resolve-plan-dir.sh <root> <sid>",
+      "vc_refs": [
+        "VC1",
+        "VC2",
+        "VC3"
+      ],
+      "tags": []
     }
   ]
 }

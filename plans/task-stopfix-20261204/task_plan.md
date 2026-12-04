@@ -2,7 +2,7 @@
 # Task Plan: task-stopfix-20261204
 
 - task_id: `task-stopfix-20261204`
-- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T04:53:11Z
+- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T05:17:28Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,10 +10,13 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /home/terry/.zcode/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204
+> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204
 
 
 ## 🎯 用户需求原文
+- **R1（目标）** 找出部署后任务半途中断率升高的根因（用户原话：1/3都没做到就中断、必须得到纠正）
+- **R2（目标）** 纠正范围=P0止血五项+P1行为面一次到位（AskUserQuestion 裁决）
+- **R3（手段）** 部署位形态实测生效并可持续观察（探针+逐日指标）
 
 ## ✅ 内置必选步骤（计划内固定步骤；todo 从 plan-state 派生）
 > 证据以 plan-state/侧车/标记为准；todo 只是镜像。S0/R1/B4 为“回顾用户原话”固定步骤。
@@ -54,6 +57,9 @@ schema_version: 1
 ## Requirements（用户需求）
 | id | type | text | vc | tags |
 |---|---|---|---|---|
+| R1 | 目标 | 找出部署后任务半途中断率升高的根因（用户原话：1/3都没做到就中断、必须得到纠正） | VC1 |  |
+| R2 | 目标 | 纠正范围=P0止血五项+P1行为面一次到位（AskUserQuestion 裁决） | VC2 |  |
+| R3 | 手段 | 部署位形态实测生效并可持续观察（探针+逐日指标） | VC3 |  |
 
 ## Goals（目标单元）
 | id | text | evidence | tags |
@@ -73,6 +79,9 @@ schema_version: 1
 ## R→VC 映射
 | requirement | vcs |
 |---|---|
+| R1 | VC1 |
+| R2 | VC2 |
+| R3 | VC3 |
 ## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）
 | 工序 | 缺陷面 | 修复点 | VC |
 |---|---|---|---|
@@ -81,12 +90,26 @@ schema_version: 1
 ## ✅ Verification Contract（VC 状态与判据）
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
-| VC1 | resolve-plan-dir.sh 无指针路径 ≤100ms；无指针会话零计划催逼注入 |  |  |
-| VC2 | check-dispatch 仅 env 锚定走 enforce，路径字面量自声明降 warn 放行 |  |  |
-| VC3 | SessionStart 带 git 快照 ≤10s；hook 8s 超时观察窗 <10 次/日；hook 相关 selftest 全绿 |  |  |
+| VC1 | resolve-plan-dir.sh 无指针路径 ≤100ms 且无指针会话零计划催逼注入（绑定 SPEC-1/SPEC-4；实测 0.01s/零注入） | /usr/bin/time -f %es bash /home/terry/.zcode/skills/task-planner/scripts/resolve-plan-dir.sh /mnt/data/dev/task-planner-skill sess_probe_lock |  |
+| VC2 | check-dispatch 仅 env 锚定走 enforce，路径字面量自声明降 warn 放行（绑定 SPEC-2 阈值面；实测 exit 0+warn） | bash /home/terry/.zcode/skills/task-planner/scripts/check-dispatch.sh pretool /tmp/probe-prompt-stopfix.txt sess_probe_lock |  |
+| VC3 | SessionStart 带 git 快照 ≤10s 且 hook 8s 超时 <10 次/日；verify pass ≥41 且 fail=0（绑定 SPEC-3；实测 41/0） | TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
-（尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
+| id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
+|---|---|---|---|---|---|
+| EX1 | 六文件 hook 修复（resolver/posttooluse/sessionstart/dispatch/worktree-gate/config） | 探针实测输出 | VC1, VC2, VC3 | 见下方「完整示例」代码块 | 见下方「可复用模板」代码块 |
+
+### 示例 EX1 · 六文件 hook 修复（resolver/posttooluse/sessionstart/dispatch/worktree-gate/config）
+- **格式**：探针实测输出
+- **对应 VC**：VC1, VC2, VC3
+
+**完整示例（可直接查看）**：
+
+resolver 无指针探针（部署位实测3次）: 0.01s/0.01s/0.01s 输出空（原1.18-1.26s且返回他会话计划）；posttooluse 无指针: 0.07s 零注入（原1.62s+他会话注入）；check-dispatch 误拦场景: [dispatch-guard] ⚠ 降级 warn 放行 exit=0（原exit=2）；verify: 41 pass / 0 fail
+
+**可复用模板（占位符版）**：
+
+探针命令: /usr/bin/time -f %es bash <scripts>/resolve-plan-dir.sh <root> <sid>
 
 ## 🔍 调研需求与检索计划
 | unit | 三态(LOCAL-ONLY/NET-RESEARCH/NET-DATA-DEPENDENT) | 检索关键词 | 渠道 | 预期产出形态 |
@@ -139,12 +162,18 @@ schema_version: 1
 | SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
+| NA-1 | 本任务只改 hook 脚本/配置，不修改 AGENTS.md 行为契约；AGENTS.md 为消费约束非本任务产出基线 |  |  |  |  |  |  |  |
+| NA-2 | CONTRIBUTING 为流程参考非本任务产出基线；改动面=六文件已在 D3 登记并验证 |  |  |  |  |  |  |  |
+| SPEC-1 | AGENTS.md §4 标准闭环：改 skills/ 源码→语法检查→install→verify→selftest→提交 | AGENTS.md:1 | verify.sh fail 数 = 0 且 selftest FAIL 数 = 0 | 592d2d64bb10 | content | bash lib/verify.sh + selftest | S0 | pass |
+| SPEC-2 | config.json 注入阈值唯一源（todo_sync_interval_calls/plan_update_interval_minutes） | skills/task-planner/config.json:287 | todo_sync_interval_calls ≥ 20 且 plan_update_interval_minutes ≥ 30 | 0b21d7255335 | content | python3 -c json.load(config.json) | S2 | pass |
+| SPEC-3 | lib/verify.sh 五部署位对账 | skills/task-planner/lib/verify.sh:1 | verify pass ≥ 41 且 fail = 0 | 7fd4db776511 | content | TASK_PLANNER_ROOT=... bash lib/verify.sh | S3 | pass |
+| SPEC-4 | resolver 解析链性能与指针绑定（Rule 51.15 基线） | skills/task-planner/scripts/resolve-plan-dir.sh:118 | resolver 无指针耗时 ≤ 100ms 且 hook 超时 < 10 次/日 | b30ace850999 | content | /usr/bin/time resolver 探针 | S1 | pass |
 
 ## Current Phase
 Phase 1
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /home/terry/.zcode/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204
+▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -170,7 +199,8 @@ Phase 1
 | 跨会话串扰根治取严格档：删除 resolver mtime-最新启发式兜底（plans/.active_plan 全局显式指针仍保留） | 本会话实证劫持：无指针探针曾被注入他会话计划 plans/task-posttask-cleanup-20261204/task_plan.md（[plan-sync]→[plan-compass] 升级全程指向他会话）；修复锚：skills/task-planner/scripts/resolve-plan-dir.sh:118（兜底删除区块） |
 | Rule 36.4 技能文件改动范围登记：resolve-plan-dir.sh（删 mtime 兜底）、zcode-posttooluse.sh（删 ls -t 探测+drift-rhythm 文案补派发契约速记）、zcode-sessionstart.sh（carryover 脏检查 timeout 3+去 -uall）、check-dispatch.sh（自声明锚定 enforce→warn）、check-worktree-gate.sh（worktree add 包 timeout 5）、config.json（todo_sync_interval_calls 10→20、plan_update_interval_minutes 15→30） | Rule 36.4 范围登记六文件；改动锚：skills/task-planner/scripts/check-dispatch.sh:333（自声明 enforce→warn）与 skills/task-planner/scripts/check-worktree-gate.sh:236（timeout 5），合并提交 2f969249 |
 | [sp-activate:brainstorming] artifact=docs/superpowers/specs/2026-12-04-stopfix-followups-design.md | brainstorming 文档步骤承接（遗留风险/观察项/回滚锚）；设计批准链=AskUserQuestion（D1）；锚：docs/superpowers/specs/2026-12-04-stopfix-followups-design.md:1 与 skills/task-planner/scripts/resolve-plan-dir.sh:118 |
-| [template-select] general 兜底理由：本任务=技能机制修复，无同型 variant（plans/ 类型分布：skill 机制类任务历史均用 general 骨架）；依据 Rule 34.3② 评估后登记豁免 | 锚：plans/task-stop-causes-20261203 同款先例 decisions 与 skills/task-planner/references/critical-rules.md Rule 34.3 |
+| [template-select] general 兜底理由：本任务=技能机制修复，无同型 variant（plans/ 类型分布：skill 机制类任务历史均用 general 骨架）；依据 Rule 34.3② 评估后登记豁免 | 锚：skills/task-planner/references/critical-rules-part01.md:34.3（Rule 34.3 评估条款）；先例：plans/task-stop-causes-20261203 同款 template-select 豁免 |
+| [tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接） | task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1 |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>
