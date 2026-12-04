@@ -2,13 +2,13 @@
 # Progress: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T03:37:21Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T03:37:30Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
-| P2 | in_progress |  |
+| P2 | complete |  |
 | P3 | pending |  |
 | P4 | pending |  |
 | P5 | pending |  |
@@ -39,7 +39,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: worktree 内实现 skills/sync-cleanup/ 四件套+核心消费点接线+Rule 127
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-04T03:19:37Z
 - Actions taken:
   - P2 派发：worktree tmp/worktrees/task-posttask-cleanup-20261204（wt/ 分支）已创建（基点 834af41c）；实现子代理已派（范围=design-brief §1 四件套+核心接线+Rule 127+selftest+registry+C1-C8+VC4 判别性回放；禁触主树写入与部署位）
