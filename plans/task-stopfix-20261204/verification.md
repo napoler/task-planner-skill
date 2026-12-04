@@ -2,7 +2,7 @@
 # Verification: task-stopfix-20261204
 
 - task_id: `task-stopfix-20261204`
-- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T05:18:07Z
+- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T05:21:42Z
 
 ## Goal (1 sentence)
 - 根治部署版三类系统级缺陷（hook 延迟爆炸/跨会话计划串扰/派发误拦截），使任务恢复基本一次性执行完成
@@ -52,7 +52,7 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-1 | verify.sh fail 数 = 0 且 selftest FAIL 数 = 0 | bash lib/verify.sh + selftest | 41 pass / 0 fail | AGENTS.md:1 | pass |
-| SPEC-2 | todo_sync_interval_calls ≥ 20 且 plan_update_interval_minutes ≥ 30 | python3 -c json.load(config.json) | 20/30 | skills/task-planner/config.json:287 | pass |
-| SPEC-3 | verify pass ≥ 41 且 fail = 0 | TASK_PLANNER_ROOT=... bash lib/verify.sh | 41 pass / 0 fail | skills/task-planner/lib/verify.sh:1 | pass |
-| SPEC-4 | resolver 无指针耗时 ≤ 100ms 且 hook 超时 < 10 次/日 | /usr/bin/time resolver 探针 | 0.01s | skills/task-planner/scripts/resolve-plan-dir.sh:118 | pass |
+| SPEC-1 | verify.sh fail 数 = 0 且 selftest FAIL 数 = 0 | bash lib/verify.sh + selftest | 41 pass / 0 fail | AGENTS.md:1 | PASS |
+| SPEC-2 | todo_sync_interval_calls ≥ 20 且 plan_update_interval_minutes ≥ 30 | python3 -c json.load(config.json) | 20/30 | skills/task-planner/config.json:287 | PASS |
+| SPEC-3 | verify pass ≥ 41 且 fail = 0 | TASK_PLANNER_ROOT=... bash lib/verify.sh | 41 pass / 0 fail | skills/task-planner/lib/verify.sh:1 | PASS |
+| SPEC-4 | resolver 无指针耗时 ≤ 100ms 且 hook 超时 < 10 次/日 | /usr/bin/time resolver 探针 | 0.01s | skills/task-planner/scripts/resolve-plan-dir.sh:118 | PASS |

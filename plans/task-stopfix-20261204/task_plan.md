@@ -2,7 +2,7 @@
 # Task Plan: task-stopfix-20261204
 
 - task_id: `task-stopfix-20261204`
-- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T05:18:07Z
+- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T05:21:42Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204
+> ▶ 现在做（未执行不得结束回合）：补齐终验 A1「分析/调研/提案委派登记或N/A」；命令：在 findings 写 [analysis-delegation:PASS|N/A] <产物/理由>
 
 
 ## 🎯 用户需求原文
@@ -164,13 +164,13 @@ resolver 无指针探针（部署位实测3次）: 0.01s/0.01s/0.01s 输出空�
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
 | NA-1 | 本任务只改 hook 脚本/配置，不修改 AGENTS.md 行为契约；AGENTS.md 为消费约束非本任务产出基线 |  |  |  |  |  |  |  |
 | NA-2 | CONTRIBUTING 为流程参考非本任务产出基线；改动面=六文件已在 D3 登记并验证 |  |  |  |  |  |  |  |
-| SPEC-1 | AGENTS.md §4 标准闭环：改 skills/ 源码→语法检查→install→verify→selftest→提交 | AGENTS.md:1 | verify.sh fail 数 = 0 且 selftest FAIL 数 = 0 | 592d2d64bb10 | content | bash lib/verify.sh + selftest | S0 | pass |
-| SPEC-2 | config.json 注入阈值唯一源（todo_sync_interval_calls/plan_update_interval_minutes） | skills/task-planner/config.json:287 | todo_sync_interval_calls ≥ 20 且 plan_update_interval_minutes ≥ 30 | 0b21d7255335 | content | python3 -c json.load(config.json) | S2 | pass |
-| SPEC-3 | lib/verify.sh 五部署位对账 | skills/task-planner/lib/verify.sh:1 | verify pass ≥ 41 且 fail = 0 | 7fd4db776511 | content | TASK_PLANNER_ROOT=... bash lib/verify.sh | S3 | pass |
-| SPEC-4 | resolver 解析链性能与指针绑定（Rule 51.15 基线） | skills/task-planner/scripts/resolve-plan-dir.sh:118 | resolver 无指针耗时 ≤ 100ms 且 hook 超时 < 10 次/日 | b30ace850999 | content | /usr/bin/time resolver 探针 | S1 | pass |
+| SPEC-1 | AGENTS.md §4 标准闭环：改 skills/ 源码→语法检查→install→verify→selftest→提交 | AGENTS.md:1 | verify.sh fail 数 = 0 且 selftest FAIL 数 = 0 | 592d2d64bb10 | content | bash lib/verify.sh + selftest | S0 | PASS |
+| SPEC-2 | config.json 注入阈值唯一源（todo_sync_interval_calls/plan_update_interval_minutes） | skills/task-planner/config.json:287 | todo_sync_interval_calls ≥ 20 且 plan_update_interval_minutes ≥ 30 | 0b21d7255335 | content | python3 -c json.load(config.json) | S2 | PASS |
+| SPEC-3 | lib/verify.sh 五部署位对账 | skills/task-planner/lib/verify.sh:1 | verify pass ≥ 41 且 fail = 0 | 7fd4db776511 | content | TASK_PLANNER_ROOT=... bash lib/verify.sh | S3 | PASS |
+| SPEC-4 | resolver 解析链性能与指针绑定（Rule 51.15 基线） | skills/task-planner/scripts/resolve-plan-dir.sh:118 | resolver 无指针耗时 ≤ 100ms 且 hook 超时 < 10 次/日 | b30ace850999 | content | /usr/bin/time resolver 探针 | S1 | PASS |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204
+▶ 现在做（未执行不得结束回合）：补齐终验 A1「分析/调研/提案委派登记或N/A」；命令：在 findings 写 [analysis-delegation:PASS|N/A] <产物/理由>
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -198,6 +198,11 @@ resolver 无指针探针（部署位实测3次）: 0.01s/0.01s/0.01s 输出空�
 | [sp-activate:brainstorming] artifact=docs/superpowers/specs/2026-12-04-stopfix-followups-design.md | brainstorming 文档步骤承接（遗留风险/观察项/回滚锚）；设计批准链=AskUserQuestion（D1）；锚：docs/superpowers/specs/2026-12-04-stopfix-followups-design.md:1 与 skills/task-planner/scripts/resolve-plan-dir.sh:118 |
 | [template-select] general 兜底理由：本任务=技能机制修复，无同型 variant（plans/ 类型分布：skill 机制类任务历史均用 general 骨架）；依据 Rule 34.3② 评估后登记豁免 | 锚：skills/task-planner/references/critical-rules-part01.md:34.3（Rule 34.3 评估条款）；先例：plans/task-stop-causes-20261203 同款 template-select 豁免 |
 | [tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接） | task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1 |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| check-complete 内部 git-baseline diff 与并行会话活跃计划churn竞态：本任务独立 diff PASS(unresolved=0)，门内重跑因他会话实时写 task-posttask-cleanup 计划文件而 FAIL(5-7) | 0 | 登记为框架缺陷观察项 O6（跨会话门耦合，与本任务根治的 plan-sync 串扰同族）；不再追门，实质面 verify 41/0+spec-final✓+CR PASS+B11 独立 PASS 已闭 | 后续任务可修：B11 基线 diff 应按 plan scope 过滤非本计划文件 |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>

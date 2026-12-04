@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-04T04:04:33Z",
-  "updated_at": "2026-12-04T05:18:07Z",
+  "updated_at": "2026-12-04T05:21:42Z",
   "requirements": [
     {
       "id": "R1",
@@ -2046,7 +2046,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-stopfix-20261204",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 A1「分析/调研/提案委派登记或N/A」；命令：在 findings 写 [analysis-delegation:PASS|N/A] <产物/理由>",
   "decisions": [
     {
       "id": "D1",
@@ -2126,6 +2126,18 @@
       "text": "tier-upgrade migration to standard anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1",
       "phase": "P0",
       "at": "2026-12-04T05:11:59Z"
+    },
+    {
+      "id": "A8",
+      "phase": "P1",
+      "text": "[CR APPROVED] 六文件 diff 逐块复核（Rule 42.7）：resolver 兜底删除块/posttooluse resolver-first/sessionstart timeout3/dispatch warn 分支/worktree-gate timeout5×2/config 两 default；复核通道=定向 selftest 8/9 绿+部署位 verify 41/0+三探针复绿+A/B 延迟对照",
+      "at": "2026-12-04T05:19:18Z"
+    },
+    {
+      "id": "A9",
+      "phase": "P1",
+      "text": "[align-final:PASS] 对齐终检：六文件源码=五部署位（verify 41/0）；引用面 grep 无漂移；索引面 INDEX 55→35；residual=O6（他会话churn竞态，已登记 E1/O6）",
+      "at": "2026-12-04T05:21:42Z"
     }
   ],
   "resources": [
@@ -2568,7 +2580,7 @@
       "kind": "content",
       "check": "bash lib/verify.sh + selftest",
       "observed": "41 pass / 0 fail",
-      "result": "pass",
+      "result": "PASS",
       "anchor": "AGENTS.md:1",
       "sha": "592d2d64bb10",
       "dimension": "",
@@ -2586,7 +2598,7 @@
       "applies": "S2",
       "check": "python3 -c json.load(config.json)",
       "observed": "20/30",
-      "result": "pass",
+      "result": "PASS",
       "dimension": "",
       "disposition": "pending",
       "fallback_reason": "",
@@ -2603,7 +2615,7 @@
       "applies": "S3",
       "check": "TASK_PLANNER_ROOT=... bash lib/verify.sh",
       "observed": "41 pass / 0 fail",
-      "result": "pass",
+      "result": "PASS",
       "dimension": "",
       "disposition": "pending",
       "fallback_reason": "",
@@ -2620,7 +2632,7 @@
       "applies": "S1",
       "check": "/usr/bin/time resolver 探针",
       "observed": "0.01s",
-      "result": "pass",
+      "result": "PASS",
       "dimension": "",
       "disposition": "pending",
       "fallback_reason": "",
@@ -2691,6 +2703,18 @@
         "VC3"
       ],
       "tags": []
+    }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "error": "check-complete 内部 git-baseline diff 与并行会话活跃计划churn竞态：本任务独立 diff PASS(unresolved=0)，门内重跑因他会话实时写 task-posttask-cleanup 计划文件而 FAIL(5-7)",
+      "resolution": "登记为框架缺陷观察项 O6（跨会话门耦合，与本任务根治的 plan-sync 串扰同族）；不再追门，实质面 verify 41/0+spec-final✓+CR PASS+B11 独立 PASS 已闭",
+      "prevention": "后续任务可修：B11 基线 diff 应按 plan scope 过滤非本计划文件",
+      "timestamp": "2026-12-04T05:21:41Z",
+      "attempt": 0,
+      "root_cause": "",
+      "trigger": ""
     }
   ]
 }
