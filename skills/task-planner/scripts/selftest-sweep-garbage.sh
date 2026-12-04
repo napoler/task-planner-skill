@@ -1,0 +1,141 @@
+#!/usr/bin/env bash
+# selftest-sweep-garbage.sh — sweep-garbage.sh 行为级回归（task-posttask-cleanup-20261204）
+# What: T1 dry-run 不动文件+合法报告 / T2 受管判废 mv trash 且内容保留 / T3 tmp 超龄 rm 非超龄保留
+#       / T4 会话 sidecar 残留与活跃 sid 判别 / T5 wt 分支仅 hint 不入 items / T6 summary 与 items 一致。
+# Why:  门②一旦误删受管文件或把提示当判废即造成不可逆损害；必须用真实夹具锁死处置边界。
+# 风格: 沿用 selftest-temp-hygiene.sh（mktemp -d + T# 断言 + PASS/FAIL 汇总），纯 shell。
+set -u
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CHECK="$SCRIPT_DIR/../../sync-cleanup/scripts/sweep-garbage.sh"
+T="$(mktemp -d /tmp/selftest-sweep-garbage.XXXXXX)" || exit 2
+trap 'rm -rf -- "$T"' EXIT
+PASS=0; FAIL=0
+ok() { PASS=$((PASS + 1)); echo "[PASS] $1"; }
+bad() { FAIL=$((FAIL + 1)); echo "[FAIL] $1"; [ -n "${OUT:-}" ] && printf '%s\n' "$OUT" | sed 's/^/  | /'; }
+run() { OUT="$("$@" 2>&1)"; RC=$?; }
+
+# 纯 shell JSON 合法性：花括号配平 + 必备键在位（报告由本门固定结构写出，不用 python）。
+json_ok() {
+  local f="$1"
+  awk '{d+=gsub(/\{/,"{"); d-=gsub(/\}/,"}"); if(d<0) bad=1} END{exit (d==0 && !bad)?0:1}' "$f" 2>/dev/null || return 1
+  grep -qF '"summary"' "$f" && grep -qF '"items"' "$f" && grep -qF '"disposition"' "$f"
+}
+mk() {
+  local name="$1"
+  local b="$T/$name"
+  mkdir -p "$b/repo/plans/p1"
+  git init -q "$b/repo"
+  git -C "$b/repo" config user.name selftest
+  git -C "$b/repo" config user.email selftest@localhost
+  printf '/tmp/\n' > "$b/repo/.gitignore"
+  git -C "$b/repo" add -A
+  git -C "$b/repo" commit --allow-empty -qm init
+  printf '{"schema_version":1,"task_id":"T","changes":[]}\n' > "$b/repo/plans/p1/plan-state.json"
+  printf '%s' "$b"
+}
+run_sweep() { run env -u SYNC_CLEANUP_ENFORCE bash "$CHECK" --plan-dir "$1/plans/p1" ${2:-}; }
+
+# T1：dry-run 不改文件、产出合法 JSON 报告（含 mode=dry-run）。
+{
+  B="$(mk t1)"
+  mkdir -p "$B/repo/tmp"
+  printf 'old artifact\n' > "$B/repo/tmp/old.tmp"
+  touch -d '10 days ago' "$B/repo/tmp/old.tmp"
+  run_sweep "$B/repo"
+  R="$B/repo/plans/p1/sweep-report.json"
+  if [ "$RC" -eq 0 ] && json_ok "$R" && grep -qF '"mode": "dry-run"' "$R" \
+     && [ -f "$B/repo/tmp/old.tmp" ] && grep -qF 'tmp_task_artifact' "$R"; then
+    ok "T1 dry-run 不动文件且产出合法 JSON"
+  else
+    bad "T1 dry-run 应 rc=0 且报告合法 (rc=$RC)"
+  fi
+}
+
+# T2：受管临时后缀判废 → mv trash/ 且内容保留（不物理删、不动 git）。
+{
+  B="$(mk t2)"
+  printf 'managed temp payload\n' > "$B/repo/a.tmp"
+  git -C "$B/repo" add -f a.tmp >/dev/null 2>&1
+  run_sweep "$B/repo" "--execute"
+  R="$B/repo/plans/p1/sweep-report.json"
+  if [ "$RC" -eq 0 ] && [ ! -e "$B/repo/a.tmp" ] && [ -f "$B/repo/trash/a.tmp" ] \
+     && grep -qF 'managed temp payload' "$B/repo/trash/a.tmp" \
+     && grep -qF '"executed": true' "$R" && grep -qF '"moved_to_trash"' "$R"; then
+    ok "T2 受管判废 mv trash/ 且内容保留"
+  else
+    bad "T2 受管判废应 mv trash/ (rc=$RC)"
+  fi
+}
+
+# T3：tmp 超龄 rm；非超龄保留。
+{
+  B="$(mk t3)"
+  mkdir -p "$B/repo/tmp"
+  printf 'old\n' > "$B/repo/tmp/old.tmp"; touch -d '10 days ago' "$B/repo/tmp/old.tmp"
+  printf 'fresh\n' > "$B/repo/tmp/fresh.tmp"
+  run_sweep "$B/repo" "--execute"
+  if [ "$RC" -eq 0 ] && [ ! -e "$B/repo/tmp/old.tmp" ] && [ -f "$B/repo/tmp/fresh.tmp" ] \
+     && grep -qF '"removed"' "$B/repo/plans/p1/sweep-report.json"; then
+    ok "T3 tmp 超龄 rm、非超龄保留"
+  else
+    bad "T3 tmp 超龄应 rm (rc=$RC)"
+  fi
+}
+
+# T4：会话状态残留（非活跃 sid 检出，活跃 sid 不列入 items）。
+{
+  B="$(mk t4)"
+  mkdir -p "$B/repo/plans/.content-drift" "$B/repo/plans/.plan_required_side"
+  printf 'stale\n' > "$B/repo/plans/.content-drift/sessSTALE.state"
+  printf 'live\n' > "$B/repo/plans/.content-drift/sessLIVE.state"
+  printf 'active sid sessLIVE\n' > "$B/repo/plans/.plan_required_side/p.plan_required"
+  run_sweep "$B/repo"
+  R="$B/repo/plans/p1/sweep-report.json"
+  if [ "$RC" -eq 0 ] && grep -qF 'session_state_residue' "$R" \
+     && grep -qF 'sessSTALE.state' "$R" && ! grep -qF 'sessLIVE.state' "$R"; then
+    ok "T4 非活跃 sid 检出、活跃 sid 不列入"
+  else
+    bad "T4 会话 sidecar 判别失败 (rc=$RC)"
+  fi
+}
+
+# T5：wt/* 分支只进 hints，不进 items。
+{
+  B="$(mk t5)"
+  git -C "$B/repo" branch wt/leftover-demo >/dev/null 2>&1
+  run_sweep "$B/repo"
+  R="$B/repo/plans/p1/sweep-report.json"
+  if [ "$RC" -eq 0 ] && grep -qF 'worktree_residue' "$R" && grep -qF 'wt/leftover-demo' "$R" \
+     && ! awk '/"items"/,/"hints"/' "$R" | grep -qF 'wt/leftover-demo'; then
+    ok "T5 wt/* 遗留仅提示不入 items"
+  else
+    bad "T5 wt 分支应仅 hint (rc=$RC)"
+  fi
+}
+
+# T6：summary.garbage_total / hint_only 与 items / hints 计数一致。
+{
+  B="$(mk t6)"
+  mkdir -p "$B/repo/tmp" "$B/repo/plans/.content-drift"
+  printf 'old\n' > "$B/repo/tmp/old.tmp"; touch -d '10 days ago' "$B/repo/tmp/old.tmp"
+  printf 'stale\n' > "$B/repo/plans/.content-drift/sessSTALE.state"
+  git -C "$B/repo" branch wt/leftover-demo >/dev/null 2>&1
+  run_sweep "$B/repo"
+  R="$B/repo/plans/p1/sweep-report.json"
+  total="$(grep -o '"garbage_total": [0-9]*' "$R" | awk '{print $2}')"
+  hints="$(grep -o '"hint_only": [0-9]*' "$R" | awk '{print $2}')"
+  paths="$(grep -c '"path":' "$R" || true)"
+  htypes="$(grep -c '"type":' "$R" || true)"
+  if [ "$RC" -eq 0 ] && [ "${total:-x}" = "${paths:-y}" ] && [ "${hints:-x}" = "${htypes:-y}" ]; then
+    ok "T6 summary 与 items/hints 计数一致 (items=$total, hints=$hints)"
+  else
+    OUT="total=$total paths=$paths hints=$hints htypes=$htypes"
+    bad "T6 summary 计数应一致 (rc=$RC)"
+  fi
+}
+
+printf 'Total: %s PASS=%s FAIL=%s\n' "$((PASS + FAIL))" "$PASS" "$FAIL"
+printf 'selftest-sweep-garbage: %s pass / %s fail\n' "$PASS" "$FAIL"
+[ "$FAIL" -eq 0 ] || exit 1
+exit 0
