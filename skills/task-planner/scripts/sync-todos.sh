@@ -102,10 +102,13 @@ check_builtin_steps() {
         echo "[sync-todos] FAIL builtin step check: 未找到 plan-state.json（rc=2，需重建带内置步骤的计划）" >&2
         return 2
     fi
-    python3 - "$plan_dir" "$mode" "$phase" <<'PYCHK'
+    python3 - "$plan_dir" "$mode" "$phase" "$SCRIPT_DIR" <<'PYCHK'
 import json, os, re, sys
 from pathlib import Path
 plan = Path(sys.argv[1]); mode=sys.argv[2]; phase=sys.argv[3] if len(sys.argv)>3 else ''
+# [2026-12-05 task-b6-plan-mode-channel] B6 判定统一消费 design_channels 注册表。
+sys.path.insert(0, str(Path(sys.argv[4]) / 'lib'))
+from design_channels import activation_hint, find_activation
 doc = json.loads((plan/'plan-state.json').read_text(encoding='utf-8'))
 checks = {str(c.get('id')): c for c in doc.get('template_checks',[]) if isinstance(c,dict) and c.get('section')=='builtin_steps'}
 # [2026-12-02 task-tpi-p0-fixes] 计划文件是一次性执行产物：没有内置步骤就是无效计划，不再 legacy SKIP/fallback。
@@ -138,16 +141,15 @@ def need(i, ok, cmd, detail):
 if mode in ('lock','final'):
     need('S0', checked('S0'), 'planctl set --section template_checks --id S0 --field checked --value true', 'S0 未勾选')
     dec = json.dumps(doc.get('decisions',[]), ensure_ascii=False)
-    # [2026-12-02 task-tpi-p0-fixes] B6: 必须有真实激活 marker（sp-activate/os-activate + artifact=非空），不再接受引擎检测/N/A 文本。
+    # [2026-12-02 task-tpi-p0-fixes] B6: 必须有真实激活 marker + artifact=非空，不接受引擎检测/N/A 文本。
+    # [2026-12-05 task-b6-plan-mode-channel] 通道白名单下沉 design_channels 注册表（含 plan-mode）。
     _b6_text = dec + '\n' + findings
     for _a in actions:
         if isinstance(_a, dict):
             _b6_text += '\n' + str(_a.get('text',''))
-    _b6_steps = r'brainstorming|writing-plans|openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change'
-    _b6_ok = bool(re.search(r'\[(?:sp|os)-activate:(?:' + _b6_steps + r')\][^\n]*\bartifact=\s*\S+', _b6_text, re.I))
-    need('B6', _b6_ok,
-         '实际调用对应 Skill 后在 actions 写 marker: [sp-activate:brainstorming] artifact=<非空产物路径/锚> 或 [os-activate:openspec-propose] artifact=<非空产物路径/锚>',
-         'B6 缺真实激活 marker（仅引擎检测/Superpowers/OpenSpec 文本或 N/A 不通过）')
+    _b6_ok, _b6_detail = find_activation(_b6_text)
+    need('B6', _b6_ok, activation_hint(),
+         'B6 缺真实设计通道激活 marker（SP/OS/plan-mode 任一；仅引擎检测或 N/A 不通过）')
     iso = doc.get('isolation',{}) if isinstance(doc.get('isolation'),dict) else {}
     need('B8', bool(iso.get('path') or iso.get('branch') or iso.get('merge_back')=='EXEMPT' or (plan/'.git-baseline.json').exists()), '声明 isolation/worktree 或 EXEMPT', 'B8 无证据')
     sd={}
@@ -711,6 +713,9 @@ import json, os, re, sys
 from pathlib import Path
 state_file = Path(sys.argv[1])
 scripts_dir = Path(sys.argv[2])
+# [2026-12-05 task-b6-plan-mode-channel] B6 证据摘要统一消费 design_channels 注册表。
+sys.path.insert(0, str(scripts_dir / 'lib'))
+from design_channels import find_activation
 plan_dir = state_file.parent
 doc = json.loads(state_file.read_text(encoding='utf-8'))
 checks = [c for c in doc.get('template_checks',[]) if isinstance(c,dict) and c.get('section')=='builtin_steps']
@@ -733,9 +738,9 @@ def ev_cmd(tid, checked):
         _b6_text=dec+'\n'+findings
         for _a in doc.get('actions',[]):
             if isinstance(_a,dict): _b6_text += '\n'+str(_a.get('text',''))
-        _b6_steps=r'brainstorming|writing-plans|openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change'
-        ev='sp-os-activate' if re.search(r'\[(?:sp|os)-activate:(?:'+_b6_steps+r')\][^\n]*\bartifact=\s*\S+', _b6_text, re.I) else ''
-        cmd='在 actions 写 [sp-activate:*] artifact=... 或 [os-activate:*] artifact=...'
+        _ok, _detail = find_activation(_b6_text)
+        ev=_detail if _ok else ''
+        cmd='在 actions/decisions 写已登记设计通道激活标记 + 非空 artifact（SP/OS/plan-mode）'
     elif tid=='B8':
         iso=doc.get('isolation',{}) if isinstance(doc.get('isolation'),dict) else {}
         ev='isolation' if (iso.get('path') or iso.get('branch') or iso.get('merge_back')=='EXEMPT' or sp.exists()) else ''

@@ -41,6 +41,10 @@ from planctl_common import (
     read_state,
     state_path,
 )
+# [2026-12-05 task-b6-plan-mode-channel] B6 设计通道判定统一从注册表消费：
+# What: 原三处内联六技能白名单改为唯一事实源 design_channels.py（含 plan-mode 通道）。
+# Why:  用原生 plan-mode 完成设计任务的产物再实也过不了 B6；注册表新增通道=加一行，三处不漂移。
+from design_channels import activation_hint, find_activation
 
 # ── main 侧懒绑定（避免 planctl_recovery -> planctl 循环 import） ───────────
 # What: 被抽函数需要 commit_state/read_tag_index/emit/normalize_entry/require_valid/cmd_add/_render_self_via_subprocess。
@@ -168,8 +172,9 @@ def _builtin_evidence_status(doc: dict[str, Any], plan_dir: Path, phase_id: str 
     for sid in ('S0','B4'):
         (ok if state.get(sid) else bad)(sid, f'template_check {sid} checked={state.get(sid, False)}')
     # [2026-12-02 task-tpi-b6b12-activate] B6/B12 收紧：真实激活证据，不接受“仅探测/仅N/A”。
-    # What: B6 要求 actions/decisions/findings 合并文本中出现实际 SP/OS 激活标记，且带非空 artifact。
-    # Why: 真实会话只做引擎检测/探针可达就过门，未实际调用 brainstorming/writing-plans/openspec-* 等具体步骤。
+    # [2026-12-05 task-b6-plan-mode-channel] 判定委托 design_channels 注册表（SP/OS/plan-mode 开放通道）。
+    # What: B6 要求 actions/decisions/findings 合并文本中出现任一已登记设计通道的激活标记，且带非空 artifact。
+    # Why:  六技能白名单把「真实设计过程」绑死在 SP/OS 技能名上；plan-mode 设计的任务恒 rc=1。
     findings_txt = ''
     for fn in ('findings.md', 'progress.md'):
         fp = plan_dir / fn
@@ -181,29 +186,11 @@ def _builtin_evidence_status(doc: dict[str, Any], plan_dir: Path, phase_id: str 
         json.dumps(_arr(doc, 'findings'), ensure_ascii=False),
         findings_txt,
     ])
-    _sp_os_steps = 'brainstorming|writing-plans|openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change'
-    _activate_re = re.compile(
-        r'\[(?:sp|os)-activate:(?:' + _sp_os_steps + r')\]'
-        r'\s*(?:artifact|产物|输出)\s*=\s*(\S[^\]\n\r]*)',
-        re.I,
-    )
-    _b6_ok = False
-    _b6_detail = ''
-    for _m in _activate_re.finditer(_act_dec_find_txt):
-        # 兼容 JSON/Markdown 包裹：剥掉尾随引号/逗号/括号/反引号等噪音后，artifact 必须仍是非空路径或产物名。
-        _art = str(_m.group(1)).strip().strip('`"\'')
-        _art = re.sub(r'[\s,}\]]+$', '', _art)
-        if _art and _art.lower() not in {'n/a', 'na', 'none', 'null', '-'} and not set(_art) <= set('"\',}])` '):
-            _b6_ok = True
-            _b6_detail = _m.group(0)[:120]
-            break
+    _b6_ok, _b6_detail = find_activation(_act_dec_find_txt)
     if _b6_ok:
-        ok('B6', f'激活标记已登记: {_b6_detail}')
+        ok('B6', f'设计通道激活标记已登记: {_b6_detail}')
     else:
-        bad('B6', '缺少实际 SP/OS 激活标记；先调用具体步骤并登记，例如：'
-                  'python3 <skill>/scripts/planctl.py add --section decisions '
-                  '--item \'{"id":"D-ENG","text":"[sp-activate:brainstorming] artifact=docs/superpowers/specs/<name>.md"}\' '
-                  '--plan-dir <plan-dir>（或 [os-activate:openspec-propose] artifact=openspec/changes/<name>/proposal.md）')
+        bad('B6', '缺少实际设计通道激活标记（含 plan-mode）；' + activation_hint())
     # worktree/isolation
     iso = _obj(doc, 'isolation')
     merge_back = str(iso.get('merge_back', '') or doc.get('isolation', {}).get('merge_back', '') if isinstance(doc.get('isolation'), dict) else '')
