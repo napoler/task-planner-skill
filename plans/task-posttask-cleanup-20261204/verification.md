@@ -2,7 +2,7 @@
 # Verification: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T05:49:02Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T14:00:15Z
 
 ## Goal (1 sentence)
 - 任务收尾同步清理机制落地为卫星 skill skills/sync-cleanup/（四件套：SKILL.md+protocol+门①残留扫描+门②垃圾盘点判废）+核心消费点接线+Rule 127 条款+selftest+可审查实物+部署闭环
@@ -53,5 +53,5 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-1 | 若本任务改动 skills/（sync-cleanup/Rule127/接线）→必须逐条对照 AGENTS.md §2 源码-部署位判定、§4 标准闭环、§5 脚本规范核验；若 AGENTS.md 闭环/规范条款变化→必须回查 sync-cleanup 门与本机制是否受影响 |  | 待终验 | agents | 待终验 |
-| SPEC-2 | 若本任务改动核心引擎或模板→必须对照 CLAUDE.md 机制细节核验四文件罗盘/收尾清理表消费链；若 CLAUDE.md 机制文档变化→必须回查 Rule 127 双门接线是否同步 |  | 待终验 | agents | 待终验 |
+| SPEC-1 | 若本任务改动 skills/（sync-cleanup/Rule127/接线）→必须逐条对照 AGENTS.md §2 源码-部署位判定、§4 标准闭环、§5 脚本规范核验；若 AGENTS.md 闭环/规范条款变化→必须回查 sync-cleanup 门与本机制是否受影响 | TASK_PLANNER_ROOT 实位 verify.sh+run-selftests --only sync-cleanup,sweep-garbage+grep Rules 1-127 | §2 源码-部署位判定遵守（改 skills/ 源码→install.sh→verify 对账）；§4 闭环全走（bash -n→install→verify→selftest→提交）；§5 脚本规范符合（set -euo pipefail/dry-run 默认/退出码契约/纯 shell）；锚注释 1-127 已同步（fa7f6462）；双 selftest 9/0+7/0 | AGENTS.md:75 | PASS |
+| SPEC-2 | 若本任务改动核心引擎或模板→必须对照 CLAUDE.md 机制细节核验四文件罗盘/收尾清理表消费链；若 CLAUDE.md 机制文档变化→必须回查 Rule 127 双门接线是否同步 | grep 收尾清理表同步行+CLAUDE.md:35 锚+接线 grep | CLAUDE.md 全文 100 行核读无冲突；四文件罗盘/收尾清理表消费链一致；锚注释 1-127 已同步（fa7f6462）；Rule 127 接线（cc-main-gates:1761+模板:482）与 CLAUDE.md 机制描述互认 | CLAUDE.md:35 | PASS |

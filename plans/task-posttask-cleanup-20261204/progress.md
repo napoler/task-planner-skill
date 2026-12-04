@@ -2,7 +2,7 @@
 # Progress: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T05:49:02Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T14:00:15Z
 
 ## Phase 状态
 | id | status | tags |
@@ -11,7 +11,7 @@
 | P2 | complete |  |
 | P3 | complete |  |
 | P4 | complete |  |
-| P5 | in_progress |  |
+| P5 | complete |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -79,7 +79,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 5: 合并回主仓+worktree 清理+簿记收口
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-04T03:39:46Z
 - Actions taken:
   - 开工前回顾：复读 R1/R2/R3；P5=合并合约核查→merge --no-ff→Read 复验→VC 实跑→dogfooding 盘点→终验
@@ -88,6 +88,8 @@
   - [sync-cleanup] 门①收尾复验 PASS（无声明）：本任务未发生方案切换（无 type=switch 条目）；门①/门②可用性已由 VC2/VC4 真数据证明
   - [sweep] 门②收尾处置完成：首跑 37 项入 trash（ERR-SIDNORM 事故 2 项活跃文件已原位恢复，35 项真死残留留 trash 可回取）；tmp 8436 项按 DEC-3 精神保留待用户显式指令（清单=sweep-report.json）；dogfooding 三判例修复链 T7(worktrees prune)+T8(basename 活跃判定)+T9(sid 归一化)五次合并全落地（末次 a0c382ab），部署位同步（norm_sid 在位），双 selftest 9/0+7/0
   - [recheck] P5 收口复查：五次 merge 全部 --no-ff（f4ec251b/fa7f6462/第三次/T8/T9=末次 a0c382ab）；VC1-4 全 pass（VC3 以 P4 时点 41/0 凭证+ISS-1 登记 hook 漂移外部因素）；worktree 待清理；回归集 selftest 两件 9/0+7/0、lean-refine 20/20、temp-hygiene 8/8
+  - [CR APPROVED] 范围=834af41c..56af883e skills/+examples/；审=独立 Code Reviewer 初审 FINDINGS 三条（🔴GATE 路径永久 fail-open/🟡处置子串旁路/🟡证据零校验）→修复 56af883e→复审独立探针确认全关闭；证据=selftest-sync-cleanup 11/0、sweep-garbage 9/0、temp-hygiene 8/0 均 rc=0
+  - [recheck] CR 修复六次合并（56af883e）+重部署（部署位 BASH_SOURCE 解析在位）+ISS-1 hook 漂移不变（外部因素）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

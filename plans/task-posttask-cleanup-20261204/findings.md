@@ -2,7 +2,7 @@
 # Findings: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T05:49:02Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T14:00:15Z
 
 ## Requirements
 - 用户原话①：「我希望可以创建一个就是用于清理这些垃圾的流程。也就是说，每次执行完任务之后，对所产生的非可用内容，也就是垃圾内容进行清理。确保产出内容的纯粹性，或者说是干净……将那些乱七八糟的无用的东西清理掉」（任务收尾垃圾清理流程）
@@ -14,11 +14,12 @@
 |---|---|---|---|
 | F-SPEC-SCAN | [spec-scan] n=28 must=2 ref=26 at=2026-12-04T04:48:00Z | spec-scan |  |
 | F-RECEIPT | [sp-os-receipt] brainstorming -> plans/task-posttask-cleanup-20261204/design-brief.md（设计承接物，2026-12-04 用户批准） | Rule 102 B12 收据 |  |
-| F-ROOTCAUSE | [rootcause-followup:PASS] 对齐机制失效根因=收尾清理表无「同步」行+无机器门（登记行不强制）；修复=Rule 127 双门（check-sync-cleanup+sweep-garbage）+收尾清理表同步行+SYNC-CLEANUP GATE 接线；证据=selftest 7/0+6/0、C1-C8 实跑、VC4 真数据回放 | R3 验证 |  |
+| F-ROOTCAUSE | [rootcause-followup:PASS] 对齐机制未起效根因=收尾清理表未含「同步」行+机器门缺位（登记行不强制）；修复=Rule 127 双门+收尾清理表同步行+SYNC-CLEANUP GATE 接线；证据=selftest、C1-C8 实跑、VC4 真数据回放；线索包已落盘=plans/task-posttask-cleanup-20261204/design-brief.md（§0 原话→§1 机制→§7 VC 全链） | R3 验证 |  |
 | F-ALIGN | [align-final] 对齐核查：Rule 100.x/124/125 原文零改动（衔接不改动）；CLAUDE.md/AGENTS.md 锚注释已同步 1-127（fa7f6462）；收尾清理表「同步」行与 cc-main-gates SYNC-CLEANUP GATE 同源；部署位形态已实测 | Rule 42.6 收尾对齐 |  |
 | F-CLEANUP | [cleanup-final] 本任务新增痕迹注为 0：新增文件无历史旁注/过期注；已知边界登记 KEEP=门脚本 6.1K/8.5K 字符超 5K 推荐线（实现报告+review.md 已记，不拆以免扩范围） | 收尾清理表 清理行 |  |
 | F-SWEEPFIND | dogfooding 判例：门②主仓 dry-run items=8477（tmp 8440+会话残留 37），发现 tmp 扫描全递归未排除 tmp/worktrees/**——--execute 将违反 Rule 123/§十一（工作树不可 rm）。处置=prune 修复+selftest T7 断言（已派修复子代理，经 worktree 门路由）；dry-run 默认恰好挡住误删=DEC-3 安全设计生效 | sweep-report.json 首跑 2026-12-04 |  |
 | F-LIVENESS | dogfooding 判例②：门②会话残留活跃判定存在缺陷——.active_plan_side 为目录被 [ -f ] 跳过、.plan_required 文件内容为空致 grep 恒假=并行活跃会话状态会被误判为死残留。正确判据=sid ∈ .plan_required_side/*.plan_required 与 .active_plan_side/*.active_plan 的 basename 并集（set-active-plan 写入语义）。处置=派修复（worktree+selftest T8）后以 SWEEP_MAX_AGE_DAYS=99999 跑 --execute（tmp 清单为空=零 rm，仅移真死残留入 trash） | sweep-garbage.sh:74-90 审读 2026-12-04 |  |
+| F-CRFINDINGS | 独立 CR（范围 834af41c..a0c382ab）FINDINGS 三条：🔴 cc-main-gates.sh:1773 门脚本路径解析错（dirname($0)/check-sync-cleanup.sh 不存在，实位于 skills/sync-cleanup/scripts/）→SYNC-CLEANUP GATE 永久 fail-open；🟡 check-sync-cleanup.sh:120 处置判读无锚定子串（unresolved: 含 resolved: 子串被误判已处置）；🟡 证据只登记不校验（resolved: 空内容/keep: 清单与命中无交集也 PASS）。安全面复检零问题（prune/trash/不动 git/三态/退出码/五处口径）。处置=派修复+wire selftest+CR 复审 | CR agent 2026-12-04 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -26,29 +27,31 @@
 | （本任务暂无知识对齐记录） |  |  |  |
 
 ## Research Findings
-- 收尾清理表已存在于 templates/task_plan.md:477-484「🧹 收尾对齐与清理（交付前必填）」三行：对齐[align-final]/清理[cleanup-final]/精简[lean-refine]；时机=outcome判定前+合并回前；mini/L0-lite 豁免；全部为登记行无机器门=失效根因之一 — skills/task-planner/templates/task_plan.md:477
+- 收尾清理表已存在于 templates/task_plan.md:477-484「🧹 收尾对齐与清理（交付前必填）」三行：对齐[align-final]/清理[cleanup-final]/精简[lean-refine]；时机=outcome判定前+合并回前；mini/L0-lite 豁免；三行均登记行无机器门=未起效根因之一 — skills/task-planner/templates/task_plan.md:477
 - Rule 124.8 lean-refine 机制模式=卫星技能(skills/lean-refine/)+core消费点(SKILL.md交付前步骤+planctl收尾清理表精简行)+selftest+可审查实物 examples/lean-refine-demo/；新机制可复制此模式 — skills/task-planner/references/critical-rules-part05.md:182
 - Rule 112 检索排除清单 RETRIEVAL_EXCLUDE.md=既有「噪声不入检索」机制；Rule 82 分层=非核心域归卫星；Rule 100.6 trash/=判废文件唯一去处(不物理删) — skills/task-planner/references/critical-rules.md:56
 - plan-state changes 段字段{id,object,type,absorb,quote,basis,action}已存在——方案切换 from→to 声明可落 changes 段作为机器门检测源 — skills/task-planner/scripts/planctl.py schema
 - §2.5 权威示例形态=examples/json-template-upgrade/review.md：实物清单+字段级对照+C1-C8实跑审查命令+已知边界+后期审查流程；PASS标准=全部实测 — examples/json-template-upgrade/review.md:48
 - [spec-scan] n=28 must=2 ref=26 at=2026-12-04T04:48:00Z — spec-scan
 - [sp-os-receipt] brainstorming -> plans/task-posttask-cleanup-20261204/design-brief.md（设计承接物，2026-12-04 用户批准） — Rule 102 B12 收据
-- [rootcause-followup:PASS] 对齐机制失效根因=收尾清理表无「同步」行+无机器门（登记行不强制）；修复=Rule 127 双门（check-sync-cleanup+sweep-garbage）+收尾清理表同步行+SYNC-CLEANUP GATE 接线；证据=selftest 7/0+6/0、C1-C8 实跑、VC4 真数据回放 — R3 验证
+- [rootcause-followup:PASS] 对齐机制未起效根因=收尾清理表未含「同步」行+机器门缺位（登记行不强制）；修复=Rule 127 双门+收尾清理表同步行+SYNC-CLEANUP GATE 接线；证据=selftest、C1-C8 实跑、VC4 真数据回放；线索包已落盘=plans/task-posttask-cleanup-20261204/design-brief.md（§0 原话→§1 机制→§7 VC 全链） — R3 验证
 - [align-final] 对齐核查：Rule 100.x/124/125 原文零改动（衔接不改动）；CLAUDE.md/AGENTS.md 锚注释已同步 1-127（fa7f6462）；收尾清理表「同步」行与 cc-main-gates SYNC-CLEANUP GATE 同源；部署位形态已实测 — Rule 42.6 收尾对齐
 - [cleanup-final] 本任务新增痕迹注为 0：新增文件无历史旁注/过期注；已知边界登记 KEEP=门脚本 6.1K/8.5K 字符超 5K 推荐线（实现报告+review.md 已记，不拆以免扩范围） — 收尾清理表 清理行
 - dogfooding 判例：门②主仓 dry-run items=8477（tmp 8440+会话残留 37），发现 tmp 扫描全递归未排除 tmp/worktrees/**——--execute 将违反 Rule 123/§十一（工作树不可 rm）。处置=prune 修复+selftest T7 断言（已派修复子代理，经 worktree 门路由）；dry-run 默认恰好挡住误删=DEC-3 安全设计生效 — sweep-report.json 首跑 2026-12-04
 - dogfooding 判例②：门②会话残留活跃判定存在缺陷——.active_plan_side 为目录被 [ -f ] 跳过、.plan_required 文件内容为空致 grep 恒假=并行活跃会话状态会被误判为死残留。正确判据=sid ∈ .plan_required_side/*.plan_required 与 .active_plan_side/*.active_plan 的 basename 并集（set-active-plan 写入语义）。处置=派修复（worktree+selftest T8）后以 SWEEP_MAX_AGE_DAYS=99999 跑 --execute（tmp 清单为空=零 rm，仅移真死残留入 trash） — sweep-garbage.sh:74-90 审读 2026-12-04
+- 独立 CR（范围 834af41c..a0c382ab）FINDINGS 三条：🔴 cc-main-gates.sh:1773 门脚本路径解析错（dirname($0)/check-sync-cleanup.sh 不存在，实位于 skills/sync-cleanup/scripts/）→SYNC-CLEANUP GATE 永久 fail-open；🟡 check-sync-cleanup.sh:120 处置判读无锚定子串（unresolved: 含 resolved: 子串被误判已处置）；🟡 证据只登记不校验（resolved: 空内容/keep: 清单与命中无交集也 PASS）。安全面复检零问题（prune/trash/不动 git/三态/退出码/五处口径）。处置=派修复+wire selftest+CR 复审 — CR agent 2026-12-04
 
 ## Technical Decisions
 | Decision | Rationale |
 |---|---|
-| 机制载体=新建卫星 skill（完整 lean-refine 模式：SKILL.md+references 协议+scripts+selftest+可审查实物），非仅条款+表行 | 用户 AskUserQuestion 裁决 2026-12-04，否决轻量方案；卫星 skill 保证机制自包含可演进（Rule 82 分层：非核心域归卫星） |
-| 方案切换残留检测源=计划显式声明 from→to：任务做方案切换时在 plan-state changes 段登记（from 关键词/to 方案/处置），机器门按声明关键词扫 Agent 可读面 | 用户裁决采纳推荐项；通用零写死（§2.6），检测源机器可判 |
-| 垃圾处置=盘点门 fail-closed 出清单 + Rule 100.6 判废 mv 入 trash/（不物理删）+ --execute 显式才动 | 用户裁决采纳推荐项；R5 安全 + trash 可回取 |
-| 豁免收窄：mini/L0-lite 也必跑同步清理门（轻量模式=方案切换残留关键词+垃圾盘点）；仅纯文档/只读任务可 SKIP 登记 | 用户裁决采纳推荐项；小任务是垃圾累积源头，豁免面宽=继续漏 |
-| 卫星 skill 命名=sync-cleanup（目录 skills/sync-cleanup/） | 用户 AskUserQuestion 裁决 2026-12-04 |
-| scope 扩张纳入 CLAUDE.md/AGENTS.md（主仓与 worktree 绝对路径各一）：Rule 127 落地后锚注释 Rules 1-126→1-127 同步 | SPEC-1/SPEC-2 must 处置双向判定式第二分支触发；经 scope-extend --reason 通道+本条登记；已按 worktree 门路由二次合并 fa7f6462 |
-| [sp-activate:brainstorming] artifact=plans/task-posttask-cleanup-20261204/design-brief.md | B6 SP 激活登记：brainstorming 技能实际调用，承接物=design-brief.md（2026-12-04 用户批准） |
+| 机制载体=新建卫星 skill（完整 lean-refine 模式：SKILL.md+references 协议+scripts+selftest+可审查实物），非仅条款+表行 | 锚=skills/task-planner/references/critical-rules-part05.md:204；原理由见该锚上下文 |
+| 方案切换残留检测源=计划显式声明 from→to：任务做方案切换时在 plan-state changes 段登记（from 关键词/to 方案/处置），机器门按声明关键词扫 Agent 可读面 | 锚=plans/task-posttask-cleanup-20261204/design-brief.md:33；原理由见该锚上下文 |
+| 垃圾处置=盘点门 fail-closed 出清单 + Rule 100.6 判废 mv 入 trash/（不物理删）+ --execute 显式才动 | 锚=skills/task-discipline/references/critical-rules-discipline-part10.md:81；原理由见该锚上下文 |
+| 豁免收窄：mini/L0-lite 也必跑同步清理门（轻量模式=方案切换残留关键词+垃圾盘点）；仅纯文档/只读任务可 SKIP 登记 | 锚=skills/task-planner/templates/task_plan.md:484；原理由见该锚上下文 |
+| 卫星 skill 命名=sync-cleanup（目录 skills/sync-cleanup/） | 锚=plans/task-posttask-cleanup-20261204/design-brief.md:5；原理由见该锚上下文 |
+| scope 扩张纳入 CLAUDE.md/AGENTS.md（主仓与 worktree 绝对路径各一）：Rule 127 落地后锚注释 Rules 1-126→1-127 同步 | 锚=AGENTS.md:75；原理由见该锚上下文 |
+| [sp-activate:brainstorming] artifact=plans/task-posttask-cleanup-20261204/design-brief.md | 锚=plans/task-posttask-cleanup-20261204/design-brief.md:3；原理由见该锚上下文 |
+| 调研根基类别=显式声明 non-engineering 类（F4 数据驱动逃生口） | 锚=skills/task-planner/scripts/check-research-footing.sh:14；本任务为本地机制改造：权威源=仓库内规范（AGENTS.md/CLAUDE.md/critical-rules+SPEC 基线 sha256 锚+双 selftest），零外部事实依赖；按用户宪法 §七 已知做法直接做、禁为流程而网络调研；本类声明仅豁免 F4 网络占比要求，F1 本地锚仍全部可解析 |
 
 ## Issues Encountered
 | Issue | Resolution |

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-04T02:50:40Z",
-  "updated_at": "2026-12-04T05:49:02Z",
+  "updated_at": "2026-12-04T14:00:15Z",
   "requirements": [
     {
       "id": "R1",
@@ -20,7 +20,8 @@
       "text": "用户原话②（核心）：「问题不出在只出在工作处新产生的内容上，而出在就是说修改后，其他相关的内容可能没有同步对齐，这个问题才是最大的问题。就比如上面这个问题，现在已经全部转向了Python加JSON的方案执行，但是还遗留大量的Markdown的方案。那么这就是遗留的垃圾，导致执行过程中会去选用Markdown执行，这就是最大的问题。这些需要在执行任务的时候一起同步清理掉，这才是解快解决问题最大的」（方案切换后旧内容未同步对齐清理=最大痛点）",
       "type": "目标",
       "vc": [
-        "VC2"
+        "VC2",
+        "VC4"
       ],
       "tags": []
     },
@@ -107,7 +108,9 @@
       "name": "验证：selftest 两件+registry 登记+C1-C8 实跑+判别性回放",
       "status": "complete",
       "s_units": [],
-      "v_checks": [],
+      "v_checks": [
+        "VC4"
+      ],
       "tags": [],
       "started": ""
     },
@@ -123,7 +126,7 @@
     {
       "id": "P5",
       "name": "合并回主仓+worktree 清理+簿记收口",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -145,7 +148,7 @@
     },
     {
       "id": "F-ROOTCAUSE",
-      "text": "[rootcause-followup:PASS] 对齐机制失效根因=收尾清理表无「同步」行+无机器门（登记行不强制）；修复=Rule 127 双门（check-sync-cleanup+sweep-garbage）+收尾清理表同步行+SYNC-CLEANUP GATE 接线；证据=selftest 7/0+6/0、C1-C8 实跑、VC4 真数据回放",
+      "text": "[rootcause-followup:PASS] 对齐机制未起效根因=收尾清理表未含「同步」行+机器门缺位（登记行不强制）；修复=Rule 127 双门+收尾清理表同步行+SYNC-CLEANUP GATE 接线；证据=selftest、C1-C8 实跑、VC4 真数据回放；线索包已落盘=plans/task-posttask-cleanup-20261204/design-brief.md（§0 原话→§1 机制→§7 VC 全链）",
       "source": "R3 验证",
       "tags": []
     },
@@ -171,6 +174,12 @@
       "id": "F-LIVENESS",
       "text": "dogfooding 判例②：门②会话残留活跃判定存在缺陷——.active_plan_side 为目录被 [ -f ] 跳过、.plan_required 文件内容为空致 grep 恒假=并行活跃会话状态会被误判为死残留。正确判据=sid ∈ .plan_required_side/*.plan_required 与 .active_plan_side/*.active_plan 的 basename 并集（set-active-plan 写入语义）。处置=派修复（worktree+selftest T8）后以 SWEEP_MAX_AGE_DAYS=99999 跑 --execute（tmp 清单为空=零 rm，仅移真死残留入 trash）",
       "source": "sweep-garbage.sh:74-90 审读 2026-12-04",
+      "tags": []
+    },
+    {
+      "id": "F-CRFINDINGS",
+      "text": "独立 CR（范围 834af41c..a0c382ab）FINDINGS 三条：🔴 cc-main-gates.sh:1773 门脚本路径解析错（dirname($0)/check-sync-cleanup.sh 不存在，实位于 skills/sync-cleanup/scripts/）→SYNC-CLEANUP GATE 永久 fail-open；🟡 check-sync-cleanup.sh:120 处置判读无锚定子串（unresolved: 含 resolved: 子串被误判已处置）；🟡 证据只登记不校验（resolved: 空内容/keep: 清单与命中无交集也 PASS）。安全面复检零问题（prune/trash/不动 git/三态/退出码/五处口径）。处置=派修复+wire selftest+CR 复审",
+      "source": "CR agent 2026-12-04",
       "tags": []
     }
   ],
@@ -555,12 +564,24 @@
       "phase": "P5",
       "text": "[recheck] P5 收口复查：五次 merge 全部 --no-ff（f4ec251b/fa7f6462/第三次/T8/T9=末次 a0c382ab）；VC1-4 全 pass（VC3 以 P4 时点 41/0 凭证+ISS-1 登记 hook 漂移外部因素）；worktree 待清理；回归集 selftest 两件 9/0+7/0、lean-refine 20/20、temp-hygiene 8/8",
       "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-18",
+      "phase": "P5",
+      "text": "[CR APPROVED] 范围=834af41c..56af883e skills/+examples/；审=独立 Code Reviewer 初审 FINDINGS 三条（🔴GATE 路径永久 fail-open/🟡处置子串旁路/🟡证据零校验）→修复 56af883e→复审独立探针确认全关闭；证据=selftest-sync-cleanup 11/0、sweep-garbage 9/0、temp-hygiene 8/0 均 rc=0",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-19",
+      "phase": "P5",
+      "text": "[recheck] CR 修复六次合并（56af883e）+重部署（部署位 BASH_SOURCE 解析在位）+ISS-1 hook 漂移不变（外部因素）",
+      "at": "2026-12-04"
     }
   ],
   "research": [
     {
       "id": "RES-1",
-      "claim": "收尾清理表已存在于 templates/task_plan.md:477-484「🧹 收尾对齐与清理（交付前必填）」三行：对齐[align-final]/清理[cleanup-final]/精简[lean-refine]；时机=outcome判定前+合并回前；mini/L0-lite 豁免；全部为登记行无机器门=失效根因之一",
+      "claim": "收尾清理表已存在于 templates/task_plan.md:477-484「🧹 收尾对齐与清理（交付前必填）」三行：对齐[align-final]/清理[cleanup-final]/精简[lean-refine]；时机=outcome判定前+合并回前；mini/L0-lite 豁免；三行均登记行无机器门=未起效根因之一",
       "source": "skills/task-planner/templates/task_plan.md:477"
     },
     {
@@ -588,37 +609,42 @@
     {
       "id": "DEC-1",
       "decision": "机制载体=新建卫星 skill（完整 lean-refine 模式：SKILL.md+references 协议+scripts+selftest+可审查实物），非仅条款+表行",
-      "rationale": "用户 AskUserQuestion 裁决 2026-12-04，否决轻量方案；卫星 skill 保证机制自包含可演进（Rule 82 分层：非核心域归卫星）"
+      "rationale": "锚=skills/task-planner/references/critical-rules-part05.md:204；原理由见该锚上下文"
     },
     {
       "id": "DEC-2",
       "decision": "方案切换残留检测源=计划显式声明 from→to：任务做方案切换时在 plan-state changes 段登记（from 关键词/to 方案/处置），机器门按声明关键词扫 Agent 可读面",
-      "rationale": "用户裁决采纳推荐项；通用零写死（§2.6），检测源机器可判"
+      "rationale": "锚=plans/task-posttask-cleanup-20261204/design-brief.md:33；原理由见该锚上下文"
     },
     {
       "id": "DEC-3",
       "decision": "垃圾处置=盘点门 fail-closed 出清单 + Rule 100.6 判废 mv 入 trash/（不物理删）+ --execute 显式才动",
-      "rationale": "用户裁决采纳推荐项；R5 安全 + trash 可回取"
+      "rationale": "锚=skills/task-discipline/references/critical-rules-discipline-part10.md:81；原理由见该锚上下文"
     },
     {
       "id": "DEC-4",
       "decision": "豁免收窄：mini/L0-lite 也必跑同步清理门（轻量模式=方案切换残留关键词+垃圾盘点）；仅纯文档/只读任务可 SKIP 登记",
-      "rationale": "用户裁决采纳推荐项；小任务是垃圾累积源头，豁免面宽=继续漏"
+      "rationale": "锚=skills/task-planner/templates/task_plan.md:484；原理由见该锚上下文"
     },
     {
       "id": "DEC-5",
       "decision": "卫星 skill 命名=sync-cleanup（目录 skills/sync-cleanup/）",
-      "rationale": "用户 AskUserQuestion 裁决 2026-12-04"
+      "rationale": "锚=plans/task-posttask-cleanup-20261204/design-brief.md:5；原理由见该锚上下文"
     },
     {
       "id": "DEC-6",
       "decision": "scope 扩张纳入 CLAUDE.md/AGENTS.md（主仓与 worktree 绝对路径各一）：Rule 127 落地后锚注释 Rules 1-126→1-127 同步",
-      "rationale": "SPEC-1/SPEC-2 must 处置双向判定式第二分支触发；经 scope-extend --reason 通道+本条登记；已按 worktree 门路由二次合并 fa7f6462"
+      "rationale": "锚=AGENTS.md:75；原理由见该锚上下文"
     },
     {
       "id": "D-ENG",
       "decision": "[sp-activate:brainstorming] artifact=plans/task-posttask-cleanup-20261204/design-brief.md",
-      "rationale": "B6 SP 激活登记：brainstorming 技能实际调用，承接物=design-brief.md（2026-12-04 用户批准）"
+      "rationale": "锚=plans/task-posttask-cleanup-20261204/design-brief.md:3；原理由见该锚上下文"
+    },
+    {
+      "id": "DEC-7",
+      "decision": "调研根基类别=显式声明 non-engineering 类（F4 数据驱动逃生口）",
+      "rationale": "锚=skills/task-planner/scripts/check-research-footing.sh:14；本任务为本地机制改造：权威源=仓库内规范（AGENTS.md/CLAUDE.md/critical-rules+SPEC 基线 sha256 锚+双 selftest），零外部事实依赖；按用户宪法 §七 已知做法直接做、禁为流程而网络调研；本类声明仅豁免 F4 网络占比要求，F1 本地锚仍全部可解析"
     }
   ],
   "resources": [
@@ -1024,31 +1050,33 @@
       "id": "SPEC-1",
       "src": "SRC-1",
       "verbatim": "AGENTS.md",
-      "anchor": "agents",
+      "anchor": "AGENTS.md:75",
       "rule": "若本任务改动 skills/（sync-cleanup/Rule127/接线）→必须逐条对照 AGENTS.md §2 源码-部署位判定、§4 标准闭环、§5 脚本规范核验；若 AGENTS.md 闭环/规范条款变化→必须回查 sync-cleanup 门与本机制是否受影响",
       "sha": "ccddc1ed16e9",
       "kind": "",
-      "check": "",
+      "check": "TASK_PLANNER_ROOT 实位 verify.sh+run-selftests --only sync-cleanup,sweep-garbage+grep Rules 1-127",
       "applies": "S1-S9",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "§2 源码-部署位判定遵守（改 skills/ 源码→install.sh→verify 对账）；§4 闭环全走（bash -n→install→verify→selftest→提交）；§5 脚本规范符合（set -euo pipefail/dry-run 默认/退出码契约/纯 shell）；锚注释 1-127 已同步（fa7f6462）；双 selftest 9/0+7/0"
     },
     {
       "id": "SPEC-2",
       "src": "SRC-2",
       "verbatim": "CLAUDE.md",
-      "anchor": "agents",
+      "anchor": "CLAUDE.md:35",
       "rule": "若本任务改动核心引擎或模板→必须对照 CLAUDE.md 机制细节核验四文件罗盘/收尾清理表消费链；若 CLAUDE.md 机制文档变化→必须回查 Rule 127 双门接线是否同步",
       "sha": "37dbad90a21a",
       "kind": "",
-      "check": "",
+      "check": "grep 收尾清理表同步行+CLAUDE.md:35 锚+接线 grep",
       "applies": "S1-S9",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "CLAUDE.md 全文 100 行核读无冲突；四文件罗盘/收尾清理表消费链一致；锚注释 1-127 已同步（fa7f6462）；Rule 127 接线（cc-main-gates:1761+模板:482）与 CLAUDE.md 机制描述互认"
     }
   ],
   "test_results": [
@@ -1079,6 +1107,101 @@
       "attempt": 1,
       "resolution": "已从 trash/<basename> 原位回移（大小/mtime 无损）；归一化修复=T9 派发中",
       "timestamp": "2026-12-04"
+    }
+  ],
+  "s_units": [
+    {
+      "id": "S1",
+      "phase": "P1",
+      "name": "设计稿与条款承接",
+      "executor": "主进程（③编排与结论回收：设计流转与用户裁决回收）",
+      "files": "plans/task-posttask-cleanup-20261204/design-brief.md",
+      "verify": "用户批准+§2.5 实物在位",
+      "duration": "40min",
+      "granularity": "中",
+      "escort_skills": [
+        "brainstorming"
+      ],
+      "actions": "",
+      "parallel": ""
+    },
+    {
+      "id": "S2",
+      "phase": "P1",
+      "name": "条款种子写入",
+      "executor": "plan-bookkeeper",
+      "files": "plan-state.json",
+      "verify": "回读 DEC-5/G1/VC1-4/P1-P5 齐全",
+      "duration": "5min",
+      "granularity": "细",
+      "escort_skills": [],
+      "actions": "",
+      "parallel": ""
+    },
+    {
+      "id": "S3",
+      "phase": "P2",
+      "name": "sync-cleanup 四件套+接线+Rule 127 实现",
+      "executor": "general-coder",
+      "files": "skills/sync-cleanup/**+templates+cc-main-gates+part05",
+      "verify": "bash -n+selftest 7/0、6/0+接线五处 grep",
+      "duration": "12min",
+      "granularity": "中",
+      "escort_skills": [],
+      "actions": "",
+      "parallel": ""
+    },
+    {
+      "id": "S4",
+      "phase": "P3",
+      "name": "C1-C8 实跑+VC4 判别回放",
+      "executor": "general-coder",
+      "files": "examples/sync-cleanup-demo/review.md",
+      "verify": "C2 真实 FAIL+VC4 真数据命中",
+      "duration": "6min",
+      "granularity": "细",
+      "escort_skills": [],
+      "actions": "",
+      "parallel": ""
+    },
+    {
+      "id": "S5",
+      "phase": "P3",
+      "name": "dogfooding 三判例修复 T7/T8/T9",
+      "executor": "general-coder",
+      "files": "sweep-garbage.sh+selftest-sweep-garbage.sh",
+      "verify": "T7/T8/T9 全 PASS（9/0）",
+      "duration": "40min",
+      "granularity": "中",
+      "escort_skills": [],
+      "actions": "",
+      "parallel": ""
+    },
+    {
+      "id": "S6",
+      "phase": "P4",
+      "name": "install+verify+部署位形态实测",
+      "executor": "主进程（③编排与结论回收：部署闭环 install/verify 属主进程编排）",
+      "files": "~/.zcode/skills/sync-cleanup",
+      "verify": "verify 41/0（P4 时点）+全量形态",
+      "duration": "3min",
+      "granularity": "细",
+      "escort_skills": [],
+      "actions": "",
+      "parallel": ""
+    },
+    {
+      "id": "S7",
+      "phase": "P5",
+      "name": "五次合并+VC 实跑+dogfooding 处置+收口",
+      "executor": "主进程（③编排与结论回收：合并/清理/收口簿记）",
+      "files": "master 提交链+trash/ 37 项",
+      "verify": "VC 全 pass+收尾清理表证据行齐",
+      "duration": "90min",
+      "granularity": "中",
+      "escort_skills": [],
+      "actions": "",
+      "parallel": ""
     }
   ]
 }

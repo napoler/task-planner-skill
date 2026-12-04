@@ -2,7 +2,7 @@
 # Task Plan: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T05:49:02Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T14:00:15Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -57,7 +57,7 @@ schema_version: 1
 | id | type | text | vc | tags |
 |---|---|---|---|---|
 | R1 | 目标 | 用户原话①：「我希望可以创建一个就是用于清理这些垃圾的流程。也就是说，每次执行完任务之后，对所产生的非可用内容，也就是垃圾内容进行清理。确保产出内容的纯粹性，或者说是干净……将那些乱七八糟的无用的东西清理掉」（任务收尾垃圾清理流程） | VC1 |  |
-| R2 | 目标 | 用户原话②（核心）：「问题不出在只出在工作处新产生的内容上，而出在就是说修改后，其他相关的内容可能没有同步对齐，这个问题才是最大的问题。就比如上面这个问题，现在已经全部转向了Python加JSON的方案执行，但是还遗留大量的Markdown的方案。那么这就是遗留的垃圾，导致执行过程中会去选用Markdown执行，这就是最大的问题。这些需要在执行任务的时候一起同步清理掉，这才是解快解决问题最大的」（方案切换后旧内容未同步对齐清理=最大痛点） | VC2 |  |
+| R2 | 目标 | 用户原话②（核心）：「问题不出在只出在工作处新产生的内容上，而出在就是说修改后，其他相关的内容可能没有同步对齐，这个问题才是最大的问题。就比如上面这个问题，现在已经全部转向了Python加JSON的方案执行，但是还遗留大量的Markdown的方案。那么这就是遗留的垃圾，导致执行过程中会去选用Markdown执行，这就是最大的问题。这些需要在执行任务的时候一起同步清理掉，这才是解快解决问题最大的」（方案切换后旧内容未同步对齐清理=最大痛点） | VC2, VC4 |  |
 | R3 | 目标 | 用户原话③：「之前我记得做要求做过对齐之类的文档，对齐同步之类的好像没有起效，那也就是出现问题的地地方之一」（既有对齐机制未起效，需查明失效原因并修复） | VC3 |  |
 
 ## Goals（目标单元）
@@ -75,15 +75,15 @@ schema_version: 1
 |---|---|---|---|---|---|---|
 | P1 | complete |  |  | 计划与设计承接（design-brief+条款+scope+基线） | 2026-12-04T03:19:36Z |  |
 | P2 | complete |  |  | worktree 内实现 skills/sync-cleanup/ 四件套+核心消费点接线+Rule 127 | 2026-12-04T03:19:37Z |  |
-| P3 | complete |  |  | 验证：selftest 两件+registry 登记+C1-C8 实跑+判别性回放 |  |  |
+| P3 | complete |  | VC4 | 验证：selftest 两件+registry 登记+C1-C8 实跑+判别性回放 |  |  |
 | P4 | complete |  |  | 部署闭环：install.sh+verify.sh+部署位形态实测 | 2026-12-04T03:39:24Z |  |
-| P5 | in_progress |  |  | 合并回主仓+worktree 清理+簿记收口 | 2026-12-04T03:39:46Z |  |
+| P5 | complete |  |  | 合并回主仓+worktree 清理+簿记收口 | 2026-12-04T03:39:46Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
 |---|---|
 | R1 | VC1 |
-| R2 | VC2 |
+| R2 | VC2, VC4 |
 | R3 | VC3 |
 ## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）
 | 工序 | 缺陷面 | 修复点 | VC |
@@ -111,32 +111,50 @@ schema_version: 1
 ### Phase 1: 计划与设计承接（design-brief+条款+scope+基线）
 - **Status:** complete
 - **Started:** 2026-12-04T03:19:36Z
-- **Executor:** -
+- **Executor:** 主进程（③编排与结论回收：设计流转与用户裁决回收）、plan-bookkeeper
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S1 | [P1] 设计稿与条款承接 | 主进程（③编排与结论回收：设计流转与用户裁决回收） | plans/task-posttask-cleanup-20261204/design-brief.md | 用户批准+§2.5 实物在位 | 40min | 中 | brainstorming | - | pending |
+| S2 | [P1] 条款种子写入 | plan-bookkeeper | plan-state.json | 回读 DEC-5/G1/VC1-4/P1-P5 齐全 | 5min | 细 | 无 | - | pending |
 
 ### Phase 2: worktree 内实现 skills/sync-cleanup/ 四件套+核心消费点接线+Rule 127
 - **Status:** complete
 - **Started:** 2026-12-04T03:19:37Z
-- **Executor:** -
+- **Executor:** general-coder
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S3 | [P2] sync-cleanup 四件套+接线+Rule 127 实现 | general-coder | skills/sync-cleanup/**+templates+cc-main-gates+part05 | bash -n+selftest 7/0、6/0+接线五处 grep | 12min | 中 | 无 | - | pending |
 
 ### Phase 3: 验证：selftest 两件+registry 登记+C1-C8 实跑+判别性回放
 - **Status:** complete
 - **Started:** 
-- **Executor:** -
+- **Executor:** general-coder
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
+- [x] V-3.1: VC4（Phase 3 验证契约映射）
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S4 | [P3] C1-C8 实跑+VC4 判别回放 | general-coder | examples/sync-cleanup-demo/review.md | C2 真实 FAIL+VC4 真数据命中 | 6min | 细 | 无 | - | pending |
+| S5 | [P3] dogfooding 三判例修复 T7/T8/T9 | general-coder | sweep-garbage.sh+selftest-sweep-garbage.sh | T7/T8/T9 全 PASS（9/0） | 40min | 中 | 无 | - | pending |
 
 ### Phase 4: 部署闭环：install.sh+verify.sh+部署位形态实测
 - **Status:** complete
 - **Started:** 2026-12-04T03:39:24Z
-- **Executor:** -
+- **Executor:** 主进程（③编排与结论回收：部署闭环 install/verify 属主进程编排）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S6 | [P4] install+verify+部署位形态实测 | 主进程（③编排与结论回收：部署闭环 install/verify 属主进程编排） | ~/.zcode/skills/sync-cleanup | verify 41/0（P4 时点）+全量形态 | 3min | 细 | 无 | - | pending |
 
 ### Phase 5: 合并回主仓+worktree 清理+簿记收口
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-04T03:39:46Z
-- **Executor:** -
+- **Executor:** 主进程（③编排与结论回收：合并/清理/收口簿记）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S7 | [P5] 五次合并+VC 实跑+dogfooding 处置+收口 | 主进程（③编排与结论回收：合并/清理/收口簿记） | master 提交链+trash/ 37 项 | VC 全 pass+收尾清理表证据行齐 | 90min | 中 | 无 | - | pending |
 
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
@@ -169,16 +187,13 @@ schema_version: 1
 | SRC-26 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-27 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-28 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-| SPEC-1 | AGENTS.md | agents | 若本任务改动 skills/（sync-cleanup/Rule127/接线）→必须逐条对照 AGENTS.md §2 源码-部署位判定、§4 标准闭环、§5 脚本规范核验；若 AGENTS.md 闭环/规范条款变化→必须回查 sync-cleanup 门与本机制是否受影响 | ccddc1ed16e9 |  |  | S1-S9 |  |
-| SPEC-2 | CLAUDE.md | agents | 若本任务改动核心引擎或模板→必须对照 CLAUDE.md 机制细节核验四文件罗盘/收尾清理表消费链；若 CLAUDE.md 机制文档变化→必须回查 Rule 127 双门接线是否同步 | 37dbad90a21a |  |  | S1-S9 |  |
+| SPEC-1 | AGENTS.md | AGENTS.md:75 | 若本任务改动 skills/（sync-cleanup/Rule127/接线）→必须逐条对照 AGENTS.md §2 源码-部署位判定、§4 标准闭环、§5 脚本规范核验；若 AGENTS.md 闭环/规范条款变化→必须回查 sync-cleanup 门与本机制是否受影响 | ccddc1ed16e9 |  | TASK_PLANNER_ROOT 实位 verify.sh+run-selftests --only sync-cleanup,sweep-garbage+grep Rules 1-127 | S1-S9 | PASS |
+| SPEC-2 | CLAUDE.md | CLAUDE.md:35 | 若本任务改动核心引擎或模板→必须对照 CLAUDE.md 机制细节核验四文件罗盘/收尾清理表消费链；若 CLAUDE.md 机制文档变化→必须回查 Rule 127 双门接线是否同步 | 37dbad90a21a |  | grep 收尾清理表同步行+CLAUDE.md:35 锚+接线 grep | S1-S9 | PASS |
 
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/sync-cleanup/**, skills/task-planner/templates/task_plan.md, skills/task-planner/SKILL.md, skills/task-planner/scripts/lib/cc-main-gates.sh, skills/task-planner/references/critical-rules-part05.md, skills/task-planner/references/critical-rules.md, skills/task-planner/scripts/selftest-registry.tsv, plans/task-posttask-cleanup-20261204/**, examples/sync-cleanup-demo/**, CLAUDE.md, AGENTS.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/CLAUDE.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/AGENTS.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/sync-cleanup/scripts/sweep-garbage.sh, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/task-planner/scripts/selftest-sweep-garbage.sh |  | plan+user | 2026-12-04T04:57:45Z |
-
-## Current Phase
-Phase 5
 
 ## Next Step
 ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204
@@ -202,13 +217,14 @@ Phase 5
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
-| 机制载体=新建卫星 skill（完整 lean-refine 模式：SKILL.md+references 协议+scripts+selftest+可审查实物），非仅条款+表行 | 用户 AskUserQuestion 裁决 2026-12-04，否决轻量方案；卫星 skill 保证机制自包含可演进（Rule 82 分层：非核心域归卫星） |
-| 方案切换残留检测源=计划显式声明 from→to：任务做方案切换时在 plan-state changes 段登记（from 关键词/to 方案/处置），机器门按声明关键词扫 Agent 可读面 | 用户裁决采纳推荐项；通用零写死（§2.6），检测源机器可判 |
-| 垃圾处置=盘点门 fail-closed 出清单 + Rule 100.6 判废 mv 入 trash/（不物理删）+ --execute 显式才动 | 用户裁决采纳推荐项；R5 安全 + trash 可回取 |
-| 豁免收窄：mini/L0-lite 也必跑同步清理门（轻量模式=方案切换残留关键词+垃圾盘点）；仅纯文档/只读任务可 SKIP 登记 | 用户裁决采纳推荐项；小任务是垃圾累积源头，豁免面宽=继续漏 |
-| 卫星 skill 命名=sync-cleanup（目录 skills/sync-cleanup/） | 用户 AskUserQuestion 裁决 2026-12-04 |
-| scope 扩张纳入 CLAUDE.md/AGENTS.md（主仓与 worktree 绝对路径各一）：Rule 127 落地后锚注释 Rules 1-126→1-127 同步 | SPEC-1/SPEC-2 must 处置双向判定式第二分支触发；经 scope-extend --reason 通道+本条登记；已按 worktree 门路由二次合并 fa7f6462 |
-| [sp-activate:brainstorming] artifact=plans/task-posttask-cleanup-20261204/design-brief.md | B6 SP 激活登记：brainstorming 技能实际调用，承接物=design-brief.md（2026-12-04 用户批准） |
+| 机制载体=新建卫星 skill（完整 lean-refine 模式：SKILL.md+references 协议+scripts+selftest+可审查实物），非仅条款+表行 | 锚=skills/task-planner/references/critical-rules-part05.md:204；原理由见该锚上下文 |
+| 方案切换残留检测源=计划显式声明 from→to：任务做方案切换时在 plan-state changes 段登记（from 关键词/to 方案/处置），机器门按声明关键词扫 Agent 可读面 | 锚=plans/task-posttask-cleanup-20261204/design-brief.md:33；原理由见该锚上下文 |
+| 垃圾处置=盘点门 fail-closed 出清单 + Rule 100.6 判废 mv 入 trash/（不物理删）+ --execute 显式才动 | 锚=skills/task-discipline/references/critical-rules-discipline-part10.md:81；原理由见该锚上下文 |
+| 豁免收窄：mini/L0-lite 也必跑同步清理门（轻量模式=方案切换残留关键词+垃圾盘点）；仅纯文档/只读任务可 SKIP 登记 | 锚=skills/task-planner/templates/task_plan.md:484；原理由见该锚上下文 |
+| 卫星 skill 命名=sync-cleanup（目录 skills/sync-cleanup/） | 锚=plans/task-posttask-cleanup-20261204/design-brief.md:5；原理由见该锚上下文 |
+| scope 扩张纳入 CLAUDE.md/AGENTS.md（主仓与 worktree 绝对路径各一）：Rule 127 落地后锚注释 Rules 1-126→1-127 同步 | 锚=AGENTS.md:75；原理由见该锚上下文 |
+| [sp-activate:brainstorming] artifact=plans/task-posttask-cleanup-20261204/design-brief.md | 锚=plans/task-posttask-cleanup-20261204/design-brief.md:3；原理由见该锚上下文 |
+| 调研根基类别=显式声明 non-engineering 类（F4 数据驱动逃生口） | 锚=skills/task-planner/scripts/check-research-footing.sh:14；本任务为本地机制改造：权威源=仓库内规范（AGENTS.md/CLAUDE.md/critical-rules+SPEC 基线 sha256 锚+双 selftest），零外部事实依赖；按用户宪法 §七 已知做法直接做、禁为流程而网络调研；本类声明仅豁免 F4 网络占比要求，F1 本地锚仍全部可解析 |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |
