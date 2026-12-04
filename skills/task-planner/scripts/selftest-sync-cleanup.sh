@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # selftest-sync-cleanup.sh — check-sync-cleanup.sh 行为级回归（task-posttask-cleanup-20261204）
-# What: T1 无声明 PASS / T2 未处置 FAIL / T3 登记后 PASS / T4 warn 降级 / T5 豁免目录 / T6 off+usage / T7 正扫描面。
+# What: T1 无声明 PASS / T2 未处置 FAIL / T3 登记后 PASS / T4 warn 降级 / T5 豁免目录 / T6 off+usage / T7 正扫描面 /
+#       T8 处置标记子串误判 / T9 resolved 证据空值 / T10 keep 清单无交集 / T11 cc-main-gates wire 路径推导（共 11 件）。
 # Why:  门①护的是「旧方案残留被 Agent 误用」；只做存在性 grep 无法挡住误报/漏报，必须真实夹具跑门。
+# [2026-12-04 task-posttask-cleanup-20261204 CR 修复] T8-T11 覆盖独立 CR 三发现：处置判读锚定/证据非空/wire 接线。
 # 风格: 沿用 selftest-temp-hygiene.sh（mktemp -d + T# 断言 + PASS/FAIL 汇总），纯 shell。
 set -u
 
@@ -122,6 +124,66 @@ run_gate() { run env -u SYNC_CLEANUP_ENFORCE bash "$CHECK" --plan-dir "$1/plans/
     ok "T7 references 正扫描面命中 → FAIL"
   else
     bad "T7 references 命中应 FAIL (rc=$RC)"
+  fi
+}
+
+# [2026-12-04 task-posttask-cleanup-20261204 CR 修复] T8-T11：处置判读须按分隔符锚定、证据非空、keep 路径有交集；wire 接线须解析到真实可执行门。
+# T8：action=unresolved:尚未处置 → 子串 "resolved:" 不得冒领处置，门仍 FAIL。
+{
+  B="$(mk t8)"
+  printf '{"schema_version":1,"task_id":"T","changes":[{"id":"CHG-1","object":"旧方案X","type":"switch","action":"unresolved:尚未处置"}]}\n' > "$B/repo/plans/p1/plan-state.json"
+  run_gate "$B/repo"
+  if [ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -qF '[sync-cleanup] FAIL'; then
+    ok "T8 unresolved: 子串不得冒领处置 → FAIL"
+  else
+    bad "T8 unresolved: 应 FAIL (rc=$RC)"
+  fi
+}
+
+# T9：resolved: 后证据为空 → FAIL；有非空证据 → PASS（剥空格后判空）。
+{
+  B="$(mk t9)"
+  printf '{"schema_version":1,"task_id":"T","changes":[{"id":"CHG-1","object":"旧方案X","type":"switch","action":"resolved:"}]}\n' > "$B/repo/plans/p1/plan-state.json"
+  run_gate "$B/repo"
+  if [ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -qF '[sync-cleanup] FAIL'; then
+    printf '{"schema_version":1,"task_id":"T","changes":[{"id":"CHG-1","object":"旧方案X","type":"switch","action":"resolved:已处置证据 xyz"}]}\n' > "$B/repo/plans/p1/plan-state.json"
+    run_gate "$B/repo"
+    if [ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -qF '已处置登记命中'; then
+      ok "T9 resolved: 空证据 FAIL / 非空证据 PASS"
+    else
+      bad "T9 非空证据应 PASS (rc=$RC)"
+    fi
+  else
+    bad "T9 空证据应 FAIL (rc=$RC)"
+  fi
+}
+
+# T10：keep: 清单与命中路径无交集 → 不算已处置，门 FAIL。
+{
+  B="$(mk t10)"
+  printf '{"schema_version":1,"task_id":"T","changes":[{"id":"CHG-1","object":"旧方案X","type":"switch","action":"keep:/other/path.md"}]}\n' > "$B/repo/plans/p1/plan-state.json"
+  run_gate "$B/repo"
+  if [ "$RC" -eq 1 ] && printf '%s\n' "$OUT" | grep -qF '[sync-cleanup] FAIL'; then
+    ok "T10 keep 清单与命中无交集 → FAIL"
+  else
+    bad "T10 无关 keep 清单应 FAIL (rc=$RC)"
+  fi
+}
+
+# T11：wire 断言——从 cc-main-gates.sh 读出 _sc_gate 赋值，按其 dirname 逻辑在 bash 中求值；
+#       BASH_SOURCE[0] 替换为 gate 文件自身路径（BASH_SOURCE 只读不能赋值），结果须存在、可执行且等于 CHECK。
+{
+  GATES="$SCRIPT_DIR/lib/cc-main-gates.sh"
+  LINE="$(grep -m1 '^[[:space:]]*_sc_gate=' "$GATES" 2>/dev/null || printf '')"
+  EXPR="${LINE#*_sc_gate=}"
+  EXPR="${EXPR//\"\$\{BASH_SOURCE\[0\]\}\"/\"$GATES\"}"
+  RESOLVED=""
+  if [ -n "$EXPR" ]; then eval "RESOLVED=$EXPR" 2>/dev/null || RESOLVED=""; fi
+  if [ -n "$RESOLVED" ] && [ -f "$RESOLVED" ] && [ -x "$RESOLVED" ] \
+     && [ "$RESOLVED" = "$(readlink -f "$CHECK")" ]; then
+    ok "T11 wire 路径解析 → 可执行门脚本 ($RESOLVED)"
+  else
+    bad "T11 wire 解析失败 (resolved=[$RESOLVED], expr=[$EXPR])"
   fi
 }
 

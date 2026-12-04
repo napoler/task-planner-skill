@@ -1770,7 +1770,9 @@ f && /^\|/ {
         fi
     fi
     if [ "${SYNC_CLEANUP_ENFORCE:-enforce}" != "off" ]; then
-        _sc_gate="$(dirname "$(readlink -f "$0")")/check-sync-cleanup.sh"
+        # [2026-12-04 task-posttask-cleanup-20261204 CR 修复] What: 门脚本改由 BASH_SOURCE 定位本文件后逐级 dirname 到 skills/ 再拼 sync-cleanup/scripts/；Why: 原 "$0" 指向调用方 check-complete.sh 所在 scripts/，门脚本不存在导致永久 fail-open。
+        # 路径推导: readlink -f 得 lib/cc-main-gates.sh 全路径 → dirname×4 = 文件→lib→scripts→task-planner→skills（只做 3 次会停在 task-planner/，仍找不到门脚本）。
+        _sc_gate="$(dirname "$(dirname "$(dirname "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")")")")/sync-cleanup/scripts/check-sync-cleanup.sh"
         if [ -f "$_sc_gate" ]; then
             _sc_out=""
             _sc_rc=0

@@ -114,10 +114,37 @@ while IFS= read -r -d '' f; do add_file "$f"; done < <(find "$ROOT/docs" -type f
 fail_count=0
 declare -a failures=()
 disposed_hits=0
+# [2026-12-04 task-posttask-cleanup-20261204 CR 修复] What: 逐命中判读 action 的 resolved:/keep: 段（; 分隔、证据非空、keep 路径须与命中交集）。
+# Why: 原子串匹配会把 "unresolved:" 误判为已处置，"resolved:" 空壳与无关 keep 清单同样冒领处置，门被静默放行。
+hit_disposed() {
+  local action="$1" rel="$2" seg ev kl
+  action="${action#"${action%%[![:space:]]*}"}"
+  case ";$action;" in
+    *";resolved:"*|*";keep:"*) ;;  # 分隔符锚定：仅段首标记算处置，unresolved: 之类子串不算
+    *) return 1 ;;
+  esac
+  while IFS=';' read -r seg || [ -n "$seg" ]; do
+    seg="${seg#"${seg%%[![:space:]]*}"}"
+    case "$seg" in
+      resolved:*)
+        ev="${seg#resolved:}"
+        ev="${ev#"${ev%%[![:space:]]*}"}"
+        ev="${ev%"${ev##*[![:space:]]}"}"
+        if [ -n "$ev" ]; then return 0; fi  # 证据剥空格后非空才算已处置
+        ;;
+      keep:*)
+        kl="${seg#keep:}"
+        kl="${kl#"${kl%%[![:space:]]*}"}"
+        kl="${kl%"${kl##*[![:space:]]}"}"
+        [ -n "$kl" ] || continue
+        case "$kl" in *"$rel"*) return 0 ;; esac  # keep 清单须与本次命中路径有前缀/子串交集
+        ;;
+    esac
+  done <<< "$action"
+  return 1
+}
 while IFS=$'\t' read -r kw action; do
   [ -n "$kw" ] || continue
-  disposed=0
-  case "$action" in *resolved:*|*keep:*) disposed=1 ;; esac
   for f in "${files[@]+"${files[@]}"}"; do
     rel="${f#$ROOT/}"
     while IFS= read -r hit || [ -n "$hit" ]; do
@@ -125,7 +152,7 @@ while IFS=$'\t' read -r kw action; do
       ln="${hit%%:*}"
       text="${hit#*:}"
       text="${text:0:120}"
-      if [ "$disposed" -eq 1 ]; then
+      if hit_disposed "$action" "$rel"; then
         disposed_hits=$((disposed_hits + 1))
         printf '[sync-cleanup]   - 已处置登记命中: %s:%s 命中「%s」（action=%s）\n' "$rel" "$ln" "$kw" "${action:0:60}"
       else
