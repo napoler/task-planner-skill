@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-04T02:50:40Z",
-  "updated_at": "2026-12-04T03:37:30Z",
+  "updated_at": "2026-12-04T03:39:26Z",
   "requirements": [
     {
       "id": "R1",
@@ -100,7 +100,7 @@
     {
       "id": "P3",
       "name": "验证：selftest 两件+registry 登记+C1-C8 实跑+判别性回放",
-      "status": "pending",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -109,11 +109,11 @@
     {
       "id": "P4",
       "name": "部署闭环：install.sh+verify.sh+部署位形态实测",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-04T03:39:24Z"
     },
     {
       "id": "P5",
@@ -458,6 +458,18 @@
       "id": "ACT-9",
       "phase": "P3",
       "text": "[recheck] P3 收口复查：C2 负控制真实 FAIL(count=2)；C3 处置后 PASS；VC4 门①命中真实残留 docs/planning-with-files-comparison-20261124.md:18→keep 登记后 PASS；门② items=26（25 会话残留+1 tmp）；证据=examples/sync-cleanup-demo/review.md §2/§4（worktree d85fed9f）",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-10",
+      "phase": "P4",
+      "text": "开工前回顾：复读 R1/R2/R3；P4=部署闭环（install.sh --no-backup 从 worktree）+verify+部署位形态实测",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-11",
+      "phase": "P4",
+      "text": "[recheck] P4 收口复查：install.sh 内建 verify=41 pass/0 fail+installation verified；独立复跑 verify.sh=41/0；部署位形态实测 ~/.zcode/skills/sync-cleanup 与 ~/.agents/skills/sync-cleanup 全量形态（SKILL.md+references/+scripts/ 双门脚本），frontmatter 触发词/allowed-tools/model=sonnet 正常；技能已实时注册生效",
       "at": "2026-12-04"
     }
   ],

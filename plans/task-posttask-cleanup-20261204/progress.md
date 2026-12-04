@@ -2,15 +2,15 @@
 # Progress: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T03:37:30Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T03:39:26Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
 | P2 | complete |  |
-| P3 | pending |  |
-| P4 | pending |  |
+| P3 | complete |  |
+| P4 | in_progress |  |
 | P5 | pending |  |
 
 ## Goals（证据锚）
@@ -53,7 +53,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 验证：selftest 两件+registry 登记+C1-C8 实跑+判别性回放
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - 开工前回顾：复读 R1/R2/R3；P3 验证并入 P2 代理范围（selftest+C1-C8 实跑+VC4 真数据判别性回放），主进程复核 review.md 实测输出列
@@ -66,10 +66,11 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 4: 部署闭环：install.sh+verify.sh+部署位形态实测
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-04T03:39:24Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾：复读 R1/R2/R3；P4=部署闭环（install.sh --no-backup 从 worktree）+verify+部署位形态实测
+  - [recheck] P4 收口复查：install.sh 内建 verify=41 pass/0 fail+installation verified；独立复跑 verify.sh=41/0；部署位形态实测 ~/.zcode/skills/sync-cleanup 与 ~/.agents/skills/sync-cleanup 全量形态（SKILL.md+references/+scripts/ 双门脚本），frontmatter 触发词/allowed-tools/model=sonnet 正常；技能已实时注册生效
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
