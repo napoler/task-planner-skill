@@ -1,5 +1,6 @@
 .zcode/plan-templates/knowledge-brief.md	logic
 CONTRIBUTING_zh.md	logic
+plans/task-posttask-cleanup-20261204/findings.md	continuity
 skills/task-planner/references/critical-rules.md	safety
 skills/task-planner/scripts/check-drift.sh	language
 skills/task-planner/scripts/run-selftests.sh	naming

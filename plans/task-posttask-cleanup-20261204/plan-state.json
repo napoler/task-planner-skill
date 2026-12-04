@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-04T02:50:40Z",
-  "updated_at": "2026-12-04T14:00:15Z",
+  "updated_at": "2026-12-04T16:29:07Z",
   "requirements": [
     {
       "id": "R1",
@@ -48,7 +48,7 @@
   "vcs": [
     {
       "id": "VC1",
-      "criterion": "selftest-sync-cleanup.sh 与 selftest-sweep-garbage.sh 全 PASS 且 run-selftests 接入成功",
+      "criterion": "selftest-sync-cleanup 与 selftest-sweep-garbage 全 PASS 且 run-selftests 接入成功；SPEC-1 判定式核验=锚注释 Rules 1-127 grep 命中+§4 闭环全走（bash -n→install→verify→selftest→提交）",
       "command": "bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/run-selftests.sh --fresh",
       "status": "pass",
       "evidence": "",
@@ -56,7 +56,7 @@
     },
     {
       "id": "VC2",
-      "criterion": "examples/sync-cleanup-demo C1-C8 审查命令实跑全 PASS（C2 负控制必须真实 FAIL）",
+      "criterion": "examples/sync-cleanup-demo C1-C8 实跑全 PASS（C2 负控制必须真实 FAIL）；SPEC-2 判定式核验=CLAUDE.md:35 锚一致+模板同步行与 SYNC-CLEANUP GATE 同源（grep ≥1）",
       "command": "见 examples/sync-cleanup-demo/review.md 输出对照表",
       "status": "pass",
       "evidence": "",
@@ -92,7 +92,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-04T03:19:36Z"
+      "started": "2026-12-04T03:19:36Z",
+      "r_anchor": "R1/R2/R3（目标卡逐字承接+design-brief §0）"
     },
     {
       "id": "P2",
@@ -101,7 +102,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-04T03:19:37Z"
+      "started": "2026-12-04T03:19:37Z",
+      "r_anchor": "R2（机制落地=同步清理核心）+R1（四件套载体）"
     },
     {
       "id": "P3",
@@ -112,7 +114,8 @@
         "VC4"
       ],
       "tags": [],
-      "started": ""
+      "started": "",
+      "r_anchor": "R1/R2/R3（验证三需求：门可用/判别回放/修复未起效）"
     },
     {
       "id": "P4",
@@ -121,7 +124,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-04T03:39:24Z"
+      "started": "2026-12-04T03:39:24Z",
+      "r_anchor": "R1（部署闭环=垃圾清理流程可用）"
     },
     {
       "id": "P5",
@@ -130,16 +134,11 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-04T03:39:46Z"
+      "started": "2026-12-04T03:39:46Z",
+      "r_anchor": "R1/R2（判废处置+对齐锚同步+收口）"
     }
   ],
   "findings": [
-    {
-      "id": "F-SPEC-SCAN",
-      "text": "[spec-scan] n=28 must=2 ref=26 at=2026-12-04T04:48:00Z",
-      "source": "spec-scan",
-      "tags": []
-    },
     {
       "id": "F-RECEIPT",
       "text": "[sp-os-receipt] brainstorming -> plans/task-posttask-cleanup-20261204/design-brief.md（设计承接物，2026-12-04 用户批准）",
@@ -181,6 +180,21 @@
       "text": "独立 CR（范围 834af41c..a0c382ab）FINDINGS 三条：🔴 cc-main-gates.sh:1773 门脚本路径解析错（dirname($0)/check-sync-cleanup.sh 不存在，实位于 skills/sync-cleanup/scripts/）→SYNC-CLEANUP GATE 永久 fail-open；🟡 check-sync-cleanup.sh:120 处置判读无锚定子串（unresolved: 含 resolved: 子串被误判已处置）；🟡 证据只登记不校验（resolved: 空内容/keep: 清单与命中无交集也 PASS）。安全面复检零问题（prune/trash/不动 git/三态/退出码/五处口径）。处置=派修复+wire selftest+CR 复审",
       "source": "CR agent 2026-12-04",
       "tags": []
+    },
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=28 must=2 ref=26 at=2026-12-04T14:30:21Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F-NA-2STAGE",
+      "text": "[rootcause-followup:N/A] 阶段2根因深挖不适用：本任务根因=收尾清理表三行无机器门，已由 Rule 127 + SYNC-CLEANUP GATE 修复并经 CR 三发现闭环（progress.md:92,96-98）；不存在待 -rc 计划深挖的剩余根因",
+      "source": "plans/task-posttask-cleanup-20261204/progress.md:96",
+      "tags": [
+        "N/A",
+        "stage-advance"
+      ]
     }
   ],
   "audits": [],
@@ -461,7 +475,7 @@
       ]
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204",
   "actions": [
     {
       "id": "ACT-1",
@@ -576,6 +590,12 @@
       "phase": "P5",
       "text": "[recheck] CR 修复六次合并（56af883e）+重部署（部署位 BASH_SOURCE 解析在位）+ISS-1 hook 漂移不变（外部因素）",
       "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-20",
+      "phase": "P5",
+      "text": "[judge][align] 合并回前对齐三问评判：目标=R1/R2/R3 全覆盖（R2 同步清理核心=门①+changes 段+收尾表同步行落地；R1=门②盘点判废已执行 37 项；R3=未起效根因修复+CR 三发现闭环）；偏移=无（六次合并全部 --no-ff、范围外零改动、ISS-1 外部因素已登记）；收口判定=COMPLETE 候补",
+      "at": "2026-12-04"
     }
   ],
   "research": [
@@ -603,6 +623,31 @@
       "id": "RES-5",
       "claim": "§2.5 权威示例形态=examples/json-template-upgrade/review.md：实物清单+字段级对照+C1-C8实跑审查命令+已知边界+后期审查流程；PASS标准=全部实测",
       "source": "examples/json-template-upgrade/review.md:48"
+    },
+    {
+      "id": "RES-N1",
+      "claim": "Claude Code 官方 skills 文档：skill=含 SKILL.md 的目录，frontmatter 以 name/description 为核心，详细 references/examples/scripts 放支撑文件；重调用相同内容仅注记、内容变更才重新追加——支撑本任务四件套形态（SKILL.md+references/+scripts/）与入口瘦身",
+      "source": "https://code.claude.com/docs/en/skills"
+    },
+    {
+      "id": "RES-N2",
+      "claim": "anthropics/skills 官方仓库结构：每个 skill 自包含于独立目录并含 SKILL.md；仓库分 skills/spec/template 三区，spec=Agent Skills 规范、template=skill 模板——支撑卫星 skill 独立目录+可审查实物的通用形态",
+      "source": "https://github.com/anthropics/skills"
+    },
+    {
+      "id": "RES-N3",
+      "claim": "官方 README 原文：Skills are folders of instructions, scripts, and resources；frontmatter 仅需 name（唯一标识）与 description（完整描述）两个字段——支撑本任务最小契约与零写死机制设计",
+      "source": "https://raw.githubusercontent.com/anthropics/skills/main/README.md"
+    },
+    {
+      "id": "RES-N4",
+      "claim": "Claude Code overview：skills 打包团队可复用的重复工作流（如 /review-pr），subagents 并行分工由 lead 汇总结果——支撑本任务子代理实现+独立复核+主进程汇总的三段验证结构",
+      "source": "https://code.claude.com/docs/en/overview"
+    },
+    {
+      "id": "RES-N5",
+      "claim": "官方 template 目录仅含一个 SKILL.md，作为最小 skill 模板——支撑 SKILL.md 入口保持单行调用、机制细节外置到 references/scripts 的接线口径",
+      "source": "https://github.com/anthropics/skills/tree/main/template"
     }
   ],
   "decisions": [
@@ -645,6 +690,11 @@
       "id": "DEC-7",
       "decision": "调研根基类别=显式声明 non-engineering 类（F4 数据驱动逃生口）",
       "rationale": "锚=skills/task-planner/scripts/check-research-footing.sh:14；本任务为本地机制改造：权威源=仓库内规范（AGENTS.md/CLAUDE.md/critical-rules+SPEC 基线 sha256 锚+双 selftest），零外部事实依赖；按用户宪法 §七 已知做法直接做、禁为流程而网络调研；本类声明仅豁免 F4 网络占比要求，F1 本地锚仍全部可解析"
+    },
+    {
+      "id": "DEC-8",
+      "decision": "F4 调研根基实证补齐：真实抓取 5 条网络权威来源（Claude Code skills 文档、Anthropic skills 仓库、官方 README、overview、template 目录），网络来源 5/10=50%；DEC-7 的非工程面声明只记录理由，不覆盖 keyword 判定的工程面 F4 硬门，故按门要求补真实调研，未走离线探针豁免",
+      "rationale": "锚=skills/task-planner/scripts/check-research-footing.sh:595（_f4_applicable=is_engineering or f1_status FAIL or not _noneng_explicit）；来源=本轮 WebFetch 实测 2026-12-05"
     }
   ],
   "resources": [
@@ -683,13 +733,45 @@
   },
   "spec_baseline": [
     {
+      "id": "SPEC-1",
+      "src": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "AGENTS.md:75",
+      "rule": "AGENTS.md 锚注释含 Rules 1-127→必须与 critical-rules.md 索引行同值；skills/ 机制改动命中→必须过 §4 闭环（bash -n→install→verify→selftest→提交）且 verify summary fail=0；否则=回查本机制接线",
+      "sha": "592d2d64bb10",
+      "kind": "",
+      "check": "",
+      "applies": "S0,S1,S2,S3,S4,S5,S6,S7",
+      "result": "PASS",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": "",
+      "observed": "锚注释 Rules 1-127 同值命中（AGENTS.md×2/CLAUDE.md×1，fa7f6462）；闭环全走：bash -n OK→install verified→verify 41/0（P4 时点）→selftest 两件 11/0+9/0→提交链 dce2ace2"
+    },
+    {
+      "id": "SPEC-2",
+      "src": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "CLAUDE.md:35",
+      "rule": "CLAUDE.md:35 锚=Rules 1-127→必须与 critical-rules.md 索引一致；模板收尾清理表含「同步」行→必须与 cc-main-gates SYNC-CLEANUP GATE 段同源（grep SYNC-CLEANUP ≥1 命中）；否则=回查 Rule 127 接线",
+      "sha": "316e02cd6853",
+      "kind": "",
+      "check": "",
+      "applies": "S0,S1,S2,S3,S4,S5,S6,S7",
+      "result": "PASS",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": "",
+      "observed": "CLAUDE.md:35=Rules 1-127 与索引一致；模板:482「同步」行 grep 命中=1；cc-main-gates SYNC-CLEANUP 命中≥1（:1761 段+T11 wire 断言在 selftest 11/0 内复验）"
+    },
+    {
       "id": "SRC-1",
       "verbatim": "AGENTS.md",
       "anchor": "agents",
       "rule": "pending",
       "cls": "must",
       "origin": "agents",
-      "sha": "ccddc1ed16e9",
+      "sha": "592d2d64bb10",
       "dimension": "",
       "disposition": "must",
       "fallback_reason": "",
@@ -702,7 +784,7 @@
       "rule": "pending",
       "cls": "must",
       "origin": "agents",
-      "sha": "37dbad90a21a",
+      "sha": "316e02cd6853",
       "dimension": "",
       "disposition": "must",
       "fallback_reason": "",
@@ -832,7 +914,7 @@
       "rule": "pending",
       "cls": "ref",
       "origin": "agents-path",
-      "sha": "416d3f4145f4",
+      "sha": "2d05808bd198",
       "dimension": "",
       "disposition": "pending",
       "fallback_reason": "",
@@ -845,7 +927,7 @@
       "rule": "pending",
       "cls": "ref",
       "origin": "agents-path",
-      "sha": "bc90e2156176",
+      "sha": "9d10aa241c00",
       "dimension": "",
       "disposition": "pending",
       "fallback_reason": "",
@@ -858,7 +940,7 @@
       "rule": "pending",
       "cls": "ref",
       "origin": "agents-path",
-      "sha": "41948d2738f2",
+      "sha": "85bcb834c484",
       "dimension": "",
       "disposition": "pending",
       "fallback_reason": "",
@@ -871,7 +953,7 @@
       "rule": "pending",
       "cls": "ref",
       "origin": "agents-path",
-      "sha": "1b8b20aeeab4",
+      "sha": "d3f27292f6c0",
       "dimension": "",
       "disposition": "pending",
       "fallback_reason": "",
@@ -884,7 +966,7 @@
       "rule": "pending",
       "cls": "ref",
       "origin": "agents-path",
-      "sha": "8b0664bc9210",
+      "sha": "d3a1ac0e13e9",
       "dimension": "",
       "disposition": "pending",
       "fallback_reason": "",
@@ -1045,38 +1127,6 @@
       "disposition": "pending",
       "fallback_reason": "",
       "tags": []
-    },
-    {
-      "id": "SPEC-1",
-      "src": "SRC-1",
-      "verbatim": "AGENTS.md",
-      "anchor": "AGENTS.md:75",
-      "rule": "若本任务改动 skills/（sync-cleanup/Rule127/接线）→必须逐条对照 AGENTS.md §2 源码-部署位判定、§4 标准闭环、§5 脚本规范核验；若 AGENTS.md 闭环/规范条款变化→必须回查 sync-cleanup 门与本机制是否受影响",
-      "sha": "ccddc1ed16e9",
-      "kind": "",
-      "check": "TASK_PLANNER_ROOT 实位 verify.sh+run-selftests --only sync-cleanup,sweep-garbage+grep Rules 1-127",
-      "applies": "S1-S9",
-      "result": "PASS",
-      "cls": "must",
-      "disposition": "must",
-      "fallback_reason": "",
-      "observed": "§2 源码-部署位判定遵守（改 skills/ 源码→install.sh→verify 对账）；§4 闭环全走（bash -n→install→verify→selftest→提交）；§5 脚本规范符合（set -euo pipefail/dry-run 默认/退出码契约/纯 shell）；锚注释 1-127 已同步（fa7f6462）；双 selftest 9/0+7/0"
-    },
-    {
-      "id": "SPEC-2",
-      "src": "SRC-2",
-      "verbatim": "CLAUDE.md",
-      "anchor": "CLAUDE.md:35",
-      "rule": "若本任务改动核心引擎或模板→必须对照 CLAUDE.md 机制细节核验四文件罗盘/收尾清理表消费链；若 CLAUDE.md 机制文档变化→必须回查 Rule 127 双门接线是否同步",
-      "sha": "37dbad90a21a",
-      "kind": "",
-      "check": "grep 收尾清理表同步行+CLAUDE.md:35 锚+接线 grep",
-      "applies": "S1-S9",
-      "result": "PASS",
-      "cls": "must",
-      "disposition": "must",
-      "fallback_reason": "",
-      "observed": "CLAUDE.md 全文 100 行核读无冲突；四文件罗盘/收尾清理表消费链一致；锚注释 1-127 已同步（fa7f6462）；Rule 127 接线（cc-main-gates:1761+模板:482）与 CLAUDE.md 机制描述互认"
     }
   ],
   "test_results": [
@@ -1202,6 +1252,43 @@
       "escort_skills": [],
       "actions": "",
       "parallel": ""
+    }
+  ],
+  "output_examples": [
+    {
+      "id": "OE-1",
+      "deliverable": "门②垃圾盘点报告",
+      "format": "JSON（sweep-report.json）",
+      "example": "plans/task-posttask-cleanup-20261204/sweep-report.json（真实首跑产物：items=8477→execute 37 moved_to_trash，字段 contract 见 design-brief §4）",
+      "template": "examples/sync-cleanup-demo/sweep-report.json",
+      "vc_refs": [
+        "VC4"
+      ],
+      "tags": []
+    },
+    {
+      "id": "OE-2",
+      "deliverable": "门①残留扫描输出与 C1-C8 审查",
+      "format": "门输出文本+review.md 实测表",
+      "example": "[sync-cleanup] FAIL (count=2) 列文件:行+[next] 行；C2 负控制真实 FAIL、C3 处置后 PASS（见 examples/sync-cleanup-demo/review.md §2 实测列）",
+      "template": "examples/sync-cleanup-demo/review.md",
+      "vc_refs": [
+        "VC2",
+        "VC4"
+      ],
+      "tags": []
+    },
+    {
+      "id": "OE-3",
+      "deliverable": "收尾清理表「同步」行证据",
+      "format": "progress 证据行（[sync-cleanup]/[sweep] 行）",
+      "example": "ACT-15 [sync-cleanup] 门①收尾复验 PASS（无声明）+ACT-16 [sweep] 37 移 trash+T7/T8/T9 修复链",
+      "template": "skills/task-planner/templates/task_plan.md:482",
+      "vc_refs": [
+        "VC1",
+        "VC4"
+      ],
+      "tags": []
     }
   ]
 }

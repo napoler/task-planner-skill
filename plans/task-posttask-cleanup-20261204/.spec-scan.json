@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-04T04:48:00Z",
+  "at": "2026-12-04T14:30:21Z",
   "project_root": "/mnt/data/dev/task-planner-skill",
   "must": 2,
   "ref": 26,
@@ -9,14 +9,14 @@
       "path": "AGENTS.md",
       "cls": "must",
       "origin": "agents",
-      "sha": "ccddc1ed16e9"
+      "sha": "592d2d64bb10"
     },
     {
       "id": "SRC-2",
       "path": "CLAUDE.md",
       "cls": "must",
       "origin": "agents",
-      "sha": "37dbad90a21a"
+      "sha": "316e02cd6853"
     },
     {
       "id": "SRC-3",
@@ -92,35 +92,38 @@
       "path": "plans/INDEX.md",
       "cls": "ref",
       "origin": "agents-path",
-      "sha": "416d3f4145f4"
+      "sha": "2d05808bd198"
     },
     {
       "id": "SRC-13",
       "path": "plans/task-posttask-cleanup-20261204/findings.md",
       "cls": "ref",
       "origin": "agents-path",
-      "sha": "bc90e2156176"
+      "sha": "9d10aa241c00",
+      "suggest_dims": [
+        "continuity"
+      ]
     },
     {
       "id": "SRC-14",
       "path": "plans/task-posttask-cleanup-20261204/plan-state.json",
       "cls": "ref",
       "origin": "agents-path",
-      "sha": "41948d2738f2"
+      "sha": "85bcb834c484"
     },
     {
       "id": "SRC-15",
       "path": "plans/task-posttask-cleanup-20261204/task_plan.md",
       "cls": "ref",
       "origin": "agents-path",
-      "sha": "1b8b20aeeab4"
+      "sha": "d3f27292f6c0"
     },
     {
       "id": "SRC-16",
       "path": "plans/task-posttask-cleanup-20261204/verification.md",
       "cls": "ref",
       "origin": "agents-path",
-      "sha": "8b0664bc9210"
+      "sha": "d3a1ac0e13e9"
     },
     {
       "id": "SRC-17",

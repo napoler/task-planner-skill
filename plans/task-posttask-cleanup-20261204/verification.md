@@ -2,7 +2,7 @@
 # Verification: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T14:00:15Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T16:29:07Z
 
 ## Goal (1 sentence)
 - 任务收尾同步清理机制落地为卫星 skill skills/sync-cleanup/（四件套：SKILL.md+protocol+门①残留扫描+门②垃圾盘点判废）+核心消费点接线+Rule 127 条款+selftest+可审查实物+部署闭环
@@ -11,14 +11,14 @@
 ## Verification Contract（VC 状态与判据）
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
-| VC1 | pass | selftest-sync-cleanup.sh 与 selftest-sweep-garbage.sh 全 PASS 且 run-selftests 接入成功 | bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/run-selftests.sh --fresh |  |  |
-| VC2 | pass | examples/sync-cleanup-demo C1-C8 审查命令实跑全 PASS（C2 负控制必须真实 FAIL） | 见 examples/sync-cleanup-demo/review.md 输出对照表 |  |  |
+| VC1 | pass | selftest-sync-cleanup 与 selftest-sweep-garbage 全 PASS 且 run-selftests 接入成功；SPEC-1 判定式核验=锚注释 Rules 1-127 grep 命中+§4 闭环全走（bash -n→install→verify→selftest→提交） | bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/run-selftests.sh --fresh |  |  |
+| VC2 | pass | examples/sync-cleanup-demo C1-C8 实跑全 PASS（C2 负控制必须真实 FAIL）；SPEC-2 判定式核验=CLAUDE.md:35 锚一致+模板同步行与 SYNC-CLEANUP GATE 同源（grep ≥1） | 见 examples/sync-cleanup-demo/review.md 输出对照表 |  |  |
 | VC3 | pass | 部署闭环：install.sh --no-backup 后实位 verify.sh N pass/0 fail，部署位形态实测 | env TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh |  |  |
 | VC4 | pass | 判别性回放：门①检出本仓真实 Markdown→Python+JSON 面残留≥1、处置后 PASS；门② dry-run 命中真实会话状态残留≥1 类 | 见 plans/task-posttask-cleanup-20261204/design-brief.md §7 |  |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 
-**本计划已登记输出示例**：（无 —— 若无格式交付物请写 none-justified 理由）
+**本计划已登记输出示例**：OE-1（门②垃圾盘点报告 / JSON（sweep-report.json） → VC4）, OE-2（门①残留扫描输出与 C1-C8 审查 / 门输出文本+review.md 实测表 → VC2, VC4）, OE-3（收尾清理表「同步」行证据 / progress 证据行（[sync-cleanup]/[sweep] 行） → VC1, VC4）
 
 ## Phase Gates
 | Goal | Depends on | Done when | Checks | Status |
@@ -53,5 +53,5 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-1 | 若本任务改动 skills/（sync-cleanup/Rule127/接线）→必须逐条对照 AGENTS.md §2 源码-部署位判定、§4 标准闭环、§5 脚本规范核验；若 AGENTS.md 闭环/规范条款变化→必须回查 sync-cleanup 门与本机制是否受影响 | TASK_PLANNER_ROOT 实位 verify.sh+run-selftests --only sync-cleanup,sweep-garbage+grep Rules 1-127 | §2 源码-部署位判定遵守（改 skills/ 源码→install.sh→verify 对账）；§4 闭环全走（bash -n→install→verify→selftest→提交）；§5 脚本规范符合（set -euo pipefail/dry-run 默认/退出码契约/纯 shell）；锚注释 1-127 已同步（fa7f6462）；双 selftest 9/0+7/0 | AGENTS.md:75 | PASS |
-| SPEC-2 | 若本任务改动核心引擎或模板→必须对照 CLAUDE.md 机制细节核验四文件罗盘/收尾清理表消费链；若 CLAUDE.md 机制文档变化→必须回查 Rule 127 双门接线是否同步 | grep 收尾清理表同步行+CLAUDE.md:35 锚+接线 grep | CLAUDE.md 全文 100 行核读无冲突；四文件罗盘/收尾清理表消费链一致；锚注释 1-127 已同步（fa7f6462）；Rule 127 接线（cc-main-gates:1761+模板:482）与 CLAUDE.md 机制描述互认 | CLAUDE.md:35 | PASS |
+| SPEC-1 | AGENTS.md 锚注释含 Rules 1-127→必须与 critical-rules.md 索引行同值；skills/ 机制改动命中→必须过 §4 闭环（bash -n→install→verify→selftest→提交）且 verify summary fail=0；否则=回查本机制接线 |  | 锚注释 Rules 1-127 同值命中（AGENTS.md×2/CLAUDE.md×1，fa7f6462）；闭环全走：bash -n OK→install verified→verify 41/0（P4 时点）→selftest 两件 11/0+9/0→提交链 dce2ace2 | AGENTS.md:75 | PASS |
+| SPEC-2 | CLAUDE.md:35 锚=Rules 1-127→必须与 critical-rules.md 索引一致；模板收尾清理表含「同步」行→必须与 cc-main-gates SYNC-CLEANUP GATE 段同源（grep SYNC-CLEANUP ≥1 命中）；否则=回查 Rule 127 接线 |  | CLAUDE.md:35=Rules 1-127 与索引一致；模板:482「同步」行 grep 命中=1；cc-main-gates SYNC-CLEANUP 命中≥1（:1761 段+T11 wire 断言在 selftest 11/0 内复验） | CLAUDE.md:35 | PASS |

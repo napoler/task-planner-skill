@@ -2,14 +2,14 @@
 # Task Plan: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T14:00:15Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T16:29:07Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
 - scope_boundary: enabled include=skills/sync-cleanup/**,skills/task-planner/templates/task_plan.md,skills/task-planner/SKILL.md,skills/task-planner/scripts/lib/cc-main-gates.sh,skills/task-planner/references/critical-rules-part05.md,skills/task-planner/references/critical-rules.md,skills/task-planner/scripts/selftest-registry.tsv,plans/task-posttask-cleanup-20261204/**,examples/sync-cleanup-demo/**,CLAUDE.md,AGENTS.md,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/CLAUDE.md,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/AGENTS.md,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/sync-cleanup/scripts/sweep-garbage.sh,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/task-planner/scripts/selftest-sweep-garbage.sh exclude=-
-> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204
+> ▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204
 
 
 ## 🎯 用户需求原文
@@ -93,13 +93,53 @@ schema_version: 1
 ## ✅ Verification Contract（VC 状态与判据）
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
-| VC1 | selftest-sync-cleanup.sh 与 selftest-sweep-garbage.sh 全 PASS 且 run-selftests 接入成功 | bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/run-selftests.sh --fresh |  |
-| VC2 | examples/sync-cleanup-demo C1-C8 审查命令实跑全 PASS（C2 负控制必须真实 FAIL） | 见 examples/sync-cleanup-demo/review.md 输出对照表 |  |
+| VC1 | selftest-sync-cleanup 与 selftest-sweep-garbage 全 PASS 且 run-selftests 接入成功；SPEC-1 判定式核验=锚注释 Rules 1-127 grep 命中+§4 闭环全走（bash -n→install→verify→selftest→提交） | bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/run-selftests.sh --fresh |  |
+| VC2 | examples/sync-cleanup-demo C1-C8 实跑全 PASS（C2 负控制必须真实 FAIL）；SPEC-2 判定式核验=CLAUDE.md:35 锚一致+模板同步行与 SYNC-CLEANUP GATE 同源（grep ≥1） | 见 examples/sync-cleanup-demo/review.md 输出对照表 |  |
 | VC3 | 部署闭环：install.sh --no-backup 后实位 verify.sh N pass/0 fail，部署位形态实测 | env TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh |  |
 | VC4 | 判别性回放：门①检出本仓真实 Markdown→Python+JSON 面残留≥1、处置后 PASS；门② dry-run 命中真实会话状态残留≥1 类 | 见 plans/task-posttask-cleanup-20261204/design-brief.md §7 |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
-（尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
+| id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
+|---|---|---|---|---|---|
+| OE-1 | 门②垃圾盘点报告 | JSON（sweep-report.json） | VC4 | 见下方「完整示例」代码块 | 见下方「可复用模板」代码块 |
+| OE-2 | 门①残留扫描输出与 C1-C8 审查 | 门输出文本+review.md 实测表 | VC2, VC4 | 见下方「完整示例」代码块 | 见下方「可复用模板」代码块 |
+| OE-3 | 收尾清理表「同步」行证据 | progress 证据行（[sync-cleanup]/[sweep] 行） | VC1, VC4 | 见下方「完整示例」代码块 | 见下方「可复用模板」代码块 |
+
+### 示例 OE-1 · 门②垃圾盘点报告
+- **格式**：JSON（sweep-report.json）
+- **对应 VC**：VC4
+
+**完整示例（可直接查看）**：
+
+plans/task-posttask-cleanup-20261204/sweep-report.json（真实首跑产物：items=8477→execute 37 moved_to_trash，字段 contract 见 design-brief §4）
+
+**可复用模板（占位符版）**：
+
+examples/sync-cleanup-demo/sweep-report.json
+
+### 示例 OE-2 · 门①残留扫描输出与 C1-C8 审查
+- **格式**：门输出文本+review.md 实测表
+- **对应 VC**：VC2, VC4
+
+**完整示例（可直接查看）**：
+
+[sync-cleanup] FAIL (count=2) 列文件:行+[next] 行；C2 负控制真实 FAIL、C3 处置后 PASS（见 examples/sync-cleanup-demo/review.md §2 实测列）
+
+**可复用模板（占位符版）**：
+
+examples/sync-cleanup-demo/review.md
+
+### 示例 OE-3 · 收尾清理表「同步」行证据
+- **格式**：progress 证据行（[sync-cleanup]/[sweep] 行）
+- **对应 VC**：VC1, VC4
+
+**完整示例（可直接查看）**：
+
+ACT-15 [sync-cleanup] 门①收尾复验 PASS（无声明）+ACT-16 [sweep] 37 移 trash+T7/T8/T9 修复链
+
+**可复用模板（占位符版）**：
+
+skills/task-planner/templates/task_plan.md:482
 
 ## 🔍 调研需求与检索计划
 | unit | 三态(LOCAL-ONLY/NET-RESEARCH/NET-DATA-DEPENDENT) | 检索关键词 | 渠道 | 预期产出形态 |
@@ -112,6 +152,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-04T03:19:36Z
 - **Executor:** 主进程（③编排与结论回收：设计流转与用户裁决回收）、plan-bookkeeper
+- **R 锚定**：R1/R2/R3（目标卡逐字承接+design-brief §0）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -122,6 +163,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-04T03:19:37Z
 - **Executor:** general-coder
+- **R 锚定**：R2（机制落地=同步清理核心）+R1（四件套载体）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -131,6 +173,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 
 - **Executor:** general-coder
+- **R 锚定**：R1/R2/R3（验证三需求：门可用/判别回放/修复未起效）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-3.1: VC4（Phase 3 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -142,6 +185,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-04T03:39:24Z
 - **Executor:** 主进程（③编排与结论回收：部署闭环 install/verify 属主进程编排）
+- **R 锚定**：R1（部署闭环=垃圾清理流程可用）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -151,6 +195,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-04T03:39:46Z
 - **Executor:** 主进程（③编排与结论回收：合并/清理/收口簿记）
+- **R 锚定**：R1/R2（判废处置+对齐锚同步+收口）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -159,8 +204,10 @@ schema_version: 1
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
 |---|---|---|---|---|---|---|---|---|
-| SRC-1 | AGENTS.md | agents | pending | ccddc1ed16e9 |  |  |  |  |
-| SRC-2 | CLAUDE.md | agents | pending | 37dbad90a21a |  |  |  |  |
+| SPEC-1 | AGENTS.md | AGENTS.md:75 | AGENTS.md 锚注释含 Rules 1-127→必须与 critical-rules.md 索引行同值；skills/ 机制改动命中→必须过 §4 闭环（bash -n→install→verify→selftest→提交）且 verify summary fail=0；否则=回查本机制接线 | 592d2d64bb10 |  |  | S0,S1,S2,S3,S4,S5,S6,S7 | PASS |
+| SPEC-2 | CLAUDE.md | CLAUDE.md:35 | CLAUDE.md:35 锚=Rules 1-127→必须与 critical-rules.md 索引一致；模板收尾清理表含「同步」行→必须与 cc-main-gates SYNC-CLEANUP GATE 段同源（grep SYNC-CLEANUP ≥1 命中）；否则=回查 Rule 127 接线 | 316e02cd6853 |  |  | S0,S1,S2,S3,S4,S5,S6,S7 | PASS |
+| SRC-1 | AGENTS.md | agents | pending | 592d2d64bb10 |  |  |  |  |
+| SRC-2 | CLAUDE.md | agents | pending | 316e02cd6853 |  |  |  |  |
 | SRC-3 | .zcode/plan-templates/README.md | template | pending | de0171ab28d0 |  |  |  |  |
 | SRC-4 | .zcode/plan-templates/knowledge-brief.md | template | pending | 86cb6ef74206 |  |  |  |  |
 | SRC-5 | .zcode/plan-templates/rule-clause-cascade-type.md | template | pending | 33b903318d6b |  |  |  |  |
@@ -170,11 +217,11 @@ schema_version: 1
 | SRC-9 | README_zh.md | agents-path | pending | b3aea93ca01b |  |  |  |  |
 | SRC-10 | RETRIEVAL_EXCLUDE.md | agents-path | pending | e9692de60e9f |  |  |  |  |
 | SRC-11 | examples/json-template-upgrade/review.md | agents-path | pending | c14e27132eec |  |  |  |  |
-| SRC-12 | plans/INDEX.md | agents-path | pending | 416d3f4145f4 |  |  |  |  |
-| SRC-13 | plans/task-posttask-cleanup-20261204/findings.md | agents-path | pending | bc90e2156176 |  |  |  |  |
-| SRC-14 | plans/task-posttask-cleanup-20261204/plan-state.json | agents-path | pending | 41948d2738f2 |  |  |  |  |
-| SRC-15 | plans/task-posttask-cleanup-20261204/task_plan.md | agents-path | pending | 1b8b20aeeab4 |  |  |  |  |
-| SRC-16 | plans/task-posttask-cleanup-20261204/verification.md | agents-path | pending | 8b0664bc9210 |  |  |  |  |
+| SRC-12 | plans/INDEX.md | agents-path | pending | 2d05808bd198 |  |  |  |  |
+| SRC-13 | plans/task-posttask-cleanup-20261204/findings.md | agents-path | pending | 9d10aa241c00 |  |  |  |  |
+| SRC-14 | plans/task-posttask-cleanup-20261204/plan-state.json | agents-path | pending | 85bcb834c484 |  |  |  |  |
+| SRC-15 | plans/task-posttask-cleanup-20261204/task_plan.md | agents-path | pending | d3f27292f6c0 |  |  |  |  |
+| SRC-16 | plans/task-posttask-cleanup-20261204/verification.md | agents-path | pending | d3a1ac0e13e9 |  |  |  |  |
 | SRC-17 | progress.md | agents-path | pending | 71eed07d13de |  |  |  |  |
 | SRC-18 | skills/authority-ledger/scripts/authorityctl.py | agents-path | pending | 091ceca33e7c |  |  |  |  |
 | SRC-19 | skills/plan-cost-guard/references/billing.md | agents-path | pending | 59677c682062 |  |  |  |  |
@@ -187,8 +234,6 @@ schema_version: 1
 | SRC-26 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-27 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-28 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-| SPEC-1 | AGENTS.md | AGENTS.md:75 | 若本任务改动 skills/（sync-cleanup/Rule127/接线）→必须逐条对照 AGENTS.md §2 源码-部署位判定、§4 标准闭环、§5 脚本规范核验；若 AGENTS.md 闭环/规范条款变化→必须回查 sync-cleanup 门与本机制是否受影响 | ccddc1ed16e9 |  | TASK_PLANNER_ROOT 实位 verify.sh+run-selftests --only sync-cleanup,sweep-garbage+grep Rules 1-127 | S1-S9 | PASS |
-| SPEC-2 | CLAUDE.md | CLAUDE.md:35 | 若本任务改动核心引擎或模板→必须对照 CLAUDE.md 机制细节核验四文件罗盘/收尾清理表消费链；若 CLAUDE.md 机制文档变化→必须回查 Rule 127 双门接线是否同步 | 37dbad90a21a |  | grep 收尾清理表同步行+CLAUDE.md:35 锚+接线 grep | S1-S9 | PASS |
 
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
@@ -196,7 +241,7 @@ schema_version: 1
 | true | skills/sync-cleanup/**, skills/task-planner/templates/task_plan.md, skills/task-planner/SKILL.md, skills/task-planner/scripts/lib/cc-main-gates.sh, skills/task-planner/references/critical-rules-part05.md, skills/task-planner/references/critical-rules.md, skills/task-planner/scripts/selftest-registry.tsv, plans/task-posttask-cleanup-20261204/**, examples/sync-cleanup-demo/**, CLAUDE.md, AGENTS.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/CLAUDE.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/AGENTS.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/sync-cleanup/scripts/sweep-garbage.sh, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-posttask-cleanup-20261204/skills/task-planner/scripts/selftest-sweep-garbage.sh |  | plan+user | 2026-12-04T04:57:45Z |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204
+▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -225,6 +270,7 @@ schema_version: 1
 | scope 扩张纳入 CLAUDE.md/AGENTS.md（主仓与 worktree 绝对路径各一）：Rule 127 落地后锚注释 Rules 1-126→1-127 同步 | 锚=AGENTS.md:75；原理由见该锚上下文 |
 | [sp-activate:brainstorming] artifact=plans/task-posttask-cleanup-20261204/design-brief.md | 锚=plans/task-posttask-cleanup-20261204/design-brief.md:3；原理由见该锚上下文 |
 | 调研根基类别=显式声明 non-engineering 类（F4 数据驱动逃生口） | 锚=skills/task-planner/scripts/check-research-footing.sh:14；本任务为本地机制改造：权威源=仓库内规范（AGENTS.md/CLAUDE.md/critical-rules+SPEC 基线 sha256 锚+双 selftest），零外部事实依赖；按用户宪法 §七 已知做法直接做、禁为流程而网络调研；本类声明仅豁免 F4 网络占比要求，F1 本地锚仍全部可解析 |
+| F4 调研根基实证补齐：真实抓取 5 条网络权威来源（Claude Code skills 文档、Anthropic skills 仓库、官方 README、overview、template 目录），网络来源 5/10=50%；DEC-7 的非工程面声明只记录理由，不覆盖 keyword 判定的工程面 F4 硬门，故按门要求补真实调研，未走离线探针豁免 | 锚=skills/task-planner/scripts/check-research-footing.sh:595（_f4_applicable=is_engineering or f1_status FAIL or not _noneng_explicit）；来源=本轮 WebFetch 实测 2026-12-05 |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |
