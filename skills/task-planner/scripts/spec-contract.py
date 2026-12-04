@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""spec-contract.py — 格式契约权威源消费器（render/sync/check/list）。
+
+What: 把 spec/format-contracts.json（唯一权威源）渲染为「加载期固定格式契约」内联区块，
+      sync 写入源 SKILL.md 与 lib/install-stub.sh（薄壳生成模板）两处嵌入段；check 校验
+      三方一致性（JSON 自洽 / 两处嵌入段 sha 锚 / enforced_by 门锚正则在位）。
+Why: 格式契约（如 S-unit 行首 | S<纯数字> |）此前只存在于门脚本正则与维护注记，模型加载
+     技能时不可见，写出 SU1 等变体被门拒锁返工（task-v076 判例，用户 2026-12-05 裁决改造：
+     契约 JSON 化 + 加载初期内联，非点状补丁）。
+约束: stdlib-only（Python 3.8+，对齐 planctl.py 规范）；退出码 0 成功 / 2 用法错误 / 3 校验失败。
+用法: python3 spec-contract.py <render|sync|check|list> [--root <skill-root>] [--tier hard|all]
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import sys
+import tempfile  # atomic_write 的 mkstemp（修复：sync 首跑 NameError——子代理判例 2026-12-05）
+
+BEGIN_MARK = "<!-- SPEC-INLINE:BEGIN"
+END_MARK = "<!-- SPEC-INLINE:END -->"
+DEFAULT_ROOT = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+# 源 SKILL.md 插入锚：P0 禁令行（区块须位于正文最前部，保证加载初期可见）
+SKILL_ANCHOR = "**[P0]** 禁止跨项目污染"
+# 薄壳生成器两处锚：区块变量定义插入点 / heredoc 拼装点（置于 TOP0 之前=最靠前）
+STUB_DEF_ANCHOR = "# Per-tool SKILL.md frontmatter template generator"
+STUB_ASSEMBLE_LINE = "${TOP0_BLOCK}"
+
+
+def err(msg):
+    print("[spec-contract] " + msg, file=sys.stderr)
+
+
+def fail(msg):
+    err(msg)
+    sys.exit(3)
+
+
+def load_contracts(root):
+    """读 JSON 权威源并做基础自洽校验（字段齐备/tier 枚举/id 唯一）。"""
+    path = os.path.join(root, "spec", "format-contracts.json")
+    if not os.path.isfile(path):
+        fail("权威源缺失: " + path)
+    with open(path, "r", encoding="utf-8") as f:
+        data = json.load(f)
+    seen = set()
+    for c in data.get("contracts", []):
+        for key in ("id", "scope", "requirement", "tier", "pattern", "good", "bad", "enforced_by", "rule_anchor"):
+            if key not in c:
+                fail("契约 %s 缺字段 %s" % (c.get("id", "?"), key))
+        if c["tier"] not in ("hard", "advisory"):
+            fail("契约 %s tier 非法: %s" % (c["id"], c["tier"]))
+        if c["id"] in seen:
+            fail("契约 id 重复: %s" % c["id"])
+        seen.add(c["id"])
+    return data
+
+
+def esc(s):
+    """markdown 表格单元格转义：竖线会破坏表格结构。"""
+    return s.replace("|", "\\|")
+
+
+def render_block(data, tier="hard"):
+    """从权威源渲染内联区块（含 BEGIN/END 锚行，sha 锚=区段正文 sha256 前 6 位）。"""
+    rows = []
+    for c in data["contracts"]:
+        if tier == "hard" and c["tier"] != "hard":
+            continue
+        bad = " ".join("`%s`" % esc(b) for b in c["bad"][:4])  # bad 同走 esc（裸 | 破坏表格列——2026-12-05 复核判例）
+        rows.append("| %s | %s | `%s` | %s |" % (esc(c["scope"]), esc(c["requirement"]), esc(c["good"]), bad))
+    body = (
+        "### 加载期固定格式契约（P0 — 与机器门同源；写计划前必读）\n\n"
+        "| 契约 | 格式要求 | 正例 | 反例（写出即 attest 拒锁返工） |\n"
+        "|---|---|---|---|\n" + "\n".join(rows) + "\n\n"
+        "反例即门拒锁判例（如 SU1 不被门正则识别→数据行 0→拒锁）；提示级（不阻断）契约用 "
+        "`python3 scripts/spec-contract.py list` 查看。权威源 `spec/format-contracts.json`，"
+        "本区块由其渲染（sync 写入），禁手工编辑本区段。\n"
+    )
+    sha = hashlib.sha256(body.encode("utf-8")).hexdigest()[:6]
+    head = "%s v=%s sha=%s generated=spec-contract.py -->" % (BEGIN_MARK, data.get("version", 1), sha)
+    return head + "\n" + body + END_MARK + "\n"
+
+
+def sync(root, tier):
+    """把 render 产物写入两处嵌入段（SKILL.md / install-stub.sh），幂等。"""
+    data = load_contracts(root)
+    block = render_block(data, tier)
+    # 1) 源 SKILL.md：已有区段则替换，否则在 P0 禁令锚行后插入
+    skill_path = os.path.join(root, "SKILL.md")
+    with open(skill_path, "r", encoding="utf-8") as f:
+        skill = f.read()
+    if BEGIN_MARK in skill:
+        # 位置切片替换（Why: re.sub 的 repl 会把 esc() 转义的 \| 当正则转义吃掉——2026-12-05 sync 损坏判例）
+        m = re.search(re.escape(BEGIN_MARK) + r"[^\n]*\n.*?" + re.escape(END_MARK) + r"\n?", skill, flags=re.S)
+        skill = skill[: m.start()] + block + skill[m.end():]
+    else:
+        idx = skill.find(SKILL_ANCHOR)
+        if idx < 0:
+            fail("SKILL.md 缺插入锚行: " + SKILL_ANCHOR)
+        eol = skill.find("\n", idx)
+        skill = skill[: eol + 1] + "\n" + block + skill[eol + 1:]
+    atomic_write(skill_path, skill)
+    # 2) install-stub.sh：变量定义（DEF 锚前插）+ 拼装引用（TOP0 行前插，3 处 heredoc 各一次）
+    stub_path = os.path.join(root, "lib", "install-stub.sh")
+    with open(stub_path, "r", encoding="utf-8") as f:
+        stub = f.read()
+    inner = block[:-1]  # 去尾换行；单引号壳包裹
+    if "SPEC_BLOCK='" not in stub:
+        header = (
+            "# [2026-12-05 task-format-contract-spec-20261205] What: 四薄壳模板注入「加载期固定格式契约」段（SPEC_BLOCK）。\n"
+            "# Why: 格式契约（S-unit 行首 | S<纯数字> | 等）此前只在门正则里，薄壳加载面不可见——SU1 拒锁判例（task-v076，2026-12-05 用户裁决）。\n"
+            "#   契约文本=spec/format-contracts.json 渲染产物（spec-contract.py sync 写入），sha 锚防漂移；置于 TOP0 之前=加载最靠前。\n"
+        )
+        stub = stub.replace(
+            STUB_DEF_ANCHOR, header + "SPEC_BLOCK='" + inner + "'\n\n" + STUB_DEF_ANCHOR, 1
+        )
+    else:
+        # 同上：位置切片替换，禁 re.sub repl（转义损坏判例）
+        m2 = re.search(r"SPEC_BLOCK='" + re.escape(BEGIN_MARK) + r"[^\n]*\n.*?" + re.escape(END_MARK) + r"'", stub, flags=re.S)
+        stub = stub[: m2.start()] + "SPEC_BLOCK='" + inner + "'" + stub[m2.end():]
+    lines = stub.split("\n")
+    out = []
+    for ln in lines:
+        if ln == STUB_ASSEMBLE_LINE and (not out or out[-1] != "${SPEC_BLOCK}"):
+            out.append("${SPEC_BLOCK}")
+        out.append(ln)
+    stub = "\n".join(out)
+    atomic_write(stub_path, stub)
+    print("[spec-contract] sync 完成: SKILL.md + lib/install-stub.sh（v=%s sha=%s）" % (data.get("version", 1), re.search(r"sha=([0-9a-f]{6})", block).group(1)))
+    return 0
+
+
+def atomic_write(path, text):
+    """原子写（tmp + os.replace，对齐 planctl.py 范式）。
+
+    2026-12-05 修复：mkstemp 默认 0644 会丢原执行位（install-stub.sh 755→644 判例），
+    故写前取原文件 mode 并 chmod 到 tmp 再 replace（新文件保留默认 644）。
+    """
+    d = os.path.dirname(path)
+    fd, tmp = tempfile.mkstemp(dir=d, suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(text)
+    try:
+        os.chmod(tmp, os.stat(path).st_mode & 0o777)
+    except FileNotFoundError:
+        pass  # 新文件：保留 mkstemp 默认权限
+    os.replace(tmp, path)
+
+
+def check(root, tier="hard"):
+    """四项一致性校验；任一失败 exit 3。"""
+    problems = []
+    data = load_contracts(root)  # 第 1 项: JSON 自洽（load_contracts 内含基础校验，fail 即 exit 3）
+    block = render_block(data, tier)
+    expect_body = block[len(re.search(r"[^\n]*\n", block).group(0)):-len(END_MARK) - 1]
+    expect_sha = hashlib.sha256(expect_body.encode("utf-8")).hexdigest()[:6]
+    # 第 2 项: 源 SKILL.md 嵌入段
+    with open(os.path.join(root, "SKILL.md"), "r", encoding="utf-8") as f:
+        skill = f.read()
+    if BEGIN_MARK not in skill:
+        problems.append("SKILL.md 未嵌入格式契约区块")
+    else:
+        m = re.search(re.escape(BEGIN_MARK) + r" v=(\d+) sha=([0-9a-f]{6})[^\n]*\n(.*?)" + re.escape(END_MARK), skill, re.S)
+        if not m:
+            problems.append("SKILL.md 嵌入段锚行格式损坏")
+        else:
+            body = m.group(3)
+            sha = hashlib.sha256(body.encode("utf-8")).hexdigest()[:6]
+            if sha != m.group(2):
+                problems.append("SKILL.md 嵌入段 sha 不匹配（锚=%s 实算=%s）——被手工编辑或 JSON 已更新未 sync" % (m.group(2), sha))
+            if body != expect_body:
+                problems.append("SKILL.md 嵌入段正文与当前 render 输出不一致")
+    # 第 3 项: install-stub.sh 嵌入段 + 拼装引用
+    with open(os.path.join(root, "lib", "install-stub.sh"), "r", encoding="utf-8") as f:
+        stub = f.read()
+    m2 = re.search(r"SPEC_BLOCK='" + re.escape(BEGIN_MARK) + r"[^\n]*\n(.*?)" + re.escape(END_MARK) + r"'", stub, re.S)
+    if not m2:
+        problems.append("install-stub.sh 缺 SPEC_BLOCK 定义（薄壳生成器未携带格式契约段）")
+    else:
+        sha2 = hashlib.sha256(m2.group(1).encode("utf-8")).hexdigest()[:6]
+        if sha2 != expect_sha:
+            problems.append("install-stub.sh SPEC_BLOCK sha 不匹配（期望=%s 实算=%s）" % (expect_sha, sha2))
+    # 拼装引用行（^${SPEC_BLOCK}$）应恰 3 处 heredoc
+    refs = len(re.findall(r"^\$\{SPEC_BLOCK\}$", stub, re.M))
+    if refs != 3:
+        problems.append("install-stub.sh 拼装引用 ${SPEC_BLOCK} 应为 3 处 heredoc，实际 %d" % refs)
+    # 第 4 项: enforced_by 门锚在位（path:line 存在 + 行内含 probe 字面量）
+    # ref 形态: "path:line"（用契约级 pattern_probe）或 "path:line#probe"（条目级覆盖——
+    # 各门正则方言不同: bash =~ S([0-9]+) / awk S[0-9]+ / grep -oE 'S[0-9]+'，故允许逐锚指定）
+    for c in data["contracts"]:
+        for ref in c["enforced_by"]:
+            try:
+                if "#" in ref:
+                    fpath_lno, probe = ref.split("#", 1)
+                else:
+                    fpath_lno, probe = ref, c.get("pattern_probe", "")
+                fpath, lno = fpath_lno.rsplit(":", 1)
+                fp = os.path.normpath(os.path.join(root, fpath))
+                with open(fp, "r", encoding="utf-8") as f:
+                    lines = f.readlines()
+                line = lines[int(lno) - 1]
+                if probe and probe not in line:
+                    problems.append("门锚漂移: %s 行内未命中 probe「%s」——门正则变更后未同步 JSON" % (fpath_lno, probe))
+            except Exception as e:  # noqa: BLE001 — 统一转 FAIL 项曝光，非静默
+                problems.append("门锚不可解析: %s（%s）" % (ref, e))
+    if problems:
+        for p in problems:
+            err("FAIL " + p)
+        err("check: %d 项不一致" % len(problems))
+        return 3
+    print("[spec-contract] check: 4/4 一致（JSON 自洽 / SKILL.md 嵌入段 / install-stub.sh SPEC_BLOCK+3 拼装 / enforced_by 门锚在位）")
+    return 0
+
+
+def list_contracts(root):
+    """全量契约清单（含 advisory 提示级）。"""
+    data = load_contracts(root)
+    for c in data["contracts"]:
+        print("%-22s [%s] %s" % (c["id"], c["tier"], c["requirement"]))
+        print("%-22s      门锚: %s | 条款: %s" % ("", ", ".join(c["enforced_by"]), c["rule_anchor"]))
+    return 0
+
+
+def main():
+    ap = argparse.ArgumentParser(description="格式契约权威源消费器（render/sync/check/list）")
+    ap.add_argument("cmd", choices=["render", "sync", "check", "list"])
+    ap.add_argument("--root", default=DEFAULT_ROOT, help="task-planner skill 根目录（默认脚本上级目录）")
+    ap.add_argument("--tier", default="hard", choices=["hard", "advisory", "all"], help="render/sync/check 渲染层（默认 hard=拒锁级）")
+    args = ap.parse_args()
+    if args.cmd == "render":
+        sys.stdout.write(render_block(load_contracts(args.root), args.tier))
+        return 0
+    if args.cmd == "sync":
+        return sync(args.root, args.tier)
+    if args.cmd == "check":
+        return check(args.root, args.tier)
+    return list_contracts(args.root)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
