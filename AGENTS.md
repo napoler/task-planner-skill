@@ -72,7 +72,7 @@
 - `config.json` — 运行时阈值（max_vc、retry_count、escalation_threshold…），JSON Schema `additionalProperties: false`，拼错即报错。
 - `scripts/` — 可执行逻辑：`planctl.py`（计划状态权威写入；子命令以 `planctl.py --help` 为准）、各 `check-*.sh` 门控/hook、`init-session.sh`、`attest-plan.sh`、`smart-merge-back.sh`、`run-selftests.sh`、`selftest-*.sh`（100+ 断言脚本）。
 - `templates/` — 计划渲染模板；`templates/variant/` 为各 `template_type` 变体。
-- `references/` — `critical-rules.md`（Rules 1-126，索引 + critical-rules-part01~05 五卷）、`completion-gate.md`（子代理验证协议）、`goal-gate.md`（VC / COMPLETE·PARTIAL·BLOCKED 判定）、`worktree-isolation.md` 等。 <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；116 于 2026-11-26 task-lazyref-trigger-20261126 增补落地；123-126 于 2026-11-30~12-03 增补，2026-12-04 alignment-fix 对齐 1-122→1-126 -->
+- `references/` — `critical-rules.md`（Rules 1-127，索引 + critical-rules-part01~05 五卷）、`completion-gate.md`（子代理验证协议）、`goal-gate.md`（VC / COMPLETE·PARTIAL·BLOCKED 判定）、`worktree-isolation.md` 等。 <!-- 2026-12-04 task-posttask-cleanup-20261204 对齐实态：Rule 127 收尾同步清理落地（skills/sync-cleanup/，双门+模板同步行+SYNC-CLEANUP GATE） --> <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；116 于 2026-11-26 task-lazyref-trigger-20261126 增补落地；123-126 于 2026-11-30~12-03 增补，2026-12-04 alignment-fix 对齐 1-122→1-126；127 于 2026-12-04 task-posttask-cleanup-20261204 增补落地 --> <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；116 于 2026-11-26 task-lazyref-trigger-20261126 增补落地；123-126 于 2026-11-30~12-03 增补，2026-12-04 alignment-fix 对齐 1-122→1-126 -->
 - `lib/` — 安装/检测/备份/验证（`install.sh` 调用的 `detect-tools.sh`、`verify.sh` 等）。
 - `tests/smoke.sh` — 冒烟测试。
 
@@ -111,7 +111,7 @@ bash skills/task-planner/scripts/run-selftests.sh --only dispatch
 - **模板登记**：`templates/variant/` 新增 `<type>-type.md` 需按 `critical-rules.md` Rule 34.2 做三点登记（template-mapping / plan-writer 映射表 / 模板节）；init 白名单从该目录动态派生，无需改脚本。
 - **CLI 向后兼容**：脚本新增参数须带默认值，不改现有行为。
 - **规范基线机制内聚**：spec-scan/spec-brief/check-spec-baseline/B19 属 task-planner 内聚机制，改动须跑 `selftest-spec-baseline.sh`。
-- **修改敏感区前先读文档**：`README_zh.md`、`CONTRIBUTING_zh.md`、`CLAUDE.md`，以及 `skills/task-planner/references/critical-rules.md`（Rules 1-126）、`worktree-isolation.md`。改 references/ 可能影响已有计划，须配合版本号升级。 <!-- 历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；116 于 2026-11-26 task-lazyref-trigger-20261126 增补落地；2026-12-04 alignment-fix 对齐 1-122→1-126 -->
+- **修改敏感区前先读文档**：`README_zh.md`、`CONTRIBUTING_zh.md`、`CLAUDE.md`，以及 `skills/task-planner/references/critical-rules.md`（Rules 1-127）、`worktree-isolation.md`。改 references/ 可能影响已有计划，须配合版本号升级。 <!-- 2026-12-04 task-posttask-cleanup-20261204 对齐实态：Rule 127 落地；历史：skill-fix 2026-11-25 曾对齐至 Rules 1-113；116 于 2026-11-26 增补；2026-12-04 alignment-fix 对齐 1-122→1-126；127 于 2026-12-04 增补 -->
 
 ## 6. Git / 分支坑
 
