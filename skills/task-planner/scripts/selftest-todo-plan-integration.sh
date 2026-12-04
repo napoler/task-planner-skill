@@ -334,6 +334,88 @@ b6_posb_lock="$(bash "$SYNC" --check lock "$P11b" 2>&1)"; b6_posb_lock_rc=$?
 set -e
 assert_not_contains "$b6_posb_lock" "B6:" "T11 B6 positive lock check accepts os-activate marker"
 
+# [2026-12-05 task-b6-plan-mode-channel] B6 plan-mode 设计通道正例（通用注册表消费）
+P11pm="$TMPROOT/p11pm"; mk_plan "$P11pm" standard; inject_builtin "$P11pm" >/dev/null
+PYTHONPATH="$SCRIPT_DIR" python3 - "$P11pm" <<'PY'
+import json, sys
+from pathlib import Path
+plan = Path(sys.argv[1])
+doc = json.loads((plan/'plan-state.json').read_text(encoding='utf-8'))
+doc.setdefault('decisions', []).append({
+  "at":"2026-01-01T00:00:00+08:00",
+  "text":"[plan-mode:approved] artifact=plans/p11pm/approved-plan.md"
+})
+(plan/'plan-state.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding='utf-8')
+PY
+set +e
+b6_pm_lock="$(bash "$SYNC" --check lock "$P11pm" 2>&1)"; b6_pm_lock_rc=$?
+set -e
+assert_not_contains "$b6_pm_lock" "B6:" "T11 B6 positive lock check accepts plan-mode design channel"
+b6_pm_ev="$(PYTHONPATH="$SCRIPT_DIR" python3 - "$P11pm" "$SCRIPT_DIR" <<'PY'
+import json, sys
+from pathlib import Path
+plan = Path(sys.argv[1]); script_dir = sys.argv[2]
+sys.path.insert(0, script_dir)
+import planctl
+doc = json.loads((plan/'plan-state.json').read_text(encoding='utf-8'))
+st = planctl._builtin_evidence_status(doc, plan, 'P1')
+print(st.get('B6', (False,'missing'))[0])
+PY
+)"
+assert_eq "$b6_pm_ev" "True" "T11 B6 _builtin_evidence_status True with plan-mode marker"
+
+# [plan-mode:ExitPlanMode] token 亦须通过（开放步骤 token，不写死具体设计方法）
+P11pm2="$TMPROOT/p11pm2"; mk_plan "$P11pm2" standard; inject_builtin "$P11pm2" >/dev/null
+PYTHONPATH="$SCRIPT_DIR" python3 - "$P11pm2" <<'PY'
+import json, sys
+from pathlib import Path
+plan = Path(sys.argv[1])
+doc = json.loads((plan/'plan-state.json').read_text(encoding='utf-8'))
+doc.setdefault('actions', []).append({
+  "phase":"P1","at":"2026-01-01T00:00:00+08:00",
+  "text":"[plan-mode:ExitPlanMode] artifact=plans/p11pm2/approved-plan.md"
+})
+(plan/'plan-state.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding='utf-8')
+PY
+b6_pm2_ev="$(PYTHONPATH="$SCRIPT_DIR" python3 - "$P11pm2" "$SCRIPT_DIR" <<'PY'
+import json, sys
+from pathlib import Path
+plan = Path(sys.argv[1]); script_dir = sys.argv[2]
+sys.path.insert(0, script_dir)
+import planctl
+doc = json.loads((plan/'plan-state.json').read_text(encoding='utf-8'))
+st = planctl._builtin_evidence_status(doc, plan, 'P1')
+print(st.get('B6', (False,'missing'))[0])
+PY
+)"
+assert_eq "$b6_pm2_ev" "True" "T11 B6 accepts plan-mode:ExitPlanMode token"
+
+# 反造假保留：plan-mode 裸标记无 artifact 不得通过
+P11pmneg="$TMPROOT/p11pmneg"; mk_plan "$P11pmneg" standard; inject_builtin "$P11pmneg" >/dev/null
+PYTHONPATH="$SCRIPT_DIR" python3 - "$P11pmneg" <<'PY'
+import json, sys
+from pathlib import Path
+plan = Path(sys.argv[1])
+doc = json.loads((plan/'plan-state.json').read_text(encoding='utf-8'))
+doc.setdefault('decisions', []).append({
+  "at":"2026-01-01T00:00:00+08:00",
+  "text":"[plan-mode:approved] 仅声明用了计划模式，未登记产物"
+})
+(plan/'plan-state.json').write_text(json.dumps(doc, ensure_ascii=False, indent=2), encoding='utf-8')
+PY
+b6_pmneg_ev="$(PYTHONPATH="$SCRIPT_DIR" python3 - "$P11pmneg" "$SCRIPT_DIR" <<'PY'
+import json, sys
+from pathlib import Path
+plan = Path(sys.argv[1]); script_dir = sys.argv[2]
+sys.path.insert(0, script_dir)
+import planctl
+doc = json.loads((plan/'plan-state.json').read_text(encoding='utf-8'))
+st = planctl._builtin_evidence_status(doc, plan, 'P1')
+print(st.get('B6', (False,'missing'))[0])
+PY
+)"
+assert_eq "$b6_pmneg_ev" "False" "T11 B6 rejects bare plan-mode marker without artifact"
+
 # B6 negative: only engine detection text, no activation marker
 P11n="$TMPROOT/p11n"; mk_plan "$P11n" standard; inject_builtin "$P11n" >/dev/null
 PYTHONPATH="$SCRIPT_DIR" python3 - "$P11n" <<'PY'
