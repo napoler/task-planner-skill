@@ -2,7 +2,7 @@
 # Progress: task-stopfix-20261204
 
 - task_id: `task-stopfix-20261204`
-- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T04:44:20Z
+- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T04:53:11Z
 
 ## Phase 状态
 | id | status | tags |
@@ -27,6 +27,8 @@
 - Actions taken:
   - 六文件修复已合 master(2f969249)+部署五槽 verify 41/0：resolver 0.01s(原1.2s)/posttooluse 0.07s(原1.62s)/无指针零注入/dispatch 误拦场景 exit 0
   - [recall-final:PASS] 历史已消费：task-stop-causes-20261203（形态A/B 行为面）并入本轮；本轮补齐系统级三层
+  - 开工前回顾(R1): 用户原话=部署后任务半途中断概率升高、1/3都没做到就中断、必须纠正；本 Phase 服务该目标（取证→六文件修复→部署→验收）
+  - [recheck] 六文件修改后探针复验：resolver 1.2s→0.01s；posttooluse 1.62s→0.07s 零注入；dispatch 误拦场景 exit 0+warn；worktree-gate timeout5×2；部署位 verify 41/0
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

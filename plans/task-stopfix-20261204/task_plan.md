@@ -2,11 +2,11 @@
 # Task Plan: task-stopfix-20261204
 
 - task_id: `task-stopfix-20261204`
-- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T04:44:20Z
+- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T04:53:11Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
-execution_lane: L2
+execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
@@ -98,8 +98,13 @@ schema_version: 1
 ### Phase 1: 取证→修复→部署→验收 一段式（mini 档）
 - **Status:** in_progress
 - **Started:** 2026-12-04T04:40:00Z
-- **Executor:** -
+- **Executor:** main
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S1 | [P1] 取证量化（逐日日志+hook计时+成因分解；时长例外登记：纯只读取证一次性完成） | main |  |  |  | 0f/0l/15min | 无 | - | done |
+| S2 | [P1] 六文件修复（resolver/posttooluse/sessionstart/dispatch/worktree-gate/config） | main |  | 探针 0.01s/0.07s/exit0+verify 41/0；例外登记：D3 六文件用户授权范围 |  | 6f/85l/30min | 无 | - | done |
+| S3 | [P1] 合并部署验收（merge+install+verify41/0+探针+归档瘦身） | main |  | verify 41/0+探针复验；例外登记：33 计划批量归档文件数例外登记 |  | 36f/40l/30min | 无 | - | done |
 
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
@@ -165,6 +170,7 @@ Phase 1
 | 跨会话串扰根治取严格档：删除 resolver mtime-最新启发式兜底（plans/.active_plan 全局显式指针仍保留） | 本会话实证劫持：无指针探针曾被注入他会话计划 plans/task-posttask-cleanup-20261204/task_plan.md（[plan-sync]→[plan-compass] 升级全程指向他会话）；修复锚：skills/task-planner/scripts/resolve-plan-dir.sh:118（兜底删除区块） |
 | Rule 36.4 技能文件改动范围登记：resolve-plan-dir.sh（删 mtime 兜底）、zcode-posttooluse.sh（删 ls -t 探测+drift-rhythm 文案补派发契约速记）、zcode-sessionstart.sh（carryover 脏检查 timeout 3+去 -uall）、check-dispatch.sh（自声明锚定 enforce→warn）、check-worktree-gate.sh（worktree add 包 timeout 5）、config.json（todo_sync_interval_calls 10→20、plan_update_interval_minutes 15→30） | Rule 36.4 范围登记六文件；改动锚：skills/task-planner/scripts/check-dispatch.sh:333（自声明 enforce→warn）与 skills/task-planner/scripts/check-worktree-gate.sh:236（timeout 5），合并提交 2f969249 |
 | [sp-activate:brainstorming] artifact=docs/superpowers/specs/2026-12-04-stopfix-followups-design.md | brainstorming 文档步骤承接（遗留风险/观察项/回滚锚）；设计批准链=AskUserQuestion（D1）；锚：docs/superpowers/specs/2026-12-04-stopfix-followups-design.md:1 与 skills/task-planner/scripts/resolve-plan-dir.sh:118 |
+| [template-select] general 兜底理由：本任务=技能机制修复，无同型 variant（plans/ 类型分布：skill 机制类任务历史均用 general 骨架）；依据 Rule 34.3② 评估后登记豁免 | 锚：plans/task-stop-causes-20261203 同款先例 decisions 与 skills/task-planner/references/critical-rules.md Rule 34.3 |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>

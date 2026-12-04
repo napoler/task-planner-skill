@@ -2,7 +2,7 @@
 # Verification: task-stopfix-20261204
 
 - task_id: `task-stopfix-20261204`
-- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T04:44:20Z
+- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T04:53:11Z
 
 ## Goal (1 sentence)
 - 根治部署版三类系统级缺陷（hook 延迟爆炸/跨会话计划串扰/派发误拦截），使任务恢复基本一次性执行完成

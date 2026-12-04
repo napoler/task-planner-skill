@@ -2,9 +2,9 @@
   "schema_version": 1,
   "task_id": "task-stopfix-20261204",
   "plan_tier": "standard",
-  "execution_lane": "L2",
+  "execution_lane": "L1",
   "created_at": "2026-12-04T04:04:33Z",
-  "updated_at": "2026-12-04T04:45:59Z",
+  "updated_at": "2026-12-04T04:53:11Z",
   "requirements": [],
   "goals": [
     {
@@ -2043,6 +2043,12 @@
       "decision": "[sp-activate:brainstorming] artifact=docs/superpowers/specs/2026-12-04-stopfix-followups-design.md",
       "rationale": "brainstorming 文档步骤承接（遗留风险/观察项/回滚锚）；设计批准链=AskUserQuestion（D1）；锚：docs/superpowers/specs/2026-12-04-stopfix-followups-design.md:1 与 skills/task-planner/scripts/resolve-plan-dir.sh:118",
       "confirmed": true
+    },
+    {
+      "id": "D5",
+      "decision": "[template-select] general 兜底理由：本任务=技能机制修复，无同型 variant（plans/ 类型分布：skill 机制类任务历史均用 general 骨架）；依据 Rule 34.3② 评估后登记豁免",
+      "rationale": "锚：plans/task-stop-causes-20261203 同款先例 decisions 与 skills/task-planner/references/critical-rules.md Rule 34.3",
+      "confirmed": true
     }
   ],
   "actions": [
@@ -2069,6 +2075,18 @@
       "text": "[recall-final:PASS] 历史已消费：task-stop-causes-20261203（形态A/B 行为面）并入本轮；本轮补齐系统级三层",
       "phase": "P1",
       "at": "2026-12-04T04:36:20Z"
+    },
+    {
+      "id": "A6",
+      "phase": "P1",
+      "text": "开工前回顾(R1): 用户原话=部署后任务半途中断概率升高、1/3都没做到就中断、必须纠正；本 Phase 服务该目标（取证→六文件修复→部署→验收）",
+      "at": "2026-12-04T04:48:02Z"
+    },
+    {
+      "id": "A7",
+      "phase": "P1",
+      "text": "[recheck] 六文件修改后探针复验：resolver 1.2s→0.01s；posttooluse 1.62s→0.07s 零注入；dispatch 误拦场景 exit 0+warn；worktree-gate timeout5×2；部署位 verify 41/0",
+      "at": "2026-12-04T04:48:03Z"
     }
   ],
   "resources": [
@@ -2483,5 +2501,49 @@
     "path": "tmp/worktrees/task-stopfix-20261204",
     "branch": "wt/task-stopfix-20261204",
     "merge_back": "merged(2f969249 六文件修复; d63fc2bc 交付文档)"
-  }
+  },
+  "s_units": [
+    {
+      "id": "S1",
+      "name": "取证量化（逐日日志+hook计时+成因分解；时长例外登记：纯只读取证一次性完成）",
+      "phase": "P1",
+      "status": "done",
+      "executor": "main",
+      "files": "",
+      "actions": "",
+      "verify": "",
+      "duration": "",
+      "granularity": "0f/0l/15min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S2",
+      "name": "六文件修复（resolver/posttooluse/sessionstart/dispatch/worktree-gate/config）",
+      "phase": "P1",
+      "status": "done",
+      "executor": "main",
+      "files": "",
+      "actions": "",
+      "verify": "探针 0.01s/0.07s/exit0+verify 41/0；例外登记：D3 六文件用户授权范围",
+      "duration": "",
+      "granularity": "6f/85l/30min",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "name": "合并部署验收（merge+install+verify41/0+探针+归档瘦身）",
+      "phase": "P1",
+      "status": "done",
+      "executor": "main",
+      "files": "",
+      "actions": "",
+      "verify": "verify 41/0+探针复验；例外登记：33 计划批量归档文件数例外登记",
+      "duration": "",
+      "granularity": "36f/40l/30min",
+      "parallel": "",
+      "escort_skills": []
+    }
+  ]
 }

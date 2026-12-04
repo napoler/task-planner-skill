@@ -2,7 +2,7 @@
 # Findings: task-stopfix-20261204
 
 - task_id: `task-stopfix-20261204`
-- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T04:44:20Z
+- 时间: created_at=2026-12-04T04:04:33Z / updated_at=2026-12-04T04:53:11Z
 
 ## Requirements
 - （本任务暂无需求记录）
@@ -39,6 +39,7 @@
 | 跨会话串扰根治取严格档：删除 resolver mtime-最新启发式兜底（plans/.active_plan 全局显式指针仍保留） | 本会话实证劫持：无指针探针曾被注入他会话计划 plans/task-posttask-cleanup-20261204/task_plan.md（[plan-sync]→[plan-compass] 升级全程指向他会话）；修复锚：skills/task-planner/scripts/resolve-plan-dir.sh:118（兜底删除区块） |
 | Rule 36.4 技能文件改动范围登记：resolve-plan-dir.sh（删 mtime 兜底）、zcode-posttooluse.sh（删 ls -t 探测+drift-rhythm 文案补派发契约速记）、zcode-sessionstart.sh（carryover 脏检查 timeout 3+去 -uall）、check-dispatch.sh（自声明锚定 enforce→warn）、check-worktree-gate.sh（worktree add 包 timeout 5）、config.json（todo_sync_interval_calls 10→20、plan_update_interval_minutes 15→30） | Rule 36.4 范围登记六文件；改动锚：skills/task-planner/scripts/check-dispatch.sh:333（自声明 enforce→warn）与 skills/task-planner/scripts/check-worktree-gate.sh:236（timeout 5），合并提交 2f969249 |
 | [sp-activate:brainstorming] artifact=docs/superpowers/specs/2026-12-04-stopfix-followups-design.md | brainstorming 文档步骤承接（遗留风险/观察项/回滚锚）；设计批准链=AskUserQuestion（D1）；锚：docs/superpowers/specs/2026-12-04-stopfix-followups-design.md:1 与 skills/task-planner/scripts/resolve-plan-dir.sh:118 |
+| [template-select] general 兜底理由：本任务=技能机制修复，无同型 variant（plans/ 类型分布：skill 机制类任务历史均用 general 骨架）；依据 Rule 34.3② 评估后登记豁免 | 锚：plans/task-stop-causes-20261203 同款先例 decisions 与 skills/task-planner/references/critical-rules.md Rule 34.3 |
 
 ## Issues Encountered
 | Issue | Resolution |
