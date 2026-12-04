@@ -2,7 +2,7 @@
 # Task Plan: task-gitbaseline-ledger-20261205
 
 - task_id: `task-gitbaseline-ledger-20261205`
-- 时间: created_at=2026-12-04T22:44:29Z / updated_at=2026-12-04T23:34:32Z
+- 时间: created_at=2026-12-04T22:44:29Z / updated_at=2026-12-04T23:38:14Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -70,7 +70,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | pending |  | V1, V2, V3, V4, V5 | 实施+验收合一 |  |  |
+| P1 | complete |  | V1, V2, V3, V4, V5 | 实施+验收合一 |  |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -101,9 +101,10 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 实施+验收合一
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** 主进程直做(用户显式确认④+例外登记)、executor(sonnet-1)、主进程直做(机械验证③+例外登记)
+- **R 锚定**：R1（用户 1,2 两线确认：F9 修复+卫星契约扩展）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-1.1: V1（Phase 1 验证契约映射）
 - [x] V-1.2: V2（Phase 1 验证契约映射）
@@ -169,13 +170,18 @@ schema_version: 1
 |---|---|
 | isolation/worktree_path | /home/terry/.zcode/worktrees/50c4/task-planner-skill |
 | branch | wt/task-gitbaseline-dispose-20261205 |
-| merge_back | merged(2c53f110) |
+| merge_back | EXEMPT:50c4 为用户预置会话工作树（非本任务 tmp/worktrees 模式创建），plans/ 档案保留供追溯；合并已入 master 2c53f110 |
 
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
 | [plan-mode:approved] artifact=plans/task-gitbaseline-ledger-20261205/plan-state.json#G1（产出示例实物已经会话内呈示：auto_exempt 扩展+monotonic 校验+ledger 态+判例回放预期，用户回复「1,2」确认按此推进） | B6 设计通道激活登记：plan-mode 批准锚；锚: skills/task-planner/scripts/git-baseline.sh:1057 + plans/task-format-contract-spec-20261205/findings.md |
 | [tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接） | task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1 |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| 卫星门锚路径解析失败：check 4 项 FAIL 门锚不可解析（task-dispatch/sync-cleanup/plan-template-kit 路径按 task-planner root 相对解析不到） | 0 | 锚统一加 ../ 前缀（../task-dispatch/... 等 4 处），check 4/4 通过；预防=Rule 128 登记义务注记跨 skill 锚的 root 基准=本体根（后续装配脚本先例） | 跨技能门锚一律以 skills/task-planner 为基准加 ../ 前缀；装配脚本逐锚 grep 实测命中后再入 JSON |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>

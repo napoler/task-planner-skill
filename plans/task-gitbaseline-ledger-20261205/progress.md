@@ -2,12 +2,12 @@
 # Progress: task-gitbaseline-ledger-20261205
 
 - task_id: `task-gitbaseline-ledger-20261205`
-- 时间: created_at=2026-12-04T22:44:29Z / updated_at=2026-12-04T23:34:32Z
+- 时间: created_at=2026-12-04T22:44:29Z / updated_at=2026-12-04T23:38:14Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | pending |  |
+| P1 | complete |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -22,8 +22,9 @@
 
 ## Phase 执行明细
 ### Phase 1: 实施+验收合一
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
+- **R 锚定**：R1（用户 1,2 两线确认：F9 修复+卫星契约扩展）
 - Actions taken:
   - 开工前回顾：R1 用户原话（1,2 确认两线）逐字回读+G1 目标复述+S0 checked 同源
   - [recheck] 终验证据齐：V1-V5 evidence 列+判例回放+部署位三件在位+双 selftest 绿
@@ -44,7 +45,7 @@
 ## Error Log
 | Timestamp | Error | Attempt | Resolution | Root Cause | Prevention | 触发命令/工具 |
 |---|---|---|---|---|---|---|
-| （本任务暂无错误记录） |  |  |  |  |  |  |
+| 2026-12-04T23:36:15Z | 卫星门锚路径解析失败：check 4 项 FAIL 门锚不可解析（task-dispatch/sync-cleanup/plan-template-kit 路径按 task-planner root 相对解析不到） | 0 | 锚统一加 ../ 前缀（../task-dispatch/... 等 4 处），check 4/4 通过；预防=Rule 128 登记义务注记跨 skill 锚的 root 基准=本体根（后续装配脚本先例） | spec-contract.py 的 root=skills/task-planner（本体根），卫星技能门脚本在本体上级目录；盘点摘录用仓根相对路径 | 跨技能门锚一律以 skills/task-planner 为基准加 ../ 前缀；装配脚本逐锚 grep 实测命中后再入 JSON | 任务②契约装配首次 sync+check |
 
 ## 5-Question Reboot Check
 | Question | Answer |

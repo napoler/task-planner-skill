@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-04T22:44:29Z",
-  "updated_at": "2026-12-04T23:34:32Z",
+  "updated_at": "2026-12-04T23:38:14Z",
   "requirements": [
     {
       "id": "R1",
@@ -74,7 +74,7 @@
     {
       "id": "P1",
       "name": "实施+验收合一",
-      "status": "pending",
+      "status": "complete",
       "s_units": [],
       "v_checks": [
         "V1",
@@ -84,7 +84,8 @@
         "V5"
       ],
       "tags": [],
-      "started": ""
+      "started": "",
+      "r_anchor": "R1（用户 1,2 两线确认：F9 修复+卫星契约扩展）"
     }
   ],
   "findings": [
@@ -147,6 +148,14 @@
       "text": "[recall-final] 开工回顾+终局复盘：R1 两线确认→G1 三件套+契约 v3 交付；偏差=分支名 dispose vs 计划 id ledger（已登记假设）；无未决",
       "tags": [
         "recall"
+      ],
+      "source": ""
+    },
+    {
+      "id": "F8",
+      "text": "[rootcause-followup:N/A] 阶段2深挖豁免：根因（dispose 四态对机器簿记无出口）已由 Rule 129 三件套完全修复+判例回放 unresolved 2→0 实证+六负例自证，无残留深挖需求（详见 F3 PASS）",
+      "tags": [
+        "stage-advance-exempt"
       ],
       "source": ""
     }
@@ -2605,6 +2614,18 @@
   "isolation": {
     "path": "/home/terry/.zcode/worktrees/50c4/task-planner-skill",
     "branch": "wt/task-gitbaseline-dispose-20261205",
-    "merge_back": "merged(2c53f110)"
-  }
+    "merge_back": "EXEMPT:50c4 为用户预置会话工作树（非本任务 tmp/worktrees 模式创建），plans/ 档案保留供追溯；合并已入 master 2c53f110"
+  },
+  "errors": [
+    {
+      "id": "E1",
+      "error": "卫星门锚路径解析失败：check 4 项 FAIL 门锚不可解析（task-dispatch/sync-cleanup/plan-template-kit 路径按 task-planner root 相对解析不到）",
+      "trigger": "任务②契约装配首次 sync+check",
+      "root_cause": "spec-contract.py 的 root=skills/task-planner（本体根），卫星技能门脚本在本体上级目录；盘点摘录用仓根相对路径",
+      "resolution": "锚统一加 ../ 前缀（../task-dispatch/... 等 4 处），check 4/4 通过；预防=Rule 128 登记义务注记跨 skill 锚的 root 基准=本体根（后续装配脚本先例）",
+      "prevention": "跨技能门锚一律以 skills/task-planner 为基准加 ../ 前缀；装配脚本逐锚 grep 实测命中后再入 JSON",
+      "timestamp": "2026-12-04T23:36:15Z",
+      "attempt": 0
+    }
+  ]
 }

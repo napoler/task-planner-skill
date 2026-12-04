@@ -2,7 +2,7 @@
 # Findings: task-gitbaseline-ledger-20261205
 
 - task_id: `task-gitbaseline-ledger-20261205`
-- 时间: created_at=2026-12-04T22:44:29Z / updated_at=2026-12-04T23:34:32Z
+- 时间: created_at=2026-12-04T22:44:29Z / updated_at=2026-12-04T23:38:14Z
 
 ## Requirements
 - 用户原话(2026-12-05)：上一任务收尾建议「1.立后续任务修 git-baseline 豁免清单…2.新格式契约按 Rule 128 四点同步流程扩入 JSON」用户回复「1,2」确认两条都做；F9 缺陷=git-baseline dispose 四态对执行期合法登记无出口（plan-state.json 簿记与 .compact-recovery.md hook 快照在 diff --final 恒 unresolved，最新 master 精确复现）
@@ -18,6 +18,7 @@
 | F5 | [align-final:PASS] 对齐清单：git-baseline.sh 三处+Rule 129 part05/索引+纪元 1-129 七处（SKILL×4/AGENTS×2/CLAUDE×1）+契约 v3（19 条）+五部署位实测+verify 41/0；零丢弃 |  | align-final |
 | F6 | [cleanup-final:PASS] tmp 一次性脚本已删（build_contracts_v3.py 子代理删；/tmp 调试目录子代理 trap 清理）；无散落临时产物 |  | cleanup |
 | F7 | [recall-final] 开工回顾+终局复盘：R1 两线确认→G1 三件套+契约 v3 交付；偏差=分支名 dispose vs 计划 id ledger（已登记假设）；无未决 |  | recall |
+| F8 | [rootcause-followup:N/A] 阶段2深挖豁免：根因（dispose 四态对机器簿记无出口）已由 Rule 129 三件套完全修复+判例回放 unresolved 2→0 实证+六负例自证，无残留深挖需求（详见 F3 PASS） |  | stage-advance-exempt |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -33,6 +34,7 @@
 - [align-final:PASS] 对齐清单：git-baseline.sh 三处+Rule 129 part05/索引+纪元 1-129 七处（SKILL×4/AGENTS×2/CLAUDE×1）+契约 v3（19 条）+五部署位实测+verify 41/0；零丢弃
 - [cleanup-final:PASS] tmp 一次性脚本已删（build_contracts_v3.py 子代理删；/tmp 调试目录子代理 trap 清理）；无散落临时产物
 - [recall-final] 开工回顾+终局复盘：R1 两线确认→G1 三件套+契约 v3 交付；偏差=分支名 dispose vs 计划 id ledger（已登记假设）；无未决
+- [rootcause-followup:N/A] 阶段2深挖豁免：根因（dispose 四态对机器簿记无出口）已由 Rule 129 三件套完全修复+判例回放 unresolved 2→0 实证+六负例自证，无残留深挖需求（详见 F3 PASS）
 
 ## Technical Decisions
 | Decision | Rationale |

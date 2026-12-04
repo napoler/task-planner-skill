@@ -2,7 +2,7 @@
 # Verification: task-gitbaseline-ledger-20261205
 
 - task_id: `task-gitbaseline-ledger-20261205`
-- 时间: created_at=2026-12-04T22:44:29Z / updated_at=2026-12-04T23:34:32Z
+- 时间: created_at=2026-12-04T22:44:29Z / updated_at=2026-12-04T23:38:14Z
 
 ## Goal (1 sentence)
 - git-baseline 门通用修复：①is_render_derived_auto_exempt 纳入 .compact-recovery.md（hook 快照同 render 视图性质）②plan-state.json 自动 monotonic 校验+dispose 新态 ledger（既有 id 保留校验/删除须点名真删过）③selftest 判例回放（上一任务 plan-state 真实数据）④不改 diff --final 语义/mustkeep/既有四态
