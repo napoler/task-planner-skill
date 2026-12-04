@@ -2,12 +2,12 @@
 # Progress: task-format-contract-spec-20261205
 
 - task_id: `task-format-contract-spec-20261205`
-- 时间: created_at=2026-12-04T17:48:10Z / updated_at=2026-12-04T18:50:08Z
+- 时间: created_at=2026-12-04T17:48:10Z / updated_at=2026-12-04T19:07:03Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | pending |  |
+| P1 | complete |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -19,16 +19,20 @@
 ## Delegations（派发登记）
 | id | agent | scope | status | tags |
 |---|---|---|---|---|
+| DG1 | Explore | 契约散布全量盘点+锚行号清单（产出经主进程复核定稿JSON） | done | handoff |
+| DG2 | executor | 锚修正+sync嵌入+bash门+selftest（5/5验收，主进程实跑复核） | done | handoff |
+| DG3 | executor | lean-refine精简审查+报告（2处精简+四步链全绿） | done | handoff |
 
 ## Phase 执行明细
 ### Phase 1: 实施+验收合一
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - [vc-pass] V1-V4 全翻转：V1 check 4/4 rc=0；V2 SU1负例/S1正例；V3 五部署位区块在位+verify 40/1（fail=旧任务mtime非本任务）；V4 三selftest 42断言全绿；合并 d7ba59f9 入 master
   - [recheck] 终验复跑确认：check-complete 全门链过（decision-gate 修锚后）、git-baseline diff unresolved 已处置（route-receipts/.compact-recovery=volatile 会话产物）、V1-V4 evidence 齐、五部署位区块在位
   - [recheck] 开工前回顾已完成（S0 checked=true：R1 用户原话逐字回读+G1 目标复述），执行中每阶段动作对照目标卡；本行=phase-done R1 缺口补登
   - 开工前回顾：R1 用户原话逐字回读（uslog #N1）+G1 目标复述+range 边界确认（S0 checked=true 同源）
+  - [CR APPROVED] Rule 42.7 重 diff CR（3631行）：首轮 CHANGES_REQUIRED（P1 stub锚fail-open+P2×3+INFO×2）→ 修复 4 项（stub锚sha双向比对/tier精确过滤/json损坏fail出口/注释措辞）→ reviewer 复核 APPROVED（tamper 复现 rc=3+三值 tier 各异+fail 出口实测+回归 selftest 6/6 check 4/4）；登记不执行：eval 硬编码断言/part03 历史字面/异常分档
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

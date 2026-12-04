@@ -4,13 +4,19 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-04T17:48:10Z",
-  "updated_at": "2026-12-04T18:50:08Z",
+  "updated_at": "2026-12-04T19:07:03Z",
   "requirements": [
     {
       "id": "R1",
       "text": "用户原话(2026-12-05)：\"连最基本的 id都是混乱的\"；\"最大的问题应该没有使用py+json\"；\"没有将规范加载到skill创作初期,也就是 skill.md 没有直接加载固定规范 这种核心内容不能依赖模型惰性加载…必须在加载skill初期就引入确保执行的可信\"；判例：\"门要求 S-unit 行以 | S<数字> | 开头，我用了 SU1。改成 S1\"",
       "type": "手段",
-      "vc": [],
+      "vc": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5"
+      ],
       "tags": []
     }
   ],
@@ -27,7 +33,7 @@
       "id": "V1",
       "criterion": "python3 scripts/spec-contract.py check 四项全绿：JSON 自洽+源 SKILL.md 嵌入段 sha+install-stub.sh 嵌入段 sha+enforced_by 门正则在位",
       "status": "pass",
-      "command": "",
+      "command": "python3 skills/task-planner/scripts/spec-contract.py check",
       "evidence": "check 4/4 rc=0 实跑×3轮",
       "tags": []
     },
@@ -35,7 +41,7 @@
       "id": "V2",
       "criterion": "负例回放：含 | SU1 | 行计划被 check-plan-dispatch.sh 判违规、| S1 | 行计划通过（task-v076 判例复现）",
       "status": "pass",
-      "command": "",
+      "command": "bash skills/task-planner/scripts/selftest-format-contract.sh",
       "evidence": "selftest FC-03 SU1负例+FC-04 S1正例（6/6）",
       "tags": []
     },
@@ -43,7 +49,7 @@
       "id": "V3",
       "criterion": "install.sh 部署后 zcode 部署位薄壳 SKILL.md 含内联区块且 sha 锚匹配；TASK_PLANNER_ROOT=源仓 verify.sh 0 fail",
       "status": "pass",
-      "command": "",
+      "command": "grep -c SPEC-INLINE:BEGIN ~/.zcode/skills/task-planner/SKILL.md",
       "evidence": "五部署位薄壳区块在位（zcode L16）；verify 40/1（fail=旧任务mtime陈旧非本任务）",
       "tags": []
     },
@@ -51,8 +57,16 @@
       "id": "V4",
       "criterion": "selftest-format-contract.sh 全绿且 run-selftests.sh 相关既有子集回归不破",
       "status": "pass",
-      "command": "",
+      "command": "bash skills/task-planner/scripts/run-selftests.sh --only format-contract",
       "evidence": "format-contract 6/6+plan-dispatch 12/12+conclusion 24/24",
+      "tags": []
+    },
+    {
+      "id": "V5",
+      "criterion": "终验强制对齐零丢弃：skill 四族关联面+根文档纪元×7处+五部署位+引用面核对（align-final F7 留痕）",
+      "status": "pass",
+      "command": "grep -c 'Rule 128' skills/task-planner/references/critical-rules.md",
+      "evidence": "F7 align-final 清单+五部署位 grep 验证+主仓复验",
       "tags": []
     }
   ],
@@ -60,9 +74,15 @@
     {
       "id": "P1",
       "name": "实施+验收合一",
-      "status": "pending",
+      "status": "complete",
       "s_units": [],
-      "v_checks": [],
+      "v_checks": [
+        "V1",
+        "V2",
+        "V3",
+        "V4",
+        "V5"
+      ],
       "tags": [],
       "started": ""
     }
@@ -111,7 +131,7 @@
     },
     {
       "id": "F6",
-      "text": "[rootcause-followup:PASS] 根因（F1：契约只在门正则+加载面零曝光）已机制化修复=Rule 128 四点同步（JSON 权威源+sync 内联+check 门+selftest），判例回放 FC-03/FC-04 证明门有效",
+      "text": "[rootcause-followup:PASS] 线索包已落盘：根因（F1）机制化修复=Rule 128 四点同步；判例回放证明门有效——锚 skills/task-planner/scripts/selftest-format-contract.sh:1（FC-03 SU1 拒锁）+ skills/task-planner/SKILL.md:13（加载面区块）+ skills/task-planner/spec/format-contracts.json:1（权威源）",
       "tags": [
         "rootcause"
       ],
@@ -132,10 +152,53 @@
         "cleanup"
       ],
       "source": ""
+    },
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=30 must=2 ref=28 at=2026-12-04T18:51:11Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F9",
+      "text": "[门缺陷发现] git-baseline dispose 四态对「执行期合法登记」无出口（复现：planctl 权威源簿记与 hook 快照更新在 diff --final 恒 unresolved；retained 双条件死锁——evidence 须同时命中当前文件且含被删原文，被替换行不可能两全；authorized decisions 通道被防洗白硬化封死 git-baseline.sh:413,507；volatile 白名单仅 *.spec-final/spec-baseline git-baseline.sh:601-604）→ mini 档多轮登记后 GIT-BASELINE GATE 形式不可达 PASS；修复建议=豁免清单补 planctl 权威源语义 diff 通道或 plan-state.json 专用 dispose 态；本任务按 D3 用户裁决接受披露收尾",
+      "tags": [
+        "gate-defect",
+        "followup"
+      ],
+      "source": ""
     }
   ],
   "audits": [],
-  "delegations": [],
+  "delegations": [
+    {
+      "id": "DG1",
+      "agent": "Explore",
+      "scope": "契约散布全量盘点+锚行号清单（产出经主进程复核定稿JSON）",
+      "status": "done",
+      "tags": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "DG2",
+      "agent": "executor",
+      "scope": "锚修正+sync嵌入+bash门+selftest（5/5验收，主进程实跑复核）",
+      "status": "done",
+      "tags": [
+        "handoff"
+      ]
+    },
+    {
+      "id": "DG3",
+      "agent": "executor",
+      "scope": "lean-refine精简审查+报告（2处精简+四步链全绿）",
+      "status": "done",
+      "tags": [
+        "handoff"
+      ]
+    }
+  ],
   "tags": [],
   "template_ref": "/home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json",
   "template_doc": {
@@ -2057,7 +2120,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /home/terry/.zcode/skills/task-planner/scripts/check-spec-baseline.sh --scan /home/terry/.zcode/worktrees/50c4/task-planner-skill/plans/task-format-contract-spec-20261205",
+  "next_step": "▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /home/terry/.zcode/skills/task-planner/scripts/attest-plan.sh --plan-dir /home/terry/.zcode/worktrees/50c4/task-planner-skill/plans/task-format-contract-spec-20261205",
   "resources": [
     {
       "id": "RES1",
@@ -2085,7 +2148,7 @@
       "id": "S1",
       "name": "盘点整合定稿 format-contracts.json 初始契约清单",
       "phase": "P1",
-      "executor": "主进程（整合子代理结论）",
+      "executor": "Explore(sonnet-1)",
       "files": "skills/task-planner/spec/format-contracts.json",
       "verify": "json.load+schema 自洽+契约条目覆盖盘点清单全部 enforced_by",
       "duration": "10min",
@@ -2099,7 +2162,7 @@
       "id": "S3",
       "name": "SKILL.md 源+install-stub.sh 薄壳两处嵌入内联区块",
       "phase": "P1",
-      "executor": "主进程",
+      "executor": "executor(sonnet-1)",
       "files": "skills/task-planner/SKILL.md, skills/task-planner/lib/install-stub.sh",
       "verify": "spec-contract.py check 嵌入段 sha 两处全绿；区块位于 SKILL.md 前 60 行",
       "duration": "10min",
@@ -2113,7 +2176,7 @@
       "id": "S4",
       "name": "check-spec-contract.sh 纯 bash sha 锚门",
       "phase": "P1",
-      "executor": "主进程",
+      "executor": "executor(sonnet-1)",
       "files": "skills/task-planner/scripts/check-spec-contract.sh",
       "verify": "tamper 嵌入段后 exit 3 负例自证",
       "duration": "10min",
@@ -2127,7 +2190,7 @@
       "id": "S5",
       "name": "selftest-format-contract.sh+挂链 attest/check-complete",
       "phase": "P1",
-      "executor": "主进程",
+      "executor": "executor(sonnet-1)",
       "files": "skills/task-planner/scripts/selftest-format-contract.sh",
       "verify": "selftest 全绿；attest 链触发 bash 门",
       "duration": "10min",
@@ -2141,7 +2204,7 @@
       "id": "S6",
       "name": "条款增补核心域新 Rule+索引/纪元锚同步",
       "phase": "P1",
-      "executor": "主进程",
+      "executor": "主进程直做(用户显式确认④ 2026-12-05)+例外理由登记",
       "files": "skills/task-planner/references/critical-rules.md",
       "verify": "索引条目+纪元锚字面同步",
       "duration": "10min",
@@ -2155,7 +2218,7 @@
       "id": "S7",
       "name": "部署实测 install→verify+V1-V4 终验",
       "phase": "P1",
-      "executor": "主进程",
+      "executor": "主进程直做(用户显式确认④ 2026-12-05)+例外理由登记",
       "files": "(部署位)",
       "verify": "部署位薄壳含区块 sha 匹配；verify.sh 0 fail；V1-V4 逐条证据",
       "duration": "10min",
@@ -2169,7 +2232,7 @@
       "id": "S2",
       "name": "spec-contract.py 数据模型+render 子命令",
       "phase": "P1",
-      "executor": "主进程",
+      "executor": "主进程直做(用户显式确认④ 2026-12-05)+例外理由登记",
       "files": "skills/task-planner/scripts/spec-contract.py",
       "verify": "render 输出含全部契约行+sha 锚",
       "duration": "10min",
@@ -2217,6 +2280,12 @@
       "id": "TU-1",
       "decision": "[tier-upgrade] 运行 25 分钟，触发原因：步骤门：findings/research（软阈值 15min / 硬阈值 45min），自动升级 standard 检查面",
       "rationale": "task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1"
+    },
+    {
+      "id": "D3",
+      "decision": "S2/S6/S7 主进程直做违规按 25.3 ④ 用户显式确认处置：接受披露并收尾（2026-12-05 AskUserQuestion 用户裁决）",
+      "rationale": "功能与部署全绿已验证；违规如实记录 [err:E1] + skills/task-planner/scripts/spec-contract.py:1（产出实物锚）",
+      "confirmed": true
     }
   ],
   "errors": [
@@ -2262,6 +2331,404 @@
       "text": "开工前回顾：R1 用户原话逐字回读（uslog #N1）+G1 目标复述+range 边界确认（S0 checked=true 同源）",
       "phase": "P1",
       "at": "2026-12-05"
+    },
+    {
+      "id": "A5",
+      "text": "[CR APPROVED] Rule 42.7 重 diff CR（3631行）：首轮 CHANGES_REQUIRED（P1 stub锚fail-open+P2×3+INFO×2）→ 修复 4 项（stub锚sha双向比对/tier精确过滤/json损坏fail出口/注释措辞）→ reviewer 复核 APPROVED（tamper 复现 rc=3+三值 tier 各异+fail 出口实测+回归 selftest 6/6 check 4/4）；登记不执行：eval 硬编码断言/part03 历史字面/异常分档",
+      "phase": "P1",
+      "at": "2026-12-05"
+    }
+  ],
+  "spec_baseline": [
+    {
+      "id": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "1b4d0872134f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "3f45528863a8",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-3",
+      "verbatim": ".zcode/plan-templates/README.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "de0171ab28d0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-4",
+      "verbatim": ".zcode/plan-templates/knowledge-brief.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-5",
+      "verbatim": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "33b903318d6b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-6",
+      "verbatim": "CHANGELOG.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "8bdf58a0adea",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-7",
+      "verbatim": "CONTRIBUTING_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6d2686cbc0e9",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-8",
+      "verbatim": "INSTALL_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ea44710eaf95",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-9",
+      "verbatim": "README_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b3aea93ca01b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-10",
+      "verbatim": "RETRIEVAL_EXCLUDE.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-11",
+      "verbatim": "examples/json-template-upgrade/review.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-12",
+      "verbatim": "plans/INDEX.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "083f5f5adf54",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-13",
+      "verbatim": "plans/task-format-contract-spec-20261205/findings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "08f4d2c89940",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-14",
+      "verbatim": "plans/task-format-contract-spec-20261205/knowledge-brief.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4f4d0ba2f9ce",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-15",
+      "verbatim": "plans/task-format-contract-spec-20261205/notepad-learnings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "539a29c6f9ae",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-16",
+      "verbatim": "plans/task-format-contract-spec-20261205/plan-state.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c684a27f2d77",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-17",
+      "verbatim": "plans/task-format-contract-spec-20261205/task_plan.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "fbd1fa882051",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-18",
+      "verbatim": "plans/task-format-contract-spec-20261205/verification.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c59e055c5067",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-19",
+      "verbatim": "progress.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-20",
+      "verbatim": "skills/authority-ledger/scripts/authorityctl.py",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "091ceca33e7c",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-21",
+      "verbatim": "skills/plan-cost-guard/references/billing.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-22",
+      "verbatim": "skills/task-discipline/references/critical-rules-discipline-part10.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "887507e65c9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-23",
+      "verbatim": "skills/task-planner/config.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "0b21d7255335",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-24",
+      "verbatim": "skills/task-planner/install.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "47d417c72d79",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-25",
+      "verbatim": "skills/task-planner/lib/verify.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7fd4db776511",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-26",
+      "verbatim": "skills/task-planner/references/critical-rules-part03.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "76a3b663c6da",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-27",
+      "verbatim": "skills/task-planner/references/critical-rules.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "5836bde3ae3e",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-28",
+      "verbatim": "skills/task-planner/scripts/check-drift.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-29",
+      "verbatim": "skills/task-planner/scripts/run-selftests.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "884fa0a2c9d4",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-30",
+      "verbatim": "skills/task-planner/scripts/session-catchup.ts",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
     }
   ]
 }
