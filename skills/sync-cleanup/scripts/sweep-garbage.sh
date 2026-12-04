@@ -76,19 +76,22 @@ fi
 # 2026-12-04 task-posttask-cleanup-20261204 ③ 活跃判定修正（dogfooding 判例②）：
 # What: 活跃判定=sid 命中 .plan_required_side/*.plan_required 与 .active_plan_side/*.active_plan 的 basename 并集（case 首尾补空格防子串误匹配）。
 # Why:  旧逻辑 grep 文件内容且 [ -f ] 误跳过 .active_plan_side 目录（其内容为空文件），并行活跃会话状态会被误判为死残留（dogfooding 判例②）。
+# 2026-12-04 task-posttask-cleanup-20261204 判例③：What: sid 比对前统一去连字符归一化（norm_sid）；Why: plan-sess_*.md 带连字符而 sidecar basename 无连字符，不归一化活跃会话被误判死残留（ERR-SIDNORM 已实损 2 文件后恢复）。
 live_sids=""
 for marker in "$ROOT/plans/.plan_required_side"/*.plan_required "$ROOT/plans/.active_plan_side"/*.active_plan; do
   [ -f "$marker" ] || continue
   b="$(basename -- "$marker")"
   b="${b%.plan_required}"; b="${b%.active_plan}"
+  b="${b//-/}"
   live_sids="$live_sids $b"
 done
 for f in "$ROOT/plans/.content-drift"/*.state "$ROOT/plans/.tier_state"/*.st "$ROOT/.zcode/plans"/plan-sess_*.md; do
   [ -f "$f" ] || continue
   sid="$(basename -- "$f")"
   sid="${sid%.state}"; sid="${sid%.st}"; sid="${sid#plan-sess_}"; sid="${sid%.md}"
+  norm_sid="${sid//-/}"
   active=0
-  case " $live_sids " in *" $sid "*) active=1 ;; esac
+  case " $live_sids " in *" $norm_sid "*) active=1 ;; esac
   old=0
   [ -n "$(find "$f" -mtime "+$DAYS" -print -quit 2>/dev/null || true)" ] && old=1
   if [ "$active" -eq 0 ] || [ "$old" -eq 1 ]; then
