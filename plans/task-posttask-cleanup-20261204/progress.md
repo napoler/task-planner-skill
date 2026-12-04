@@ -2,12 +2,12 @@
 # Progress: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T03:21:20Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T03:37:21Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | in_progress |  |
+| P1 | complete |  |
 | P2 | in_progress |  |
 | P3 | pending |  |
 | P4 | pending |  |
@@ -26,7 +26,7 @@
 
 ## Phase 执行明细
 ### Phase 1: 计划与设计承接（design-brief+条款+scope+基线）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-04T03:19:36Z
 - Actions taken:
   - [recheck] P1 收口复查：design-brief.md 已落盘（含 §2.5 产出示例实物与 C1-C8）；DEC-1~5/G1/VC1-4/P1-P5/scope 已入权威源；旧计划 checkpoint=001-intent-switch-cleanupflow-20261204；本计划 checkpoint=001-p1-design-accepted；diff unresolved=0
@@ -42,7 +42,9 @@
 - **Status:** in_progress
 - **Started:** 2026-12-04T03:19:37Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - P2 派发：worktree tmp/worktrees/task-posttask-cleanup-20261204（wt/ 分支）已创建（基点 834af41c）；实现子代理已派（范围=design-brief §1 四件套+核心接线+Rule 127+selftest+registry+C1-C8+VC4 判别性回放；禁触主树写入与部署位）
+  - 开工前回顾：复读 R1/R2/R3；P2 交付=worktree 提交 d85fed9f（18 文件 +832/-1）；实现由实现子代理执行，主进程独立复核（非自报自认）
+  - [recheck] P2 收口复查：主进程复核 worktree 干净+bash -n OK+双 selftest 复跑 7/0、6/0+接线五处在位（cc-main-gates:1761/模板:482/part05:204/index:59/registry:154-155/SKILL.md:80）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -54,7 +56,8 @@
 - **Status:** pending
 - **Started:** 
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾：复读 R1/R2/R3；P3 验证并入 P2 代理范围（selftest+C1-C8 实跑+VC4 真数据判别性回放），主进程复核 review.md 实测输出列
+  - [recheck] P3 收口复查：C2 负控制真实 FAIL(count=2)；C3 处置后 PASS；VC4 门①命中真实残留 docs/planning-with-files-comparison-20261124.md:18→keep 登记后 PASS；门② items=26（25 会话残留+1 tmp）；证据=examples/sync-cleanup-demo/review.md §2/§4（worktree d85fed9f）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

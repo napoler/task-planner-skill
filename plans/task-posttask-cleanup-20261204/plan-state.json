@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-04T02:50:40Z",
-  "updated_at": "2026-12-04T03:21:20Z",
+  "updated_at": "2026-12-04T03:37:21Z",
   "requirements": [
     {
       "id": "R1",
@@ -82,7 +82,7 @@
     {
       "id": "P1",
       "name": "计划与设计承接（design-brief+条款+scope+基线）",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -428,6 +428,36 @@
       "id": "ACT-4",
       "phase": "P1",
       "text": "开工前回顾：复读用户原话 R1（清理流程）/R2（方案切换同步清理=最大问题）/R3（对齐机制没起效）；P1 交付=design-brief+条款+scope+checkpoint 001-p1-design-accepted，验收=§2.5 实物在位+条款可机读；无偏离",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-5",
+      "phase": "P2",
+      "text": "P2 派发：worktree tmp/worktrees/task-posttask-cleanup-20261204（wt/ 分支）已创建（基点 834af41c）；实现子代理已派（范围=design-brief §1 四件套+核心接线+Rule 127+selftest+registry+C1-C8+VC4 判别性回放；禁触主树写入与部署位）",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-6",
+      "phase": "P2",
+      "text": "开工前回顾：复读 R1/R2/R3；P2 交付=worktree 提交 d85fed9f（18 文件 +832/-1）；实现由实现子代理执行，主进程独立复核（非自报自认）",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-7",
+      "phase": "P2",
+      "text": "[recheck] P2 收口复查：主进程复核 worktree 干净+bash -n OK+双 selftest 复跑 7/0、6/0+接线五处在位（cc-main-gates:1761/模板:482/part05:204/index:59/registry:154-155/SKILL.md:80）",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-8",
+      "phase": "P3",
+      "text": "开工前回顾：复读 R1/R2/R3；P3 验证并入 P2 代理范围（selftest+C1-C8 实跑+VC4 真数据判别性回放），主进程复核 review.md 实测输出列",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-9",
+      "phase": "P3",
+      "text": "[recheck] P3 收口复查：C2 负控制真实 FAIL(count=2)；C3 处置后 PASS；VC4 门①命中真实残留 docs/planning-with-files-comparison-20261124.md:18→keep 登记后 PASS；门② items=26（25 会话残留+1 tmp）；证据=examples/sync-cleanup-demo/review.md §2/§4（worktree d85fed9f）",
       "at": "2026-12-04"
     }
   ],

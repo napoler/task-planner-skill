@@ -2,7 +2,7 @@
 # Task Plan: task-posttask-cleanup-20261204
 
 - task_id: `task-posttask-cleanup-20261204`
-- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T03:21:20Z
+- 时间: created_at=2026-12-04T02:50:40Z / updated_at=2026-12-04T03:37:21Z
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
@@ -73,7 +73,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress |  |  | 计划与设计承接（design-brief+条款+scope+基线） | 2026-12-04T03:19:36Z |  |
+| P1 | complete |  |  | 计划与设计承接（design-brief+条款+scope+基线） | 2026-12-04T03:19:36Z |  |
 | P2 | in_progress |  |  | worktree 内实现 skills/sync-cleanup/ 四件套+核心消费点接线+Rule 127 | 2026-12-04T03:19:37Z |  |
 | P3 | pending |  |  | 验证：selftest 两件+registry 登记+C1-C8 实跑+判别性回放 |  |  |
 | P4 | pending |  |  | 部署闭环：install.sh+verify.sh+部署位形态实测 |  |  |
@@ -109,7 +109,7 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 计划与设计承接（design-brief+条款+scope+基线）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-04T03:19:36Z
 - **Executor:** -
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -144,7 +144,7 @@ schema_version: 1
 | true | skills/sync-cleanup/**, skills/task-planner/templates/task_plan.md, skills/task-planner/SKILL.md, skills/task-planner/scripts/lib/cc-main-gates.sh, skills/task-planner/references/critical-rules-part05.md, skills/task-planner/references/critical-rules.md, skills/task-planner/scripts/selftest-registry.tsv, plans/task-posttask-cleanup-20261204/**, examples/sync-cleanup-demo/** |  | plan+user | 2026-12-04T03:19:23Z |
 
 ## Current Phase
-Phase 1
+Phase 2
 
 ## Next Step
 ▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/plans/task-posttask-cleanup-20261204
