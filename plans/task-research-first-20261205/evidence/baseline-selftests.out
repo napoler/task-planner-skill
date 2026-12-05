@@ -50,3 +50,8 @@
 [run]    selftest-gate-injection (rc=0 PASS=11 FAIL=0)
 [run]    selftest-gate-schedule (rc=0 PASS=30 FAIL=0)
 [run]    selftest-gitbaseline-ledger (rc=0 PASS=10 FAIL=0)
+[run]    selftest-git-baseline (rc=0 PASS=72 FAIL=0)
+[run]    selftest-git-commit (rc=0 PASS=13 FAIL=0)
+[run]    selftest-goal-cjk (rc=0 PASS=11 FAIL=0)
+[run]    selftest-goal-unit-goal-mode (rc=0 PASS=9 FAIL=0)
+[run]    selftest-hook-contract (rc=0 PASS=10 FAIL=0)
