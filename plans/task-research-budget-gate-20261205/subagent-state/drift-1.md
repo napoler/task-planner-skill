@@ -1,0 +1,11 @@
+# drift-1 (偏移检查)
+- time: 2026-12-05T00:00:00Z (session)
+- trigger: 阶段切换前/就绪态复核（计划已锁定声称、worktree已建、即将进入S-unit实现）
+- verdict: ALIGNED
+- goal-anchor(R1/R2原话对照): R1封堵主进程调研致上下文爆炸+四层机制 ✓; R2纠正"加强封堵/当场拦/调研用低档子代理"已入R2+VC-2/4/5 ✓; R3双阈值scan≤3/非白名单Read≤10/累计禁拆分 ✓; R4不做清单(不动posttooluse/context-pressure/spec-format-contracts/StoryLab/agent frontmatter/不吞并research-footing-upgrade) ✓; R5根因+判例锚 ✓
+- user-session-log.md: 42行仅模板头(#N示例行+说明),无真实逐字条目(证据不足:原话锚间接靠task_plan R1-R5与派发prompt一致性;未发现与原话冲突)
+- git证据: 主worktree `git status --short`=仅`?? .zcode/plans/plan-sess_84f9f253...md`+`?? plans/task-research-budget-gate-20261205/`(plans/=任务记忆,非偏移面); `git diff --stat`=空; HEAD=ca1c7d9c
+- worktree: tmp/worktrees/task-research-budget-gate-20261205 存在,分支wt/task-research-budget-gate-20261205@ca1c7d9c,git status clean,与plan隔离决策一致
+- 执行状态: progress.md全Phase pending/无动作/无文件/无错误;subagent-state为空;无S-unit执行产物;未改任何源码/skill/配置(零范围外修改)
+- 漂移信号扫描: 未改未要求文件✓ 未扩大范围(R4不做清单未触碰)✓ 无子代理产出偏离(尚无产出)✓ 无用户纠正未响应(R2已落盘)✓
+- 建议: 进入S1前补一次plan lock实证(当前未见.lock文件,仅见Next Step声称);执行期保持主进程不直做调研(scan/read计数自律)以符合本任务自身目标
