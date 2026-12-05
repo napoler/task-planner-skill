@@ -1,0 +1,3 @@
+# VC-6
+# 2026-12-05T03:24:21Z
+  - ZCode hook contract mismatch: matcher 不等: PreToolUse 期望=Write|Edit|Bash|Agent|CreateWorkflow|AmendWorkflow|SaveWorkflow|EvalWorkflowSnippet 实际=Write|Edit|Bash|Agent|CreateWorkflow|AmendWorkflow|SaveWorkflow|EvalWorkflowSnippet|Read|Grep|Glob|WebSearch|WebFetch

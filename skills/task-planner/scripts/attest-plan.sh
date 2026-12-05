@@ -1006,6 +1006,25 @@ PYEOF
     else
       echo "[attest] WARN: [research-gate] check-research-footing.sh 缺失，调研门未运行（fail-open 放行；正常安装应存在）" >&2
     fi
+    # [2026-12-05 task-research-first-20261205] Rule 130.2 F7 现成方案检索（wheel-check）同点位接线：
+    #   与 F1 同模式（rc=1 拒锁 / rc=2 或脚本缺失 fail-open WARN）；legacy 计划 F7 自然 SKIP 放行（不追溯）。
+    if [ -f "$_rf_script" ]; then
+      _f7_out="$(bash "$_rf_script" "$plan_dir" --enforce --only F7 2>&1)"; _f7_rc=$?
+      case "$_f7_rc" in
+        0)
+          [ -n "$_f7_out" ] && printf '%s\n' "$_f7_out"
+          ;;
+        1)
+          [ -n "$_f7_out" ] && printf '%s\n' "$_f7_out" >&2
+          echo "[attest] ✗ [research-gate] F7 现成方案检索基线未通过，拒绝锁定（先补 [wheel-check] 条目后重跑 attest）" >&2
+          exit 1
+          ;;
+        *)
+          echo "[attest] WARN: [research-gate] F7 判定器异常 rc=${_f7_rc}，未运行，放行（fail-open）" >&2
+          ;;
+      esac
+    fi
+
     # [2026-12-05 task-research-budget-gate-20261205 S6] B1 计划侧主进程调研预算门（Rule 131）
     # What: 锁计划前调 check-research-budget.sh plan <plan_file>，判 S-unit 表是否把调研类单元交主进程直做。
     # Why:  与 L0 事中门/收尾对账门成三点闭环；rc≠0 一律拒锁（含 rc=2 输入错误，防坏输入旁路），

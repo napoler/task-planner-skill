@@ -146,6 +146,7 @@ cost_estimate:
 
 - **输出示例契约（Rule 113）**：示例必须让用户直接看到产出长什么样（用户 2026-11-25 投诉「说输出 JSON 格式，JSON 实例完全不提供，执行结果完全相背」）；`example` 与 `template` 字段集/层级必须一致，`example` 自包含可查看（JSON 合法可解析、表格有表头+≥1 行数据），禁「略/同上/TBD」。示例的 `vc_refs` 须映射 VC 判据，验收时产出形态与示例不一致 = VC 未通过。 示例 JSON 一律经 `scripts/render-output-example.py` CLI 传参生成（Rule 113.9），禁手写（防转义/结构错误）。
 - **调研需求区块（Rule 75.1）**：standard/full 档计划必须含「🔍 调研需求与检索计划」区块——逐 S-unit/子目标标注三态（LOCAL-ONLY/NET-RESEARCH/NET-DATA-DEPENDENT），NET-* 条目登记检索关键词（≥2）+渠道+预期产出形态；mini 档豁免
+- **调研两块（Rule 130.1）**：产出计划必须含「🔍 本地调研」「🌐 网络调研」两块（模板预置，planctl add --section research 填行；行可 na+理由，区块不豁免）；网络调研块轮子检查候选落 research[]（note 含 [wheel-check]+decision=reuse|adapt|build+锚，F7 门校验 enforce）
 
 调用方还需:
 - **不在主进程**直写 task_plan.md — 由 plan-writer 通过本 agent 以 planctl add/update 写入 plan-state.json 并 render 生成 task_plan.md 派生视图（MD 非直接写入面）

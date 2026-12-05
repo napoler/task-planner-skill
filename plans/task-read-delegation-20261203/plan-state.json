@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-02T20:23:11Z",
-  "updated_at": "2026-12-02T22:04:27Z",
+  "updated_at": "2026-12-02T23:00:46Z",
   "requirements": [
     {
       "id": "R1",
@@ -51,7 +51,7 @@
       "tags": [
         "deliverable"
       ],
-      "evidence": "Rule 13.1-13.3 已落盘；selftest-read-delegation RD-01/05/12/13 PASS（23/23）"
+      "evidence": "PASS verification.md（VC-1 行：新 selftest 23/23）"
     },
     {
       "id": "G2",
@@ -59,7 +59,7 @@
       "tags": [
         "deliverable"
       ],
-      "evidence": "task-dispatch/SKILL.md:51 §子代理路由与模型分级 存在；RD-02/03/04 PASS"
+      "evidence": "PASS findings.md（F1/F2 指针悬空定性）"
     },
     {
       "id": "G3",
@@ -67,7 +67,7 @@
       "tags": [
         "deliverable"
       ],
-      "evidence": "四处旧阈值已改引用；RD-06/07/08 负断言 PASS"
+      "evidence": "PASS verification.md（VC-6 行：8 文件改动面）"
     },
     {
       "id": "G4",
@@ -75,7 +75,7 @@
       "tags": [
         "deliverable"
       ],
-      "evidence": "13.5 零命中边界 / 13.7 禁内联脚本锚在位；RD-01 PASS"
+      "evidence": "PASS findings.md（F2 根因链与 13.5/13.7）"
     },
     {
       "id": "G5",
@@ -83,7 +83,7 @@
       "tags": [
         "deliverable"
       ],
-      "evidence": "selftest-read-delegation.sh 23/23 PASS + registry 5/5 + 全量零新增 FAIL"
+      "evidence": "PASS lean-refine-report.md（E1/E2/E3）"
     }
   ],
   "vcs": [
@@ -230,6 +230,18 @@
       "tags": [
         "rootcause-followup:PASS"
       ]
+    },
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=32 must=4 ref=28 at=2026-12-02T22:50:00Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F3",
+      "text": "[sp-os-receipt] brainstorming -> docs/superpowers/specs/2026-12-03-read-delegation-threshold-design.md",
+      "source": "docs/superpowers/specs/2026-12-03-read-delegation-threshold-design.md:1",
+      "tags": []
     }
   ],
   "audits": [],
@@ -2054,7 +2066,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -2192,7 +2204,8 @@
       "skills/plan-resume/SKILL.md",
       "skills/task-planner/scripts/selftest-read-delegation.sh",
       "skills/task-planner/scripts/selftest-registry.tsv",
-      "plans/task-read-delegation-20261203/**"
+      "plans/task-read-delegation-20261203/**",
+      "docs/superpowers/specs/**"
     ],
     "exclude": [
       "AGENTS.md",
@@ -2202,7 +2215,7 @@
       "其他 skills/**"
     ],
     "declared_by": "plan+user",
-    "updated_at": "2026-12-02T20:45:57Z"
+    "updated_at": "2026-12-02T22:51:03Z"
   },
   "actions": [
     {
@@ -2324,6 +2337,18 @@
       "phase": "P5",
       "text": "[recall-final] 收尾回读：#1→#A14 全部条目已逐条核对，无与目标卡冲突项；遗留仅 master 既有 AC-05 红灯（他任务引入）与 B6/B12 路由缺失（见 Error）",
       "at": "2026-12-02T21:56:07Z"
+    },
+    {
+      "id": "A15",
+      "phase": "P5",
+      "text": "[recall-final] 全量回读完成：requirements R1-R3 → goals G1-G5 → actions A1-A15 逐条核对无冲突；残余项仅 master 既有 AC-05（他任务）",
+      "at": "2026-12-02T22:52:13Z"
+    },
+    {
+      "id": "A16",
+      "phase": "P5",
+      "text": "[sp-activate:brainstorming] artifact=docs/superpowers/specs/2026-12-03-read-delegation-threshold-design.md（方案选型：200/300/500/双门，用户裁决 200）",
+      "at": "2026-12-02T22:54:42Z"
     }
   ],
   "test_results": [
@@ -2550,5 +2575,424 @@
     "path": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-read-delegation-20261203",
     "branch": "wt/task-read-delegation-20261203",
     "merge_back": "merged(3de1db6a)"
-  }
+  },
+  "spec_baseline": [
+    {
+      "id": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "23db5f523c97",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "agents",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "98fa7516b74c",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-3",
+      "verbatim": "skills/task-planner/scripts/selftest-registry.sh",
+      "anchor": "asset",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "asset",
+      "sha": "7dfd08ff8776",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-4",
+      "verbatim": "skills/task-planner/scripts/selftest-registry.tsv",
+      "anchor": "asset",
+      "rule": "pending",
+      "cls": "must",
+      "origin": "asset",
+      "sha": "a9dd6f3a261d",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-5",
+      "verbatim": ".zcode/plan-templates/README.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "de0171ab28d0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-6",
+      "verbatim": ".zcode/plan-templates/knowledge-brief.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-7",
+      "verbatim": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "33b903318d6b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-8",
+      "verbatim": "CHANGELOG.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6551520472a6",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-9",
+      "verbatim": "CONTRIBUTING_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6d2686cbc0e9",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-10",
+      "verbatim": "INSTALL_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e82fdcf72ecb",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-11",
+      "verbatim": "README_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "599db169aeeb",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-12",
+      "verbatim": "RETRIEVAL_EXCLUDE.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-13",
+      "verbatim": "examples/json-template-upgrade/review.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-14",
+      "verbatim": "plans/INDEX.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6b4e505aa3f7",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-15",
+      "verbatim": "plans/task-read-delegation-20261203/findings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "2a4206678c62",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-16",
+      "verbatim": "plans/task-read-delegation-20261203/knowledge-brief.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c4de348673f0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-17",
+      "verbatim": "plans/task-read-delegation-20261203/notepad-learnings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "539a29c6f9ae",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-18",
+      "verbatim": "plans/task-read-delegation-20261203/plan-state.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ea8fecea5729",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-19",
+      "verbatim": "plans/task-read-delegation-20261203/task_plan.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "043d5fbb52da",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-20",
+      "verbatim": "plans/task-read-delegation-20261203/verification.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b32ba53b0ba6",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-21",
+      "verbatim": "progress.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-22",
+      "verbatim": "skills/authority-ledger/scripts/authorityctl.py",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "091ceca33e7c",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-23",
+      "verbatim": "skills/plan-cost-guard/references/billing.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-24",
+      "verbatim": "skills/task-discipline/references/critical-rules-discipline-part10.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "887507e65c9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-25",
+      "verbatim": "skills/task-planner/config.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "877c0a20b354",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-26",
+      "verbatim": "skills/task-planner/install.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e35ac779d743",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-27",
+      "verbatim": "skills/task-planner/lib/verify.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1cf2056e15d0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-28",
+      "verbatim": "skills/task-planner/references/critical-rules-part03.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "bf662f3ac660",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-29",
+      "verbatim": "skills/task-planner/references/critical-rules.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "5da330bdbbed",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-30",
+      "verbatim": "skills/task-planner/scripts/check-drift.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-31",
+      "verbatim": "skills/task-planner/scripts/run-selftests.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "884fa0a2c9d4",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-32",
+      "verbatim": "skills/task-planner/scripts/session-catchup.ts",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    }
+  ],
+  "next_step": "▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-read-delegation-20261203"
 }

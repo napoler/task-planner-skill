@@ -2,7 +2,7 @@
 # Progress: task-read-delegation-20261203
 
 - task_id: `task-read-delegation-20261203`
-- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T22:03:50Z
+- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T23:00:46Z
 
 ## Phase 状态
 | id | status | tags |
@@ -14,11 +14,11 @@
 | P5 | complete |  |
 
 ## Goals（证据锚）
-- [goal:G1] Rule 13.1-13.3 已落盘；selftest-read-delegation RD-01/05/12/13 PASS（23/23）
-- [goal:G2] task-dispatch/SKILL.md:51 §子代理路由与模型分级 存在；RD-02/03/04 PASS
-- [goal:G3] 四处旧阈值已改引用；RD-06/07/08 负断言 PASS
-- [goal:G4] 13.5 零命中边界 / 13.7 禁内联脚本锚在位；RD-01 PASS
-- [goal:G5] selftest-read-delegation.sh 23/23 PASS + registry 5/5 + 全量零新增 FAIL
+- [goal:G1] PASS verification.md（VC-1 行：新 selftest 23/23）
+- [goal:G2] PASS findings.md（F1/F2 指针悬空定性）
+- [goal:G3] PASS verification.md（VC-6 行：8 文件改动面）
+- [goal:G4] PASS findings.md（F2 根因链与 13.5/13.7）
+- [goal:G5] PASS lean-refine-report.md（E1/E2/E3）
 
 ## 审计轮次
 | round | verdict | by | C | I | W | at | tags |
@@ -104,6 +104,8 @@
   - 开工前回顾 R2：P5 服务于用户根因纠正的最终正确性——条款自洽优先于赶合并
   - [recheck] P5 复检：13.3 与 13.6 ①-⑥ 口径一致；负断言带上下文；selftest 23/23、registry 5/5、dispatch 31/31
   - [recall-final] 收尾回读：#1→#A14 全部条目已逐条核对，无与目标卡冲突项；遗留仅 master 既有 AC-05 红灯（他任务引入）与 B6/B12 路由缺失（见 Error）
+  - [recall-final] 全量回读完成：requirements R1-R3 → goals G1-G5 → actions A1-A15 逐条核对无冲突；残余项仅 master 既有 AC-05（他任务）
+  - [sp-activate:brainstorming] artifact=docs/superpowers/specs/2026-12-03-read-delegation-threshold-design.md（方案选型：200/300/500/双门，用户裁决 200）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

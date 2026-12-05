@@ -2,7 +2,7 @@
 # Progress: task-wtg-autoprovision-20261204
 
 - task_id: `task-wtg-autoprovision-20261204`
-- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T22:57:07Z
+- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-04T02:51:32Z
 
 ## Phase 状态
 | id | status | tags |
@@ -79,6 +79,7 @@
   - [recall-final:PASS] 回读 user-session-log 全条目与 R1-R4：门主动补全+判定零改动，无偏移
   - [merge] git merge --no-ff wt/task-wtg-autoprovision-20261204 → ffe2f618；worktree remove + branch -d 完成；install.sh 部署五位；verify 41/0
   - [deploy] master 90bf5507 install.sh --no-backup 五位部署，install 内嵌 verify 41 pass/0 fail；五槽×五文件逐位 diff 25/25 identical；独立 verify 曾因本计划 task_plan.md 16min 未回填判 doc-sync STALE，按 [next] 回填后复验
+  - [intent-switch] D类切换：本计划挂起（P1-P4 complete，VC 4pass/1fail，部署终验簿记已合入 aa8699f2）；新任务 task-posttask-cleanup-20261204（任务收尾同步清理机制）；checkpoint=intent-switch-cleanupflow-20261204
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

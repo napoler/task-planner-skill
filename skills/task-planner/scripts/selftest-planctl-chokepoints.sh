@@ -183,9 +183,11 @@ if [ "$T04_GIT_RC" -eq 0 ]; then
   cat "$FIXTURE/t04-cur.out" "$FIXTURE/t04-cur.err" > "$FIXTURE/t04-cur.all"
   cat "$FIXTURE/t04-master.out" "$FIXTURE/t04-master.err" > "$FIXTURE/t04-master.all"
   # I8（A-5）在关键词判非工程面时多打一行 WARN F4 SKIP；除此以外输出必须逐字节一致。
+  # [2026-12-05 task-research-first-20261205] Rule 130 差异面扩展：当前版多 F7= 汇总字段与 SKIP F7 明细行
+  #   （Rule 130.2 增补行为，语义等价演进；滤除后再对账）。
   I8_WARN='[research-gate] WARN F4 SKIP: 关键词判非工程面（未显式声明）'
-  grep -vF "$I8_WARN" "$FIXTURE/t04-cur.all" > "$FIXTURE/t04-cur.filtered" || true
-  grep -vF "$I8_WARN" "$FIXTURE/t04-master.all" > "$FIXTURE/t04-master.filtered" || true
+  grep -vF "$I8_WARN" "$FIXTURE/t04-cur.all" | sed -E '/^\[research-gate\] SKIP F7:/d; s/ F7=[^ ]*$//' > "$FIXTURE/t04-cur.filtered" || true
+  grep -vF "$I8_WARN" "$FIXTURE/t04-master.all" | sed -E '/^\[research-gate\] SKIP F7:/d; s/ F7=[^ ]*$//' > "$FIXTURE/t04-master.filtered" || true
   diff -u "$FIXTURE/t04-master.filtered" "$FIXTURE/t04-cur.filtered" > "$FIXTURE/t04-diff.filtered"
   T04_DIFF_RC=$?
   assert_eq "T04 当前版 vs master 缺省输出（滤除 I8 WARN 后）一致" "$T04_DIFF_RC" 0

@@ -54,7 +54,8 @@ template_text() { # file -> text
   base="$(printf '%s' "$lineage" | grep -oE '"base":"[^"]*"' | head -n1 | cut -d'"' -f4 || true)"
   sv="$(printf '%s' "$lineage" | grep -oE '"spec_version":[0-9]+' | head -n1 | cut -d: -f2 || true)"
   pruned="$(grep -oE '"pruned":\[[^]]*\]' "$jf" | sed 's/^"pruned":\[//;s/\]$//;s/"//g' || true)"
-  printf '%s\n' "$anchors" "template-lineage: level=$lvl parent=$parent base=$base spec_version=$sv pruned=\"$pruned\""
+  texts="$(grep -oE '"text":"[^"]*"' "$jf" 2>/dev/null | sed 's/^"text":"//;s/"$//' || true)"
+  printf '%s\n' "$anchors" "template-lineage: level=$lvl parent=$parent base=$base spec_version=$sv pruned=\"$pruned\"" "$texts"
 }
 
 # [2026-11-25 P5] JSON lineage.pruned 是有意裁剪清单，命中即不算缺失（MD 无此机制保持旧行为）。
@@ -200,6 +201,11 @@ run_checks() {
     # [2026-11-25 task-output-example-contract] Rule 113 输出示例契约（base enforce）。
     check_enforce_token "$base" "$OUTPUT_EXAMPLE_TOKEN" "输出示例契约(Rule 113)" "base:$BASE_REL" || true
     check_output_example_content "$base" "$OUTPUT_EXAMPLE_TOKEN" "base:$BASE_REL" || true
+    # [2026-12-05 task-research-first-20261205] Rule 130.1/130.1a 调研两块+执行载体三要素（base enforce）
+    check_enforce_token "$base" "🔍 本地调研" "调研两块-本地" "base:$BASE_REL" || true
+    check_enforce_token "$base" "🌐 网络调研" "调研两块-网络" "base:$BASE_REL" || true
+    check_enforce_token "$base" "**规格**" "调研三要素-规格" "base:$BASE_REL" || true
+    check_enforce_token "$base" "**执行体**" "调研三要素-执行体" "base:$BASE_REL" || true
   fi
 
   # derived checks
@@ -215,6 +221,11 @@ run_checks() {
       #   豁免档只跳过其他原则，输出示例契约不豁免——先于 continue 检查。
       check_enforce_token "$f" "$OUTPUT_EXAMPLE_TOKEN" "输出示例契约(Rule 113)" "derived:$VARIANT_REL/$b" || true
       check_output_example_content "$f" "$OUTPUT_EXAMPLE_TOKEN" "derived:$VARIANT_REL/$b" || true
+      # [2026-12-05 task-research-first-20261205] Rule 130.1/130.1a 调研两块+三要素（全档必填，置于 exempt continue 之前）
+      check_enforce_token "$f" "🔍 本地调研" "调研两块-本地" "derived:$VARIANT_REL/$b" || true
+      check_enforce_token "$f" "🌐 网络调研" "调研两块-网络" "derived:$VARIANT_REL/$b" || true
+      check_enforce_token "$f" "**规格**" "调研三要素-规格" "derived:$VARIANT_REL/$b" || true
+      check_enforce_token "$f" "**执行体**" "调研三要素-执行体" "derived:$VARIANT_REL/$b" || true
       if is_exempt_variant_name "$b"; then
         continue
       fi
@@ -288,6 +299,12 @@ REG
 ## ✅ Verification Contract
 ## 📊 FMEA 预演
 ## 🔍 证据面清单
+## 🔍 本地调研
+> **规格**：smoke
+> **执行体**：smoke
+## 🌐 网络调研
+> **规格**：smoke
+> **执行体**：smoke
 ## 🛡 防倒退终检
 ## 🧩 输出示例与格式契约
 **完整示例**：
@@ -299,6 +316,12 @@ EOF
   cat > "$tmp/skills/task-planner/templates/variant/ok-type.md" <<'EOF'
 # ok
 <!-- template-lineage: level=derived parent=../task_plan.md base=../task_plan.md spec_version=1 -->
+## 🔍 本地调研
+> **规格**：smoke
+> **执行体**：smoke
+## 🌐 网络调研
+> **规格**：smoke
+> **执行体**：smoke
 ## 🔒 规范基线
 ## 🎯 用户需求原文
 ## 🧮 根源覆盖表
@@ -313,11 +336,23 @@ EOF
   # exempt variants (skipped for other principles, but Rule 113 output-example is mandatory for all)
   cat > "$tmp/skills/task-planner/templates/variant/mini-lite-type.md" <<'EOF'
 # mini-lite exempt
+## 🔍 本地调研
+> **规格**：smoke
+> **执行体**：smoke
+## 🌐 网络调研
+> **规格**：smoke
+> **执行体**：smoke
 ## 🧩 输出示例与格式契约（Rule 113 · 极简档）
 完整示例：`{"title":"示例标题","count":3}`；占位模板：`{"title":"<TITLE>","count":<INT>}`
 EOF
   cat > "$tmp/skills/task-planner/templates/variant/l0-lite-type.md" <<'EOF'
 # l0-lite exempt
+## 🔍 本地调研
+> **规格**：smoke
+> **执行体**：smoke
+## 🌐 网络调研
+> **规格**：smoke
+> **执行体**：smoke
 ## 🧩 输出示例与格式契约（Rule 113 · 极简档）
 完整示例：`{"title":"示例标题","count":3}`；占位模板：`{"title":"<TITLE>","count":<INT>}`
 EOF
@@ -377,6 +412,12 @@ EOF
 ## ✅ Verification Contract
 ## 📊 FMEA 预演
 ## 🔍 证据面清单
+## 🔍 本地调研
+> **规格**：smoke
+> **执行体**：smoke
+## 🌐 网络调研
+> **规格**：smoke
+> **执行体**：smoke
 ## 🛡 防倒退终检
 ## 🧩 输出示例与格式契约
 EOF

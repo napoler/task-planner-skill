@@ -2,7 +2,7 @@
 # Task Plan: task-read-delegation-20261203
 
 - task_id: `task-read-delegation-20261203`
-- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T22:03:50Z
+- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T23:00:46Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,9 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-- scope_boundary: enabled include=skills/task-dispatch/**,skills/plan-cost-guard/**,skills/plan-resume/SKILL.md,skills/task-planner/scripts/selftest-read-delegation.sh,skills/task-planner/scripts/selftest-registry.tsv,plans/task-read-delegation-20261203/** exclude=AGENTS.md,CLAUDE.md,README_zh.md,~/.zcode/**,其他 skills/**
+- scope_boundary: enabled include=skills/task-dispatch/**,skills/plan-cost-guard/**,skills/plan-resume/SKILL.md,skills/task-planner/scripts/selftest-read-delegation.sh,skills/task-planner/scripts/selftest-registry.tsv,plans/task-read-delegation-20261203/**,docs/superpowers/specs/** exclude=AGENTS.md,CLAUDE.md,README_zh.md,~/.zcode/**,其他 skills/**
+> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-read-delegation-20261203
+
 
 ## 🎯 用户需求原文
 - **R1（目标）** 用户原话：我发现当前项目存在问题 比如下面这个明明就是一个文件内容读取竟然连续拆分为多次
@@ -44,7 +46,7 @@ schema_version: 1
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
 | B3 | 终验VC全部通过 | [ ] | 全部VC pass |
-| B4 | 收尾回读对账 | [ ] | 全量回读专档#1→最新 |
+| B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
 | B17 | 口径对齐 | [ ] | [align-final:PASS] |
 | B18 | 垃圾清理（仅Skill说明MD旁注） | [ ] | [cleanup-final:PASS];代码注释不清理 |
@@ -62,11 +64,11 @@ schema_version: 1
 ## Goals（目标单元）
 | id | text | evidence | tags |
 |---|---|---|---|
-| G1 | 主进程禁止直读 >200 行文件正文（无论后续是否改动），必须派子代理只回收结论+锚点（Rule 13.1-13.3） | Rule 13.1-13.3 已落盘；selftest-read-delegation RD-01/05/12/13 PASS（23/23） | deliverable |
-| G2 | 补齐悬空指针：task-dispatch/SKILL.md 真实存在 §子代理路由与模型分级（阈值单一数值源+模型档位+回执形态） | task-dispatch/SKILL.md:51 §子代理路由与模型分级 存在；RD-02/03/04 PASS | deliverable |
-| G3 | 消除 500 行双源（plan-cost-guard 两处 + dispatch-part04 A4 行），统一引 Rule 13.1 | 四处旧阈值已改引用；RD-06/07/08 负断言 PASS | deliverable |
-| G4 | 读取后行为边界（零命中不扩范围）+ 禁一次性内联脚本，纳入 13.5/13.7 | 13.5 零命中边界 / 13.7 禁内联脚本锚在位；RD-01 PASS | deliverable |
-| G5 | 静态锚机器门守护上述全部：防指针再悬空、防旧文案回潮 | selftest-read-delegation.sh 23/23 PASS + registry 5/5 + 全量零新增 FAIL | deliverable |
+| G1 | 主进程禁止直读 >200 行文件正文（无论后续是否改动），必须派子代理只回收结论+锚点（Rule 13.1-13.3） | PASS verification.md（VC-1 行：新 selftest 23/23） | deliverable |
+| G2 | 补齐悬空指针：task-dispatch/SKILL.md 真实存在 §子代理路由与模型分级（阈值单一数值源+模型档位+回执形态） | PASS findings.md（F1/F2 指针悬空定性） | deliverable |
+| G3 | 消除 500 行双源（plan-cost-guard 两处 + dispatch-part04 A4 行），统一引 Rule 13.1 | PASS verification.md（VC-6 行：8 文件改动面） | deliverable |
+| G4 | 读取后行为边界（零命中不扩范围）+ 禁一次性内联脚本，纳入 13.5/13.7 | PASS findings.md（F2 根因链与 13.5/13.7） | deliverable |
+| G5 | 静态锚机器门守护上述全部：防指针再悬空、防旧文案回潮 | PASS lean-refine-report.md（E1/E2/E3） | deliverable |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
@@ -180,10 +182,46 @@ schema_version: 1
 |---|---|---|---|---|---|---|---|---|---|
 | S5 | [P5] 按 CR P1/P2 修复并复验（13.3 口径对齐 13.6 → 放宽 13.6⑤ 标签 → 单一源表述改写 → 负断言加上下文 → 新增 RD-12/13） | 主进程（mini 直做，25.3⑥） | skills/task-dispatch/references/critical-rules-dispatch-part01.md;skills/task-dispatch/SKILL.md | VC-1 | 10min | 2f/8l/10min | 无 | - | pending |
 
+## 🔒 规范基线（Spec-Baseline）
+| spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
+|---|---|---|---|---|---|---|---|---|
+| SRC-1 | AGENTS.md | agents | pending | 23db5f523c97 |  |  |  |  |
+| SRC-2 | CLAUDE.md | agents | pending | 98fa7516b74c |  |  |  |  |
+| SRC-3 | skills/task-planner/scripts/selftest-registry.sh | asset | pending | 7dfd08ff8776 |  |  |  |  |
+| SRC-4 | skills/task-planner/scripts/selftest-registry.tsv | asset | pending | a9dd6f3a261d |  |  |  |  |
+| SRC-5 | .zcode/plan-templates/README.md | template | pending | de0171ab28d0 |  |  |  |  |
+| SRC-6 | .zcode/plan-templates/knowledge-brief.md | template | pending | 86cb6ef74206 |  |  |  |  |
+| SRC-7 | .zcode/plan-templates/rule-clause-cascade-type.md | template | pending | 33b903318d6b |  |  |  |  |
+| SRC-8 | CHANGELOG.md | agents-path | pending | 6551520472a6 |  |  |  |  |
+| SRC-9 | CONTRIBUTING_zh.md | agents-path | pending | 6d2686cbc0e9 |  |  |  |  |
+| SRC-10 | INSTALL_zh.md | agents-path | pending | e82fdcf72ecb |  |  |  |  |
+| SRC-11 | README_zh.md | agents-path | pending | 599db169aeeb |  |  |  |  |
+| SRC-12 | RETRIEVAL_EXCLUDE.md | agents-path | pending | e9692de60e9f |  |  |  |  |
+| SRC-13 | examples/json-template-upgrade/review.md | agents-path | pending | c14e27132eec |  |  |  |  |
+| SRC-14 | plans/INDEX.md | agents-path | pending | 6b4e505aa3f7 |  |  |  |  |
+| SRC-15 | plans/task-read-delegation-20261203/findings.md | agents-path | pending | 2a4206678c62 |  |  |  |  |
+| SRC-16 | plans/task-read-delegation-20261203/knowledge-brief.md | agents-path | pending | c4de348673f0 |  |  |  |  |
+| SRC-17 | plans/task-read-delegation-20261203/notepad-learnings.md | agents-path | pending | 539a29c6f9ae |  |  |  |  |
+| SRC-18 | plans/task-read-delegation-20261203/plan-state.json | agents-path | pending | ea8fecea5729 |  |  |  |  |
+| SRC-19 | plans/task-read-delegation-20261203/task_plan.md | agents-path | pending | 043d5fbb52da |  |  |  |  |
+| SRC-20 | plans/task-read-delegation-20261203/verification.md | agents-path | pending | b32ba53b0ba6 |  |  |  |  |
+| SRC-21 | progress.md | agents-path | pending | 71eed07d13de |  |  |  |  |
+| SRC-22 | skills/authority-ledger/scripts/authorityctl.py | agents-path | pending | 091ceca33e7c |  |  |  |  |
+| SRC-23 | skills/plan-cost-guard/references/billing.md | agents-path | pending | 59677c682062 |  |  |  |  |
+| SRC-24 | skills/task-discipline/references/critical-rules-discipline-part10.md | agents-path | pending | 887507e65c9f |  |  |  |  |
+| SRC-25 | skills/task-planner/config.json | agents-path | pending | 877c0a20b354 |  |  |  |  |
+| SRC-26 | skills/task-planner/install.sh | agents-path | pending | e35ac779d743 |  |  |  |  |
+| SRC-27 | skills/task-planner/lib/verify.sh | agents-path | pending | 1cf2056e15d0 |  |  |  |  |
+| SRC-28 | skills/task-planner/references/critical-rules-part03.md | agents-path | pending | bf662f3ac660 |  |  |  |  |
+| SRC-29 | skills/task-planner/references/critical-rules.md | agents-path | pending | 5da330bdbbed |  |  |  |  |
+| SRC-30 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
+| SRC-31 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
+| SRC-32 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
+
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
-| true | skills/task-dispatch/**, skills/plan-cost-guard/**, skills/plan-resume/SKILL.md, skills/task-planner/scripts/selftest-read-delegation.sh, skills/task-planner/scripts/selftest-registry.tsv, plans/task-read-delegation-20261203/** | AGENTS.md, CLAUDE.md, README_zh.md, ~/.zcode/**, 其他 skills/** | plan+user | 2026-12-02T20:45:57Z |
+| true | skills/task-dispatch/**, skills/plan-cost-guard/**, skills/plan-resume/SKILL.md, skills/task-planner/scripts/selftest-read-delegation.sh, skills/task-planner/scripts/selftest-registry.tsv, plans/task-read-delegation-20261203/**, docs/superpowers/specs/** | AGENTS.md, CLAUDE.md, README_zh.md, ~/.zcode/**, 其他 skills/** | plan+user | 2026-12-02T22:51:03Z |
 
 ## scope_limits 明细（兼容旧表）
 | 类别 | 允许的文件 | 禁止 |
@@ -191,6 +229,9 @@ schema_version: 1
 | 源码/规则载体（本任务唯一写入面） | skills/task-dispatch/references/critical-rules-dispatch-part01.md, skills/task-dispatch/references/critical-rules-dispatch-part04.md, skills/task-dispatch/SKILL.md, skills/plan-cost-guard/references/critical-rules-cost.md, skills/plan-cost-guard/references/cost-control.md, skills/task-planner/scripts/selftest-read-delegation.sh, skills/task-planner/scripts/selftest-registry.tsv | 其他 skills/**, 仓库 AGENTS.md, CLAUDE.md, README_zh.md |
 | 计划目录（全期） | plans/task-read-delegation-20261203/** | 其他 plans/** |
 | 部署位（本任务不写） |  | ~/.zcode/skills/**, ~/.claude/skills/**, ~/.agents/skills/**, ~/.config/opencode/skills/** |
+
+## Next Step
+▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-read-delegation-20261203
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

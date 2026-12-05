@@ -1,0 +1,4 @@
+[
+  {"class": "exploration", "executor": "Explore", "skill": "task-planner", "skill_read_path": "/home/terry/.zcode/worktrees/2baa/task-planner-skill/skills/task-planner/SKILL.md", "first_action": "Read(skill_read_path)", "mode": "headless", "result_ref": "探索结论已入会话（调研机制缺口全貌+落地模式清单）", "status": "done"},
+  {"class": "alignment", "executor": "drift-checker", "skill": "task-planner", "skill_read_path": "/home/terry/.zcode/worktrees/2baa/task-planner-skill/skills/task-planner/SKILL.md", "first_action": "Read(skill_read_path)", "mode": "headless", "result_ref": "plans/task-research-first-20261205/subagent-state/1-drift.md", "status": "done"}
+]

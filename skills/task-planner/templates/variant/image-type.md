@@ -1,5 +1,5 @@
 # Task Plan: [图像生成任务]
-<!-- template-lineage: level=derived parent=../task_plan.md base=../task_plan.md spec_version=1 pruned="用户需求原文,根源覆盖表,不变量声明区,规范基线,进度产出基线,CodeReview配置,双轮质检与同步完整性声明,核心目标达成裁决,执行范围限制,变更标注表,核心问题定义,调研需求与检索计划,证据面清单,CurrentPhase,NextStep,工具选择与编排,防倒退终检,收尾回读梳理记录,收尾对齐与清理,隔离决策,FMEA预演,原生Todo同步,KeyQuestions,DecisionsMade,ErrorsEncountered,Notes,Chain区块交接配置" pruned_reason="variant=领域裁剪全文，裁剪面以本清单显式登记（Rule 34.5 派生登记）" -->
+<!-- template-lineage: level=derived parent=../task_plan.md base=../task_plan.md spec_version=2 pruned="用户需求原文,根源覆盖表,不变量声明区,规范基线,进度产出基线,CodeReview配置,双轮质检与同步完整性声明,核心目标达成裁决,执行范围限制,变更标注表,核心问题定义,调研需求与检索计划,证据面清单,CurrentPhase,NextStep,工具选择与编排,防倒退终检,收尾回读梳理记录,收尾对齐与清理,隔离决策,FMEA预演,原生Todo同步,KeyQuestions,DecisionsMade,ErrorsEncountered,Notes,Chain区块交接配置" pruned_reason="variant=领域裁剪全文，裁剪面以本清单显式登记（Rule 34.5 派生登记）" -->
 <!-- JSON 模板源(task-json-template-20261125)：skills/task-planner/templates/json/image.template.json — 本 MD 为教学/临时视图；权威源=plan-state.json 的 template_doc/template_checks；勾选请用 planctl set --section template_checks ... -->
 <!-- planctl 派生口径(task-planctl-exec-surface-20261122)：本骨架数据经 planctl add/set 写入 plan-state.json 后 render 派生 task_plan.md 视图；直接填写会在首次 render 被覆盖 -->
 <!-- template_type: image -->
@@ -29,6 +29,30 @@
 | VC-5 | 静默纪律：批次执行 0 用户打断（VC-4 冻结与 D6 除外）；子代理进度只落检查点文件不回传过程叙事；批次末单份收尾报告（逐件展示+审查地址清单 tmp/×URL+静默决策清单） | progress.md 打断计数（除登记项=0） | 收尾报告+progress.md |
 | VC-6 | 台账与归档收口：验收件 URL/seed/参数入 output/ 台账；落选/失败件当日判废移入 trash/（Rule 100.6 判废即移，`mv <file> trash/`，禁原地 -failed/-superseded 重命名堆放）+归档登记簿一行（docs/archive/README.md）；A 型件同步 registry/upload-map | 台账行 grep URL+归档登记 | output/*.md+docs/archive/README.md |
 | VC-7 | 多态与状态登记：换装/加装偏离走白名单登记（角色卡服装变体表/道具卡装备变体表+i2i 锚定根图）；状态链字段逐件登记（时段/天气/载具态/穿戴态） | grep 变体登记行+状态链表 | 角色/道具卡+progress.md |
+
+
+## 🔍 本地调研（先查本地 — 已有实现/判例/声明源）
+
+> **规格**：Rule 115（五层通道，失败当轮换层）· Rule 112（检索前读 RETRIEVAL_EXCLUDE.md）· Rule 63（知识缺口先检索）
+> **执行体**：Skill("research-channels")；第 0 步 `bash {{TASK_PLANNER_ROOT}}/scripts/project-inventory.sh --check`；一键四层 `bash {{TASK_PLANNER_ROOT}}/scripts/research-sweep.sh --layers local,history,corpus`（留 META 证据）
+> **产出落点**：findings.md（Rule 19.1）+ research[]（锚 local:/history:/corpus:/path:line）
+
+| 调研点 | 通道层(0索引/1声明源/2历史/3corpus) | 本地锚(path:line/corpus:/history:) | 结论 |
+|---|---|---|---|
+| <na+理由 或 按通道层填写> | | | |
+
+## 🌐 网络调研（先查网上现成方案 — 避免造轮子；不可用时参考等价）
+
+> **规格**：Rule 75.3（现成方案优先）· 75.4（GitHub 优先）· 75.10（降级链）· Rule 130（调研先行与来源等价）
+> **执行体**：Skill("plan-research-router")（Web/GitHub 路由）（降级链以 SOP 为准，禁双源复制）
+> **轮子检查**：候选落 research[]：note 含 [wheel-check] + decision=reuse|adapt|build + source 可解析锚（F7 门校验 enforce）
+> **不可用兜底**：`probe-channel.sh --channel network` 留 UNREACHABLE → 允许参考等价（内仓判例锚 / [unverified-reference] 标注），禁凭无锚记忆断言
+> 档位适配：区块必须存在；行可填 na+理由（l0-lite/mini-lite 极简档）
+
+| 调研点(现成方案候选) | 外部锚(URL/库名/issue) 或 参考声明 | 决策(reuse/adapt/build) | 理由 |
+|---|---|---|---|
+| <na+理由 或 填写> | | | |
+
 
 ## 📐 评级契约（Rule 50）
 

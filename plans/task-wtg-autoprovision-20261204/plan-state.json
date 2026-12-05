@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-03T20:40:09Z",
-  "updated_at": "2026-12-03T22:57:07Z",
+  "updated_at": "2026-12-04T02:51:32Z",
   "requirements": [
     {
       "id": "R1",
@@ -2075,7 +2075,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /home/terry/.zcode/skills/task-planner/scripts/check-spec-baseline.sh --scan /home/terry/.zcode/worktrees/b98a/task-planner-skill/plans/task-wtg-autoprovision-20261204",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B9「Git基线快照（首次写入前）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh snapshot /mnt/data/dev/task-planner-skill/plans/task-wtg-autoprovision-20261204 --repo /mnt/data/dev/task-planner-skill",
   "resources": [
     {
       "id": "RES-1",
@@ -2267,6 +2267,12 @@
       "id": "DEPLOY-FINAL",
       "phase": "P4",
       "text": "[deploy] master 90bf5507 install.sh --no-backup 五位部署，install 内嵌 verify 41 pass/0 fail；五槽×五文件逐位 diff 25/25 identical；独立 verify 曾因本计划 task_plan.md 16min 未回填判 doc-sync STALE，按 [next] 回填后复验",
+      "at": "2026-12-04"
+    },
+    {
+      "id": "ACT-INTSW",
+      "phase": "P4",
+      "text": "[intent-switch] D类切换：本计划挂起（P1-P4 complete，VC 4pass/1fail，部署终验簿记已合入 aa8699f2）；新任务 task-posttask-cleanup-20261204（任务收尾同步清理机制）；checkpoint=intent-switch-cleanupflow-20261204",
       "at": "2026-12-04"
     }
   ],
