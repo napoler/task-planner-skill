@@ -2,7 +2,7 @@
 # Findings: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:33:39Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:55:03Z
 
 ## Requirements
 - 通用条款 Rule 133 起效证明门落地 skills/task-planner/references/critical-rules-part05.md，体例照 Rule 128-131（建制/分条 P0/判据命令/通用面三问/增补记录）
@@ -19,6 +19,7 @@
 | F3 | [research-budget:N/A] 主进程判例取证与体例提取豁免：用户点名判例会话第一手核查属目标卡第 2 项核心动作，单点查询链非泛化调研；豁免标志已落 .research-budget-side，后续大范围调研一律派子代理 | plans/task-effectiveness-gate-20261206/.research-budget-side/35ba622b7a314a8c92262c5081f5d278.exempt:1 |  |
 | F-SPEC-SCAN | [spec-scan] n=33 must=5 ref=28 at=2026-12-05T23:26:03Z | spec-scan |  |
 | F4 | [sp-os-receipt] brainstorming -> design/design-comparison.md（技能到产物收据：方案对比稿 167 行，三方案卡+裁决行+五项待批由 D5 回收） | plans/task-effectiveness-gate-20261206/design/design-comparison.md:1 |  |
+| F5 | [effectiveness:replay] /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh:1; /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-effectiveness.sh:1; 判例形态 FAIL（tmp/effectiveness-gate-fixtures/paper-gate rc=1 六类点名）/ 合规形态 PASS（wired-gate rc=0 锚可解析+强回放命令）；执行体=bash check-effectiveness.sh <fixtures>/paper-gate 或 wired-gate | plans/task-effectiveness-gate-20261206/design/design-comparison.md:33 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -34,6 +35,7 @@
 - [research-budget:N/A] 主进程判例取证与体例提取豁免：用户点名判例会话第一手核查属目标卡第 2 项核心动作，单点查询链非泛化调研；豁免标志已落 .research-budget-side，后续大范围调研一律派子代理 — plans/task-effectiveness-gate-20261206/.research-budget-side/35ba622b7a314a8c92262c5081f5d278.exempt:1
 - [spec-scan] n=33 must=5 ref=28 at=2026-12-05T23:26:03Z — spec-scan
 - [sp-os-receipt] brainstorming -> design/design-comparison.md（技能到产物收据：方案对比稿 167 行，三方案卡+裁决行+五项待批由 D5 回收） — plans/task-effectiveness-gate-20261206/design/design-comparison.md:1
+- [effectiveness:replay] /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh:1; /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-effectiveness.sh:1; 判例形态 FAIL（tmp/effectiveness-gate-fixtures/paper-gate rc=1 六类点名）/ 合规形态 PASS（wired-gate rc=0 锚可解析+强回放命令）；执行体=bash check-effectiveness.sh <fixtures>/paper-gate 或 wired-gate — plans/task-effectiveness-gate-20261206/design/design-comparison.md:33
 
 ## Technical Decisions
 | Decision | Rationale |

@@ -2,12 +2,12 @@
 # Progress: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:33:39Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:55:03Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P2 | pending |  |
+| P2 | in_progress |  |
 | P3 | pending |  |
 | P1 | complete |  |
 
@@ -24,10 +24,11 @@
 
 ## Phase 执行明细
 ### Phase 2: 实施（worktree 隔离）
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T23:34:17Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - [recheck] P2 开工前回顾：S3/S4 子代理已按指针化派发（唯一真源=design/design-comparison.md §0/§3/§4，体例锚=worktree 内 Rule 128-131 与 check-research-footing.sh），禁碰主仓与其他 worktree；S5 等 S4 接口定型后派发
+  - 开工前回顾：P2 服务目标卡第 3 项（条款+门+selftest+examples），S3/S4/S5 子代理产物均主进程 Read/diff 复核；停车场（FAILOPEN 治理）未扩面
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

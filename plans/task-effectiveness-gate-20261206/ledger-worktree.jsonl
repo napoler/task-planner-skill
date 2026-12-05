@@ -1,2 +1,3 @@
 {"ts":"2026-12-05T23:16:14Z","event":"blocked","tool":"Bash","class":"unclassified (fail-closed) /goal","path":"/goal","detail":"tool=Bash","sid":"sess35ba622b7a314a8c92262c5081f5d278"}
 {"ts":"2026-12-05T23:16:14Z","event":"provision_failed","tool":"Bash","class":"unclassified (fail-closed) /goal","path":"/goal","detail":"reason=非 git 目标（无 worktree 可建） tool=Bash","sid":"sess35ba622b7a314a8c92262c5081f5d278"}
+{"ts":"2026-12-05T23:51:39Z","event":"blocked","tool":"Bash","class":"protected path /mnt/data/dev/task-planner-skill/$WT/skills/task-planner/config/gate-schedule.tsv","path":"$WT/skills/task-planner/config/gate-schedule.tsv","detail":"tool=Bash","sid":"sess35ba622b7a314a8c92262c5081f5d278"}

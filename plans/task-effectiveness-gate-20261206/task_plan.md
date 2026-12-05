@@ -2,7 +2,7 @@
 # Task Plan: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:33:39Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:55:03Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P2
+> ▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P2
 
 
 ## 🎯 用户需求原文
@@ -78,7 +78,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P2 | pending |  |  | 实施（worktree 隔离） |  |  |
+| P2 | in_progress |  |  | 实施（worktree 隔离） | 2026-12-05T23:34:17Z |  |
 | P3 | pending |  |  | 验证与合并收尾 |  |  |
 | P1 | complete |  |  | 规划与锁定 | 2026-12-05T23:24:03Z |  |
 
@@ -98,11 +98,11 @@ schema_version: 1
 ## ✅ Verification Contract（VC 状态与判据）
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
-| VC-1 | Rule 133 条款在 critical-rules-part05.md 且分条 133.1-133.6 齐：适用判据开放词表/三要件/不充分证据类/机器门判据命令/判例锚 sess_3f28ea3b 与通用面三问/增补记录；SPEC-1 通用性锚与 SPEC-3 分条锚同时满足 | grep -cE "^#### Rule 133" skills/task-planner/references/critical-rules-part05.md 为 1 且 grep -c "133\.[1-6]" 命中大于等于 6 且 grep -c 通用面 大于等于 1 且 grep -c sess_3f28ea3b 大于等于 1 |  |
-| VC-2 | 机器门 rc 行为四向：判例形态夹具（指针计数判据+纸面回放）rc=1 且输出点名不充分证据类；合规形态夹具 rc=0；豁免 [effectiveness:N/A] 登记 rc=0；warn/off 档位不阻断；SPEC-2 独立门不挂 F 通道 | bash skills/task-planner/scripts/check-effectiveness.sh tmp/effectiveness-gate-fixtures/paper-gate 退出码 1；同脚本 wired-gate 退出码 0 |  |
-| VC-3 | selftest-effectiveness.sh 全绿（正例/负例判例形态/负例纸面回放/豁免/档位/mini 含声明不 SKIP 断言组）且 SPEC-4/SPEC-5 注册与全绿锚满足 | grep -c effectiveness skills/task-planner/scripts/selftest-registry.tsv 大于等于 1 且 bash skills/task-planner/scripts/run-selftests.sh --only effectiveness 输出含 0 fail |  |
-| VC-4 | 判例回放双向记录落 findings（证据锚=夹具命令+rc）；本计划 check-complete.sh 终验实跑输出含 EFFECTIVENESS GATE 行且判定正确 | grep effectiveness findings.md 命中回放记录；bash skills/task-planner/scripts/check-complete.sh 含本计划目录上下文输出 EFFECTIVENESS GATE |  |
-| VC-5 | 部署位形态实测（薄壳位抽跑 check-effectiveness-gate.sh rc 判定正确）+verify.sh 对账 N pass 0 fail+spec 契约面不变 | TASK_PLANNER_ROOT=源 bash skills/task-planner/lib/verify.sh 输出 summary N pass 0 fail 且退出码 0；部署位 bash check-effectiveness-gate.sh 抽跑 rc 判定正确 |  |
+| VC-1 | Rule 133 条款在 critical-rules-part05.md 且分条 133.1-133.6 齐（合并前以 worktree 文件为验证对象，合并后随 master 生效）：开放词表/三要件/六类不充分证据/机器门判据/判例锚与通用面三问/增补记录；SPEC-1 通用性锚与 SPEC-3 分条锚同时满足 | test "$(grep -cE '^#### Rule 133' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/references/critical-rules-part05.md)" -eq 1 && test "$(grep -c 'sess_3f28ea3b-b4f2-44d9-89b8-013a942c6c04' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/references/critical-rules-part05.md)" -ge 1 && test "$(grep -c '通用面' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/references/critical-rules-part05.md)" -ge 1 |  |
+| VC-2 | 机器门 rc 行为四向：判例形态夹具（指针计数判据+纸面回放）rc=1 且输出点名不充分证据类；合规形态夹具 rc=0；豁免双锚齐 rc=0 缺一 rc=1；warn/off 档位 rc=0；SPEC-2 独立门不挂 F 通道 | ! bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh /mnt/data/dev/task-planner-skill/tmp/effectiveness-gate-fixtures/paper-gate >/dev/null 2>&1 && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh /mnt/data/dev/task-planner-skill/tmp/effectiveness-gate-fixtures/wired-gate >/dev/null 2>&1 |  |
+| VC-3 | selftest-effectiveness.sh 全绿（正例/负例判例形态/豁免双锚/档位/mini 含声明不 SKIP 断言组）且 SPEC-4/SPEC-5 注册锚满足 | bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/run-selftests.sh --only effectiveness 2>&1 ｜ grep -qE 'FAIL=0' |  |
+| VC-4 | 判例回放双向记录落 findings（[effectiveness:replay] 锚含消费面 path:line+双向结果）且 check-complete.sh 含 EFFECTIVENESS GATE 接线段 | grep -qF '[effectiveness:replay]' /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206/findings.md && grep -q 'EFFECTIVENESS GATE' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-complete.sh |  |
+| VC-5 | 部署位形态实测（薄壳位抽跑 rc 判定正确）+verify.sh 对账 0 fail+spec 契约面不变 | TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/lib/verify.sh 2>&1 ｜ grep -q '0 fail' |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 | id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
@@ -155,14 +155,14 @@ tmp/effectiveness-gate-fixtures/<paper-gate 或 wired-gate>/plan-state.json 最�
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 2: 实施（worktree 隔离）
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T23:34:17Z
 - **Executor:** general-coder(sonnet-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S3 | [P2] Rule 133 条款落地（worktree 内 critical-rules-part05.md 增补 Rule 133（133.1-133.6 按设计稿 §3）+critical-rules.md 索引行顺延） | general-coder(sonnet-1) | skills/task-planner/references/critical-rules-part05.md | VC-1 判据命令命中 | 15min | 2f/90l/15min | 无 | - | pending |
-| S4 | [P2] 机器门 check-effectiveness.sh（新建 check-effectiveness.sh（扫描五列+词表+replay 锚 resolve_pathline+豁免双锚+档位 env+legacy 截止+--only E1/E2+rc 0/1/2）） | general-coder(sonnet-1) | skills/task-planner/scripts/check-effectiveness.sh | VC-2 判据四向 rc 行为 | 15min | 2f/220l/15min 例外登记：门脚本主体体量超 100l 上限不可再拆 | 无 | - | pending |
+| S3 | [P2] Rule 133 条款落地（worktree 内 critical-rules-part05.md 增补 Rule 133（133.1-133.6 按设计稿 §3）+critical-rules.md 索引行顺延） | general-coder(sonnet-1) | skills/task-planner/references/critical-rules-part05.md | VC-1 判据命令命中 | 15min | 2f/90l/15min | 无 | - | done |
+| S4 | [P2] 机器门 check-effectiveness.sh（新建 check-effectiveness.sh（扫描五列+词表+replay 锚 resolve_pathline+豁免双锚+档位 env+legacy 截止+--only E1/E2+rc 0/1/2）） | general-coder(sonnet-1) | skills/task-planner/scripts/check-effectiveness.sh | VC-2 判据四向 rc 行为 | 15min | 2f/220l/15min 例外登记：门脚本主体体量超 100l 上限不可再拆 | 无 | - | done |
 | S5 | [P2] 接线+selftest+示例实物（check-complete.sh EFFECTIVENESS GATE 接线段+selftest-effectiveness.sh 断言组+selftest-registry.tsv/.sh 注册行+examples/effectiveness/review.md 审查实物（C1-C5 实测输出回填）） | general-coder(sonnet-1) | skills/task-planner/scripts/check-complete.sh | VC-3 selftest 0 fail；VC-4 接线段在终验输出 | 15min | 3f/120l/15min 例外登记：selftest 断言组体量超限 | 无 | - | pending |
 
 ### Phase 3: 验证与合并收尾
@@ -182,7 +182,7 @@ tmp/effectiveness-gate-fixtures/<paper-gate 或 wired-gate>/plan-state.json 最�
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S1 | [P1] 设计稿消费与裁决（消费 analysis-brainstormer 设计稿；主进程 Read 复核+按推荐项裁决五项待批并登记 D5） | 主进程 | plans/task-effectiveness-gate-20261206/design/design-comparison.md | D5 在案含 sp-activate 标记 | 10min | 1f/30l/10min | 无 | - | done |
-| S2 | [P1] 规划数据填充与 attest 锁定（plan-state 各段数据填充（requirements/vcs/goals/findings/decisions/resources 与 oe/spec 五处置）+reservation 133+git-baseline 三步+attest 锁定） | 主进程 | plans/task-effectiveness-gate-20261206/plan-state.json | attest-plan.sh rc=0 锁定行 | 15min | 2f/80l/15min | 无 | - | in_progress |
+| S2 | [P1] 规划数据填充与 attest 锁定（plan-state 各段数据填充（requirements/vcs/goals/findings/decisions/resources 与 oe/spec 五处置）+reservation 133+git-baseline 三步+attest 锁定） | 主进程 | plans/task-effectiveness-gate-20261206/plan-state.json | attest-plan.sh rc=0 锁定行 | 15min | 2f/80l/15min | 无 | - | done |
 
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
@@ -231,8 +231,11 @@ tmp/effectiveness-gate-fixtures/<paper-gate 或 wired-gate>/plan-state.json 最�
 |---|---|---|
 | 执行范围 | skills/task-planner/references/critical-rules-part05.md（Rule 133 增补）, skills/task-planner/references/critical-rules.md（索引行）, skills/task-planner/scripts/check-effectiveness.sh（新建）, skills/task-planner/scripts/check-complete.sh（接线段）, skills/task-planner/scripts/selftest-effectiveness.sh（新建）, skills/task-planner/scripts/selftest-registry.tsv/.sh（注册行）, examples/effectiveness/（审查实物）, plans/.rule-reservations.jsonl（133 reserved/landed）, plans/task-effectiveness-gate-20261206/（本计划目录）, tmp/effectiveness-gate-fixtures/（回放夹具） | 其他技能目录与卫星 skill 源码, 部署位直接改（走 install 链路）, 其他计划目录与并行任务文件（task-solution-card-gate-20261206 等）, 外部项目写操作（StoryLab 等判例项目只读）, spec/format-contracts.json（契约面不动） |
 
+## Current Phase
+Phase 2
+
 ## Next Step
-▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P2
+▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P2
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

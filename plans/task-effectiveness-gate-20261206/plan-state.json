@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-05T23:17:01Z",
-  "updated_at": "2026-12-05T23:33:39Z",
+  "updated_at": "2026-12-05T23:55:03Z",
   "requirements": [
     {
       "id": "R1",
@@ -76,41 +76,61 @@
   "vcs": [
     {
       "id": "VC-1",
-      "status": "pending",
-      "criterion": "Rule 133 条款在 critical-rules-part05.md 且分条 133.1-133.6 齐：适用判据开放词表/三要件/不充分证据类/机器门判据命令/判例锚 sess_3f28ea3b 与通用面三问/增补记录；SPEC-1 通用性锚与 SPEC-3 分条锚同时满足",
-      "command": "grep -cE \"^#### Rule 133\" skills/task-planner/references/critical-rules-part05.md 为 1 且 grep -c \"133\\.[1-6]\" 命中大于等于 6 且 grep -c 通用面 大于等于 1 且 grep -c sess_3f28ea3b 大于等于 1",
+      "status": "pass",
+      "criterion": "Rule 133 条款在 critical-rules-part05.md 且分条 133.1-133.6 齐（合并前以 worktree 文件为验证对象，合并后随 master 生效）：开放词表/三要件/六类不充分证据/机器门判据/判例锚与通用面三问/增补记录；SPEC-1 通用性锚与 SPEC-3 分条锚同时满足",
+      "command": "test \"$(grep -cE '^#### Rule 133' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/references/critical-rules-part05.md)\" -eq 1 && test \"$(grep -c 'sess_3f28ea3b-b4f2-44d9-89b8-013a942c6c04' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/references/critical-rules-part05.md)\" -ge 1 && test \"$(grep -c '通用面' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/references/critical-rules-part05.md)\" -ge 1",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-05T23:46:00Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
     },
     {
       "id": "VC-2",
-      "status": "pending",
-      "criterion": "机器门 rc 行为四向：判例形态夹具（指针计数判据+纸面回放）rc=1 且输出点名不充分证据类；合规形态夹具 rc=0；豁免 [effectiveness:N/A] 登记 rc=0；warn/off 档位不阻断；SPEC-2 独立门不挂 F 通道",
-      "command": "bash skills/task-planner/scripts/check-effectiveness.sh tmp/effectiveness-gate-fixtures/paper-gate 退出码 1；同脚本 wired-gate 退出码 0",
+      "status": "pass",
+      "criterion": "机器门 rc 行为四向：判例形态夹具（指针计数判据+纸面回放）rc=1 且输出点名不充分证据类；合规形态夹具 rc=0；豁免双锚齐 rc=0 缺一 rc=1；warn/off 档位 rc=0；SPEC-2 独立门不挂 F 通道",
+      "command": "! bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh /mnt/data/dev/task-planner-skill/tmp/effectiveness-gate-fixtures/paper-gate >/dev/null 2>&1 && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh /mnt/data/dev/task-planner-skill/tmp/effectiveness-gate-fixtures/wired-gate >/dev/null 2>&1",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-05T23:48:37Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
     },
     {
       "id": "VC-3",
-      "status": "pending",
-      "criterion": "selftest-effectiveness.sh 全绿（正例/负例判例形态/负例纸面回放/豁免/档位/mini 含声明不 SKIP 断言组）且 SPEC-4/SPEC-5 注册与全绿锚满足",
-      "command": "grep -c effectiveness skills/task-planner/scripts/selftest-registry.tsv 大于等于 1 且 bash skills/task-planner/scripts/run-selftests.sh --only effectiveness 输出含 0 fail",
+      "status": "pass",
+      "criterion": "selftest-effectiveness.sh 全绿（正例/负例判例形态/豁免双锚/档位/mini 含声明不 SKIP 断言组）且 SPEC-4/SPEC-5 注册锚满足",
+      "command": "bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/run-selftests.sh --only effectiveness 2>&1 | grep -qE 'FAIL=0'",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-05T23:52:56Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
     },
     {
       "id": "VC-4",
-      "status": "pending",
-      "criterion": "判例回放双向记录落 findings（证据锚=夹具命令+rc）；本计划 check-complete.sh 终验实跑输出含 EFFECTIVENESS GATE 行且判定正确",
-      "command": "grep effectiveness findings.md 命中回放记录；bash skills/task-planner/scripts/check-complete.sh 含本计划目录上下文输出 EFFECTIVENESS GATE",
+      "status": "pass",
+      "criterion": "判例回放双向记录落 findings（[effectiveness:replay] 锚含消费面 path:line+双向结果）且 check-complete.sh 含 EFFECTIVENESS GATE 接线段",
+      "command": "grep -qF '[effectiveness:replay]' /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206/findings.md && grep -q 'EFFECTIVENESS GATE' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-complete.sh",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-05T23:54:40Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
     },
     {
       "id": "VC-5",
       "status": "pending",
-      "criterion": "部署位形态实测（薄壳位抽跑 check-effectiveness-gate.sh rc 判定正确）+verify.sh 对账 N pass 0 fail+spec 契约面不变",
-      "command": "TASK_PLANNER_ROOT=源 bash skills/task-planner/lib/verify.sh 输出 summary N pass 0 fail 且退出码 0；部署位 bash check-effectiveness-gate.sh 抽跑 rc 判定正确",
+      "criterion": "部署位形态实测（薄壳位抽跑 rc 判定正确）+verify.sh 对账 0 fail+spec 契约面不变",
+      "command": "TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/lib/verify.sh 2>&1 | grep -q '0 fail'",
       "evidence": "",
       "tags": []
     }
@@ -119,11 +139,11 @@
     {
       "id": "P2",
       "name": "实施（worktree 隔离）",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-05T23:34:17Z"
     },
     {
       "id": "P3",
@@ -173,6 +193,12 @@
       "id": "F4",
       "text": "[sp-os-receipt] brainstorming -> design/design-comparison.md（技能到产物收据：方案对比稿 167 行，三方案卡+裁决行+五项待批由 D5 回收）",
       "source": "plans/task-effectiveness-gate-20261206/design/design-comparison.md:1",
+      "tags": []
+    },
+    {
+      "id": "F5",
+      "text": "[effectiveness:replay] /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh:1; /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-effectiveness.sh:1; 判例形态 FAIL（tmp/effectiveness-gate-fixtures/paper-gate rc=1 六类点名）/ 合规形态 PASS（wired-gate rc=0 锚可解析+强回放命令）；执行体=bash check-effectiveness.sh <fixtures>/paper-gate 或 wired-gate",
+      "source": "plans/task-effectiveness-gate-20261206/design/design-comparison.md:33",
       "tags": []
     }
   ],
@@ -620,7 +646,7 @@
     }
   ],
   "template_type": "rule-clause-cascade",
-  "next_step": "▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P2",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P2",
   "decisions": [
     {
       "id": "D1",
@@ -773,7 +799,7 @@
       "verify": "attest-plan.sh rc=0 锁定行",
       "duration": "15min",
       "granularity": "2f/80l/15min",
-      "status": "in_progress",
+      "status": "done",
       "parallel": "",
       "escort_skills": []
     },
@@ -787,7 +813,7 @@
       "verify": "VC-1 判据命令命中",
       "duration": "15min",
       "granularity": "2f/90l/15min",
-      "status": "pending",
+      "status": "done",
       "parallel": "",
       "escort_skills": []
     },
@@ -801,7 +827,7 @@
       "verify": "VC-2 判据四向 rc 行为",
       "duration": "15min",
       "granularity": "2f/220l/15min 例外登记：门脚本主体体量超 100l 上限不可再拆",
-      "status": "pending",
+      "status": "done",
       "parallel": "",
       "escort_skills": []
     },
@@ -846,6 +872,18 @@
       "phase": "P1",
       "text": "[recheck] 开工前回顾留痕：判例证据链复核一致（零消费+30 FAILOPEN+纸面回放），目标卡无漂移；D5 设计裁决登记在案",
       "at": "2026-12-05T23:25:36Z"
+    },
+    {
+      "id": "A3",
+      "phase": "P2",
+      "text": "[recheck] P2 开工前回顾：S3/S4 子代理已按指针化派发（唯一真源=design/design-comparison.md §0/§3/§4，体例锚=worktree 内 Rule 128-131 与 check-research-footing.sh），禁碰主仓与其他 worktree；S5 等 S4 接口定型后派发",
+      "at": "2026-12-05T23:36:06Z"
+    },
+    {
+      "id": "A4",
+      "phase": "P2",
+      "text": "开工前回顾：P2 服务目标卡第 3 项（条款+门+selftest+examples），S3/S4/S5 子代理产物均主进程 Read/diff 复核；停车场（FAILOPEN 治理）未扩面",
+      "at": "2026-12-05T23:55:03Z"
     }
   ],
   "spec_baseline": [

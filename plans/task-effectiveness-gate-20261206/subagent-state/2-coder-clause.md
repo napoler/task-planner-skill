@@ -1,0 +1,23 @@
+# 2-coder-clause 回执（S3 Rule 133 条款落地）
+
+- **status**：DONE（仅条款；未 commit，交主进程统一提交）
+- **acceptance**：PASS —— 8 项自检全部实跑且符合预期；设计稿 §0-B/§3/§5 逐分条落地，无占位符，Rule 128-131 零改动，未碰 spec/format-contracts.json、主仓、其他 worktree、部署位。
+- **files**：
+  - `/mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/references/critical-rules-part05.md`：+11 / -0（Rule 131 之后追加 Rule 133：标题治理目标 + 建制 + 133.1-133.6，每分条 What/Why + 判据命令）
+  - `/mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/references/critical-rules.md`：+1 / -0（Rules 索引表末条 131 之后追加 Rule 133 行，未加 132 行/注释）
+  - 回执自身：`.../plans/task-effectiveness-gate-20261206/subagent-state/2-coder-clause.md`（新增）
+- **evidence**（命令在 worktree 根实跑，输出原样粘贴）：
+  - `grep -cE '^#### Rule 133' skills/task-planner/references/critical-rules-part05.md` → `1`
+  - `grep -c '133\.[1-6]' skills/task-planner/references/critical-rules-part05.md` → `6`
+  - `grep -c 'sess_3f28ea3b-b4f2-44d9-89b8-013a942c6c04' skills/task-planner/references/critical-rules-part05.md` → `2`
+  - `grep -c '通用面' skills/task-planner/references/critical-rules-part05.md` → `11`
+  - `grep -c '^- Rule 133' skills/task-planner/references/critical-rules.md` → `1`
+  - `awk 'NR>=260' skills/task-planner/references/critical-rules-part05.md | grep -cE '待补充|待定|TBD|示例略'` → `0`（全文件计数=1，命中在既有 line 144 Rule 122.2 的禁词举例，非本次追加）
+  - `awk 'NR>=260' .../critical-rules-part05.md | grep -cE 'python3 -c|node -e'` → `0`；`awk 'NR>=64' .../critical-rules.md | grep -cE 'python3 -c|node -e'` → `0`
+  - `grep -cE '^#### Rule 12[89]|^#### Rule 13[01] ' skills/task-planner/references/critical-rules-part05.md` → `4`（128/129/130/131 标题仍在）
+  - `git diff --stat` → `2 files changed, 12 insertions(+)`；`git diff --unified=0` 仅有 `@@ -259,0 +260,11 @@` 与 `@@ -63,0 +64 @@` 两个纯新增 hunk，零删除行
+  - `git diff --check` → `diff-check rc=0`；`git status --short` → ` M skills/task-planner/references/critical-rules-part05.md` / ` M skills/task-planner/references/critical-rules.md`
+- **checkpoint**：worktree 内两处纯追加已落盘；未 commit、未 merge、未删除任何行；主仓与其他 worktree 未写。
+- **findings_written**：无额外报告文件（按契约只回执本文件 + 回信）； clause 内已写入设计 §5 互认边界口径（113/115/132/nonvacuous/84.x/131，明确不挂 F8 通道）与 §6 通用面三问；部署位形态实测被标为「实现期 VC」，未声称已实测。
+- **blockers**：无。范围说明（非阻塞）：`check-effectiveness.sh` / `selftest-effectiveness.sh` 尚未落地，条款内 `run-selftests.sh --only effectiveness` 是后续实现期的判据命令，本 S3 仅条款交付，未伪造其运行结果；Rule 132 由并行任务预留，索引未加 132 行。
+- **confidence**：高（条款范围）；文件级证据逐条实跑，无未验证断言。

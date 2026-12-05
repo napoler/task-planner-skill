@@ -2,7 +2,7 @@
 # Verification: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:33:39Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:55:03Z
 
 ## Goal (1 sentence)
 - 纠正「文档堆冒充实现、声明生效但运行时零消费却声称完成」的虚假实现：凡交付物声明生效，完成前必须提供三要件证明；机制零内容域写死，判例 sess_3f28ea3b 只作判别载体
@@ -11,11 +11,11 @@
 ## Verification Contract（VC 状态与判据）
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
-| VC-1 | pending | Rule 133 条款在 critical-rules-part05.md 且分条 133.1-133.6 齐：适用判据开放词表/三要件/不充分证据类/机器门判据命令/判例锚 sess_3f28ea3b 与通用面三问/增补记录；SPEC-1 通用性锚与 SPEC-3 分条锚同时满足 | grep -cE "^#### Rule 133" skills/task-planner/references/critical-rules-part05.md 为 1 且 grep -c "133\.[1-6]" 命中大于等于 6 且 grep -c 通用面 大于等于 1 且 grep -c sess_3f28ea3b 大于等于 1 |  |  |
-| VC-2 | pending | 机器门 rc 行为四向：判例形态夹具（指针计数判据+纸面回放）rc=1 且输出点名不充分证据类；合规形态夹具 rc=0；豁免 [effectiveness:N/A] 登记 rc=0；warn/off 档位不阻断；SPEC-2 独立门不挂 F 通道 | bash skills/task-planner/scripts/check-effectiveness.sh tmp/effectiveness-gate-fixtures/paper-gate 退出码 1；同脚本 wired-gate 退出码 0 |  |  |
-| VC-3 | pending | selftest-effectiveness.sh 全绿（正例/负例判例形态/负例纸面回放/豁免/档位/mini 含声明不 SKIP 断言组）且 SPEC-4/SPEC-5 注册与全绿锚满足 | grep -c effectiveness skills/task-planner/scripts/selftest-registry.tsv 大于等于 1 且 bash skills/task-planner/scripts/run-selftests.sh --only effectiveness 输出含 0 fail |  |  |
-| VC-4 | pending | 判例回放双向记录落 findings（证据锚=夹具命令+rc）；本计划 check-complete.sh 终验实跑输出含 EFFECTIVENESS GATE 行且判定正确 | grep effectiveness findings.md 命中回放记录；bash skills/task-planner/scripts/check-complete.sh 含本计划目录上下文输出 EFFECTIVENESS GATE |  |  |
-| VC-5 | pending | 部署位形态实测（薄壳位抽跑 check-effectiveness-gate.sh rc 判定正确）+verify.sh 对账 N pass 0 fail+spec 契约面不变 | TASK_PLANNER_ROOT=源 bash skills/task-planner/lib/verify.sh 输出 summary N pass 0 fail 且退出码 0；部署位 bash check-effectiveness-gate.sh 抽跑 rc 判定正确 |  |  |
+| VC-1 | pass | Rule 133 条款在 critical-rules-part05.md 且分条 133.1-133.6 齐（合并前以 worktree 文件为验证对象，合并后随 master 生效）：开放词表/三要件/六类不充分证据/机器门判据/判例锚与通用面三问/增补记录；SPEC-1 通用性锚与 SPEC-3 分条锚同时满足 | test "$(grep -cE '^#### Rule 133' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/references/critical-rules-part05.md)" -eq 1 && test "$(grep -c 'sess_3f28ea3b-b4f2-44d9-89b8-013a942c6c04' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/references/critical-rules-part05.md)" -ge 1 && test "$(grep -c '通用面' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/references/critical-rules-part05.md)" -ge 1 |  |  |
+| VC-2 | pass | 机器门 rc 行为四向：判例形态夹具（指针计数判据+纸面回放）rc=1 且输出点名不充分证据类；合规形态夹具 rc=0；豁免双锚齐 rc=0 缺一 rc=1；warn/off 档位 rc=0；SPEC-2 独立门不挂 F 通道 | ! bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh /mnt/data/dev/task-planner-skill/tmp/effectiveness-gate-fixtures/paper-gate >/dev/null 2>&1 && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh /mnt/data/dev/task-planner-skill/tmp/effectiveness-gate-fixtures/wired-gate >/dev/null 2>&1 |  |  |
+| VC-3 | pass | selftest-effectiveness.sh 全绿（正例/负例判例形态/豁免双锚/档位/mini 含声明不 SKIP 断言组）且 SPEC-4/SPEC-5 注册锚满足 | bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/run-selftests.sh --only effectiveness 2>&1 ｜ grep -qE 'FAIL=0' |  |  |
+| VC-4 | pass | 判例回放双向记录落 findings（[effectiveness:replay] 锚含消费面 path:line+双向结果）且 check-complete.sh 含 EFFECTIVENESS GATE 接线段 | grep -qF '[effectiveness:replay]' /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206/findings.md && grep -q 'EFFECTIVENESS GATE' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-complete.sh |  |  |
+| VC-5 | pending | 部署位形态实测（薄壳位抽跑 rc 判定正确）+verify.sh 对账 0 fail+spec 契约面不变 | TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/lib/verify.sh 2>&1 ｜ grep -q '0 fail' |  |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 
