@@ -1,0 +1,52 @@
+<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->
+# Verification: task-effectiveness-gate-20261206
+
+- task_id: `task-effectiveness-gate-20261206`
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:25:36Z
+
+## Goal (1 sentence)
+- 纠正「文档堆冒充实现、声明生效但运行时零消费却声称完成」的虚假实现：凡交付物声明生效，完成前必须提供三要件证明；机制零内容域写死，判例 sess_3f28ea3b 只作判别载体
+
+---
+## Verification Contract（VC 状态与判据）
+| id | status | criterion | command | evidence | tags |
+|---|---|---|---|---|---|
+| VC-1 | pending | Rule 133 条款在 critical-rules-part05.md 且分条 133.1-133.6 齐：适用判据开放词表/三要件/不充分证据类/机器门判据命令/判例锚 sess_3f28ea3b 与通用面三问/增补记录 | grep -cE "^#### Rule 133" skills/task-planner/references/critical-rules-part05.md 为 1 且 grep -c "133\.[1-6]" 命中大于等于 6 且 grep -c sess_3f28ea3b 命中大于等于 1 |  |  |
+| VC-2 | pending | 机器门 rc 行为四向：判例形态夹具（指针计数判据+纸面回放）rc=1 且输出点名不充分证据类；合规形态夹具（可执行入口+双向回放命令+声明源绑定）rc=0；豁免 [effectiveness:N/A] 登记 rc=0；warn/off 档位不阻断 | bash skills/task-planner/scripts/check-effectiveness-gate.sh tmp/effectiveness-gate-fixtures/paper-gate 退出码 1；同脚本 tmp/effectiveness-gate-fixtures/wired-gate 退出码 0 |  |  |
+| VC-3 | pending | selftest-effectiveness-gate-133.sh 全绿（正例/负例判例形态/负例纸面回放/豁免/档位/mini SKIP 断言组）且存量相关组无新增 fail | bash skills/task-planner/scripts/run-selftests.sh --only effectiveness-gate 输出含 0 fail |  |  |
+| VC-4 | pending | 判例回放双向记录落 findings（证据锚=夹具命令+rc）；本计划 check-complete.sh 终验实跑输出含 EFFECTIVENESS GATE 行且判定正确 | grep effectiveness findings.md 命中回放记录；bash skills/task-planner/scripts/check-complete.sh 含本计划目录上下文输出 EFFECTIVENESS GATE |  |  |
+| VC-5 | pending | 部署位形态实测（薄壳位抽跑 check-effectiveness-gate.sh rc 判定正确）+verify.sh 对账 N pass 0 fail+spec 契约面不变 | TASK_PLANNER_ROOT=源 bash skills/task-planner/lib/verify.sh 输出 summary N pass 0 fail 且退出码 0；部署位 bash check-effectiveness-gate.sh 抽跑 rc 判定正确 |  |  |
+
+> **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
+
+**本计划已登记输出示例**：OE-1（Rule 133 条款（critical-rules-part05.md 增补） / markdown 条款（体例照 Rule 128-131） → VC-1）, OE-2（机器门输出（check-effectiveness-gate.sh stdout） / 行式门输出+退出码 → VC-2）, OE-3（判例回放夹具（tmp/effectiveness-gate-fixtures/） / 最小 plan-state.json 夹具目录 → VC-4）
+
+## Phase Gates
+| Goal | Depends on | Done when | Checks | Status |
+|---|---|---|---|---|
+| （本任务暂无Phase Gates 记录） |  |  |  |  |
+
+## 📚 必要知识储备符合性核验（终验项）
+| 必读知识源 | 核验方式(交付物对照点) | 结论(符合/偏离+说明) |
+|---|---|---|
+| （本任务暂无知识符合性记录） |  |  |
+
+## 委派统计复验（Rule 25.4）
+- （本任务暂无委派复验记录）
+
+## 质量门控统计（Rule 26）
+- （本任务暂无质量门控记录）
+
+## Goal Gate (终验，所有 phase complete 后执行)
+- （本任务暂无Goal Gate 记录）
+
+---
+## 交叉验证记录（Rule 108）
+| 验证对象 | 机械面路径（命令+结果） | 语义面路径（复检体+结论） | 判定（一致/分歧→108.4 处置） |
+|---|---|---|---|
+| （本任务暂无交叉验证记录） |  |  |  |
+
+## 5-Question Reboot Check
+| # | Question | Answer (fill on resume) |
+|---|---|---|
+| （本任务暂无5Q 记录） |  |  |

@@ -1,0 +1,836 @@
+{
+  "schema_version": 1,
+  "task_id": "task-effectiveness-gate-20261206",
+  "plan_tier": "standard",
+  "execution_lane": "L2",
+  "created_at": "2026-12-05T23:17:01Z",
+  "updated_at": "2026-12-05T23:25:36Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "通用条款 Rule 133 起效证明门落地 skills/task-planner/references/critical-rules-part05.md，体例照 Rule 128-131（建制/分条 P0/判据命令/通用面三问/增补记录）",
+      "type": "手段",
+      "vc": [
+        "VC-1"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R2",
+      "text": "机器门 scripts/check-effectiveness-gate.sh：扫描 plan-state 声明生效面，三要件判据（运行时消费链+双向机器回放+声明源绑定触发点）+不充分证据类检测（指针计数/文档结构完备/纸面推演/无破坏即生效 显式 FAIL）+生效声明开放词表（默认+项目侧可扩展）+豁免通道（findings 登记 [effectiveness:N/A] 对齐 Rule 131.3 双锚）+档位 env TASK_PLANNER_EFFECTIVENESS_ENFORCE 默认 enforce",
+      "type": "手段",
+      "vc": [
+        "VC-2"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R3",
+      "text": "check-complete.sh 接线段 EFFECTIVENESS GATE：插既有门控段后尾部 exit 汇合点前，体例照 RESEARCH-BUDGET RECEIPT GATE 段；SKIP 政策=mini/l0 档仅当无机制交付声明时整门 SKIP，含生效声明词命中者不 SKIP（防降档绕过）；存量计划 created_at 早于 2026-12-06 不追溯",
+      "type": "手段",
+      "vc": [
+        "VC-2",
+        "VC-4"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R4",
+      "text": "selftest scripts/selftest-effectiveness-gate-133.sh：正例三要件齐/负例判例形态/负例纸面回放/豁免通道/档位/mini SKIP 断言组",
+      "type": "手段",
+      "vc": [
+        "VC-3"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R5",
+      "text": "判例回放与部署位实测：tmp/ 夹具判例形态 rc=1+合规形态 rc=0 双向回放记录落 findings；部署位薄壳抽跑+verify.sh 对账",
+      "type": "目标",
+      "vc": [
+        "VC-4",
+        "VC-5"
+      ],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Rule 133 起效证明门通用机制落地",
+      "text": "纠正「文档堆冒充实现、声明生效但运行时零消费却声称完成」的虚假实现：凡交付物声明生效，完成前必须提供三要件证明；机制零内容域写死，判例 sess_3f28ea3b 只作判别载体",
+      "verify": "check-effectiveness-gate.sh 对判例形态夹具 rc=1 且对合规夹具 rc=0；selftest N pass 0 fail；verify.sh 对账 N pass 0 fail",
+      "s_units": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5",
+        "S6"
+      ],
+      "status": "pending",
+      "tags": [],
+      "evidence": ""
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC-1",
+      "status": "pending",
+      "criterion": "Rule 133 条款在 critical-rules-part05.md 且分条 133.1-133.6 齐：适用判据开放词表/三要件/不充分证据类/机器门判据命令/判例锚 sess_3f28ea3b 与通用面三问/增补记录",
+      "command": "grep -cE \"^#### Rule 133\" skills/task-planner/references/critical-rules-part05.md 为 1 且 grep -c \"133\\.[1-6]\" 命中大于等于 6 且 grep -c sess_3f28ea3b 命中大于等于 1",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-2",
+      "status": "pending",
+      "criterion": "机器门 rc 行为四向：判例形态夹具（指针计数判据+纸面回放）rc=1 且输出点名不充分证据类；合规形态夹具（可执行入口+双向回放命令+声明源绑定）rc=0；豁免 [effectiveness:N/A] 登记 rc=0；warn/off 档位不阻断",
+      "command": "bash skills/task-planner/scripts/check-effectiveness-gate.sh tmp/effectiveness-gate-fixtures/paper-gate 退出码 1；同脚本 tmp/effectiveness-gate-fixtures/wired-gate 退出码 0",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-3",
+      "status": "pending",
+      "criterion": "selftest-effectiveness-gate-133.sh 全绿（正例/负例判例形态/负例纸面回放/豁免/档位/mini SKIP 断言组）且存量相关组无新增 fail",
+      "command": "bash skills/task-planner/scripts/run-selftests.sh --only effectiveness-gate 输出含 0 fail",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-4",
+      "status": "pending",
+      "criterion": "判例回放双向记录落 findings（证据锚=夹具命令+rc）；本计划 check-complete.sh 终验实跑输出含 EFFECTIVENESS GATE 行且判定正确",
+      "command": "grep effectiveness findings.md 命中回放记录；bash skills/task-planner/scripts/check-complete.sh 含本计划目录上下文输出 EFFECTIVENESS GATE",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-5",
+      "status": "pending",
+      "criterion": "部署位形态实测（薄壳位抽跑 check-effectiveness-gate.sh rc 判定正确）+verify.sh 对账 N pass 0 fail+spec 契约面不变",
+      "command": "TASK_PLANNER_ROOT=源 bash skills/task-planner/lib/verify.sh 输出 summary N pass 0 fail 且退出码 0；部署位 bash check-effectiveness-gate.sh 抽跑 rc 判定正确",
+      "evidence": "",
+      "tags": []
+    }
+  ],
+  "phases": [
+    {
+      "id": "P2",
+      "name": "实施（worktree 隔离）",
+      "status": "pending",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P3",
+      "name": "验证与合并收尾",
+      "status": "pending",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P1",
+      "name": "规划与锁定",
+      "status": "in_progress",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-05T23:24:03Z"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "text": "[rootcause-followup:PASS] 判例根因链（5 Whys 到主断点）：表因=文档堆声称完成；直接根因=VC 判据全存在性范式（VC-2 指针计数/结构完备/VC-5 无破坏/VC-4 纸面回放，无一验证运行时消费）；深层=验收范式把机制交付等价为机制文档存在；主断点=完成判定缺「起效证明」要件；放大器=完成门 fail-open 兜底 28 次放行（独立缺陷面见 F2）。修法=Rule 133 三要件+不充分证据类显式清单+机器门 check-effectiveness-gate.sh",
+      "source": "/home/terry/.zcode/worktrees/c3d4/StoryLab/plans/task-basic-logic-gate-001/verification.md:17",
+      "tags": []
+    },
+    {
+      "id": "F2",
+      "text": "[parking-lot] FAILOPEN 治理：判例完成门 R-COVERAGE/REPORT-LINT 连续 28 次 fail-open 放行（delivery-summary.md 缺失走 F1 兜底），属完成门豁免策略独立缺陷面，本任务不做（R2 纪律），留作后续任务取用",
+      "source": "/home/terry/.zcode/worktrees/c3d4/StoryLab/plans/task-basic-logic-gate-001/gate-waivers.jsonl:1",
+      "tags": []
+    },
+    {
+      "id": "F3",
+      "text": "[research-budget:N/A] 主进程判例取证与体例提取豁免：用户点名判例会话第一手核查属目标卡第 2 项核心动作，单点查询链非泛化调研；豁免标志已落 .research-budget-side，后续大范围调研一律派子代理",
+      "source": "plans/task-effectiveness-gate-20261206/.research-budget-side/35ba622b7a314a8c92262c5081f5d278.exempt:1",
+      "tags": []
+    }
+  ],
+  "audits": [],
+  "delegations": [],
+  "tags": [],
+  "template_ref": "skills/task-planner/templates/json/rule-clause-cascade.template.json",
+  "template_doc": {
+    "schema_version": 1,
+    "meta": {
+      "template_type": "rule-clause-cascade",
+      "name": "规则/条款级联修订（本仓项目适配）",
+      "summary": "JSON 模板源(task-json-template-20261125)：skills/task-planner/templates/json/rule-cl",
+      "scenarios": [
+        "规则增款",
+        "条款修订",
+        "纪律域级联同步",
+        "Rule 编号增补/子条插段",
+        "卫星路由与计数联动"
+      ],
+      "features": [
+        "Goal",
+        "VC 表（≥2）",
+        "Phase 骨架",
+        "执行范围限制",
+        "必要知识储备"
+      ],
+      "lineage": {
+        "level": "derived",
+        "parent": "../task_plan.md",
+        "base": "../task_plan.md",
+        "spec_version": 2,
+        "pruned": [],
+        "pruned_reason": ""
+      }
+    },
+    "sections": [
+      {
+        "id": "sec-goal",
+        "anchor": "## Goal",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "goals",
+          "renderer": "goal_statement"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-vc",
+        "anchor": "## VC 表（≥2）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "vcs",
+          "renderer": "vc_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-phases",
+        "anchor": "## Phase 骨架",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "phases",
+          "renderer": "phases_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-scope-limits",
+        "anchor": "## 执行范围限制",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "scope_limits",
+          "renderer": "scope_limits_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-knowledge",
+        "anchor": "## 必要知识储备",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "- `skills/task-planner/SKILL.md`（卫星路由表、纪元/索引计数面）、`skills/task-planner/references/critical-rules.md`（规则正文与路由索引）、`skills/task-planner/scripts/selftest-registry.tsv` 与相关 selftest（锚/计数窗）。\n- `skills/task-planner/lib/install-stub.sh`（`SATELLITE_SKILLS`）、`skills/task-planner/README.md`、`skills/task-planner/docs/ARCHITECTURE.md`（卫星表与计数串）。\n- `plans/.rule-reservations.jsonl` 与编号账本现状；Rule 106.1a 插段纪律、Rule 71 无源不写；历史坑：吞锚(5f8d119)、计数窗漏改(2eded71)、硬编码行号锚(b3e671f)、悬空指针（落位指针机制名锚定）、init/render 签名误用（init-session.sh 调用签名契约）。"
+          }
+        ]
+      },
+      {
+        "id": "sec-research-local",
+        "anchor": "## 🔍 本地调研（先查本地 — 已有实现/判例/声明源）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> **规格**：Rule 115（五层通道，失败当轮换层）· Rule 112（检索前读 RETRIEVAL_EXCLUDE.md）· Rule 63（知识缺口先检索）\n> **执行体**：Skill(\"research-channels\")；第 0 步 `bash {{TASK_PLANNER_ROOT}}/scripts/project-inventory.sh --check`；一键四层 `bash {{TASK_PLANNER_ROOT}}/scripts/research-sweep.sh --layers local,history,corpus`（留 META 证据）\n> **产出落点**：findings.md（Rule 19.1）+ research[]（锚 local:/history:/corpus:/path:line）"
+          },
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "调研点",
+              "通道层(0索引/1声明源/2历史/3corpus)",
+              "本地锚(path:line/corpus:/history:)",
+              "结论"
+            ],
+            "rows": [
+              [
+                "<na+理由 或 按通道层填写>",
+                "",
+                "",
+                ""
+              ]
+            ]
+          },
+          {
+            "id": "note-2",
+            "kind": "markdown",
+            "text": "> 档位适配：区块必须存在；行可填 na+理由（l0-lite/mini-lite 极简档）"
+          }
+        ]
+      },
+      {
+        "id": "sec-research-net",
+        "anchor": "## 🌐 网络调研（先查网上现成方案 — 避免造轮子；不可用时参考等价）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> **规格**：Rule 75.3（现成方案优先）· 75.4（GitHub 优先）· 75.10（降级链）· Rule 130（调研先行与来源等价）\n> **执行体**：Skill(\"plan-research-router\")（Web/GitHub 路由）（降级链以 SOP 为准，禁双源复制）\n> **轮子检查**：候选落 research[]：note 含 [wheel-check] + decision=reuse|adapt|build + source 可解析锚（F7 门校验 enforce）\n> **不可用兜底**：`probe-channel.sh --channel network` 留 UNREACHABLE → 允许参考等价（内仓判例锚 / [unverified-reference] 标注），禁凭无锚记忆断言\n> 档位适配：区块必须存在；行可填 na+理由（l0-lite/mini-lite 极简档）"
+          },
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "调研点(现成方案候选)",
+              "外部锚(URL/库名/issue) 或 参考声明",
+              "决策(reuse/adapt/build)",
+              "理由"
+            ],
+            "rows": [
+              [
+                "<na+理由 或 填写>",
+                "",
+                "",
+                ""
+              ]
+            ]
+          },
+          {
+            "id": "note-2",
+            "kind": "markdown",
+            "text": "> 档位适配：区块必须存在；行可填 na+理由（l0-lite/mini-lite 极简档）"
+          }
+        ]
+      }
+    ]
+  },
+  "template_checks": [
+    {
+      "id": "S0",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "开工前回顾用户原话",
+      "checked": false,
+      "note": "逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B6",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "设计通道实际激活（SP/OS/plan-mode）",
+      "checked": false,
+      "note": "必须实际走任一已登记设计通道并记录激活标记 + 非空 artifact：[sp-activate:<brainstorming|writing-plans>] / [os-activate:<openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] / [plan-mode] 或 [plan-mode:<步骤>]（含 approved/ExitPlanMode）/ [plan-activate:plan-mode]；唯一事实源=scripts/lib/design_channels.py；仅探测/N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B8",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "worktree核验或EXEMPT声明",
+      "checked": false,
+      "note": "实现类需worktree；明确豁免写EXEMPT",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B9",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Git基线快照（首次写入前）",
+      "checked": false,
+      "note": "B9证据读.git-baseline.json",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B12",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "SP/OS 技能承接收据（技能->产物）",
+      "checked": false,
+      "note": "必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B13",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Spec路由命中终判",
+      "checked": false,
+      "note": "命中路由须有route-receipts.jsonl末行",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B14",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "根因/风险线索包或N/A",
+      "checked": false,
+      "note": "修复类PASS+后续任务；非修复类N/A+理由",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B19",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "规范基线扫描",
+      "checked": false,
+      "note": "spec-scan/.spec-baseline侧车",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "A1",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "分析/调研/提案委派登记或N/A",
+      "checked": false,
+      "note": "须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "R1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "开工前回顾本Phase服务哪条原话",
+      "checked": false,
+      "note": "重读user-session-log最新条目；偏离先纠正再开工",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "修改后验证留痕",
+      "checked": false,
+      "note": "无改动写[recheck:N/A]",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B10",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git修改后备份（S-unit/Phase）",
+      "checked": false,
+      "note": "侧车有checkpoint",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B11",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git差异分析与处置（unresolved=0）",
+      "checked": false,
+      "note": "last_diff.unresolved=0",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B3",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "终验VC全部通过",
+      "checked": false,
+      "note": "全部VC pass",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B4",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "收尾回读对账",
+      "checked": false,
+      "note": "全量回读专档#1→最新",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B7",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "对齐核查",
+      "checked": false,
+      "note": "复用ALIGN-ANCHOR门",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B17",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "口径对齐",
+      "checked": false,
+      "note": "[align-final:PASS]",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B18",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "垃圾清理（仅Skill说明MD旁注）",
+      "checked": false,
+      "note": "[cleanup-final:PASS];代码注释不清理",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B5",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "Todo/索引终态",
+      "checked": false,
+      "note": "INDEX列出本计划",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B16",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "合并回主分支+回归核验",
+      "checked": false,
+      "note": "merge --no-ff+worktree清理+回归不增FAIL",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B19F",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "规范基线终验",
+      "checked": false,
+      "note": ".spec-final.json PASS",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    }
+  ],
+  "template_type": "rule-clause-cascade",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206",
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "机制定位=起效证明门（Effectiveness Proof Gate）：凡交付物声明生效，完成前必须证明 运行时消费链+双向机器回放+声明源绑定触发点 三要件；指针计数/文档结构完备/纸面推演/「不破坏现有链路」四类单独出现=不充分证据",
+      "rationale": "用户原话（user-session-log #1）「生成了一堆所谓的文档 实际 不在真正的创作过程起效，实际完全没有做到就提交结束任务 必须纠正」+判例证据链双向 grep 实证；confirmed",
+      "confirmed": true
+    },
+    {
+      "id": "D2",
+      "decision": "Rule 编号取 133",
+      "rationale": "plans/.rule-reservations.jsonl 实读显示 Rule 132 已被并行任务 task-solution-card-gate-20261206 保留；先例 128-131 同构 rule-clause-cascade 档",
+      "confirmed": true
+    },
+    {
+      "id": "D3",
+      "decision": "判例只作判别载体，机制零创作域写死：生效声明词表/声明源/触发点全部开放（项目侧声明），换项目换内容类型成立",
+      "rationale": "AGENTS.md §2.6 通用性升级改造铁律+通用面三问（Rule 130.5/131.6 先例同构）",
+      "confirmed": true
+    },
+    {
+      "id": "D4",
+      "decision": "FAILOPEN 治理列停车场，本任务范围外",
+      "rationale": "R2 目标纪律做 A 不做 A+B；FAILOPEN 是完成门豁免策略缺陷，与起效证明正交，判例数据已存 findings F2 供后续任务取用",
+      "confirmed": true
+    },
+    {
+      "id": "D5",
+      "decision": "设计稿裁决（headless 审批上移回收）：采纳方案 A 独立门 check-effectiveness.sh 为主+B 条款配套（VC 须含消费判据文本增量），否决方案 C（塞 check-research-footing F8=双口径）；Rule 编号 133；默认档 enforce（env 可降）；mini/l0 含机制交付声明不 SKIP+存量 created_at 截止 2026-12-06；实现期 worktree 边界按设计稿。 [sp-activate:brainstorming] artifact=design/design-comparison.md",
+      "rationale": "设计稿 design/design-comparison.md §2 选优裁决行+§7 五项按推荐项自主裁决并登记假设（宪法歧义门：无 G1-G4 命中，默认值可逆且与用户原话「必须纠正」一致）；主进程已 Read 复核设计稿全文 167 行",
+      "confirmed": true
+    }
+  ],
+  "research": [
+    {
+      "id": "WR1",
+      "claim": "[wheel-check] decision=adapt 理由=门脚本形态复用 check-research-footing.sh 的 --only 检查+豁免双锚先例（131.3 登记+标志文件），非从零造轮子；候选2=check-vc-nonvacuous.sh 空泛判据检测（管判据空洞不管起效证明，正交不覆盖）",
+      "source": "skills/task-planner/scripts/check-research-footing.sh:1"
+    },
+    {
+      "id": "WR2",
+      "claim": "[wheel-check] decision=adapt 理由=接线体例复用 check-complete.sh RESEARCH-BUDGET RECEIPT GATE 段先例（插既有门后尾部 exit 汇合点前不改既有门控语义）；候选2=独立 hook 通道（面扩大否决）",
+      "source": "skills/task-planner/scripts/check-complete.sh:159"
+    },
+    {
+      "id": "WR3",
+      "claim": "[wheel-check] decision=adapt 理由=条款体例照 Rule 128-131 分条+判据命令+通用面三问先例；互认分工=Rule 113 输出示例对照（格式面）/115 声明源通用消费/132 方案对比卡（纠正路径多候选，并行任务）均不管运行时起效证明，零双口径",
+      "source": "skills/task-planner/references/critical-rules-part05.md:217"
+    }
+  ],
+  "resources": [
+    {
+      "id": "RES-1",
+      "locator": "/home/terry/.zcode/worktrees/c3d4/StoryLab/plans/task-basic-logic-gate-001/verification.md:17"
+    },
+    {
+      "id": "RES-2",
+      "locator": "/mnt/data/dev/StoryLab/.zcode/skills/creation-sop/scripts/chain_integrity_check.py:547"
+    },
+    {
+      "id": "RES-3",
+      "locator": "skills/task-planner/references/critical-rules-part05.md:217"
+    },
+    {
+      "id": "RES-4",
+      "locator": "skills/task-planner/scripts/check-complete.sh:159"
+    }
+  ],
+  "scope_limits": [
+    {
+      "id": "SL1",
+      "category": "执行范围",
+      "allow": [
+        "skills/task-planner/references/critical-rules-part05.md（Rule 133 增补）",
+        "skills/task-planner/scripts/check-effectiveness-gate.sh（新建）",
+        "skills/task-planner/scripts/check-complete.sh（接线段）",
+        "skills/task-planner/scripts/selftest-effectiveness-gate-133.sh（新建）",
+        "plans/.rule-reservations.jsonl（Rule 133 登记）",
+        "plans/task-effectiveness-gate-20261206/（本计划目录）",
+        "tmp/effectiveness-gate-fixtures/（回放夹具，机械写豁免区）"
+      ],
+      "deny": [
+        "其他技能目录与卫星 skill 源码",
+        "部署位直接改（走 install 链路）",
+        "其他计划目录与并行任务文件（task-solution-card-gate-20261206 等）",
+        "外部项目写操作（StoryLab 等判例项目只读）",
+        "spec/format-contracts.json（契约面不动）"
+      ]
+    }
+  ],
+  "output_examples": [
+    {
+      "id": "OE-1",
+      "deliverable": "Rule 133 条款（critical-rules-part05.md 增补）",
+      "format": "markdown 条款（体例照 Rule 128-131）",
+      "vc_refs": [
+        "VC-1"
+      ],
+      "example": "#### Rule 133 起效证明门（Effectiveness Proof Gate，P0，2026-12-06 task-effectiveness-gate-20261206；治理目标：根治「文档堆冒充实现——声明机制/门/规则已生效，运行时可执行面零消费，却声称完成任务」）分条：133.1 适用判据（生效声明词命中即适用，开放词表项目侧可扩展）133.2 三要件（运行时消费链/双向机器回放/声明源绑定触发点）133.3 不充分证据类（指针计数/文档结构完备/纸面推演/无破坏即生效）133.4 机器门判据命令 133.5 判例锚与通用面三问 133.6 增补记录",
+      "template": "#### Rule <N> <中文名>（<英文名>，P0，<日期> <task-id>；治理目标：根治「<缺陷形态>」）分条 <N>.1 适用判据/<N>.2 要件/<N>.3 不充分证据类/<N>.4 机器门/<N>.5 判例锚与通用面/<N>.6 增补记录，每分条带判据命令",
+      "tags": []
+    },
+    {
+      "id": "OE-2",
+      "deliverable": "机器门输出（check-effectiveness-gate.sh stdout）",
+      "format": "行式门输出+退出码",
+      "vc_refs": [
+        "VC-2"
+      ],
+      "example": "EFFECTIVENESS-GATE 生效声明命中 G1 起效声明；EFFECTIVENESS-GATE VC-2 判据=指针计数类（15 文件含指针）属不充分证据类 133.3；EFFECTIVENESS-GATE 缺双向机器回放（违规 FAIL/合规 PASS 走可执行入口）；EFFECTIVENESS-GATE FAIL rc=1 补法=入口 grep 加实跑 rc 落盘+双向回放+声明源绑定，豁免=[effectiveness:N/A] findings 登记",
+      "template": "[EFFECTIVENESS-GATE] 命中声明行+缺陷点名行+FAIL 或 PASS 行（rc=0 或 rc=1），FAIL 文案含三要件补法与豁免通道指引",
+      "tags": []
+    },
+    {
+      "id": "OE-3",
+      "deliverable": "判例回放夹具（tmp/effectiveness-gate-fixtures/）",
+      "format": "最小 plan-state.json 夹具目录",
+      "vc_refs": [
+        "VC-4"
+      ],
+      "example": "paper-gate 夹具=仅文档存在性判据计划（VC 判据写挂接 15 文件含指针+回放为 verification.md 纸面推演），门判定 rc=1；wired-gate 夹具=VC 判据含可执行入口命令与双向回放 rc 记录（违规样例 rc=1/合规样例 rc=0），门判定 rc=0",
+      "template": "tmp/effectiveness-gate-fixtures/<paper-gate 或 wired-gate>/plan-state.json 最小夹具，判据形态分别复刻判例与合规两面",
+      "tags": []
+    }
+  ],
+  "s_units": [
+    {
+      "id": "S1",
+      "phase": "P1",
+      "name": "设计稿消费与裁决",
+      "actions": "消费 analysis-brainstormer 设计稿；主进程 Read 复核+按推荐项裁决五项待批并登记 D5",
+      "executor": "主进程",
+      "files": "plans/task-effectiveness-gate-20261206/design/design-comparison.md",
+      "verify": "D5 在案含 sp-activate 标记",
+      "duration": "10min",
+      "granularity": "1f/30l/10min",
+      "status": "done",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S2",
+      "phase": "P1",
+      "name": "规划数据填充与 attest 锁定",
+      "actions": "plan-state 数据填充 R/VC/G/findings/research/resources/oe+spec-scan 处置+reservation 133+git-baseline 快照+attest 锁定",
+      "executor": "主进程",
+      "files": "plans/task-effectiveness-gate-20261206/plan-state.json",
+      "verify": "attest-plan.sh rc=0 锁定行",
+      "duration": "15min",
+      "granularity": "2f/80l/15min",
+      "status": "in_progress",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "phase": "P2",
+      "name": "Rule 133 条款落地",
+      "actions": "worktree 内 critical-rules-part05.md 增补 Rule 133（133.1-133.6 按设计稿 §3）+critical-rules.md 索引行+.rule-reservations.jsonl landed 行",
+      "executor": "general-coder(sonnet-1)",
+      "files": "skills/task-planner/references/critical-rules-part05.md",
+      "verify": "VC-1 判据命令命中",
+      "duration": "15min",
+      "granularity": "3f/90l/15min",
+      "status": "pending",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S4",
+      "phase": "P2",
+      "name": "机器门 check-effectiveness.sh",
+      "actions": "新建 check-effectiveness.sh（扫描五列+词表+replay 锚+豁免双锚+档位 env+legacy 截止+--only E1/E2）与 gate-schedule E 行登记（如 gate-schedule.tsv 在位）",
+      "executor": "general-coder(sonnet-1)",
+      "files": "skills/task-planner/scripts/check-effectiveness.sh",
+      "verify": "VC-2 判据四向 rc 行为",
+      "duration": "25min",
+      "granularity": "2f/220l/25min 例外登记：门脚本体量超 100l 上限，属机器门主体不可再拆",
+      "status": "pending",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S5",
+      "phase": "P2",
+      "name": "接线+selftest+示例实物",
+      "actions": "check-complete.sh EFFECTIVENESS GATE 接线段+selftest-effectiveness.sh 断言组+examples/effectiveness/review.md 审查实物（C1-C5 实测输出回填）",
+      "executor": "general-coder(sonnet-1)",
+      "files": "skills/task-planner/scripts/check-complete.sh",
+      "verify": "VC-3 selftest 0 fail；VC-4 接线段在终验输出",
+      "duration": "15min",
+      "granularity": "3f/120l/15min 例外登记：selftest 断言组体量超限",
+      "status": "pending",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S6",
+      "phase": "P3",
+      "name": "判例回放+部署位+合并收尾",
+      "actions": "fixtures 双夹具回放（判例形态 rc=1/合规 rc=0）+run-selftests 回归+部署位 install 同步+verify.sh 对账+薄壳抽跑+lean-refine+check-complete 终验+合并 master+worktree 清理",
+      "executor": "主进程",
+      "files": "plans/task-effectiveness-gate-20261206/verification.md",
+      "verify": "VC-4/VC-5 判据命令全过",
+      "duration": "15min",
+      "granularity": "2f/60l/15min",
+      "status": "pending",
+      "parallel": "",
+      "escort_skills": []
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "phase": "P1",
+      "text": "开工前回顾：重读 user-session-log #1 原话与目标卡四要素，确认本阶段动作服务目标卡第 3 项（交付物=条款+机器门+selftest+判例回放+部署位实测）；停车场不扩面",
+      "at": "2026-12-05T23:25:36Z"
+    },
+    {
+      "id": "A2",
+      "phase": "P1",
+      "text": "[recheck] 开工前回顾留痕：判例证据链复核一致（零消费+30 FAILOPEN+纸面回放），目标卡无漂移；D5 设计裁决登记在案",
+      "at": "2026-12-05T23:25:36Z"
+    }
+  ]
+}
