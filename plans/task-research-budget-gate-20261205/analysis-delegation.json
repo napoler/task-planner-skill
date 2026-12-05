@@ -1,0 +1,10 @@
+[
+ {"class":"research","executor":"explore(haiku-1)","skill":"none","skill_read_path":"none","first_action":"Read(skill_read_path)","mode":"headless","result_ref":"plans/task-research-budget-gate-20261205/subagent-state/S1-explore.md","status":"accepted"},
+ {"class":"proposal","executor":"general-coder(sonnet-1)","skill":"none","skill_read_path":"none","first_action":"Read(skill_read_path)","mode":"headless","result_ref":"plans/task-research-budget-gate-20261205/subagent-state/S2-clauses.md","status":"accepted"},
+ {"class":"proposal","executor":"general-coder(sonnet-1)","skill":"none","skill_read_path":"none","first_action":"Read(skill_read_path)","mode":"headless","result_ref":"plans/task-research-budget-gate-20261205/subagent-state/S3-delegation.md","status":"accepted"},
+ {"class":"implementation","executor":"general-coder(sonnet-1)","skill":"none","skill_read_path":"none","first_action":"Read(skill_read_path)","mode":"headless","result_ref":"plans/task-research-budget-gate-20261205/subagent-state/S4-gate-script.md","status":"accepted"},
+ {"class":"implementation","executor":"general-coder(sonnet-1)","skill":"none","skill_read_path":"none","first_action":"Read(skill_read_path)","mode":"headless","result_ref":"plans/task-research-budget-gate-20261205/subagent-state/S5-audit-script.md","status":"accepted"},
+ {"class":"implementation","executor":"general-coder(sonnet-1)","skill":"none","skill_read_path":"none","first_action":"Read(skill_read_path)","mode":"headless","result_ref":"plans/task-research-budget-gate-20261205/subagent-state/S6-hooks.md","status":"accepted"},
+ {"class":"implementation","executor":"general-coder(sonnet-1)","skill":"none","skill_read_path":"none","first_action":"Read(skill_read_path)","mode":"headless","result_ref":"plans/task-research-budget-gate-20261205/subagent-state/S7-selftest.md","status":"accepted"},
+ {"class":"review","executor":"general-reviewer(sonnet-1)","skill":"none","skill_read_path":"none","first_action":"Read(skill_read_path)","mode":"headless","result_ref":"plans/task-research-budget-gate-20261205/subagent-state/CR-review.md","status":"accepted"}
+]
