@@ -1,0 +1,275 @@
+{
+  "at": "2026-12-05T23:26:03Z",
+  "project_root": "/mnt/data/dev/task-planner-skill",
+  "must": 5,
+  "ref": 28,
+  "candidates": [
+    {
+      "id": "SRC-1",
+      "path": "AGENTS.md",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "671770c246f7"
+    },
+    {
+      "id": "SRC-2",
+      "path": "CLAUDE.md",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "80dbd09b41f7"
+    },
+    {
+      "id": "SRC-3",
+      "path": "skills/task-planner/references/critical-rules-part05.md",
+      "cls": "must",
+      "origin": "requirement",
+      "sha": "0bc26be048bb",
+      "suggest_dims": [
+        "safety"
+      ]
+    },
+    {
+      "id": "SRC-4",
+      "path": "skills/task-planner/scripts/selftest-registry.sh",
+      "cls": "must",
+      "origin": "asset",
+      "sha": "7dfd08ff8776"
+    },
+    {
+      "id": "SRC-5",
+      "path": "skills/task-planner/scripts/selftest-registry.tsv",
+      "cls": "must",
+      "origin": "asset",
+      "sha": "fce3916039ec",
+      "suggest_dims": [
+        "language"
+      ]
+    },
+    {
+      "id": "SRC-6",
+      "path": ".zcode/plan-templates/README.md",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "7d10939ce8a3"
+    },
+    {
+      "id": "SRC-7",
+      "path": ".zcode/plan-templates/knowledge-brief.md",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "suggest_dims": [
+        "logic"
+      ]
+    },
+    {
+      "id": "SRC-8",
+      "path": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "c62c3a3b140c"
+    },
+    {
+      "id": "SRC-9",
+      "path": "CHANGELOG.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "8bdf58a0adea"
+    },
+    {
+      "id": "SRC-10",
+      "path": "CONTRIBUTING_zh.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6d2686cbc0e9",
+      "suggest_dims": [
+        "logic"
+      ]
+    },
+    {
+      "id": "SRC-11",
+      "path": "INSTALL_zh.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ea44710eaf95"
+    },
+    {
+      "id": "SRC-12",
+      "path": "README_zh.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b3aea93ca01b"
+    },
+    {
+      "id": "SRC-13",
+      "path": "RETRIEVAL_EXCLUDE.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f"
+    },
+    {
+      "id": "SRC-14",
+      "path": "examples/json-template-upgrade/review.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec"
+    },
+    {
+      "id": "SRC-15",
+      "path": "plans/INDEX.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "652e6560de08"
+    },
+    {
+      "id": "SRC-16",
+      "path": "plans/task-effectiveness-gate-20261206/findings.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1f157c094af6",
+      "suggest_dims": [
+        "safety"
+      ]
+    },
+    {
+      "id": "SRC-17",
+      "path": "plans/task-effectiveness-gate-20261206/knowledge-brief.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4049c5324f5f",
+      "suggest_dims": [
+        "logic"
+      ]
+    },
+    {
+      "id": "SRC-18",
+      "path": "plans/task-effectiveness-gate-20261206/notepad-learnings.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "539a29c6f9ae"
+    },
+    {
+      "id": "SRC-19",
+      "path": "plans/task-effectiveness-gate-20261206/plan-state.json",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b5a8b53b5ce4",
+      "suggest_dims": [
+        "safety"
+      ]
+    },
+    {
+      "id": "SRC-20",
+      "path": "plans/task-effectiveness-gate-20261206/task_plan.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6cffbf5ae817",
+      "suggest_dims": [
+        "safety"
+      ]
+    },
+    {
+      "id": "SRC-21",
+      "path": "plans/task-effectiveness-gate-20261206/verification.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "351850acdb3b",
+      "suggest_dims": [
+        "safety"
+      ]
+    },
+    {
+      "id": "SRC-22",
+      "path": "progress.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de"
+    },
+    {
+      "id": "SRC-23",
+      "path": "skills/authority-ledger/scripts/authorityctl.py",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "091ceca33e7c"
+    },
+    {
+      "id": "SRC-24",
+      "path": "skills/plan-cost-guard/references/billing.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062"
+    },
+    {
+      "id": "SRC-25",
+      "path": "skills/task-discipline/references/critical-rules-discipline-part10.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "67a8b6a8532c"
+    },
+    {
+      "id": "SRC-26",
+      "path": "skills/task-planner/config.json",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "0b21d7255335"
+    },
+    {
+      "id": "SRC-27",
+      "path": "skills/task-planner/install.sh",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "47d417c72d79"
+    },
+    {
+      "id": "SRC-28",
+      "path": "skills/task-planner/lib/verify.sh",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7fd4db776511"
+    },
+    {
+      "id": "SRC-29",
+      "path": "skills/task-planner/references/critical-rules-part03.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "2beb8b5e79e1"
+    },
+    {
+      "id": "SRC-30",
+      "path": "skills/task-planner/references/critical-rules.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4ad4ff2ff086",
+      "suggest_dims": [
+        "safety"
+      ]
+    },
+    {
+      "id": "SRC-31",
+      "path": "skills/task-planner/scripts/check-drift.sh",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "suggest_dims": [
+        "language"
+      ]
+    },
+    {
+      "id": "SRC-32",
+      "path": "skills/task-planner/scripts/run-selftests.sh",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "884fa0a2c9d4",
+      "suggest_dims": [
+        "naming"
+      ]
+    },
+    {
+      "id": "SRC-33",
+      "path": "skills/task-planner/scripts/session-catchup.ts",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee"
+    }
+  ]
+}

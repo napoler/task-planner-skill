@@ -1,0 +1,12 @@
+skills/task-planner/references/critical-rules-part05.md	safety
+skills/task-planner/scripts/selftest-registry.tsv	language
+.zcode/plan-templates/knowledge-brief.md	logic
+CONTRIBUTING_zh.md	logic
+plans/task-effectiveness-gate-20261206/findings.md	safety
+plans/task-effectiveness-gate-20261206/knowledge-brief.md	logic
+plans/task-effectiveness-gate-20261206/plan-state.json	safety
+plans/task-effectiveness-gate-20261206/task_plan.md	safety
+plans/task-effectiveness-gate-20261206/verification.md	safety
+skills/task-planner/references/critical-rules.md	safety
+skills/task-planner/scripts/check-drift.sh	language
+skills/task-planner/scripts/run-selftests.sh	naming

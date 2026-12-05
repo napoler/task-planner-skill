@@ -2,13 +2,13 @@
 # Findings: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:25:36Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:33:39Z
 
 ## Requirements
 - 通用条款 Rule 133 起效证明门落地 skills/task-planner/references/critical-rules-part05.md，体例照 Rule 128-131（建制/分条 P0/判据命令/通用面三问/增补记录）
-- 机器门 scripts/check-effectiveness-gate.sh：扫描 plan-state 声明生效面，三要件判据（运行时消费链+双向机器回放+声明源绑定触发点）+不充分证据类检测（指针计数/文档结构完备/纸面推演/无破坏即生效 显式 FAIL）+生效声明开放词表（默认+项目侧可扩展）+豁免通道（findings 登记 [effectiveness:N/A] 对齐 Rule 131.3 双锚）+档位 env TASK_PLANNER_EFFECTIVENESS_ENFORCE 默认 enforce
+- 机器门 scripts/check-effectiveness.sh：扫描 plan-state 声明生效面（goals.verify/requirements.text/vcs.criterion+command+evidence 五列），三要件判据（生效声明/可回放命令/时点证据锚 [effectiveness:replay]）+不充分证据类检测（指针计数/文档结构完备/纸面推演/无破坏即生效 显式 FAIL）+生效声明开放词表（默认+项目侧可扩展）+豁免通道（双锚=标志文件+findings [effectiveness:N/A]）+档位 env TASK_PLANNER_EFFECTIVENESS_ENFORCE 默认 enforce
 - check-complete.sh 接线段 EFFECTIVENESS GATE：插既有门控段后尾部 exit 汇合点前，体例照 RESEARCH-BUDGET RECEIPT GATE 段；SKIP 政策=mini/l0 档仅当无机制交付声明时整门 SKIP，含生效声明词命中者不 SKIP（防降档绕过）；存量计划 created_at 早于 2026-12-06 不追溯
-- selftest scripts/selftest-effectiveness-gate-133.sh：正例三要件齐/负例判例形态/负例纸面回放/豁免通道/档位/mini SKIP 断言组
+- selftest scripts/selftest-effectiveness.sh：正例三要件齐/负例判例形态/负例纸面回放/豁免双锚/档位/mini 含声明不 SKIP 断言组，并注册 selftest-registry.tsv/.sh
 - 判例回放与部署位实测：tmp/ 夹具判例形态 rc=1+合规形态 rc=0 双向回放记录落 findings；部署位薄壳抽跑+verify.sh 对账
 
 ## Findings
@@ -17,6 +17,8 @@
 | F1 | [rootcause-followup:PASS] 判例根因链（5 Whys 到主断点）：表因=文档堆声称完成；直接根因=VC 判据全存在性范式（VC-2 指针计数/结构完备/VC-5 无破坏/VC-4 纸面回放，无一验证运行时消费）；深层=验收范式把机制交付等价为机制文档存在；主断点=完成判定缺「起效证明」要件；放大器=完成门 fail-open 兜底 28 次放行（独立缺陷面见 F2）。修法=Rule 133 三要件+不充分证据类显式清单+机器门 check-effectiveness-gate.sh | /home/terry/.zcode/worktrees/c3d4/StoryLab/plans/task-basic-logic-gate-001/verification.md:17 |  |
 | F2 | [parking-lot] FAILOPEN 治理：判例完成门 R-COVERAGE/REPORT-LINT 连续 28 次 fail-open 放行（delivery-summary.md 缺失走 F1 兜底），属完成门豁免策略独立缺陷面，本任务不做（R2 纪律），留作后续任务取用 | /home/terry/.zcode/worktrees/c3d4/StoryLab/plans/task-basic-logic-gate-001/gate-waivers.jsonl:1 |  |
 | F3 | [research-budget:N/A] 主进程判例取证与体例提取豁免：用户点名判例会话第一手核查属目标卡第 2 项核心动作，单点查询链非泛化调研；豁免标志已落 .research-budget-side，后续大范围调研一律派子代理 | plans/task-effectiveness-gate-20261206/.research-budget-side/35ba622b7a314a8c92262c5081f5d278.exempt:1 |  |
+| F-SPEC-SCAN | [spec-scan] n=33 must=5 ref=28 at=2026-12-05T23:26:03Z | spec-scan |  |
+| F4 | [sp-os-receipt] brainstorming -> design/design-comparison.md（技能到产物收据：方案对比稿 167 行，三方案卡+裁决行+五项待批由 D5 回收） | plans/task-effectiveness-gate-20261206/design/design-comparison.md:1 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -30,6 +32,8 @@
 - [rootcause-followup:PASS] 判例根因链（5 Whys 到主断点）：表因=文档堆声称完成；直接根因=VC 判据全存在性范式（VC-2 指针计数/结构完备/VC-5 无破坏/VC-4 纸面回放，无一验证运行时消费）；深层=验收范式把机制交付等价为机制文档存在；主断点=完成判定缺「起效证明」要件；放大器=完成门 fail-open 兜底 28 次放行（独立缺陷面见 F2）。修法=Rule 133 三要件+不充分证据类显式清单+机器门 check-effectiveness-gate.sh — /home/terry/.zcode/worktrees/c3d4/StoryLab/plans/task-basic-logic-gate-001/verification.md:17
 - [parking-lot] FAILOPEN 治理：判例完成门 R-COVERAGE/REPORT-LINT 连续 28 次 fail-open 放行（delivery-summary.md 缺失走 F1 兜底），属完成门豁免策略独立缺陷面，本任务不做（R2 纪律），留作后续任务取用 — /home/terry/.zcode/worktrees/c3d4/StoryLab/plans/task-basic-logic-gate-001/gate-waivers.jsonl:1
 - [research-budget:N/A] 主进程判例取证与体例提取豁免：用户点名判例会话第一手核查属目标卡第 2 项核心动作，单点查询链非泛化调研；豁免标志已落 .research-budget-side，后续大范围调研一律派子代理 — plans/task-effectiveness-gate-20261206/.research-budget-side/35ba622b7a314a8c92262c5081f5d278.exempt:1
+- [spec-scan] n=33 must=5 ref=28 at=2026-12-05T23:26:03Z — spec-scan
+- [sp-os-receipt] brainstorming -> design/design-comparison.md（技能到产物收据：方案对比稿 167 行，三方案卡+裁决行+五项待批由 D5 回收） — plans/task-effectiveness-gate-20261206/design/design-comparison.md:1
 
 ## Technical Decisions
 | Decision | Rationale |

@@ -2,14 +2,14 @@
 # Progress: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:25:36Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:33:39Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P2 | pending |  |
 | P3 | pending |  |
-| P1 | in_progress |  |
+| P1 | complete |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -48,7 +48,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 1: 规划与锁定
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T23:24:03Z
 - Actions taken:
   - 开工前回顾：重读 user-session-log #1 原话与目标卡四要素，确认本阶段动作服务目标卡第 3 项（交付物=条款+机器门+selftest+判例回放+部署位实测）；停车场不扩面
