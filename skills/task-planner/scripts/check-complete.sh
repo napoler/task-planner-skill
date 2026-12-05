@@ -180,7 +180,7 @@ fi
 
 # [2026-12-05 task-research-budget-gate-20261205 S6] CTX-AUDIT WARN（事后调研上下文膨胀审计）
 # What: 从 <plan-dir>/.session-owner 读 sid，跑同目录 audit-context-bloat.sh <sid>；缺文件/空 sid → SKIPPED 一行。
-# Why:  Rule 130 事后观察面（与事中阻断互补）；恒 warn 不改退出码，脚本缺失/审计异常只留痕不阻断终验。
+# Why:  Rule 131 事后观察面（与事中阻断互补）；恒 warn 不改退出码，脚本缺失/审计异常只留痕不阻断终验。
 if [ -n "${PLAN_DIR_GUESS:-}" ] && [ -f "$PLAN_DIR_GUESS/.session-owner" ]; then
     _ca_sid="$(tr -d '\r\n' < "$PLAN_DIR_GUESS/.session-owner" 2>/dev/null)"
     if [ -z "$_ca_sid" ]; then

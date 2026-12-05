@@ -7,7 +7,7 @@
 #       + attest-plan.sh --help 中 --skip-research-budget 逃生口静态断言（不跑完整 attest）
 #       + [cr-fix 2026-12-05] RB-19..23：审查报告 2 BLOCKER + 3 MAJOR 回归（hook Read 全链、
 #         空 exempt 三道门、marker 行级锚定、receipt 档位、缓存键档位分量）。
-# Why:  Rule 130 双阈值与豁免登记此前零机器门；用 fixture 回放判据，防「门在但判据静默失效」
+# Why:  Rule 131 双阈值与豁免登记此前零机器门；用 fixture 回放判据，防「门在但判据静默失效」
 #       （判例锚 sess_2dddfbb0：主进程连续 scan 把 6.4MB 直灌大模型档）。
 # 体例: 照 selftest-research-footing.sh:20-29（ok/bad 助手 + WORK mktemp -d + trap 清理）；
 #       不设 -e——单条用例失败后继续跑完，末尾按 FAIL 数决定退出码。

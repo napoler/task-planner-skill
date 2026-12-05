@@ -14,7 +14,7 @@
 #   attest-plan.sh --skip-vc-check [plan_file]        # 跳过 Rule 84.1 VC 可执行性门(task-v173 验证技能独立化; 校验 verification.md 每条 VC 含可执行命令, 须在交付报告披露)
 #   attest-plan.sh --skip-audit-check [plan_file]     # 跳过计划审计门(Rule 109.8, task-auditgate-machine-20261116; L1+ 唯一逃生口, 须在交付报告披露)
 #   attest-plan.sh --skip-spec-gate [plan_file]       # 跳过 Rule 51.15 规范基线门(task-spec-consumption-chain S11, 须在交付报告披露)
-#   attest-plan.sh --skip-research-budget [plan_file] # 跳过 Rule 130 B1 调研预算门(task-research-budget-gate-20261205, 须在交付报告披露)
+#   attest-plan.sh --skip-research-budget [plan_file] # 跳过 Rule 131 B1 调研预算门(task-research-budget-gate-20261205, 须在交付报告披露)
 # 说明: Rule 51.1 需求原文区块门(缺区块/无 R 行/无 R→VC 映射/无 🧮 根源覆盖表 → 拒锁)为 fail-closed 硬门, 无 --skip 逃生口;
 #       mini 档(plan_tier: mini)整块豁免(与 FMEA mini 豁免同先例), 非 mini 计划必含四锚(51.1 三锚 + 53.1 第 4 锚)方可锁定。
 # 约束:fail-open 不适用本脚本(写操作需明确);被 hook 调用(--verify)时任何异常 exit 2 视为"未锁定"。
@@ -44,7 +44,7 @@ skip_audit=""
 #   与 --skip-goal-check 同先例——使用时须在交付报告披露；四锚硬门 MK1 无此逃生口。
 skip_spec=""
 skip_builtin=""
-# [2026-12-05 task-research-budget-gate-20261205 S6] Rule 130 B1 调研预算门逃生开关（--skip-research-budget）：
+# [2026-12-05 task-research-budget-gate-20261205 S6] Rule 131 B1 调研预算门逃生开关（--skip-research-budget）：
 #   与 --skip-spec-gate 同先例——使用时须在交付报告披露；缓存键含本分量防 skip/非 skip 串扰。
 skip_research_budget=""
 for arg in "$@"; do
@@ -242,7 +242,7 @@ case "$mode" in
     #   Why:  否则缓存命中会跳过新增的 Rule 51.15 门，逃生口状态与门结果串扰。
     # [2026-12-05 task-research-budget-gate-20261205 S6] 缓存键第 13 分量=skip_research_budget：
     #   What: --skip-research-budget 翻转会改变 B1 门链，带/不带该 flag 不得复用同一缓存。
-    #   Why:  否则缓存命中会跳过新增的 Rule 130 调研预算门，逃生口状态与门结果串扰。
+    #   Why:  否则缓存命中会跳过新增的 Rule 131 调研预算门，逃生口状态与门结果串扰。
     # [cr-fix 2026-12-05 MAJOR-5] 现象: off 档锁定的缓存可在 enforce 档复用, 跳过 B1 违规计划被锁定。
     #   根因: 第 13 分量只含 skip flag, 未含档位变量, 与其它 ENFORCE 进门键的既有范式不一致。
     #   修法: 第 13 分量追加 ${TASK_PLANNER_RESEARCH_BUDGET_ENFORCE:-}, 档位翻转即键变→重跑门链。
@@ -266,7 +266,7 @@ case "$mode" in
       [ -n "$skip_spec" ] && echo "[attest] WARN: --skip-spec-gate 跳过规范基线门(Rule 51.15, 须在交付报告披露)" >&2
       [ -n "$skip_builtin" ] && echo "[attest] WARN: --skip-builtin-check 跳过内置步骤门（须在交付报告披露）" >&2
       # [2026-12-05 S6] 文案与下方 B1 门链 skip 分支逐字一致（防缓存命中/实跑漂移）
-      [ -n "$skip_research_budget" ] && echo "[attest] WARN: --skip-research-budget 跳过 B1 调研预算门（Rule 130, 须在交付报告披露）" >&2
+      [ -n "$skip_research_budget" ] && echo "[attest] WARN: --skip-research-budget 跳过 B1 调研预算门（Rule 131, 须在交付报告披露）" >&2
       echo "[attest] 门结果缓存命中（Change #9：跳过完整门链，回放缓存结果；键含门控配置防 enforce 漂移）" >&2
       exit 0
     fi
@@ -1006,18 +1006,18 @@ PYEOF
     else
       echo "[attest] WARN: [research-gate] check-research-footing.sh 缺失，调研门未运行（fail-open 放行；正常安装应存在）" >&2
     fi
-    # [2026-12-05 task-research-budget-gate-20261205 S6] B1 计划侧主进程调研预算门（Rule 130）
+    # [2026-12-05 task-research-budget-gate-20261205 S6] B1 计划侧主进程调研预算门（Rule 131）
     # What: 锁计划前调 check-research-budget.sh plan <plan_file>，判 S-unit 表是否把调研类单元交主进程直做。
     # Why:  与 L0 事中门/收尾对账门成三点闭环；rc≠0 一律拒锁（含 rc=2 输入错误，防坏输入旁路），
     #       脚本缺失或 --skip-research-budget 显式逃生才 WARN 放行（须披露）；WARN 文案与缓存重放行逐字一致。
     _rb_script="$SCRIPT_DIR/check-research-budget.sh"
     if [ -n "$skip_research_budget" ]; then
-      echo "[attest] WARN: --skip-research-budget 跳过 B1 调研预算门（Rule 130, 须在交付报告披露）" >&2
+      echo "[attest] WARN: --skip-research-budget 跳过 B1 调研预算门（Rule 131, 须在交付报告披露）" >&2
     elif [ -f "$_rb_script" ]; then
       _rb_out="$(bash "$_rb_script" plan "$plan_file" 2>&1)"; _rb_rc=$?
       if [ "$_rb_rc" -ne 0 ]; then
         [ -n "$_rb_out" ] && printf '%s\n' "$_rb_out" >&2
-        echo "[attest] ERROR: [research-budget-gate] B1 主进程调研预算门未通过（rc=$_rb_rc），拒绝锁定（Rule 130，改派低档子代理或声明预算）" >&2
+        echo "[attest] ERROR: [research-budget-gate] B1 主进程调研预算门未通过（rc=$_rb_rc），拒绝锁定（Rule 131，改派低档子代理或声明预算）" >&2
         exit 1
       fi
       [ -n "$_rb_out" ] && printf '%s\n' "$_rb_out"

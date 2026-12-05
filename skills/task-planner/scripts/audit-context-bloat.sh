@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# audit-context-bloat.sh — 会话调研预算事后审计 (Rule 130 双阈值, task-research-budget-gate-20261205 S5)
+# audit-context-bloat.sh — 会话调研预算事后审计 (Rule 131 双阈值, task-research-budget-gate-20261205 S5)
 # What: 逐行读 model-io JSONL 的 response.toolCalls[]，统计 scan(Grep/Glob/WebSearch/WebFetch)、
 #       非白名单 Read、Agent 派发；另数 artifacts/<sid>/tool-result-*.json 中 >16KB 的大输出。
 #       scan>=3 或 非白名单 Read>=10 → WARN，否则 OK；--json 追加一行机器对账 JSON。
@@ -117,7 +117,7 @@ printf '[ctx-audit] scan 调用 %d 次 / 非白名单 Read %d 次 / Agent 派发
   "$scan" "$nread" "$agent" "$big" "$suffix"
 if (( scan >= 3 || nread >= 10 )); then
   verdict=WARN
-  printf '[ctx-audit] WARN 调研未走子代理(Rule 130 双阈值,判例形态 sess_2dddfbb0)%s\n' "$suffix"
+  printf '[ctx-audit] WARN 调研未走子代理(Rule 131 双阈值,判例形态 sess_2dddfbb0)%s\n' "$suffix"
 else
   verdict=OK
   printf '[ctx-audit] OK 调研预算内(≤3 scan/≤10 read)%s\n' "$suffix"

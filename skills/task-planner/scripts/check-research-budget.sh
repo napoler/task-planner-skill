@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# check-research-budget.sh — 主进程调研预算门（Rule 130 / task-research-budget-gate-20261205 S4）
+# check-research-budget.sh — 主进程调研预算门（Rule 131 / task-research-budget-gate-20261205 S4）
 #
 # What: 三层判据一体——L0 pretool 从 hook stdin 计数并阻断超阈值的 Grep/Glob/WebSearch/WebFetch(scan>3)
 #       与非白名单 Read(read>10)；B1 计划侧查「主进程执行调研类 S-unit」；B2/B3 登记对账查
 #       analysis-delegation.json 回执真实性 + 超预算有无豁免登记。
 # Why:  主进程=大模型档，直做调研=数倍 flash 子代理成本 + 上下文爆炸（判例 sess_2dddfbb0）。
-#       Rule 130 的双阈值此前零机器门；本脚本把「默认派低档子代理、单点查询才豁免」变成可判门控。
+#       Rule 131 的双阈值此前零机器门；本脚本把「默认派低档子代理、单点查询才豁免」变成可判门控。
 #       零新 config 键：阈值内置常量，档位只走 env，避免与 config.json schema 双源漂移。
 #
 # Usage:
@@ -31,8 +31,8 @@
 #   Why: 拆成多次小改会留下「门已挂但判据未齐」的中间态；S6 挂点依赖本文件三入口同时可用。
 set -euo pipefail
 
-SCAN_LIMIT=3     # Rule 130 双阈值：scan(Grep|Glob|WebSearch|WebFetch) ≤3
-READ_LIMIT=10    # Rule 130 双阈值：非白名单 Read ≤10
+SCAN_LIMIT=3     # Rule 131 双阈值：scan(Grep|Glob|WebSearch|WebFetch) ≤3
+READ_LIMIT=10    # Rule 131 双阈值：非白名单 Read ≤10
 # 调研词表权威源：references/analysis-delegation.md §10 主进程调研预算（开放词表，机制零写死项目域数据）
 RESEARCH_WORDS=(调研 盘点 扫描 搜索 摸底 查资料 资料收集 research sweep investigate 检索 梳理现状 摸清 探查)
 
@@ -125,7 +125,7 @@ emit_block() {
     local kind="$1" n="$2" tool="$3" dir="$4" sid="$5" limit
     if [ "$kind" = scan ]; then limit=$SCAN_LIMIT; else limit=$READ_LIMIT; fi
     printf '[research-budget] ✗ 主进程调研超预算: %s %s/%s(第 %s 次 %s 被拦)\n' "$kind" "$n" "$limit" "$n" "$tool" >&2
-    printf '[research-budget] 主进程=大模型档,直做调研=数倍 flash 成本+上下文爆炸(Rule 130)\n' >&2
+    printf '[research-budget] 主进程=大模型档,直做调研=数倍 flash 成本+上下文爆炸(Rule 131)\n' >&2
     printf '[research-budget] 必须改派: Agent(subagent_type=general-researcher, 低档模型) 只回收 ≤10 行结论\n' >&2
     printf '[research-budget] 确属单点查询(≤3文件路径已知)→ 写 %s/%s.exempt(含理由)+findings 登记 [research-budget:N/A]\n' "$dir" "$sid" >&2
 }
@@ -228,7 +228,7 @@ dump_sunits() {
 #   根因: 旧实现 pending 分支只数紧邻下一行的非空白字符数, 不校验该行是否为登记行。
 #   修法: 行级锚定——marker 必须在行首(允许 -/* 列表符与 ** 粗体包裹), 理由必须与 marker 同行且
 #   去空白 ≥10 字符; 普通正文偶含 marker 串不算登记(对齐 analysis-delegation.md §10.3 格式)。
-# Why:  原判定只 grep marker，空壳 marker 也放行 = 假豁免，违背 Rule 130.3 /
+# Why:  原判定只 grep marker，空壳 marker 也放行 = 假豁免，违背 Rule 131.3 /
 #       analysis-delegation.md §10.3 的「豁免须登记理由」条款；改为机器判据。
 #       字符数用 bash ${#s}（本仓 UTF-8 locale 下按字符计），避免按字节把短中文理由误判达标。
 findings_exemption_valid() {
@@ -247,7 +247,7 @@ findings_exemption_valid() {
     [ "$has_marker" -eq 1 ] && [ "$ok" -eq 1 ]
 }
 
-# [cr-fix 2026-12-05 BLOCKER-2] Rule 130.3 双锚统一判定:
+# [cr-fix 2026-12-05 BLOCKER-2] Rule 131.3 双锚统一判定:
 # 现象: 三道门把 .exempt 只按「文件存在」判定, 空文件即可豁免, OR 语义架空双锚。
 # 根因: pretool/plan/receipt 各自实现, 既未校验理由长度也未校验 findings 登记。
 # 修法: 抽取统一校验——①.exempt 去空白 ≥10 字符 ②findings 行级登记有效, 两者 AND; 三处共用。
@@ -282,7 +282,7 @@ cmd_plan() {
     fi
     local pd; pd="$(cd "$(dirname "$pf")" && pwd)"
     local bad=0
-    # 豁免：①计划预算声明行 ②Rule 130.3 双锚=findings N/A 登记(行级理由≥10字) AND side .exempt(理由≥10字)
+    # 豁免：①计划预算声明行 ②Rule 131.3 双锚=findings N/A 登记(行级理由≥10字) AND side .exempt(理由≥10字)
     # [cr-fix 2026-12-05 BLOCKER-2] 原两通道各自 return 0 = OR; 现合并为 AND, 缺任一锚即不豁免。
     if grep -qE '^[[:space:]]*-[[:space:]]+\*\*Research budget:\*\*' "$pf"; then return 0; fi
     local findings_ok=0
@@ -320,7 +320,7 @@ cmd_plan() {
             esac
         done
         if [ "$hit" -eq 1 ] && [[ "$exec" == *主进程* ]]; then
-            printf '[research-budget] ✗ B1 %s: 主进程执行调研类 S-unit「%s」（Rule 130 应派低档子代理）\n' "$id" "$goal"
+            printf '[research-budget] ✗ B1 %s: 主进程执行调研类 S-unit「%s」（Rule 131 应派低档子代理）\n' "$id" "$goal"
             bad=1
         fi
     done <<< "$rows"
@@ -371,7 +371,7 @@ cmd_receipt() {
     local bad=0 has_jq=0 jf="$pd/analysis-delegation.json" ref executor
     # [2026-12-05 续单 task-research-budget-gate-20261205 S7] B3 豁免理由校验：
     # What: 超预算计数存在时，findings 豁免须行级 marker + ≥10 字非空白理由；.exempt 须理由 ≥10 字。
-    # Why:  与 plan 子命令共用 findings_exemption_valid()/exemption_valid()，防 B3 绕过 Rule 130.3
+    # Why:  与 plan 子命令共用 findings_exemption_valid()/exemption_valid()，防 B3 绕过 Rule 131.3
     #       「豁免须登记理由 + 双锚」形成两套口径；空壳 marker/空 .exempt 须显式 FAIL 而非静默放行。
     # [cr-fix 2026-12-05 BLOCKER-2] 原 `.exempt 存在 OR findings 有效` 已改为双锚 AND（详见 exemption_valid）。
     local findings="$pd/findings.md" has_na=0 valid_na=0

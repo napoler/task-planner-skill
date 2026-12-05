@@ -356,8 +356,8 @@ Phase 1
   WHEN: Update status after completing each phase: pending → in_progress → complete
   Executor 字段(Rule 25.1):每个 Phase 必须声明执行体;主进程直做必须写例外理由;选型按 SKILL.md §子代理路由与模型分级路由表;Executor≠主进程的 Phase 必附 S-unit 派发单元表(Rule 22.6,示范见 Phase 3);S-unit 表「执行体」列:默认写"继承"(= Phase Executor),混用模型时逐行写具体 subagent_type(model);check-plan-dispatch.sh 在计划批准时校验(22.6/25.1)
 -->
-<!-- [2026-12-05 task-research-budget-gate-20261205 S6] Rule 130 调研预算声明为可选行，不进必填面；B1 门只认行首显式声明 -->
-<!-- 可选:主进程直做调研须声明预算(Rule 130): - **Research budget:** scan<=3 read<=10;豁免须 findings [research-budget:N/A]+.research-budget-side/<sid>.exempt -->
+<!-- [2026-12-05 task-research-budget-gate-20261205 S6] Rule 131 调研预算声明为可选行，不进必填面；B1 门只认行首显式声明 -->
+<!-- 可选:主进程直做调研须声明预算(Rule 131): - **Research budget:** scan<=3 read<=10;豁免须 findings [research-budget:N/A]+.research-budget-side/<sid>.exempt -->
 
 ### Phase 1: Requirements & Discovery
 <!-- 

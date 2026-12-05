@@ -22,7 +22,7 @@
 |------|---------|---------------------------|-----------|---------|------|
 | 根因 | systematic-debugging | `~/.agents/skills/systematic-debugging/SKILL.md` | debugger / executor | 主断点 + 复现命令 + 排除项 | 单点根因优先 Code Assistant 小改，不派 |
 | 方案 | brainstorming | `~/.zcode/skills/brainstorming/SKILL.md` | analysis-brainstormer（D1/D3 登记；源码已落 companion/agents，部署位待部署） | 2-3 方案 + 权衡 + 推荐 + 反例 | 本表唯一 headless 交互跳过项（§6） |
-| 调研 | research-assistant | `~/.zcode/skills/research-assistant/SKILL.md` | research-assistant(skill) / web-search-agent(agent) | 来源锚 + 通道清单 + 未探索区 | skill 非 agent，双列标注（agent-coverage B3）；轻量调研(简单调研)同属 research 类,不因简单豁免派发(Rule 130 成本纪律:主进程=大模型档,直做=数倍 flash 成本) |
+| 调研 | research-assistant | `~/.zcode/skills/research-assistant/SKILL.md` | research-assistant(skill) / web-search-agent(agent) | 来源锚 + 通道清单 + 未探索区 | skill 非 agent，双列标注（agent-coverage B3）；轻量调研(简单调研)同属 research 类,不因简单豁免派发(Rule 131 成本纪律:主进程=大模型档,直做=数倍 flash 成本) |
 | 调研（路由） | plan-research-router | `~/.zcode/skills/plan-research-router/SKILL.md` | plan-research-router | 反推诿判定 + 通道降级证据 | 调研通道选择场景 |
 | 提案 | brainstorming | `~/.zcode/skills/brainstorming/SKILL.md` | analysis-brainstormer / plan-writer | 推荐方案 + 反例 + 待父审批项 | 方案落文档前必须父进程转呈用户 |
 | 审查 | code-quality-review | `~/.zcode/skills/code-quality-review/SKILL.md` | code-reviewer / general-review | 问题清单 + 证据行 + 严重度 | 只审查不改；修由父进程另派执行体 |
@@ -135,7 +135,7 @@
 - N/A 必须附理由（如「任务为纯机械搬运，无思考型决策」）；禁无理由 N/A 冒领豁免。
 - 存量计划无 `[analysis-delegation:*]` 锚、无 JSON → fail-open 放行、不追溯判违规（对齐 Rule 125 存量兼容口径）。
 - 子代理自报 PASS 不作证据；主进程必须 Read 回执路径复核（Rule 25.4/103.6/120.1）。
-- Rule 130 豁免同口径:豁免标志/预算声明缺 findings 登记或理由 <10 字 = FAIL(check-research-budget.sh receipt 判定)
+- Rule 131 豁免同口径:豁免标志/预算声明缺 findings 登记或理由 <10 字 = FAIL(check-research-budget.sh receipt 判定)
 
 ## 9. 通用面三问自检表
 
@@ -145,7 +145,7 @@
 | ② 与既有消费链互认吗 | 复用 59.2 伴飞字段 / 59.3 扫描 / 21.6.5 映射表；零新门、零新 config 键 | 成立 | §1 ③④ + §3.1 |
 | ③ 部署位形态实测过吗 | 伴飞路径指向部署位 `~/.zcode/skills`/`~/.agents/skills`，`test -f` 判据在部署位可跑 | 成立（本仓已 `test -f` 验证表内路径） | §2 判据命令 |
 
-## 10. 主进程调研预算与双阈值口径（Rule 130 配套）
+## 10. 主进程调研预算与双阈值口径（Rule 131 配套）
 
 > 定位与时点：2026-12-05 task-research-budget-gate-20261205 增补。Rule 126 管「分析类委派」，本节管「主进程直做调研」的成本与上下文预算；两者正交互认，禁形成第二套派发口径。What=词表命中且执行体为主进程时按本节计数；Why=主进程=大模型档，直做调研=数倍 flash 成本，且大输出直灌主上下文。子代理调用跳过主进程计数，只回收 ≤10 行结论。
 
@@ -171,7 +171,7 @@
 
 ### 10.4 开放调研词表（权威源 = 本节）
 
-> 机制零写死：权威表在本节，`check-research-budget.sh` 内置同表仅作运行副本，脚本注释声明权威源在此；新词只加本表并同步脚本内置表，不改 Rule 130 正文。
+> 机制零写死：权威表在本节，`check-research-budget.sh` 内置同表仅作运行副本，脚本注释声明权威源在此；新词只加本表并同步脚本内置表，不改 Rule 131 正文。
 
 开放增行词表：`调研|盘点|扫描|搜索|摸底|查资料|资料收集|research|sweep|investigate|检索|梳理现状|摸清|探查`。词表命中即触发本节计数；「简单调研/轻量调研」不因简单而豁免（见 §2 备注）。
 
