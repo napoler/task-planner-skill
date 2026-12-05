@@ -156,4 +156,42 @@ if [ -n "$PLAN_DIR_GUESS" ] && [ -d "$PLAN_DIR_GUESS/.." ]; then
     fi
 fi
 
+# [2026-12-05 task-research-budget-gate-20261205 S6] RESEARCH-BUDGET RECEIPT GATE（B2/B3 收尾对账）
+# What: 计划目录存在 .research-budget-side/ 或 analysis-delegation.json 时跑 check-research-budget.sh receipt；
+#       rc=1 → [research-budget] FAIL 行 + exit 1（enforce 对账），rc=0 / SKIPPED 继续。
+# Why:  收尾是 B2 回执真实性 + B3 超预算豁免的最后对账点；无产物/门脚本缺失按 SKIPPED fail-open，
+#       不改既有门控语义（体例照上方 ARCHIVE-GATE，插入点=全部既有门控段之后、尾部 exit 汇合点前）。
+_rb_hook_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [ -n "${PLAN_DIR_GUESS:-}" ] && [ -d "$PLAN_DIR_GUESS" ]; then
+    _rb_gate="$_rb_hook_dir/check-research-budget.sh"
+    if [ -f "$_rb_gate" ] && { [ -d "$PLAN_DIR_GUESS/.research-budget-side" ] || [ -f "$PLAN_DIR_GUESS/analysis-delegation.json" ]; }; then
+        _rb_out="$(bash "$_rb_gate" receipt "$PLAN_DIR_GUESS" 2>&1)"; _rb_rc=$?
+        case "$_rb_rc" in
+          0) [ -n "$_rb_out" ] && printf '%s\n' "$_rb_out" ;;
+          1) printf '%s\n' "$_rb_out" >&2
+             printf '[research-budget] FAIL: B2/B3 对账未通过（research 回执无真实产物或超预算未豁免），终验拒绝 complete\n' >&2
+             exit 1 ;;
+          *) printf '[research-budget] SKIPPED: receipt 判定器 rc=%s（fail-open，不改终验退出码）\n' "$_rb_rc" >&2 ;;
+        esac
+    else
+        printf '[research-budget] SKIPPED: 无 .research-budget-side/ 或 analysis-delegation.json（或门脚本缺失）\n' >&2
+    fi
+fi
+
+# [2026-12-05 task-research-budget-gate-20261205 S6] CTX-AUDIT WARN（事后调研上下文膨胀审计）
+# What: 从 <plan-dir>/.session-owner 读 sid，跑同目录 audit-context-bloat.sh <sid>；缺文件/空 sid → SKIPPED 一行。
+# Why:  Rule 130 事后观察面（与事中阻断互补）；恒 warn 不改退出码，脚本缺失/审计异常只留痕不阻断终验。
+if [ -n "${PLAN_DIR_GUESS:-}" ] && [ -f "$PLAN_DIR_GUESS/.session-owner" ]; then
+    _ca_sid="$(tr -d '\r\n' < "$PLAN_DIR_GUESS/.session-owner" 2>/dev/null)"
+    if [ -z "$_ca_sid" ]; then
+        printf '[ctx-audit] SKIPPED: .session-owner 为空\n' >&2
+    elif [ -f "$_rb_hook_dir/audit-context-bloat.sh" ]; then
+        bash "$_rb_hook_dir/audit-context-bloat.sh" "$_ca_sid" || printf '[ctx-audit] WARN: 审计脚本 rc=%s（恒不改终验退出码）\n' "$?" >&2
+    else
+        printf '[ctx-audit] SKIPPED: audit-context-bloat.sh 缺失\n' >&2
+    fi
+else
+    printf '[ctx-audit] SKIPPED: .session-owner 不存在\n' >&2
+fi
+
 . "$CC_LIB/cc-final-gates.sh"
