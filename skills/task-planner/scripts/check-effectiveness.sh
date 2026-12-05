@@ -355,7 +355,8 @@ strong_command() {
   low="$(printf '%s' "$c" | tr '[:upper:]' '[:lower:]')"
   # [2026-12-06 S4] --fixture / fixture 夹具路径 / 调用点双命中 / 命令式回放才算强证据；
   # 「grep findings.md 命中回放记录」是 133.3② 纸面回放，不能靠「回放+bash」误判为强证据。
-  case "$low" in *--fixture*|*fixture/*|*fixture-*) return 0 ;; esac
+  # [2026-12-06 S6 修] 复数夹具目录（fixtures/）同为夹具证据，原模式漏匹配（E2 实跑暴露）。
+  case "$low" in *--fixture*|*fixture/*|*fixture-*|*fixtures/*) return 0 ;; esac
   if printf '%s\n' "$c" | grep -Eq '调用点' \
      && printf '%s\n' "$c" | grep -Eq '定义|双命中|grep -nF|rg -n|grep -n' \
      && printf '%s\n' "$c" | grep -Eq '(bash|python3|node|rg|grep|awk|\.sh|\.py|执行|回放)'; then return 0; fi
@@ -416,7 +417,19 @@ else
   emit E2 'SKIP E2: 未命中生效声明词表'
 fi
 
-if [ "$global_fail" -eq 1 ] || [ "$fail_E1" -eq 1 ] || [ "$fail_E2" -eq 1 ]; then
+# [2026-12-06 task-effectiveness-gate-20261206 S6 修] What: --only E1|E2 时 rc 只由所指定子检查决定。
+# Why: 原实现把 fail_E1/fail_E2/global_fail 一并汇入 rc，--only E1 会被另一子检查的 FAIL 连坐成 rc=1，
+#      与 Usage「只判并只输出指定子检查（另一个子检查的 FAIL 不影响 rc）」契约不符（S5 回执遗留风险①）。
+if [ -n "$ONLY" ]; then
+  case "$ONLY" in
+    E1) _only_fail="$fail_E1" ;;
+    E2) _only_fail="$fail_E2" ;;
+  esac
+else
+  _only_fail="$(( global_fail + fail_E1 + fail_E2 ))"
+  [ "$_only_fail" -gt 0 ] && _only_fail=1
+fi
+if [ "$_only_fail" -ne 0 ]; then
   if [ "$MODE" = warn ]; then
     emit G 'WARN 档：FAIL 未阻断（mode=warn，档位由 CLI 或 TASK_PLANNER_EFFECTIVENESS_ENFORCE 指定）'
     flush
