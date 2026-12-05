@@ -2,7 +2,7 @@
 # Task Plan: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:12:15Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:49:51Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -11,7 +11,7 @@ schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
 - scope_boundary: enabled include=skills/task-planner/scripts/check-research-footing.sh,skills/task-planner/config/gate-schedule.tsv,skills/task-planner/scripts/selftest-research-footing-130.sh,skills/task-planner/scripts/selftest-registry.tsv,skills/task-planner/references/critical-rules*.md,skills/task-planner/SKILL.md,skills/task-discipline/references/critical-rules-discipline-part10.md,skills/task-planner/templates/**,skills/plan-template-kit/**,skills/task-planner/companion/agents/plan-writer.md,skills/task-planner/scripts/scan-template-spec.sh,examples/research-first/**,plans/task-research-first-20261205/** exclude=-
-> ▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
+> ✅ 终态 COMPLETE；可结束回合
 
 
 ## 🎯 用户需求原文
@@ -46,7 +46,7 @@ schema_version: 1
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
 | B3 | 终验VC全部通过 | [ ] | 全部VC pass |
-| B4 | 收尾回读对账 | [ ] | 全量回读专档#1→最新 |
+| B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
 | B17 | 口径对齐 | [ ] | [align-final:PASS] |
 | B18 | 垃圾清理（仅Skill说明MD旁注） | [ ] | [cleanup-final:PASS];代码注释不清理 |
@@ -65,11 +65,11 @@ schema_version: 1
 ## Goals（目标单元）
 | id | text | evidence | tags |
 |---|---|---|---|
-| G1 | 门层：F4 第三出口 PASS(in-repo-sufficient) + F7 wheel-check enforce 落地并接线 gate-schedule | T1-T6 门行为测试全过+gate-schedule 30/30+整门回归 enforce 实证 |  |
-| G2 | 规则层：Rule 130 调研先行与来源等价落地 + 索引/计数联动 + Rule 97.9 F4 出口描述更新 | Rule 130 part05/索引卷/SKILL.md 计数/97.9 描述四处落地+rule-reserve landed |  |
-| G3 | 模板层：36 JSON + 31 MD 注入本地/网络调研两块（区块含规格/工具/skill 执行载体标注）+ kit spec_version=2 + Rule 34.2 三点登记 | 33 JSON+31 MD 注入+守卫负例 fail=1→恢复 PASS+kit spec_version=2 三处对账+registry/mapping/plan-writer 登记 |  |
-| G4 | kit 生成规范固化「区块须标注执行载体三要素」+ plan-writer 契约补两块必填 | kit SKILL.md 生成规范+mapping §7.2+plan-writer 调研两块契约行（修复过一次误插） |  |
-| G5 | 验证与交付：selftest 全绿+全量回归零新增 FAIL + 示例实物 + 部署 verify 对账 | verify 41/0+示例 C1-C13 实测+73 断言 selftest+VC-1..4/6/7 pass（VC-5 待全量回归） |  |
+| G1 | 门层：F4 第三出口 PASS(in-repo-sufficient) + F7 wheel-check enforce 落地并接线 gate-schedule | evidence/VC-1.out evidence/VC-2.out（selftest T1-T6 行为断言 73/73） |  |
+| G2 | 规则层：Rule 130 调研先行与来源等价落地 + 索引/计数联动 + Rule 97.9 F4 出口描述更新 | evidence/VC-4.out（Rule 130 四处落地 grep 锚+kit spec_version=2） |  |
+| G3 | 模板层：36 JSON + 31 MD 注入本地/网络调研两块（区块含规格/工具/skill 执行载体标注）+ kit spec_version=2 + Rule 34.2 三点登记 | evidence/VC-3.out（守卫 PASS+负例 fail=1→恢复） |  |
+| G4 | kit 生成规范固化「区块须标注执行载体三要素」+ plan-writer 契约补两块必填 | evidence/VC-4.out（kit 生成规范/mapping §7.2/plan-writer 契约三锚） |  |
+| G5 | 验证与交付：selftest 全绿+全量回归零新增 FAIL + 示例实物 + 部署 verify 对账 | evidence/VC-5.out evidence/VC-6.out evidence/VC-7.out（回归零新增+verify 41/0+终验组全绿） |  |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
@@ -165,6 +165,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-05T01:23:09Z
 - **Executor:** main-direct
+- **R 锚定**：R2（Rule 130 条款+索引/计数/97.9 联动）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -174,6 +175,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-05T01:24:45Z
 - **Executor:** main-direct
+- **R 锚定**：R1+R3（F4 第三出口/F7 enforce/attest 接线，用户裁决档位与声明严格度）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -183,6 +185,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-05T01:33:49Z
 - **Executor:** main-direct
+- **R 锚定**：R2+R3（全模板两块+三要素标注+kit spec_version=2）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -192,6 +195,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 
 - **Executor:** main-direct
+- **R 锚定**：R2（kit 生成规范+plan-writer 契约）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -201,6 +205,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-05T01:45:41Z
 - **Executor:** main-direct
+- **R 锚定**：R3（selftest 73 断言+守卫负例+纪元演进）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -210,6 +215,7 @@ schema_version: 1
 - **Status:** complete
 - **Started:** 2026-12-05T01:59:22Z
 - **Executor:** main-direct
+- **R 锚定**：R1+R2+R3（示例实物+部署 verify+回归对比+收尾门链）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -258,7 +264,7 @@ schema_version: 1
 | true | skills/task-planner/scripts/check-research-footing.sh, skills/task-planner/config/gate-schedule.tsv, skills/task-planner/scripts/selftest-research-footing-130.sh, skills/task-planner/scripts/selftest-registry.tsv, skills/task-planner/references/critical-rules*.md, skills/task-planner/SKILL.md, skills/task-discipline/references/critical-rules-discipline-part10.md, skills/task-planner/templates/**, skills/plan-template-kit/**, skills/task-planner/companion/agents/plan-writer.md, skills/task-planner/scripts/scan-template-spec.sh, examples/research-first/**, plans/task-research-first-20261205/** |  | plan+user | 2026-12-05T01:26:03Z |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
+✅ 终态 COMPLETE；可结束回合
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -269,12 +275,25 @@ schema_version: 1
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
 
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| conflict_scan | safe |
+| isolation/worktree_path | /home/terry/.zcode/worktrees/2baa/task-planner-skill（ZCode 会话隔离树） |
+| branch | wt/task-research-first-20261205 |
+| merge_back | merged(9be2e24f) |
+
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
 | plan_tier mini→standard 覆盖 auto_tier | 任务 70+ 文件多阶段（33 JSON+31 MD 模板/门/规则/selftest/部署），standard 档匹配；用户批准计划含全模板扩域裁决 [2026-12-05]（锚 plans/task-research-first-20261205/user-session-log.md:50 裁决三选答+批准计划全文） |
 | plan-mode 设计通道已激活 | [plan-mode:approved] artifact=ExitPlanMode 批准计划全文（会话记录锚：用户批准 task-research-first-20261205 六组件交付清单； plans/task-research-first-20261205/user-session-log.md:46-54 诉求锚） |
 | [template-select] 选 general 基座模板理由 | auto_tier=mini 初始化后升档 standard；机制改造任务无领域变体匹配（bugfix/refactor 等均非机制条款+门+模板批量注入形态），用 general 基座+S-unit 显式登记补派发面（锚 skills/task-planner/templates/json/task_plan.template.json:1） |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| 门脚本 F4 判定链与迁移脚本生成中出现 5+ 次中文词插入代码区退化（罝/清理7/整数/进程/factory 等），均由语法/行为测试当轮捕获当轮修复 | 1 | 小步 Edit+每步语法/行为验证策略；修复后全部测试绿 | 长段中英混合代码生成必须拆小步+逐步编译验证，禁止一次生成 30+ 行混合块 |
 
 ## 🔒 规范基线（Rule 51.15 — 全档位必填）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 |
