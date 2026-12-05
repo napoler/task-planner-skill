@@ -11,10 +11,10 @@
 #   PT-05 含 38.4 门控豁免清单锚（锚表 5 点 + 非 mini 零影响铁律）
 #   PT-06 含 38.5 机制锚（plan_tier_enforce + selftest-plan-tier）
 #   PT-07 config.json 含 plan_tier_enforce 键（默认 warn, enum 三档）
-#   PT-08 SKILL.md frontmatter 索引含「1-4[56]」（task-v088 级联 1-38→1-39；[task-v117 口径扩展] 字面锚 1-39→1-45，frontmatter 全集具名演进，语义等价；[task-v118 口径扩展] 字面锚 1-45→宽容 1-4[56]（frontmatter 全集具名演进 1-46，语义等价，同 v117 WF-10/PT-08 先例））
+#   PT-08 SKILL.md frontmatter 索引含「1-4[56]」（task-v088 级联 1-38→1-39；[task-v117 口径扩展] 字面锚 1-39→1-45，frontmatter 全集具名演进，语义等价；[task-v118 口径扩展] 字面锚 1-45→宽容 1-4[56]（frontmatter 全集具名演进 1-46，语义等价，同 v117 WF-10/PT-08 先例）；[2026-12-05 task-research-first-20261205 纪元演进] 窗口 1-(8x|9x|10x|11x|12x)→1-(8x|9x|10x-13x)（Rule 130 落地纪元 130））
 #   PT-09 SKILL.md 含 C26 检查项（Rule 38 档位判定）
 #   PT-10 SKILL.md Critical Rules 列表含 Rule 38 摘要行
-#   PT-11 templates/variant/mini-lite-type.md 存在 ∧ ≤80 行 ∧ frontmatter 含 plan_tier: mini
+#   PT-11 templates/variant/mini-lite-type.md 存在 ∧ ≤90 行 ∧ frontmatter 含 plan_tier: mini（2026-12-05 task-research-first-20261205：80→90，Rule 130.1 调研两块轻量区块加入 mini 白名单，行数基线 84）
 #   PT-12 mini-lite-type.md 无六仪式区块（FMEA 预演/必要知识储备/委派统计/Batch Report/Chain 区块/Drift Log）
 #   PT-13 init-session.sh 含 PLAN_TIER 分流锚（TASK_PLAN_TIER env + mini-lite 复制源）
 #   PT-14 既有 13 variant + general 各含「plan_tier: standard」标记（S2 落点，≥14 处）
@@ -95,7 +95,7 @@ fi
 # 全集覆盖语义由 1-80 全集索引承载（核心 12 条全文+66 条卫星归属路由表）。守护语义不变（frontmatter 全集索引存在且覆盖核心域在位）。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] frontmatter 全集锚 Rules 1-[89][0-9]→Rules 1-([89][0-9]|10[0-9]|11[0-9])
 # [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-121
-if grep -qE 'Critical Rules 核心域.*Rules 1-([89][0-9]|1[012][0-9])' "$SKILLMD"; then ok 08 "SKILL.md frontmatter「Critical Rules 核心域 Rules 1-(8x|9x|10x|12x) 全集索引」（原 1-4x 纪元锚后继面，1-80..120 宽窗）"; else bad 08 "SKILL.md frontmatter 缺「Critical Rules 核心域 Rules 1-101」全集索引"; fi
+if grep -qE 'Critical Rules 核心域.*Rules 1-([89][0-9]|1[0123][0-9])' "$SKILLMD"; then ok 08 "SKILL.md frontmatter「Critical Rules 核心域 Rules 1-(8x|9x|10x|12x) 全集索引」（原 1-4x 纪元锚后继面，1-80..120 宽窗）"; else bad 08 "SKILL.md frontmatter 缺「Critical Rules 核心域 Rules 1-101」全集索引"; fi
 # PT-09
 # [task-v171 2026-10-12 锚修复] 原行为=核心 SKILL.md grep「| C26 |」合规检查行含 Rule 38；C 清单随 S33 瘦身删除，
 # 后继权威面=plan-template-kit SKILL.md 调用条件段「轻量档 mini 判定与门控豁免（Rule 38）」。语义不变（SKILL 层 Rule 38 消费提示在位）。
@@ -107,7 +107,7 @@ if grep -q 'Rule 38 任务难度分级与轻量档' "$TPL_SKILL"; then ok 10 "pl
 # PT-11
 if [ -f "$MINI_TPL" ]; then
   mlines="$(wc -l < "$MINI_TPL")"
-  if [ "$mlines" -le 80 ] && grep -q 'plan_tier: mini' "$MINI_TPL"; then ok 11 "mini-lite 模板契约（$mlines 行 ≤80 + plan_tier: mini 标记）"; else bad 11 "mini-lite 模板契约不满足（行数=$mlines / 标记=$(grep -c 'plan_tier: mini' "$MINI_TPL" || true)）"; fi
+  if [ "$mlines" -le 90 ] && grep -q 'plan_tier: mini' "$MINI_TPL"; then ok 11 "mini-lite 模板契约（$mlines 行 ≤80 + plan_tier: mini 标记）"; else bad 11 "mini-lite 模板契约不满足（行数=$mlines / 标记=$(grep -c 'plan_tier: mini' "$MINI_TPL" || true)）"; fi
 else
   bad 11 "mini-lite-type.md 不存在"
 fi

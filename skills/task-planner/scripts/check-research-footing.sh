@@ -21,13 +21,16 @@
 # 兼容与 rc:
 #   created_at < 2026-12-01 → 整门 SKIP；RESEARCH_FOOTING_FORCE_PLANS=1 可强制解除 legacy 截止
 #   RESEARCH_FOOTING_SKIP=1 → SKIP
+#   F7 另设独立 legacy 截止 F7_SINCE=2026-12-06（上线日）：created_at < F7_SINCE 的计划 F7 SKIP（不追溯存量，Rule 130.2）
 #   rc: 0=PASS/SKIP；1=有 FAIL；2=输入/环境错误（plan-state 不可读、根非 object、
 #       requirements/goals/phases/resources/research/errors 类型非法）
 #
-# Usage: check-research-footing.sh <plan-dir|plan-state.json> [--warn|--enforce] [--only F1|F2|F4|F5|F6]
+# Usage: check-research-footing.sh <plan-dir> [--warn|--enforce] [--only F1|F2|F4|F5|F6|F7]
 # Exit:  0=PASS/SKIP；1=FAIL；2=输入/环境错误
 # 依赖: bash + python3
 # [2026-12-03 task-gate-fix-20261203-a/A-1] --only 可出现在参数任意位置；不带该参数时原参数解析与输出逐字节不变。
+# [2026-12-05 task-research-first-20261205] F4 第三出口 PASS(in-repo-sufficient)（Rule 130.3：decisions [in-repo-sufficient]+理由 ∧ 内仓锚可解析）
+#                                            + F7 wheel-check（Rule 130.2：工程面须有现成方案检索记录，note 前缀 [wheel-check]+decision=reuse|adapt|build+锚）
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -44,8 +47,8 @@ _need_only=0
 for _arg in "$@"; do
   if [ "$_need_only" -eq 1 ]; then
     case "$_arg" in
-      F1|F2|F4|F5|F6) ONLY="$_arg" ;;
-      *) printf '[research-gate] ERROR --only 取值非法: %s（可用 F1|F2|F4|F5|F6）\n' "$_arg" >&2; exit 2 ;;
+      F1|F2|F4|F5|F6|F7) ONLY="$_arg" ;;
+      *) printf '[research-gate] ERROR --only 取值非法: %s（可用 F1|F2|F4|F5|F6|F7）\n' "$_arg" >&2; exit 2 ;;
     esac
     _need_only=0
     continue
@@ -58,7 +61,7 @@ for _arg in "$@"; do
   _filtered+=("$_arg")
 done
 if [ "$_need_only" -eq 1 ]; then
-  printf '[research-gate] ERROR --only 缺少取值（可用 F1|F2|F4|F5|F6）\n' >&2
+  printf '[research-gate] ERROR --only 缺少取值（可用 F1|F2|F4|F5|F6|F7）\n' >&2
   exit 2
 fi
 _args=()
@@ -120,7 +123,7 @@ script_dir = sys.argv[5] if len(sys.argv) > 5 else ""
 _real_print = print
 _out_lines = []
 _last_code = None
-_ONLY_CODE_RE = re.compile(r'^\[research-gate\] (?:PASS|FAIL|SKIP|WARN) (F[12456])\b')
+_ONLY_CODE_RE = re.compile(r'^\[research-gate\] (?:PASS|FAIL|SKIP|WARN) (F[1-7])\b')
 
 
 def print(*args, **kwargs):  # noqa: A001 -- 仅 --only 模式聚合 stdout；stderr 永远直通
@@ -207,6 +210,8 @@ PATHLINE_RE = re.compile(
 )
 
 SINCE = "2026-12-01"
+# [2026-12-05 task-research-first-20261205] F7 独立 legacy 截止（上线日）：不追溯存量计划（Rule 130.2 增补时点划分）
+F7_SINCE = "2026-12-06"
 
 
 def err(msg):
@@ -585,6 +590,40 @@ def _offline_evidenced():
     return [x for x in (doc.get("evidence_faces") or []) if _probe_shaped(x)]
 
 
+# [2026-12-05 task-research-first-20261205] F4 第三出口（Rule 130.3）：内仓来源充分声明。
+# 判据（双闸防滥用）：
+#   ① decisions[] 任一条 decision/rationale 含字面 [in-repo-sufficient] 且理由非空（去空白 ≥8 字符，
+#      对齐 97.10.1 D1 rationale 判据）
+#   ② research[] ≥1 条内仓锚可解析：local:/history:/corpus: 前缀直接认可；path:line 须文件存在+行号在界
+def _inrepo_sufficient_declared():
+    for d in decisions:
+        if not isinstance(d, dict):
+            continue
+        blob = f"{d.get('decision','')}\n{d.get('rationale','')}"
+        m = re.search(r"\[in-repo-sufficient\]([^\n]*)", blob)
+        if m and len(m.group(1).strip()) >= 8:
+            break
+    else:
+        return False
+    for r in sourced:
+        s = str(r.get("source") or "").strip()
+        low = s.lower()
+        if low.startswith(("local:", "history:", "corpus:")):
+            return True
+        pm = PATHLINE_RE.search(s)
+        if pm:
+            p = pm.group(1).strip()
+            if os.path.isfile(p):
+                try:
+                    n_lines = sum(1 for _ in open(p, encoding="utf-8", errors="ignore"))
+                except OSError:
+                    continue
+                ln = int(pm.group(2))
+                if 1 <= ln <= n_lines:
+                    return True
+    return False
+
+
 # [2026-12-02 task-tpi-p0-fixes] 显式声明非工程面时 F4 豁免，避免空壳证据伪造 SKIP。
 # [2026-12-03 task-gate-fix-20261203-a/A-5/I8] 关键词判非工程面致 F1 SKIP 时 F4 同样 SKIP，
 # 但必须打可见 WARN 并记行豁免账本（kind=SKIP, via=F4:keyword-non-engineering）——
@@ -612,25 +651,32 @@ elif ratio_data is not None:
     elif _offline_evidenced():
         f4_status = "PASS(offline-evidenced)"
         print("[research-gate] PASS F4: 网络不可达已持 probe 证据（UNREACHABLE），豁免网络配比")
+    elif _inrepo_sufficient_declared():
+        f4_status = "PASS(in-repo-sufficient)"
+        print("[research-gate] PASS F4: 内仓来源充分声明在案（Rule 130.3：调研对象=本仓语义，无外部依赖面），豁免网络配比")
     else:
         f4_status = f"FAIL(data {ratio_data:.0%})"
         fail("F4", f"网络数据量不足：{data_net:.0f}/{data_total:.0f} 字节 < 50%；"
-                   "网络允许时应至少一半调研来自网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据。"
-                   "若本任务非工程面，请显式 RESEARCH_FOOTING_CLASS=non-engineering 并在 decisions 登记理由。")
+                   "网络允许时应至少一半调研来自网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据；"
+                   "确属纯内仓任务（调研对象=本仓语义，无外部依赖面）请在 decisions 登记 [in-repo-sufficient]+理由（Rule 130.3），"
+                   "或显式 RESEARCH_FOOTING_CLASS=non-engineering 并在 decisions 登记理由。")
 elif len(sourced) < 3:
     print(f"[research-gate] SKIP F4: 无 volume sidecar 且调研条目仅 {len(sourced)} 条（<3），不判网络配比")
     f4_status = "SKIP"
 elif ratio_entries >= NET_RATIO_MIN:
-    f4_status = f"PASS(entries {net_n}/{len(sourced)})"
+    f4_status = f"PASS(entries {net_n}/{len(sourced)}（无 volume，回退条目计数）"
     print(f"[research-gate] PASS F4: 网络来源 {net_n}/{len(sourced)} ≥50%（无 volume，回退条目计数）")
 elif _offline_evidenced():
     f4_status = "PASS(offline-evidenced)"
     print("[research-gate] PASS F4: 网络不可达已持 probe 证据（UNREACHABLE），豁免网络配比")
+elif _inrepo_sufficient_declared():
+    f4_status = "PASS(in-repo-sufficient)"
+    print("[research-gate] PASS F4: 内仓来源充分声明在案（Rule 130.3），豁免网络配比")
 else:
     f4_status = f"FAIL(entries {net_n}/{len(sourced)})"
     fail("F4", f"网络调研不足：research[] 中网络来源 {net_n}/{len(sourced)} < 50%；"
-               "网络允许时应至少一半走网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据。"
-               "若本任务非工程面，请显式 RESEARCH_FOOTING_CLASS=non-engineering 并在 decisions 登记理由。")
+               "网络允许时应至少一半走网络；确属离线请先跑 probe-channel.sh --channel network 留 UNREACHABLE 证据；"
+               "确属纯内仓任务请在 decisions 登记 [in-repo-sufficient]+理由（Rule 130.3）。")
 
 # 时间/数据量一致性（不阻断；偏差过大提示"耗时不产出"或"短结果刷量"）
 if ratio_data is not None and ratio_time is not None and abs(ratio_time - ratio_data) > VOL_DRIFT_MAX:
@@ -730,6 +776,48 @@ if len(sourced) >= 3 and len(_kinds) < 2:
 else:
     f6_status = "SKIP" if len(sourced) < 3 else f"PASS({len(_kinds)})"
 
+# ─── F7 现成方案检索（wheel-check，Rule 130.2）──
+# What: 工程面计划（created_at >= F7_SINCE）须有 ≥1 条 wheel-check 条目：
+#       note 含 [wheel-check] 标记 + decision=reuse|adapt|build + source 可解析锚
+#       （http(s):// 或 net: 或 local:/history:/corpus: 前缀，或可解析 path:line）。
+#       网络不可用等价：source 为内仓锚且 note 含参考声明（[unverified-reference] 或
+#       evidence_faces 有 network UNREACHABLE probe）也算满足（Rule 130.4 参考等价）。
+# Why:  "先查现成方案避免造轮子"从提示语提升为机器门（用户 2026-12-05 裁决 enforce）。
+f7_status = "SKIP"
+_f7_applicable = is_engineering and created[:10] >= F7_SINCE
+if not _f7_applicable:
+    if is_engineering and created[:10] < F7_SINCE:
+        print(f"[research-gate] SKIP F7: legacy 计划（created_at={created[:10]} < {F7_SINCE}），不追溯存量（Rule 130.2）")
+    else:
+        print("[research-gate] SKIP F7: 非工程面，不适用轮子检查")
+else:
+    _wc_total = 0
+    for r in sourced:
+        _note = str(r.get("note") or "")
+        if "[wheel-check]" not in _note:
+            continue
+        _wc_total += 1
+        _s = str(r.get("source") or "").strip()
+        _low = _s.lower()
+        _anchor_ok = (_low.startswith(("http://", "https://", "net:", "local:", "history:", "corpus:"))
+                      or bool(PATHLINE_RE.search(_s)))
+        _dec_ok = bool(re.search(r"decision=(reuse|adapt|build)", _note))
+        _ref_ok = ("[unverified-reference]" in _note
+                   or bool(_offline_evidenced()))
+        _is_net = _low.startswith(("http://", "https://", "net:"))
+        if _anchor_ok and _dec_ok and (_is_net or _ref_ok):
+            f7_status = f"PASS(wheel-check x{_wc_total})"
+            print(f"[research-gate] PASS F7: wheel-check 条目在案（{_s[:60]}，decision 已登记）")
+            break
+    if f7_status == "SKIP":
+        if _wc_total == 0:
+            fail("F7", "工程面计划无现成方案检索记录（wheel-check）：核心实现点开工前应先检索本地已有实现与外部现成方案"
+                       "（Rule 75.3/130.2），候选+决策落 research[]（note 含 [wheel-check] 与 decision=reuse|adapt|build，source 可解析锚）；"
+                       "网络不可用时可走参考等价（内仓判例锚或 [unverified-reference] 标注）。")
+        else:
+            fail("F7", f"wheel-check 条目 {_wc_total} 条但要件不全：须 note 含 [wheel-check] + decision=reuse|adapt|build"
+                       " + source 可解析锚；网络不可用等价须内仓锚+参考声明（[unverified-reference] 或 UNREACHABLE probe 在案）。")
+
 if fails:
     for code, msg in fails:
         print(f"[research-gate] FAIL {code}: {msg}")
@@ -747,12 +835,13 @@ parts.append("F2=TRIGGERED" if f2_triggered else "F2=SKIP")
 parts.append(f"F4={f4_status}")
 parts.append(f"F5={f5_status}")
 parts.append(f"F6={f6_status}")
+parts.append(f"F7={f7_status}")
 print(f"[research-gate] PASS: {' '.join(parts)}")
 flush_only()
 if only:
     # [2026-12-03 A-1] --only 汇总只展示被选中项，避免把未判定项的状态呈现给用户。
     status_map = {"F1": f1_status, "F2": "TRIGGERED" if f2_triggered else "SKIP",
-                  "F4": f4_status, "F5": f5_status, "F6": f6_status}
+                  "F4": f4_status, "F5": f5_status, "F6": f6_status, "F7": f7_status}
     _real_print(f"[research-gate] PASS: {only}={status_map.get(only, '?')}")
 sys.exit(0)
 PY

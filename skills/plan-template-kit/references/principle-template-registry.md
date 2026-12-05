@@ -1,7 +1,7 @@
-# 原则→模板区块注册表（spec_version=1）
+# 原则→模板区块注册表（spec_version=2）
 
 > 权威映射：模板治理原则与模板载体区块的对应关系。守卫 `skills/task-planner/scripts/check-template-principles.sh` 按本表校验覆盖面。
-> spec_version=1（2026-11-20 task-antiregress-tplgov-20261120 建立；模板规范升级时递增并同步本表与守卫口径）。
+> spec_version=2（2026-12-05 task-research-first-20261205 升级：增 Rule 130.1 调研两块+执行载体三要素标注条目；spec_version=1（2026-11-20 task-antiregress-tplgov-20261120 建立；模板规范升级时递增并同步本表与守卫口径）。
 
 ## 映射表
 
@@ -17,6 +17,7 @@
 | 证据锚 | Rule 71 | `## 🔍 证据面清单`（证据面/无源不写条款） | 是（enforce） | 标题或豁免/pruned 显式登记；derived 当前按 **warn** 逐步补齐 | mini-lite, l0-lite | base: enforce `🔍 证据面清单`；derived: warn |
 | 指令理解迭代 | Rule 28.2.2 | `## 🧭 指令理解迭代草稿` | 是（在途豁免） | base 在途未落盘按登记豁免；derived 标题或豁免/pruned，当前按 **warn** | mini-lite, l0-lite | base: in-flight 豁免（合并后对齐 enforce）；derived: warn |
 | 输出示例契约 | Rule 113 / 113.10（输出示例契约 + 展示义务） | `## 🧩 输出示例与格式契约` | 是（enforce） | derived 全 31 档必填（含 mini-lite/l0-lite 极简版）；**标题 token + 示例段含可审查内容**（fenced 示例块或极简档行内 code 真实实例，禁「略/TBD/...」）方为合规，仅 token 即 FAIL；本原则**不随豁免档跳过**；权威实物 `examples/json-template-upgrade/review.md` | 无（用户 2026-11-25 明确要求「所有计划任务必须包含完整示例」+ 晚间「先展示产出实物」裁决） | base: enforce `🧩 输出示例与格式契约` + 内容；derived: enforce（含豁免档，极简档行内 code） |
+| 调研先行 | Rule 130.1（调研先行与来源等价，2026-12-05 task-research-first-20261205） | `## 🔍 本地调研` + `## 🌐 网络调研`（note 头标注执行载体三要素：**规格**（Rule 锚）/**执行体**（工具命令+skill）/产出落点+轮子检查+不可用兜底） | 是（enforce） | derived 全 31 档必填（含 mini-lite/l0-lite 极简档；行可 na+理由，区块本身不豁免——用户 2026-12-05「所有模板都必须包含两块」显式指令） | 无（用户显式指令不豁免；mini-lite/l0-lite 行数上限 80→90 已随 PT-11 演进） | base+derived: enforce `🔍 本地调研`+`🌐 网络调研`+`**规格**`+`**执行体**` 字面（scan-template-spec.sh 检查项） |
 | lineage（派生治理） | 本任务 S4/S5（模板分级） | `<!-- template-lineage:` 头（derived 必选；base=`level=base` 行） | 是（enforce） | derived 必含 `template-lineage`；base 必含 `level=base` | 无（lineage 为派生治理核心，不豁免） | base: enforce `level=base`；derived: enforce `template-lineage` 头 |
 
 ### 备注与口径
@@ -36,7 +37,7 @@
 ## 机器可读断言清单（供守卫解析）
 
 ```registry-assertions
-SPEC_VERSION=1
+SPEC_VERSION=2
 BASE_TEMPLATE=skills/task-planner/templates/task_plan.md
 VARIANT_DIR=skills/task-planner/templates/variant
 EXEMPT_VARIANTS=mini-lite-type.md,l0-lite-type.md
