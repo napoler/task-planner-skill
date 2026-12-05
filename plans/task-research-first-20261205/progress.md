@@ -2,14 +2,14 @@
 # Progress: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:45:52Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:45:56Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | Phase 1 | complete |  |
 | Phase 2 | complete |  |
-| Phase 3 | in_progress |  |
+| Phase 3 | complete |  |
 | Phase 4 | pending |  |
 | Phase 5 | in_progress |  |
 | Phase 6 | pending |  |
@@ -56,7 +56,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase Phase 3: 模板层：36 JSON+31 MD 两块注入+kit spec_version=2+Rule 34.2 登记
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T01:33:49Z
 - Actions taken:
   - 开工前回顾 [recheck]：重读裁决——两块区块+三要素标注为用户显式扩域指令；mini-lite/l0-lite 区块不豁免但行可 na；PT-08/PT-11 断言演进登记
