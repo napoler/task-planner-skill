@@ -72,22 +72,27 @@ else
   bad "TR-05: 无法执行 scan --target-spec 1"
 fi
 
-# TR-06: scan --target-spec 2 => OUTDATED: 46 且 rc=1（清单功能/升级模拟）  # 2026-11-29 FIX-4 计数同改（两新辅助模板纳入 scan 清单，44→46）
+# TR-06: scan --target-spec <CURRENT+1> => rc=1 且 OUTDATED 汇总=逐模板模拟行数>0（清单功能/升级模拟）
+# [2026-12-06 task-template-align-spec2-20261205] What: 原断言硬编码 --target-spec 2 与期望 OUTDATED: 46（写于 current=1 时代做升级模拟）；
+#   kit spec 升至 2 后模拟不再触发（rc=0/OUTDATED:0），断言恒假。Why: spec_version 随每次升级递增，硬编码目标/计数=时代锚过期（判例：44→46 已二改）；
+#   修法=目标动态解析 CURRENT_SPEC+1（与 scan-template-spec.sh 同口径），期望计数动态自洽（模拟输出逐模板 OUTDATED 行数，spec 再升级不再过期）。
 if [ -x "$SCAN" ]; then
   set +e
-  out2="$(bash "$SCAN" --target-spec 2 2>&1)"
+  cur="$(grep -Eo 'spec_version=[0-9]+' "$KIT_SKILL" | head -n1 | cut -d= -f2)"
+  tgt=$((cur + 1))
+  out2="$(bash "$SCAN" --target-spec "$tgt" 2>&1)"
   rc2=$?
   set -e
-  # 2026-11-29 FIX-4 计数同改（两新辅助模板纳入 scan 清单，44→46）
-  if [ $rc2 -eq 1 ] && printf '%s\n' "$out2" | grep -Fq 'OUTDATED: 46' && printf '%s\n' "$out2" | grep -Fq 'spec_version'; then
-    # 2026-11-29 FIX-4 计数同改（两新辅助模板纳入 scan 清单，44→46）
-    ok "TR-06: scan --target-spec 2 rc=1 且 OUTDATED: 46（升级模拟清单）"
+  exp="$(printf '%s\n' "$out2" | grep -cE ' OUTDATED( |$)' || true)"
+  summary="$(printf '%s\n' "$out2" | grep -oE 'OUTDATED: [0-9]+' | grep -oE '[0-9]+$' | head -n1 || true)"
+  if [ "$rc2" -eq 1 ] && [ "${exp:-0}" -gt 0 ] && [ "${summary:-0}" -eq "$exp" ] && printf '%s\n' "$out2" | grep -Fq 'spec_version'; then
+    ok "TR-06: scan --target-spec $tgt(current=$cur+1) rc=1 且 OUTDATED: $summary（升级模拟清单自洽）"
   else
-    bad "TR-06: scan --target-spec 2 异常 rc=$rc2 或 OUTDATED!=44"
+    bad "TR-06: scan --target-spec $tgt 异常 rc=$rc2 或 OUTDATED 汇总($summary)与逐模板行数($exp)不自洽"
     printf '%s\n' "$out2" | tail -n 10 >&2 || true
   fi
 else
-  bad "TR-06: 无法执行 scan --target-spec 2"
+  bad "TR-06: 无法执行 scan --target-spec 动态模拟"
 fi
 
 # TR-07: scan 无参数 rc=0

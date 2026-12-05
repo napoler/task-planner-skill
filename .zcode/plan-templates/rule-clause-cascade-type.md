@@ -1,3 +1,4 @@
+<!-- template-lineage: level=derived parent=../task_plan.md base=../task_plan.md spec_version=2 pruned="" pruned_reason="" -->
 <!-- template_type: rule-clause-cascade -->
 # 规则/条款级联修订（本仓项目适配）
 <!-- JSON 模板源(task-json-template-20261125)：skills/task-planner/templates/json/rule-clause-cascade.template.json — 本 MD 为教学/临时视图；权威源=plan-state.json 的 template_doc/template_checks；勾选请用 planctl set --section template_checks ... -->
@@ -14,6 +15,29 @@
 | VC-1 | 目标条款/锚点落位且无吞锚（新串在位、相邻锚行仍在） | `grep -nF "<RuleID-or-anchor>" skills/task-planner/references/critical-rules.md skills/task-planner/SKILL.md` | findings/progress 对应证据行 |
 | VC-2 | 级联计数串/索引/路由面同步（纪元、卫星数、索引枚举、README/ARCH 计数按需同改） | `grep -nE "纪元|卫星|其余 [0-9]+ 条|Rule <N>" skills/task-planner/SKILL.md skills/task-planner/README.md skills/task-planner/docs/ARCHITECTURE.md` + 人工核对 diff | diff 摘要/回读记录 |
 | VC-3 | 既有门禁/自测无回归（按改动面最小子集） | `for f in skills/task-planner/scripts/selftest-*.sh; do bash "$f"; done`（等价聚合口径；针对性跑单个 selftest-*.sh） | 终验日志片段 |
+
+## 🔍 本地调研（先查本地 — 已有实现/判例/声明源）
+
+> **规格**：Rule 115（五层通道，失败当轮换层）· Rule 112（检索前读 RETRIEVAL_EXCLUDE.md）· Rule 63（知识缺口先检索）
+> **执行体**：Skill("research-channels")；第 0 步 `bash {{TASK_PLANNER_ROOT}}/scripts/project-inventory.sh --check`；一键四层 `bash {{TASK_PLANNER_ROOT}}/scripts/research-sweep.sh --layers local,history,corpus`（留 META 证据）
+> **产出落点**：findings.md（Rule 19.1）+ research[]（锚 local:/history:/corpus:/path:line）
+
+| 调研点 | 通道层(0索引/1声明源/2历史/3corpus) | 本地锚(path:line/corpus:/history:) | 结论 |
+|---|---|---|---|
+| <na+理由 或 按通道层填写> | | | |
+
+## 🌐 网络调研（先查网上现成方案 — 避免造轮子；不可用时参考等价）
+
+> **规格**：Rule 75.3（现成方案优先）· 75.4（GitHub 优先）· 75.10（降级链）· Rule 130（调研先行与来源等价）
+> **执行体**：Skill("plan-research-router")（Web/GitHub 路由）（降级链以 SOP 为准，禁双源复制）
+> **轮子检查**：候选落 research[]：note 含 [wheel-check] + decision=reuse|adapt|build + source 可解析锚（F7 门校验 enforce）
+> **不可用兜底**：`probe-channel.sh --channel network` 留 UNREACHABLE → 允许参考等价（内仓判例锚 / [unverified-reference] 标注），禁凭无锚记忆断言
+> 档位适配：区块必须存在；行可填 na+理由（l0-lite/mini-lite 极简档）
+
+| 调研点(现成方案候选) | 外部锚(URL/库名/issue) 或 参考声明 | 决策(reuse/adapt/build) | 理由 |
+|---|---|---|---|
+| <na+理由 或 填写> | | | |
+
 
 ## Phase 骨架
 ### Phase 1：取证与插段设计
