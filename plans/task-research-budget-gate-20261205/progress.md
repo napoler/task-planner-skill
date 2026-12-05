@@ -118,3 +118,5 @@
 | plan-resume 报告路径 | 上次更新 |
 |---|---|
 | （本任务暂无plan-resume 检查点） |  |
+- [recheck] 2026-12-05 S2-S6+commit 59edb1e 主进程逐单独立复核全部 rc 合格,无未解决 diff
+- [recheck] 2026-12-05 S2-S7 交付,主进程逐单独立复核+17用例 selftest 全 PASS,无未解决 diff
