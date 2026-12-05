@@ -2,7 +2,7 @@
 # Task Plan: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:32:47Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:33:28Z
 template_type: mini-lite
 template_ref: skills/task-planner/templates/json/mini-lite.template.json
 plan_tier: standard
@@ -84,7 +84,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | Phase 1 | complete |  |  | 规则层：Rule 130 + 索引/计数 + 97.9 描述 | 2026-12-05T01:23:09Z |  |
-| Phase 2 | in_progress |  |  | 门层：F4 第三出口 + F7 enforce + gate-schedule 行 | 2026-12-05T01:24:45Z |  |
+| Phase 2 | complete |  |  | 门层：F4 第三出口 + F7 enforce + gate-schedule 行 | 2026-12-05T01:24:45Z |  |
 | Phase 3 | pending |  |  | 模板层：36 JSON+31 MD 两块注入+kit spec_version=2+Rule 34.2 登记 |  |  |
 | Phase 4 | pending |  |  | kit 生成规范+plan-writer 契约 |  |  |
 | Phase 5 | pending |  |  | selftest+registry+守卫检查项 |  |  |
@@ -129,7 +129,7 @@ schema_version: 1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase Phase 2: 门层：F4 第三出口 + F7 enforce + gate-schedule 行
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T01:24:45Z
 - **Executor:** -
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -162,9 +162,6 @@ schema_version: 1
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/task-planner/scripts/check-research-footing.sh, skills/task-planner/config/gate-schedule.tsv, skills/task-planner/scripts/selftest-research-footing-130.sh, skills/task-planner/scripts/selftest-registry.tsv, skills/task-planner/references/critical-rules*.md, skills/task-planner/SKILL.md, skills/task-discipline/references/critical-rules-discipline-part10.md, skills/task-planner/templates/**, skills/plan-template-kit/**, skills/task-planner/companion/agents/plan-writer.md, skills/task-planner/scripts/scan-template-spec.sh, examples/research-first/**, plans/task-research-first-20261205/** |  | plan+user | 2026-12-05T01:26:03Z |
-
-## Current Phase
-Phase Phase 2
 
 ## Next Step
 ▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /home/terry/.zcode/worktrees/2baa/task-planner-skill/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /home/terry/.zcode/worktrees/2baa/task-planner-skill/plans/task-research-first-20261205

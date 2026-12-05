@@ -2,13 +2,13 @@
 # Progress: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:32:47Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:33:28Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | Phase 1 | complete |  |
-| Phase 2 | in_progress |  |
+| Phase 2 | complete |  |
 | Phase 3 | pending |  |
 | Phase 4 | pending |  |
 | Phase 5 | pending |  |
@@ -44,7 +44,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase Phase 2: 门层：F4 第三出口 + F7 enforce + gate-schedule 行
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T01:24:45Z
 - Actions taken:
   - 开工前回顾 [recheck]：F4/F7 六组 fixture 行为测试全过（T1-T6），门回归确认 enforce 拦截语义；残留乱码扫描零命中
