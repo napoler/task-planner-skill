@@ -2,7 +2,7 @@
 # Findings: task-research-budget-gate-20261205
 
 - task_id: `task-research-budget-gate-20261205`
-- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:01:11Z
+- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:02:09Z
 
 ## Requirements
 - 用户原话:大量使用主代理执行导大量资源浪费,简单调研都不使用子代理,导致上下文爆炸,必须进行封堵 → 交付四层封堵机制(hook事中硬阻断+计划侧门+登记对账+事后审计)

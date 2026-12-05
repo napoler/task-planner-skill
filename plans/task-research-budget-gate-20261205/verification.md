@@ -2,7 +2,7 @@
 # Verification: task-research-budget-gate-20261205
 
 - task_id: `task-research-budget-gate-20261205`
-- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:01:11Z
+- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:02:09Z
 
 ## Goal (1 sentence)
 - 四层封堵机制全链路交付且部署位实测生效:hook第4次scan当场拦/计划门拒调研类主进程执行体/登记对账假豁免终验FAIL/审计WARN;判例形态回放三层命中

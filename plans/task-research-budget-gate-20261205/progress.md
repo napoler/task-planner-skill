@@ -2,7 +2,7 @@
 # Progress: task-research-budget-gate-20261205
 
 - task_id: `task-research-budget-gate-20261205`
-- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:01:11Z
+- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:02:09Z
 
 ## Phase 状态
 | id | status | tags |
@@ -11,8 +11,8 @@
 | P2 | complete |  |
 | P3 | complete |  |
 | P4 | complete |  |
-| P5 | in_progress |  |
-| P6 | pending |  |
+| P5 | complete |  |
+| P6 | in_progress |  |
 
 ## Goals（证据锚）
 - [goal:G1] VC-1..VC-8
@@ -75,7 +75,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 5: selftest(TH01-05+TC01-10)+四门回归
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T03:01:09Z
 - Actions taken:
   - 开工前回顾：P5 selftest 与回归服务 R3 双阈值口径验证,18 用例+五门全绿
@@ -87,10 +87,10 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 6: 部署实测(install --register-hooks+verify+部署位抽跑+hook链路真实验证)+合并收尾
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T03:02:07Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾：P6 部署合并服务 R1 全链路生效,verify 41/0+hook 真实阻断+merge f86edb55+清理完成
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -118,4 +118,4 @@
 | plan-resume 报告路径 | 上次更新 |
 |---|---|
 | （本任务暂无plan-resume 检查点） |  |
-- [recheck] 2026-12-05 P5:18用例双跑全 PASS+五门回归全绿(纪元级联后),无未解决 diff
+- [recheck] 2026-12-05 P6:merge f86edb55 复验(grep Rule130/挂点/matcher/bash-n)+线上 hook 指向部署位确认+worktree 清零

@@ -2,7 +2,7 @@
 # Task Plan: task-research-budget-gate-20261205
 
 - task_id: `task-research-budget-gate-20261205`
-- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:01:11Z
+- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:02:09Z
 template_type: standard
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -11,7 +11,7 @@ schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
 - scope_boundary: enabled include=skills/task-planner/scripts/plan-constants.sh,skills/task-planner/SKILL.md,AGENTS.md,CLAUDE.md exclude=-
-> ▶ 现在做（未执行不得结束回合）：补齐 P5/B1「修改后验证留痕」（按计划内 note 留痕）
+> ▶ 现在做（未执行不得结束回合）：补齐 P6/B1「修改后验证留痕」（按计划内 note 留痕）
 
 
 ## 🎯 用户需求原文
@@ -83,8 +83,8 @@ schema_version: 1
 | P2 | complete |  |  | 条款与参考(Rule 130 索引+正文+analysis-delegation 增补) | 2026-12-05T02:39:38Z |  |
 | P3 | complete |  |  | 门脚本实现(check-research-budget.sh pretool+plan+B2/B3 + audit-context-bloat.sh) | 2026-12-05T02:39:40Z |  |
 | P4 | complete |  |  | 挂点与matcher(zcode-pretooluse挂门/attest+check-complete挂门/hooks.zcode.json扩5工具/模板注释行) | 2026-12-05T02:39:43Z |  |
-| P5 | in_progress |  |  | selftest(TH01-05+TC01-10)+四门回归 | 2026-12-05T03:01:09Z |  |
-| P6 | pending |  |  | 部署实测(install --register-hooks+verify+部署位抽跑+hook链路真实验证)+合并收尾 |  |  |
+| P5 | complete |  |  | selftest(TH01-05+TC01-10)+四门回归 | 2026-12-05T03:01:09Z |  |
+| P6 | in_progress |  |  | 部署实测(install --register-hooks+verify+部署位抽跑+hook链路真实验证)+合并收尾 | 2026-12-05T03:02:07Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -213,7 +213,7 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 | S6 | [P4] 挂点四件:zcode-pretooluse 挂 L0 子门+attest-plan 挂 B1+check-complete 挂 B2/B3+audit+hooks.zcode.json matcher 扩5工具+task_plan.md 模板注释行（均为 ≤20l 精准插入,matcher 字符串单行扩项） | general-coder(sonnet-1) | scripts/zcode-pretooluse.sh; scripts/attest-plan.sh; scripts/check-complete.sh; config/hooks.zcode.json; templates/task_plan.md | bash -n 全过;jq -e . hooks.zcode.json;grep 挂点行命中 | 15min | 5f/60l/15min(例外登记:五处挂点均为精准小插,单文件改动极小) | 无 | - [parallel-group:依赖 S4/S5 交付] | pending |
 
 ### Phase 5: selftest(TH01-05+TC01-10)+四门回归
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T03:01:09Z
 - **Executor:** general-coder(sonnet-1)、主进程(回归执行与结论回收)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -223,8 +223,8 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 | S8 | [P5] 四门回归(selftest-plan-dispatch/dispatch/context-pressure/spec-baseline 全 rc0)（跑四 selftest 记录 rc） | 主进程(回归执行与结论回收) | 无改动只跑验证 | 四 rc=0 | 10min | 0f/0l/10min | 无 | - [parallel-group:依赖 S7] | pending |
 
 ### Phase 6: 部署实测(install --register-hooks+verify+部署位抽跑+hook链路真实验证)+合并收尾
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T03:02:07Z
 - **Executor:** 主进程(部署合并编排,§十一合并合约)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -301,10 +301,10 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 | true | skills/task-planner/scripts/plan-constants.sh, skills/task-planner/SKILL.md, AGENTS.md, CLAUDE.md |  |  | 2026-12-05T02:53:26Z |
 
 ## Current Phase
-Phase 5
+Phase 6
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 P5/B1「修改后验证留痕」（按计划内 note 留痕）
+▶ 现在做（未执行不得结束回合）：补齐 P6/B1「修改后验证留痕」（按计划内 note 留痕）
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
