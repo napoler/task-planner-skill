@@ -2,7 +2,7 @@
 # Findings: task-research-budget-gate-20261205
 
 - task_id: `task-research-budget-gate-20261205`
-- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:02:09Z
+- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T04:19:27Z
 
 ## Requirements
 - 用户原话:大量使用主代理执行导大量资源浪费,简单调研都不使用子代理,导致上下文爆炸,必须进行封堵 → 交付四层封堵机制(hook事中硬阻断+计划侧门+登记对账+事后审计)
@@ -21,6 +21,7 @@
 | F-GAPFIX | [gap-fix] S7 实测暴露门侧缺口:plan/receipt 豁免判定原只 grep marker 不校验理由,与条款 130.3 不一致;经授权由 S7 补修 plan 侧(已交付)与 receipt B3 侧(进行中),TC04/TC06b 严格断言 |  |  |
 | F-EPOCHDEBT | [epoch-debt] 纪元常量 PLAN_EPOCH_MAX 停 126,127-129 演进漏级联(存量欠账):CP-07 全集串=0 主仓/部署位/worktree 三面同 FAIL 实证;本任务 scope-extend 级联 126→130+SKILL/AGENTS/CLAUDE 引用面同步,五门回归复跑全绿 |  |  |
 | F-REGRESS | [regression] S8 五门回归全绿:context-pressure 9/9(级联后)+plan-dispatch 12/12+dispatch 31/31+spec-baseline 36/36+research-budget 17/17,既有门链未破坏 |  |  |
+| F-A1DELEG | [analysis-delegation:PASS] 8 单子代理派发(1 探查+6 实现/条款+1 审查),回执逐单复核,台账 analysis-delegation.json 与 subagent-state/ 检查点一一对应 |  |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -35,11 +36,14 @@
 - [gap-fix] S7 实测暴露门侧缺口:plan/receipt 豁免判定原只 grep marker 不校验理由,与条款 130.3 不一致;经授权由 S7 补修 plan 侧(已交付)与 receipt B3 侧(进行中),TC04/TC06b 严格断言
 - [epoch-debt] 纪元常量 PLAN_EPOCH_MAX 停 126,127-129 演进漏级联(存量欠账):CP-07 全集串=0 主仓/部署位/worktree 三面同 FAIL 实证;本任务 scope-extend 级联 126→130+SKILL/AGENTS/CLAUDE 引用面同步,五门回归复跑全绿
 - [regression] S8 五门回归全绿:context-pressure 9/9(级联后)+plan-dispatch 12/12+dispatch 31/31+spec-baseline 36/36+research-budget 17/17,既有门链未破坏
+- [analysis-delegation:PASS] 8 单子代理派发(1 探查+6 实现/条款+1 审查),回执逐单复核,台账 analysis-delegation.json 与 subagent-state/ 检查点一一对应
 
 ## Technical Decisions
 | Decision | Rationale |
 |---|---|
-| （本任务暂无技术决策） |  |
+| explore | Handoff 登记:S1 确认点探查执行体(已派发并复核) 锚:plans/task-research-budget-gate-20261205/subagent-state/S1-explore.md:1 |
+| general-coder | Handoff 登记:S2-S7 实现/条款/selftest 执行体(七单派发逐单复核) 锚:plans/task-research-budget-gate-20261205/subagent-state/S4-gate-script.md:1 |
+| drift-checker | Handoff 登记:Rule 61 偏移检查 ALIGNED high 锚:plans/task-research-budget-gate-20261205/subagent-state/drift-1.md:1 |
 
 ## Issues Encountered
 | Issue | Resolution |

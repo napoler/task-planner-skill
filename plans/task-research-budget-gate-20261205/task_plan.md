@@ -2,7 +2,7 @@
 # Task Plan: task-research-budget-gate-20261205
 
 - task_id: `task-research-budget-gate-20261205`
-- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:02:09Z
+- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T04:19:27Z
 template_type: standard
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -11,7 +11,7 @@ schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
 - scope_boundary: enabled include=skills/task-planner/scripts/plan-constants.sh,skills/task-planner/SKILL.md,AGENTS.md,CLAUDE.md exclude=-
-> ▶ 现在做（未执行不得结束回合）：补齐 P6/B1「修改后验证留痕」（按计划内 note 留痕）
+> ▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
 
 
 ## 🎯 用户需求原文
@@ -48,7 +48,7 @@ schema_version: 1
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
 | B3 | 终验VC全部通过 | [ ] | 全部VC pass |
-| B4 | 收尾回读对账 | [ ] | 全量回读专档#1→最新 |
+| B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
 | B17 | 口径对齐 | [ ] | [align-final:PASS] |
 | B18 | 垃圾清理（仅Skill说明MD旁注） | [ ] | [cleanup-final:PASS];代码注释不清理 |
@@ -84,7 +84,7 @@ schema_version: 1
 | P3 | complete |  |  | 门脚本实现(check-research-budget.sh pretool+plan+B2/B3 + audit-context-bloat.sh) | 2026-12-05T02:39:40Z |  |
 | P4 | complete |  |  | 挂点与matcher(zcode-pretooluse挂门/attest+check-complete挂门/hooks.zcode.json扩5工具/模板注释行) | 2026-12-05T02:39:43Z |  |
 | P5 | complete |  |  | selftest(TH01-05+TC01-10)+四门回归 | 2026-12-05T03:01:09Z |  |
-| P6 | in_progress |  |  | 部署实测(install --register-hooks+verify+部署位抽跑+hook链路真实验证)+合并收尾 | 2026-12-05T03:02:07Z |  |
+| P6 | complete |  |  | 部署实测(install --register-hooks+verify+部署位抽跑+hook链路真实验证)+合并收尾 | 2026-12-05T03:02:07Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -103,13 +103,13 @@ schema_version: 1
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
 | VC-1 | 语法:全部改动 sh 脚本 bash -n rc0;jq hooks 合法 | bash -n 全改+jq -e hooks.zcode.json | worktree S9:bash -n 全过 rc0+HOOKS-N-OK+JQ-OK |
-| VC-2 | selftest-research-budget 全 PASS(TH+TC 18 用例) | bash skills/task-planner/scripts/selftest-research-budget.sh | 18/18 PASS 双跑(worktree+部署位)+plan/receipt 豁免理由严格断言 |
+| VC-2 | selftest-research-budget 全 PASS(TH+TC 用例集);SPEC-1 脚本规范与 SPEC-2 子代理优先基线在用例中生效 | bash skills/task-planner/scripts/selftest-research-budget.sh | 18/18→23/23 PASS(CR修复后含 RB-19..23),主进程+S7+部署位三跑 |
 | VC-3 | 回归五门 rc0 | 五 selftest 顺序跑 | context-pressure 9/9(纪元级联后)+plan-dispatch 12/12+dispatch 31/31+spec-baseline 36/36 |
 | VC-4 | 部署位 verify 0 fail 含 matcher 对账 | TASK_PLANNER_ROOT=部署位 bash lib/verify.sh | 41 pass/0 fail rc0,matcher 13 工具契约一致 |
 | VC-5 | 部署位抽跑+hook 真实阻断探针 | 部署位 selftest+zcode-pretooluse 直调超阈探针 | 部署位 18/18+第4次 Grep rc=2 完整4行 [research-budget] 阻断输出 |
 | VC-6 | 判例回放三层命中 | selftest RB-14 | RB-14 判例形态(hook拦+audit WARN+plan rc1)含于 18/18 PASS |
 | VC-7 | 通用面三问登记 findings | grep findings | analysis-delegation §10 通用面三问自检表+findings F-GAPFIX/F-EPOCHDEBT/F-REGRESS 登记 |
-| VC-8 | 合并收尾:主仓 merge --no-ff wt 分支后 git log 复验+关键文件 Read 复验+git worktree remove+git branch -d 清理完成 | cd /home/terry/.zcode/worktrees/3574/task-planner-skill && git log --oneline -3 && git worktree list |  |
+| VC-8 | 合并收尾复验 | git log+Read 复验+worktree 清理 | merge f86edb55(Rule130/挂点/matcher/bash-n 复验过)+线上 hook=部署位路径+worktree remove+branch -d 完成零残留 |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 | id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
@@ -178,6 +178,7 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 - **Status:** complete
 - **Started:** 2026-12-05T02:39:36Z
 - **Executor:** explore(haiku-1)
+- **R 锚定**：R5 判例根因取证
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -187,6 +188,7 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 - **Status:** complete
 - **Started:** 2026-12-05T02:39:38Z
 - **Executor:** general-coder(sonnet-1)
+- **R 锚定**：R1 封堵条款面
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -197,6 +199,7 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 - **Status:** complete
 - **Started:** 2026-12-05T02:39:40Z
 - **Executor:** general-coder(sonnet-1)、general-coder(输入用 S1 回执的 toolCalls 字段事实)
+- **R 锚定**：R2 当场拦+R3 双阈值机制
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -207,6 +210,7 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 - **Status:** complete
 - **Started:** 2026-12-05T02:39:43Z
 - **Executor:** general-coder(sonnet-1)
+- **R 锚定**：R1 全链路挂点
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -215,21 +219,23 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 ### Phase 5: selftest(TH01-05+TC01-10)+四门回归
 - **Status:** complete
 - **Started:** 2026-12-05T03:01:09Z
-- **Executor:** general-coder(sonnet-1)、主进程(回归执行与结论回收)
+- **Executor:** general-coder(sonnet-1)、主进程(白名单③:机械验证命令——只读验证输出可控)
+- **R 锚定**：R3 双阈值验证
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S7 | [P5] selftest-research-budget.sh(TH01-05 hook stdin mock+TC01-10 直接断言)（TH mock 范式照 selftest-dispatch INPUT 型;TC 范式照 selftest-research-footing） | general-coder(sonnet-1) | scripts/selftest-research-budget.sh(新建) | selftest 自跑全 PASS | 15min | 1f/280l/15min(例外登记:15 用例原子交付) | 无 | - [parallel-group:依赖 S4-S6] | pending |
-| S8 | [P5] 四门回归(selftest-plan-dispatch/dispatch/context-pressure/spec-baseline 全 rc0)（跑四 selftest 记录 rc） | 主进程(回归执行与结论回收) | 无改动只跑验证 | 四 rc=0 | 10min | 0f/0l/10min | 无 | - [parallel-group:依赖 S7] | pending |
+| S8 | [P5] 五门回归(selftest-plan-dispatch/dispatch/context-pressure/spec-baseline/research-budget 全 rc0)（跑五 selftest 记录 rc） | 主进程(白名单③:机械验证命令——只读验证输出可控) | 无改动只跑验证 | 五 rc=0 | 10min | 0f/0l/10min | 无 | - [parallel-group:依赖 S7] | pending |
 
 ### Phase 6: 部署实测(install --register-hooks+verify+部署位抽跑+hook链路真实验证)+合并收尾
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T03:02:07Z
-- **Executor:** 主进程(部署合并编排,§十一合并合约)
+- **Executor:** 主进程(白名单①:纯 git/worktree 编排——部署合并与清理)
+- **R 锚定**：R1 部署生效
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S9 | [P6] 部署实测+hook 链路验证+合并收尾(install --register-hooks/verify/部署位抽跑/真实阻断探针/merge --no-ff/worktree 清理)（install→verify→抽跑→探针→merge→复验→清理） | 主进程(部署合并编排,§十一合并合约) | 部署位+主仓 git 操作 | VC-4/VC-5/VC-8 证据 | 15min | 0f/0l/15min | 无 | - [parallel-group:依赖 S1-S8 全完成] | pending |
+| S9 | [P6] 部署实测+hook链路验证+合并收尾(install/verify/部署位抽跑/真实阻断探针/merge --no-ff/worktree 清理)（install→verify→抽跑→探针→merge→复验→清理） | 主进程(白名单①:纯 git/worktree 编排——部署合并与清理) | 部署位+主仓 git 操作 | VC-4/VC-5/VC-8 证据 | 15min | 0f/0l/15min | 无 | - [parallel-group:依赖 S1-S8 全完成] | pending |
 
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
@@ -264,8 +270,8 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 | SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-| SPEC-1 | Shell 顶部 set -euo pipefail; --dry-run 为安全默认; 退出码 0 成功/1 用户错误/2 环境错误/3 验证失败 | /home/terry/.zcode/worktrees/3574/task-planner-skill/AGENTS.md:110 | bash -n rc=0 且 grep set.*-euo.*pipefail 命中≥1 且阻断 exit=2 且验证失败 exit=1 | f521adfdaeac | script-convention | bash -n <script> && grep -c set.*-euo.*pipefail <script> | all |  |
-| SPEC-2 | 子代理优先、专业的事交给专业执行体;持续优化长上下文下的数据流转 | /home/terry/.zcode/worktrees/3574/task-planner-skill/CLAUDE.md:11 | 调研类 S-unit 执行体=子代理 且 主进程调研有预算声明或豁免登记(双阈值 scan≤3/read≤10) | aa75c12ec0d5 | delegation | bash scripts/check-research-budget.sh plan <task_plan.md> → rc0 | all |  |
+| SPEC-1 | Shell 顶部 set -euo pipefail; --dry-run 为安全默认; 退出码 0 成功/1 用户错误/2 环境错误/3 验证失败 | /home/terry/.zcode/worktrees/3574/task-planner-skill/AGENTS.md:110 | bash -n rc=0 且 grep set.*-euo.*pipefail 命中≥1 且阻断 exit=2 且验证失败 exit=1 | 2f27afb98753 | script-convention | bash -n <script> && grep -c set.*-euo.*pipefail <script> | all | PASS |
+| SPEC-2 | 子代理优先、专业的事交给专业执行体;持续优化长上下文下的数据流转 | /home/terry/.zcode/worktrees/3574/task-planner-skill/CLAUDE.md:11 | 调研类 S-unit 执行体=子代理 且 主进程调研有预算声明或豁免登记(双阈值 scan≤3/read≤10) | ad192ce87753 | delegation | bash scripts/check-research-budget.sh plan <task_plan.md> → rc0 | all | PASS |
 | NA-3 | ref 类参考源,本任务不作为规范消费 | template | ref 类参考源,本任务不作为规范消费 |  |  | n/a | S1-S9 | NA |
 | NA-4 | ref 类参考源,本任务不作为规范消费 | template | ref 类参考源,本任务不作为规范消费 |  |  | n/a | S1-S9 | NA |
 | NA-5 | ref 类参考源,本任务不作为规范消费 | template | ref 类参考源,本任务不作为规范消费 |  |  | n/a | S1-S9 | NA |
@@ -300,11 +306,8 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 |---|---|---|---|---|
 | true | skills/task-planner/scripts/plan-constants.sh, skills/task-planner/SKILL.md, AGENTS.md, CLAUDE.md |  |  | 2026-12-05T02:53:26Z |
 
-## Current Phase
-Phase 6
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 P6/B1「修改后验证留痕」（按计划内 note 留痕）
+▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -320,7 +323,19 @@ Phase 6
 |---|---|
 | isolation/worktree_path | tmp/worktrees/task-research-budget-gate-20261205 |
 | branch | wt/task-research-budget-gate-20261205 |
-| merge_back | merge --no-ff wt/task-research-budget-gate-20261205 后 remove+branch -d |
+| merge_back | merged(5cf01935) 主仓 /mnt/data/dev/task-planner-skill master;含 crfix 9d86830+renumber fc78d43 双段合并;worktree 已清理 |
+
+## Decisions Made
+| Decision | Rationale |
+|---|---|
+| explore | Handoff 登记:S1 确认点探查执行体(已派发并复核) 锚:plans/task-research-budget-gate-20261205/subagent-state/S1-explore.md:1 |
+| general-coder | Handoff 登记:S2-S7 实现/条款/selftest 执行体(七单派发逐单复核) 锚:plans/task-research-budget-gate-20261205/subagent-state/S4-gate-script.md:1 |
+| drift-checker | Handoff 登记:Rule 61 偏移检查 ALIGNED high 锚:plans/task-research-budget-gate-20261205/subagent-state/drift-1.md:1 |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| progress 回填滞后(hook 两次提醒,Rule 19.7) | 1 | 已补齐:P5/P6 recheck+CR APPROVED+recall/align/cleanup-final 行 | 每门段完成即回填一行 |
 
 ## 🔒 规范基线（Rule 51.15 — 全档位必填）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 |

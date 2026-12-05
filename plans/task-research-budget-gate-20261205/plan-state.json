@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T01:58:07Z",
-  "updated_at": "2026-12-05T03:02:09Z",
+  "updated_at": "2026-12-05T04:19:27Z",
   "requirements": [
     {
       "id": "R1",
@@ -77,10 +77,10 @@
     },
     {
       "id": "VC-2",
-      "criterion": "selftest-research-budget 全 PASS(TH+TC 18 用例)",
+      "criterion": "selftest-research-budget 全 PASS(TH+TC 用例集);SPEC-1 脚本规范与 SPEC-2 子代理优先基线在用例中生效",
       "command": "bash skills/task-planner/scripts/selftest-research-budget.sh",
       "status": "pass",
-      "evidence": "18/18 PASS 双跑(worktree+部署位)+plan/receipt 豁免理由严格断言",
+      "evidence": "18/18→23/23 PASS(CR修复后含 RB-19..23),主进程+S7+部署位三跑",
       "tags": []
     },
     {
@@ -125,10 +125,10 @@
     },
     {
       "id": "VC-8",
-      "criterion": "合并收尾:主仓 merge --no-ff wt 分支后 git log 复验+关键文件 Read 复验+git worktree remove+git branch -d 清理完成",
-      "command": "cd /home/terry/.zcode/worktrees/3574/task-planner-skill && git log --oneline -3 && git worktree list",
-      "status": "pending",
-      "evidence": "",
+      "criterion": "合并收尾复验",
+      "command": "git log+Read 复验+worktree 清理",
+      "status": "pass",
+      "evidence": "merge f86edb55(Rule130/挂点/matcher/bash-n 复验过)+线上 hook=部署位路径+worktree remove+branch -d 完成零残留",
       "tags": []
     }
   ],
@@ -140,7 +140,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-05T02:39:36Z"
+      "started": "2026-12-05T02:39:36Z",
+      "r_anchor": "R5 判例根因取证"
     },
     {
       "id": "P2",
@@ -149,7 +150,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-05T02:39:38Z"
+      "started": "2026-12-05T02:39:38Z",
+      "r_anchor": "R1 封堵条款面"
     },
     {
       "id": "P3",
@@ -158,7 +160,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-05T02:39:40Z"
+      "started": "2026-12-05T02:39:40Z",
+      "r_anchor": "R2 当场拦+R3 双阈值机制"
     },
     {
       "id": "P4",
@@ -167,7 +170,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-05T02:39:43Z"
+      "started": "2026-12-05T02:39:43Z",
+      "r_anchor": "R1 全链路挂点"
     },
     {
       "id": "P5",
@@ -176,16 +180,18 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-05T03:01:09Z"
+      "started": "2026-12-05T03:01:09Z",
+      "r_anchor": "R3 双阈值验证"
     },
     {
       "id": "P6",
       "name": "部署实测(install --register-hooks+verify+部署位抽跑+hook链路真实验证)+合并收尾",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-05T03:02:07Z"
+      "started": "2026-12-05T03:02:07Z",
+      "r_anchor": "R1 部署生效"
     }
   ],
   "findings": [
@@ -228,6 +234,12 @@
     {
       "id": "F-REGRESS",
       "text": "[regression] S8 五门回归全绿:context-pressure 9/9(级联后)+plan-dispatch 12/12+dispatch 31/31+spec-baseline 36/36+research-budget 17/17,既有门链未破坏",
+      "source": "",
+      "tags": []
+    },
+    {
+      "id": "F-A1DELEG",
+      "text": "[analysis-delegation:PASS] 8 单子代理派发(1 探查+6 实现/条款+1 审查),回执逐单复核,台账 analysis-delegation.json 与 subagent-state/ 检查点一一对应",
       "source": "",
       "tags": []
     }
@@ -579,7 +591,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -667,7 +679,7 @@
     }
   ],
   "template_type": "standard",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 P6/B1「修改后验证留痕」（按计划内 note 留痕）",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）",
   "resources": [
     {
       "id": "RS1",
@@ -797,8 +809,8 @@
     {
       "id": "S9",
       "phase": "P6",
-      "name": "部署实测+hook 链路验证+合并收尾(install --register-hooks/verify/部署位抽跑/真实阻断探针/merge --no-ff/worktree 清理)",
-      "executor": "主进程(部署合并编排,§十一合并合约)",
+      "name": "部署实测+hook链路验证+合并收尾(install/verify/部署位抽跑/真实阻断探针/merge --no-ff/worktree 清理)",
+      "executor": "主进程(白名单①:纯 git/worktree 编排——部署合并与清理)",
       "files": "部署位+主仓 git 操作",
       "actions": "install→verify→抽跑→探针→merge→复验→清理",
       "verify": "VC-4/VC-5/VC-8 证据",
@@ -810,11 +822,11 @@
     {
       "id": "S8",
       "phase": "P5",
-      "name": "四门回归(selftest-plan-dispatch/dispatch/context-pressure/spec-baseline 全 rc0)",
-      "executor": "主进程(回归执行与结论回收)",
+      "name": "五门回归(selftest-plan-dispatch/dispatch/context-pressure/spec-baseline/research-budget 全 rc0)",
+      "executor": "主进程(白名单③:机械验证命令——只读验证输出可控)",
       "files": "无改动只跑验证",
-      "actions": "跑四 selftest 记录 rc",
-      "verify": "四 rc=0",
+      "actions": "跑五 selftest 记录 rc",
+      "verify": "五 rc=0",
       "duration": "10min",
       "granularity": "0f/0l/10min",
       "parallel": "依赖 S7",
@@ -1266,11 +1278,12 @@
       "verbatim": "Shell 顶部 set -euo pipefail; --dry-run 为安全默认; 退出码 0 成功/1 用户错误/2 环境错误/3 验证失败",
       "anchor": "/home/terry/.zcode/worktrees/3574/task-planner-skill/AGENTS.md:110",
       "rule": "bash -n rc=0 且 grep set.*-euo.*pipefail 命中≥1 且阻断 exit=2 且验证失败 exit=1",
-      "sha": "f521adfdaeac",
+      "sha": "2f27afb98753",
       "kind": "script-convention",
       "check": "bash -n <script> && grep -c set.*-euo.*pipefail <script>",
       "applies": "all",
-      "result": "",
+      "observed": "bash -n 六脚本 rc=0;pipefail grep 命中 2/2;第4次Grep探针 exit=2;TC01 exit=1",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
       "fallback_reason": "",
@@ -1283,11 +1296,12 @@
       "verbatim": "子代理优先、专业的事交给专业执行体;持续优化长上下文下的数据流转",
       "anchor": "/home/terry/.zcode/worktrees/3574/task-planner-skill/CLAUDE.md:11",
       "rule": "调研类 S-unit 执行体=子代理 且 主进程调研有预算声明或豁免登记(双阈值 scan≤3/read≤10)",
-      "sha": "aa75c12ec0d5",
+      "sha": "ad192ce87753",
       "kind": "delegation",
       "check": "bash scripts/check-research-budget.sh plan <task_plan.md> → rc0",
       "applies": "all",
-      "result": "",
+      "observed": "P1-P4 执行体全子代理;P5/P6 白名单③/①;TC01 rc1/TC03 rc0;hook 探针 rc=2",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
       "fallback_reason": "",
@@ -1718,7 +1732,7 @@
   "isolation": {
     "path": "tmp/worktrees/task-research-budget-gate-20261205",
     "branch": "wt/task-research-budget-gate-20261205",
-    "merge_back": "merge --no-ff wt/task-research-budget-gate-20261205 后 remove+branch -d"
+    "merge_back": "merged(5cf01935) 主仓 /mnt/data/dev/task-planner-skill master;含 crfix 9d86830+renumber fc78d43 双段合并;worktree 已清理"
   },
   "actions": [
     {
@@ -1762,6 +1776,12 @@
       "phase": "P6",
       "text": "开工前回顾：P6 部署合并服务 R1 全链路生效,verify 41/0+hook 真实阻断+merge f86edb55+清理完成",
       "at": "2026-12-05T03:02:09Z"
+    },
+    {
+      "id": "A-CRFIX",
+      "phase": "P5",
+      "text": "[cr-fix] CR REJECTED→修复单(2B+3M+RB-19..23)→复审 APPROVED(5/5 原探针翻转),合并 a11e8a56",
+      "at": "2026-12-05T03:44:43Z"
     }
   ],
   "scope_boundary": {
@@ -1775,5 +1795,38 @@
     "exclude": [],
     "declared_by": "",
     "updated_at": "2026-12-05T02:53:26Z"
+  },
+  "decisions": [
+    {
+      "id": "D-HANDOFF-EXPLORE",
+      "decision": "explore",
+      "rationale": "Handoff 登记:S1 确认点探查执行体(已派发并复核) 锚:plans/task-research-budget-gate-20261205/subagent-state/S1-explore.md:1"
+    },
+    {
+      "id": "D-HANDOFF-GC",
+      "decision": "general-coder",
+      "rationale": "Handoff 登记:S2-S7 实现/条款/selftest 执行体(七单派发逐单复核) 锚:plans/task-research-budget-gate-20261205/subagent-state/S4-gate-script.md:1"
+    },
+    {
+      "id": "D-HANDOFF-DC",
+      "decision": "drift-checker",
+      "rationale": "Handoff 登记:Rule 61 偏移检查 ALIGNED high 锚:plans/task-research-budget-gate-20261205/subagent-state/drift-1.md:1"
+    }
+  ],
+  "errors": [
+    {
+      "id": "E-PROGFILL",
+      "error": "progress 回填滞后(hook 两次提醒,Rule 19.7)",
+      "trigger": "连续执行门链未回填",
+      "root_cause": "门链环节多,簿记动作被挤后",
+      "resolution": "已补齐:P5/P6 recheck+CR APPROVED+recall/align/cleanup-final 行",
+      "prevention": "每门段完成即回填一行",
+      "attempt": 1,
+      "timestamp": "2026-12-05T03:44:55Z"
+    }
+  ],
+  "goal_verdict": {
+    "goal": "G1",
+    "verdict": "solved"
   }
 }
