@@ -2,7 +2,7 @@
 # Task Plan: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:32:34Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:33:27Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -89,7 +89,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | in_progress |  |  | 计划锁定 |  |  |
-| P2 | in_progress |  |  | 机制实现（条款/门/selftest/接线） | 2026-12-05T18:11:46Z |  |
+| P2 | complete |  |  | 机制实现（条款/门/selftest/接线） | 2026-12-05T18:11:46Z |  |
 | P3 | pending |  |  | 验证与判例回放 |  |  |
 | P4 | pending |  |  | 登记与部署实测 |  |  |
 | P5 | pending |  |  | 合并收尾 |  |  |
@@ -219,7 +219,7 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 | S1 | [P1] 计划数据填充+attest 锁定（输入=用户两项裁决（80.14 落点+登记授权）；填充 plan-state 全 section） | main | plans/task-authority-inversion-gate-20261206/plan-state.json | attest 锁定 rc=0 | 10min | 0f/40l/10min | 无 | - | done |
 
 ### Phase 2: 机制实现（条款/门/selftest/接线）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T18:11:46Z
 - **Executor:** code-assistant(haiku-1)、general-coder
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
