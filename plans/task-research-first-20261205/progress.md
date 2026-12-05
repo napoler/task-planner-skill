@@ -2,7 +2,7 @@
 # Progress: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:46:10Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:59:04Z
 
 ## Phase 状态
 | id | status | tags |
@@ -83,7 +83,7 @@
 - **Status:** in_progress
 - **Started:** 2026-12-05T01:45:41Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾 [recheck]：selftest 73/73 全绿（含 mkfix evidence_faces list 包裹修复、run shift 错位修复、T9 变异对象改 JSON）；registry 遗留 FAIL 属基线非本次回归
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
