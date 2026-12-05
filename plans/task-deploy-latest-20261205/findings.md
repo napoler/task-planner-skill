@@ -2,7 +2,7 @@
 # Findings: task-deploy-latest-20261205
 
 - task_id: `task-deploy-latest-20261205`
-- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:02:42Z
+- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:05:38Z
 
 ## Requirements
 - 用户指令「完成部署最新版本」：把 master HEAD 95880849 的 skills/ 源码部署到全部部署位（5 工具位核心+8 卫星+companion），含 zcode-posttooluse.sh 内容级陈旧修复
@@ -19,6 +19,7 @@
 | FIN-SP | [sp-os-receipt] using-superpowers -> 目标卡+干跑预览承接（tmp/install-deploy-20261205-dryrun.log 摘要呈示）；task-planner -> plans/task-deploy-latest-20261205/ 全套罗盘文件 |  |  |
 | FIN-RC | [rootcause-followup:N/A] 部署任务无缺陷根因追踪项 |  |  |
 | F-SPEC-SCAN | [spec-scan] n=30 must=2 ref=28 at=2026-12-05T01:02:40Z | spec-scan |  |
+| FIN-TS | [template-select] mini-lite：部署为机械闭环操作（install.sh→verify.sh），零源码改动、无子代理派发，按 L0-lite 轻档执行 |  |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -34,6 +35,7 @@
 - [sp-os-receipt] using-superpowers -> 目标卡+干跑预览承接（tmp/install-deploy-20261205-dryrun.log 摘要呈示）；task-planner -> plans/task-deploy-latest-20261205/ 全套罗盘文件
 - [rootcause-followup:N/A] 部署任务无缺陷根因追踪项
 - [spec-scan] n=30 must=2 ref=28 at=2026-12-05T01:02:40Z — spec-scan
+- [template-select] mini-lite：部署为机械闭环操作（install.sh→verify.sh），零源码改动、无子代理派发，按 L0-lite 轻档执行
 
 ## Technical Decisions
 | Decision | Rationale |

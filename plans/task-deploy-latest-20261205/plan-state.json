@@ -1,10 +1,10 @@
 {
   "schema_version": 1,
   "task_id": "task-deploy-latest-20261205",
-  "plan_tier": "mini",
-  "execution_lane": "L2",
+  "plan_tier": "l0-lite",
+  "execution_lane": "L0",
   "created_at": "2026-12-05T00:50:07Z",
-  "updated_at": "2026-12-05T01:02:42Z",
+  "updated_at": "2026-12-05T01:05:38Z",
   "requirements": [
     {
       "id": "R1",
@@ -21,7 +21,20 @@
       "tags": []
     }
   ],
-  "goals": [],
+  "goals": [
+    {
+      "id": "G1",
+      "name": "部署最新版本",
+      "text": "master HEAD 95880849 部署至 5 工具位+卫星+companion 并对账通过",
+      "verify": "TASK_PLANNER_ROOT=…/skills/task-planner bash …/lib/verify.sh → 41 pass / 0 fail（VC1 verified rc=0）",
+      "s_units": [
+        "S1"
+      ],
+      "status": "done",
+      "evidence": "install.log 08:51-08:52 + 独立 verify 双跑 41/0",
+      "tags": []
+    }
+  ],
   "vcs": [
     {
       "id": "VC1",
@@ -95,6 +108,12 @@
       "id": "F-SPEC-SCAN",
       "text": "[spec-scan] n=30 must=2 ref=28 at=2026-12-05T01:02:40Z",
       "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "FIN-TS",
+      "text": "[template-select] mini-lite：部署为机械闭环操作（install.sh→verify.sh），零源码改动、无子代理派发，按 L0-lite 轻档执行",
+      "source": "",
       "tags": []
     }
   ],
@@ -985,6 +1004,36 @@
       "disposition": "pending",
       "fallback_reason": "",
       "tags": []
+    }
+  ],
+  "s_units": [
+    {
+      "id": "S1",
+      "name": "实装部署 install.sh 并对账",
+      "phase": "deploy",
+      "executor": "主进程(planctl 直跑)",
+      "verify": "verify.sh 41 pass/0 fail 且内容级漂移=0",
+      "duration": "15min",
+      "granularity": "0f/0l/15min",
+      "files": "无源码文件（写入面=部署位）",
+      "status": "done",
+      "actions": "",
+      "parallel": "",
+      "escort_skills": []
+    }
+  ],
+  "scope_limits": [
+    {
+      "id": "SL1",
+      "category": "范围",
+      "allow": [
+        "install.sh 部署 5 位+8 卫星+companion；verify.sh 对账"
+      ],
+      "deny": [
+        "改 skills/ 源码",
+        "处理 plans/ 既有无关变更",
+        "hook 重注册（契约已一致 0 不符）"
+      ]
     }
   ]
 }

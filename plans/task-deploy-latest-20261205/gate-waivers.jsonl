@@ -1,0 +1,1 @@
+{"at":"2026-12-05T01:05:38Z","gate":"planctl.py","kind":"DOWNGRADE","via":"plan_tier standard→l0-lite reason=真实档位对齐：零源码改动、主进程直跑、无派发；standard 声明属误升级，合法组合为 l0-lite+L0+lite 模板","authorized":false,"sid":"sess_0deca6ce-1852-4413-9e18-0e3f31fd5ce2","task_id":"task-deploy-latest-20261205"}

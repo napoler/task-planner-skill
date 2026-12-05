@@ -2,11 +2,11 @@
 # Task Plan: task-deploy-latest-20261205
 
 - task_id: `task-deploy-latest-20261205`
-- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:02:42Z
+- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:05:38Z
 template_type: mini-lite
 template_ref: skills/task-planner/templates/json/mini-lite.template.json
-plan_tier: mini
-execution_lane: L2
+plan_tier: l0-lite
+execution_lane: L0
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
@@ -62,10 +62,12 @@ schema_version: 1
 ## Goals（目标单元）
 | id | text | evidence | tags |
 |---|---|---|---|
+| G1 | master HEAD 95880849 部署至 5 工具位+卫星+companion 并对账通过 | install.log 08:51-08:52 + 独立 verify 双跑 41/0 |  |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
 |---|---|---|---|---|---|
+| G1 | 部署最新版本 | master HEAD 95880849 部署至 5 工具位+卫星+companion 并对账通过 | TASK_PLANNER_ROOT=…/skills/task-planner bash …/lib/verify.sh → 41 pass / 0 fail（VC1 verified rc=0） | S1 | done |
 
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
@@ -95,8 +97,11 @@ schema_version: 1
 ### Phase deploy: 部署实施
 - **Status:** in_progress
 - **Started:** 2026-12-05T01:02:07Z
-- **Executor:** -
+- **Executor:** 主进程(planctl 直跑)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S1 | [deploy] 实装部署 install.sh 并对账 | 主进程(planctl 直跑) | 无源码文件（写入面=部署位） | verify.sh 41 pass/0 fail 且内容级漂移=0 | 15min | 0f/0l/15min | 无 | - | done |
 
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
@@ -131,6 +136,11 @@ schema_version: 1
 | SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
+
+## scope_limits 明细（兼容旧表）
+| 类别 | 允许的文件 | 禁止 |
+|---|---|---|
+| 范围 | install.sh 部署 5 位+8 卫星+companion；verify.sh 对账 | 改 skills/ 源码, 处理 plans/ 既有无关变更, hook 重注册（契约已一致 0 不符） |
 
 ## Current Phase
 Phase deploy

@@ -2,10 +2,10 @@
 # Verification: task-deploy-latest-20261205
 
 - task_id: `task-deploy-latest-20261205`
-- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:02:42Z
+- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:05:38Z
 
 ## Goal (1 sentence)
-- （本任务暂无Goal 语句）
+- master HEAD 95880849 部署至 5 工具位+卫星+companion 并对账通过
 
 ---
 ## Verification Contract（VC 状态与判据）

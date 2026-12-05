@@ -2,7 +2,7 @@
 # Progress: task-deploy-latest-20261205
 
 - task_id: `task-deploy-latest-20261205`
-- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:02:42Z
+- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:05:38Z
 
 ## Phase 状态
 | id | status | tags |
@@ -10,7 +10,7 @@
 | deploy | in_progress |  |
 
 ## Goals（证据锚）
-- （本任务暂无goal 证据记录）
+- [goal:G1] install.log 08:51-08:52 + 独立 verify 双跑 41/0
 
 ## 审计轮次
 | round | verdict | by | C | I | W | at | tags |
