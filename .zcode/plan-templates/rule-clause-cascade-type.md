@@ -1,7 +1,7 @@
-<!-- template-lineage: level=derived parent=../task_plan.md base=../task_plan.md spec_version=2 pruned="" pruned_reason="" -->
 <!-- template_type: rule-clause-cascade -->
 # 规则/条款级联修订（本仓项目适配）
 <!-- JSON 模板源(task-json-template-20261125)：skills/task-planner/templates/json/rule-clause-cascade.template.json — 本 MD 为教学/临时视图；权威源=plan-state.json 的 template_doc/template_checks；勾选请用 planctl set --section template_checks ... -->
+<!-- template-lineage: level=derived parent=../task_plan.md base=../task_plan.md spec_version=2 pruned="" pruned_reason="" -->
 
 **template_type**: rule-clause-cascade
 **适用**: task-planner-skill 源仓内规则增款、条款修订、纪律域级联同步（高频：Rule 编号增补/子条插段/卫星路由与计数联动）。
@@ -37,7 +37,6 @@
 | 调研点(现成方案候选) | 外部锚(URL/库名/issue) 或 参考声明 | 决策(reuse/adapt/build) | 理由 |
 |---|---|---|---|
 | <na+理由 或 填写> | | | |
-
 
 ## Phase 骨架
 ### Phase 1：取证与插段设计

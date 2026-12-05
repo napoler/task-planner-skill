@@ -85,10 +85,14 @@ if [ -x "$SCAN" ]; then
   set -e
   exp="$(printf '%s\n' "$out2" | grep -cE ' OUTDATED( |$)' || true)"
   summary="$(printf '%s\n' "$out2" | grep -oE 'OUTDATED: [0-9]+' | grep -oE '[0-9]+$' | head -n1 || true)"
-  if [ "$rc2" -eq 1 ] && [ "${exp:-0}" -gt 0 ] && [ "${summary:-0}" -eq "$exp" ] && printf '%s\n' "$out2" | grep -Fq 'spec_version'; then
-    ok "TR-06: scan --target-spec $tgt(current=$cur+1) rc=1 且 OUTDATED: $summary（升级模拟清单自洽）"
+  # [2026-12-06 CR(task-template-align-spec2-20261205) finding-3] 独立计数对照：仅「汇总=逐行数」无法发现 scan 清单缩水
+  #   （清单收集退化时两者同步变小仍 PASS）。对照面=templates 下 *.md 文件数（逻辑模板以 MD 计，
+  #   JSON 对应源一对一不重复计，与 scan 口径一致）；若未来纳管 JSON-only 模板致口径演进，须同步本对照。
+  mdn="$(find "$ROOT/skills/task-planner/templates" -name '*.md' 2>/dev/null | wc -l || true)"
+  if [ "$rc2" -eq 1 ] && [ "${exp:-0}" -gt 0 ] && [ "${summary:-0}" -eq "$exp" ] && [ "${mdn:-0}" -gt 0 ] && [ "$exp" -eq "$mdn" ] && printf '%s\n' "$out2" | grep -Fq 'spec_version'; then
+    ok "TR-06: scan --target-spec $tgt(current=$cur+1) rc=1 且 OUTDATED: $summary（升级模拟清单自洽，独立对照 md=$mdn）"
   else
-    bad "TR-06: scan --target-spec $tgt 异常 rc=$rc2 或 OUTDATED 汇总($summary)与逐模板行数($exp)不自洽"
+    bad "TR-06: scan --target-spec $tgt 异常 rc=$rc2 或 OUTDATED 汇总($summary)/逐模板行数($exp)/MD计数($mdn)不自洽（清单缩水或口径漂移）"
     printf '%s\n' "$out2" | tail -n 10 >&2 || true
   fi
 else

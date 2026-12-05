@@ -25,5 +25,5 @@ W2/W3 无方案分歧：W2 按 kit v2 规范补齐（lineage 头从 JSON `meta.l
 ## 范围与验收
 
 - 改动面：`examples/article-batch-data/`（迁入）、`skills/task-planner/references/plan-workflow-part04.md:199`（引用面同步）、`.zcode/plan-templates/rule-clause-cascade-type.md`、`skills/task-planner/scripts/selftest-template-retrofit.sh`。
-- 验收：scan-template-spec.sh rc=0 OUTDATED:0；selftest-template-json 38/38；selftest-template-retrofit 8/8；模板族 selftest（lifecycle/principles/sense）+ spec-baseline + format-contract + research-first 全绿；bash -n rc=0。
+- 验收：scan-template-spec.sh rc=0 OUTDATED:0；selftest-template-json 39/39；selftest-template-retrofit 8/8；模板族 selftest（lifecycle/principles/sense）+ spec-baseline + format-contract + research-first 全绿；bash -n rc=0。
 - 不做：不改部署位（未获授权）；不动其他 skills 的 templates 目录（error-fix-prompt-forge/verification-gate 非 kit 治理范围）；不新增豁免注册表机制。
