@@ -1,0 +1,125 @@
+<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->
+# Progress: task-research-first-20261205
+
+- task_id: `task-research-first-20261205`
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:24:19Z
+
+## Phase 状态
+| id | status | tags |
+|---|---|---|
+| Phase 1 | in_progress |  |
+| Phase 2 | pending |  |
+| Phase 3 | pending |  |
+| Phase 4 | pending |  |
+| Phase 5 | pending |  |
+| Phase 6 | pending |  |
+
+## Goals（证据锚）
+- [goal:G1] check-research-footing.sh fixture 实跑
+- [goal:G2] critical-rules 文件 grep 锚
+- [goal:G3] scan-template-spec 守卫零缺失
+- [goal:G4] SKILL.md/references 锚
+- [goal:G5] run-selftests/verify.sh 输出
+
+## 审计轮次
+| round | verdict | by | C | I | W | at | tags |
+|---|---|---|---|---|---|---|---|
+
+## Delegations（派发登记）
+| id | agent | scope | status | tags |
+|---|---|---|---|---|
+
+## Phase 执行明细
+### Phase Phase 1: 规则层：Rule 130 + 索引/计数 + 97.9 描述
+- **Status:** in_progress
+- **Started:** 2026-12-05T01:23:09Z
+- Actions taken:
+  - 开工前回顾 [recheck]：重读 user-session-log 全原话与 R1-R3，Rule 130 增补与裁决对齐（规则文本零写死内容类型、开放标签、F7 enforce 档位一致）
+  - [B9-B11] git-baseline snapshot/checkpoint(phase1-done)/diff：unresolved=0 mustkeep_lost=0（PASS）
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+### Phase Phase 2: 门层：F4 第三出口 + F7 enforce + gate-schedule 行
+- **Status:** pending
+- **Started:** 
+- Actions taken:
+  - （本任务暂无动作记录）
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+### Phase Phase 3: 模板层：36 JSON+31 MD 两块注入+kit spec_version=2+Rule 34.2 登记
+- **Status:** pending
+- **Started:** 
+- Actions taken:
+  - （本任务暂无动作记录）
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+### Phase Phase 4: kit 生成规范+plan-writer 契约
+- **Status:** pending
+- **Started:** 
+- Actions taken:
+  - （本任务暂无动作记录）
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+### Phase Phase 5: selftest+registry+守卫检查项
+- **Status:** pending
+- **Started:** 
+- Actions taken:
+  - （本任务暂无动作记录）
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+### Phase Phase 6: 示例实物+部署+verify+全量回归
+- **Status:** pending
+- **Started:** 
+- Actions taken:
+  - （本任务暂无动作记录）
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+## 📚 必要知识储备使用记录
+| Phase | 引用知识源 | 用途(决策/实现/验证) |
+|---|---|---|
+| （本任务暂无知识使用记录） |  |  |
+
+## Error Log
+| Timestamp | Error | Attempt | Resolution | Root Cause | Prevention | 触发命令/工具 |
+|---|---|---|---|---|---|---|
+| （本任务暂无错误记录） |  |  |  |  |  |  |
+
+## 5-Question Reboot Check
+| Question | Answer |
+|---|---|
+| （本任务暂无5Q 记录） |  |
+
+---
+## plan-resume 报告检查点
+| plan-resume 报告路径 | 上次更新 |
+|---|---|
+| （本任务暂无plan-resume 检查点） |  |
