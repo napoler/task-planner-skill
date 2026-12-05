@@ -2,7 +2,7 @@
 # Task Plan: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:33:27Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:34:08Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P1
+> ▶ 现在做（未执行不得结束回合）：启动 P3；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P3
 
 
 ## 🎯 用户需求原文
@@ -88,7 +88,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress |  |  | 计划锁定 |  |  |
+| P1 | complete |  |  | 计划锁定 |  |  |
 | P2 | complete |  |  | 机制实现（条款/门/selftest/接线） | 2026-12-05T18:11:46Z |  |
 | P3 | pending |  |  | 验证与判例回放 |  |  |
 | P4 | pending |  |  | 登记与部署实测 |  |  |
@@ -210,7 +210,7 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 计划锁定
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 
 - **Executor:** main
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -305,11 +305,8 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 |---|---|---|---|---|
 | availability | authorityctl | python3 skills/authority-ledger/scripts/authorityctl.py check --root . | rc=0;ts=2026-12-05T18:23:15Z;scope=session;out_sha=b8b2a672f393879c;out_lines=1;hash_algo=sha256;note=D2 权威登记可用性探针（80.10/80.13 通道自洽） | REACHABLE |
 
-## Current Phase
-Phase 1
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P1
+▶ 现在做（未执行不得结束回合）：启动 P3；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
