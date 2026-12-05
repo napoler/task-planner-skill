@@ -73,7 +73,8 @@ for f in "$JDIR"/*.template.json; do
   b="$(basename "$f")"
   [ "$b" = "decision-point.template.json" ] && continue
   [ "$b" = "dirty-worktree.template.json" ] && continue
-  [ "$b" = "article-batch.template.json" ] && continue
+  # [2026-12-06 task-template-align-spec2-20261205 CR finding-4] 移除 article-batch 死豁免：
+  #   该文件已迁出受管目录，豁免永不命中；保留会静默放行未来误入的非计划 JSON（T7 调研两块检查绕过）。
   total=$((total+1))
   if python3 -I -c "
 import json,sys

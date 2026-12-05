@@ -10,4 +10,4 @@
 
 | 模板文件 | 类型标识 | 适用类型 | 来源任务 | 审查日期 | 门记录 |
 |----------|----------|----------|----------|----------|--------|
-| `rule-clause-cascade-type.md` | `rule-clause-cascade` | 本仓规则/条款级联修订（规则增款、子条插段、索引/纪元/卫星计数与多文件级联同步） | task-tpl-sediment-20261115（P2-S6 dogfood，首个项目适配模板） | 2026-11-15 | G1 PASS（39 行五结构块）/G2 PASS（smoke-g2-r2.md：project-level 选中+零残留）/G3 PASS（critic R1-R3 E 项）；G4 N/A（项目级免官方级联） |
+| `rule-clause-cascade-type.md` | `rule-clause-cascade` | 本仓规则/条款级联修订（规则增款、子条插段、索引/纪元/卫星计数与多文件级联同步） | task-tpl-sediment-20261115（P2-S6 dogfood，首个项目适配模板） | 2026-12-06 | G1 PASS（39 行五结构块）/G2 PASS（smoke-g2-r2.md：project-level 选中+零残留）/G3 PASS（critic R1-R3 E 项）；G4 N/A（项目级免官方级联）；2026-12-06 task-template-align-spec2-20261205 对齐 kit spec v2（补 template-lineage 头第 4 行+本地调研/网络调研两块；lineage 头置于 JSON 源注释后，保住第 3 行约定）+CR APPROVED（critic 6 findings 修复） |
