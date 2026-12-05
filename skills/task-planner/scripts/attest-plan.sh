@@ -993,6 +993,24 @@ PYEOF
     else
       echo "[attest] WARN: [research-gate] check-research-footing.sh 缺失，调研门未运行（fail-open 放行；正常安装应存在）" >&2
     fi
+    # [2026-12-05 task-research-first-20261205] Rule 130.2 F7 现成方案检索（wheel-check）同点位接线：
+    #   与 F1 同模式（rc=1 拒锁 / rc=2 或脚本缺失 fail-open WARN）；legacy 计划 F7 自然 SKIP 放行（不追溯）。
+    if [ -f "$_rf_script" ]; then
+      _f7_out="$(bash "$_rf_script" "$plan_dir" --enforce --only F7 2>&1)"; _f7_rc=$?
+      case "$_f7_rc" in
+        0)
+          [ -n "$_f7_out" ] && printf '%s\n' "$_f7_out"
+          ;;
+        1)
+          [ -n "$_f7_out" ] && printf '%s\n' "$_f7_out" >&2
+          echo "[attest] ✗ [research-gate] F7 现成方案检索基线未通过，拒绝锁定（先补 [wheel-check] 条目后重跑 attest）" >&2
+          exit 1
+          ;;
+        *)
+          echo "[attest] WARN: [research-gate] F7 判定器异常 rc=${_f7_rc}，未运行，放行（fail-open）" >&2
+          ;;
+      esac
+    fi
     hash="$(sha256sum "$plan_file" | awk '{print $1}')"
     # [2026-11-23 task-planner-lean 修2] What: 锁定 plan-state.json（JSON 权威源）的 SHA-256 到 state_sha256 字段。
     # Why: 原实现只锁 task_plan.md（render 每次全量覆盖的派生视图），执行期一 render 就必然失配，

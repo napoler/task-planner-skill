@@ -5,8 +5,8 @@ description: 计划模板选型/定制/沉淀知识库。主路由：task-planne
 
 # Plan Template Kit
 
-> 模板规范版本: spec_version=1（2026-11-20 task-antiregress-tplgov-20261120 建立；模板规范升级时递增并按 retrofit SOP 改造存量，见 S6）
-> 原则→模板区块注册表：`references/principle-template-registry.md`（spec_version=1 权威映射与覆盖守卫口径）；触发：需要查阅原则与模板区块映射、守卫断言或派生/豁免规则时；关键词：principle-template-registry 原则映射 守卫。
+> 模板规范版本: spec_version=2（2026-12-05 task-research-first-20261205 升级：全模板增「本地调研/网络调研」两块+执行载体三要素标注（Rule 130.1）；spec_version=1（2026-11-20 task-antiregress-tplgov-20261120 建立；模板规范升级时递增并按 retrofit SOP 改造存量，见 S6）
+> 原则→模板区块注册表：`references/principle-template-registry.md`（spec_version=2 权威映射与覆盖守卫口径）；触发：需要查阅原则与模板区块映射、守卫断言或派生/豁免规则时；关键词：principle-template-registry 原则映射 守卫。
 > 派生铁律：二级派生须 base+parent 双参照，裁剪=父级∪新增并逐级对齐 base，核心区块未经豁免不得静默丢失。
 > Retrofit SOP（spec_version 存量改造）：`references/retrofit-sop.md`（scan-template-spec.sh 清单→改造→守卫复验→版本历史登记）；触发：执行模板规范版本升级、改造存量或复验守卫时；关键词：retrofit-sop 版本升级 改造守卫。
 
@@ -27,6 +27,8 @@ description: 计划模板选型/定制/沉淀知识库。主路由：task-planne
 - 收尾对齐与清理板块由 task_plan 基座模板 + `planctl.py` render 承载；variant 通过 template-lineage 的 `pruned` 声明裁剪该板块；mini-lite/l0-lite 档豁免，不进入正文。该板块的清理范围仅限会被 Agent 读进上下文的 Skill 说明 Markdown；代码文件（.py/.sh/.ts 等）里的注释属保护对象、禁止清理（便于后期理解、不占 Agent 上下文）。
 
 ## JSON 模板结构与勾选约定（权威源 — task-json-template-20261125）
+
+> **生成规范（spec_version=2 起，Rule 130.1）**：新模板/派生模板必须含「🔍 本地调研」「🌐 网络调研」两块区块（sec-research-local/sec-research-net），区块头 note 标注执行载体三要素（**规格**=Rule 锚/**执行体**=工具命令+skill/产出落点+轮子检查+不可用兜底）；行可 na+理由，区块本身不豁免。守卫=scan-template-spec.sh 检查项（Rule 130.1a）。
 
 <!-- [2026-11-25 task-json-template-docs] What: 补写 JSON 字段/块约定、to-json 用法与 lineage 位置；Why: 官方选型知识此前只描述 MD variant 目录，JSON 成为权威源后选型与沉淀若无结构口径会退回「读 MD 散文盲选」。 -->
 

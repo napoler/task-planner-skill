@@ -1123,7 +1123,9 @@ is_render_derived_auto_exempt() {
   base="$(basename -- "$p")"
   # [2026-12-05 task-gitbaseline-ledger-20261205 F9] 纳入 .compact-recovery.md（hook 每次 PreToolUse
   # 更新的恢复快照=机器自动产物，与 render 视图同性质；同族死结 S29/I9 的残留面补齐）
-  case "$base" in task_plan.md|progress.md|findings.md|verification.md|.compact-recovery.md) ;; *) return 1 ;; esac
+  # [2026-12-05 task-research-first-20261205] 纳入 .plan-attestation（attest 重锁每次必然改写 sha 三行=
+  # 机器产物与 render 视图同性质；Rule 129 同族残留面——不豁免则每个任务终验 B11 死锁于本文件）
+  case "$base" in task_plan.md|progress.md|findings.md|verification.md|.compact-recovery.md|.plan-attestation) ;; *) return 1 ;; esac
   case "$plan_dir" in
     "$repo") rel_plan="" ;;
     "$repo"/*) rel_plan="${plan_dir#"$repo"/}" ;;

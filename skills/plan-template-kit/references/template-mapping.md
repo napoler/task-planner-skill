@@ -253,6 +253,14 @@ cp ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/diagnostic-typ
 2. **S-unit 10 列序契约**：模板 S-unit 表固定 10 列（ID/目标/执行体/输入/验收/预估时长/粒度/伴飞/前置/状态），与 check-plan-dispatch.sh:246-278 的 awk 定位一致；类别=目标列内（An）前缀（Rule 104.3 适配），禁「96 类别」独立列、禁单元格管道转义。
    - S1 实际形态互证：`skills/task-planner/templates/task_plan.md:340,358`（10 列表头）+ `:338`（Rule 104.3 口径：类别以目标列内（An）前缀标注，禁增列/禁单元格管道转义）。
 
+
+### 7.2 调研两块契约（Rule 130.1，2026-12-05 task-research-first-20261205 落地）
+
+1. **调研两块必填**：全部计划模板（基座+变体 JSON/MD）必须含「## 🔍 本地调研」与「## 🌐 网络调研」两块，区块头 note 标注执行载体三要素（**规格**=Rule 锚/**执行体**=工具命令+skill/产出落点+轮子检查+不可用兜底）；行可 na+理由（l0-lite/mini-lite 极简档），区块本身不豁免（用户 2026-12-05 显式指令）。
+   - S1 形态互证：`skills/task-planner/templates/json/task_plan.template.json` sec-research-local/sec-research-net + `skills/task-planner/templates/variant/writing-type.md:35-52`。
+   - 守卫：`scan-template-spec.sh` 检查项（Rule 130.1a）+ `check-template-principles.sh`（principle-template-registry enforce token）。
+2. **区块不可裁剪**：variant 派生新模板时调研两块不得进 lineage `pruned` 清单（核心原则传导，Rule 130.1）；发现 pruned 含两块=模板违约。
+
 ---
 
 ## 八、验证命令
