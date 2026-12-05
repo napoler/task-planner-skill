@@ -2,7 +2,7 @@
 # Progress: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:00:29Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:01:41Z
 
 ## Phase 状态
 | id | status | tags |
@@ -12,7 +12,7 @@
 | Phase 3 | complete |  |
 | Phase 4 | complete |  |
 | Phase 5 | complete |  |
-| Phase 6 | in_progress |  |
+| Phase 6 | complete |  |
 
 ## Goals（证据锚）
 - [goal:G1] T1-T6 门行为测试全过+gate-schedule 30/30+整门回归 enforce 实证
@@ -92,7 +92,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase Phase 6: 示例实物+部署+verify+全量回归
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T01:59:22Z
 - Actions taken:
   - 开工前回顾 [recheck]：终验组八项全绿后走收尾门链（spec-baseline 九项/S-unit 六条/rvc 双向/attest SHA 锁定全过）

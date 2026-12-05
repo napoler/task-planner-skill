@@ -2,7 +2,7 @@
 # Verification: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:00:29Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:01:41Z
 
 ## Goal (1 sentence)
 - 门层：F4 第三出口 PASS(in-repo-sufficient) + F7 wheel-check enforce 落地并接线 gate-schedule
@@ -60,4 +60,4 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-1 | grep -c "🔍 本地调研" <每个模板> >= 1 且 grep -c "🌐 网络调研" >= 1（33 JSON+31 MD 全过=0 缺失） | grep -c "🔍 本地调研" <每个模板> >= 1（33 JSON+31 MD 全过） | 待终验 | plans/task-research-first-20261205/user-session-log.md:50 | 待终验 |
+| SPEC-1 | grep -c "🔍 本地调研" <每个模板> >= 1 且 grep -c "🌐 网络调研" >= 1（33 JSON+31 MD 全过=0 缺失） | grep -c "🔍 本地调研" <每个模板> >= 1（33 JSON+31 MD 全过） | 实测 JSON=33/33 MD=32/31 全含两块（selftest-research-footing-130 T7/T8 断言承载） | plans/task-research-first-20261205/user-session-log.md:50 | PASS |

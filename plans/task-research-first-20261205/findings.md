@@ -2,7 +2,7 @@
 # Findings: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:00:29Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:01:41Z
 
 ## Requirements
 - 当前项目的调研强调没有被准备 尤其网络调研的重要性没有被有效利用 网络上有的没有必要重复造轮子 即便不可用 参考也可以
@@ -25,6 +25,7 @@
 | F11 | [sp-os-receipt] brainstorming → 本任务设计通道=ExitPlanMode（ZCode plan mode 批准计划全文）；OpenSpec 未命中（纯技能机制改造，无变更规格管理面）→ 承接产物=examples/research-first/review.md（产出示例实物）+ critical-rules-part05 Rule 130（条款） | plans/task-research-first-20261205/plan-state.json | sp-os |
 | RF | [rootcause-followup:N/A] 非修复类两段式场景：本任务为通用机制新增（Rule 130），无表层快修+底层根治拆分需求；根因线索已并入 Rule 130 建制段（ISSUE-F4-INREPO 判例回放） | skills/task-planner/references/critical-rules-part05.md | rootcause |
 | F-SPEC-SCAN | [spec-scan] n=30 must=2 ref=28 at=2026-12-05T02:48:54Z | spec-scan |  |
+| F12 | [recall-final] 终验对账（B4 第二轮）：VC-1..7 全 pass+SPEC-1 观测实测（33 JSON+32 MD 全含两块）+终验组八项 selftest 全绿+verify 41/0+全量回归 FAIL 集 32⊂基线 36（零新增，转绿 5：chokepoints/plan-tier/research-first/root-resolution/source-anchor-discipline；中途修复项单跑终态全绿已单独复验） | plans/task-research-first-20261205/evidence/final-selftests.out | recall-final |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -45,6 +46,7 @@
 - [sp-os-receipt] brainstorming → 本任务设计通道=ExitPlanMode（ZCode plan mode 批准计划全文）；OpenSpec 未命中（纯技能机制改造，无变更规格管理面）→ 承接产物=examples/research-first/review.md（产出示例实物）+ critical-rules-part05 Rule 130（条款） — plans/task-research-first-20261205/plan-state.json
 - [rootcause-followup:N/A] 非修复类两段式场景：本任务为通用机制新增（Rule 130），无表层快修+底层根治拆分需求；根因线索已并入 Rule 130 建制段（ISSUE-F4-INREPO 判例回放） — skills/task-planner/references/critical-rules-part05.md
 - [spec-scan] n=30 must=2 ref=28 at=2026-12-05T02:48:54Z — spec-scan
+- [recall-final] 终验对账（B4 第二轮）：VC-1..7 全 pass+SPEC-1 观测实测（33 JSON+32 MD 全含两块）+终验组八项 selftest 全绿+verify 41/0+全量回归 FAIL 集 32⊂基线 36（零新增，转绿 5：chokepoints/plan-tier/research-first/root-resolution/source-anchor-discipline；中途修复项单跑终态全绿已单独复验） — plans/task-research-first-20261205/evidence/final-selftests.out
 
 ## Technical Decisions
 | Decision | Rationale |

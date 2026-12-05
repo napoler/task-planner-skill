@@ -2,7 +2,7 @@
 # Task Plan: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:00:29Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:01:41Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -11,7 +11,7 @@ schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
 - scope_boundary: enabled include=skills/task-planner/scripts/check-research-footing.sh,skills/task-planner/config/gate-schedule.tsv,skills/task-planner/scripts/selftest-research-footing-130.sh,skills/task-planner/scripts/selftest-registry.tsv,skills/task-planner/references/critical-rules*.md,skills/task-planner/SKILL.md,skills/task-discipline/references/critical-rules-discipline-part10.md,skills/task-planner/templates/**,skills/plan-template-kit/**,skills/task-planner/companion/agents/plan-writer.md,skills/task-planner/scripts/scan-template-spec.sh,examples/research-first/**,plans/task-research-first-20261205/** exclude=-
-> ▶ 现在做（未执行不得结束回合）：完成 Phase 6；命令：python3 /home/terry/.zcode/worktrees/2baa/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /home/terry/.zcode/worktrees/2baa/task-planner-skill/plans/task-research-first-20261205 --id Phase 6
+> ▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
 
 
 ## 🎯 用户需求原文
@@ -88,7 +88,7 @@ schema_version: 1
 | Phase 3 | complete |  |  | 模板层：36 JSON+31 MD 两块注入+kit spec_version=2+Rule 34.2 登记 | 2026-12-05T01:33:49Z |  |
 | Phase 4 | complete |  |  | kit 生成规范+plan-writer 契约 |  |  |
 | Phase 5 | complete |  |  | selftest+registry+守卫检查项 | 2026-12-05T01:45:41Z |  |
-| Phase 6 | in_progress |  |  | 示例实物+部署+verify+全量回归 | 2026-12-05T01:59:22Z |  |
+| Phase 6 | complete |  |  | 示例实物+部署+verify+全量回归 | 2026-12-05T01:59:22Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -207,7 +207,7 @@ schema_version: 1
 | S5 | [Phase 5] selftest+registry+守卫检查项+纪元演进（selftest 三段→registry 登记→守卫四 token→PLAN_EPOCH_MAX 130→T04 滤除演进） | main-direct | selftest-research-footing-130.sh,selftest-registry.tsv,check-template-principles.sh,plan-constants.sh,selftest-plan-tier.sh | 73/73+32/32+17/17+44/44 全绿+负例 | 15min | 2f/100l/15min | 无 | - [parallel-group:no] | pending |
 
 ### Phase Phase 6: 示例实物+部署+verify+全量回归
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T01:59:22Z
 - **Executor:** main-direct
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -250,18 +250,15 @@ schema_version: 1
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
 | NA-1 | template_ref 迁移引发的扫描重跑伪候选：非本任务硬约束源 | agents | template_ref 迁移引发的扫描重跑伪候选：非本任务硬约束源 |  |  | n/a | S1-S9 | NA |
 | NA-2 | 同上：run-selftests 缓存机制非本任务规范源 | agents | 同上：run-selftests 缓存机制非本任务规范源 |  |  | n/a | S1-S9 | NA |
-| SPEC-1 | 所有计划模板必须包含本地调研和网络调研两块并且同步要求在模板生成技能补充要求 | plans/task-research-first-20261205/user-session-log.md:50 | grep -c "🔍 本地调研" <每个模板> >= 1 且 grep -c "🌐 网络调研" >= 1（33 JSON+31 MD 全过=0 缺失） | 50cfe5b4bc65 |  | grep -c "🔍 本地调研" <每个模板> >= 1（33 JSON+31 MD 全过） | S0,S1,S2,S3,S4,S5,S6 |  |
+| SPEC-1 | 所有计划模板必须包含本地调研和网络调研两块并且同步要求在模板生成技能补充要求 | plans/task-research-first-20261205/user-session-log.md:50 | grep -c "🔍 本地调研" <每个模板> >= 1 且 grep -c "🌐 网络调研" >= 1（33 JSON+31 MD 全过=0 缺失） | 50cfe5b4bc65 |  | grep -c "🔍 本地调研" <每个模板> >= 1（33 JSON+31 MD 全过） | S0,S1,S2,S3,S4,S5,S6 | PASS |
 
 ## ⚠️ 执行范围限制
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/task-planner/scripts/check-research-footing.sh, skills/task-planner/config/gate-schedule.tsv, skills/task-planner/scripts/selftest-research-footing-130.sh, skills/task-planner/scripts/selftest-registry.tsv, skills/task-planner/references/critical-rules*.md, skills/task-planner/SKILL.md, skills/task-discipline/references/critical-rules-discipline-part10.md, skills/task-planner/templates/**, skills/plan-template-kit/**, skills/task-planner/companion/agents/plan-writer.md, skills/task-planner/scripts/scan-template-spec.sh, examples/research-first/**, plans/task-research-first-20261205/** |  | plan+user | 2026-12-05T01:26:03Z |
 
-## Current Phase
-Phase Phase 6
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 Phase 6；命令：python3 /home/terry/.zcode/worktrees/2baa/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /home/terry/.zcode/worktrees/2baa/task-planner-skill/plans/task-research-first-20261205 --id Phase 6
+▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
