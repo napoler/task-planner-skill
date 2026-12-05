@@ -1,0 +1,4 @@
+# VC-5
+# 2026-12-05T03:25:30Z
+Failed: selftest-absorption-discipline selftest-agent-coverage selftest-anti-deferral selftest-availability-claims selftest-conclusion-discipline selftest-context-pressure selftest-doc-script-paths selftest-drift-enforcement selftest-dual-qc selftest-enumerate-first selftest-error-loop selftest-execution-stability selftest-lean-refine selftest-media-agents selftest-parallel-scheduling selftest-reflect-verify selftest-registry selftest-rule-121-karpathy selftest-scope-boundary selftest-self-resolution selftest-session-log selftest-skill-split selftest-stop-behavior selftest-subagent-activation selftest-summary-readability selftest-template-json selftest-template-principles selftest-template-retrofit selftest-tier-b selftest-tool-selection selftest-verification-gate selftest-veto
+FAIL集对比: 32⊂基线36（零新增，转绿5）；中途修复项单跑终态全绿（73/32/17/20/44/30/12/8）
