@@ -2,7 +2,7 @@
 # Task Plan: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:45:56Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:46:10Z
 template_type: mini-lite
 template_ref: skills/task-planner/templates/json/mini-lite.template.json
 plan_tier: standard
@@ -86,7 +86,7 @@ schema_version: 1
 | Phase 1 | complete |  |  | 规则层：Rule 130 + 索引/计数 + 97.9 描述 | 2026-12-05T01:23:09Z |  |
 | Phase 2 | complete |  |  | 门层：F4 第三出口 + F7 enforce + gate-schedule 行 | 2026-12-05T01:24:45Z |  |
 | Phase 3 | complete |  |  | 模板层：36 JSON+31 MD 两块注入+kit spec_version=2+Rule 34.2 登记 | 2026-12-05T01:33:49Z |  |
-| Phase 4 | pending |  |  | kit 生成规范+plan-writer 契约 |  |  |
+| Phase 4 | complete |  |  | kit 生成规范+plan-writer 契约 |  |  |
 | Phase 5 | in_progress |  |  | selftest+registry+守卫检查项 | 2026-12-05T01:45:41Z |  |
 | Phase 6 | pending |  |  | 示例实物+部署+verify+全量回归 |  |  |
 
@@ -141,7 +141,7 @@ schema_version: 1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase Phase 4: kit 生成规范+plan-writer 契约
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** -
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
