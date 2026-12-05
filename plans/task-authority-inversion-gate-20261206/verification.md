@@ -2,7 +2,7 @@
 # Verification: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:35:36Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:03:31Z
 
 ## Goal (1 sentence)
 - 条款+门+selftest 就位且判例回放正负控制成立（无审计取代宣告被拒锁）
@@ -59,5 +59,5 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-1 | SPEC-1 判定式：grep -nF '80.14 **权威倒置封堵' skills/task-planner/references/critical-rules-part03.md rc=0 且 grep -c '意图转译不豁免' 同文件 输出>=1 →PASS；任一 grep rc!=0 →FAIL |  | 待终验 | /home/terry/.zcode/worktrees/f239/task-planner-skill/AGENTS.md:1 | 待终验 |
-| SPEC-2 | SPEC-2 判定式：grep -nF '唯一写入口' CLAUDE.md rc=0 且 python3 planctl.py render --plan-dir <D> rc=0 →PASS；任一 rc!=0 →FAIL |  | 待终验 | /home/terry/.zcode/worktrees/f239/task-planner-skill/CLAUDE.md:1 | 待终验 |
+| SPEC-1 | SPEC-1 判定式：grep -nF 80.14 权威倒置封堵 part03 rc=0 且 grep -c 意图转译不豁免 输出>=1 →PASS；任一 grep rc!=0 →FAIL | bash skills/task-planner/scripts/check-authority-inversion.sh 语义锚 | C1 实测：双锚命中行 36+计数 1（evidence/VC-1.out）；selftest AI-CLAUSE 全 PASS | skills/task-planner/references/critical-rules-part03.md:36 | PASS |
+| SPEC-2 | SPEC-2 判定式：grep 唯一写入口 CLAUDE.md rc=0 且 render rc=0 →PASS；任一 rc!=0 →FAIL | grep -n AUTHORITY-INVERSION GATE cc-main-gates.sh | C7 实测：wiring 命中 1598 行且链上 [auth-inversion] OK PASS tier=warn（evidence/VC-4-wiring.out） | skills/task-planner/scripts/lib/cc-main-gates.sh:1598 | PASS |

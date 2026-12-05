@@ -35,3 +35,14 @@
 - 判定: ON_TRACK。当前仅计划/设计稿产物，方向与 uslog #1 一致，无 scope 漂移，无权威倒置语义被弱化。
 - 证据不足说明: 设计稿为未跟踪新增（未比对工作树外历史版本），但内容与 plan Decisions/F3/OE-1 一致，保守判定 ON_TRACK。
 - 建议: 下一步按 Next Step 执行 attest 锁定；进入 S2-S5 时保持 OE-1 条款文本逐字落盘（S2 禁改写）并确保门/selftest 落实“负控制无审计→拒锁”。
+
+---
+## 终轮判定（2026-12-06 合并前）
+- trigger: P1-P4 complete 后、S10 合并 master 前（用户请求三点核对）
+- verdict: ON_TRACK
+- uslog #1 锚: 保护"铆钉硬性格式"不被派生真源静默取代；禁"取代了…硬格式/以现行真源为准/意图已满足"宣告；"必须围堵…投毒式倒退"；案例仅判例载体/通用机制。
+- ①忠实性: part03:36 Rule 80.14 含铆钉>派生载体、三形态宣告禁止、唯一合法出口(维持铆钉|supersede/revoke --confirm-user)、"意图转译不豁免"+判例锚 uslog#1、零新config键/env-only 三档位默认warn（skills/task-planner/references/critical-rules-part03.md:36）。gate=check-authority-inversion.sh(174L) 扫描 findings/progress/verification/knowledge-brief + 对账 .authority-log.jsonl，无审计 enforce rc=3 四行报告；接线 cc-main-gates.sh:1598-1632 [AUTHORITY-INVERSION GATE] 默认warn。无业务域硬编码（grep novelization/小说/剧集=空）；config无authority_inversion键。authority AUTH-20261206-001 引uslog#2摘引(#1原句) status=active，authorityctl check PASS。
+- ②证据: evidence/ 8个.out 齐(VC-1/2/3/4/4-wiring/5/7=36行合计)；VC-2 selftest 13 pass/0 fail；VC-3 负控制 rc=3；VC-4 正控制+off rc=0；VC-4-wiring `[auth-inversion] OK PASS (tier=warn)`；VC-5 authority CHECK PASS 5 entries；VC-7 run-selftests --only authority PASS。review.md C1-C8 全实测留痕+通用性三问（examples/authority-inversion-gate/review.md）。
+- ③S10范围: task_plan S10="[P5] 合并 master+worktree 清理+INDEX+账本…merge --no-ff+清理+INDEX 同步" 验收"merge 提交在位+wt 分支清理+INDEX 终态"（task_plan.md:260）— 属计划内收尾；目标为主仓 master 与 AGENTS.md worktree 合并约定一致。
+- git证据: 14M 2?? 在 plans/authority/examples/part03/cc-main-gates/selftest-registry + 新增 check/selftest/design/review；无 novelization-guide/无 config.json/无 SKILL.md 行数面改动；未见 scope_limits 违规。
+- 风险/备注(非DRIFT): progress.md Files/Test Results 段留空模板但证据落 evidence/与git；VC-4-wiring.out 尾部含后续 AVAILABILITY-CLAIM GATE FAILED 文本但C7已记录 auth-inversion PASS信号；S10未执行（P5 pending）属正常待办。

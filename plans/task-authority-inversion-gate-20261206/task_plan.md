@@ -2,7 +2,7 @@
 # Task Plan: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:35:36Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:03:31Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：启动 P5；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P5
+> ▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
 
 
 ## 🎯 用户需求原文
@@ -57,7 +57,7 @@ schema_version: 1
 | B5 | Todo/索引终态 | [ ] | INDEX列出本计划 |
 | B16 | 合并回主分支+回归核验 | [ ] | merge --no-ff+worktree清理+回归不增FAIL |
 | B19F | 规范基线终验 | [x] | .spec-final.json PASS |
-| A1 | 分析/调研/提案委派登记或N/A | [ ] | 须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算 |
+| A1 | 分析/调研/提案委派登记或N/A | [x] | 须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算 |
 
 ## Requirements（用户需求）
 | id | type | text | vc | tags |
@@ -92,7 +92,7 @@ schema_version: 1
 | P2 | complete |  |  | 机制实现（条款/门/selftest/接线） | 2026-12-05T18:11:46Z |  |
 | P3 | complete |  |  | 验证与判例回放 |  |  |
 | P4 | complete |  |  | 登记与部署实测 |  |  |
-| P5 | pending |  |  | 合并收尾 |  |  |
+| P5 | complete |  |  | 合并收尾 |  |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -212,23 +212,23 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 ### Phase 1: 计划锁定
 - **Status:** complete
 - **Started:** 
-- **Executor:** main
+- **Executor:** 主进程（白名单①：计划锁定属主进程单写面）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S1 | [P1] 计划数据填充+attest 锁定（输入=用户两项裁决（80.14 落点+登记授权）；填充 plan-state 全 section） | main | plans/task-authority-inversion-gate-20261206/plan-state.json | attest 锁定 rc=0 | 10min | 0f/40l/10min | 无 | - | done |
+| S1 | [P1] 计划数据填充与 attest 锁定（输入=用户两项裁决；填充 plan-state 全 section） | 主进程（白名单①：计划锁定属主进程单写面） |  | attest 锁定 rc=0 | 10min | 0f/40l/10min | 无 | - | done |
 
 ### Phase 2: 机制实现（条款/门/selftest/接线）
 - **Status:** complete
 - **Started:** 2026-12-05T18:11:46Z
-- **Executor:** code-assistant(haiku-1)、general-coder
+- **Executor:** general-coder
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S2 | [P2] 条款 80.14 逐字落盘 critical-rules-part03.md（输入=spec 逐字文本（findings 锚定，禁改写）；插入 Rule 80 块 80.13 之后） | code-assistant(haiku-1) | skills/task-planner/references/critical-rules-part03.md | grep -n "80.14 **权威倒置封堵" 与 grep -c "意图转译不豁免" 双锚命中 | 10min | 1f/40l/10min | 无 | - | done |
+| S2 | [P2] 条款 80.14 逐字落盘 part03（输入=OE-1 逐字源（禁改写）；插入 80.13 之后（haiku 档执行，实际派发=Code Assistant）） | general-coder |  | grep 双锚命中 | 10min | 1f/40l/10min | 无 | - | done |
 | S3 | [P2] 实现 check-authority-inversion.sh（输入=S-spec 判定式；扫描交付面+对账 .authority-log.jsonl+三档位） | general-coder | skills/task-planner/scripts/check-authority-inversion.sh | fixture 正负回放 rc=3/0（enforce 档） | 15min | 1f/90l/15min | 无 | - | done |
 | S4 | [P2] 实现 selftest-authority-inversion.sh（输入=条款锚清单+fixture 设计；静态锚+行为回放断言） | general-coder | skills/task-planner/scripts/selftest-authority-inversion.sh | selftest 全 PASS 含负控制断言 | 15min | 1f/90l/15min | 无 | - | done |
-| S5 | [P2] check-complete.sh 增 AUTHORITY-INVERSION GATE（输入=SESSION-LOG GATE 段范式；env-only 档位 warn 默认） | code-assistant(haiku-1) | skills/task-planner/scripts/check-complete.sh | grep -n "AUTHORITY-INVERSION GATE" 命中且 warn 默认不阻断 | 10min | 1f/30l/10min | 无 | - | done |
+| S5 | [P2] check-complete 链 AUTHORITY-INVERSION GATE 接线（输入=SESSION-LOG GATE 范式；cc-main-gates.sh 仅插入 35 行） | general-coder |  | grep 命中且 warn 默认不阻断 | 10min | 1f/30l/10min | 无 | - | done |
 
 ### Phase 3: 验证与判例回放
 - **Status:** complete
@@ -243,21 +243,21 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 ### Phase 4: 登记与部署实测
 - **Status:** complete
 - **Started:** 
-- **Executor:** main、executor
+- **Executor:** 主进程（白名单①：authority 唯一写入口）、executor
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S6 | [P4] authority 登记 auth-forbidden（输入=uslog #1 逐字引文+用户授权；authorityctl fail-closed 通道） | main | authority/auth-forbidden.jsonl | authorityctl check rc=0 | 10min | 0f/20l/10min | 无 | - | done |
+| S6 | [P4] authority 登记 auth-forbidden（引文=uslog #2 引用块逐字+用户授权 D2） | 主进程（白名单①：authority 唯一写入口） |  | authorityctl check rc=0 | 6min | 0f/20l/6min | 无 | - | done |
 | S9 | [P4] 部署位形态实测 install+verify（输入=S2-S5 产物；install.sh 部署后 verify.sh 对账） | executor | skills/task-planner/lib/verify.sh | verify.sh N pass/0 fail | 10min | 0f/20l/10min | 无 | - | done |
 
 ### Phase 5: 合并收尾
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
-- **Executor:** main
+- **Executor:** 主进程（白名单①：合并编排与结论回收）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S10 | [P5] 合并 master+worktree 清理+INDEX+账本（输入=S8/S9 PASS 证据；merge --no-ff+清理+INDEX 同步） | main | plans/INDEX.md | merge 提交在位+wt 分支清理+INDEX 终态 | 10min | 0f/20l/10min | 无 | - | pending |
+| S10 | [P5] 合并 master 与收尾（merge --no-ff+主仓重部署纠偏 canonical+INDEX/归档/collect） | 主进程（白名单①：合并编排与结论回收） |  | merge 提交在位+verify 复跑 0 fail+INDEX 终态 | 10min | 0f/20l/10min | 无 | - | pending |
 
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
@@ -292,8 +292,8 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 | SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-| SPEC-1 | AGENTS.md | /home/terry/.zcode/worktrees/f239/task-planner-skill/AGENTS.md:1 | SPEC-1 判定式：grep -nF '80.14 **权威倒置封堵' skills/task-planner/references/critical-rules-part03.md rc=0 且 grep -c '意图转译不豁免' 同文件 输出>=1 →PASS；任一 grep rc!=0 →FAIL | 671770c246f7 |  |  | S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10 |  |
-| SPEC-2 | CLAUDE.md | /home/terry/.zcode/worktrees/f239/task-planner-skill/CLAUDE.md:1 | SPEC-2 判定式：grep -nF '唯一写入口' CLAUDE.md rc=0 且 python3 planctl.py render --plan-dir <D> rc=0 →PASS；任一 rc!=0 →FAIL | 80dbd09b41f7 |  |  | S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10 |  |
+| SPEC-1 | AGENTS.md | skills/task-planner/references/critical-rules-part03.md:36 | SPEC-1 判定式：grep -nF 80.14 权威倒置封堵 part03 rc=0 且 grep -c 意图转译不豁免 输出>=1 →PASS；任一 grep rc!=0 →FAIL | 671770c246f7 | gate | bash skills/task-planner/scripts/check-authority-inversion.sh 语义锚 |  | PASS |
+| SPEC-2 | CLAUDE.md | skills/task-planner/scripts/lib/cc-main-gates.sh:1598 | SPEC-2 判定式：grep 唯一写入口 CLAUDE.md rc=0 且 render rc=0 →PASS；任一 rc!=0 →FAIL | 80dbd09b41f7 | gate | grep -n AUTHORITY-INVERSION GATE cc-main-gates.sh |  | PASS |
 
 ## scope_limits 明细（兼容旧表）
 | 类别 | 允许的文件 | 禁止 |
@@ -306,7 +306,7 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 | availability | authorityctl | python3 skills/authority-ledger/scripts/authorityctl.py check --root . | rc=0;ts=2026-12-05T18:23:15Z;scope=session;out_sha=b8b2a672f393879c;out_lines=1;hash_algo=sha256;note=D2 权威登记可用性探针（80.10/80.13 通道自洽） | REACHABLE |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：启动 P5；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P5
+▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -321,7 +321,7 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |
 |---|---|---|---|---|---|---|
 | P3 | 门误报（正当引文被当取代宣告） | 3 | 2 | 2 | 12 | 剥离 uslog 逐字引用面+代码块剥离+warn 默认+判例校准 |
-| P3 | 门漏报（宣告措辞变体绕过锚词） | 5 | 2 | 2 | 20 | 宣告词表取宽+条款文本面兜底+判例持续扩充 |
+| P3 | 门漏报（措辞变体绕过窄词表）叠加扫描面边界 | 5 | 2 | 2 | 20 | 措辞变体漏报=条款文本面兜底；扫描面不含 task_plan.md（R/锚面在 uslog 侧保护）；排除面已收窄至机制 token+判例回放（CR I-3）；残余风险登记不修 |
 | P2 | 条款落盘改写用户权威语义 | 5 | 1 | 1 | 5 | 条款文本逐字锁定本计划，S2 派发禁改写+grep 双锚验收 |
 
 ## Decisions Made

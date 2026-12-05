@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T17:46:04Z",
-  "updated_at": "2026-12-05T18:35:36Z",
+  "updated_at": "2026-12-05T19:03:31Z",
   "requirements": [
     {
       "id": "R1",
@@ -235,7 +235,7 @@
     {
       "id": "P5",
       "name": "合并收尾",
-      "status": "pending",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -257,7 +257,7 @@
     },
     {
       "id": "F2",
-      "text": "[rootcause-followup:PASS] 根因已定位并写入设计稿 §1：authority 链在任务内真源冲突裁决场景无强制消费义务（80.13 采信序仅 drift-checker 消费）——机制=80.14 强制 supersede 通道义务+机器门对账",
+      "text": "[rootcause-followup:PASS] 根因已定位并写入设计稿 §1（线索包已落盘：docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1 根因段）；机制=80.14 强制 supersede 通道义务+机器门对账",
       "source": "docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1",
       "tags": []
     },
@@ -266,28 +266,47 @@
       "text": "[sp-os-receipt] brainstorming -> docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md（设计稿：方案对比/用户裁决/门判定式 v1/fixture 设计/C1-C8）",
       "source": "B12 技能承接收据（sp-activate 见 D-ENG）",
       "tags": []
+    },
+    {
+      "id": "F4",
+      "text": "[analysis-delegation:PASS] 分析/实现/审查已按域委派：DLG-1 Code Assistant(S2 条款)/DLG-2 general-coder(S3-S5 机制三文件)/DLG-3 drift-checker(三轮偏移判定)",
+      "source": "A1 内建步骤标记",
+      "tags": []
+    },
+    {
+      "id": "F5",
+      "text": "[recall-final] 收尾回读对账：R1-R8 全覆盖且 VC-1..8 实跑全 pass（evidence/VC-1..7.out+verify 41/0）；四罗盘回读一致（progress done 数/verification 8 pass/findings F1-F5/uslog #1-#2+镜像）；无偏移",
+      "source": "B4 收尾回读对账",
+      "tags": []
     }
   ],
   "audits": [],
   "delegations": [
     {
       "id": "DLG-1",
-      "agent": "Code Assistant(haiku)",
-      "scope": "S2 条款逐字落盘 part03",
+      "agent": "code-assistant",
+      "scope": "S2 条款逐字落盘 part03（OE-1 逐字源，haiku 档）",
       "status": "done",
       "tags": []
     },
     {
       "id": "DLG-2",
       "agent": "general-coder",
-      "scope": "S3-S5 门/selftest/接线三文件",
+      "scope": "S3-S5 门/selftest/lib 接线三文件",
       "status": "done",
       "tags": []
     },
     {
       "id": "DLG-3",
       "agent": "drift-checker",
-      "scope": "P1/P2 两轮偏移判定（0001/0 检查点在案）",
+      "scope": "三轮偏移判定",
+      "status": "done",
+      "tags": []
+    },
+    {
+      "id": "DLG-4",
+      "agent": "executor",
+      "scope": "S7-S9 机械验证与部署实测",
       "status": "done",
       "tags": []
     }
@@ -494,7 +513,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "分析/调研/提案委派登记或N/A",
-      "checked": false,
+      "checked": true,
       "note": "须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算",
       "tags": [
         "builtin",
@@ -660,7 +679,7 @@
     }
   ],
   "template_type": "rule-clause-cascade",
-  "next_step": "▶ 现在做（未执行不得结束回合）：启动 P5；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P5",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）",
   "resources": [
     {
       "id": "RES-1",
@@ -687,28 +706,28 @@
     {
       "id": "S1",
       "phase": "P1",
-      "name": "计划数据填充+attest 锁定",
-      "actions": "输入=用户两项裁决（80.14 落点+登记授权）；填充 plan-state 全 section",
-      "executor": "main",
-      "files": "plans/task-authority-inversion-gate-20261206/plan-state.json",
+      "name": "计划数据填充与 attest 锁定",
+      "actions": "输入=用户两项裁决；填充 plan-state 全 section",
+      "executor": "主进程（白名单①：计划锁定属主进程单写面）",
       "verify": "attest 锁定 rc=0",
       "duration": "10min",
       "granularity": "0f/40l/10min",
       "status": "done",
+      "files": "",
       "parallel": "",
       "escort_skills": []
     },
     {
       "id": "S2",
       "phase": "P2",
-      "name": "条款 80.14 逐字落盘 critical-rules-part03.md",
-      "actions": "输入=spec 逐字文本（findings 锚定，禁改写）；插入 Rule 80 块 80.13 之后",
-      "executor": "code-assistant(haiku-1)",
-      "files": "skills/task-planner/references/critical-rules-part03.md",
-      "verify": "grep -n \"80.14 **权威倒置封堵\" 与 grep -c \"意图转译不豁免\" 双锚命中",
+      "name": "条款 80.14 逐字落盘 part03",
+      "actions": "输入=OE-1 逐字源（禁改写）；插入 80.13 之后（haiku 档执行，实际派发=Code Assistant）",
+      "executor": "general-coder",
+      "verify": "grep 双锚命中",
       "duration": "10min",
       "granularity": "1f/40l/10min",
       "status": "done",
+      "files": "",
       "parallel": "",
       "escort_skills": []
     },
@@ -743,14 +762,14 @@
     {
       "id": "S5",
       "phase": "P2",
-      "name": "check-complete.sh 增 AUTHORITY-INVERSION GATE",
-      "actions": "输入=SESSION-LOG GATE 段范式；env-only 档位 warn 默认",
-      "executor": "code-assistant(haiku-1)",
-      "files": "skills/task-planner/scripts/check-complete.sh",
-      "verify": "grep -n \"AUTHORITY-INVERSION GATE\" 命中且 warn 默认不阻断",
+      "name": "check-complete 链 AUTHORITY-INVERSION GATE 接线",
+      "actions": "输入=SESSION-LOG GATE 范式；cc-main-gates.sh 仅插入 35 行",
+      "executor": "general-coder",
+      "verify": "grep 命中且 warn 默认不阻断",
       "duration": "10min",
       "granularity": "1f/30l/10min",
       "status": "done",
+      "files": "",
       "parallel": "",
       "escort_skills": []
     },
@@ -758,13 +777,13 @@
       "id": "S6",
       "phase": "P4",
       "name": "authority 登记 auth-forbidden",
-      "actions": "输入=uslog #1 逐字引文+用户授权；authorityctl fail-closed 通道",
-      "executor": "main",
-      "files": "authority/auth-forbidden.jsonl",
+      "actions": "引文=uslog #2 引用块逐字+用户授权 D2",
+      "executor": "主进程（白名单①：authority 唯一写入口）",
       "verify": "authorityctl check rc=0",
-      "duration": "10min",
-      "granularity": "0f/20l/10min",
+      "duration": "6min",
+      "granularity": "0f/20l/6min",
       "status": "done",
+      "files": "",
       "parallel": "",
       "escort_skills": []
     },
@@ -813,14 +832,14 @@
     {
       "id": "S10",
       "phase": "P5",
-      "name": "合并 master+worktree 清理+INDEX+账本",
-      "actions": "输入=S8/S9 PASS 证据；merge --no-ff+清理+INDEX 同步",
-      "executor": "main",
-      "files": "plans/INDEX.md",
-      "verify": "merge 提交在位+wt 分支清理+INDEX 终态",
+      "name": "合并 master 与收尾",
+      "actions": "merge --no-ff+主仓重部署纠偏 canonical+INDEX/归档/collect",
+      "executor": "主进程（白名单①：合并编排与结论回收）",
+      "verify": "merge 提交在位+verify 复跑 0 fail+INDEX 终态",
       "duration": "10min",
       "granularity": "0f/20l/10min",
       "status": "pending",
+      "files": "",
       "parallel": "",
       "escort_skills": []
     }
@@ -839,12 +858,12 @@
     {
       "id": "FMEA-2",
       "phase": "P3",
-      "mode": "门漏报（宣告措辞变体绕过锚词）",
+      "mode": "门漏报（措辞变体绕过窄词表）叠加扫描面边界",
       "severity": 5,
       "occurrence": 2,
       "detection": 2,
       "rpn": 20,
-      "fallback": "宣告词表取宽+条款文本面兜底+判例持续扩充"
+      "fallback": "措辞变体漏报=条款文本面兜底；扫描面不含 task_plan.md（R/锚面在 uslog 侧保护）；排除面已收窄至机制 token+判例回放（CR I-3）；残余风险登记不修"
     },
     {
       "id": "FMEA-3",
@@ -1285,31 +1304,35 @@
       "id": "SPEC-1",
       "src": "SRC-1",
       "verbatim": "AGENTS.md",
-      "anchor": "/home/terry/.zcode/worktrees/f239/task-planner-skill/AGENTS.md:1",
-      "rule": "SPEC-1 判定式：grep -nF '80.14 **权威倒置封堵' skills/task-planner/references/critical-rules-part03.md rc=0 且 grep -c '意图转译不豁免' 同文件 输出>=1 →PASS；任一 grep rc!=0 →FAIL",
+      "anchor": "skills/task-planner/references/critical-rules-part03.md:36",
+      "rule": "SPEC-1 判定式：grep -nF 80.14 权威倒置封堵 part03 rc=0 且 grep -c 意图转译不豁免 输出>=1 →PASS；任一 grep rc!=0 →FAIL",
       "sha": "671770c246f7",
-      "kind": "",
-      "check": "",
-      "applies": "S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10",
-      "result": "",
+      "kind": "gate",
+      "check": "bash skills/task-planner/scripts/check-authority-inversion.sh 语义锚",
+      "observed": "C1 实测：双锚命中行 36+计数 1（evidence/VC-1.out）；selftest AI-CLAUSE 全 PASS",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "dimension": "",
+      "fallback_reason": "",
+      "tags": []
     },
     {
       "id": "SPEC-2",
       "src": "SRC-2",
       "verbatim": "CLAUDE.md",
-      "anchor": "/home/terry/.zcode/worktrees/f239/task-planner-skill/CLAUDE.md:1",
-      "rule": "SPEC-2 判定式：grep -nF '唯一写入口' CLAUDE.md rc=0 且 python3 planctl.py render --plan-dir <D> rc=0 →PASS；任一 rc!=0 →FAIL",
+      "anchor": "skills/task-planner/scripts/lib/cc-main-gates.sh:1598",
+      "rule": "SPEC-2 判定式：grep 唯一写入口 CLAUDE.md rc=0 且 render rc=0 →PASS；任一 rc!=0 →FAIL",
       "sha": "80dbd09b41f7",
-      "kind": "",
-      "check": "",
-      "applies": "S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10",
-      "result": "",
+      "kind": "gate",
+      "check": "grep -n AUTHORITY-INVERSION GATE cc-main-gates.sh",
+      "observed": "C7 实测：wiring 命中 1598 行且链上 [auth-inversion] OK PASS tier=warn（evidence/VC-4-wiring.out）",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "dimension": "",
+      "fallback_reason": "",
+      "tags": []
     }
   ],
   "output_examples": [

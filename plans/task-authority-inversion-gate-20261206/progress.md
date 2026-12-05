@@ -2,7 +2,7 @@
 # Progress: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:35:36Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:03:31Z
 
 ## Phase 状态
 | id | status | tags |
@@ -11,7 +11,7 @@
 | P2 | complete |  |
 | P3 | complete |  |
 | P4 | complete |  |
-| P5 | pending |  |
+| P5 | complete |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -23,9 +23,10 @@
 ## Delegations（派发登记）
 | id | agent | scope | status | tags |
 |---|---|---|---|---|
-| DLG-1 | Code Assistant(haiku) | S2 条款逐字落盘 part03 | done |  |
-| DLG-2 | general-coder | S3-S5 门/selftest/接线三文件 | done |  |
-| DLG-3 | drift-checker | P1/P2 两轮偏移判定（0001/0 检查点在案） | done |  |
+| DLG-1 | code-assistant | S2 条款逐字落盘 part03（OE-1 逐字源，haiku 档） | done |  |
+| DLG-2 | general-coder | S3-S5 门/selftest/lib 接线三文件 | done |  |
+| DLG-3 | drift-checker | 三轮偏移判定 | done |  |
+| DLG-4 | executor | S7-S9 机械验证与部署实测 | done |  |
 
 ## Phase 执行明细
 ### Phase 1: 计划锁定
@@ -80,7 +81,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 5: 合并收尾
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面

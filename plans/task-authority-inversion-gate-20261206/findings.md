@@ -2,7 +2,7 @@
 # Findings: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:35:36Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:03:31Z
 
 ## Requirements
 - 用户铆钉指令必须被机械保护：禁止执行体以派生载体「真源声明」取代用户显式铆钉要求；静默取代=投毒级倒退必须围堵（uslog #1 逐字锚）
@@ -19,8 +19,10 @@
 |---|---|---|---|
 | F1 | 事故判例（机制级）：执行体宣告「派生真源取代用户铆钉硬格式+意图已满足」绕过 authority 消费链——缺口=任务内真源冲突裁决无强制 supersede 通道义务（证据锚：skills/task-planner/references/critical-rules-part03.md:34 80.13 原文采信序仅列 drift-checker 场景；设计稿 docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1） | user-session-log.md #1（2026-12-06） |  |
 | F-SPEC-SCAN | [spec-scan] n=30 must=2 ref=28 at=2026-12-05T17:54:06Z | spec-scan |  |
-| F2 | [rootcause-followup:PASS] 根因已定位并写入设计稿 §1：authority 链在任务内真源冲突裁决场景无强制消费义务（80.13 采信序仅 drift-checker 消费）——机制=80.14 强制 supersede 通道义务+机器门对账 | docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1 |  |
+| F2 | [rootcause-followup:PASS] 根因已定位并写入设计稿 §1（线索包已落盘：docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1 根因段）；机制=80.14 强制 supersede 通道义务+机器门对账 | docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1 |  |
 | F3 | [sp-os-receipt] brainstorming -> docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md（设计稿：方案对比/用户裁决/门判定式 v1/fixture 设计/C1-C8） | B12 技能承接收据（sp-activate 见 D-ENG） |  |
+| F4 | [analysis-delegation:PASS] 分析/实现/审查已按域委派：DLG-1 Code Assistant(S2 条款)/DLG-2 general-coder(S3-S5 机制三文件)/DLG-3 drift-checker(三轮偏移判定) | A1 内建步骤标记 |  |
+| F5 | [recall-final] 收尾回读对账：R1-R8 全覆盖且 VC-1..8 实跑全 pass（evidence/VC-1..7.out+verify 41/0）；四罗盘回读一致（progress done 数/verification 8 pass/findings F1-F5/uslog #1-#2+镜像）；无偏移 | B4 收尾回读对账 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -30,8 +32,10 @@
 ## Research Findings
 - 事故判例（机制级）：执行体宣告「派生真源取代用户铆钉硬格式+意图已满足」绕过 authority 消费链——缺口=任务内真源冲突裁决无强制 supersede 通道义务（证据锚：skills/task-planner/references/critical-rules-part03.md:34 80.13 原文采信序仅列 drift-checker 场景；设计稿 docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1） — user-session-log.md #1（2026-12-06）
 - [spec-scan] n=30 must=2 ref=28 at=2026-12-05T17:54:06Z — spec-scan
-- [rootcause-followup:PASS] 根因已定位并写入设计稿 §1：authority 链在任务内真源冲突裁决场景无强制消费义务（80.13 采信序仅 drift-checker 消费）——机制=80.14 强制 supersede 通道义务+机器门对账 — docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1
+- [rootcause-followup:PASS] 根因已定位并写入设计稿 §1（线索包已落盘：docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1 根因段）；机制=80.14 强制 supersede 通道义务+机器门对账 — docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1
 - [sp-os-receipt] brainstorming -> docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md（设计稿：方案对比/用户裁决/门判定式 v1/fixture 设计/C1-C8） — B12 技能承接收据（sp-activate 见 D-ENG）
+- [analysis-delegation:PASS] 分析/实现/审查已按域委派：DLG-1 Code Assistant(S2 条款)/DLG-2 general-coder(S3-S5 机制三文件)/DLG-3 drift-checker(三轮偏移判定) — A1 内建步骤标记
+- [recall-final] 收尾回读对账：R1-R8 全覆盖且 VC-1..8 实跑全 pass（evidence/VC-1..7.out+verify 41/0）；四罗盘回读一致（progress done 数/verification 8 pass/findings F1-F5/uslog #1-#2+镜像）；无偏移 — B4 收尾回读对账
 
 ## Technical Decisions
 | Decision | Rationale |
