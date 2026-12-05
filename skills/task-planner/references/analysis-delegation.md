@@ -22,7 +22,7 @@
 |------|---------|---------------------------|-----------|---------|------|
 | 根因 | systematic-debugging | `~/.agents/skills/systematic-debugging/SKILL.md` | debugger / executor | 主断点 + 复现命令 + 排除项 | 单点根因优先 Code Assistant 小改，不派 |
 | 方案 | brainstorming | `~/.zcode/skills/brainstorming/SKILL.md` | analysis-brainstormer（D1/D3 登记；源码已落 companion/agents，部署位待部署） | 2-3 方案 + 权衡 + 推荐 + 反例 | 本表唯一 headless 交互跳过项（§6） |
-| 调研 | research-assistant | `~/.zcode/skills/research-assistant/SKILL.md` | research-assistant(skill) / web-search-agent(agent) | 来源锚 + 通道清单 + 未探索区 | skill 非 agent，双列标注（agent-coverage B3） |
+| 调研 | research-assistant | `~/.zcode/skills/research-assistant/SKILL.md` | research-assistant(skill) / web-search-agent(agent) | 来源锚 + 通道清单 + 未探索区 | skill 非 agent，双列标注（agent-coverage B3）；轻量调研(简单调研)同属 research 类,不因简单豁免派发(Rule 130 成本纪律:主进程=大模型档,直做=数倍 flash 成本) |
 | 调研（路由） | plan-research-router | `~/.zcode/skills/plan-research-router/SKILL.md` | plan-research-router | 反推诿判定 + 通道降级证据 | 调研通道选择场景 |
 | 提案 | brainstorming | `~/.zcode/skills/brainstorming/SKILL.md` | analysis-brainstormer / plan-writer | 推荐方案 + 反例 + 待父审批项 | 方案落文档前必须父进程转呈用户 |
 | 审查 | code-quality-review | `~/.zcode/skills/code-quality-review/SKILL.md` | code-reviewer / general-review | 问题清单 + 证据行 + 严重度 | 只审查不改；修由父进程另派执行体 |
@@ -135,6 +135,7 @@
 - N/A 必须附理由（如「任务为纯机械搬运，无思考型决策」）；禁无理由 N/A 冒领豁免。
 - 存量计划无 `[analysis-delegation:*]` 锚、无 JSON → fail-open 放行、不追溯判违规（对齐 Rule 125 存量兼容口径）。
 - 子代理自报 PASS 不作证据；主进程必须 Read 回执路径复核（Rule 25.4/103.6/120.1）。
+- Rule 130 豁免同口径:豁免标志/预算声明缺 findings 登记或理由 <10 字 = FAIL(check-research-budget.sh receipt 判定)
 
 ## 9. 通用面三问自检表
 
@@ -143,3 +144,55 @@
 | ① 换项目/源类型机制还成立吗 | §2 表为开放声明实例；机制不写死 brainstorming；`skill_read_path` 由派发时绝对路径注入 | 成立 | 本表 + Rule 126.5 |
 | ② 与既有消费链互认吗 | 复用 59.2 伴飞字段 / 59.3 扫描 / 21.6.5 映射表；零新门、零新 config 键 | 成立 | §1 ③④ + §3.1 |
 | ③ 部署位形态实测过吗 | 伴飞路径指向部署位 `~/.zcode/skills`/`~/.agents/skills`，`test -f` 判据在部署位可跑 | 成立（本仓已 `test -f` 验证表内路径） | §2 判据命令 |
+
+## 10. 主进程调研预算与双阈值口径（Rule 130 配套）
+
+> 定位与时点：2026-12-05 task-research-budget-gate-20261205 增补。Rule 126 管「分析类委派」，本节管「主进程直做调研」的成本与上下文预算；两者正交互认，禁形成第二套派发口径。What=词表命中且执行体为主进程时按本节计数；Why=主进程=大模型档，直做调研=数倍 flash 成本，且大输出直灌主上下文。子代理调用跳过主进程计数，只回收 ≤10 行结论。
+
+### 10.1 双阈值判据表
+
+| 类别 | 计数对象 | 阈值 | 判定 |
+|------|---------|------|------|
+| scan | Grep / Glob / WebSearch / WebFetch | 累计 ≤3 | 第 4 次起 PreToolUse 阻断（rc2），必须改派低档子代理 |
+| Read | 非白名单文件 | 累计 ≤10 | 第 11 次起阻断；白名单路径不计数 |
+| 累计口径 | 同任务（task_id）全程 | scan/read 各自累计 | 禁拆分多轮或多个子任务规避；拆分仍按累计判，阈值不重置 |
+
+### 10.2 白名单清单（开放声明，机制零写死）
+
+- 计划罗盘 8 文件：`task_plan.md`、`findings.md`、`progress.md`、`verification.md`、`knowledge-brief.md`、`user-session-log.md`、`plan-state.json`、`notepad-learnings.md`（按文件名匹配，路径随计划目录注入）。
+- 路径片段白名单：含 `/subagent-state/`、`/plans/`、`/.zcode/`、`/.research-budget-side/` 的 Read 不计数（回执/计划/状态面，非调研面）。
+- 新增白名单项只改本节清单并同步 `check-research-budget.sh` 内置白名单；机制不写死具体项目路径。
+
+### 10.3 豁免登记格式与反作弊
+
+- 单点查询（路径已知 ≤3 文件、单轮）为主进程直做调研的唯一豁免：须**同时**写豁免标志 `<plan-dir>/.research-budget-side/<sid>.exempt`（内容含理由 ≥10 字）与 findings 行 `[research-budget:N/A] <理由>`。
+- 计划侧预算声明示例：`- **Research budget:** scan<=3 read<=10;[research-budget:N/A] 单点查询:路径已知3文件单轮,scan 0 次`。
+- 反作弊：无登记豁免 = FAIL；豁免标志缺 findings 登记或理由 <10 字 = FAIL（`check-research-budget.sh` receipt 判定）；拆分规避按同任务累计判，不按单次轮次重置。
+
+### 10.4 开放调研词表（权威源 = 本节）
+
+> 机制零写死：权威表在本节，`check-research-budget.sh` 内置同表仅作运行副本，脚本注释声明权威源在此；新词只加本表并同步脚本内置表，不改 Rule 130 正文。
+
+开放增行词表：`调研|盘点|扫描|搜索|摸底|查资料|资料收集|research|sweep|investigate|检索|梳理现状|摸清|探查`。词表命中即触发本节计数；「简单调研/轻量调研」不因简单而豁免（见 §2 备注）。
+
+### 10.5 计数状态文件规范
+
+| 场景 | 路径 | 内容 |
+|------|------|------|
+| 有活跃计划 | `<plan-dir>/.research-budget-side/<sid>.json` | scan/read 计数，按 task_id + sid 累计 |
+| 无活跃计划 fallback | `/tmp/task-planner-research-budget-<sid>.json` | 同字段，仅临时兜底；计划出现后迁回 plan-dir |
+| 豁免标志 | `<plan-dir>/.research-budget-side/<sid>.exempt`（与计数文件同目录） | 理由 ≥10 字，与 findings 的 `[research-budget:N/A]` 行配对 |
+
+### 10.6 判例锚与互认声明
+
+- 判例锚 `sess_2dddfbb0`（2026-12-05，StoryLab `task-research-first-rootfix-001`）：主进程把轻量调研按单点查询连续直做，101 次 GLM-5.4 请求 / 6.4MB，大输出 16–58KB 直灌主上下文；双阈值门 + 事后审计两层可回放该形态。判例只作判别载体，案例细节不写死进机制。
+- 与 Rule 126 分析类委派（A1 登记）互认：`analysis-delegation.json` 调研类 PASS 条目须有 `subagent-state/` 检查点实存（B2 对账）；无检查点按 Rule 126.6 FAIL，不因本节豁免放行。
+- 与 [context-pressure]（drift-rhythm 节拍提示，posttooluse）正交分工零双口径：本节管调研预算计数/阻断，context-pressure 管上下文压力节拍提示；本节不新增 hook/matcher 之外的注册面（复用既有 pretool/plan/posttool 链）。
+
+### 10.7 通用面三问自检表
+
+| 问 | 判据 | 结论 | 证据 |
+|----|------|------|------|
+| ① 换项目/源类型机制还成立吗 | 词表/白名单/阈值均为本节开放声明，案例细节不写死；换项目只增行 | 成立 | §10.2 / §10.4 |
+| ② 与 126/context-pressure/59.2 互认吗 | 调研类 PASS 走 A1 + B2 对账；节拍提示正交；伴飞 Read-escort 仍走 §3 | 成立 | §10.6 + §1 ③④ |
+| ③ 部署位形态实测过吗 | 本节随 SKILL 引用在全量/薄壳/软链三态部署，`check-research-budget.sh` 部署位可跑（由 VC-5 实测） | 成立（部署位实测见 VC-5 回执） | §10.5 + 计划 VC-5 |

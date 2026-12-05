@@ -16,7 +16,10 @@ set -u
 # 单一数值源：纪元+1 或授权新键只改这里，禁止脚本内再写死。
 # [2026-12-03 task-analysis-delegation-20261203] What: 纪元上限 125→126；Why: Rule 126 落地，
 #   依赖方 source 本文件自动取得新上界，避免 selftest/正则窗口内硬编码旧纪元造成漂移。
-PLAN_EPOCH_MAX=126
+# [2026-12-05 task-research-budget-gate-20261205] What: 纪元上限 126→130；Why: Rule 130 落地
+#   （主进程调研隔离与双阈值预算），并补齐 127-129 演进时漏级联的欠账——此前窗口停 126，
+#   selftest-context-pressure CP-07 全集串=0 在主仓/部署位同 FAIL（存量欠账实证，本任务还清）。
+PLAN_EPOCH_MAX=130
 # [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
 PLAN_CONFIG_KEY_COUNT=55
 

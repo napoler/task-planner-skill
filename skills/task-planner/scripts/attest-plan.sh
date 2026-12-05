@@ -14,6 +14,7 @@
 #   attest-plan.sh --skip-vc-check [plan_file]        # 跳过 Rule 84.1 VC 可执行性门(task-v173 验证技能独立化; 校验 verification.md 每条 VC 含可执行命令, 须在交付报告披露)
 #   attest-plan.sh --skip-audit-check [plan_file]     # 跳过计划审计门(Rule 109.8, task-auditgate-machine-20261116; L1+ 唯一逃生口, 须在交付报告披露)
 #   attest-plan.sh --skip-spec-gate [plan_file]       # 跳过 Rule 51.15 规范基线门(task-spec-consumption-chain S11, 须在交付报告披露)
+#   attest-plan.sh --skip-research-budget [plan_file] # 跳过 Rule 130 B1 调研预算门(task-research-budget-gate-20261205, 须在交付报告披露)
 # 说明: Rule 51.1 需求原文区块门(缺区块/无 R 行/无 R→VC 映射/无 🧮 根源覆盖表 → 拒锁)为 fail-closed 硬门, 无 --skip 逃生口;
 #       mini 档(plan_tier: mini)整块豁免(与 FMEA mini 豁免同先例), 非 mini 计划必含四锚(51.1 三锚 + 53.1 第 4 锚)方可锁定。
 # 约束:fail-open 不适用本脚本(写操作需明确);被 hook 调用(--verify)时任何异常 exit 2 视为"未锁定"。
@@ -43,6 +44,9 @@ skip_audit=""
 #   与 --skip-goal-check 同先例——使用时须在交付报告披露；四锚硬门 MK1 无此逃生口。
 skip_spec=""
 skip_builtin=""
+# [2026-12-05 task-research-budget-gate-20261205 S6] Rule 130 B1 调研预算门逃生开关（--skip-research-budget）：
+#   与 --skip-spec-gate 同先例——使用时须在交付报告披露；缓存键含本分量防 skip/非 skip 串扰。
+skip_research_budget=""
 for arg in "$@"; do
   case "$arg" in
     --show) mode="show" ;;
@@ -56,7 +60,8 @@ for arg in "$@"; do
     --skip-audit-check) skip_audit=1 ;;
     --skip-spec-gate) skip_spec=1 ;;
     --skip-builtin-check) skip_builtin=1 ;;
-    -h|--help) sed -n '2,17p' "$0" | sed 's/^# \?//'; exit 0 ;;
+    --skip-research-budget) skip_research_budget=1 ;;
+    -h|--help) sed -n '2,18p' "$0" | sed 's/^# \?//'; exit 0 ;;
     *) plan_file="$arg" ;;
   esac
 done
@@ -235,7 +240,10 @@ case "$mode" in
     # [2026-11-26 task-spec-consumption-chain S11] 缓存键追加 skip_spec 分量：
     #   What: --skip-spec-gate 翻转会改变门链，带/不带该 flag 不得复用同一缓存（同 skip_goal 先例）。
     #   Why:  否则缓存命中会跳过新增的 Rule 51.15 门，逃生口状态与门结果串扰。
-    _attest_cksum="$(printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' "$_attest_hash" "$skip_dispatch" "$skip_template" "${skip_fmea:-}" "${skip_vc:-}" "${TASK_PLANNER_TEMPLATE_GATE_ENFORCE:-}|${TASK_PLANNER_FMEA_ENFORCE:-}|${TASK_PLANNER_VC_ENFORCE:-}" "${TASK_PLANNER_VC_NONVACUOUS_ENFORCE:-}|${TASK_PLANNER_RVC_COVERAGE_ENFORCE:-}|${TASK_PLANNER_STEP_PLACEHOLDER_ENFORCE:-}|${TASK_PLANNER_TIER_CONSISTENCY_ENFORCE:-}|${TASK_PLANNER_GOAL_CJK_ENFORCE:-}" "${skip_audit:-}|${TASK_PLANNER_AUDIT_GATE_ENFORCE:-}|$(sha256sum "$plan_dir/progress.md" 2>/dev/null | cut -d' ' -f1)${_attest_state_key}" "${skip_goal:-}" "$_attest_plan_key" "${skip_spec:-}" "${skip_builtin:-}|${TASK_PLANNER_BUILTIN_ENFORCE:-}" | sha256sum | cut -d' ' -f1)"
+    # [2026-12-05 task-research-budget-gate-20261205 S6] 缓存键第 13 分量=skip_research_budget：
+    #   What: --skip-research-budget 翻转会改变 B1 门链，带/不带该 flag 不得复用同一缓存。
+    #   Why:  否则缓存命中会跳过新增的 Rule 130 调研预算门，逃生口状态与门结果串扰。
+    _attest_cksum="$(printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' "$_attest_hash" "$skip_dispatch" "$skip_template" "${skip_fmea:-}" "${skip_vc:-}" "${TASK_PLANNER_TEMPLATE_GATE_ENFORCE:-}|${TASK_PLANNER_FMEA_ENFORCE:-}|${TASK_PLANNER_VC_ENFORCE:-}" "${TASK_PLANNER_VC_NONVACUOUS_ENFORCE:-}|${TASK_PLANNER_RVC_COVERAGE_ENFORCE:-}|${TASK_PLANNER_STEP_PLACEHOLDER_ENFORCE:-}|${TASK_PLANNER_TIER_CONSISTENCY_ENFORCE:-}|${TASK_PLANNER_GOAL_CJK_ENFORCE:-}" "${skip_audit:-}|${TASK_PLANNER_AUDIT_GATE_ENFORCE:-}|$(sha256sum "$plan_dir/progress.md" 2>/dev/null | cut -d' ' -f1)${_attest_state_key}" "${skip_goal:-}" "$_attest_plan_key" "${skip_spec:-}" "${skip_builtin:-}|${TASK_PLANNER_BUILTIN_ENFORCE:-}" "${skip_research_budget:-}" | sha256sum | cut -d' ' -f1)"
     # Why (2026-12-01 G-01 stopgap): 原缓存固定 /tmp/attest-cache-*，命中即 exit 0 跳过门链，
     # 且跨计划/跨用户共享带污染与权限风险。迁移到 plan_dir/.attest-cache/，仅 owner 可读写可回放。
     _attest_cache_dir="$plan_dir/.attest-cache"
@@ -254,6 +262,8 @@ case "$mode" in
       # [2026-11-26 task-spec-consumption-chain S11] 文案与门链 skip_spec 分支逐字一致（防漂移）
       [ -n "$skip_spec" ] && echo "[attest] WARN: --skip-spec-gate 跳过规范基线门(Rule 51.15, 须在交付报告披露)" >&2
       [ -n "$skip_builtin" ] && echo "[attest] WARN: --skip-builtin-check 跳过内置步骤门（须在交付报告披露）" >&2
+      # [2026-12-05 S6] 文案与下方 B1 门链 skip 分支逐字一致（防缓存命中/实跑漂移）
+      [ -n "$skip_research_budget" ] && echo "[attest] WARN: --skip-research-budget 跳过 B1 调研预算门（Rule 130, 须在交付报告披露）" >&2
       echo "[attest] 门结果缓存命中（Change #9：跳过完整门链，回放缓存结果；键含门控配置防 enforce 漂移）" >&2
       exit 0
     fi
@@ -992,6 +1002,24 @@ PYEOF
       esac
     else
       echo "[attest] WARN: [research-gate] check-research-footing.sh 缺失，调研门未运行（fail-open 放行；正常安装应存在）" >&2
+    fi
+    # [2026-12-05 task-research-budget-gate-20261205 S6] B1 计划侧主进程调研预算门（Rule 130）
+    # What: 锁计划前调 check-research-budget.sh plan <plan_file>，判 S-unit 表是否把调研类单元交主进程直做。
+    # Why:  与 L0 事中门/收尾对账门成三点闭环；rc≠0 一律拒锁（含 rc=2 输入错误，防坏输入旁路），
+    #       脚本缺失或 --skip-research-budget 显式逃生才 WARN 放行（须披露）；WARN 文案与缓存重放行逐字一致。
+    _rb_script="$SCRIPT_DIR/check-research-budget.sh"
+    if [ -n "$skip_research_budget" ]; then
+      echo "[attest] WARN: --skip-research-budget 跳过 B1 调研预算门（Rule 130, 须在交付报告披露）" >&2
+    elif [ -f "$_rb_script" ]; then
+      _rb_out="$(bash "$_rb_script" plan "$plan_file" 2>&1)"; _rb_rc=$?
+      if [ "$_rb_rc" -ne 0 ]; then
+        [ -n "$_rb_out" ] && printf '%s\n' "$_rb_out" >&2
+        echo "[attest] ERROR: [research-budget-gate] B1 主进程调研预算门未通过（rc=$_rb_rc），拒绝锁定（Rule 130，改派低档子代理或声明预算）" >&2
+        exit 1
+      fi
+      [ -n "$_rb_out" ] && printf '%s\n' "$_rb_out"
+    else
+      echo "[attest] WARN: [research-budget-gate] check-research-budget.sh 缺失，B1 未运行（fail-open 放行；正常安装应存在）" >&2
     fi
     hash="$(sha256sum "$plan_file" | awk '{print $1}')"
     # [2026-11-23 task-planner-lean 修2] What: 锁定 plan-state.json（JSON 权威源）的 SHA-256 到 state_sha256 字段。

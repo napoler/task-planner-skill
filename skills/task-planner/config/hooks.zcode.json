@@ -1,5 +1,5 @@
 {
-  "$comment": "2026-12-03 S14/task-gate-fix-20261203-b：ZCode 四类 hook 事件期望形态的唯一事实源，结构同构于 ~/.zcode/cli/config.json 的 hooks.events；对账方 = install.sh --register-hooks（注册时按实际安装根展开占位符）与 lib/verify.sh（校验已注册事件与本表一致）。占位约定：command 一律写成 bash ${TASK_PLANNER_ROOT}/scripts/<脚本名>，仓库内禁止固化部署位绝对路径。目标态相对线上注册的差异：PreToolUse matcher 多 Bash（缺陷3 修复；Bash 于 S15 安装命令达标后写入）；statusMessage/timeout 照抄线上。用户 2026-12-03 裁决不做 Stop 阻断，故本表不含 Stop 事件。",
+  "$comment": "2026-12-03 S14/task-gate-fix-20261203-b：ZCode 四类 hook 事件期望形态的唯一事实源，结构同构于 ~/.zcode/cli/config.json 的 hooks.events；对账方 = install.sh --register-hooks（注册时按实际安装根展开占位符）与 lib/verify.sh（校验已注册事件与本表一致）。占位约定：command 一律写成 bash ${TASK_PLANNER_ROOT}/scripts/<脚本名>，仓库内禁止固化部署位绝对路径。目标态相对线上注册的差异：PreToolUse matcher 多 Bash（缺陷3 修复；Bash 于 S15 安装命令达标后写入）；statusMessage/timeout 照抄线上。用户 2026-12-03 裁决不做 Stop 阻断，故本表不含 Stop 事件。2026-12-05 变更：PreToolUse matcher 扩 5 个调研工具（Read/Grep/Glob/WebSearch/WebFetch），接 check-research-budget.sh pretool 事中阻断（task-research-budget-gate-20261205）。",
   "events": {
     "SessionStart": [
       {
@@ -23,7 +23,7 @@
     ],
     "PreToolUse": [
       {
-        "matcher": "Write|Edit|Bash|Agent|CreateWorkflow|AmendWorkflow|SaveWorkflow|EvalWorkflowSnippet",
+        "matcher": "Write|Edit|Bash|Agent|CreateWorkflow|AmendWorkflow|SaveWorkflow|EvalWorkflowSnippet|Read|Grep|Glob|WebSearch|WebFetch",
         "hooks": [
           {
             "type": "command",
