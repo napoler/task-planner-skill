@@ -1,0 +1,113 @@
+<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->
+# Progress: task-authority-inversion-gate-20261206
+
+- task_id: `task-authority-inversion-gate-20261206`
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:32:34Z
+
+## Phase 状态
+| id | status | tags |
+|---|---|---|
+| P1 | in_progress |  |
+| P2 | in_progress |  |
+| P3 | pending |  |
+| P4 | pending |  |
+| P5 | pending |  |
+
+## Goals（证据锚）
+- （本任务暂无goal 证据记录）
+
+## 审计轮次
+| round | verdict | by | C | I | W | at | tags |
+|---|---|---|---|---|---|---|---|
+
+## Delegations（派发登记）
+| id | agent | scope | status | tags |
+|---|---|---|---|---|
+| DLG-1 | Code Assistant(haiku) | S2 条款逐字落盘 part03 | done |  |
+| DLG-2 | general-coder | S3-S5 门/selftest/接线三文件 | done |  |
+| DLG-3 | drift-checker | P1/P2 两轮偏移判定（0001/0 检查点在案） | done |  |
+
+## Phase 执行明细
+### Phase 1: 计划锁定
+- **Status:** in_progress
+- **Started:** 
+- Actions taken:
+  - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+### Phase 2: 机制实现（条款/门/selftest/接线）
+- **Status:** in_progress
+- **Started:** 2026-12-05T18:11:46Z
+- Actions taken:
+  - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面
+  - [recheck] 门+selftest+接线产出复核（evidence/VC-2..7 全绿；drift-checker 两轮 ON_TRACK）
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+### Phase 3: 验证与判例回放
+- **Status:** pending
+- **Started:** 
+- Actions taken:
+  - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面
+  - [recheck] 门+selftest+接线产出复核（evidence/VC-2..7 全绿；drift-checker 两轮 ON_TRACK）
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+### Phase 4: 登记与部署实测
+- **Status:** pending
+- **Started:** 
+- Actions taken:
+  - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面
+  - [recheck] 门+selftest+接线产出复核（evidence/VC-2..7 全绿；drift-checker 两轮 ON_TRACK）
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+### Phase 5: 合并收尾
+- **Status:** pending
+- **Started:** 
+- Actions taken:
+  - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| （本任务暂无测试结果） |  |  |  |  |
+
+## 📚 必要知识储备使用记录
+| Phase | 引用知识源 | 用途(决策/实现/验证) |
+|---|---|---|
+| （本任务暂无知识使用记录） |  |  |
+
+## Error Log
+| Timestamp | Error | Attempt | Resolution | Root Cause | Prevention | 触发命令/工具 |
+|---|---|---|---|---|---|---|
+| 2026-12-06T18:10:00Z | 三子代理派发 prompt 只有背景头无指令主体；补救消息自身又出现 2 次文本退化 | 1 | S2 改指针源=OE-1 逐字；S3-S5 改指针源=设计稿；补发完成指令 | 长文本生成退化复发 3 次（同 memory 教训） | 派发契约禁消息内嵌长文本，一律指针引用锁定源 | S2-S5 派发期 |
+
+## 5-Question Reboot Check
+| Question | Answer |
+|---|---|
+| （本任务暂无5Q 记录） |  |
+
+---
+## plan-resume 报告检查点
+| plan-resume 报告路径 | 上次更新 |
+|---|---|
+| （本任务暂无plan-resume 检查点） |  |

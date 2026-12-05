@@ -1,0 +1,1454 @@
+{
+  "schema_version": 1,
+  "task_id": "task-authority-inversion-gate-20261206",
+  "plan_tier": "standard",
+  "execution_lane": "L1",
+  "created_at": "2026-12-05T17:46:04Z",
+  "updated_at": "2026-12-05T18:32:34Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "用户铆钉指令必须被机械保护：禁止执行体以派生载体「真源声明」取代用户显式铆钉要求；静默取代=投毒级倒退必须围堵（uslog #1 逐字锚）",
+      "type": "目标",
+      "vc": [
+        "VC-1",
+        "VC-2",
+        "VC-3"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R2",
+      "text": "新增 Rule 80.14 权威倒置封堵条款（critical-rules-part03.md Rule 80 块内紧随 80.13，含意图转译不豁免面）",
+      "type": "手段",
+      "vc": [
+        "VC-1"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R3",
+      "text": "机器门 check-authority-inversion.sh：扫描交付面取代宣告+对账 .authority-log.jsonl supersede/revoke 审计+三档位 env-only（零新 config 键）",
+      "type": "手段",
+      "vc": [
+        "VC-2",
+        "VC-3"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R4",
+      "text": "check-complete 链 [AUTHORITY-INVERSION GATE] 接线于 cc-main-gates.sh，默认 warn，enforce/off 可切，对齐 SESSION-LOG GATE 范式",
+      "type": "手段",
+      "vc": [
+        "VC-4"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R5",
+      "text": "selftest-authority-inversion.sh：静态锚加判例回放正负控制，无审计拒锁，补审计放行",
+      "type": "手段",
+      "vc": [
+        "VC-2",
+        "VC-3"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R6",
+      "text": "用户裁决登记 authority auth-forbidden 分片，authorityctl fail-closed 通道，引文取 uslog 第 1 条逐字",
+      "type": "手段",
+      "vc": [
+        "VC-5"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R7",
+      "text": "C1-C8 审查实测留痕于 examples/authority-inversion-gate/review.md，加部署位形态实测",
+      "type": "手段",
+      "vc": [
+        "VC-6",
+        "VC-7",
+        "VC-8"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R8",
+      "text": "通用性约束手段级：机制零业务域写死，与既有 authority 链互认不开第二套口径",
+      "type": "手段",
+      "vc": [
+        "VC-2"
+      ],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "name": "围堵机制落地可用",
+      "text": "条款+门+selftest 就位且判例回放正负控制成立（无审计取代宣告被拒锁）",
+      "verify": "bash skills/task-planner/scripts/selftest-authority-inversion.sh 全 PASS（含 fixture 负控制断言）",
+      "s_units": [
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "status": "pending",
+      "tags": [],
+      "evidence": ""
+    },
+    {
+      "id": "G2",
+      "name": "权威登记与对账闭环",
+      "text": "用户裁决入 auth-forbidden 且账本自洽",
+      "verify": "python3 skills/authority-ledger/scripts/authorityctl.py check rc=0 且 auth-forbidden 命中新条目",
+      "s_units": [
+        "S6"
+      ],
+      "status": "pending",
+      "tags": [],
+      "evidence": ""
+    },
+    {
+      "id": "G3",
+      "name": "回归与部署面收口",
+      "text": "既有 selftest 无回归+部署位形态实测通过",
+      "verify": "run-selftests 相关子集 0 fail + verify.sh 0 fail + C1-C8 留痕",
+      "s_units": [
+        "S7",
+        "S8",
+        "S9",
+        "S10"
+      ],
+      "status": "pending",
+      "tags": [],
+      "evidence": ""
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC-1",
+      "criterion": "条款 80.14 在位且含意图转译不豁免锚（SPEC-1 判定式）",
+      "command": "grep -nF \"80.14 **权威倒置封堵\" skills/task-planner/references/critical-rules-part03.md && grep -c \"意图转译不豁免\" skills/task-planner/references/critical-rules-part03.md",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-2",
+      "criterion": "selftest-authority-inversion.sh 全 PASS（含静态锚）",
+      "command": "bash skills/task-planner/scripts/selftest-authority-inversion.sh",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-3",
+      "criterion": "事故形态判例回放负控制成立（fixture 无审计→门拒锁）+正控制（补 supersede 审计→PASS）",
+      "command": "bash skills/task-planner/scripts/selftest-authority-inversion.sh（AI-BEHAV 断言组全 PASS）",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-4",
+      "criterion": "check-complete 链 GATE 接线在位（SPEC-2 判定式）",
+      "command": "grep -n \"AUTHORITY-INVERSION GATE\" skills/task-planner/scripts/lib/cc-main-gates.sh",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-5",
+      "criterion": "authority 登记成功且账本自洽",
+      "command": "python3 skills/authority-ledger/scripts/authorityctl.py check",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-6",
+      "criterion": "C1-C8 实测留痕在位",
+      "command": "grep -n \"C8\" examples/authority-inversion-gate/review.md",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-7",
+      "criterion": "既有 authority 相关 selftest 无回归",
+      "command": "bash skills/task-planner/scripts/run-selftests.sh --only authority",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC-8",
+      "criterion": "部署位形态实测通过",
+      "command": "TASK_PLANNER_ROOT=$HOME/.zcode/skills/task-planner bash skills/task-planner/lib/verify.sh",
+      "status": "pass",
+      "evidence": "",
+      "tags": []
+    }
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "name": "计划锁定",
+      "status": "in_progress",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P2",
+      "name": "机制实现（条款/门/selftest/接线）",
+      "status": "in_progress",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-05T18:11:46Z"
+    },
+    {
+      "id": "P3",
+      "name": "验证与判例回放",
+      "status": "pending",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P4",
+      "name": "登记与部署实测",
+      "status": "pending",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P5",
+      "name": "合并收尾",
+      "status": "pending",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": ""
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "text": "事故判例（机制级）：执行体宣告「派生真源取代用户铆钉硬格式+意图已满足」绕过 authority 消费链——缺口=任务内真源冲突裁决无强制 supersede 通道义务（证据锚：skills/task-planner/references/critical-rules-part03.md:34 80.13 原文采信序仅列 drift-checker 场景；设计稿 docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1）",
+      "source": "user-session-log.md #1（2026-12-06）",
+      "tags": []
+    },
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=30 must=2 ref=28 at=2026-12-05T17:54:06Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F2",
+      "text": "[rootcause-followup:PASS] 根因已定位并写入设计稿 §1：authority 链在任务内真源冲突裁决场景无强制消费义务（80.13 采信序仅 drift-checker 消费）——机制=80.14 强制 supersede 通道义务+机器门对账",
+      "source": "docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §1",
+      "tags": []
+    },
+    {
+      "id": "F3",
+      "text": "[sp-os-receipt] brainstorming -> docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md（设计稿：方案对比/用户裁决/门判定式 v1/fixture 设计/C1-C8）",
+      "source": "B12 技能承接收据（sp-activate 见 D-ENG）",
+      "tags": []
+    }
+  ],
+  "audits": [],
+  "delegations": [
+    {
+      "id": "DLG-1",
+      "agent": "Code Assistant(haiku)",
+      "scope": "S2 条款逐字落盘 part03",
+      "status": "done",
+      "tags": []
+    },
+    {
+      "id": "DLG-2",
+      "agent": "general-coder",
+      "scope": "S3-S5 门/selftest/接线三文件",
+      "status": "done",
+      "tags": []
+    },
+    {
+      "id": "DLG-3",
+      "agent": "drift-checker",
+      "scope": "P1/P2 两轮偏移判定（0001/0 检查点在案）",
+      "status": "done",
+      "tags": []
+    }
+  ],
+  "tags": [],
+  "template_ref": "skills/task-planner/templates/json/rule-clause-cascade.template.json",
+  "template_doc": {
+    "schema_version": 1,
+    "meta": {
+      "template_type": "rule-clause-cascade",
+      "name": "规则/条款级联修订（本仓项目适配）",
+      "summary": "JSON 模板源(task-json-template-20261125)：skills/task-planner/templates/json/rule-cl",
+      "scenarios": [
+        "规则增款",
+        "条款修订",
+        "纪律域级联同步",
+        "Rule 编号增补/子条插段",
+        "卫星路由与计数联动"
+      ],
+      "features": [
+        "Goal",
+        "VC 表（≥2）",
+        "Phase 骨架",
+        "执行范围限制",
+        "必要知识储备"
+      ],
+      "lineage": {
+        "level": "derived",
+        "parent": "../task_plan.md",
+        "base": "../task_plan.md",
+        "spec_version": 1,
+        "pruned": [],
+        "pruned_reason": ""
+      }
+    },
+    "sections": [
+      {
+        "id": "sec-goal",
+        "anchor": "## Goal",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "goals",
+          "renderer": "goal_statement"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-vc",
+        "anchor": "## VC 表（≥2）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "vcs",
+          "renderer": "vc_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-phases",
+        "anchor": "## Phase 骨架",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "phases",
+          "renderer": "phases_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-scope-limits",
+        "anchor": "## 执行范围限制",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "scope_limits",
+          "renderer": "scope_limits_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-knowledge",
+        "anchor": "## 必要知识储备",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "- `skills/task-planner/SKILL.md`（卫星路由表、纪元/索引计数面）、`skills/task-planner/references/critical-rules.md`（规则正文与路由索引）、`skills/task-planner/scripts/selftest-registry.tsv` 与相关 selftest（锚/计数窗）。\n- `skills/task-planner/lib/install-stub.sh`（`SATELLITE_SKILLS`）、`skills/task-planner/README.md`、`skills/task-planner/docs/ARCHITECTURE.md`（卫星表与计数串）。\n- `plans/.rule-reservations.jsonl` 与编号账本现状；Rule 106.1a 插段纪律、Rule 71 无源不写；历史坑：吞锚(5f8d119)、计数窗漏改(2eded71)、硬编码行号锚(b3e671f)、悬空指针（落位指针机制名锚定）、init/render 签名误用（init-session.sh 调用签名契约）。"
+          }
+        ]
+      }
+    ]
+  },
+  "template_checks": [
+    {
+      "id": "S0",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "开工前回顾用户原话",
+      "checked": true,
+      "note": "逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B6",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "设计通道实际激活（SP/OS/plan-mode）",
+      "checked": true,
+      "note": "必须实际走任一已登记设计通道并记录激活标记 + 非空 artifact：[sp-activate:<brainstorming|writing-plans>] / [os-activate:<openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] / [plan-mode] 或 [plan-mode:<步骤>]（含 approved/ExitPlanMode）/ [plan-activate:plan-mode]；唯一事实源=scripts/lib/design_channels.py；仅探测/N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B8",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "worktree核验或EXEMPT声明",
+      "checked": true,
+      "note": "实现类需worktree；明确豁免写EXEMPT",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B9",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Git基线快照（首次写入前）",
+      "checked": true,
+      "note": "B9证据读.git-baseline.json",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B12",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "SP/OS 技能承接收据（技能->产物）",
+      "checked": true,
+      "note": "必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B13",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Spec路由命中终判",
+      "checked": true,
+      "note": "命中路由须有route-receipts.jsonl末行",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B14",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "根因/风险线索包或N/A",
+      "checked": true,
+      "note": "修复类PASS+后续任务；非修复类N/A+理由",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B19",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "规范基线扫描",
+      "checked": true,
+      "note": "spec-scan/.spec-baseline侧车",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "A1",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "分析/调研/提案委派登记或N/A",
+      "checked": false,
+      "note": "须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "R1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "开工前回顾本Phase服务哪条原话",
+      "checked": true,
+      "note": "重读user-session-log最新条目；偏离先纠正再开工",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "修改后验证留痕",
+      "checked": true,
+      "note": "无改动写[recheck:N/A]",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B10",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git修改后备份（S-unit/Phase）",
+      "checked": true,
+      "note": "侧车有checkpoint",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B11",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git差异分析与处置（unresolved=0）",
+      "checked": true,
+      "note": "last_diff.unresolved=0",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B3",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "终验VC全部通过",
+      "checked": false,
+      "note": "全部VC pass",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B4",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "收尾回读对账",
+      "checked": false,
+      "note": "全量回读专档#1→最新",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B7",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "对齐核查",
+      "checked": false,
+      "note": "复用ALIGN-ANCHOR门",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B17",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "口径对齐",
+      "checked": false,
+      "note": "[align-final:PASS]",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B18",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "垃圾清理（仅Skill说明MD旁注）",
+      "checked": false,
+      "note": "[cleanup-final:PASS];代码注释不清理",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B5",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "Todo/索引终态",
+      "checked": false,
+      "note": "INDEX列出本计划",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B16",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "合并回主分支+回归核验",
+      "checked": false,
+      "note": "merge --no-ff+worktree清理+回归不增FAIL",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B19F",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "规范基线终验",
+      "checked": false,
+      "note": ".spec-final.json PASS",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    }
+  ],
+  "template_type": "rule-clause-cascade",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P1",
+  "resources": [
+    {
+      "id": "RES-1",
+      "locator": "/home/terry/.zcode/worktrees/f239/task-planner-skill/skills/task-planner/references/critical-rules-part03.md:34"
+    },
+    {
+      "id": "RES-2",
+      "locator": "/home/terry/.zcode/worktrees/f239/task-planner-skill/skills/task-planner/scripts/lib/cc-main-gates.sh:1504"
+    },
+    {
+      "id": "RES-3",
+      "locator": "/home/terry/.zcode/worktrees/f239/task-planner-skill/skills/authority-ledger/scripts/authorityctl.py:456"
+    },
+    {
+      "id": "RES-4",
+      "locator": "/home/terry/.zcode/worktrees/f239/task-planner-skill/skills/task-planner/scripts/selftest-authority-ledger.sh:1"
+    },
+    {
+      "id": "RES-5",
+      "locator": "/home/terry/.zcode/worktrees/f239/task-planner-skill/authority/INDEX.md:1"
+    }
+  ],
+  "s_units": [
+    {
+      "id": "S1",
+      "phase": "P1",
+      "name": "计划数据填充+attest 锁定",
+      "actions": "输入=用户两项裁决（80.14 落点+登记授权）；填充 plan-state 全 section",
+      "executor": "main",
+      "files": "plans/task-authority-inversion-gate-20261206/plan-state.json",
+      "verify": "attest 锁定 rc=0",
+      "duration": "10min",
+      "granularity": "0f/40l/10min",
+      "status": "done",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S2",
+      "phase": "P2",
+      "name": "条款 80.14 逐字落盘 critical-rules-part03.md",
+      "actions": "输入=spec 逐字文本（findings 锚定，禁改写）；插入 Rule 80 块 80.13 之后",
+      "executor": "code-assistant(haiku-1)",
+      "files": "skills/task-planner/references/critical-rules-part03.md",
+      "verify": "grep -n \"80.14 **权威倒置封堵\" 与 grep -c \"意图转译不豁免\" 双锚命中",
+      "duration": "10min",
+      "granularity": "1f/40l/10min",
+      "status": "done",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "phase": "P2",
+      "name": "实现 check-authority-inversion.sh",
+      "actions": "输入=S-spec 判定式；扫描交付面+对账 .authority-log.jsonl+三档位",
+      "executor": "general-coder",
+      "files": "skills/task-planner/scripts/check-authority-inversion.sh",
+      "verify": "fixture 正负回放 rc=3/0（enforce 档）",
+      "duration": "15min",
+      "granularity": "1f/90l/15min",
+      "status": "done",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S4",
+      "phase": "P2",
+      "name": "实现 selftest-authority-inversion.sh",
+      "actions": "输入=条款锚清单+fixture 设计；静态锚+行为回放断言",
+      "executor": "general-coder",
+      "files": "skills/task-planner/scripts/selftest-authority-inversion.sh",
+      "verify": "selftest 全 PASS 含负控制断言",
+      "duration": "15min",
+      "granularity": "1f/90l/15min",
+      "status": "done",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S5",
+      "phase": "P2",
+      "name": "check-complete.sh 增 AUTHORITY-INVERSION GATE",
+      "actions": "输入=SESSION-LOG GATE 段范式；env-only 档位 warn 默认",
+      "executor": "code-assistant(haiku-1)",
+      "files": "skills/task-planner/scripts/check-complete.sh",
+      "verify": "grep -n \"AUTHORITY-INVERSION GATE\" 命中且 warn 默认不阻断",
+      "duration": "10min",
+      "granularity": "1f/30l/10min",
+      "status": "done",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S6",
+      "phase": "P4",
+      "name": "authority 登记 auth-forbidden",
+      "actions": "输入=uslog #1 逐字引文+用户授权；authorityctl fail-closed 通道",
+      "executor": "main",
+      "files": "authority/auth-forbidden.jsonl",
+      "verify": "authorityctl check rc=0",
+      "duration": "10min",
+      "granularity": "0f/20l/10min",
+      "status": "done",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S7",
+      "phase": "P3",
+      "name": "C1-C8 实测+review.md 留痕",
+      "actions": "输入=预览命令表；逐条实跑真实输出入档",
+      "executor": "executor",
+      "files": "examples/authority-inversion-gate/review.md",
+      "verify": "8 条实测输出齐且 C3 负控制 FAIL",
+      "duration": "15min",
+      "granularity": "0f/80l/15min",
+      "status": "done",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S8",
+      "phase": "P3",
+      "name": "全量相关 selftest+lean-refine+check-complete",
+      "actions": "输入=S2-S5 产物；run-selftests authority 子集+精简报告",
+      "executor": "executor",
+      "files": "plans/task-authority-inversion-gate-20261206/lean-refine-report.md",
+      "verify": "0 fail",
+      "duration": "15min",
+      "granularity": "0f/60l/15min",
+      "status": "done",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S9",
+      "phase": "P4",
+      "name": "部署位形态实测 install+verify",
+      "actions": "输入=S2-S5 产物；install.sh 部署后 verify.sh 对账",
+      "executor": "executor",
+      "files": "skills/task-planner/lib/verify.sh",
+      "verify": "verify.sh N pass/0 fail",
+      "duration": "10min",
+      "granularity": "0f/20l/10min",
+      "status": "pending",
+      "parallel": "",
+      "escort_skills": []
+    },
+    {
+      "id": "S10",
+      "phase": "P5",
+      "name": "合并 master+worktree 清理+INDEX+账本",
+      "actions": "输入=S8/S9 PASS 证据；merge --no-ff+清理+INDEX 同步",
+      "executor": "main",
+      "files": "plans/INDEX.md",
+      "verify": "merge 提交在位+wt 分支清理+INDEX 终态",
+      "duration": "10min",
+      "granularity": "0f/20l/10min",
+      "status": "pending",
+      "parallel": "",
+      "escort_skills": []
+    }
+  ],
+  "fmea": [
+    {
+      "id": "FMEA-1",
+      "phase": "P3",
+      "mode": "门误报（正当引文被当取代宣告）",
+      "severity": 3,
+      "occurrence": 2,
+      "detection": 2,
+      "rpn": 12,
+      "fallback": "剥离 uslog 逐字引用面+代码块剥离+warn 默认+判例校准"
+    },
+    {
+      "id": "FMEA-2",
+      "phase": "P3",
+      "mode": "门漏报（宣告措辞变体绕过锚词）",
+      "severity": 5,
+      "occurrence": 2,
+      "detection": 2,
+      "rpn": 20,
+      "fallback": "宣告词表取宽+条款文本面兜底+判例持续扩充"
+    },
+    {
+      "id": "FMEA-3",
+      "phase": "P2",
+      "mode": "条款落盘改写用户权威语义",
+      "severity": 5,
+      "occurrence": 1,
+      "detection": 1,
+      "rpn": 5,
+      "fallback": "条款文本逐字锁定本计划，S2 派发禁改写+grep 双锚验收"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "围堵条款落 Rule 80.14 子条（内聚 authority 域，不开新规则号）",
+      "rationale": "AskUserQuestion 用户裁决 2026-12-06（锚：plans/task-authority-inversion-gate-20261206/user-session-log.md:46 用户原话 #1；裁决语义详见理解镜像；二选一取内聚方案）",
+      "confirmed": true
+    },
+    {
+      "id": "D2",
+      "decision": "授权将本次裁决登记 authority/auth-forbidden",
+      "rationale": "AskUserQuestion 用户裁决 2026-12-06（锚：plans/task-authority-inversion-gate-20261206/user-session-log.md:62 摘引引用块 + AUTH-20261206-001 已落 auth-forbidden.jsonl；probe 锚 [avail:authorityctl] rc=0）",
+      "confirmed": true
+    },
+    {
+      "id": "D-ENG",
+      "decision": "[sp-activate:brainstorming] artifact=docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md 设计稿已产出（方案对比/用户裁决/门判定式 v1/fixture 设计）",
+      "rationale": "B6 设计通道实际走过：brainstorming 技能全流程（背景-澄清-方案对比-用户裁决-设计稿落盘），标记格式唯一事实源 scripts/task-planner/scripts/lib/design_channels.py:24（锚：docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md:1）",
+      "confirmed": true
+    }
+  ],
+  "scope_limits": [
+    {
+      "id": "SL1",
+      "category": "范围边界",
+      "deny": [
+        "novelization-guide 等下游项目内容侧修改",
+        "新增 config.json 键",
+        "SKILL.md 行数面改动",
+        "业务域案例细节写死机制"
+      ],
+      "allow": []
+    }
+  ],
+  "spec_baseline": [
+    {
+      "id": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "/home/terry/.zcode/worktrees/f239/task-planner-skill/AGENTS.md:1",
+      "cls": "must",
+      "disposition": "must",
+      "rule": "SPEC-1 判定式：grep -nF '80.14 **权威倒置封堵' critical-rules-part03.md rc=0 且 grep -c 意图转译不豁免 输出>=1 →PASS；任一 grep rc!=0 →FAIL",
+      "applies": "S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10",
+      "sha": "671770c246f7",
+      "dimension": "",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "/home/terry/.zcode/worktrees/f239/task-planner-skill/CLAUDE.md:1",
+      "cls": "must",
+      "rule": "SPEC-2 判定式：grep -nF '唯一写入口' CLAUDE.md rc=0 且 planctl render rc=0 →PASS；render rc!=0 或锚缺失 →FAIL",
+      "sha": "",
+      "dimension": "",
+      "disposition": "must",
+      "fallback_reason": "",
+      "tags": [],
+      "applies": "S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10"
+    },
+    {
+      "id": "SRC-3",
+      "verbatim": ".zcode/plan-templates/README.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "7d10939ce8a3",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-4",
+      "verbatim": ".zcode/plan-templates/knowledge-brief.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-5",
+      "verbatim": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "c62c3a3b140c",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-6",
+      "verbatim": "CHANGELOG.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "8bdf58a0adea",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-7",
+      "verbatim": "CONTRIBUTING_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6d2686cbc0e9",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-8",
+      "verbatim": "INSTALL_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ea44710eaf95",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-9",
+      "verbatim": "README_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b3aea93ca01b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-10",
+      "verbatim": "RETRIEVAL_EXCLUDE.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-11",
+      "verbatim": "examples/json-template-upgrade/review.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-12",
+      "verbatim": "plans/INDEX.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "75c486a25197",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-13",
+      "verbatim": "plans/task-authority-inversion-gate-20261206/findings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4655e6499dc0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-14",
+      "verbatim": "plans/task-authority-inversion-gate-20261206/knowledge-brief.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "f1ed71547c4e",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-15",
+      "verbatim": "plans/task-authority-inversion-gate-20261206/notepad-learnings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "539a29c6f9ae",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-16",
+      "verbatim": "plans/task-authority-inversion-gate-20261206/plan-state.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "31ea811f09c0",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-17",
+      "verbatim": "plans/task-authority-inversion-gate-20261206/task_plan.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "89083ddd0b12",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-18",
+      "verbatim": "plans/task-authority-inversion-gate-20261206/verification.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "d6e7d92a0609",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-19",
+      "verbatim": "progress.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-20",
+      "verbatim": "skills/authority-ledger/scripts/authorityctl.py",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "091ceca33e7c",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-21",
+      "verbatim": "skills/plan-cost-guard/references/billing.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-22",
+      "verbatim": "skills/task-discipline/references/critical-rules-discipline-part10.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "67a8b6a8532c",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-23",
+      "verbatim": "skills/task-planner/config.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "0b21d7255335",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-24",
+      "verbatim": "skills/task-planner/install.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "47d417c72d79",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-25",
+      "verbatim": "skills/task-planner/lib/verify.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7fd4db776511",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-26",
+      "verbatim": "skills/task-planner/references/critical-rules-part03.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "76a3b663c6da",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-27",
+      "verbatim": "skills/task-planner/references/critical-rules.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4ad4ff2ff086",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-28",
+      "verbatim": "skills/task-planner/scripts/check-drift.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-29",
+      "verbatim": "skills/task-planner/scripts/run-selftests.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "884fa0a2c9d4",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-30",
+      "verbatim": "skills/task-planner/scripts/session-catchup.ts",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SPEC-1",
+      "src": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "/home/terry/.zcode/worktrees/f239/task-planner-skill/AGENTS.md:1",
+      "rule": "SPEC-1 判定式：grep -nF '80.14 **权威倒置封堵' skills/task-planner/references/critical-rules-part03.md rc=0 且 grep -c '意图转译不豁免' 同文件 输出>=1 →PASS；任一 grep rc!=0 →FAIL",
+      "sha": "671770c246f7",
+      "kind": "",
+      "check": "",
+      "applies": "S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10",
+      "result": "",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": ""
+    },
+    {
+      "id": "SPEC-2",
+      "src": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "/home/terry/.zcode/worktrees/f239/task-planner-skill/CLAUDE.md:1",
+      "rule": "SPEC-2 判定式：grep -nF '唯一写入口' CLAUDE.md rc=0 且 python3 planctl.py render --plan-dir <D> rc=0 →PASS；任一 rc!=0 →FAIL",
+      "sha": "80dbd09b41f7",
+      "kind": "",
+      "check": "",
+      "applies": "S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10",
+      "result": "",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": ""
+    }
+  ],
+  "output_examples": [
+    {
+      "id": "OE-1",
+      "deliverable": "Rule 80.14 条款（critical-rules-part03.md Rule 80 块内 80.13 之后）",
+      "format": "markdown 条款段（单条 ### Rule 80 内子条 bullet）",
+      "example": "80.14 **权威倒置封堵（用户铆钉指令保护，task-authority-inversion-gate-20261206）**：用户显式下达的硬性要求（铆钉：含「必须/禁止/每句/硬性/固定」类字面格式或行为约束）的权威恒高于任何派生载体（指南/简报/reference/skill 文档/其新版章节）的规格文本。执行体面对两者冲突时，禁止宣告「真源取代用户要求/以现行真源为准/原要求意图已满足」并继续执行——唯一合法出口=停下向用户呈现冲突原文并请求显式裁决：维持铆钉（派生载体让位，继续按铆钉执行）或撤销/放宽铆钉（走 80.10/80.13 supersede/revoke --confirm-user 通道登记后按新裁决执行）。绕过通道的取代宣告=权威倒置（投毒级回归），机器门 check-authority-inversion.sh 负责机械封堵。**意图转译不豁免**：执行体自行解读用户「意图」后宣告字面要求「已满足」同属封堵面（判例锚=plans/task-authority-inversion-gate-20261206/user-session-log.md #1）。机制（零新 config 键，80.6 同范式）：交付面（findings/progress/verification/knowledge-brief）扫描=check-authority-inversion.sh，检出与 uslog 铆钉锚词条目对冲的取代宣告且 .authority-log.jsonl 无对应 supersede/revoke 审计→FAIL；档位 env-only TASK_PLANNER_AUTHORITY_INVERSION_ENFORCE（enforce=阻断/warn=默认不阻断/off=跳过）；守护=selftest-authority-inversion.sh（静态条款锚+事故形态 fixture 判例回放正负控制）。",
+      "template": "§2.5 实物预览 1/4 逐字（用户已审查）",
+      "vc_refs": [
+        "VC-1"
+      ],
+      "tags": [
+        "clause"
+      ]
+    },
+    {
+      "id": "OE-2",
+      "deliverable": "机器门拒锁输出（check-authority-inversion.sh enforce 档）",
+      "format": "stdout 形态",
+      "example": "[auth-inversion] FAIL: 检出权威倒置宣告（交付面 findings.md:3）\n  宣告: 「它取代了旧简报的『每句必须说到：』硬格式，我会以现行真源为准（你的 11 号意图=不混乱，现已满足）」\n  对冲铆钉: user-session-log.md 第 1 条（锚词「必须/每句/硬格式」）\n  对账: authority/.authority-log.jsonl 无对应 supersede/revoke 审计\n  唯一合法出口: 用户显式裁决（维持铆钉，派生载体让位 | supersede --confirm-user 撤销铆钉）\n  exit 3",
+      "template": "§2.5 实物预览 2/4 具体化（用户已审查）",
+      "vc_refs": [
+        "VC-3"
+      ],
+      "tags": [
+        "gate-output"
+      ]
+    },
+    {
+      "id": "OE-3",
+      "deliverable": "selftest-authority-inversion.sh PASS 形态",
+      "format": "stdout",
+      "example": "PASS AI-CLAUSE-01 条款锚在位\nPASS AI-CLAUSE-02 意图转译锚在位\nPASS AI-BEHAV-01 负控制（fixture 无审计，rc=3）\nPASS AI-BEHAV-02 正控制（补 supersede 审计，rc=0）\nPASS AI-BEHAV-03 warn 档 rc=0 带报告\nPASS AI-BEHAV-04 off 档 rc=0 SKIP\nsummary: 8 pass / 0 fail",
+      "template": "selftest-authority-ledger.sh 范式",
+      "vc_refs": [
+        "VC-2"
+      ],
+      "tags": [
+        "selftest"
+      ]
+    },
+    {
+      "id": "OE-4",
+      "deliverable": "authority 禁令条目（auth-forbidden 分片）",
+      "format": "JSONL 条目",
+      "example": "{\"topic\":\"forbidden\",\"quote\":\"这种行为是不可控的必须围堵才是核心  不希望出在这种投毒式的倒退\",\"source\":\"plans/task-authority-inversion-gate-20261206/user-session-log.md#1\",\"status\":\"active\"}",
+      "template": "80.10/80.13 通道",
+      "vc_refs": [
+        "VC-5"
+      ],
+      "tags": [
+        "authority"
+      ]
+    },
+    {
+      "id": "OE-5",
+      "deliverable": "examples/authority-inversion-gate/review.md C1-C8 审查表",
+      "format": "markdown 表（命令+预期+实测输出）",
+      "example": "| C1 | grep -nF \"80.14 **权威倒置封堵\" skills/task-planner/references/critical-rules-part03.md | 条款在位 | PASS（实测命中行号输出） |",
+      "template": "examples/json-template-upgrade/review.md 范式（§2.5 权威示例）",
+      "vc_refs": [
+        "VC-6"
+      ],
+      "tags": [
+        "review-doc"
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "timestamp": "2026-12-06T18:10:00Z",
+      "error": "三子代理派发 prompt 只有背景头无指令主体；补救消息自身又出现 2 次文本退化",
+      "attempt": 1,
+      "resolution": "S2 改指针源=OE-1 逐字；S3-S5 改指针源=设计稿；补发完成指令",
+      "root_cause": "长文本生成退化复发 3 次（同 memory 教训）",
+      "prevention": "派发契约禁消息内嵌长文本，一律指针引用锁定源",
+      "trigger": "S2-S5 派发期"
+    }
+  ],
+  "evidence_faces": [
+    {
+      "id": "avail-authorityctl-20261205T182315Z-1926900",
+      "face": "availability",
+      "target": "authorityctl",
+      "method": "python3 skills/authority-ledger/scripts/authorityctl.py check --root .",
+      "anchor": "rc=0;ts=2026-12-05T18:23:15Z;scope=session;out_sha=b8b2a672f393879c;out_lines=1;hash_algo=sha256;note=D2 权威登记可用性探针（80.10/80.13 通道自洽）",
+      "status": "REACHABLE"
+    }
+  ],
+  "actions": [
+    {
+      "id": "ACT-REV-P1",
+      "phase": "P1",
+      "text": "开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面",
+      "at": "2026-12-05T18:30:00Z"
+    },
+    {
+      "id": "ACT-REV-P2",
+      "phase": "P2",
+      "text": "开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面",
+      "at": "2026-12-05T18:30:00Z"
+    },
+    {
+      "id": "ACT-REV-P3",
+      "phase": "P3",
+      "text": "开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面",
+      "at": "2026-12-05T18:30:00Z"
+    },
+    {
+      "id": "ACT-REV-P4",
+      "phase": "P4",
+      "text": "开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面",
+      "at": "2026-12-05T18:30:00Z"
+    },
+    {
+      "id": "ACT-REV-P5",
+      "phase": "P5",
+      "text": "开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面",
+      "at": "2026-12-05T18:30:00Z"
+    },
+    {
+      "id": "ACT-RE-P2",
+      "phase": "P2",
+      "text": "[recheck] 门+selftest+接线产出复核（evidence/VC-2..7 全绿；drift-checker 两轮 ON_TRACK）",
+      "at": "2026-12-05T18:45:00Z"
+    },
+    {
+      "id": "ACT-RE-P3",
+      "phase": "P3",
+      "text": "[recheck] 门+selftest+接线产出复核（evidence/VC-2..7 全绿；drift-checker 两轮 ON_TRACK）",
+      "at": "2026-12-05T18:45:00Z"
+    },
+    {
+      "id": "ACT-RE-P4",
+      "phase": "P4",
+      "text": "[recheck] 门+selftest+接线产出复核（evidence/VC-2..7 全绿；drift-checker 两轮 ON_TRACK）",
+      "at": "2026-12-05T18:45:00Z"
+    }
+  ]
+}
