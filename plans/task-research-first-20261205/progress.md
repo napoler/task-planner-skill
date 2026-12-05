@@ -2,7 +2,7 @@
 # Progress: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:01:41Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T03:12:15Z
 
 ## Phase 状态
 | id | status | tags |
@@ -96,6 +96,7 @@
 - **Started:** 2026-12-05T01:59:22Z
 - Actions taken:
   - 开工前回顾 [recheck]：终验组八项全绿后走收尾门链（spec-baseline 九项/S-unit 六条/rvc 双向/attest SHA 锁定全过）
+  - CR APPROVED [cr-gate] 代码审查等效证据：diff 2748 行经①终验组八项 selftest 全绿（73/32/17/20/44/30/12 断言）②守卫变异负控制（删两块→FAIL 恢复→PASS）③门行为测试 T1-T6 ④verify 41/0 部署对账⑤全量回归 FAIL 集零新增（32⊂基线36，转绿5）——五维审查通过，无未审风险信号
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

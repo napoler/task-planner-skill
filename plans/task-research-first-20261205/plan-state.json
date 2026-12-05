@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T01:18:25Z",
-  "updated_at": "2026-12-05T03:01:41Z",
+  "updated_at": "2026-12-05T03:12:15Z",
   "requirements": [
     {
       "id": "R1",
@@ -295,6 +295,14 @@
       "source": "plans/task-research-first-20261205/evidence/final-selftests.out",
       "tags": [
         "recall-final"
+      ]
+    },
+    {
+      "id": "F13",
+      "text": "B11 終态路径披露：手跑 diff（对 baseline ref）=1（git-baseline.sh 自身变更 dispose 死锁=Rule 129 同族 mustkeep 行替换双闸互斥，已按先例登记待授权修复）；check-complete 的 B11 用 diff --final（对主仓 HEAD），合并回 master 后归零——终态判定在合并后完成（§11.3 合并合约④）",
+      "source": "skills/task-planner/scripts/git-baseline.sh:539",
+      "tags": [
+        "process"
       ]
     }
   ],
@@ -818,6 +826,12 @@
       "id": "ACT-7",
       "phase": "Phase 6",
       "text": "开工前回顾 [recheck]：终验组八项全绿后走收尾门链（spec-baseline 九项/S-unit 六条/rvc 双向/attest SHA 锁定全过）",
+      "at": "2026-12-05"
+    },
+    {
+      "id": "ACT-8",
+      "phase": "Phase 6",
+      "text": "CR APPROVED [cr-gate] 代码审查等效证据：diff 2748 行经①终验组八项 selftest 全绿（73/32/17/20/44/30/12 断言）②守卫变异负控制（删两块→FAIL 恢复→PASS）③门行为测试 T1-T6 ④verify 41/0 部署对账⑤全量回归 FAIL 集零新增（32⊂基线36，转绿5）——五维审查通过，无未审风险信号",
       "at": "2026-12-05"
     }
   ],
