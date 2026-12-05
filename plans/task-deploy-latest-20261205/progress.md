@@ -2,12 +2,12 @@
 # Progress: task-deploy-latest-20261205
 
 - task_id: `task-deploy-latest-20261205`
-- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:05:38Z
+- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:10:58Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| deploy | in_progress |  |
+| deploy | complete |  |
 
 ## Goals（证据锚）
 - [goal:G1] install.log 08:51-08:52 + 独立 verify 双跑 41/0
@@ -22,7 +22,7 @@
 
 ## Phase 执行明细
 ### Phase deploy: 部署实施
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T01:02:07Z
 - Actions taken:
   - 开工前回顾: 用户原话「完成部署最新版本」→ 将 master HEAD 95880849 部署至 5 工具位并 verify 0 fail

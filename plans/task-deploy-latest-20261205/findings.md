@@ -2,7 +2,7 @@
 # Findings: task-deploy-latest-20261205
 
 - task_id: `task-deploy-latest-20261205`
-- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:05:38Z
+- 时间: created_at=2026-12-05T00:50:07Z / updated_at=2026-12-05T01:10:58Z
 
 ## Requirements
 - 用户指令「完成部署最新版本」：把 master HEAD 95880849 的 skills/ 源码部署到全部部署位（5 工具位核心+8 卫星+companion），含 zcode-posttooluse.sh 内容级陈旧修复
