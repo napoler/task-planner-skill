@@ -2,7 +2,7 @@
 # Verification: task-template-align-spec2-20261205
 
 - task_id: `task-template-align-spec2-20261205`
-- 时间: created_at=2026-12-05T15:33:13Z / updated_at=2026-12-05T16:23:57Z
+- 时间: created_at=2026-12-05T15:33:13Z / updated_at=2026-12-05T17:30:31Z
 
 ## Goal (1 sentence)
 - 模板规范三缺口清零：W1 article-batch 数据样例迁出受管 templates/json（TJ-01a/TJ-02a 回绿）；W2 .zcode/plan-templates/rule-clause-cascade-type.md 补 spec_version=2 lineage 头+调研两块（对齐 kit spec v2）；W3 selftest-template-retrofit TR-06 target 动态化（current+1）；守卫+selftest 全绿
@@ -37,7 +37,8 @@
 - （本任务暂无质量门控记录）
 
 ## Goal Gate (终验，所有 phase complete 后执行)
-- （本任务暂无Goal Gate 记录）
+outcome: COMPLETE
+verified: check-complete rc=0 @2026-12-05T17:30:31Z
 
 ---
 ## 交叉验证记录（Rule 108）
@@ -53,7 +54,7 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-1 | grep 本地调研/网络调研 命中且含三要素标注 |  | 待终验 | skills/plan-template-kit/SKILL.md:31 | 待终验 |
-| SPEC-2 | scan-template-spec.sh rc=0 且 OUTDATED: 0 |  | 待终验 | skills/plan-template-kit/references/retrofit-sop.md:3,9,11 | 待终验 |
-| SPEC-3 | grep template-lineage 命中且 spec_version=2 |  | 待终验 | skills/task-planner/spec/format-contracts.json:281 | 待终验 |
-| SPEC-4 | grep -cF 'templates/json/article-batch' ==0 且 grep -cF 'examples/article-batch-data' ≥1 且 git worktree list 无 wt/task-template-align-spec2 残留 |  | 待终验 | AGENTS.md:2,4,6 | 待终验 |
+| SPEC-1 | grep 本地调研/网络调研 命中且含三要素标注 |  | worktree+主仓 grep:本地调研/网络调研 各1命中,三要素标注齐(证据 evidence/VC-3.out) | skills/plan-template-kit/SKILL.md:31 | PASS |
+| SPEC-2 | scan-template-spec.sh rc=0 且 OUTDATED: 0 |  | scan rc=0 OUTDATED:0;retrofit TR-06 动态 target=3 8/8(证据 evidence/VC-1.out VC-2.out) | skills/plan-template-kit/references/retrofit-sop.md:3,9,11 | PASS |
+| SPEC-3 | grep template-lineage 命中且 spec_version=2 |  | rule-clause-cascade-type.md lineage 头 spec_version=2 与 JSON meta 一致(证据 evidence/VC-3.out) | skills/task-planner/spec/format-contracts.json:281 | PASS |
+| SPEC-4 | grep -cF 'templates/json/article-batch' ==0 且 grep -cF 'examples/article-batch-data' ≥1 且 git worktree list 无 wt/task-template-align-spec2 残留 |  | 旧路径功能面零残留+part04 新路径引用+merge 661ba789+worktree/分支已清(证据 evidence/VC-4.out) | AGENTS.md:2,4,6 | PASS |

@@ -1,0 +1,2 @@
+{"ts":"2026-12-05T17:08:33Z","event":"blocked","tool":"Bash","class":"unclassified (fail-closed) /dev/null","path":"/dev/null","detail":"tool=Bash","sid":"sessa57ca86b4643428687d70278ac7aaac1"}
+{"ts":"2026-12-05T17:08:33Z","event":"provision_failed","tool":"Bash","class":"unclassified (fail-closed) /dev/null","path":"/dev/null","detail":"reason=非 git 目标（无 worktree 可建） tool=Bash","sid":"sessa57ca86b4643428687d70278ac7aaac1"}

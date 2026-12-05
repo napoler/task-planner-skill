@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T15:33:13Z",
-  "updated_at": "2026-12-05T16:23:57Z",
+  "updated_at": "2026-12-05T17:30:31Z",
   "requirements": [
     {
       "id": "R1",
@@ -65,7 +65,7 @@
     {
       "id": "Phase 1",
       "name": "模板规范对齐三缺口修复（W1 迁移/W2 补齐/W3 动态化）+守卫复验",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "r_anchor": "R1",
@@ -131,6 +131,12 @@
     {
       "id": "F9",
       "text": "[skill-modify:authorized] selftest-template-retrofit.sh 改动=S3 计划范围内（attest 锁定计划 S-unit S3 files 显式声明+SPEC-2 绑定；Rule 36 hook warn 已核）",
+      "source": "",
+      "tags": []
+    },
+    {
+      "id": "F10",
+      "text": "[align-final:PASS] 对齐核查：改动面=3 实现文件+设计文档+引用面(逐项=计划 S1-S3 files)；部署位不在本任务范围(未授权不动)；关联面 8 套 selftest+scan 全绿",
       "source": "",
       "tags": []
     }
@@ -1970,7 +1976,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -2058,7 +2064,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 Phase 1；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-template-align-spec2-20261205 --id Phase 1",
+  "next_step": "✅ 终态 COMPLETE；可结束回合",
   "resources": [
     {
       "id": "RES-1",
@@ -2185,14 +2191,14 @@
   "decisions": [
     {
       "id": "D-ENG",
-      "decision": "[plan-mode:approved] 设计通道=plan-mode 计划审批流",
-      "rationale": "示例实物 EX-1/2/3 已随 AskUserQuestion 向用户展示；未获答复按推荐项执行并登记假设；artifact=plans/task-template-align-spec2-20261205/task_plan.md",
+      "decision": "[plan-mode:approved] artifact=plans/task-template-align-spec2-20261205/task_plan.md 设计通道=plan-mode 计划审批流",
+      "rationale": "示例实物 EX-1/2/3 已随 AskUserQuestion 向用户展示；未获答复按推荐项执行并登记假设；设计产物=docs/superpowers/specs/2026-12-05-template-align-spec2-design.md:1（brainstorming 实调产出）；证据链 evidence/VC-1..4.out [ev:VC-4]",
       "confirmed": true
     },
     {
       "id": "D-REPAIR-TIER",
-      "decision": "[repair-tier] 档位身份对齐: template_type='general', template_ref='/home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json'→template_type='general', template_ref='skills/task-planner/templates/json/task_plan.template.json'",
-      "rationale": "消除半升级态"
+      "decision": "[repair-tier] 档位身份对齐: template_type mini-lite→general；template_ref 迁移至仓内相对路径 skills/task-planner/templates/json/task_plan.template.json",
+      "rationale": "repair-tier 按真实体量重列：计划 500+ 行/4 VC/4 S-unit 超 mini 阈值（skills/task-planner/scripts/check-tier-consistency.sh:203 mini 四条件，行数阈值 150），判定 standard/L1；本计划实态与之相符故随判"
     },
     {
       "id": "TU-1",
@@ -2202,7 +2208,7 @@
     {
       "id": "D-TPL",
       "decision": "[template-select] 选 standard 通用计划档，不选项目级 rule-clause-cascade 模板",
-      "rationale": "本任务=通用模板规范对齐（kit v2 lineage/调研两块/selftest 期望动态化），非规则或条款级联修订场景",
+      "rationale": "本任务=通用模板规范对齐（kit v2 lineage/调研两块/selftest 期望动态化），非规则或条款级联修订场景；豁免判据=check-tier-consistency.sh:166（general/mini-lite 需登记 template-select 理由）；项目模板定位见 .zcode/plan-templates/README.md:1",
       "confirmed": true
     }
   ],
@@ -2609,7 +2615,9 @@
       "sha": "c3b5f456d98a",
       "dimension": "",
       "fallback_reason": "",
-      "tags": []
+      "tags": [],
+      "observed": "worktree+主仓 grep:本地调研/网络调研 各1命中,三要素标注齐(证据 evidence/VC-3.out)",
+      "result": "PASS"
     },
     {
       "id": "SPEC-2",
@@ -2621,7 +2629,9 @@
       "sha": "8aeb7b40fa01",
       "dimension": "",
       "fallback_reason": "",
-      "tags": []
+      "tags": [],
+      "observed": "scan rc=0 OUTDATED:0;retrofit TR-06 动态 target=3 8/8(证据 evidence/VC-1.out VC-2.out)",
+      "result": "PASS"
     },
     {
       "id": "SPEC-3",
@@ -2633,7 +2643,9 @@
       "sha": "c00597589c8e",
       "dimension": "",
       "fallback_reason": "",
-      "tags": []
+      "tags": [],
+      "observed": "rule-clause-cascade-type.md lineage 头 spec_version=2 与 JSON meta 一致(证据 evidence/VC-3.out)",
+      "result": "PASS"
     },
     {
       "id": "SPEC-4",
@@ -2645,7 +2657,9 @@
       "sha": "671770c246f7",
       "dimension": "",
       "fallback_reason": "",
-      "tags": []
+      "tags": [],
+      "observed": "旧路径功能面零残留+part04 新路径引用+merge 661ba789+worktree/分支已清(证据 evidence/VC-4.out)",
+      "result": "PASS"
     },
     {
       "id": "NA-1",
@@ -2685,6 +2699,50 @@
       "phase": "Phase 1",
       "text": "[recheck] 三 S-unit 改动已验证：S1 TJ 39/39+S2 lineage/两块与 JSON 权威源一致+S3 TR-06 8/8；全量守卫复验 8 套 selftest+research-first+bash -n 全绿（证据 evidence/VC-1..VC-4.out）",
       "at": "2026-12-05T16:08:00Z"
+    },
+    {
+      "id": "ACT-FINAL-RECALL",
+      "phase": "Phase 1",
+      "text": "[recall-final:PASS] 全量回读 user-session-log 原话「对齐到最新的模板规范上」→R1→G1→VC-1..4 证据链对齐，无漂移",
+      "at": "2026-12-05T16:30:00Z"
+    },
+    {
+      "id": "ACT-FINAL-CLEANUP",
+      "phase": "Phase 1",
+      "text": "[cleanup-final:PASS] worktree 已 remove+wt/task-template-align-spec2-20261205 分支已删(990d96e6 已合并)；设计文档属固化产物保留；tmp 无遗留",
+      "at": "2026-12-05T16:30:00Z"
+    },
+    {
+      "id": "ACT-CR",
+      "phase": "Phase 1",
+      "text": "[CR APPROVED] critic 审查 merge 661ba789（verdict=APPROVED，0 blocker/major，6 findings：4 修 2 免修）；修复批=merge 696c1946（设计文档计数/lineage 头位次+README 登记/TR-06 独立对照 md=46/死豁免清理）；复验全绿 scan OUTDATED:0+retrofit 8/8+footing-130 73/73+TJ 39/39",
+      "at": "2026-12-06T00:00:00Z"
     }
-  ]
+  ],
+  "isolation": {
+    "path": "tmp/worktrees/task-template-align-spec2-20261205",
+    "branch": "wt/task-template-align-spec2-20261205",
+    "merge_back": "merged(661ba789)+fix(696c1946) 主仓 master;两 worktree 均已 remove+分支已删;合并后回归全绿"
+  },
+  "errors": [
+    {
+      "id": "E1",
+      "timestamp": "2026-12-05T15:45:00Z",
+      "error": "worktree 首次建到 plans/<task>/tmp/worktrees/（计划目录内），违反 11.2 路径约定",
+      "attempt": 1,
+      "root_cause": "git worktree add 用了相对路径 tmp/worktrees/<task-id>，而 shell cwd 已被上一命令 cd 到计划目录；§11.2 要求 <project-root>/tmp/worktrees/",
+      "resolution": "git worktree remove --force 错位目录→复用 wt 分支于仓库根绝对路径重建；后续 checkpoint/merge 均用绝对路径",
+      "prevention": "git worktree add 一律写绝对路径或先显式 cd 仓库根；会话内 cd 后创建路径前先 pwd 核对",
+      "trigger": ""
+    }
+  ],
+  "outcome": {
+    "result": "COMPLETE",
+    "verified": {
+      "gate": "check-complete.sh",
+      "rc": 0,
+      "at": "2026-12-05T17:30:31Z",
+      "state_sha256": "59bb065de6d61d45aa5efcc797c44cf6ed828a4cbbf325a5050b615146a2e6af"
+    }
+  }
 }

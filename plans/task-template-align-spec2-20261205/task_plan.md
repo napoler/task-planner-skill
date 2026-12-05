@@ -2,7 +2,7 @@
 # Task Plan: task-template-align-spec2-20261205
 
 - task_id: `task-template-align-spec2-20261205`
-- 时间: created_at=2026-12-05T15:33:13Z / updated_at=2026-12-05T16:23:57Z
+- 时间: created_at=2026-12-05T15:33:13Z / updated_at=2026-12-05T17:30:31Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 Phase 1；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-template-align-spec2-20261205 --id Phase 1
+> ✅ 终态 COMPLETE；可结束回合
 
 
 ## 🎯 用户需求原文
@@ -43,7 +43,7 @@ schema_version: 1
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
 | B3 | 终验VC全部通过 | [ ] | 全部VC pass |
-| B4 | 收尾回读对账 | [ ] | 全量回读专档#1→最新 |
+| B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
 | B17 | 口径对齐 | [ ] | [align-final:PASS] |
 | B18 | 垃圾清理（仅Skill说明MD旁注） | [ ] | [cleanup-final:PASS];代码注释不清理 |
@@ -70,7 +70,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| Phase 1 | in_progress |  |  | 模板规范对齐三缺口修复（W1 迁移/W2 补齐/W3 动态化）+守卫复验 | 2026-12-05T15:59:35Z |  |
+| Phase 1 | complete |  |  | 模板规范对齐三缺口修复（W1 迁移/W2 补齐/W3 动态化）+守卫复验 | 2026-12-05T15:59:35Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -151,7 +151,7 @@ Total: {T} PASS={P} FAIL=0
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase Phase 1: 模板规范对齐三缺口修复（W1 迁移/W2 补齐/W3 动态化）+守卫复验
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T15:59:35Z
 - **Executor:** main-direct
 - **R 锚定**：R1
@@ -196,18 +196,15 @@ Total: {T} PASS={P} FAIL=0
 | SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-| SPEC-1 | 新模板/派生模板必须含「🔍 本地调研」「🌐 网络调研」两块区块（sec-research-local/sec-research-net），区块头 note 标注执行载体三要素（规格/执行体/产出落点+轮子检查+不可用兜底）；行可 na+理由，区块本身不豁免。守卫=scan-template-spec.sh 检查项 | skills/plan-template-kit/SKILL.md:31 | grep 本地调研/网络调研 命中且含三要素标注 | c3b5f456d98a |  |  | S2 |  |
-| SPEC-2 | 当前规范版本权威源：skills/plan-template-kit/SKILL.md 的 spec_version=<N> 声明。流程：scan --target-spec 收集 OUTDATED 清单（rc=1 预期）→逐模板改造（优先复用 inject-template-lineage.sh）→守卫复验 OUTDATED: 0 且 rc=0→版本历史登记 | skills/plan-template-kit/references/retrofit-sop.md:3,9,11 | scan-template-spec.sh rc=0 且 OUTDATED: 0 | 8aeb7b40fa01 |  |  | S2,S3 |  |
-| SPEC-3 | 模板文件必须携带 template-lineage: 头且 spec_version=N 与当前 kit spec_version 一致；OUTDATED/MISSING 判为失败（exit 1） | skills/task-planner/spec/format-contracts.json:281 | grep template-lineage 命中且 spec_version=2 | c00597589c8e |  |  | S2 |  |
-| SPEC-4 | 用户说「修改本项目的 Skill」→ 一律编辑本仓库 skills/<name>/；实现类改动在 tmp/worktrees/<task-id> 的 worktree 中进行（wt/<task-id> 分支），完成后合并回 master 并清理；计划创建第一动作=向用户展示可审查的产出示例实物 | AGENTS.md:2,4,6 | grep -cF 'templates/json/article-batch' ==0 且 grep -cF 'examples/article-batch-data' ≥1 且 git worktree list 无 wt/task-template-align-spec2 残留 | 671770c246f7 |  |  | S0,S1,S4 |  |
+| SPEC-1 | 新模板/派生模板必须含「🔍 本地调研」「🌐 网络调研」两块区块（sec-research-local/sec-research-net），区块头 note 标注执行载体三要素（规格/执行体/产出落点+轮子检查+不可用兜底）；行可 na+理由，区块本身不豁免。守卫=scan-template-spec.sh 检查项 | skills/plan-template-kit/SKILL.md:31 | grep 本地调研/网络调研 命中且含三要素标注 | c3b5f456d98a |  |  | S2 | PASS |
+| SPEC-2 | 当前规范版本权威源：skills/plan-template-kit/SKILL.md 的 spec_version=<N> 声明。流程：scan --target-spec 收集 OUTDATED 清单（rc=1 预期）→逐模板改造（优先复用 inject-template-lineage.sh）→守卫复验 OUTDATED: 0 且 rc=0→版本历史登记 | skills/plan-template-kit/references/retrofit-sop.md:3,9,11 | scan-template-spec.sh rc=0 且 OUTDATED: 0 | 8aeb7b40fa01 |  |  | S2,S3 | PASS |
+| SPEC-3 | 模板文件必须携带 template-lineage: 头且 spec_version=N 与当前 kit spec_version 一致；OUTDATED/MISSING 判为失败（exit 1） | skills/task-planner/spec/format-contracts.json:281 | grep template-lineage 命中且 spec_version=2 | c00597589c8e |  |  | S2 | PASS |
+| SPEC-4 | 用户说「修改本项目的 Skill」→ 一律编辑本仓库 skills/<name>/；实现类改动在 tmp/worktrees/<task-id> 的 worktree 中进行（wt/<task-id> 分支），完成后合并回 master 并清理；计划创建第一动作=向用户展示可审查的产出示例实物 | AGENTS.md:2,4,6 | grep -cF 'templates/json/article-batch' ==0 且 grep -cF 'examples/article-batch-data' ≥1 且 git worktree list 无 wt/task-template-align-spec2 残留 | 671770c246f7 |  |  | S0,S1,S4 | PASS |
 | NA-1 | SRC-1 AGENTS.md 候选处置=na：仓库 AGENTS.md 的源码位置/worktree/示例实物条款已由 SPEC-4 verbatim 承接绑定，候选行本身非本任务硬约束 |  |  |  |  |  |  |  |
 | NA-2 | SRC-2 CLAUDE.md 候选处置=na：非本任务硬约束源（模板对齐三缺口无涉） |  |  |  |  |  |  |  |
 
-## Current Phase
-Phase Phase 1
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 Phase 1；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-template-align-spec2-20261205 --id Phase 1
+✅ 终态 COMPLETE；可结束回合
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -218,13 +215,25 @@ Phase Phase 1
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
 
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| isolation/worktree_path | tmp/worktrees/task-template-align-spec2-20261205 |
+| branch | wt/task-template-align-spec2-20261205 |
+| merge_back | merged(661ba789)+fix(696c1946) 主仓 master;两 worktree 均已 remove+分支已删;合并后回归全绿 |
+
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
-| [plan-mode:approved] 设计通道=plan-mode 计划审批流 | 示例实物 EX-1/2/3 已随 AskUserQuestion 向用户展示；未获答复按推荐项执行并登记假设；artifact=plans/task-template-align-spec2-20261205/task_plan.md |
-| [repair-tier] 档位身份对齐: template_type='general', template_ref='/home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json'→template_type='general', template_ref='skills/task-planner/templates/json/task_plan.template.json' | 消除半升级态 |
+| [plan-mode:approved] artifact=plans/task-template-align-spec2-20261205/task_plan.md 设计通道=plan-mode 计划审批流 | 示例实物 EX-1/2/3 已随 AskUserQuestion 向用户展示；未获答复按推荐项执行并登记假设；设计产物=docs/superpowers/specs/2026-12-05-template-align-spec2-design.md:1（brainstorming 实调产出）；证据链 evidence/VC-1..4.out [ev:VC-4] |
+| [repair-tier] 档位身份对齐: template_type mini-lite→general；template_ref 迁移至仓内相对路径 skills/task-planner/templates/json/task_plan.template.json | repair-tier 按真实体量重列：计划 500+ 行/4 VC/4 S-unit 超 mini 阈值（skills/task-planner/scripts/check-tier-consistency.sh:203 mini 四条件，行数阈值 150），判定 standard/L1；本计划实态与之相符故随判 |
 | [tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接） | task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1 |
-| [template-select] 选 standard 通用计划档，不选项目级 rule-clause-cascade 模板 | 本任务=通用模板规范对齐（kit v2 lineage/调研两块/selftest 期望动态化），非规则或条款级联修订场景 |
+| [template-select] 选 standard 通用计划档，不选项目级 rule-clause-cascade 模板 | 本任务=通用模板规范对齐（kit v2 lineage/调研两块/selftest 期望动态化），非规则或条款级联修订场景；豁免判据=check-tier-consistency.sh:166（general/mini-lite 需登记 template-select 理由）；项目模板定位见 .zcode/plan-templates/README.md:1 |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| worktree 首次建到 plans/<task>/tmp/worktrees/（计划目录内），违反 11.2 路径约定 | 1 | git worktree remove --force 错位目录→复用 wt 分支于仓库根绝对路径重建；后续 checkpoint/merge 均用绝对路径 | git worktree add 一律写绝对路径或先显式 cd 仓库根；会话内 cd 后创建路径前先 pwd 核对 |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>

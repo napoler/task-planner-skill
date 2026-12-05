@@ -1,0 +1,93 @@
+# VC-4
+# 2026-12-05T17:27:01Z
+## check-complete 终验（delivery-summary 在位后的最终轮）
+[user-gate] OK: decisions 无未决 blocking 项（含存量无字段条目）
+[avail-gate] PASS(no-claim): 交付面无可用性断言，无需证据
+[decision-gate] PASS: checked=3 exempted=1 fails=0
+[research-gate] PASS F1: 工程面任务存在可解析权威来源（resources checked=1, class=keyword）
+[research-gate] SKIP F2: 无重复失败组（trigger/root_cause 各自分组均 < 2）
+[research-gate] SKIP F4: 无 volume sidecar 且调研条目仅 0 条（<3），不判网络配比
+[research-gate] SKIP F5: 无 .source-registry.tsv（未声明本地参考语料）
+[research-gate] PASS: F1=PASS F2=SKIP F4=SKIP F5=SKIP F6=SKIP
+[plan] Rule 27.3: 范围限制节缺少表头行,跳过
+[state-consistency] PASS — 三源一致（checkbox↔Status↔progress；JSON 权威勾选一致）
+[lean-refine-gate] SKIPPED (not applicable): 范围无代码类文件（纯文档/规则声明）
+  Segment 1: 0/0 phases (pending)
+  Block 1 config: pending
+  Block 2 config: pending
+[plan] WARNING: task_plan.md has 517 lines (>500, Rule 19.6) — offload research/decision details to findings.md
+[plan] ALL PHASES COMPLETE (1/1)
+[plan-deferred-delegation-check] plan_dir=/mnt/data/dev/task-planner-skill/plans/task-template-align-spec2-20261205
+[plan-delegation] phases=1 delegated=1 main_direct=0 violations=0 rate=1.000 floor=0.7 verdict=ok
+[plan] DELEGATION GATE PASSED (rate=1.000 >= floor=0.7, violations=0)
+[plan] PLAN-DISPATCH GATE SKIP-BY-HASH (task-v091 C-2: 四元内容键一致, 引用 attest 锁定结果)
+[fmea-gate] SKIP-BY-HASH (task-v091 C-2: 四元内容键一致, 引用 attest 锁定结果, fmea_enforce=warn)
+[anti-regress] ⚠ 计划含防倒退终检区块但未登记净效果判定（Rule 111）
+[rescue] config.json 缺失 — fail-open 降级 warn 档
+[rescue] ✓ 挽救链路完好 (failed/timeout 行=0, 违规=0, 档位=warn)
+[plan] VC-GATE WARNING (task-v065 V-9, warn 档不阻断: TASK_PLANNER_VC_GATE_ENFORCE=enforce 或 config.json vc_gate_enforce=enforce 可升级阻断) — VC 表=4 (需≥5); Phase V-N 映射缺口:  Phase1(V-N 映射 0 < 2)
+[vc-nonvacuous] ✓ 4 条 VC 无真空命令
+[rvc-coverage] ✓ R→VC 双向覆盖完整（R=1 VC=4 映射行=0）
+[source-gate] SKIP (no .source-registry.tsv)
+[spec-baseline] ✓ 终验四项全过（spec=8 pass=4）→ /mnt/data/dev/task-planner-skill/plans/task-template-align-spec2-20261205/.spec-final.json
+[spec-gate] OK (规范基线终验 8 条全 PASS)
+[evidence-anchor] SKIP (coverage(无判定面) )
+[evidence-anchor] ✓ 证据锚全过（token 0 条; coverage 行 0 / goal 行 0）
+[evidence-anchor] rootcause-followup: PASS (N/A with reason text)
+[rcov-gate] ⚠ R-COVERAGE WARNING (task-v132 G1 Rule 51.1a, warn 档不阻断: TASK_PLANNER_VC_GATE_ENFORCE=enforce 或 config.json vc_gate_enforce=enforce 可升级) — 缺口: R1(核对表缺行)
+[report-lint] ⚠ 缺「审查清单」表格段标题 (Rule 76.2)
+[session-log-gate] SKIPPED (task_plan.md 无「🗣️ 用户会话逐字记录」指针区块=存量计划, 门控触发条件不满足, 放行)
+[CR-GATE] PASS（无风险信号命中/已豁免·Decisions 登记, 或 CR APPROVED 留痕在案）
+[diff-audit] no .source-registry.tsv — skip
+[git-baseline] PASS unresolved=0 mustkeep_lost=0 report=/mnt/data/dev/task-planner-skill/plans/task-template-align-spec2-20261205/.git-baseline-report.md
+[temp-hygiene] PASS
+[sync-cleanup] PASS（无声明）
+[plan] REFLECT-GATE SKIPPED (task_plan.md 未声明 reflect_verify: required)
+[plan] SKILL-MODIFY GATE WARNING (task-v079 Rule 36.6, warn 档不阻断: TASK_PLANNER_SKILL_MODIFY_ENFORCE=enforce 可升级) — 未登记删除性行为清单/无删除声明
+[plan] ALIGN-ANCHOR GATE PASSED (四处对齐锚齐备)
+[plan] STEP-BASELINE GATE PASSED (34 个注册技能，四锚齐备)
+[compliance] WARNING (task-v091 A-3 终验抽查, warn 档不阻断, tier=standard 分域): 抽查缺项点名 —  VC表=4<5(C6)
+[evidence-anchor] ✓ 证据锚全过（token 0 条; coverage 行 0 / goal 行 1）
+[goal-gate] ⚠ 有 goal 未 complete (G1), 终态最高 PARTIAL (Rule 66.3/58.5)
+[judge-gate] ✗ progress.md 无 [judge]/[align] 留痕行 (Rule 73.4: 变更决策后/Phase complete 前/合并回前各一次评判)
+[plan] warn-mode triggers (delegation_enforce=warn 时本会话累计,提醒终验关注 M-1):
+  - sid=main-sid count=262
+[worktree-close] OK: 隔离任务已闭环 (merge=661ba789 base=master worktree_gone=tmp/worktrees/task-template-align-spec2-20261205 branch_gone_or_exempt=wt/task-template-align-spec2-20261205)
+[stage-advance] SKIPPED: task-template-align-spec2-20261205 已标记 N/A 豁免
+[ARCHIVE-GATE] WARN: 32 个已完成计划未归档，运行 bash scripts/archive-plan.sh --batch --dry-run 查看
+[research-budget] receipt OK
+[ctx-audit] SKIPPED: .session-owner 不存在
+[LOCKED-DECISION-GATE] LOCKED CHECK SKIP: 无既定项台账（存量兼容）
+[LOCKED-DECISION-GATE] WARN: 存在 spec_baseline must 但无既定项台账（建议 planctl locked-add 锁定关键设定）
+[BUILTIN-STEP-GATE] [sync-todos] PASS builtin step check mode=final plan=task-template-align-spec2-20261205
+[gate-degraded] ✓ 门链无降级（观察门 0 个均含实质判定; 机器落盘 5 项）
+[tier-consistency] ✓ 档位声明与体量一致（plan_tier=standard execution_lane=L1; lines=517 phases=0 vc=4 sunit=0 scope=0）
+[vc-verified] WARN VC VC-1: pass 无实跑凭证（建议 vc-pass --run）
+[vc-verified] WARN VC VC-2: pass 无实跑凭证（建议 vc-pass --run）
+[vc-verified] WARN VC VC-3: pass 无实跑凭证（建议 vc-pass --run）
+[vc-verified] WARN VC VC-4: pass 无实跑凭证（建议 vc-pass --run）
+[verdict] rc1: no outcome
+[verdict] SKIP 无三态裁决面（verification.md 无真实 outcome 行；存量兼容，本轮未获裁决判定）
+[waiver] 豁免/降级/放行 共 20 项（未授权 20 项）
+[waiver] 2026-12-05T16:40:08Z check-complete.sh FAILOPEN via=R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底 authorized=false
+[waiver] 2026-12-05T16:40:08Z check-complete.sh FAILOPEN via=REPORT-LINT 无 delivery-summary.md authorized=false
+[waiver] 2026-12-05T17:08:13Z check-complete.sh FAILOPEN via=R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底 authorized=false
+[waiver] 2026-12-05T17:08:13Z check-complete.sh FAILOPEN via=REPORT-LINT 无 delivery-summary.md authorized=false
+[waiver] 2026-12-05T17:08:50Z check-complete.sh FAILOPEN via=R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底 authorized=false
+[waiver] 2026-12-05T17:08:50Z check-complete.sh FAILOPEN via=REPORT-LINT 无 delivery-summary.md authorized=false
+[waiver] 2026-12-05T17:09:55Z check-complete.sh FAILOPEN via=R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底 authorized=false
+[waiver] 2026-12-05T17:09:55Z check-complete.sh FAILOPEN via=REPORT-LINT 无 delivery-summary.md authorized=false
+[waiver] 2026-12-05T17:11:05Z check-complete.sh FAILOPEN via=R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底 authorized=false
+[waiver] 2026-12-05T17:11:05Z check-complete.sh FAILOPEN via=REPORT-LINT 无 delivery-summary.md authorized=false
+[waiver] 2026-12-05T17:12:49Z check-complete.sh FAILOPEN via=R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底 authorized=false
+[waiver] 2026-12-05T17:12:49Z check-complete.sh FAILOPEN via=REPORT-LINT 无 delivery-summary.md authorized=false
+[waiver] 2026-12-05T17:13:34Z check-complete.sh FAILOPEN via=R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底 authorized=false
+[waiver] 2026-12-05T17:13:34Z check-complete.sh FAILOPEN via=REPORT-LINT 无 delivery-summary.md authorized=false
+[waiver] 2026-12-05T17:15:59Z check-complete.sh FAILOPEN via=R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底 authorized=false
+[waiver] 2026-12-05T17:15:59Z check-complete.sh FAILOPEN via=REPORT-LINT 无 delivery-summary.md authorized=false
+[waiver] 2026-12-05T17:17:02Z check-complete.sh FAILOPEN via=R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底 authorized=false
+[waiver] 2026-12-05T17:17:02Z check-complete.sh FAILOPEN via=REPORT-LINT 无 delivery-summary.md authorized=false
+[waiver] 2026-12-05T17:18:06Z check-complete.sh FAILOPEN via=R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底 authorized=false
+[waiver] 2026-12-05T17:18:06Z check-complete.sh FAILOPEN via=REPORT-LINT 无 delivery-summary.md authorized=false
+[waiver] WARN 存在未授权豁免
+rc=0

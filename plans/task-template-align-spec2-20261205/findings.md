@@ -2,7 +2,7 @@
 # Findings: task-template-align-spec2-20261205
 
 - task_id: `task-template-align-spec2-20261205`
-- 时间: created_at=2026-12-05T15:33:13Z / updated_at=2026-12-05T16:23:57Z
+- 时间: created_at=2026-12-05T15:33:13Z / updated_at=2026-12-05T17:30:31Z
 
 ## Requirements
 - 对当前项目的就是模板，嗯，对齐到最新的模板规范上，因为最新的模板规范做了更新逻辑升级。
@@ -20,6 +20,7 @@
 | F-SPEC-SCAN | [spec-scan] n=30 must=2 ref=28 at=2026-12-05T15:46:39Z | spec-scan |  |
 | F8 | [template-select] 项目级模板 rule-clause-cascade 不适用：本任务=通用模板规范对齐（kit v2/lineage/调研两块），非规则或条款级联修订场景；选 standard 通用计划档 |  |  |
 | F9 | [skill-modify:authorized] selftest-template-retrofit.sh 改动=S3 计划范围内（attest 锁定计划 S-unit S3 files 显式声明+SPEC-2 绑定；Rule 36 hook warn 已核） |  |  |
+| F10 | [align-final:PASS] 对齐核查：改动面=3 实现文件+设计文档+引用面(逐项=计划 S1-S3 files)；部署位不在本任务范围(未授权不动)；关联面 8 套 selftest+scan 全绿 |  |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -37,14 +38,15 @@
 - [spec-scan] n=30 must=2 ref=28 at=2026-12-05T15:46:39Z — spec-scan
 - [template-select] 项目级模板 rule-clause-cascade 不适用：本任务=通用模板规范对齐（kit v2/lineage/调研两块），非规则或条款级联修订场景；选 standard 通用计划档
 - [skill-modify:authorized] selftest-template-retrofit.sh 改动=S3 计划范围内（attest 锁定计划 S-unit S3 files 显式声明+SPEC-2 绑定；Rule 36 hook warn 已核）
+- [align-final:PASS] 对齐核查：改动面=3 实现文件+设计文档+引用面(逐项=计划 S1-S3 files)；部署位不在本任务范围(未授权不动)；关联面 8 套 selftest+scan 全绿
 
 ## Technical Decisions
 | Decision | Rationale |
 |---|---|
-| [plan-mode:approved] 设计通道=plan-mode 计划审批流 | 示例实物 EX-1/2/3 已随 AskUserQuestion 向用户展示；未获答复按推荐项执行并登记假设；artifact=plans/task-template-align-spec2-20261205/task_plan.md |
-| [repair-tier] 档位身份对齐: template_type='general', template_ref='/home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json'→template_type='general', template_ref='skills/task-planner/templates/json/task_plan.template.json' | 消除半升级态 |
+| [plan-mode:approved] artifact=plans/task-template-align-spec2-20261205/task_plan.md 设计通道=plan-mode 计划审批流 | 示例实物 EX-1/2/3 已随 AskUserQuestion 向用户展示；未获答复按推荐项执行并登记假设；设计产物=docs/superpowers/specs/2026-12-05-template-align-spec2-design.md:1（brainstorming 实调产出）；证据链 evidence/VC-1..4.out [ev:VC-4] |
+| [repair-tier] 档位身份对齐: template_type mini-lite→general；template_ref 迁移至仓内相对路径 skills/task-planner/templates/json/task_plan.template.json | repair-tier 按真实体量重列：计划 500+ 行/4 VC/4 S-unit 超 mini 阈值（skills/task-planner/scripts/check-tier-consistency.sh:203 mini 四条件，行数阈值 150），判定 standard/L1；本计划实态与之相符故随判 |
 | [tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接） | task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1 |
-| [template-select] 选 standard 通用计划档，不选项目级 rule-clause-cascade 模板 | 本任务=通用模板规范对齐（kit v2 lineage/调研两块/selftest 期望动态化），非规则或条款级联修订场景 |
+| [template-select] 选 standard 通用计划档，不选项目级 rule-clause-cascade 模板 | 本任务=通用模板规范对齐（kit v2 lineage/调研两块/selftest 期望动态化），非规则或条款级联修订场景；豁免判据=check-tier-consistency.sh:166（general/mini-lite 需登记 template-select 理由）；项目模板定位见 .zcode/plan-templates/README.md:1 |
 
 ## Issues Encountered
 | Issue | Resolution |
