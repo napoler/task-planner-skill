@@ -2,7 +2,7 @@
 # Task Plan: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:03:31Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:25:54Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -89,7 +89,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete |  |  | 计划锁定 |  |  |
-| P2 | complete |  |  | 机制实现（条款/门/selftest/接线） | 2026-12-05T18:11:46Z |  |
+| P2 | complete |  |  | 机制实现（条款/门/selftest/接线） |  |  |
 | P3 | complete |  |  | 验证与判例回放 |  |  |
 | P4 | complete |  |  | 登记与部署实测 |  |  |
 | P5 | complete |  |  | 合并收尾 |  |  |
@@ -213,6 +213,7 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 - **Status:** complete
 - **Started:** 
 - **Executor:** 主进程（白名单①：计划锁定属主进程单写面）
+- **R 锚定**：uslog #1（锚：user-session-log.md:46 铆钉围堵裁决）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -220,8 +221,9 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 
 ### Phase 2: 机制实现（条款/门/selftest/接线）
 - **Status:** complete
-- **Started:** 2026-12-05T18:11:46Z
+- **Started:** 
 - **Executor:** general-coder
+- **R 锚定**：uslog #1（R2-R5 机制面）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -234,6 +236,7 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 - **Status:** complete
 - **Started:** 
 - **Executor:** executor
+- **R 锚定**：uslog #1（R5/R8 判例与通用性）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -244,6 +247,7 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 - **Status:** complete
 - **Started:** 
 - **Executor:** 主进程（白名单①：authority 唯一写入口）、executor
+- **R 锚定**：uslog #1/#2（R6 权威登记+R7 部署实测）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -254,6 +258,7 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 - **Status:** complete
 - **Started:** 
 - **Executor:** 主进程（白名单①：合并编排与结论回收）
+- **R 锚定**：uslog #1（S10 合并编排）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -292,8 +297,8 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 | SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-| SPEC-1 | AGENTS.md | skills/task-planner/references/critical-rules-part03.md:36 | SPEC-1 判定式：grep -nF 80.14 权威倒置封堵 part03 rc=0 且 grep -c 意图转译不豁免 输出>=1 →PASS；任一 grep rc!=0 →FAIL | 671770c246f7 | gate | bash skills/task-planner/scripts/check-authority-inversion.sh 语义锚 |  | PASS |
-| SPEC-2 | CLAUDE.md | skills/task-planner/scripts/lib/cc-main-gates.sh:1598 | SPEC-2 判定式：grep 唯一写入口 CLAUDE.md rc=0 且 render rc=0 →PASS；任一 rc!=0 →FAIL | 80dbd09b41f7 | gate | grep -n AUTHORITY-INVERSION GATE cc-main-gates.sh |  | PASS |
+| SPEC-1 | AGENTS.md | skills/task-planner/references/critical-rules-part03.md:36 | SPEC-1 判定式：grep -nF 80.14 权威倒置封堵 part03 rc=0 且 grep -c 意图转译不豁免 输出>=1 →PASS；任一 grep rc!=0 →FAIL | 2beb8b5e79e1 | gate | bash skills/task-planner/scripts/check-authority-inversion.sh 语义锚 | S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10 | PASS |
+| SPEC-2 | CLAUDE.md | skills/task-planner/scripts/lib/cc-main-gates.sh:1598 | SPEC-2 判定式：grep 唯一写入口 CLAUDE.md rc=0 且 render rc=0 →PASS；任一 rc!=0 →FAIL | 6c75f877f0f6 | gate | grep -n AUTHORITY-INVERSION GATE cc-main-gates.sh | S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10 | PASS |
 
 ## scope_limits 明细（兼容旧表）
 | 类别 | 允许的文件 | 禁止 |
@@ -321,7 +326,7 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |
 |---|---|---|---|---|---|---|
 | P3 | 门误报（正当引文被当取代宣告） | 3 | 2 | 2 | 12 | 剥离 uslog 逐字引用面+代码块剥离+warn 默认+判例校准 |
-| P3 | 门漏报（措辞变体绕过窄词表）叠加扫描面边界 | 5 | 2 | 2 | 20 | 措辞变体漏报=条款文本面兜底；扫描面不含 task_plan.md（R/锚面在 uslog 侧保护）；排除面已收窄至机制 token+判例回放（CR I-3）；残余风险登记不修 |
+| P3 | 门漏报（措辞变体/扫描面边界/审计轮转） | 5 | 2 | 2 | 20 | 措辞变体=条款文本面兜底；扫描面不含 task_plan.md（uslog 侧保护）；排除面已收窄（CR I-3）；audit log 轮转入 archive/ 后历史 supersede/revoke 不在当前日志=罕见假锁（CR R3-W3 登记不修） |
 | P2 | 条款落盘改写用户权威语义 | 5 | 1 | 1 | 5 | 条款文本逐字锁定本计划，S2 派发禁改写+grep 双锚验收 |
 
 ## Decisions Made

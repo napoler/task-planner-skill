@@ -2,7 +2,7 @@
 # Progress: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:03:31Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:25:54Z
 
 ## Phase 状态
 | id | status | tags |
@@ -19,6 +19,7 @@
 ## 审计轮次
 | round | verdict | by | C | I | W | at | tags |
 |---|---|---|---|---|---|---|---|
+| 3 | APPROVED | critic | 0 | 0 | 3 | 2026-12-05T19:20:26Z |  |
 
 ## Delegations（派发登记）
 | id | agent | scope | status | tags |
@@ -32,6 +33,7 @@
 ### Phase 1: 计划锁定
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：uslog #1（锚：user-session-log.md:46 铆钉围堵裁决）
 - Actions taken:
   - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面
 - Files created/modified:
@@ -43,7 +45,8 @@
 
 ### Phase 2: 机制实现（条款/门/selftest/接线）
 - **Status:** complete
-- **Started:** 2026-12-05T18:11:46Z
+- **Started:** 
+- **R 锚定**：uslog #1（R2-R5 机制面）
 - Actions taken:
   - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面
   - [recheck] 门+selftest+接线产出复核（evidence/VC-2..7 全绿；drift-checker 两轮 ON_TRACK）
@@ -57,6 +60,7 @@
 ### Phase 3: 验证与判例回放
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：uslog #1（R5/R8 判例与通用性）
 - Actions taken:
   - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面
   - [recheck] 门+selftest+接线产出复核（evidence/VC-2..7 全绿；drift-checker 两轮 ON_TRACK）
@@ -70,6 +74,7 @@
 ### Phase 4: 登记与部署实测
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：uslog #1/#2（R6 权威登记+R7 部署实测）
 - Actions taken:
   - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面
   - [recheck] 门+selftest+接线产出复核（evidence/VC-2..7 全绿；drift-checker 两轮 ON_TRACK）
@@ -83,8 +88,11 @@
 ### Phase 5: 合并收尾
 - **Status:** complete
 - **Started:** 
+- **R 锚定**：uslog #1（S10 合并编排）
 - Actions taken:
   - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面
+  - CR APPROVED: Round 3 critic 复审通过（五探针独立复跑全过；报告=subagent-state/cr-critic-report.md sha 7f5ae7be…；counts C=0 I=0 W=3）
+  - [judge] 合并回前三问：①目标忠实=80.14 逐字 830 字符（sha 0fe72619）+CR 三轮 APPROVED；②范围=scope_limits 零触碰（novelization-guide/config 键/SKILL 行数面未动）；③采信=五探针独立复跑（R3 复审）→ 准予合并
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

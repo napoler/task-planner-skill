@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T17:46:04Z",
-  "updated_at": "2026-12-05T19:19:50Z",
+  "updated_at": "2026-12-05T19:25:54Z",
   "requirements": [
     {
       "id": "R1",
@@ -200,6 +200,7 @@
       "id": "P1",
       "name": "计划锁定",
       "status": "complete",
+      "r_anchor": "uslog #1（锚：user-session-log.md:46 铆钉围堵裁决）",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -209,15 +210,17 @@
       "id": "P2",
       "name": "机制实现（条款/门/selftest/接线）",
       "status": "complete",
+      "r_anchor": "uslog #1（R2-R5 机制面）",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-05T18:11:46Z"
+      "started": ""
     },
     {
       "id": "P3",
       "name": "验证与判例回放",
       "status": "complete",
+      "r_anchor": "uslog #1（R5/R8 判例与通用性）",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -227,6 +230,7 @@
       "id": "P4",
       "name": "登记与部署实测",
       "status": "complete",
+      "r_anchor": "uslog #1/#2（R6 权威登记+R7 部署实测）",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -236,6 +240,7 @@
       "id": "P5",
       "name": "合并收尾",
       "status": "complete",
+      "r_anchor": "uslog #1（S10 合并编排）",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -280,7 +285,22 @@
       "tags": []
     }
   ],
-  "audits": [],
+  "audits": [
+    {
+      "round": 3,
+      "verdict": "APPROVED",
+      "by": "critic",
+      "counts": {
+        "C": 0,
+        "I": 0,
+        "W": 3
+      },
+      "at": "2026-12-05T19:20:26Z",
+      "tags": [],
+      "artifact": "/home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206/subagent-state/cr-critic-report.md",
+      "artifact_sha256": "7f5ae7be7c022d2817fbb46b0100ed32f0d4bda6e567322aef302193fe13453e"
+    }
+  ],
   "delegations": [
     {
       "id": "DLG-1",
@@ -1306,13 +1326,14 @@
       "verbatim": "AGENTS.md",
       "anchor": "skills/task-planner/references/critical-rules-part03.md:36",
       "rule": "SPEC-1 判定式：grep -nF 80.14 权威倒置封堵 part03 rc=0 且 grep -c 意图转译不豁免 输出>=1 →PASS；任一 grep rc!=0 →FAIL",
-      "sha": "671770c246f7",
+      "sha": "2beb8b5e79e1",
       "kind": "gate",
       "check": "bash skills/task-planner/scripts/check-authority-inversion.sh 语义锚",
       "observed": "C1 实测：双锚命中行 36+计数 1（evidence/VC-1.out）；selftest AI-CLAUSE 全 PASS",
       "result": "PASS",
       "cls": "must",
       "disposition": "must",
+      "applies": "S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10",
       "dimension": "",
       "fallback_reason": "",
       "tags": []
@@ -1323,13 +1344,14 @@
       "verbatim": "CLAUDE.md",
       "anchor": "skills/task-planner/scripts/lib/cc-main-gates.sh:1598",
       "rule": "SPEC-2 判定式：grep 唯一写入口 CLAUDE.md rc=0 且 render rc=0 →PASS；任一 rc!=0 →FAIL",
-      "sha": "80dbd09b41f7",
+      "sha": "6c75f877f0f6",
       "kind": "gate",
       "check": "grep -n AUTHORITY-INVERSION GATE cc-main-gates.sh",
-      "observed": "C7 实测：wiring 命中 1598 行且链上 [auth-inversion] OK PASS tier=warn（evidence/VC-4-wiring.out）",
+      "observed": "C7 实测：全链快照含 [auth-inversion] OK PASS tier=warn（evidence/VC-4-wiring.out）",
       "result": "PASS",
       "cls": "must",
       "disposition": "must",
+      "applies": "S0,S1,S2,S3,S4,S5,S6,S7,S8,S9,S10",
       "dimension": "",
       "fallback_reason": "",
       "tags": []
@@ -1472,6 +1494,18 @@
       "phase": "P4",
       "text": "[recheck] 门+selftest+接线产出复核（evidence/VC-2..7 全绿；drift-checker 两轮 ON_TRACK）",
       "at": "2026-12-05T18:45:00Z"
+    },
+    {
+      "id": "ACT-CR",
+      "phase": "P5",
+      "text": "CR APPROVED: Round 3 critic 复审通过（五探针独立复跑全过；报告=subagent-state/cr-critic-report.md sha 7f5ae7be…；counts C=0 I=0 W=3）",
+      "at": "2026-12-05T19:45:00Z"
+    },
+    {
+      "id": "ACT-JUDGE",
+      "phase": "P5",
+      "text": "[judge] 合并回前三问：①目标忠实=80.14 逐字 830 字符（sha 0fe72619）+CR 三轮 APPROVED；②范围=scope_limits 零触碰（novelization-guide/config 键/SKILL 行数面未动）；③采信=五探针独立复跑（R3 复审）→ 准予合并",
+      "at": "2026-12-05T19:50:00Z"
     }
   ]
 }
