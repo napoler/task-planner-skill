@@ -243,7 +243,10 @@ case "$mode" in
     # [2026-12-05 task-research-budget-gate-20261205 S6] 缓存键第 13 分量=skip_research_budget：
     #   What: --skip-research-budget 翻转会改变 B1 门链，带/不带该 flag 不得复用同一缓存。
     #   Why:  否则缓存命中会跳过新增的 Rule 130 调研预算门，逃生口状态与门结果串扰。
-    _attest_cksum="$(printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' "$_attest_hash" "$skip_dispatch" "$skip_template" "${skip_fmea:-}" "${skip_vc:-}" "${TASK_PLANNER_TEMPLATE_GATE_ENFORCE:-}|${TASK_PLANNER_FMEA_ENFORCE:-}|${TASK_PLANNER_VC_ENFORCE:-}" "${TASK_PLANNER_VC_NONVACUOUS_ENFORCE:-}|${TASK_PLANNER_RVC_COVERAGE_ENFORCE:-}|${TASK_PLANNER_STEP_PLACEHOLDER_ENFORCE:-}|${TASK_PLANNER_TIER_CONSISTENCY_ENFORCE:-}|${TASK_PLANNER_GOAL_CJK_ENFORCE:-}" "${skip_audit:-}|${TASK_PLANNER_AUDIT_GATE_ENFORCE:-}|$(sha256sum "$plan_dir/progress.md" 2>/dev/null | cut -d' ' -f1)${_attest_state_key}" "${skip_goal:-}" "$_attest_plan_key" "${skip_spec:-}" "${skip_builtin:-}|${TASK_PLANNER_BUILTIN_ENFORCE:-}" "${skip_research_budget:-}" | sha256sum | cut -d' ' -f1)"
+    # [cr-fix 2026-12-05 MAJOR-5] 现象: off 档锁定的缓存可在 enforce 档复用, 跳过 B1 违规计划被锁定。
+    #   根因: 第 13 分量只含 skip flag, 未含档位变量, 与其它 ENFORCE 进门键的既有范式不一致。
+    #   修法: 第 13 分量追加 ${TASK_PLANNER_RESEARCH_BUDGET_ENFORCE:-}, 档位翻转即键变→重跑门链。
+    _attest_cksum="$(printf '%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s' "$_attest_hash" "$skip_dispatch" "$skip_template" "${skip_fmea:-}" "${skip_vc:-}" "${TASK_PLANNER_TEMPLATE_GATE_ENFORCE:-}|${TASK_PLANNER_FMEA_ENFORCE:-}|${TASK_PLANNER_VC_ENFORCE:-}" "${TASK_PLANNER_VC_NONVACUOUS_ENFORCE:-}|${TASK_PLANNER_RVC_COVERAGE_ENFORCE:-}|${TASK_PLANNER_STEP_PLACEHOLDER_ENFORCE:-}|${TASK_PLANNER_TIER_CONSISTENCY_ENFORCE:-}|${TASK_PLANNER_GOAL_CJK_ENFORCE:-}" "${skip_audit:-}|${TASK_PLANNER_AUDIT_GATE_ENFORCE:-}|$(sha256sum "$plan_dir/progress.md" 2>/dev/null | cut -d' ' -f1)${_attest_state_key}" "${skip_goal:-}" "$_attest_plan_key" "${skip_spec:-}" "${skip_builtin:-}|${TASK_PLANNER_BUILTIN_ENFORCE:-}" "${skip_research_budget:-}|${TASK_PLANNER_RESEARCH_BUDGET_ENFORCE:-}" | sha256sum | cut -d' ' -f1)"
     # Why (2026-12-01 G-01 stopgap): 原缓存固定 /tmp/attest-cache-*，命中即 exit 0 跳过门链，
     # 且跨计划/跨用户共享带污染与权限风险。迁移到 plan_dir/.attest-cache/，仅 owner 可读写可回放。
     _attest_cache_dir="$plan_dir/.attest-cache"

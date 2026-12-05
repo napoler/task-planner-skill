@@ -1,10 +1,12 @@
 #!/usr/bin/env bash
 # selftest-research-budget.sh — 主进程调研预算四层门行为回归（2026-12-05 task-research-budget-gate-20261205 S7）
 #
-# What: 18 条行为断言——TH01-05/TH06（L0 hook 阻断、白名单、子代理、豁免、Read 阈、非调研工具）
+# What: 23 条行为断言——TH01-05/TH06（L0 hook 阻断、白名单、子代理、豁免、Read 阈、非调研工具）
 #       + TC01-10（计划门 B1、findings 豁免理由、登记对账 B2、事后审计、判例回放、边界）
 #       + TC06b（receipt B3 与 plan 同口径的豁免理由校验：空壳/exempt/补理由三态）
-#       + attest-plan.sh --help 中 --skip-research-budget 逃生口静态断言（不跑完整 attest）。
+#       + attest-plan.sh --help 中 --skip-research-budget 逃生口静态断言（不跑完整 attest）
+#       + [cr-fix 2026-12-05] RB-19..23：审查报告 2 BLOCKER + 3 MAJOR 回归（hook Read 全链、
+#         空 exempt 三道门、marker 行级锚定、receipt 档位、缓存键档位分量）。
 # Why:  Rule 130 双阈值与豁免登记此前零机器门；用 fixture 回放判据，防「门在但判据静默失效」
 #       （判例锚 sess_2dddfbb0：主进程连续 scan 把 6.4MB 直灌大模型档）。
 # 体例: 照 selftest-research-footing.sh:20-29（ok/bad 助手 + WORK mktemp -d + trap 清理）；
@@ -114,12 +116,14 @@ for _ in $(seq 1 3); do
   [ "$RC" -ne 0 ] && ALL0=0
 done
 SIDE="$H_PD/.research-budget-side"
+# [cr-fix 2026-12-05 BLOCKER-2] 双锚语义: .exempt 理由 + findings 行级登记必须同时存在
+printf '[research-budget:N/A] 单点查询:路径已知2文件单轮\n' > "$H_PD/findings.md"
 printf '单点查询:路径已知2文件单轮,理由充分登记\n' > "$SIDE/$(norm_sid "$H_SID").exempt"
 OUT="$(hook Grep)"; RC=$?
 SCAN="$(jq -r '.scan // 0' "$SIDE/$(norm_sid "$H_SID").json" 2>/dev/null)"
 if [ "$ALL0" -eq 1 ] && [ "$RC" -eq 0 ] && printf '%s' "$OUT" | grep -qF 'exempted' \
    && [ "$SCAN" = 4 ]; then
-  ok 04 '豁免标志第4次 rc=0 + exempted + 计数照记(scan=4)'
+  ok 04 '双锚齐备第4次 rc=0 + exempted + 计数照记(scan=4)'
 else
   bad 04 "rc=$RC scan=$SCAN out=$OUT"
 fi
@@ -161,8 +165,11 @@ printf -- '- **Research budget:** scan<=3 read<=10\n' >> "$W/task_plan.md"
 run_plan "$W/task_plan.md"
 if [ "$RC" -eq 0 ]; then ok 08 'plan 预算声明行 → rc=0'; else bad 08 "rc=$RC out=$OUT"; fi
 
-# RB-09 TC04: findings 同目录 fixture。有 marker+理由 → rc0；空壳 marker（无理由）→ rc1。
+# RB-09 TC04: findings 同目录 fixture。双锚齐备(marker+理由 AND .exempt+理由)→rc0；空壳 marker→rc1。
+# [cr-fix 2026-12-05 BLOCKER-2] 补 .exempt 理由锚，双锚语义变更后的存量用例对齐。
 W="$WORK/tc04"; mk_sunit_plan "$W/task_plan.md" '盘点既有实现' '主进程'
+mkdir -p "$W/.research-budget-side"
+printf '单点查询:路径已知3文件单轮,理由充分登记\n' > "$W/.research-budget-side/rb09.exempt"
 printf '[research-budget:N/A] 单点查询:路径已知3文件单轮\n' > "$W/findings.md"
 run_plan "$W/task_plan.md"; RC_REASON=$?; OUT_REASON="$OUT"
 printf '[research-budget:N/A]\n' > "$W/findings.md"
@@ -288,15 +295,16 @@ fi
 
 # ---------------------------------------------------------------- RB-18 / TC06b 续单 B3 理由校验
 # RB-18 TC06b: receipt B3 与 plan 同口径——超预算计数 + findings 空壳 marker→FAIL；
-#              有 .exempt（理由在地）或补 ≥10 字理由→放行。
+#              [cr-fix 2026-12-05 BLOCKER-2] 双锚 AND: .exempt 理由 + findings 行级理由齐备才放行。
 W="$WORK/tc06b"; mkdir -p "$W/.research-budget-side"
 B3_SID="$(norm_sid "$SID-b3")"
 printf '{"scan":5,"read":0}\n' > "$W/.research-budget-side/$B3_SID.json"
 printf '[research-budget:N/A]\n' > "$W/findings.md"
 run_receipt "$W"; RC_SHELL=$?; OUT_SHELL="$OUT"
 printf '单点查询:路径已知3文件单轮,理由充分登记\n' > "$W/.research-budget-side/$B3_SID.exempt"
+printf '[research-budget:N/A] 单点查询:路径已知3文件单轮\n' > "$W/findings.md"
 run_receipt "$W"; RC_EXEMPT=$?; OUT_EXEMPT="$OUT"
-rm -f "$W/.research-budget-side/$B3_SID.exempt"
+# 第三态=.exempt 理由保留 + findings 补理由（双锚齐备）→ 放行；空 exempt 负例见 RB-20。
 printf '[research-budget:N/A] 单点查询:路径已知3文件单轮\n' > "$W/findings.md"
 run_receipt "$W"; RC_REASON=$?; OUT_REASON="$OUT"
 if [ "$RC_SHELL" -eq 1 ] && printf '%s' "$OUT_SHELL" | grep -qF 'B3 豁免缺理由(≥10字)' \
@@ -305,6 +313,77 @@ if [ "$RC_SHELL" -eq 1 ] && printf '%s' "$OUT_SHELL" | grep -qF 'B3 豁免缺理
   ok 18 'receipt B3: 空壳 marker→rc1+缺理由；exempt→rc0；补理由→rc0'
 else
   bad 18 "shell_rc=$RC_SHELL exempt_rc=$RC_EXEMPT reason_rc=$RC_REASON out=$OUT_SHELL|$OUT_EXEMPT|$OUT_REASON"
+fi
+
+# ---------------------------------------------------------------- CR-fix 回归 RB-19..23
+# [cr-fix 2026-12-05] 审查报告 2 BLOCKER + 3 MAJOR 的针对性回归；每条独立 WORK 子目录。
+# RB-19 BLOCKER-1: hook 全链 Read plans 派生 MD → rc0（不得被 check-scope 写保护误伤）。
+W="$WORK/rb19"; mk_plan_dir "$W"
+H_ROOT="$W"; H_PD="$W/plans/task-fx"; H_SID="$SID"; H_MODE=enforce
+printf '# findings fixture\n' > "$H_PD/findings.md"
+OUT="$(cd "$W" && hook Read "{\"file_path\":\"$H_PD/findings.md\"}" 2>&1)"; RC=$?
+if [ "$RC" -eq 0 ] && ! printf '%s' "$OUT" | grep -qF '[scope] BLOCKED'; then
+  ok 19 'hook 全链 Read plans/<task>/findings.md → rc=0（无 scope 误拦）'
+else
+  bad 19 "rc=$RC out=$OUT"
+fi
+
+# RB-20 BLOCKER-2: 空 .exempt（0 字节）即使 findings 双锚之一齐备，三道门均不豁免。
+W="$WORK/rb20"; mkdir -p "$W/.research-budget-side"
+mk_sunit_plan "$W/task_plan.md" '盘点既有实现' '主进程'
+printf '[research-budget:N/A] 单点查询:路径已知3文件单轮\n' > "$W/findings.md"
+: > "$W/.research-budget-side/$(norm_sid "$SID").exempt"
+H_ROOT="$W"; H_PD="$W"; H_SID="$SID"; H_MODE=enforce
+ALL0=1
+for _ in $(seq 1 3); do OUT="$(hook Grep)"; [ $? -ne 0 ] && ALL0=0; done
+OUT_PT="$(hook Grep)"; RC_PT=$?
+run_plan "$W/task_plan.md"; RC_PLAN=$?; OUT_PLAN="$OUT"
+printf '{"scan":5,"read":0}\n' > "$W/.research-budget-side/$(norm_sid "$SID").json"
+run_receipt "$W"; RC_RCPT=$?; OUT_RCPT="$OUT"
+if [ "$ALL0" -eq 1 ] && [ "$RC_PT" -eq 2 ] && [ "$RC_PLAN" -eq 1 ] && [ "$RC_RCPT" -eq 1 ] \
+   && printf '%s' "$OUT_PLAN" | grep -qF 'B1 豁免双锚不全' \
+   && printf '%s' "$OUT_RCPT" | grep -qF 'B3 .exempt 豁免缺理由'; then
+  ok 20 '空 .exempt 三道门均不豁免: pretool rc2 / plan rc1 / receipt rc1'
+else
+  bad 20 "all0=$ALL0 pt=$RC_PT plan=$RC_PLAN rcpt=$RC_RCPT out=$OUT_PT|$OUT_PLAN|$OUT_RCPT"
+fi
+
+# RB-21 MAJOR-3: 空壳 marker + 下一行正文 / 正文偶含 marker 串 → 均不构成登记行。
+W="$WORK/rb21"; mk_sunit_plan "$W/task_plan.md" '盘点既有实现' '主进程'
+printf '[research-budget:N/A]\n这是下一行的正常正文内容描述超过十个字\n' > "$W/findings.md"
+run_plan "$W/task_plan.md"; RC_21A=$?; OUT_21A="$OUT"
+printf '正文里偶然提到 [research-budget:N/A] 但没有作为登记行,理由也有十个字以上\n' > "$W/findings.md"
+run_plan "$W/task_plan.md"; RC_21B=$?; OUT_21B="$OUT"
+if [ "$RC_21A" -eq 1 ] && [ "$RC_21B" -eq 1 ] \
+   && printf '%s' "$OUT_21A$OUT_21B" | grep -qF 'findings 豁免缺理由(≥10字)'; then
+  ok 21 'marker 行级锚定: 空壳+正文/正文偶含 marker → plan rc1'
+else
+  bad 21 "rc=$RC_21A/$RC_21B out=$OUT_21A|$OUT_21B"
+fi
+
+# RB-22 MAJOR-4: receipt off=SKIP rc0 / warn=FAIL 降级告警 rc0 / enforce=FAIL rc1。
+W="$WORK/rb22"; mkdir -p "$W/.research-budget-side"
+printf '{"scan":5,"read":0}\n' > "$W/.research-budget-side/s.json"
+OUT_OFF="$(TASK_PLANNER_RESEARCH_BUDGET_ENFORCE=off bash "$GATE" receipt "$W" 2>&1)"; RC_OFF=$?
+OUT_WARN="$(TASK_PLANNER_RESEARCH_BUDGET_ENFORCE=warn bash "$GATE" receipt "$W" 2>&1)"; RC_WARN=$?
+OUT_ENF="$(TASK_PLANNER_RESEARCH_BUDGET_ENFORCE=enforce bash "$GATE" receipt "$W" 2>&1)"; RC_ENF=$?
+if [ "$RC_OFF" -eq 0 ] && printf '%s' "$OUT_OFF" | grep -qF '[research-budget] SKIP: off 档全程放行' \
+   && [ "$RC_WARN" -eq 0 ] && printf '%s' "$OUT_WARN" | grep -qF 'warn 档 B2/B3 FAIL 降级告警' \
+   && printf '%s' "$OUT_WARN" | grep -qF 'B3 超预算未豁免' \
+   && [ "$RC_ENF" -eq 1 ]; then
+  ok 22 'receipt 档位: off=SKIP rc0 / warn=告警 rc0 / enforce=rc1'
+else
+  bad 22 "off=$RC_OFF warn=$RC_WARN enforce=$RC_ENF out=$OUT_OFF|$OUT_WARN|$OUT_ENF"
+fi
+
+# RB-23 MAJOR-5: attest 缓存键第 13 分量含档位 env（档位变→键变→重跑 B1）。
+# 静态断言 cksum 行本身（完整 attest 双锁会写计划 attestation，本 selftest 不触碰计划锁）。
+CK_LINE="$(grep -n '_attest_cksum=' "$ATTEST" | tail -n 1)"
+if printf '%s' "$CK_LINE" | grep -qF '${skip_research_budget:-}|${TASK_PLANNER_RESEARCH_BUDGET_ENFORCE:-}' \
+   && printf '%s' "$CK_LINE" | grep -qF 'sha256sum'; then
+  ok 23 'attest 缓存键含 TASK_PLANNER_RESEARCH_BUDGET_ENFORCE 分量'
+else
+  bad 23 "cksum_line=$CK_LINE"
 fi
 
 printf 'PASS=%s FAIL=%s\n' "$PASS" "$FAIL"

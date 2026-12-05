@@ -16,6 +16,8 @@
 # 环境: TASK_PLANNER_RESEARCH_BUDGET_ENFORCE=enforce|warn|off（默认 enforce；off 全程放行）
 #       TASK_PLANNER_PLAN_DIR=<dir>（显式计划目录；未设则从 cwd 向上找 plans/task-*/task_plan.md）
 #       档位: enforce=阻断(2) / warn=同等输出但放行(0) / off=静默放行(0)
+#       [cr-fix 2026-12-05 MAJOR-4] 三子命令同档位口径：receipt 原漏读档位, 现 off=SKIP rc0 /
+#       warn=FAIL 降级告警 rc0 / enforce=FAIL rc1，与 pretool/plan 对齐。
 # 状态: <plan-dir>/.research-budget-side/<sid>.json  {"scan":N,"read":N}（jq 同目录 tmp + mv 原子替换）
 #       无活跃计划 → /tmp/task-planner-research-budget-<sid>.json；豁免标志=<状态目录>/<sid>.exempt
 # 依赖: bash + jq；pretool 缺 jq fail-open(0)；plan 不依赖 jq；receipt 缺 jq 时 B2 跳过 / B3 降级 grep 解析
@@ -177,7 +179,10 @@ cmd_pretool() {
         printf '[research-budget] 计数更新失败: %s，fail-open(exit 0)\n' "$RB_STATE_FILE" >&2
         return 0
     fi
-    if [ -f "$RB_SIDE_DIR/$sid.exempt" ]; then
+    # [cr-fix 2026-12-05 BLOCKER-2] 原判据 `[ -f .exempt ]` 空文件即放行;
+    # 改为 exemption_valid(sid): .exempt 理由 ≥10 字 AND findings 行级登记, 双锚缺一不放行。
+    local _rb_pd; _rb_pd="$(plan_dir_from_side "$RB_SIDE_DIR")"
+    if [ -n "$_rb_pd" ] && exemption_valid "$_rb_pd" "$sid"; then
         printf '[research-budget] exempted\n'   # 豁免放行但计数照记（对账 B3 仍可见）
         return 0
     fi
@@ -219,30 +224,53 @@ dump_sunits() {
 }
 
 # [2026-12-05 主进程授权补修（task-research-budget-gate-20261205 S7）] findings 豁免理由校验：
-# What: marker `[research-budget:N/A]` 同行剩余文本或紧邻下一行须含 ≥10 个非空白字符。
+# [cr-fix 2026-12-05 MAJOR-3] 现象: 空壳 marker 后紧跟 ≥10 字普通正文被当作理由, B1 rc=0。
+#   根因: 旧实现 pending 分支只数紧邻下一行的非空白字符数, 不校验该行是否为登记行。
+#   修法: 行级锚定——marker 必须在行首(允许 -/* 列表符与 ** 粗体包裹), 理由必须与 marker 同行且
+#   去空白 ≥10 字符; 普通正文偶含 marker 串不算登记(对齐 analysis-delegation.md §10.3 格式)。
 # Why:  原判定只 grep marker，空壳 marker 也放行 = 假豁免，违背 Rule 130.3 /
 #       analysis-delegation.md §10.3 的「豁免须登记理由」条款；改为机器判据。
 #       字符数用 bash ${#s}（本仓 UTF-8 locale 下按字符计），避免按字节把短中文理由误判达标。
 findings_exemption_valid() {
-    local f="$1" line reason compact has_marker=0 ok=0 pending=0
+    local f="$1" line reason compact has_marker=0 ok=0
     while IFS= read -r line || [[ -n "$line" ]]; do
-        if [ "$pending" -eq 1 ]; then
-            compact="${line//[[:space:]]/}"
-            [ "${#compact}" -ge 10 ] && ok=1
-            pending=0
-        fi
-        if [[ "$line" == *"[research-budget:N/A]"* ]]; then
-            has_marker=1
+        case "$line" in
+            *"[research-budget:N/A]"*) has_marker=1 ;;
+        esac
+        # 行级锚定: 仅「行首(可带列表符/粗体) + marker + 同行理由」为合法登记行
+        if [[ "$line" =~ ^[[:space:]]*([\-\*][[:space:]]+)?(\*\*)?\[research-budget:N/A\] ]]; then
             reason="${line#*\[research-budget:N/A\]}"
             compact="${reason//[[:space:]]/}"
-            if [ "${#compact}" -ge 10 ]; then
-                ok=1; pending=0
-            else
-                pending=1
-            fi
+            if [ "${#compact}" -ge 10 ]; then ok=1; fi
         fi
     done < "$f"
     [ "$has_marker" -eq 1 ] && [ "$ok" -eq 1 ]
+}
+
+# [cr-fix 2026-12-05 BLOCKER-2] Rule 130.3 双锚统一判定:
+# 现象: 三道门把 .exempt 只按「文件存在」判定, 空文件即可豁免, OR 语义架空双锚。
+# 根因: pretool/plan/receipt 各自实现, 既未校验理由长度也未校验 findings 登记。
+# 修法: 抽取统一校验——①.exempt 去空白 ≥10 字符 ②findings 行级登记有效, 两者 AND; 三处共用。
+exempt_reason_valid() {
+    local f="$1" compact
+    [ -f "$f" ] || return 1
+    compact="$(tr -d '[:space:]' < "$f" 2>/dev/null)" || return 1
+    [ "${#compact}" -ge 10 ]
+}
+
+exemption_valid() {
+    local pd="$1" sid="$2" findings="$1/findings.md"
+    exempt_reason_valid "$pd/.research-budget-side/$sid.exempt" || return 1
+    [ -f "$findings" ] || return 1
+    findings_exemption_valid "$findings"
+}
+
+plan_dir_from_side() {
+    local side="$1"
+    case "$side" in
+        */.research-budget-side) printf '%s' "${side%/.research-budget-side}" ;;
+        *) printf '' ;;   # /tmp 兜底无计划目录 → 无 findings 可配对, 拒绝豁免(fail-closed)
+    esac
 }
 
 cmd_plan() {
@@ -254,17 +282,31 @@ cmd_plan() {
     fi
     local pd; pd="$(cd "$(dirname "$pf")" && pwd)"
     local bad=0
-    # 三豁免：①计划预算声明行 ②findings N/A 登记(须带理由) ③side 目录任一 .exempt（单点查询留痕）
+    # 豁免：①计划预算声明行 ②Rule 130.3 双锚=findings N/A 登记(行级理由≥10字) AND side .exempt(理由≥10字)
+    # [cr-fix 2026-12-05 BLOCKER-2] 原两通道各自 return 0 = OR; 现合并为 AND, 缺任一锚即不豁免。
     if grep -qE '^[[:space:]]*-[[:space:]]+\*\*Research budget:\*\*' "$pf"; then return 0; fi
+    local findings_ok=0
     if [ -f "$pd/findings.md" ] && grep -qF '[research-budget:N/A]' "$pd/findings.md"; then
-        if findings_exemption_valid "$pd/findings.md"; then return 0; fi
-        printf '[research-budget] ✗ B1 findings 豁免缺理由(≥10字): %s\n' "$pd/findings.md"
-        bad=1
+        if findings_exemption_valid "$pd/findings.md"; then
+            findings_ok=1
+        else
+            printf '[research-budget] ✗ B1 findings 豁免缺理由(≥10字): %s\n' "$pd/findings.md"
+            bad=1
+        fi
     fi
     shopt -s nullglob
     local exempts=("$pd"/.research-budget-side/*.exempt)
     shopt -u nullglob
-    if [ "${#exempts[@]}" -gt 0 ]; then return 0; fi
+    if [ "$findings_ok" -eq 1 ]; then
+        local e esid exempt_ok=0
+        for e in "${exempts[@]}"; do
+            esid="${e##*/}"; esid="${esid%.exempt}"
+            if exemption_valid "$pd" "$esid"; then exempt_ok=1; break; fi
+        done
+        if [ "$exempt_ok" -eq 1 ]; then return 0; fi
+        printf '[research-budget] ✗ B1 豁免双锚不全: findings 已登记但 .exempt 缺理由(≥10字)\n'
+        bad=1
+    fi
 
     local rows; rows="$(dump_sunits "$pf")"
     # legacy / 无 S-unit 表 → 跳过表判据，但 findings 空壳违规仍由末尾 bad 出口拒绝
@@ -311,6 +353,15 @@ check_b2_entry() {
 }
 
 cmd_receipt() {
+    # [cr-fix 2026-12-05 MAJOR-4] 现象: 头部契约声明 off 全程放行, 但 receipt 无 get_mode, off 档 B3 仍 rc1;
+    #   warn 档同样 rc1, 与 pretool/plan 的 warn→rc0 口径三套并存。
+    # 根因: cmd_receipt 从未读取档位 env。
+    # 修法: off 入口短路(SKIP 一行, rc0); enforce 维持 rc1; warn 在末尾把 FAIL 降级为告警且 rc0。
+    local mode; mode="$(get_mode)"
+    if [ "$mode" = off ]; then
+        printf '[research-budget] SKIP: off 档全程放行（B2/B3 不判定）\n'
+        return 0
+    fi
     local pd="${1:-}"
     if [ -z "$pd" ] || [ ! -d "$pd" ]; then
         printf '[research-budget] B2/B3 plan-dir 不可读: %s\n' "$pd" >&2
@@ -319,9 +370,10 @@ cmd_receipt() {
     pd="$(cd "$pd" && pwd)"
     local bad=0 has_jq=0 jf="$pd/analysis-delegation.json" ref executor
     # [2026-12-05 续单 task-research-budget-gate-20261205 S7] B3 豁免理由校验：
-    # What: 超预算计数存在时，findings 豁免须 marker + ≥10 字非空白理由；.exempt 仍单独放行。
-    # Why:  与 plan 子命令共用 findings_exemption_valid()，防 B3 绕过 Rule 130.3「豁免须登记理由」
-    #       形成两套口径；空壳 marker 须显式 FAIL 而非静默放行。
+    # What: 超预算计数存在时，findings 豁免须行级 marker + ≥10 字非空白理由；.exempt 须理由 ≥10 字。
+    # Why:  与 plan 子命令共用 findings_exemption_valid()/exemption_valid()，防 B3 绕过 Rule 130.3
+    #       「豁免须登记理由 + 双锚」形成两套口径；空壳 marker/空 .exempt 须显式 FAIL 而非静默放行。
+    # [cr-fix 2026-12-05 BLOCKER-2] 原 `.exempt 存在 OR findings 有效` 已改为双锚 AND（详见 exemption_valid）。
     local findings="$pd/findings.md" has_na=0 valid_na=0
     if command -v jq >/dev/null 2>&1; then has_jq=1; fi
     if [ -f "$findings" ] && grep -qF '[research-budget:N/A]' "$findings"; then
@@ -367,17 +419,29 @@ cmd_receipt() {
         if [[ ! "$scan" =~ ^[0-9]+$ ]]; then scan=0; fi
         if [[ ! "$readc" =~ ^[0-9]+$ ]]; then readc=0; fi
         if [ "$scan" -gt "$SCAN_LIMIT" ] || [ "$readc" -gt "$READ_LIMIT" ]; then
-            if [ -f "${f%.json}.exempt" ]; then continue; fi
-            if [ "$has_na" -eq 1 ] && [ "$valid_na" -eq 1 ]; then continue; fi
+            local esid="${f##*/}"; esid="${esid%.json}"
+            local ef="${f%.json}.exempt"
+            # [cr-fix 2026-12-05 BLOCKER-2] 双锚 AND: .exempt 理由 + findings 行级登记缺一即 FAIL。
+            if exemption_valid "$pd" "$esid"; then continue; fi
             if [ "$has_na" -eq 1 ] && [ "$valid_na" -eq 0 ]; then
                 printf '[research-budget] ✗ B3 豁免缺理由(≥10字): %s\n' "$findings" >&2
+            fi
+            if [ -f "$ef" ] && ! exempt_reason_valid "$ef"; then
+                printf '[research-budget] ✗ B3 .exempt 豁免缺理由(≥10字): %s\n' "$ef" >&2
             fi
             printf '[research-budget] ✗ B3 超预算未豁免: %s (scan=%s/%s read=%s/%s)\n' "${f##*/}" "$scan" "$SCAN_LIMIT" "$readc" "$READ_LIMIT" >&2
             bad=1
         fi
     done
     shopt -u nullglob
-    if [ "$bad" -ne 0 ]; then return 1; fi
+    if [ "$bad" -ne 0 ]; then
+        # [cr-fix 2026-12-05 MAJOR-4] warn=FAIL 降级告警 rc0；enforce 维持 rc1。
+        if [ "$mode" = warn ]; then
+            printf '[research-budget] WARN: warn 档 B2/B3 FAIL 降级告警（rc=0，未阻断终验）\n' >&2
+            return 0
+        fi
+        return 1
+    fi
     printf '[research-budget] receipt OK\n'
     return 0
 }

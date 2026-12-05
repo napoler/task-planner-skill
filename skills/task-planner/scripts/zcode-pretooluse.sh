@@ -67,7 +67,15 @@ done
 case "$tool" in
   Grep|Glob|WebSearch|WebFetch|Read)
     printf '%s' "$input" | TASK_PLANNER_SID="$sid_scope" bash "$SKILL_ROOT/check-research-budget.sh" pretool
-    [ $? -eq 2 ] && exit 2 ;;
+    _rb_rc=$?
+    [ "$_rb_rc" -eq 2 ] && exit 2
+    # [cr-fix 2026-12-05 BLOCKER-1] 现象: matcher 纳入 Read 后, 只读 Read plans/<task>/findings.md
+    #   全链 rc=2(被 check-scope.sh 节②「派生 MD 禁止直接写入」误拦, 审查/验证基本工作流中断)。
+    # 根因: 只读工具走完 research 门后继续进入 write-only 的 check-scope/worktree/delegation 链,
+    #   check-scope 的写保护段不区分 TOOL=Read。
+    # 修法: 只读调研工具在 research 门(计数+阻断)之后显式 exit 0, 不进任何写门链;
+    #   research 门 rc=2 仍在上方原样透传, 判据与阈值零变化。
+    exit 0 ;;
 esac
 
 # [2026-12-03 task-gate-systemic-fix S9] Bash 非写入命令零 git 快路径
