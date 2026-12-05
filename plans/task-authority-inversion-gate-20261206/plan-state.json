@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T17:46:04Z",
-  "updated_at": "2026-12-05T18:34:33Z",
+  "updated_at": "2026-12-05T18:35:36Z",
   "requirements": [
     {
       "id": "R1",
@@ -226,7 +226,7 @@
     {
       "id": "P4",
       "name": "登记与部署实测",
-      "status": "pending",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -559,7 +559,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "终验VC全部通过",
-      "checked": false,
+      "checked": true,
       "note": "全部VC pass",
       "tags": [
         "builtin",
@@ -572,7 +572,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -598,7 +598,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "口径对齐",
-      "checked": false,
+      "checked": true,
       "note": "[align-final:PASS]",
       "tags": [
         "builtin",
@@ -611,7 +611,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "垃圾清理（仅Skill说明MD旁注）",
-      "checked": false,
+      "checked": true,
       "note": "[cleanup-final:PASS];代码注释不清理",
       "tags": [
         "builtin",
@@ -650,7 +650,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "规范基线终验",
-      "checked": false,
+      "checked": true,
       "note": ".spec-final.json PASS",
       "tags": [
         "builtin",
@@ -660,7 +660,7 @@
     }
   ],
   "template_type": "rule-clause-cascade",
-  "next_step": "▶ 现在做（未执行不得结束回合）：启动 P4；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P4",
+  "next_step": "▶ 现在做（未执行不得结束回合）：启动 P5；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P5",
   "resources": [
     {
       "id": "RES-1",
@@ -806,7 +806,7 @@
       "verify": "verify.sh N pass/0 fail",
       "duration": "10min",
       "granularity": "0f/20l/10min",
-      "status": "pending",
+      "status": "done",
       "parallel": "",
       "escort_skills": []
     },

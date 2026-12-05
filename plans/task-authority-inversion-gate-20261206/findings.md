@@ -2,7 +2,7 @@
 # Findings: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:34:33Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:35:36Z
 
 ## Requirements
 - 用户铆钉指令必须被机械保护：禁止执行体以派生载体「真源声明」取代用户显式铆钉要求；静默取代=投毒级倒退必须围堵（uslog #1 逐字锚）

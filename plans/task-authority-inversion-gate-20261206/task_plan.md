@@ -2,7 +2,7 @@
 # Task Plan: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:34:33Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T18:35:36Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：启动 P4；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P4
+> ▶ 现在做（未执行不得结束回合）：启动 P5；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P5
 
 
 ## 🎯 用户需求原文
@@ -49,14 +49,14 @@ schema_version: 1
 ### 收尾期（outcome 前）
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
-| B3 | 终验VC全部通过 | [ ] | 全部VC pass |
-| B4 | 收尾回读对账 | [ ] | 全量回读专档#1→最新 |
+| B3 | 终验VC全部通过 | [x] | 全部VC pass |
+| B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
-| B17 | 口径对齐 | [ ] | [align-final:PASS] |
-| B18 | 垃圾清理（仅Skill说明MD旁注） | [ ] | [cleanup-final:PASS];代码注释不清理 |
+| B17 | 口径对齐 | [x] | [align-final:PASS] |
+| B18 | 垃圾清理（仅Skill说明MD旁注） | [x] | [cleanup-final:PASS];代码注释不清理 |
 | B5 | Todo/索引终态 | [ ] | INDEX列出本计划 |
 | B16 | 合并回主分支+回归核验 | [ ] | merge --no-ff+worktree清理+回归不增FAIL |
-| B19F | 规范基线终验 | [ ] | .spec-final.json PASS |
+| B19F | 规范基线终验 | [x] | .spec-final.json PASS |
 | A1 | 分析/调研/提案委派登记或N/A | [ ] | 须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算 |
 
 ## Requirements（用户需求）
@@ -91,7 +91,7 @@ schema_version: 1
 | P1 | complete |  |  | 计划锁定 |  |  |
 | P2 | complete |  |  | 机制实现（条款/门/selftest/接线） | 2026-12-05T18:11:46Z |  |
 | P3 | complete |  |  | 验证与判例回放 |  |  |
-| P4 | pending |  |  | 登记与部署实测 |  |  |
+| P4 | complete |  |  | 登记与部署实测 |  |  |
 | P5 | pending |  |  | 合并收尾 |  |  |
 
 ## R→VC 映射
@@ -241,14 +241,14 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 | S8 | [P3] 全量相关 selftest+lean-refine+check-complete（输入=S2-S5 产物；run-selftests authority 子集+精简报告） | executor | plans/task-authority-inversion-gate-20261206/lean-refine-report.md | 0 fail | 15min | 0f/60l/15min | 无 | - | done |
 
 ### Phase 4: 登记与部署实测
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** main、executor
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S6 | [P4] authority 登记 auth-forbidden（输入=uslog #1 逐字引文+用户授权；authorityctl fail-closed 通道） | main | authority/auth-forbidden.jsonl | authorityctl check rc=0 | 10min | 0f/20l/10min | 无 | - | done |
-| S9 | [P4] 部署位形态实测 install+verify（输入=S2-S5 产物；install.sh 部署后 verify.sh 对账） | executor | skills/task-planner/lib/verify.sh | verify.sh N pass/0 fail | 10min | 0f/20l/10min | 无 | - | pending |
+| S9 | [P4] 部署位形态实测 install+verify（输入=S2-S5 产物；install.sh 部署后 verify.sh 对账） | executor | skills/task-planner/lib/verify.sh | verify.sh N pass/0 fail | 10min | 0f/20l/10min | 无 | - | done |
 
 ### Phase 5: 合并收尾
 - **Status:** pending
@@ -306,7 +306,7 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 | availability | authorityctl | python3 skills/authority-ledger/scripts/authorityctl.py check --root . | rc=0;ts=2026-12-05T18:23:15Z;scope=session;out_sha=b8b2a672f393879c;out_lines=1;hash_algo=sha256;note=D2 权威登记可用性探针（80.10/80.13 通道自洽） | REACHABLE |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：启动 P4；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P4
+▶ 现在做（未执行不得结束回合）：启动 P5；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206 --id P5
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
