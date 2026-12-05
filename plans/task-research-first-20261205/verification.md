@@ -2,7 +2,7 @@
 # Verification: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:59:07Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T02:17:24Z
 
 ## Goal (1 sentence)
 - 门层：F4 第三出口 PASS(in-repo-sufficient) + F7 wheel-check enforce 落地并接线 gate-schedule
@@ -15,13 +15,13 @@
 ## Verification Contract（VC 状态与判据）
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
-| VC-1 | pending | F4 内仓声明 fixture → PASS(in-repo-sufficient) rc=0；同 fixture 去 decisions 声明 → FAIL F4 rc=1 | bash skills/task-planner/scripts/selftest-research-footing-130.sh（含 T-F4 正/负例断言） |  |  |
-| VC-2 | pending | F7：有 wheel-check 条目 PASS；工程面无 wheel-check FAIL rc=1；legacy(created_at<上线日) SKIP；网络不可用等价（本地锚+参考声明）PASS | bash skills/task-planner/scripts/selftest-research-footing-130.sh（T-F7 断言组） |  |  |
-| VC-3 | pending | 36 JSON + 31 MD 模板两块在位且区块含规格/工具/skill 执行载体标注，守卫零缺失 | bash skills/task-planner/scripts/scan-template-spec.sh（新增检查项 rc=0 零缺失） |  |  |
-| VC-4 | pending | kit spec_version=2 对账：SKILL.md 头部/principle-template-registry/lineage 头三处一致 | grep spec_version=2 三处锚 + selftest 模板守卫断言 |  |  |
+| VC-1 | pass | F4 内仓声明 fixture → PASS(in-repo-sufficient) rc=0；同 fixture 去 decisions 声明 → FAIL F4 rc=1 | bash skills/task-planner/scripts/selftest-research-footing-130.sh（含 T-F4 正/负例断言） |  |  |
+| VC-2 | pass | F7：有 wheel-check 条目 PASS；工程面无 wheel-check FAIL rc=1；legacy(created_at<上线日) SKIP；网络不可用等价（本地锚+参考声明）PASS | bash skills/task-planner/scripts/selftest-research-footing-130.sh（T-F7 断言组） |  |  |
+| VC-3 | pass | 36 JSON + 31 MD 模板两块在位且区块含规格/工具/skill 执行载体标注，守卫零缺失 | bash skills/task-planner/scripts/scan-template-spec.sh（新增检查项 rc=0 零缺失） |  |  |
+| VC-4 | pass | kit spec_version=2 对账：SKILL.md 头部/principle-template-registry/lineage 头三处一致 | grep spec_version=2 三处锚 + selftest 模板守卫断言 |  |  |
 | VC-5 | pending | 相关 selftest 全绿 + 全量回归与动工前基线对比零新增 FAIL | bash skills/task-planner/scripts/run-selftests.sh --fresh；对比基线 FAIL 集 |  |  |
-| VC-6 | pending | 部署闭环：语法检查过 + install.sh + verify.sh N pass/0 fail + 部署位与源码逐位对账 | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  |  |
-| VC-7 | pending | 示例实物 examples/research-first/review.md 在位：含 C1-Cn 审查命令+至少 1 负控制+实测输出 | bash examples/research-first/review.md 中 C 命令逐条复跑 |  |  |
+| VC-6 | pass | 部署闭环：语法检查过 + install.sh + verify.sh N pass/0 fail + 部署位与源码逐位对账 | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  |  |
+| VC-7 | pass | 示例实物 examples/research-first/review.md 在位：含 C1-Cn 审查命令+至少 1 负控制+实测输出 | bash examples/research-first/review.md 中 C 命令逐条复跑 |  |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 

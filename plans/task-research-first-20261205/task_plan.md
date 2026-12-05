@@ -2,7 +2,7 @@
 # Task Plan: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:59:07Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T02:17:24Z
 template_type: mini-lite
 template_ref: skills/task-planner/templates/json/mini-lite.template.json
 plan_tier: standard
@@ -65,11 +65,11 @@ schema_version: 1
 ## Goals（目标单元）
 | id | text | evidence | tags |
 |---|---|---|---|
-| G1 | 门层：F4 第三出口 PASS(in-repo-sufficient) + F7 wheel-check enforce 落地并接线 gate-schedule | check-research-footing.sh fixture 实跑 |  |
-| G2 | 规则层：Rule 130 调研先行与来源等价落地 + 索引/计数联动 + Rule 97.9 F4 出口描述更新 | critical-rules 文件 grep 锚 |  |
-| G3 | 模板层：36 JSON + 31 MD 注入本地/网络调研两块（区块含规格/工具/skill 执行载体标注）+ kit spec_version=2 + Rule 34.2 三点登记 | scan-template-spec 守卫零缺失 |  |
-| G4 | kit 生成规范固化「区块须标注执行载体三要素」+ plan-writer 契约补两块必填 | SKILL.md/references 锚 |  |
-| G5 | 验证与交付：selftest 全绿+全量回归零新增 FAIL + 示例实物 + 部署 verify 对账 | run-selftests/verify.sh 输出 |  |
+| G1 | 门层：F4 第三出口 PASS(in-repo-sufficient) + F7 wheel-check enforce 落地并接线 gate-schedule | T1-T6 门行为测试全过+gate-schedule 30/30+整门回归 enforce 实证 |  |
+| G2 | 规则层：Rule 130 调研先行与来源等价落地 + 索引/计数联动 + Rule 97.9 F4 出口描述更新 | Rule 130 part05/索引卷/SKILL.md 计数/97.9 描述四处落地+rule-reserve landed |  |
+| G3 | 模板层：36 JSON + 31 MD 注入本地/网络调研两块（区块含规格/工具/skill 执行载体标注）+ kit spec_version=2 + Rule 34.2 三点登记 | 33 JSON+31 MD 注入+守卫负例 fail=1→恢复 PASS+kit spec_version=2 三处对账+registry/mapping/plan-writer 登记 |  |
+| G4 | kit 生成规范固化「区块须标注执行载体三要素」+ plan-writer 契约补两块必填 | kit SKILL.md 生成规范+mapping §7.2+plan-writer 调研两块契约行（修复过一次误插） |  |
+| G5 | 验证与交付：selftest 全绿+全量回归零新增 FAIL + 示例实物 + 部署 verify 对账 | verify 41/0+示例 C1-C13 实测+73 断言 selftest+VC-1..4/6/7 pass（VC-5 待全量回归） |  |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
@@ -88,7 +88,7 @@ schema_version: 1
 | Phase 3 | complete |  |  | 模板层：36 JSON+31 MD 两块注入+kit spec_version=2+Rule 34.2 登记 | 2026-12-05T01:33:49Z |  |
 | Phase 4 | complete |  |  | kit 生成规范+plan-writer 契约 |  |  |
 | Phase 5 | complete |  |  | selftest+registry+守卫检查项 | 2026-12-05T01:45:41Z |  |
-| Phase 6 | pending |  |  | 示例实物+部署+verify+全量回归 |  |  |
+| Phase 6 | in_progress |  |  | 示例实物+部署+verify+全量回归 | 2026-12-05T01:59:22Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -153,8 +153,8 @@ schema_version: 1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase Phase 6: 示例实物+部署+verify+全量回归
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T01:59:22Z
 - **Executor:** -
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
@@ -162,6 +162,9 @@ schema_version: 1
 | enabled | include | exclude | declared_by | updated_at |
 |---|---|---|---|---|
 | true | skills/task-planner/scripts/check-research-footing.sh, skills/task-planner/config/gate-schedule.tsv, skills/task-planner/scripts/selftest-research-footing-130.sh, skills/task-planner/scripts/selftest-registry.tsv, skills/task-planner/references/critical-rules*.md, skills/task-planner/SKILL.md, skills/task-discipline/references/critical-rules-discipline-part10.md, skills/task-planner/templates/**, skills/plan-template-kit/**, skills/task-planner/companion/agents/plan-writer.md, skills/task-planner/scripts/scan-template-spec.sh, examples/research-first/**, plans/task-research-first-20261205/** |  | plan+user | 2026-12-05T01:26:03Z |
+
+## Current Phase
+Phase Phase 6
 
 ## Next Step
 ▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /home/terry/.zcode/worktrees/2baa/task-planner-skill/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /home/terry/.zcode/worktrees/2baa/task-planner-skill/plans/task-research-first-20261205

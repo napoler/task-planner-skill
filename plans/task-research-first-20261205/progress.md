@@ -2,7 +2,7 @@
 # Progress: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:59:07Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T02:17:24Z
 
 ## Phase 状态
 | id | status | tags |
@@ -12,14 +12,14 @@
 | Phase 3 | complete |  |
 | Phase 4 | complete |  |
 | Phase 5 | complete |  |
-| Phase 6 | pending |  |
+| Phase 6 | in_progress |  |
 
 ## Goals（证据锚）
-- [goal:G1] check-research-footing.sh fixture 实跑
-- [goal:G2] critical-rules 文件 grep 锚
-- [goal:G3] scan-template-spec 守卫零缺失
-- [goal:G4] SKILL.md/references 锚
-- [goal:G5] run-selftests/verify.sh 输出
+- [goal:G1] T1-T6 门行为测试全过+gate-schedule 30/30+整门回归 enforce 实证
+- [goal:G2] Rule 130 part05/索引卷/SKILL.md 计数/97.9 描述四处落地+rule-reserve landed
+- [goal:G3] 33 JSON+31 MD 注入+守卫负例 fail=1→恢复 PASS+kit spec_version=2 三处对账+registry/mapping/plan-writer 登记
+- [goal:G4] kit SKILL.md 生成规范+mapping §7.2+plan-writer 调研两块契约行（修复过一次误插）
+- [goal:G5] verify 41/0+示例 C1-C13 实测+73 断言 selftest+VC-1..4/6/7 pass（VC-5 待全量回归）
 
 ## 审计轮次
 | round | verdict | by | C | I | W | at | tags |
@@ -92,8 +92,8 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase Phase 6: 示例实物+部署+verify+全量回归
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T01:59:22Z
 - Actions taken:
   - （本任务暂无动作记录）
 - Files created/modified:

@@ -85,3 +85,9 @@
 - **索引**：改名后 `bash scripts/kb-rebuild-index.sh` 重建 INDEX.md（勿手改）
 - **条目规范**：见 knowledge/README.md 与 knowledge/entry-template.md（主题级合成、Rule 71 无源不写、sources 仓相对路径）
 
+
+## §6 执行期新增知识（Rule 62.4 增量，2026-12-05）
+- 调研门 F1-F7 判据族已成型：F4 第三出口=[in-repo-sufficient] 声明+内仓锚双闸；F7=wheel-check（[wheel-check]+decision+锚；网络不可用等价=内仓锚+参考声明/UNREACHABLE probe）
+- 全模板两块（本地/网络调研）区块形态：note 三要素标注（**规格**/**执行体**/产出落点+轮子检查+不可用兜底）+ na 行例外
+- kit spec_version=2 生成规范：新模板必须含两块+三要素；守卫 check-template-principles enforce token 四条
+- 判例：ISSUE-F4-INREPO 活体回放（task-gate-systemic-fix-20261203 收口 FAIL 0/4<50% → 本次出口修复）

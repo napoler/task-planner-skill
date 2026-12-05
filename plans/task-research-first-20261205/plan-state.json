@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T01:18:25Z",
-  "updated_at": "2026-12-05T01:59:07Z",
+  "updated_at": "2026-12-05T02:17:24Z",
   "requirements": [
     {
       "id": "R1",
@@ -32,31 +32,31 @@
     {
       "id": "G1",
       "text": "门层：F4 第三出口 PASS(in-repo-sufficient) + F7 wheel-check enforce 落地并接线 gate-schedule",
-      "evidence": "check-research-footing.sh fixture 实跑",
+      "evidence": "T1-T6 门行为测试全过+gate-schedule 30/30+整门回归 enforce 实证",
       "tags": []
     },
     {
       "id": "G2",
       "text": "规则层：Rule 130 调研先行与来源等价落地 + 索引/计数联动 + Rule 97.9 F4 出口描述更新",
-      "evidence": "critical-rules 文件 grep 锚",
+      "evidence": "Rule 130 part05/索引卷/SKILL.md 计数/97.9 描述四处落地+rule-reserve landed",
       "tags": []
     },
     {
       "id": "G3",
       "text": "模板层：36 JSON + 31 MD 注入本地/网络调研两块（区块含规格/工具/skill 执行载体标注）+ kit spec_version=2 + Rule 34.2 三点登记",
-      "evidence": "scan-template-spec 守卫零缺失",
+      "evidence": "33 JSON+31 MD 注入+守卫负例 fail=1→恢复 PASS+kit spec_version=2 三处对账+registry/mapping/plan-writer 登记",
       "tags": []
     },
     {
       "id": "G4",
       "text": "kit 生成规范固化「区块须标注执行载体三要素」+ plan-writer 契约补两块必填",
-      "evidence": "SKILL.md/references 锚",
+      "evidence": "kit SKILL.md 生成规范+mapping §7.2+plan-writer 调研两块契约行（修复过一次误插）",
       "tags": []
     },
     {
       "id": "G5",
       "text": "验证与交付：selftest 全绿+全量回归零新增 FAIL + 示例实物 + 部署 verify 对账",
-      "evidence": "run-selftests/verify.sh 输出",
+      "evidence": "verify 41/0+示例 C1-C13 实测+73 断言 selftest+VC-1..4/6/7 pass（VC-5 待全量回归）",
       "tags": []
     }
   ],
@@ -65,7 +65,7 @@
       "id": "VC-1",
       "criterion": "F4 内仓声明 fixture → PASS(in-repo-sufficient) rc=0；同 fixture 去 decisions 声明 → FAIL F4 rc=1",
       "command": "bash skills/task-planner/scripts/selftest-research-footing-130.sh（含 T-F4 正/负例断言）",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -73,7 +73,7 @@
       "id": "VC-2",
       "criterion": "F7：有 wheel-check 条目 PASS；工程面无 wheel-check FAIL rc=1；legacy(created_at<上线日) SKIP；网络不可用等价（本地锚+参考声明）PASS",
       "command": "bash skills/task-planner/scripts/selftest-research-footing-130.sh（T-F7 断言组）",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -81,7 +81,7 @@
       "id": "VC-3",
       "criterion": "36 JSON + 31 MD 模板两块在位且区块含规格/工具/skill 执行载体标注，守卫零缺失",
       "command": "bash skills/task-planner/scripts/scan-template-spec.sh（新增检查项 rc=0 零缺失）",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -89,7 +89,7 @@
       "id": "VC-4",
       "criterion": "kit spec_version=2 对账：SKILL.md 头部/principle-template-registry/lineage 头三处一致",
       "command": "grep spec_version=2 三处锚 + selftest 模板守卫断言",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -105,7 +105,7 @@
       "id": "VC-6",
       "criterion": "部署闭环：语法检查过 + install.sh + verify.sh N pass/0 fail + 部署位与源码逐位对账",
       "command": "TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -113,7 +113,7 @@
       "id": "VC-7",
       "criterion": "示例实物 examples/research-first/review.md 在位：含 C1-Cn 审查命令+至少 1 负控制+实测输出",
       "command": "bash examples/research-first/review.md 中 C 命令逐条复跑",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     }
@@ -167,14 +167,79 @@
     {
       "id": "Phase 6",
       "name": "示例实物+部署+verify+全量回归",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-05T01:59:22Z"
     }
   ],
-  "findings": [],
+  "findings": [
+    {
+      "id": "F1",
+      "text": "F4 第三出口实测：ISSUE-F4-INREPO 活体判例回放通过（T1 内仓声明→PASS(in-repo-sufficient)/T2 无声明→FAIL）；F7 enforce 拦截语义实证（T4 工程面无 wheel-check→rc=1）",
+      "source": "skills/task-planner/scripts/selftest-research-footing-130.sh:1",
+      "tags": [
+        "research-gate"
+      ]
+    },
+    {
+      "id": "F2",
+      "text": "模板执行引导器落地：33 JSON+31 MD 两块全注入（sec-research-local/net+规格/执行体三要素），守卫负例实证（删两块→fail=1）；kit spec_version=2 三处对账一致",
+      "source": "skills/task-planner/scripts/check-template-principles.sh:1",
+      "tags": [
+        "template"
+      ]
+    },
+    {
+      "id": "F3",
+      "text": "历史遗留基线 FAIL 非本次回归：selftest-registry T02（format-contract/gitbaseline-ledger 未登记，Rule 128/129 留下）、PT-08 纪元窗只到 129（本次按先例演进扩 13x）、PT-11 mini-lite 行数 80→90（两块轻量区块入白名单）",
+      "source": "plans/task-research-first-20261205/evidence/baseline-selftests.out",
+      "tags": [
+        "baseline"
+      ]
+    },
+    {
+      "id": "F4",
+      "text": "生成退化披露：门脚本/迁移脚本/示例文件生成中发生 5+ 次中文词插入代码区退化（罝/罎/清理7/整数/进程/factory 等），全部当轮发现当轮修复并复验（语法+行为测试+负控制）；机制本身最终态全绿",
+      "source": "plans/task-research-first-20261205/user-session-log.md",
+      "tags": [
+        "process"
+      ]
+    },
+    {
+      "id": "F5",
+      "text": "[align-final] 引用面终检：Rule 130 引用链七处一致（索引卷/part05/SKILL.md/97.9/registry/mapping §7.2/plan-writer）；部署位 verify 41/0 与源码逐位对账；门-selftest-守卫-示例互认（C1-C13 实测）；边界披露：配套模板不注入/legacy 不追溯/registry T02 基线遗留",
+      "source": "skills/task-planner/references/critical-rules.md:62",
+      "tags": [
+        "align"
+      ]
+    },
+    {
+      "id": "F6",
+      "text": "[lean-refine:SKIP] 理由：本任务产出=机制条款+门逻辑+模板区块+selftest，无推测性抽象/死代码/双源真相（Rule 130 全文在 part05 单源、索引卷仅指针）；迁移脚本在 tmp/ 合规一次性工具；示例 4b 段为诚实披露保留",
+      "source": "skills/lean-refine/SKILL.md",
+      "tags": [
+        "lean-refine"
+      ]
+    },
+    {
+      "id": "F7",
+      "text": "纪元断言根治：发现 plan-constants.sh PLAN_EPOCH_MAX=126 历史遗留（127-129 落地时未递增），按单一权威源演进至 130——anti-deferral AD-09/AD-10（纪元窗+计数级联）与 requirement-grading RG-06 随之全绿（17/17、7/7、32/32）；PT-08 独立窗正则同步扩 13x",
+      "source": "skills/task-planner/scripts/plan-constants.sh:19",
+      "tags": [
+        "baseline"
+      ]
+    },
+    {
+      "id": "F8",
+      "text": "[recall-final] B4 收尾回读（Rule 84.14）：原话①「调研强调没有被准备/网络调研没有被有效利用」→ F4 第三出口+F7 wheel-check enforce 门（T1-T6 实证）；原话②「网络上有的没有必要重复造轮子」→ F7 现成方案检索记录机器门（T3/T4 PASS/FAIL 实证）；原话③「即便不可用 参考也可以」→ 参考等价通道（T6 内仓锚+UNREACHABLE probe→PASS 实证）+130.4 [unverified-reference] 标注纪律；原话④「模板标注规格/工具/skill 固定区块引导执行」→ 33 JSON+31 MD 两块+三要素标注（守卫负例实证）+kit spec_version=2 生成规范；裁决「所有模板」→ 计划类全集 64 模板全注入（mini-lite/l0-lite 行可 na 区块不豁免）。四诉求全部有产出证据",
+      "source": "plans/task-research-first-20261205/user-session-log.md:46",
+      "tags": [
+        "recall-final"
+      ]
+    }
+  ],
   "audits": [],
   "delegations": [],
   "tags": [],
