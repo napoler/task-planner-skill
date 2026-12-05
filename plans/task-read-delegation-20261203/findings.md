@@ -2,7 +2,7 @@
 # Findings: task-read-delegation-20261203
 
 - task_id: `task-read-delegation-20261203`
-- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T22:03:50Z
+- 时间: created_at=2026-12-02T20:23:11Z / updated_at=2026-12-02T23:00:46Z
 
 ## Requirements
 - 用户原话：我发现当前项目存在问题 比如下面这个明明就是一个文件内容读取竟然连续拆分为多次
@@ -14,6 +14,8 @@
 |---|---|---|---|
 | F1 | 基线对照：主仓 master 全量 138 用例/134 PASS/4 FAIL；worktree 全量 139/135/4 FAIL（同集：evidence-anchor/git-commit/locked-decisions/template-json）→ 零新增 FAIL。新增的第 139 个用例=selftest-read-delegation.sh（21/21 PASS） | run-selftests.sh --fresh ×2 输出对照 |  |
 | F2 | [rootcause-followup:PASS] 线索包已落盘：判例=主进程 420 行 sed 分段读；根因=Rule 13 操作性定义悬空（指向不存在章节）+ 合取式禁令 + 四处阈值双源 + 反向指令；已按 13.1-13.7 根治并加静态锚守护；线索包=F1/F2 + lean-refine-report.md | skills/task-dispatch/references/critical-rules-dispatch-part01.md:8-24 | rootcause-followup:PASS |
+| F-SPEC-SCAN | [spec-scan] n=32 must=4 ref=28 at=2026-12-02T22:50:00Z | spec-scan |  |
+| F3 | [sp-os-receipt] brainstorming -> docs/superpowers/specs/2026-12-03-read-delegation-threshold-design.md | docs/superpowers/specs/2026-12-03-read-delegation-threshold-design.md:1 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -23,6 +25,8 @@
 ## Research Findings
 - 基线对照：主仓 master 全量 138 用例/134 PASS/4 FAIL；worktree 全量 139/135/4 FAIL（同集：evidence-anchor/git-commit/locked-decisions/template-json）→ 零新增 FAIL。新增的第 139 个用例=selftest-read-delegation.sh（21/21 PASS） — run-selftests.sh --fresh ×2 输出对照
 - [rootcause-followup:PASS] 线索包已落盘：判例=主进程 420 行 sed 分段读；根因=Rule 13 操作性定义悬空（指向不存在章节）+ 合取式禁令 + 四处阈值双源 + 反向指令；已按 13.1-13.7 根治并加静态锚守护；线索包=F1/F2 + lean-refine-report.md — skills/task-dispatch/references/critical-rules-dispatch-part01.md:8-24
+- [spec-scan] n=32 must=4 ref=28 at=2026-12-02T22:50:00Z — spec-scan
+- [sp-os-receipt] brainstorming -> docs/superpowers/specs/2026-12-03-read-delegation-threshold-design.md — docs/superpowers/specs/2026-12-03-read-delegation-threshold-design.md:1
 
 ## Technical Decisions
 | Decision | Rationale |

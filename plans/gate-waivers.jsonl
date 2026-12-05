@@ -1,0 +1,2 @@
+{"at":"2026-12-03T13:39:14Z","gate":"check-plan-dispatch.sh","kind":"FAILOPEN","via":"input-error: no readable task_plan.md","authorized":false,"sid":"sess_002f71fe-97ca-4309-855e-2028b3e8425b","task_id":"plans"}
+{"at":"2026-12-03T13:40:49Z","gate":"check-plan-dispatch.sh","kind":"FAILOPEN","via":"input-error: no readable task_plan.md","authorized":false,"sid":"sess_002f71fe-97ca-4309-855e-2028b3e8425b","task_id":"plans"}

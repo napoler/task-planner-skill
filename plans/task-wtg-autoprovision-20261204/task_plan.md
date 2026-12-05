@@ -2,7 +2,7 @@
 # Task Plan: task-wtg-autoprovision-20261204
 
 - task_id: `task-wtg-autoprovision-20261204`
-- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-03T22:57:07Z
+- 时间: created_at=2026-12-03T20:40:09Z / updated_at=2026-12-04T02:51:32Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -11,7 +11,7 @@ schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
 - scope_boundary: enabled include=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/scripts/check-worktree-gate.sh,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/scripts/selftest-worktree-gate.sh,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/references/worktree-isolation.md,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/references/critical-rules-part05.md,/mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/references/critical-rules.md,/mnt/data/dev/task-planner-skill/plans/task-wtg-autoprovision-20261204/** exclude=-
-> ▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /home/terry/.zcode/skills/task-planner/scripts/check-spec-baseline.sh --scan /home/terry/.zcode/worktrees/b98a/task-planner-skill/plans/task-wtg-autoprovision-20261204
+> ▶ 现在做（未执行不得结束回合）：补齐 B9「Git基线快照（首次写入前）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh snapshot /mnt/data/dev/task-planner-skill/plans/task-wtg-autoprovision-20261204 --repo /mnt/data/dev/task-planner-skill
 
 
 ## 🎯 用户需求原文
@@ -180,7 +180,7 @@ schema_version: 1
 | true | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/scripts/check-worktree-gate.sh, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/scripts/selftest-worktree-gate.sh, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/references/worktree-isolation.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/references/critical-rules-part05.md, /mnt/data/dev/task-planner-skill/tmp/worktrees/task-wtg-autoprovision-20261204/skills/task-planner/references/critical-rules.md, /mnt/data/dev/task-planner-skill/plans/task-wtg-autoprovision-20261204/** |  | plan+user | 2026-12-03T20:48:26Z |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /home/terry/.zcode/skills/task-planner/scripts/check-spec-baseline.sh --scan /home/terry/.zcode/worktrees/b98a/task-planner-skill/plans/task-wtg-autoprovision-20261204
+▶ 现在做（未执行不得结束回合）：补齐 B9「Git基线快照（首次写入前）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh snapshot /mnt/data/dev/task-planner-skill/plans/task-wtg-autoprovision-20261204 --repo /mnt/data/dev/task-planner-skill
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
