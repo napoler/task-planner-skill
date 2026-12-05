@@ -232,3 +232,89 @@
 最小闭环（3 项小改）：① `git add` 全部机制文件并提交（连同本报告改动）；② spec 增 §4 v2（provenance 语义 + over-release 取舍），门头改 `§4（v2）`；③ 对账加「old/id → 分片 source == 本计划 uslog」链式校验（或登记 FMEA-4 经用户接受），并重跑刷新 `evidence/VC-4.out` / review.md C4-C7 实测输出；顺手把 I-2 改为 `_CC_WAIVER_LIB record`。
 
 > 报告正文 sha256（Round 1 + Round 2，不含本尾行；复算：`head -n -1 本文件 | sha256sum`）= 706730ed4da7ea76d4ce7b96a1401adc1fc965e6dc01d6915a65621295fedd17
+> ↑ 此行以下为 Round 3 追加，整份文件的最新哈希见文末尾行。
+
+---
+
+# Round 3 复审（CR 终验）— 2026-12-06
+
+> 复审面：`git show HEAD --stat`（eccedffc）+ `git status` 干净性 + selftest 13 断言 + spec §4 v3 ↔ 门实现一致性 + 独立探针 P1-P5
+> 方式：只读；唯一写入=本报告追加
+
+## R3-0 复审面事实核对
+
+- `git log -1` = `eccedffc feat(task-authority-inversion-gate-20261206): Rule 80.14 …门 v3 id→source 链式对账…`
+- `git status --short` = **空（干净）**，符合 §11.3 合并合约前提。
+- `git show HEAD --stat` = 18 文件，机制面全量入库：`critical-rules-part03.md`、`check-authority-inversion.sh`(188)、`selftest-authority-inversion.sh`(146)、`lib/cc-main-gates.sh`(+38)、`selftest-registry.tsv`、`spec`、`examples/review.md`、`authority/*`、`evidence/V{3,4,4-wiring}.out`。
+- `git show HEAD --numstat` 机制面均为 `N 0`（part03 2/0、门 188/0、selftest 146/0、cc-main 38/0、registry 1/0）→ **纯插入零删除**。
+- 脚本 +x 位在位（`-rwxrwxr-x`）。
+
+## R3-1 逐项闭环核对（含独立复跑）
+
+| 项 | 状态 | 独立证据 |
+|---|---|---|
+| **R2-C1** 修复未入库 | **已闭环** | `git status` 干净；`git show HEAD --stat` 含全部机制文件；`git ls-files` 两脚本均在库 |
+| **R2-C2** spec↔门断裂 | **已闭环（主判定式）** | spec:35 步骤 5 = v3 id→source 链式；门:8 引用 `§4（v3，CR R2 后 id→source 链式对账）`；残留 doc 漂移见 R3-W1 |
+| **R2-C3** 全局存在性放行 | **已闭环** | 独立探针（default 对账路径，cwd=/tmp）：P1 仅 add → **rc=3**；P2 他任务 revoke → **rc=3**；P3 revoke 本计划条目 → rc=0；P4 supersede 本计划 old → rc=0；P5 边界 slug `t1` vs 分片 `plans/task-t1/…` → **rc=3**（路径全字边界成立） |
+| **I-2** fail-open 留痕 | **已闭环** | cc-main-gates.sh:1617 `bash "$_CC_WAIVER_LIB" record --plan-dir … --kind FAILOPEN --via "AUTHORITY-INVERSION GATE 门脚本缺失"`，对齐 :52/:62/:382 惯例 |
+| **R2-W1** 默认对账路径未覆盖 | **已闭环** | selftest:104-107 正控制 `run_gate pos --tier enforce` 不传 `--authority`；selftest:48/66 fixture 改为 `$ROOT_TMP/plans/<case>` + `$ROOT_TMP/authority` 两层布局 |
+| **I-4** C7 证据 | **已闭环** | `evidence/VC-4-wiring.out` 为全链快照，含 `[auth-inversion] OK (…铆钉条目=1 2, tier=warn)` 与 `[auth-inversion] OK PASS (tier=warn)`；review.md:34 引用一致 |
+| 条款/通用性 | **无回归** | part03 仍 byte-identical 于 OE-1（sha `0fe72619daee35b2`）；gate/条款零 `novelization|小说|剧集|说到` |
+| selftest | **13 pass / 0 fail** | 实跑 EXIT=0（含真 authorityctl 正控制） |
+
+## R3-2 非阻断发现
+
+### 🟡 [R3-I1] C4 所引证据与声称不符（VC-4.out 实为 SKIP，非「真链放行」）
+- 原文（review.md:31）：`| C4 | 正控制：沙箱真 authorityctl（add×2→supersede）+门走默认对账路径 | PASS | [auth-inversion] OK 对账放行（…） rc=0（evidence/VC-4.out，v3 判定式）|`
+- 原文（evidence/VC-4.out 全文）：`# v3 正控制：真 authorityctl supersede 链+默认对账路径` / `[auth-inversion] SKIP (交付面四文件均缺失, 无宣告扫描面)` / `rc=0`
+- 原因：该证据是 SKIP（无扫描面），不含「对账放行」行；C4 声称的 rc=0 放行未由该文件证明。机制正确性已由 selftest AI-BEHAV-03（同语义、真通道、默认路径）与本次 P1-P4 探针独立证实，故**不阻断合入**；但 evidence 文件须替换为重采的真链输出（与 VC-3 同 fixture 的 PASS 版本），否则计划归档时该行证据不实（R1）。
+- 置信度：HIGH
+
+### 🟢 [R3-W1] spec §4 仅步骤 5 升 v3，标题与步骤 3/4 仍是 v1 文本
+- 原文（spec:26）：`## 4. 机器门判定式（S3 唯一权威 spec，v1）`
+- 原文（spec:32-33）：步骤 4 排除面仍写 `80\.14|权威倒置|判例|封堵|…|条款`，与门:118 实态 `80\.14|check-authority-inversion|selftest-authority-inversion|判例回放` 不一致；步骤 3 仍 `被.{0,4}取代` vs 门:114 `被[^。]{0,4}取代`。
+- 原因：文档自称唯一权威却留着两版口径，后续按 spec 复核会把现行门判为不合规。非阻断（代码方向更严），建议一次文档同步：标题改（v3）、步骤 3/4 对齐实态。
+- 置信度：HIGH
+
+### 🟢 [R3-W2] v3 修复本身没有回归断言：v2 逻辑同样能过现 13 断言
+- 原文（selftest:91-98）：负控制只用「空审计文件」`touch "$ROOT_TMP/neg-audit.jsonl"`；正控制用本计划 add+supersede。
+- 原因：若对账退回 v2「全局存在性」（任意 revoke 放行），BEHAV-01（无 supersede）与 BEHAV-03（本计划 supersede）**仍然全绿**——即 R2-C3 的缺陷复发不会被断言拦住。建议补 AI-BEHAV-08：他任务 revoke + 本计划 add → 期望 rc=3（可直接用本次 P2 探针固化）。
+- 置信度：HIGH
+
+### 🟢 [R3-W3] 审计日志轮转后合法出口会再次失联
+- 原文（authorityctl.py:205-214）：`if self.log.exists() and self.log.stat().st_size >= int(self.cfg["max_file_bytes"]): … os.replace(self.log, archive / f"authority-log-part{n}.jsonl")`
+- 原因：门只读当前 `.authority-log.jsonl`（门:146-161），轮转后历史 supersede/revoke 行移入 `authority/archive/`，已将铆钉撤销过的计划会重新被拒（罕见的假锁）。建议门顺带扫 `authority/archive/authority-log-part*.jsonl` 或登记为 FMEA 残余。
+- 置信度：MEDIUM（取决于轮转触发时机）
+
+### 💬 [R3-N1] 小项
+- selftest:68 `cp "$d/user-session-log.md" "$sb/plans/$1/user-session-log.md"` 因 `sb=$ROOT_TMP` 与 `d` 同一路径，每次运行 stderr 报 `cp: … are the same file`（cp 失败但 set -u 不中断），属可清理噪声（测试仍 PASS）。
+- 门:17 `REPO_ROOT=` 仍为死变量；门:12「S3 派发修正…与派发指令不符」仍无派发锚。
+- FAIL 报告路径保留 `../..` 未规范化（观感）。
+- 部署位 `~/.zcode/skills/task-planner/scripts/check-authority-inversion.sh` 仍是 v1（`对账 v3` 计数 0），属 S10 重部署范围，不判本轮失败。
+
+## R3-3 负结果（预期问题但未发现）
+
+- 条款未被篡改：part03 byte-identical（sha `0fe72619daee35b2`），无回归。
+- 机制零业务域写死：gate/条款 `novelization|小说|剧集|说到` 零命中。
+- 接线纯插入：cc-main-gates `38/0`、part03 `2/0`、registry `1/0`；默认 warn 路径不 exit，既有终验行为不变。
+- 门只读：全部探测未产生仓内写入；`--plan-dir plans/<本计划>` 跑门 = `OK (无取代宣告候选; 铆钉条目=1 2, tier=enforce)`，计划自身无回归。
+- 未验证项（声明边界）：C8 `install.sh + verify.sh 41/0` 不在本轮复审面内，且部署位仍 v1，本轮不作 C8 通过背书。
+
+## R3-4 最终结论
+
+| 维度 | Round 3 结论 |
+|---|---|
+| ① 条款忠实性 | PASS（byte-identical 复验） |
+| ② 门判定式忠实性 | PASS（v3 步骤 5 与门一致，P1-P5 行为符合；残留 doc 漂移 R3-W1 非阻断） |
+| ③ 漏报面诚实性 | PASS（FMEA-2 登记扫描面边界；over-release 已消除而非仅登记；C4 证据错引 R3-I1 非阻断，属文档待修） |
+| ④ 通用性 | PASS（零业务域写死） |
+| ⑤ 接线安全 | PASS（纯插入 38/0、默认 warn、I-2 waiver 记录在位） |
+| ⑥ selftest 覆盖 | PASS（13/13，正控制走默认路径）+ 建议补跨任务 revoke 回归断言（R3-W2） |
+
+**verdict：APPROVED**
+
+理由：Round 2 三项阻断（未入库 / spec 断裂 / 全局存在性放行）全部闭环且经独立探针复验——P2「他任务 revoke → rc=3」直接证伪 v2 缺陷，P5 证伪 slug 子串误配；I-2 与 R2-W1、I-4 亦闭环；`git status` 干净、纯插入零删除、条款逐字未变、机制零域写死。所有残留项为**文档/守卫增强类**（R3-I1 证据替换、R3-W1 spec 文档同步、R3-W2 补回归断言、R3-W3 轮转残余），不改变机制正确性，故不构成合入阻断。
+
+合入后、计划归档前须完成（不回溯代码）：D1 用真链 PASS 输出替换 `evidence/VC-4.out` 并复核 review.md C4；D2 spec 标题与步骤 3/4 同步到 v3 实态；D3（建议）补 AI-BEHAV-08 跨任务 revoke 负控制；D4（建议）门扫 archive 分卷或登记 FMEA 残余。
+
+> 报告正文 sha256（Round 1 + Round 2 + Round 3，不含本尾行；复算：`head -n -1 本文件 | sha256sum`）= ad0bbdc09dfeeea71e8dcf5c4ca45395dfb8d8be667cb0c68b43f190667b71c5

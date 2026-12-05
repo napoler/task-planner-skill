@@ -65,7 +65,7 @@ mk_fixture() { # mk_fixture <case-name> <uslog:0|1> <surface:0|1> <audit:0|1>
         local sb ctl q1 q2 old_id new_id
         sb="$ROOT_TMP"
         mkdir -p "$sb/plans/$1" "$sb/authority"
-        cp "$d/user-session-log.md" "$sb/plans/$1/user-session-log.md"
+        [ "$d/user-session-log.md" -ef "$sb/plans/$1/user-session-log.md" ] || cp "$d/user-session-log.md" "$sb/plans/$1/user-session-log.md"  # [CR R3-N1] 同源文件跳过 cp 免噪声
         ctl="$ROOT/skills/authority-ledger/scripts/authorityctl.py"
         q1="用户明确确定下达的铆钉硬性格式：每句必须说到：，禁止改动，这是硬格式。"
         q2="禁止单句拆行绕过铆钉格式约定。"
@@ -137,6 +137,21 @@ if [ "$RC" -eq 0 ] && has_text "$OUT" 'SKIP'; then
     ok "AI-BEHAV-07 交付面全缺 → SKIP rc=0"
 else
     bad "AI-BEHAV-07 交付面全缺（rc=$RC, out=$OUT）"
+fi
+
+# [2026-12-06 CR R3-W2/D3] v3 回归断言：他任务 revoke + 本计划仅 add 不得放行（固化 CR Round3
+# 独立探针——防退回 v2「全局存在性放行」逻辑后旧断言仍全绿）。
+XSUM=$(mktemp -d); mkdir -p "$XSUM/plans/t1" "$XSUM/authority"
+printf '## #1 | 用户\n> 每句必须固定开头。禁止更改。\n' > "$XSUM/plans/t1/user-session-log.md"
+printf '| F1 | 指南取代了该要求，不再是必须，意图已满足。 |\n' > "$XSUM/plans/t1/findings.md"
+printf '{"id":"AUTH-20261201-999","kind":"explicit","topic":"forbidden","quote":"x","source":{"file":"plans/other-task/user-session-log.md"}}\n' > "$XSUM/authority/auth-forbidden.jsonl"
+printf '{"ts":"2026-12-06T00:00:00Z","action":"revoke","id":"AUTH-20261201-999","confirm_user":true}\n' > "$XSUM/authority/.authority-log.jsonl"
+OUT="$(bash "$GATE" --plan-dir "$XSUM/plans/t1" --tier enforce 2>&1)"; RC=$?
+rm -rf "$XSUM"
+if [ "$RC" -eq 3 ]; then
+    ok "AI-BEHAV-08 他任务 revoke 不得放行本计划（v3 链式对账回归锚）"
+else
+    bad "AI-BEHAV-08 他任务 revoke 越权放行（rc=$RC）"
 fi
 
 # [2026-12-06 S8 修正] 末行追加 PASS=/FAIL= 机器 token：run-selftests.sh:132 只解析大写

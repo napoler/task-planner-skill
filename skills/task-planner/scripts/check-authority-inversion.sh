@@ -14,7 +14,7 @@
 set -euo pipefail
 
 SELF_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-REPO_ROOT="$(cd "$SELF_DIR/../../.." && pwd)"
+# [CR R3-N1] 原 REPO_ROOT 死变量已移除（对账路径改 plan_dir 推导后不再使用）
 USAGE="usage: check-authority-inversion.sh --plan-dir DIR [--authority FILE] [--tier enforce|warn|off]"
 
 plan_dir=""

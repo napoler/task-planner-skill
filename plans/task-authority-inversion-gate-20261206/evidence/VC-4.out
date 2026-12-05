@@ -1,5 +1,5 @@
 # VC-4
-# 2026-12-05T19:14:34Z
-# v3 正控制：真 authorityctl supersede 链+默认对账路径
-[auth-inversion] SKIP (交付面四文件均缺失, 无宣告扫描面)
+# 2026-12-05T19:18:31Z
+# v3 正控制（CR R3-I1 重采）：真 authorityctl supersede 链+默认对账路径+含交付面宣告
+[auth-inversion] OK 对账放行（本计划 uslog 来源的 authority 登记条目在案且存在 supersede/revoke 动作: /tmp/tmp.VNxP9KgAhD/plans/pos/../../authority/.authority-log.jsonl）
 rc=0

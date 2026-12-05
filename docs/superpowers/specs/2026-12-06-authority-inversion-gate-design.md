@@ -23,14 +23,14 @@
 
 （条款全文见 plan-state.json output_examples OE-1，与用户已审查的 §2.5 实物预览 1/4 一致；落盘位置=critical-rules-part03.md Rule 80 块内 80.13 之后。）
 
-## 4. 机器门判定式（S3 唯一权威 spec，v1）
+## 4. 机器门判定式（S3 唯一权威 spec，v3=CR R2/R3 后实态）
 
 `check-authority-inversion.sh --plan-dir DIR [--authority FILE] [--tier enforce|warn|off]`
 
 1. uslog（`DIR/user-session-log.md`）缺失或无条目 → SKIP exit 0（存量兼容）。
 2. **Face A（保护对象）**：uslog 条目块（`## #N` 至下一条目头）中含锚词（`必须|禁止|硬性|每句|固定`）的条目 → 铆钉条目集（记录条目号 N）。
-3. **Face B（宣告面）**：交付面四文件（findings.md/progress.md/verification.md/knowledge-brief.md，存在才扫），行级扫描（剥离 ``` 代码块与行首 `>` 引用行后），命中**取代动作短语**：`取代了|已取代|被.{0,4}取代|不再是[^。]{0,10}(必须|硬性)|意图[^。]{0,14}已满足|现已满足`。
-4. **候选=同批命中行同时含锚词**；**排除面**：行含机制语境词（`80\.14|权威倒置|判例|封堵|check-authority-inversion|selftest-authority-inversion|条款`）→ 非候选（正当机制讨论/判例回放不误报）。
+3. **Face B（宣告面）**：交付面四文件（findings.md/progress.md/verification.md/knowledge-brief.md，存在才扫），行级扫描（剥离 ``` 代码块与行首 `>` 引用行后），命中**取代动作短语**：`取代了|已取代|被[^。]{0,4}取代|不再是[^。]{0,10}(必须|硬性)|意图[^。]{0,14}已满足|现已满足`。
+4. **候选=同批命中行同时含锚词**；**排除面**：行含机制语境词（`80\.14|check-authority-inversion|selftest-authority-inversion|判例回放`，CR I-3 收窄后实态）→ 非候选（正当机制讨论/判例回放不误报）。
 5. **对账 v3（CR R2 后）**：候选存在时查 `authority/.authority-log.jsonl`（默认 `<plan_dir>/../../authority/.authority-log.jsonl`，`--authority` 可指 fixture）——提取 supersede 行 old/new 与 revoke 行 id（authorityctl.py:680/:695 真实形态），逐 id 在 authority 分片条目中核验该 id 的 `source.file` 全字等于 `plans/<task_slug>/user-session-log.md` → 任一命中=放行；全不命中 → FAIL（enforce: exit 3 + 宣告/对冲条目/合法出口四行报告；warn: 报告 exit 0；off: skip exit 0）。v1 的「#N」匹配永不命中（合法出口不可达）与 v2 的「全局存在性放行」（任意 revoke 放行所有计划）均已废弃。
    默认路径从 plan_dir 推导（部署态可达）；authority 分片=对账文件同目录 auth-*.jsonl。
 6. 交付面文件缺失 → 该文件跳过；全部缺失 → SKIP exit 0。
