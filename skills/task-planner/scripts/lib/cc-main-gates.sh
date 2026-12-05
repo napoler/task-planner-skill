@@ -1595,6 +1595,44 @@ f && /^\|/ {
         fi
     fi
 
+    # [2026-12-06 task-authority-inversion-gate-20261206 Rule 80.14] AUTHORITY-INVERSION GATE — 用户铆钉指令权威倒置封堵（SESSION-LOG GATE 之后、CR-GATE 之前）
+    # What: shell-out $SKILL_ROOT/scripts/check-authority-inversion.sh --plan-dir "$PLAN_DIR_GUESS" --tier <档位>；
+    #       交付面取代宣告 + uslog 铆钉条目 + .authority-log.jsonl supersede/revoke 对账，无审计=enforce 阻断 complete。
+    # Why:  用户铆钉硬要求被下游执行体以「现行真源/意图已满足」静默取代属投毒级倒退（uslog #1）；
+    #       Rule 80.13 采信序此前仅 drift-checker 消费，任务内真源冲突裁决无强制 supersede 通道义务。
+    # 档位: env-only TASK_PLANNER_AUTHORITY_INVERSION_ENFORCE=enforce|warn（默认）|off（其他值回落 warn），
+    #       零新 config 键（DD-20 先例，对齐上段 SESSION-LOG GATE）；门 rc=3 且 enforce → 本门 exit 1 阻断；
+    #       warn=stderr 报告不阻断；off/脚本缺失=SKIP fail-open；L0 lane（38.7）跳过。
+    if [ "${LANE_L0:-0}" = 1 ]; then
+        printf '[lane-L0] skip AUTHORITY-INVERSION GATE（38.7 非适用项: L0 单 Phase 微变更无权威倒置面）\n' >&2
+    else
+        ai_tier="${TASK_PLANNER_AUTHORITY_INVERSION_ENFORCE:-}"
+        case "$ai_tier" in enforce|warn|off) : ;; *) ai_tier="warn" ;; esac
+        ai_gate="$SKILL_ROOT/scripts/check-authority-inversion.sh"
+        if [ "$ai_tier" = "off" ]; then
+            printf '[auth-inversion] SKIPPED (TASK_PLANNER_AUTHORITY_INVERSION_ENFORCE=off 档整门跳过, 零新 config 键 env-only)\n' >&2
+        elif [ ! -f "$ai_gate" ]; then
+            # [2026-12-06 CR I-2 修正] fail-open 补 FAILOPEN 留痕：stderr 行 + waiver 账本记录（对齐 C-2 惯例）
+            printf '[FAILOPEN] auth-inversion: check-authority-inversion.sh 缺失, fail-open 不阻断\n' >&2
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "AUTHORITY-INVERSION GATE 门脚本缺失" || true
+            printf '[auth-inversion] SKIPPED (check-authority-inversion.sh 缺失, fail-open 不阻断)\n' >&2
+        else
+            ai_out="$(bash "$ai_gate" --plan-dir "$PLAN_DIR_GUESS" --tier "$ai_tier" 2>&1)"
+            ai_rc=$?
+            if [ -n "$ai_out" ]; then printf '%s\n' "$ai_out" >&2; fi
+            if [ "$ai_rc" -eq 3 ] && [ "$ai_tier" = "enforce" ]; then
+                printf '[auth-inversion] ✗ Rule 80.14 权威倒置未走 supersede/revoke 通道 — enforce 档阻断 complete（见上方四行报告）\n' >&2
+                exit 1
+            elif [ "$ai_rc" -eq 3 ]; then
+                printf '[auth-inversion] ⚠ warn 档检出权威倒置（不阻断; 设 TASK_PLANNER_AUTHORITY_INVERSION_ENFORCE=enforce 升级为阻断档）\n' >&2
+            elif [ "$ai_rc" -ne 0 ]; then
+                printf '[auth-inversion] ⚠ 门脚本环境错误 rc=%s — fail-open 放行（错误已留 stderr 痕迹, R6）\n' "$ai_rc" >&2
+            else
+                printf '[auth-inversion] OK PASS (tier=%s)\n' "$ai_tier" >&2
+            fi
+        fi
+    fi
+
     # [2026-10-11 task-v167 波次4 Rule 42.7] CR-GATE — CR 风险信号触发制机器消费面（report-lint 后、LEARNING-GATE 前）
     # 基线 ref 三级 fallback（plan「## Diff 基线」区 baseline_ref: → git log --grep <task-id> 末条~1 → HEAD~1）+
     # diff（pathspec "."=本 plan 目录防串扰）→ 风险信号（代码文件>3 或合计>50 行）且 progress.md 无

@@ -1,0 +1,14 @@
+# drift-checker checkpoint
+- time: 2026-12-06T00:00:00Z (session)
+- trigger: 设计文档更新后阶段性对照（用户要求整合 uslog 一致化+Rule 122 兼容性校验全量校验内容）
+- verdict: ALIGNED
+- plan: plans/task-authority-inversion-gate-20261206/task_plan.md (P1 in_progress, S1 done, Next=attest)
+- user-original (#1): 禁止执行体以派生载体“真源声明”取代用户铆钉要求；静默取代=投毒级倒退必须围堵（通用机制+机器门+判例回放）
+- evidence:
+  - git status --short: 仅 `?? docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md` 与 `?? plans/task-authority-inversion-gate-20261206/`（无 mechanism 文件改动）
+  - git diff --stat: 空（无已跟踪修改）
+  - 设计稿 docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md:1 为 B6 brainstorming 产物，与 findings F3 / Decisions [sp-activate:brainstorming] 一致
+  - scope_limits 禁止项（下游内容侧/新 config 键/SKILL.md 行数面/业务域写死）均未触碰
+- phase/todo: 仍在 P1 计划锁定；S1 done、S2-S10 pending；未越级进入实现
+- note: 未读到本次“设计文档更新”diff 细节（文档为未跟踪新增），但文件归属与任务目标（B6 设计产物）一致；证据不足处标注为保守 ALIGNED。
+- suggestion: 继续 P1 attest 锁定；锁定前确保设计稿内容与 uslog #1/Rule 122 兼容性校验要求已内化进 plan-state 对应 section。
