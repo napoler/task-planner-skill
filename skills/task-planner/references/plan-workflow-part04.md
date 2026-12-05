@@ -196,7 +196,7 @@
 }
 ```
 
-   - 模板参考：`templates/json/article-batch.template.json`。
+   - 模板参考：`examples/article-batch-data/article-batch.template.json`（2026-12-06 task-template-align-spec2-20261205 迁移：数据字段样例非计划模板，移出受管 `templates/json/` 治理面，TJ-01a/TJ-02a 回绿）。
 
 ### 高频 Python 包清单（鼓励复用，边界明确）
 
