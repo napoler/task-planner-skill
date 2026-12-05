@@ -2,7 +2,7 @@
 # Progress: task-research-first-20261205
 
 - task_id: `task-research-first-20261205`
-- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:33:49Z
+- 时间: created_at=2026-12-05T01:18:25Z / updated_at=2026-12-05T01:45:52Z
 
 ## Phase 状态
 | id | status | tags |
@@ -11,7 +11,7 @@
 | Phase 2 | complete |  |
 | Phase 3 | in_progress |  |
 | Phase 4 | pending |  |
-| Phase 5 | pending |  |
+| Phase 5 | in_progress |  |
 | Phase 6 | pending |  |
 
 ## Goals（证据锚）
@@ -59,7 +59,7 @@
 - **Status:** in_progress
 - **Started:** 2026-12-05T01:33:49Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾 [recheck]：重读裁决——两块区块+三要素标注为用户显式扩域指令；mini-lite/l0-lite 区块不豁免但行可 na；PT-08/PT-11 断言演进登记
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -71,7 +71,7 @@
 - **Status:** pending
 - **Started:** 
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾 [recheck]：kit 生成规范固化三要素标注原则，plan-writer 契约行插在 Rule 75.1 段后（修复过一次误插到 48 行）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -80,8 +80,8 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase Phase 5: selftest+registry+守卫检查项
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T01:45:41Z
 - Actions taken:
   - （本任务暂无动作记录）
 - Files created/modified:

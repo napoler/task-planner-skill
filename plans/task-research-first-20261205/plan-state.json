@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T01:18:25Z",
-  "updated_at": "2026-12-05T01:33:49Z",
+  "updated_at": "2026-12-05T01:45:52Z",
   "requirements": [
     {
       "id": "R1",
@@ -158,11 +158,11 @@
     {
       "id": "Phase 5",
       "name": "selftest+registry+守卫检查项",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-05T01:45:41Z"
     },
     {
       "id": "Phase 6",
@@ -661,6 +661,18 @@
       "id": "ACT-3",
       "phase": "Phase 2",
       "text": "开工前回顾 [recheck]：F4/F7 六组 fixture 行为测试全过（T1-T6），门回归确认 enforce 拦截语义；残留乱码扫描零命中",
+      "at": "2026-12-05"
+    },
+    {
+      "id": "ACT-4",
+      "phase": "Phase 3",
+      "text": "开工前回顾 [recheck]：重读裁决——两块区块+三要素标注为用户显式扩域指令；mini-lite/l0-lite 区块不豁免但行可 na；PT-08/PT-11 断言演进登记",
+      "at": "2026-12-05"
+    },
+    {
+      "id": "ACT-5",
+      "phase": "Phase 4",
+      "text": "开工前回顾 [recheck]：kit 生成规范固化三要素标注原则，plan-writer 契约行插在 Rule 75.1 段后（修复过一次误插到 48 行）",
       "at": "2026-12-05"
     }
   ],
