@@ -1,3 +1,5 @@
+# VC-4
+# 2026-12-05T19:38:41Z
 [user-gate] OK: decisions 无未决 blocking 项（含存量无字段条目）
 [decision-gate] PASS: checked=3 exempted=0 fails=0
 [research-gate] PASS F1: 工程面任务存在可解析权威来源（resources checked=1, class=keyword）
@@ -38,3 +40,4 @@
 [next] ▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
 
 # 2026-12-05T19:14:46Z 补记：本文件=全链真实输出快照；[auth-inversion] OK PASS (tier=warn) 在链上出现；CR-GATE 为当时剩余拦点（CR 走完即清）
+# 补记：本文件=全链真实输出快照；[auth-inversion] OK PASS (tier=warn) 在链上出现

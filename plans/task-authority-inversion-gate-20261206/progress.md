@@ -2,7 +2,7 @@
 # Progress: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:25:54Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:37:09Z
 
 ## Phase 状态
 | id | status | tags |
@@ -93,6 +93,8 @@
   - 开工前回顾：本 Phase 服务 uslog #1 原话「必须围堵投毒式倒退」对应面
   - CR APPROVED: Round 3 critic 复审通过（五探针独立复跑全过；报告=subagent-state/cr-critic-report.md sha 7f5ae7be…；counts C=0 I=0 W=3）
   - [judge] 合并回前三问：①目标忠实=80.14 逐字 830 字符（sha 0fe72619）+CR 三轮 APPROVED；②范围=scope_limits 零触碰（novelization-guide/config 键/SKILL 行数面未动）；③采信=五探针独立复跑（R3 复审）→ 准予合并
+  - [align] 合并后回归：主仓重部署 canonical=/mnt/data/dev（worktree 悬空隐患已纠偏）+verify 41/0+INDEX 同步 complete=40
+  - [recall-final] 收尾回读：R1-R8 覆盖齐（VC 8/8 pass）；四罗盘一致；CR 三轮 APPROVED；merge 680c85f1 已入 master——无偏移无遗留阻断
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

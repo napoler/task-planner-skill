@@ -2,7 +2,7 @@
 # Findings: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:25:54Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:37:09Z
 
 ## Requirements
 - 用户铆钉指令必须被机械保护：禁止执行体以派生载体「真源声明」取代用户显式铆钉要求；静默取代=投毒级倒退必须围堵（uslog #1 逐字锚）
@@ -23,6 +23,9 @@
 | F3 | [sp-os-receipt] brainstorming -> docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md（设计稿：方案对比/用户裁决/门判定式 v1/fixture 设计/C1-C8） | B12 技能承接收据（sp-activate 见 D-ENG） |  |
 | F4 | [analysis-delegation:PASS] 分析/实现/审查已按域委派：DLG-1 Code Assistant(S2 条款)/DLG-2 general-coder(S3-S5 机制三文件)/DLG-3 drift-checker(三轮偏移判定) | A1 内建步骤标记 |  |
 | F5 | [recall-final] 收尾回读对账：R1-R8 全覆盖且 VC-1..8 实跑全 pass（evidence/VC-1..7.out+verify 41/0）；四罗盘回读一致（progress done 数/verification 8 pass/findings F1-F5/uslog #1-#2+镜像）；无偏移 | B4 收尾回读对账 |  |
+| F7 | [align-final:PASS] 口径对齐终核：SKILL.md 1-131 锚×3+critical-rules.md:63 Rule 131 行+part03 80.14 行 36+部署位 verify 41/0——五面同源零分叉 | B17 对齐核查 |  |
+| F8 | [cleanup-final:PASS] 垃圾面终核：mktemp fixture 已 trap 清理；仓内无 *.tmp*/*~/*.swp 散落（find 复核空）；/tmp 调试副本已删 | B18 垃圾清理 |  |
+| F9 | [rootcause-followup:N/A] 第二阶段豁免：根因深挖已于本计划内闭环（设计稿 §1 根因段+门 v3 链式对账+CR 三轮五探针），无遗留需 -rc 计划跟进的深挖面 | stage-advance 豁免登记 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -36,6 +39,9 @@
 - [sp-os-receipt] brainstorming -> docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md（设计稿：方案对比/用户裁决/门判定式 v1/fixture 设计/C1-C8） — B12 技能承接收据（sp-activate 见 D-ENG）
 - [analysis-delegation:PASS] 分析/实现/审查已按域委派：DLG-1 Code Assistant(S2 条款)/DLG-2 general-coder(S3-S5 机制三文件)/DLG-3 drift-checker(三轮偏移判定) — A1 内建步骤标记
 - [recall-final] 收尾回读对账：R1-R8 全覆盖且 VC-1..8 实跑全 pass（evidence/VC-1..7.out+verify 41/0）；四罗盘回读一致（progress done 数/verification 8 pass/findings F1-F5/uslog #1-#2+镜像）；无偏移 — B4 收尾回读对账
+- [align-final:PASS] 口径对齐终核：SKILL.md 1-131 锚×3+critical-rules.md:63 Rule 131 行+part03 80.14 行 36+部署位 verify 41/0——五面同源零分叉 — B17 对齐核查
+- [cleanup-final:PASS] 垃圾面终核：mktemp fixture 已 trap 清理；仓内无 *.tmp*/*~/*.swp 散落（find 复核空）；/tmp 调试副本已删 — B18 垃圾清理
+- [rootcause-followup:N/A] 第二阶段豁免：根因深挖已于本计划内闭环（设计稿 §1 根因段+门 v3 链式对账+CR 三轮五探针），无遗留需 -rc 计划跟进的深挖面 — stage-advance 豁免登记
 
 ## Technical Decisions
 | Decision | Rationale |

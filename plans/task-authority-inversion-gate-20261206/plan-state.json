@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T17:46:04Z",
-  "updated_at": "2026-12-05T19:25:54Z",
+  "updated_at": "2026-12-05T19:37:09Z",
   "requirements": [
     {
       "id": "R1",
@@ -282,6 +282,24 @@
       "id": "F5",
       "text": "[recall-final] 收尾回读对账：R1-R8 全覆盖且 VC-1..8 实跑全 pass（evidence/VC-1..7.out+verify 41/0）；四罗盘回读一致（progress done 数/verification 8 pass/findings F1-F5/uslog #1-#2+镜像）；无偏移",
       "source": "B4 收尾回读对账",
+      "tags": []
+    },
+    {
+      "id": "F7",
+      "text": "[align-final:PASS] 口径对齐终核：SKILL.md 1-131 锚×3+critical-rules.md:63 Rule 131 行+part03 80.14 行 36+部署位 verify 41/0——五面同源零分叉",
+      "source": "B17 对齐核查",
+      "tags": []
+    },
+    {
+      "id": "F8",
+      "text": "[cleanup-final:PASS] 垃圾面终核：mktemp fixture 已 trap 清理；仓内无 *.tmp*/*~/*.swp 散落（find 复核空）；/tmp 调试副本已删",
+      "source": "B18 垃圾清理",
+      "tags": []
+    },
+    {
+      "id": "F9",
+      "text": "[rootcause-followup:N/A] 第二阶段豁免：根因深挖已于本计划内闭环（设计稿 §1 根因段+门 v3 链式对账+CR 三轮五探针），无遗留需 -rc 计划跟进的深挖面",
+      "source": "stage-advance 豁免登记",
       "tags": []
     }
   ],
@@ -624,7 +642,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "对齐核查",
-      "checked": false,
+      "checked": true,
       "note": "复用ALIGN-ANCHOR门",
       "tags": [
         "builtin",
@@ -663,7 +681,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "Todo/索引终态",
-      "checked": false,
+      "checked": true,
       "note": "INDEX列出本计划",
       "tags": [
         "builtin",
@@ -676,7 +694,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "合并回主分支+回归核验",
-      "checked": false,
+      "checked": true,
       "note": "merge --no-ff+worktree清理+回归不增FAIL",
       "tags": [
         "builtin",
@@ -699,7 +717,7 @@
     }
   ],
   "template_type": "rule-clause-cascade",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /home/terry/.zcode/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-authority-inversion-gate-20261206",
   "resources": [
     {
       "id": "RES-1",
@@ -1506,6 +1524,21 @@
       "phase": "P5",
       "text": "[judge] 合并回前三问：①目标忠实=80.14 逐字 830 字符（sha 0fe72619）+CR 三轮 APPROVED；②范围=scope_limits 零触碰（novelization-guide/config 键/SKILL 行数面未动）；③采信=五探针独立复跑（R3 复审）→ 准予合并",
       "at": "2026-12-05T19:50:00Z"
+    },
+    {
+      "id": "ACT-FINAL",
+      "phase": "P5",
+      "text": "[align] 合并后回归：主仓重部署 canonical=/mnt/data/dev（worktree 悬空隐患已纠偏）+verify 41/0+INDEX 同步 complete=40",
+      "at": "2026-12-05T19:55:00Z"
+    },
+    {
+      "id": "ACT-RECALL",
+      "phase": "P5",
+      "text": "[recall-final] 收尾回读：R1-R8 覆盖齐（VC 8/8 pass）；四罗盘一致；CR 三轮 APPROVED；merge 680c85f1 已入 master——无偏移无遗留阻断",
+      "at": "2026-12-05T20:05:00Z"
     }
-  ]
+  ],
+  "isolation": {
+    "merge_back": "merged(680c85f1); verify 41/0; canonical=/mnt/data/dev"
+  }
 }

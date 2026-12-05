@@ -2,7 +2,7 @@
 # Verification: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:25:54Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:37:09Z
 
 ## Goal (1 sentence)
 - 条款+门+selftest 就位且判例回放正负控制成立（无审计取代宣告被拒锁）

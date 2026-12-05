@@ -1,6 +1,6 @@
-plan_sha256=c127bc3fea7fd3df53c4ffbe8fe62254b13684862e5eb9e6baca72147f4cfa2f
-plan_file=/home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206/task_plan.md
-attested_at=2026-12-06T03:24:35+08:00
+plan_sha256=ebfb782a56d7c0c2103e7aaa320a311f8f8f9de8655b4794c6a38029ad88698f
+plan_file=/mnt/data/dev/task-planner-skill/plans/task-authority-inversion-gate-20261206/task_plan.md
+attested_at=2026-12-06T03:37:20+08:00
 attested_by_sid=sess_c991f227-d1c3-45cc-8bc3-a9d0f7feff05
-state_sha256=3929df4065321bdc37529bf78fd34ce0a6379f577da50c5d97a600d4578ae056
+state_sha256=8aab066759e4188aa766e9774cb62115d2b340134e843798d630da8935e4a7e3
 semantic_sha256=e4e76cb192bc7315de72180ab816458d5201f5e316a8e1323555c3e4a7e451b4

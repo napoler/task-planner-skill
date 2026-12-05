@@ -2,7 +2,7 @@
 # Task Plan: task-authority-inversion-gate-20261206
 
 - task_id: `task-authority-inversion-gate-20261206`
-- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:25:54Z
+- 时间: created_at=2026-12-05T17:46:04Z / updated_at=2026-12-05T19:37:09Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
+> ▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /home/terry/.zcode/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-authority-inversion-gate-20261206
 
 
 ## 🎯 用户需求原文
@@ -51,11 +51,11 @@ schema_version: 1
 |---|---|---|---|
 | B3 | 终验VC全部通过 | [x] | 全部VC pass |
 | B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
-| B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
+| B7 | 对齐核查 | [x] | 复用ALIGN-ANCHOR门 |
 | B17 | 口径对齐 | [x] | [align-final:PASS] |
 | B18 | 垃圾清理（仅Skill说明MD旁注） | [x] | [cleanup-final:PASS];代码注释不清理 |
-| B5 | Todo/索引终态 | [ ] | INDEX列出本计划 |
-| B16 | 合并回主分支+回归核验 | [ ] | merge --no-ff+worktree清理+回归不增FAIL |
+| B5 | Todo/索引终态 | [x] | INDEX列出本计划 |
+| B16 | 合并回主分支+回归核验 | [x] | merge --no-ff+worktree清理+回归不增FAIL |
 | B19F | 规范基线终验 | [x] | .spec-final.json PASS |
 | A1 | 分析/调研/提案委派登记或N/A | [x] | 须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算 |
 
@@ -311,7 +311,7 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 | availability | authorityctl | python3 skills/authority-ledger/scripts/authorityctl.py check --root . | rc=0;ts=2026-12-05T18:23:15Z;scope=session;out_sha=b8b2a672f393879c;out_lines=1;hash_algo=sha256;note=D2 权威登记可用性探针（80.10/80.13 通道自洽） | REACHABLE |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
+▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /home/terry/.zcode/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-authority-inversion-gate-20261206
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -321,6 +321,11 @@ examples/json-template-upgrade/review.md 范式（§2.5 权威示例）
 | 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| merge_back | merged(680c85f1); verify 41/0; canonical=/mnt/data/dev |
 
 ## 📊 FMEA 预演
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |
