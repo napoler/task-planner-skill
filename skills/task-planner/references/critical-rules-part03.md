@@ -33,6 +33,8 @@
 
 80.13 **变更与冲突消解**：新旧授权矛盾用 `supersede --old --new --confirm-user` 追加取代链（旧条目保留原文，status=superseded）；撤销用 `revoke`（需用户原话）。采信序：用户当前原话 > authority active 条目 > 已锁 Decisions（122）> 计划文本；`check --strict` 校验引文仍在来源、supersede 链不悬空、派生视图未被手改。
 
+80.14 **权威倒置封堵（用户铆钉指令保护，task-authority-inversion-gate-20261206）**：用户显式下达的硬性要求（铆钉：含「必须/禁止/每句/硬性/固定」类字面格式或行为约束）的权威恒高于任何派生载体（指南/简报/reference/skill 文档/其新版章节）的规格文本。执行体面对两者冲突时，禁止宣告「真源取代用户要求/以现行真源为准/原要求意图已满足」并继续执行——唯一合法出口=停下向用户呈现冲突原文并请求显式裁决：维持铆钉（派生载体让位，继续按铆钉执行）或撤销/放宽铆钉（走 80.10/80.13 supersede/revoke --confirm-user 通道登记后按新裁决执行）。绕过通道的取代宣告=权威倒置（投毒级回归），机器门 check-authority-inversion.sh 负责机械封堵。**意图转译不豁免**：执行体自行解读用户「意图」后宣告字面要求「已满足」同属封堵面（判例锚=plans/task-authority-inversion-gate-20261206/user-session-log.md #1）。机制（零新 config 键，80.6 同范式）：交付面（findings/progress/verification/knowledge-brief）扫描=check-authority-inversion.sh，检出与 uslog 铆钉锚词条目对冲的取代宣告且 .authority-log.jsonl 无对应 supersede/revoke 审计→FAIL；档位 env-only TASK_PLANNER_AUTHORITY_INVERSION_ENFORCE（enforce=阻断/warn=默认不阻断/off=跳过）；守护=selftest-authority-inversion.sh（静态条款锚+事故形态 fixture 判例回放正负控制）。
+
 <!-- [2026-10-12 task-v170 S4 追加] 新增 Rule 81；原因=用户判定 plans/ 堆积为严重缺陷（R2 需求锚「这是严重缺陷，必须添加归档」），完成流程末段缺一环归档步骤需制度化为机器可守的纪律；原行为=完成流程止于 check-complete.sh，无任何归档动作，plans/ 根持续堆积已完成目录 -->
 ### Rule 81 计划完成后归档纪律（task-v170，目标：把「计划完成后必须归档」从自觉约定制度化为 fail-closed 可机器守卫的纪律——完成即归档、在途保护、存量有序清退、引用面不失真；判定面=archive-plan.sh 守卫（脚本内机器判）+ selftest-archive-plan.sh 静态守护 + check-complete.sh [ARCHIVE-GATE] warn + 合规清单 C57，零新 config 键；衔接 Rule 18（批量四步与批门）/Rule 27（git 管理强制，归档=git mv 可 revert 数据面变更）/plan-created.cjs archive 跳过先例，既有条款原文零改动）
 

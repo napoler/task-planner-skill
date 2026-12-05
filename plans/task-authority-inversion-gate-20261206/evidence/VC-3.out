@@ -1,9 +1,10 @@
 # VC-3
-# 2026-12-05T18:20:49Z
+# 2026-12-05T19:14:33Z
+# v3 判定式（CR R2 后 id→source 链式对账）
 [auth-inversion] FAIL: 检出权威倒置宣告（交付面 findings.md:1）
-  宣告: 「判定：旧硬格式已被新指南取代了，每句不再是必须，意图已满足。」
+  宣告: 「| F1 | 指南取代了该要求，不再是必须，意图已满足。 |」
   对冲铆钉: user-session-log.md 条目 1 （锚词 必须/禁止/硬性/每句/固定）
-  对账: /tmp/tmp.InsJ6gFfmL/no-audit.jsonl 无对应 supersede/revoke 审计
+  对账: /tmp/tmp.9DTAPG3ANf/plans/t1/../../authority/.authority-log.jsonl 无对应 supersede/revoke 审计
   唯一合法出口: 用户显式裁决（维持铆钉，派生载体让位 | 走 80.10/80.13 supersede/revoke --confirm-user 撤销铆钉）
   exit 3
 rc=3

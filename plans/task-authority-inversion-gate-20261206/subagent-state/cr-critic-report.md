@@ -135,4 +135,100 @@
   - `git diff HEAD --stat` → part03 `2 +`、cc-main-gates `35 +`（零删除）
   - `python3 skills/authority-ledger/scripts/authorityctl.py check` → CHECK PASS 5 entries
 
-> 报告正文 sha256（不含本尾行；复算：`head -n -1 本文件 | sha256sum`）= 9a6151102d0854ea8e83a53f056cc5574e304f564805592da0977a5a86b36a1f
+> 报告正文 sha256（Round 1 段写就时，不含本尾行；复算：`head -n -1 本文件 | sha256sum`）= 9a6151102d0854ea8e83a53f056cc5574e304f564805592da0977a5a86b36a1f
+> ↑ 此行以下为 Round 2 追加，整份文件的最新哈希见文末尾行。
+
+---
+
+# Round 2 复审（CR 修复复核）— 2026-12-06
+
+> 复审声明面：`git diff HEAD~1（commit 19b17d4f，11 文件）` + 重跑 selftest + 真实计划 warn 门
+> 复审方式：commit/工作树事实核对 + 逐项探测复跑（只读）；唯一写入=本报告追加
+
+## R2-0 复审面事实核对（先说结论：**所谓「已提交」不成立**）
+
+| 声明 | 实测 | 结论 |
+|---|---|---|
+| 「已修复并提交（worktree HEAD 19b17d4f）」 | `git show --stat 19b17d4f` = **11 文件，全部在 `plans/task-authority-inversion-gate-20261206/` 下**（仅计划簿记 + 本报告），**零机制代码** | 声明不实（机制修复未入库） |
+| 「git diff HEAD~1（11 文件）」 | `git diff HEAD~1 --stat` = 19 文件，其中 `M authority/* M part03 M cc-main-gates M registry` 是**未暂存工作树改动**，`?? check-authority-inversion.sh / selftest / spec / examples` 是**未跟踪**；`git ls-files` 对两个脚本返回空 | 该 diff 是「HEAD~1 vs 工作树」，不是该 commit 的内容 |
+| 历史关系 | `check-authority-inversion.sh` 只存在于 `b08789e7`（"task-checkpoint … s2-s6", 02:25），`git merge-base --is-ancestor b08789e7 HEAD` = **NO**，`git branch -a --contains` = 空 | 代码在悬空 commit 里，当前分支无副本 |
+
+→ 按 §11.3 合并合约（worktree `git status` 干净）当前**不可合并**；按 R1（三证据），「已提交」无产出证据。
+
+## R2-1 逐项闭环核对
+
+| Round 1 项 | 状态 | 证据 |
+|---|---|---|
+| **C-1** 合法出口可达 | **实质已修（放行可达）/ 但引入残余过度放行（见 R2-C3）** | 沙箱真实 authorityctl add×2+supersede → selftest AI-BEHAV-03 PASS；探针 CASE-A（仅 add，无 supersede/revoke）→ `rc=3`；CASE-B（追加他任务 revoke）→ `rc=0 对账放行` |
+| **C-1** 部署态路径 | **已修** | 门:58 `authority_file="${authority_file:-$plan_dir/../../authority/.authority-log.jsonl}"`；从 `cwd=/tmp` 以绝对 `--plan-dir` 调用，默认对账路径正确解析（CASE-A 报 `…/plans/t1/../../authority/…`） |
+| **I-1** 正控制假绿 | **已修** | selftest:71-81 沙箱 `python3 authorityctl add ×2 → supersede --old --new`，真 `action=supersede` 行 + 真分片 source；实跑 13 pass / 0 fail |
+| **I-2** fail-open 留痕 | **未闭环** | 只剩 stderr 字符串（cc-main-gates.sh:1614-1616 `printf '[FAILOPEN] …' >&2`），**未调用 `_CC_WAIVER_LIB record`**；同文件 :52 / :62 / :382 的 C-2 惯例是机器写 waiver-log；`gate-waivers.jsonl` 现 4 条**无 auth-inversion 记录**。注释「回归 2026-12-03 C-2 惯例」与实态不符 |
+| **I-3** 排除面收窄 | **已修** | 门:118 收窄为 `80\.14\|check-authority-inversion\|selftest-authority-inversion\|判例回放`；原被吞探针 `\| F1 \| 依据条款要求，现行 guide 取代了用户「必须保持」的硬性格式 \|` 现**正确 rc=3 报出** |
+| **I-3** FMEA / review 诚实性 | **部分** | FMEA-2 fallback 已补扫描面边界+残余登记；review.md:20 已加限定。**但 v2 过度放行未登记**（见 R2-C3），证据仍陈旧（见 R2-C3） |
+| **I-4** C7 证据锚 | **未处理**（不在四项内） | review.md:34 改为「实测在链上出现（cc15 轮）」，**仍无工件**；`evidence/VC-4-wiring.out` 仍是 02:21 的 4 行 availability 失败输出，未更新 |
+| **Q-1 / N-1 / N-2 / +x** | **已修** | 门:136-137 `tier=%s`、`rivet_list="${rivet_list% }"`；两脚本 `-rwxrwxr-x`；实跑 `铆钉条目=1 2, tier=enforce` |
+
+## R2-2 阻断项
+
+### 🔴 [R2-C1] 机制修复未入库，「已提交（HEAD 19b17d4f）」声明不实
+- 原文（声明）：`你的放行条件四项已修复并提交（worktree HEAD 19b17d4f，commit message tag 006-cr-fixes）`
+- 原文（实测）：`git show --stat 19b17d4f` 仅列 `plans/task-authority-inversion-gate-20261206/{.compact-recovery.md, .spec-final.json, findings.md, gate-waivers.jsonl, plan-drift.jsonl, plan-state.json, progress.md, subagent-state/0-drift-checker.md, subagent-state/cr-critic-report.md, task_plan.md, verification.md}`；`git status --short` 仍有 `M skills/task-planner/scripts/lib/cc-main-gates.sh`、`?? skills/task-planner/scripts/check-authority-inversion.sh`
+- 原因：CR 放行若绑定未入库内容，合并/重部署时四项修复会整体丢失，且违反 §11.3「worktree status 干净」合并前提。修复=把实际改动的机制文件 `git add` 后提交（含新脚本/spec/examples）。
+- 置信度：HIGH
+
+### 🔴 [R2-C2] 判定式「唯一权威 spec」仍是 v1，门已是 v2 → 维度② 忠实性断裂
+- 原文（门:8）：`判定式唯一权威: docs/superpowers/specs/2026-12-06-authority-inversion-gate-design.md §4（v1）`
+- 原文（spec:34）：`存在 supersede|revoke 字样且含铆钉条目号 #N 的审计行 → 放行`（spec mtime 02:01，本轮未改；§5 仍写 `supersede+#1`）
+- 原因：门:152-153 已改 provenance 语义，与 spec §4-5 字面冲突；文档自称唯一权威而未同步，后续维护者按 spec 复核会把现行门判为「不合规」，或按 spec 回退。修复=spec 出 v2 段（含 over-release 取舍），门头改 §4（v2）。
+- 置信度：HIGH
+
+### 🔴 [R2-C3] 对账 v2 是「全局存在性」而非「本铆钉撤销链」：任何任务的 revoke 即放行本计划；且证据陈旧未更新
+- 原文（门:152-153）：`grep -qE '"action"…"(supersede|revoke)"|"supersede"|"revoke"' "$authority_file" && grep -qF "$task_slug/user-session-log.md" "$auth_dir"/auth-*.jsonl`
+- 原因（实证）：CASE-B — 计划 t1 的 authority 只有 `add`（source=plans/t1/user-session-log.md），另加一条**与 t1 无关**的 `{"action":"revoke","id":"AUTH-20261201-999","source":"plans/other-task/…"}` → 门输出 `OK 对账放行` **rc=0**。即：分片 provenance（本计划 add 即满足）∧ 任意一条全局 supersede/revoke = 放行，永不校验被 supersede 的 `old`/被 revoke 的 `id` 是否就是本计划 uslog 来源条目。audit log 全局只增，第一条 revoke 出现后，所有已登 authority 的计划永久放行，enforce 面近似空转。另 `grep -qF "$task_slug/user-session-log.md"` 无路径边界（slug=`t1` 可命中 `plans/task-t1/user-session-log.md`）。可修：supersede.old / revoke.id → 分片条目 source 必须 == 本计划 uslog；或至少登记 FMEA-4 由用户接受。
+- 原因（证据陈旧）：`evidence/VC-4.out` 仍是 v1 文案 `[auth-inversion] OK 对账放行（铆钉 #1 的 supersede/revoke 审计在案…）`（02:20），review.md:31 C4 仍写「supersede+#1 审计」——**v2 代码没有对应实测证据**；C7 仍无工件（见 I-4 未闭环）。
+- 置信度：HIGH（行为实证）/ MEDIUM（`task_slug` 子串交叉匹配为代码推理，未单独构造跨 slug 用例）
+
+## R2-3 其余（非阻断）
+
+### 🟡 [R2-I1] I-2 修法未对齐 C-2 惯例（stderr 字符串 ≠ 可审计 waiver 记录）
+- 原文（cc-main-gates.sh:1615-1616）：`# [2026-12-06 CR I-2 修正] fail-open 补 FAILOPEN 留痕（回归同文件 2026-12-03 C-2 惯例）` / `printf '[FAILOPEN] auth-inversion: …' >&2`
+- 原因：同文件 C-2 惯例为 `bash "$_CC_WAIVER_LIB" record --plan-dir … --kind FAILOPEN --via …`；仅 stderr 行既不入 `gate-waivers.jsonl`，也不进任何统计，注释所述「回归 C-2 惯例」不成立。
+- 置信度：HIGH
+
+### 🟢 [R2-W1] selftest 未覆盖 C-1 的「默认对账路径」半
+- 原文（selftest:87）：`[ -f "$d/authority-log.jsonl" ] && set -- "$@" --authority "$d/authority-log.jsonl"`
+- 原因：正控制总传 `--authority`，`$plan_dir/../../authority/` 默认推导若被改回 `REPO_ROOT` 或写错，13 断言仍全绿（本轮该路径仅由人工探针验证）。
+- 置信度：HIGH
+
+### 💬 [R2-N1] 残留小项
+- 门:17 `REPO_ROOT=` 已成死变量（仅注释提及），可删；门:8/9/96 注释仍描述 v1（「条款/判例/门名等」排除面），与 :118 实态不符。
+- FAIL 报告路径未规范化（输出 `…/plans/t1/../../authority/…`），仅观感。
+- 置信度：HIGH
+
+## R2-4 负结果（预期问题但未发现）
+
+- 条款未被本轮触碰：part03 仍 **byte-identical** 于 OE-1（sha `0fe72619daee35b2`），无回归。
+- 业务域写死：gate 与条款正文 `novelization|小说|剧集|说到` **零命中**（④ 维持 PASS）。
+- 接线仍为纯插入：`git diff HEAD~1 --numstat` = part03 `2/0`、cc-main-gates `37/0`、registry `1/0`；默认 warn 路径仍只打 stderr。
+- 门未写盘：门路径无文件写入（只读），探测过程不影响仓内状态。
+- 真实计划 warn/enforce 门：`--plan-dir plans/task-authority-inversion-gate-20261206` → `OK (无取代宣告候选; 铆钉条目=1 2, tier=enforce)`（本条计划自身无回归）。
+- 排除项不判：deployed 副本仍是 v1（02:15，未重部署）属 S9/S10 流程内动作，不判修复失败；真实 authority log 目前 5×add+1×init、零 supersede/revoke，故 over-release 现为**潜在**而非现行故障。
+
+## R2-5 最终结论
+
+| 维度 | Round 2 结论 |
+|---|---|
+| ① 条款忠实性 | PASS（byte-identical 复验） |
+| ② 门判定式忠实性 | **FAIL**（spec v1 ↔ 门 v2，自称唯一权威未同步：R2-C2） |
+| ③ 漏报面诚实性 | **FAIL**（over-release 未登记 + C4/C7 证据陈旧：R2-C3） |
+| ④ 通用性 | PASS（零业务域写死） |
+| ⑤ 接线安全 | PASS（行为）/ I-2 修法未对齐（R2-I1，非阻断） |
+| ⑥ selftest 覆盖 | PASS（13/13，正控制已换真通道）/ 默认路径半未覆盖（R2-W1，非阻断） |
+
+**verdict：REJECTED**
+
+理由：Round 1 四个目标项中，C-1（可达性+部署态路径）、I-1、I-3（排除面）实质完成并已实跑验证，方向正确；但 (a) 修复内容**未入库**（R2-C1），(b) 判定式权威 spec **未随 v2 同步**（R2-C2），(c) v2 对账退化为**全局存在性放行**且未登记、证据未刷新（R2-C3）——三项均落在「交付可信度」与「封堵语义」正面，不满足「六维全 PASS 或 FAIL 有明确非阻断理由」。
+
+最小闭环（3 项小改）：① `git add` 全部机制文件并提交（连同本报告改动）；② spec 增 §4 v2（provenance 语义 + over-release 取舍），门头改 `§4（v2）`；③ 对账加「old/id → 分片 source == 本计划 uslog」链式校验（或登记 FMEA-4 经用户接受），并重跑刷新 `evidence/VC-4.out` / review.md C4-C7 实测输出；顺手把 I-2 改为 `_CC_WAIVER_LIB record`。
+
+> 报告正文 sha256（Round 1 + Round 2，不含本尾行；复算：`head -n -1 本文件 | sha256sum`）= 706730ed4da7ea76d4ce7b96a1401adc1fc965e6dc01d6915a65621295fedd17

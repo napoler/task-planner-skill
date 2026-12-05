@@ -1,4 +1,40 @@
-# VC-4-接线取证
-# 2026-12-05T18:21:02Z
-[plan] AVAILABILITY-CLAIM GATE FAILED (Rule 97.8: 可用性断言缺探测证据，拒交付)
-（其余门状态见 S8 全量终验）
+[user-gate] OK: decisions 无未决 blocking 项（含存量无字段条目）
+[decision-gate] PASS: checked=3 exempted=0 fails=0
+[research-gate] PASS F1: 工程面任务存在可解析权威来源（resources checked=1, class=keyword）
+[research-gate] SKIP F2: 无重复失败组（trigger/root_cause 各自分组均 < 2）
+[research-gate] SKIP F4: 无 volume sidecar 且调研条目仅 0 条（<3），不判网络配比
+[research-gate] SKIP F5: 无 .source-registry.tsv（未声明本地参考语料）
+[research-gate] SKIP F7: legacy 计划（created_at=2026-12-05 < 2026-12-06），不追溯存量（Rule 130.2）
+[research-gate] PASS: F1=PASS F2=SKIP F4=SKIP F5=SKIP F6=SKIP F7=SKIP
+[plan] Rule 27.3: 范围限制节缺少表头行,跳过
+[state-consistency] PASS — 三源一致（checkbox↔Status↔progress；JSON 权威勾选一致）
+[lean-refine-gate] SKIPPED (not applicable): 范围无代码类文件（纯文档/规则声明）
+  Segment 0: 5/5 phases (complete)
+[plan] ALL PHASES COMPLETE (5/5)
+[plan-deferred-delegation-check] plan_dir=/home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206
+[plan] DELEGATION RATE WHITELIST-EXEMPT (rate=0.400 < floor=0.7, main_direct=3 条理由全白名单内, Rule 25.4 不降级)
+[plan-delegation] phases=5 delegated=2 main_direct=3 violations=0 rate=0.400 floor=0.7 verdict=ok
+[plan] DELEGATION GATE PASSED (rate=0.400 >= floor=0.7, violations=0)
+[dispatch-receipt] OK
+[plan-dispatch] ✓ 2 个派发型 Phase 均有带执行体的 S-unit 表
+[fmea-gate] OK (fmea_enforce=warn)
+[rescue] config.json 缺失 — fail-open 降级 warn 档
+[rescue] ✓ 挽救链路完好 (failed/timeout 行=0, 违规=0, 档位=warn)
+[plan] VC-GATE WARNING (task-v065 V-9, warn 档不阻断: TASK_PLANNER_VC_GATE_ENFORCE=enforce 或 config.json vc_gate_enforce=enforce 可升级阻断) — VC 表=8; Phase V-N 映射缺口:  Phase1(V-N 映射 0 < 2);  Phase2(V-N 映射 0 < 2);  Phase3(V-N 映射 0 < 2);  Phase4(V-N 映射 0 < 2);  Phase5(V-N 映射 0 < 2)
+[vc-nonvacuous] ✓ 8 条 VC 无真空命令
+[rvc-coverage] ✓ R→VC 双向覆盖完整（R=8 VC=8 映射行=0）
+[source-gate] SKIP (no .source-registry.tsv)
+[spec-baseline] ✓ 终验四项全过（spec=4 pass=2）→ /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206/.spec-final.json
+[spec-gate] OK (规范基线终验 4 条全 PASS)
+[evidence-anchor] SKIP (coverage(缺 delivery-summary.md) )
+[evidence-anchor] ✓ 证据锚全过（token 0 条; coverage 行 0 / goal 行 0）
+[evidence-anchor] rootcause-followup: PASS (marker+线索包已落盘 present, tag registered)
+[rcov-gate] SKIPPED (fail-open: /home/terry/.zcode/worktrees/f239/task-planner-skill/plans/task-authority-inversion-gate-20261206/delivery-summary.md 不存在, 既有计划豁免口径 F1 兜底, 不影响本计划终验)
+[report-lint] SKIPPED (fail-open: 无 delivery-summary.md, 不影响终验)
+[session-log-gate] SKIPPED (task_plan.md 无「🗣️ 用户会话逐字记录」指针区块=存量计划, 门控触发条件不满足, 放行)
+[auth-inversion] OK (无取代宣告候选; 铆钉条目=1 2, tier=warn)
+[auth-inversion] OK PASS (tier=warn)
+[CR-GATE] FAILED: 风险信号命中（代码文件=0, diff 合计=3043 行）但无 CR APPROVED 记录 — 按 42.7 触发 CR 并在 progress.md 留 CR APPROVED 行后重跑
+[next] ▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
+
+# 2026-12-05T19:14:46Z 补记：本文件=全链真实输出快照；[auth-inversion] OK PASS (tier=warn) 在链上出现；CR-GATE 为当时剩余拦点（CR 走完即清）
