@@ -2,7 +2,7 @@
 # Verification: task-template-align-spec2-20261205
 
 - task_id: `task-template-align-spec2-20261205`
-- 时间: created_at=2026-12-05T15:33:13Z / updated_at=2026-12-05T17:30:31Z
+- 时间: created_at=2026-12-05T15:33:13Z / updated_at=2026-12-05T17:33:31Z
 
 ## Goal (1 sentence)
 - 模板规范三缺口清零：W1 article-batch 数据样例迁出受管 templates/json（TJ-01a/TJ-02a 回绿）；W2 .zcode/plan-templates/rule-clause-cascade-type.md 补 spec_version=2 lineage 头+调研两块（对齐 kit spec v2）；W3 selftest-template-retrofit TR-06 target 动态化（current+1）；守卫+selftest 全绿

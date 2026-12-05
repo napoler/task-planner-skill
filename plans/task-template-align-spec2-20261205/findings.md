@@ -2,7 +2,7 @@
 # Findings: task-template-align-spec2-20261205
 
 - task_id: `task-template-align-spec2-20261205`
-- 时间: created_at=2026-12-05T15:33:13Z / updated_at=2026-12-05T17:30:31Z
+- 时间: created_at=2026-12-05T15:33:13Z / updated_at=2026-12-05T17:33:31Z
 
 ## Requirements
 - 对当前项目的就是模板，嗯，对齐到最新的模板规范上，因为最新的模板规范做了更新逻辑升级。
