@@ -126,3 +126,8 @@
 |---|---|
 | （本任务暂无plan-resume 检查点） |  |
 - [recheck] outcome 轮:goal_verdict=solved,check-complete rc=0 全门通过
+- [recheck] outcome 轮:goal_verdict=solved
+- [recall-final:PASS] 回读一致
+- [align-final:PASS] 双线共存全绿
+- [cleanup-final:PASS] 零残留
+- [CR APPROVED] 锚:subagent-state/CR-review.md:1
