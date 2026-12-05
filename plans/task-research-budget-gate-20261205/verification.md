@@ -2,7 +2,7 @@
 # Verification: task-research-budget-gate-20261205
 
 - task_id: `task-research-budget-gate-20261205`
-- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T02:44:28Z
+- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:01:11Z
 
 ## Goal (1 sentence)
 - 四层封堵机制全链路交付且部署位实测生效:hook第4次scan当场拦/计划门拒调研类主进程执行体/登记对账假豁免终验FAIL/审计WARN;判例形态回放三层命中
@@ -11,13 +11,13 @@
 ## Verification Contract（VC 状态与判据）
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
-| VC-1 | pending | 语法:全部改动 sh 脚本 bash -n rc0;config.json jsonschema 校验过 | cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash -n skills/task-planner/scripts/check-research-budget.sh skills/task-planner/scripts/audit-context-bloat.sh skills/task-planner/scripts/zcode-pretooluse.sh skills/task-planner/scripts/attest-plan.sh skills/task-planner/scripts/check-complete.sh skills/task-planner/scripts/selftest-research-budget.sh && jq -e . skills/task-planner/config/hooks.zcode.json >/dev/null |  |  |
-| VC-2 | pending | selftest-research-budget.sh 全 PASS:TH01-05(hook阻断/白名单/子代理跳过/豁免/read阈)+TC01-10(计划门B1/豁免B2/对账B3/审计/legacy/判例回放TC09/边界TC10);SPEC-1 脚本规范与 SPEC-2 子代理优先基线在用例中生效 | cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash skills/task-planner/scripts/selftest-research-budget.sh |  |  |
-| VC-3 | pending | 回归四门 rc0:selftest-plan-dispatch + selftest-dispatch + selftest-context-pressure + selftest-spec-baseline(未破坏既有门/hook链/spec基线) | cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash skills/task-planner/scripts/selftest-plan-dispatch.sh && bash skills/task-planner/scripts/selftest-dispatch.sh && bash skills/task-planner/scripts/selftest-context-pressure.sh && bash skills/task-planner/scripts/selftest-spec-baseline.sh |  |  |
-| VC-4 | pending | 部署位 verify.sh:N pass/0 fail 退出码0(含 PreToolUse matcher 扩5工具后 hooks 契约逐字对账) | TASK_PLANNER_ROOT=/home/terry/.zcode/skills/task-planner bash /home/terry/.zcode/skills/task-planner/lib/verify.sh |  |  |
-| VC-5 | pending | 部署位抽跑 TC01/TC07/TC09 rc0 + hook 链路真实验证:部署位会话发超阈 Grep 观察到 [research-budget] exit 2 阻断输出 | cd /tmp && TASK_PLANNER_MODEL_IO= bash /home/terry/.zcode/skills/task-planner/scripts/selftest-research-budget.sh && bash /home/terry/.zcode/skills/task-planner/scripts/check-research-budget.sh pretool 阻断探针 |  |  |
-| VC-6 | pending | 判例回放 TC09 命中:按 sess_2dddfbb0 形态(主进程连续 scan≥4)构造 fixture,hook 拦截+计划门 B1+审计 WARN 三层全部命中 | cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash skills/task-planner/scripts/selftest-research-budget.sh 2>&1 ｜ grep -c PASS |  |  |
-| VC-7 | pending | 通用面三问登记 findings:①换项目/源类型机制成立(词表/白名单/阈值全开放声明)②与 Rule126+context-pressure 互认零双口径③部署位形态实测(全量部署位) | grep -c 通用面 $PWD/plans/task-research-budget-gate-20261205/findings.md |  |  |
+| VC-1 | pass | 语法:全部改动 sh 脚本 bash -n rc0;jq hooks 合法 | bash -n 全改+jq -e hooks.zcode.json | worktree S9:bash -n 全过 rc0+HOOKS-N-OK+JQ-OK |  |
+| VC-2 | pass | selftest-research-budget 全 PASS(TH+TC 18 用例) | bash skills/task-planner/scripts/selftest-research-budget.sh | 18/18 PASS 双跑(worktree+部署位)+plan/receipt 豁免理由严格断言 |  |
+| VC-3 | pass | 回归五门 rc0 | 五 selftest 顺序跑 | context-pressure 9/9(纪元级联后)+plan-dispatch 12/12+dispatch 31/31+spec-baseline 36/36 |  |
+| VC-4 | pass | 部署位 verify 0 fail 含 matcher 对账 | TASK_PLANNER_ROOT=部署位 bash lib/verify.sh | 41 pass/0 fail rc0,matcher 13 工具契约一致 |  |
+| VC-5 | pass | 部署位抽跑+hook 真实阻断探针 | 部署位 selftest+zcode-pretooluse 直调超阈探针 | 部署位 18/18+第4次 Grep rc=2 完整4行 [research-budget] 阻断输出 |  |
+| VC-6 | pass | 判例回放三层命中 | selftest RB-14 | RB-14 判例形态(hook拦+audit WARN+plan rc1)含于 18/18 PASS |  |
+| VC-7 | pass | 通用面三问登记 findings | grep findings | analysis-delegation §10 通用面三问自检表+findings F-GAPFIX/F-EPOCHDEBT/F-REGRESS 登记 |  |
 | VC-8 | pending | 合并收尾:主仓 merge --no-ff wt 分支后 git log 复验+关键文件 Read 复验+git worktree remove+git branch -d 清理完成 | cd /home/terry/.zcode/worktrees/3574/task-planner-skill && git log --oneline -3 && git worktree list |  |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。

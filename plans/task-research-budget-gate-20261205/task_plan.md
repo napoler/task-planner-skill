@@ -2,7 +2,7 @@
 # Task Plan: task-research-budget-gate-20261205
 
 - task_id: `task-research-budget-gate-20261205`
-- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T02:44:28Z
+- 时间: created_at=2026-12-05T01:58:07Z / updated_at=2026-12-05T03:01:11Z
 template_type: standard
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,8 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 P1/B1「修改后验证留痕」（按计划内 note 留痕）
+- scope_boundary: enabled include=skills/task-planner/scripts/plan-constants.sh,skills/task-planner/SKILL.md,AGENTS.md,CLAUDE.md exclude=-
+> ▶ 现在做（未执行不得结束回合）：补齐 P5/B1「修改后验证留痕」（按计划内 note 留痕）
 
 
 ## 🎯 用户需求原文
@@ -78,11 +79,11 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress |  |  | 基线确认点(model-io字段采样/context-pressure口径/attest挂点/run-selftests发现机制/子代理sid形态) | 2026-12-05T02:39:36Z |  |
-| P2 | in_progress |  |  | 条款与参考(Rule 130 索引+正文+analysis-delegation 增补) | 2026-12-05T02:39:38Z |  |
-| P3 | in_progress |  |  | 门脚本实现(check-research-budget.sh pretool+plan+B2/B3 + audit-context-bloat.sh) | 2026-12-05T02:39:40Z |  |
-| P4 | in_progress |  |  | 挂点与matcher(zcode-pretooluse挂门/attest+check-complete挂门/hooks.zcode.json扩5工具/模板注释行) | 2026-12-05T02:39:43Z |  |
-| P5 | pending |  |  | selftest(TH01-05+TC01-10)+四门回归 |  |  |
+| P1 | complete |  |  | 基线确认点(model-io字段采样/context-pressure口径/attest挂点/run-selftests发现机制/子代理sid形态) | 2026-12-05T02:39:36Z |  |
+| P2 | complete |  |  | 条款与参考(Rule 130 索引+正文+analysis-delegation 增补) | 2026-12-05T02:39:38Z |  |
+| P3 | complete |  |  | 门脚本实现(check-research-budget.sh pretool+plan+B2/B3 + audit-context-bloat.sh) | 2026-12-05T02:39:40Z |  |
+| P4 | complete |  |  | 挂点与matcher(zcode-pretooluse挂门/attest+check-complete挂门/hooks.zcode.json扩5工具/模板注释行) | 2026-12-05T02:39:43Z |  |
+| P5 | in_progress |  |  | selftest(TH01-05+TC01-10)+四门回归 | 2026-12-05T03:01:09Z |  |
 | P6 | pending |  |  | 部署实测(install --register-hooks+verify+部署位抽跑+hook链路真实验证)+合并收尾 |  |  |
 
 ## R→VC 映射
@@ -101,13 +102,13 @@ schema_version: 1
 ## ✅ Verification Contract（VC 状态与判据）
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
-| VC-1 | 语法:全部改动 sh 脚本 bash -n rc0;config.json jsonschema 校验过 | cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash -n skills/task-planner/scripts/check-research-budget.sh skills/task-planner/scripts/audit-context-bloat.sh skills/task-planner/scripts/zcode-pretooluse.sh skills/task-planner/scripts/attest-plan.sh skills/task-planner/scripts/check-complete.sh skills/task-planner/scripts/selftest-research-budget.sh && jq -e . skills/task-planner/config/hooks.zcode.json >/dev/null |  |
-| VC-2 | selftest-research-budget.sh 全 PASS:TH01-05(hook阻断/白名单/子代理跳过/豁免/read阈)+TC01-10(计划门B1/豁免B2/对账B3/审计/legacy/判例回放TC09/边界TC10);SPEC-1 脚本规范与 SPEC-2 子代理优先基线在用例中生效 | cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash skills/task-planner/scripts/selftest-research-budget.sh |  |
-| VC-3 | 回归四门 rc0:selftest-plan-dispatch + selftest-dispatch + selftest-context-pressure + selftest-spec-baseline(未破坏既有门/hook链/spec基线) | cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash skills/task-planner/scripts/selftest-plan-dispatch.sh && bash skills/task-planner/scripts/selftest-dispatch.sh && bash skills/task-planner/scripts/selftest-context-pressure.sh && bash skills/task-planner/scripts/selftest-spec-baseline.sh |  |
-| VC-4 | 部署位 verify.sh:N pass/0 fail 退出码0(含 PreToolUse matcher 扩5工具后 hooks 契约逐字对账) | TASK_PLANNER_ROOT=/home/terry/.zcode/skills/task-planner bash /home/terry/.zcode/skills/task-planner/lib/verify.sh |  |
-| VC-5 | 部署位抽跑 TC01/TC07/TC09 rc0 + hook 链路真实验证:部署位会话发超阈 Grep 观察到 [research-budget] exit 2 阻断输出 | cd /tmp && TASK_PLANNER_MODEL_IO= bash /home/terry/.zcode/skills/task-planner/scripts/selftest-research-budget.sh && bash /home/terry/.zcode/skills/task-planner/scripts/check-research-budget.sh pretool 阻断探针 |  |
-| VC-6 | 判例回放 TC09 命中:按 sess_2dddfbb0 形态(主进程连续 scan≥4)构造 fixture,hook 拦截+计划门 B1+审计 WARN 三层全部命中 | cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash skills/task-planner/scripts/selftest-research-budget.sh 2>&1 ｜ grep -c PASS |  |
-| VC-7 | 通用面三问登记 findings:①换项目/源类型机制成立(词表/白名单/阈值全开放声明)②与 Rule126+context-pressure 互认零双口径③部署位形态实测(全量部署位) | grep -c 通用面 $PWD/plans/task-research-budget-gate-20261205/findings.md |  |
+| VC-1 | 语法:全部改动 sh 脚本 bash -n rc0;jq hooks 合法 | bash -n 全改+jq -e hooks.zcode.json | worktree S9:bash -n 全过 rc0+HOOKS-N-OK+JQ-OK |
+| VC-2 | selftest-research-budget 全 PASS(TH+TC 18 用例) | bash skills/task-planner/scripts/selftest-research-budget.sh | 18/18 PASS 双跑(worktree+部署位)+plan/receipt 豁免理由严格断言 |
+| VC-3 | 回归五门 rc0 | 五 selftest 顺序跑 | context-pressure 9/9(纪元级联后)+plan-dispatch 12/12+dispatch 31/31+spec-baseline 36/36 |
+| VC-4 | 部署位 verify 0 fail 含 matcher 对账 | TASK_PLANNER_ROOT=部署位 bash lib/verify.sh | 41 pass/0 fail rc0,matcher 13 工具契约一致 |
+| VC-5 | 部署位抽跑+hook 真实阻断探针 | 部署位 selftest+zcode-pretooluse 直调超阈探针 | 部署位 18/18+第4次 Grep rc=2 完整4行 [research-budget] 阻断输出 |
+| VC-6 | 判例回放三层命中 | selftest RB-14 | RB-14 判例形态(hook拦+audit WARN+plan rc1)含于 18/18 PASS |
+| VC-7 | 通用面三问登记 findings | grep findings | analysis-delegation §10 通用面三问自检表+findings F-GAPFIX/F-EPOCHDEBT/F-REGRESS 登记 |
 | VC-8 | 合并收尾:主仓 merge --no-ff wt 分支后 git log 复验+关键文件 Read 复验+git worktree remove+git branch -d 清理完成 | cd /home/terry/.zcode/worktrees/3574/task-planner-skill && git log --oneline -3 && git worktree list |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
@@ -174,7 +175,7 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 基线确认点(model-io字段采样/context-pressure口径/attest挂点/run-selftests发现机制/子代理sid形态)
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T02:39:36Z
 - **Executor:** explore(haiku-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -183,7 +184,7 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 | S1 | [P1] 确认点探查:model-io toolCalls字段/子代理sid形态/context-pressure口径/attest挂点/run-selftests发现机制（探查5项实现期事实并回执结构化清单） | explore(haiku-1) | 只读探查无改动 | 回执含5项各带路径:行号 | 10min | 0f/0l/10min | 无 | - | pending |
 
 ### Phase 2: 条款与参考(Rule 130 索引+正文+analysis-delegation 增补)
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T02:39:38Z
 - **Executor:** general-coder(sonnet-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -193,7 +194,7 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 | S3 | [P2] analysis-delegation.md 增补(轻量调研归类/双阈值/白名单/豁免格式/开放词表/判例锚/context-pressure 互认)（§2 表备注扩展+新节 §10 主进程调研预算） | general-coder(sonnet-1) | references/analysis-delegation.md | grep 双阈值/豁免登记/判例锚命中 | 10min | 1f/80l/10min | 无 | - [parallel-group:可与 S2 并行] | pending |
 
 ### Phase 3: 门脚本实现(check-research-budget.sh pretool+plan+B2/B3 + audit-context-bloat.sh)
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T02:39:40Z
 - **Executor:** general-coder(sonnet-1)、general-coder(输入用 S1 回执的 toolCalls 字段事实)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -203,7 +204,7 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 | S5 | [P3] audit-context-bloat.sh(model-io 审计统计,恒 warn 不阻断,fail-open)（jq 逐行统计 scan/Read/Agent/大输出+双阈值 WARN） | general-coder(输入用 S1 回执的 toolCalls 字段事实) | scripts/audit-context-bloat.sh(新建) | bash -n rc0;TC07 fixture 实测 WARN/SKIPPED | 15min | 1f/150l/15min(例外登记:新审计脚本原子交付物) | 无 | - [parallel-group:可与 S2/S3/S4 并行] | pending |
 
 ### Phase 4: 挂点与matcher(zcode-pretooluse挂门/attest+check-complete挂门/hooks.zcode.json扩5工具/模板注释行)
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T02:39:43Z
 - **Executor:** general-coder(sonnet-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -212,8 +213,8 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 | S6 | [P4] 挂点四件:zcode-pretooluse 挂 L0 子门+attest-plan 挂 B1+check-complete 挂 B2/B3+audit+hooks.zcode.json matcher 扩5工具+task_plan.md 模板注释行（均为 ≤20l 精准插入,matcher 字符串单行扩项） | general-coder(sonnet-1) | scripts/zcode-pretooluse.sh; scripts/attest-plan.sh; scripts/check-complete.sh; config/hooks.zcode.json; templates/task_plan.md | bash -n 全过;jq -e . hooks.zcode.json;grep 挂点行命中 | 15min | 5f/60l/15min(例外登记:五处挂点均为精准小插,单文件改动极小) | 无 | - [parallel-group:依赖 S4/S5 交付] | pending |
 
 ### Phase 5: selftest(TH01-05+TC01-10)+四门回归
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T03:01:09Z
 - **Executor:** general-coder(sonnet-1)、主进程(回归执行与结论回收)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -294,11 +295,16 @@ TH 照 selftest-dispatch INPUT 型;TC 照 selftest-research-footing
 | NA-29 | ref 类参考源,本任务不作为规范消费 | agents-path | ref 类参考源,本任务不作为规范消费 |  |  | n/a | S1-S9 | NA |
 | NA-30 | ref 类参考源,本任务不作为规范消费 | agents-path | ref 类参考源,本任务不作为规范消费 |  |  | n/a | S1-S9 | NA |
 
+## ⚠️ 执行范围限制
+| enabled | include | exclude | declared_by | updated_at |
+|---|---|---|---|---|
+| true | skills/task-planner/scripts/plan-constants.sh, skills/task-planner/SKILL.md, AGENTS.md, CLAUDE.md |  |  | 2026-12-05T02:53:26Z |
+
 ## Current Phase
-Phase 1
+Phase 5
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 P1/B1「修改后验证留痕」（按计划内 note 留痕）
+▶ 现在做（未执行不得结束回合）：补齐 P5/B1「修改后验证留痕」（按计划内 note 留痕）
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

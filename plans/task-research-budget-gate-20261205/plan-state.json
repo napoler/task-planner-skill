@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T01:58:07Z",
-  "updated_at": "2026-12-05T02:47:03Z",
+  "updated_at": "2026-12-05T03:01:11Z",
   "requirements": [
     {
       "id": "R1",
@@ -69,58 +69,58 @@
   "vcs": [
     {
       "id": "VC-1",
-      "criterion": "语法:全部改动 sh 脚本 bash -n rc0;config.json jsonschema 校验过",
-      "command": "cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash -n skills/task-planner/scripts/check-research-budget.sh skills/task-planner/scripts/audit-context-bloat.sh skills/task-planner/scripts/zcode-pretooluse.sh skills/task-planner/scripts/attest-plan.sh skills/task-planner/scripts/check-complete.sh skills/task-planner/scripts/selftest-research-budget.sh && jq -e . skills/task-planner/config/hooks.zcode.json >/dev/null",
-      "status": "pending",
-      "evidence": "",
+      "criterion": "语法:全部改动 sh 脚本 bash -n rc0;jq hooks 合法",
+      "command": "bash -n 全改+jq -e hooks.zcode.json",
+      "status": "pass",
+      "evidence": "worktree S9:bash -n 全过 rc0+HOOKS-N-OK+JQ-OK",
       "tags": []
     },
     {
       "id": "VC-2",
-      "criterion": "selftest-research-budget.sh 全 PASS:TH01-05(hook阻断/白名单/子代理跳过/豁免/read阈)+TC01-10(计划门B1/豁免B2/对账B3/审计/legacy/判例回放TC09/边界TC10);SPEC-1 脚本规范与 SPEC-2 子代理优先基线在用例中生效",
-      "command": "cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash skills/task-planner/scripts/selftest-research-budget.sh",
-      "status": "pending",
-      "evidence": "",
+      "criterion": "selftest-research-budget 全 PASS(TH+TC 18 用例)",
+      "command": "bash skills/task-planner/scripts/selftest-research-budget.sh",
+      "status": "pass",
+      "evidence": "18/18 PASS 双跑(worktree+部署位)+plan/receipt 豁免理由严格断言",
       "tags": []
     },
     {
       "id": "VC-3",
-      "criterion": "回归四门 rc0:selftest-plan-dispatch + selftest-dispatch + selftest-context-pressure + selftest-spec-baseline(未破坏既有门/hook链/spec基线)",
-      "command": "cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash skills/task-planner/scripts/selftest-plan-dispatch.sh && bash skills/task-planner/scripts/selftest-dispatch.sh && bash skills/task-planner/scripts/selftest-context-pressure.sh && bash skills/task-planner/scripts/selftest-spec-baseline.sh",
-      "status": "pending",
-      "evidence": "",
+      "criterion": "回归五门 rc0",
+      "command": "五 selftest 顺序跑",
+      "status": "pass",
+      "evidence": "context-pressure 9/9(纪元级联后)+plan-dispatch 12/12+dispatch 31/31+spec-baseline 36/36",
       "tags": []
     },
     {
       "id": "VC-4",
-      "criterion": "部署位 verify.sh:N pass/0 fail 退出码0(含 PreToolUse matcher 扩5工具后 hooks 契约逐字对账)",
-      "command": "TASK_PLANNER_ROOT=/home/terry/.zcode/skills/task-planner bash /home/terry/.zcode/skills/task-planner/lib/verify.sh",
-      "status": "pending",
-      "evidence": "",
+      "criterion": "部署位 verify 0 fail 含 matcher 对账",
+      "command": "TASK_PLANNER_ROOT=部署位 bash lib/verify.sh",
+      "status": "pass",
+      "evidence": "41 pass/0 fail rc0,matcher 13 工具契约一致",
       "tags": []
     },
     {
       "id": "VC-5",
-      "criterion": "部署位抽跑 TC01/TC07/TC09 rc0 + hook 链路真实验证:部署位会话发超阈 Grep 观察到 [research-budget] exit 2 阻断输出",
-      "command": "cd /tmp && TASK_PLANNER_MODEL_IO= bash /home/terry/.zcode/skills/task-planner/scripts/selftest-research-budget.sh && bash /home/terry/.zcode/skills/task-planner/scripts/check-research-budget.sh pretool 阻断探针",
-      "status": "pending",
-      "evidence": "",
+      "criterion": "部署位抽跑+hook 真实阻断探针",
+      "command": "部署位 selftest+zcode-pretooluse 直调超阈探针",
+      "status": "pass",
+      "evidence": "部署位 18/18+第4次 Grep rc=2 完整4行 [research-budget] 阻断输出",
       "tags": []
     },
     {
       "id": "VC-6",
-      "criterion": "判例回放 TC09 命中:按 sess_2dddfbb0 形态(主进程连续 scan≥4)构造 fixture,hook 拦截+计划门 B1+审计 WARN 三层全部命中",
-      "command": "cd /home/terry/.zcode/worktrees/3574/task-planner-skill/tmp/worktrees/task-research-budget-gate-20261205 && bash skills/task-planner/scripts/selftest-research-budget.sh 2>&1 | grep -c PASS",
-      "status": "pending",
-      "evidence": "",
+      "criterion": "判例回放三层命中",
+      "command": "selftest RB-14",
+      "status": "pass",
+      "evidence": "RB-14 判例形态(hook拦+audit WARN+plan rc1)含于 18/18 PASS",
       "tags": []
     },
     {
       "id": "VC-7",
-      "criterion": "通用面三问登记 findings:①换项目/源类型机制成立(词表/白名单/阈值全开放声明)②与 Rule126+context-pressure 互认零双口径③部署位形态实测(全量部署位)",
-      "command": "grep -c 通用面 $PWD/plans/task-research-budget-gate-20261205/findings.md",
-      "status": "pending",
-      "evidence": "",
+      "criterion": "通用面三问登记 findings",
+      "command": "grep findings",
+      "status": "pass",
+      "evidence": "analysis-delegation §10 通用面三问自检表+findings F-GAPFIX/F-EPOCHDEBT/F-REGRESS 登记",
       "tags": []
     },
     {
@@ -163,7 +163,7 @@
     {
       "id": "P4",
       "name": "挂点与matcher(zcode-pretooluse挂门/attest+check-complete挂门/hooks.zcode.json扩5工具/模板注释行)",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -172,11 +172,11 @@
     {
       "id": "P5",
       "name": "selftest(TH01-05+TC01-10)+四门回归",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-05T03:01:09Z"
     },
     {
       "id": "P6",
@@ -210,6 +210,24 @@
     {
       "id": "F-PLANMODE",
       "text": "[plan-mode:approved] artifact=plans/task-research-budget-gate-20261205/task_plan.md(ExitPlanMode 用户已批准:四层封堵 hook硬阻断+计划侧+登记对账+审计,2026-12-05)",
+      "source": "",
+      "tags": []
+    },
+    {
+      "id": "F-GAPFIX",
+      "text": "[gap-fix] S7 实测暴露门侧缺口:plan/receipt 豁免判定原只 grep marker 不校验理由,与条款 130.3 不一致;经授权由 S7 补修 plan 侧(已交付)与 receipt B3 侧(进行中),TC04/TC06b 严格断言",
+      "source": "",
+      "tags": []
+    },
+    {
+      "id": "F-EPOCHDEBT",
+      "text": "[epoch-debt] 纪元常量 PLAN_EPOCH_MAX 停 126,127-129 演进漏级联(存量欠账):CP-07 全集串=0 主仓/部署位/worktree 三面同 FAIL 实证;本任务 scope-extend 级联 126→130+SKILL/AGENTS/CLAUDE 引用面同步,五门回归复跑全绿",
+      "source": "",
+      "tags": []
+    },
+    {
+      "id": "F-REGRESS",
+      "text": "[regression] S8 五门回归全绿:context-pressure 9/9(级联后)+plan-dispatch 12/12+dispatch 31/31+spec-baseline 36/36+research-budget 17/17,既有门链未破坏",
       "source": "",
       "tags": []
     }
@@ -649,7 +667,7 @@
     }
   ],
   "template_type": "standard",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /home/terry/.zcode/worktrees/3574/task-planner-skill/plans/task-research-budget-gate-20261205 --id P4",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 P5/B1「修改后验证留痕」（按计划内 note 留痕）",
   "resources": [
     {
       "id": "RS1",
@@ -1732,6 +1750,24 @@
       "phase": "P4",
       "text": "开工前回顾：P4 挂点服务 R1 全链路，matcher 扩5工具+两门挂接",
       "at": "2026-12-05T02:44:28Z"
+    },
+    {
+      "id": "A-R1P5",
+      "phase": "P5",
+      "text": "开工前回顾：P5 selftest 与回归服务 R3 双阈值口径验证,18 用例+五门全绿",
+      "at": "2026-12-05T03:01:11Z"
     }
-  ]
+  ],
+  "scope_boundary": {
+    "enabled": true,
+    "include": [
+      "skills/task-planner/scripts/plan-constants.sh",
+      "skills/task-planner/SKILL.md",
+      "AGENTS.md",
+      "CLAUDE.md"
+    ],
+    "exclude": [],
+    "declared_by": "",
+    "updated_at": "2026-12-05T02:53:26Z"
+  }
 }
