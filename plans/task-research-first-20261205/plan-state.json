@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T01:18:25Z",
-  "updated_at": "2026-12-05T01:24:19Z",
+  "updated_at": "2026-12-05T01:32:47Z",
   "requirements": [
     {
       "id": "R1",
@@ -122,7 +122,7 @@
     {
       "id": "Phase 1",
       "name": "规则层：Rule 130 + 索引/计数 + 97.9 描述",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -131,11 +131,11 @@
     {
       "id": "Phase 2",
       "name": "门层：F4 第三出口 + F7 enforce + gate-schedule 行",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-05T01:24:45Z"
     },
     {
       "id": "Phase 3",
@@ -656,6 +656,33 @@
       "phase": "Phase 1",
       "text": "[B9-B11] git-baseline snapshot/checkpoint(phase1-done)/diff：unresolved=0 mustkeep_lost=0（PASS）",
       "at": "2026-12-05"
+    },
+    {
+      "id": "ACT-3",
+      "phase": "Phase 2",
+      "text": "开工前回顾 [recheck]：F4/F7 六组 fixture 行为测试全过（T1-T6），门回归确认 enforce 拦截语义；残留乱码扫描零命中",
+      "at": "2026-12-05"
     }
-  ]
+  ],
+  "scope_boundary": {
+    "enabled": true,
+    "include": [
+      "skills/task-planner/scripts/check-research-footing.sh",
+      "skills/task-planner/config/gate-schedule.tsv",
+      "skills/task-planner/scripts/selftest-research-footing-130.sh",
+      "skills/task-planner/scripts/selftest-registry.tsv",
+      "skills/task-planner/references/critical-rules*.md",
+      "skills/task-planner/SKILL.md",
+      "skills/task-discipline/references/critical-rules-discipline-part10.md",
+      "skills/task-planner/templates/**",
+      "skills/plan-template-kit/**",
+      "skills/task-planner/companion/agents/plan-writer.md",
+      "skills/task-planner/scripts/scan-template-spec.sh",
+      "examples/research-first/**",
+      "plans/task-research-first-20261205/**"
+    ],
+    "exclude": [],
+    "declared_by": "plan+user",
+    "updated_at": "2026-12-05T01:26:03Z"
+  }
 }
