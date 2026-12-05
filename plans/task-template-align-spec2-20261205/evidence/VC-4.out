@@ -1,0 +1,17 @@
+# VC-4
+# 2026-12-05T16:07:38Z
+--- 引用面（旧路径仅设计文档历史语境命中） ---
+skills/.zcode 零残留
+1
+--- selftest 全家 ---
+selftest-template-retrofit: Total: 8 PASS=8 FAIL=0
+selftest-template-json: PASS=39 FAIL=0
+selftest-template-lifecycle: Total: 24 PASS=24 FAIL=0
+selftest-template-principles: Total: 8 PASS=8 FAIL=0
+selftest-template-sense: Total: 9 PASS=9 FAIL=0
+selftest-spec-baseline: Total: 36  PASS=36  FAIL=0
+selftest-format-contract: Total: 6 PASS=6 FAIL=0
+--- research-first ---
+selftest-research-first: PASS rc=0
+--- bash -n ---
+rc=0

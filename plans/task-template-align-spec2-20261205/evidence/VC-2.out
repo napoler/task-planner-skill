@@ -1,0 +1,14 @@
+# VC-2
+# 2026-12-05T16:07:17Z
+=== selftest-template-retrofit: spec_version retrofit SOP + scan ===
+  [PASS] TR-01: retrofit-sop.md 存在
+  [PASS] TR-02: SOP 六步流程锚齐全(1-6)
+  [PASS] TR-03: SOP 版本历史表与 variant-upgrade 判例锚在位
+  [PASS] TR-04: scan-template-spec.sh 存在且可执行
+  [PASS] TR-05: scan --target-spec 1 rc=0 且 OUTDATED: 0（含 spec_version/CURRENT-SPEC）
+  [PASS] TR-06: scan --target-spec 3(current=2+1) rc=1 且 OUTDATED: 46（升级模拟清单自洽）
+  [PASS] TR-07: scan 无参数 rc=0 且 OUTDATED: 0
+  [PASS] TR-08: kit SKILL.md 含 retrofit SOP 指针(含 retrofit 与 spec_version)
+
+Total: 8 PASS=8 FAIL=0
+rc=0

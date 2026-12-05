@@ -1,0 +1,9 @@
+.zcode/plan-templates/knowledge-brief.md	logic
+CONTRIBUTING_zh.md	logic
+plans/task-template-align-spec2-20261205/findings.md	logic
+plans/task-template-align-spec2-20261205/knowledge-brief.md	logic
+plans/task-template-align-spec2-20261205/plan-state.json	logic
+plans/task-template-align-spec2-20261205/task_plan.md	logic|continuity
+skills/task-planner/references/critical-rules.md	safety
+skills/task-planner/scripts/check-drift.sh	language
+skills/task-planner/scripts/run-selftests.sh	naming

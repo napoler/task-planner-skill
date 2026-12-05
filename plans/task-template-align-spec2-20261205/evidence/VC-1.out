@@ -1,0 +1,93 @@
+# VC-1
+# 2026-12-05T16:06:39Z
+CURRENT-SPEC: 2
+skills/task-planner/templates/batch_report.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/decision-point.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/delivery-summary.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/deprecated.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/dirty-worktree.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/findings.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/knowledge-brief.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/notepad-learnings.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/progress.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/session-handoff.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/shared-tracker.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/subagent_dispatch.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/json/task_plan.template.json spec_version=2 OK [json] pruned_len=0
+skills/task-planner/templates/user-session-log.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/verification.md spec_version=exempt SKIPPED-EXEMPT
+skills/task-planner/templates/json/audio-voice.template.json spec_version=2 OK [json] pruned_len=27
+skills/task-planner/templates/json/bugfix.template.json spec_version=2 OK [json] pruned_len=17
+skills/task-planner/templates/json/character-design.template.json spec_version=2 OK [json] pruned_len=26
+skills/task-planner/templates/json/code-edit.template.json spec_version=2 OK [json] pruned_len=17
+skills/task-planner/templates/json/deployment.template.json spec_version=2 OK [json] pruned_len=28
+skills/task-planner/templates/json/diagnostic.template.json spec_version=2 OK [json] pruned_len=24
+skills/task-planner/templates/json/final-assembly.template.json spec_version=2 OK [json] pruned_len=27
+skills/task-planner/templates/json/image.template.json spec_version=2 OK [json] pruned_len=27
+skills/task-planner/templates/json/l0-lite.template.json spec_version=2 SKIPPED-EXEMPT [json] pruned_len=0
+skills/task-planner/templates/json/longform-continuity.template.json spec_version=2 OK [json] pruned_len=32
+skills/task-planner/templates/json/memory-hygiene.template.json spec_version=2 OK [json] pruned_len=27
+skills/task-planner/templates/json/migration.template.json spec_version=2 OK [json] pruned_len=28
+skills/task-planner/templates/json/mini-lite.template.json spec_version=2 SKIPPED-EXEMPT [json] pruned_len=0
+skills/task-planner/templates/json/motion-camera.template.json spec_version=2 OK [json] pruned_len=26
+skills/task-planner/templates/json/multiview-ref.template.json spec_version=2 OK [json] pruned_len=26
+skills/task-planner/templates/json/performance-tuning.template.json spec_version=2 OK [json] pruned_len=17
+skills/task-planner/templates/json/physics-compliance.template.json spec_version=2 OK [json] pruned_len=26
+skills/task-planner/templates/json/prompt-struct.template.json spec_version=2 OK [json] pruned_len=27
+skills/task-planner/templates/json/publish.template.json spec_version=2 OK [json] pruned_len=24
+skills/task-planner/templates/json/qc-defect.template.json spec_version=2 OK [json] pruned_len=27
+skills/task-planner/templates/json/refactor.template.json spec_version=2 OK [json] pruned_len=17
+skills/task-planner/templates/json/research.template.json spec_version=2 OK [json] pruned_len=24
+skills/task-planner/templates/json/rule-enhancement.template.json spec_version=2 OK [json] pruned_len=24
+skills/task-planner/templates/json/schema-migration.template.json spec_version=2 OK [json] pruned_len=17
+skills/task-planner/templates/json/script-dev.template.json spec_version=2 OK [json] pruned_len=25
+skills/task-planner/templates/json/storyboard.template.json spec_version=2 OK [json] pruned_len=26
+skills/task-planner/templates/json/test-writing.template.json spec_version=2 OK [json] pruned_len=17
+skills/task-planner/templates/json/video-fix.template.json spec_version=2 OK [json] pruned_len=25
+skills/task-planner/templates/json/video-prompt.template.json spec_version=2 OK [json] pruned_len=27
+skills/task-planner/templates/json/video.template.json spec_version=2 OK [json] pruned_len=24
+skills/task-planner/templates/json/writing.template.json spec_version=2 OK [json] pruned_len=23
+OUTDATED: 0
+rc=0
+--- selftest-template-json ---
+TJ-01a PASS templates/json 共 35 份 *.template.json（含2辅助过程模板）
+TJ-01b PASS 35 份模板全部通过 python3 -m json.tool
+TJ-02a PASS 顶层仅 schema_version/meta/sections（35 份）
+TJ-02b PASS section kind 仅 ref|blocks（35 份）
+TJ-02c PASS 无重复 section id（35 份）
+TJ-02d PASS 无整份 MD 原文复制(text<=2000, raw<=2)（35 份）
+TJ-03a PASS task_plan template_type: json='general' md='general'
+TJ-03b PASS task_plan lineage 逐字段一致
+TJ-03c PASS research template_type: json='research' md='research'
+TJ-03d PASS research lineage 逐字段一致
+TJ-03e PASS audio-voice template_type: json='audio-voice' md='audio-voice'
+TJ-03f PASS audio-voice lineage 逐字段一致
+TJ-04a PASS init --template-json rc=0
+TJ-04b PASS plan-state.json 三字段到位、用户勾选项 checked=false、无 template_body（允许 builtin_steps 共存）
+TJ-04c PASS render rc=0
+TJ-04d PASS MD 出现 '- [ ] EV-SELF'
+TJ-05a PASS set --section template_checks --field checked --value true rc=0
+TJ-05b PASS get EV-SELF 返回 bool true
+TJ-05c PASS set 后 render rc=0
+TJ-05d PASS MD 出现 '- [x] EV-SELF' 且 EV-BENCH 仍未勾
+TJ-06a PASS JSON=false 但 MD=[x] → check-state-consistency rc=1
+TJ-06b PASS 门输出 S-3 check EV-BENCH 差异行
+TJ-06c PASS 负控制后 render rc=0
+TJ-06d PASS render 恢复 JSON 决定的未勾形态
+TJ-08a PASS vcs(3)/phases(1)/s_units(3) 经 planctl add 写入 rc=0
+TJ-08b PASS V-N 派生 pass→[x] / fail,pending→[ ] / 缺失 VC→旧 [x]
+TJ-08c PASS S-unit 状态列 status 派生、缺省 pending
+TJ-07a PASS 存量夹具含 template_body 且无 template_checks
+TJ-07b PASS 旧计划 render rc=0
+TJ-07c PASS template_body 附录仍输出
+TJ-07d PASS get 缺省 template_checks 返回 []
+TJ-09a PASS 示例审查清单含 C1-C8 与 PASS 判据
+TJ-09b PASS 示例 JSON 实物为 pretty-print 且可解析
+TJ-09c PASS 四处模板条款均链接同一示例实物
+TJ-09d PASS Rule 34.10 JSON 原生优先在位
+TJ-10a PASS --list 发现项目级 JSON 类型
+TJ-10b PASS init 路由到项目级 JSON
+TJ-10c PASS plan-state.json 消费项目 JSON 且无 template_body
+TJ-10d PASS 项目 JSON 类型经门控放行
+PASS=39 FAIL=0
+rc=0
