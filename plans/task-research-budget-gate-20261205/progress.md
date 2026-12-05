@@ -125,9 +125,9 @@
 | plan-resume 报告路径 | 上次更新 |
 |---|---|
 | （本任务暂无plan-resume 检查点） |  |
-- [recheck] outcome 轮:goal_verdict=solved,check-complete rc=0 全门通过
-- [recheck] outcome 轮:goal_verdict=solved
+- [recheck] FINAL-RC=0 收官(全门绿)
 - [recall-final:PASS] 回读一致
-- [align-final:PASS] 双线共存全绿
+- [align-final:PASS] 双线共存
 - [cleanup-final:PASS] 零残留
+- [judge] 合并回前评判:五门+CR双审+部署复验,净效果≥0
 - [CR APPROVED] 锚:subagent-state/CR-review.md:1
