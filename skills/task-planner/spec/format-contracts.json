@@ -11,7 +11,7 @@
       "requirement": "行首必须为 | S<纯数字> |（S 后紧跟纯数字，禁字母前缀/后缀/连字符）",
       "pattern": "^\\|[[:space:]]*S[0-9]+[[:space:]]*\\|",
       "pattern_probe": "S[0-9]+",
-      "good": "| S1 | 实施 | code-assistant(haiku-1) | a.py | PASS | 10min | 1f/60l/10min | 9列含粒度三值 | pending |",
+      "good": "| S1 | 实施 | a.py | code-assistant(haiku-1) | PASS | 10min | 1f/60l/10min | 9列含粒度三值 | pending |",
       "bad": [
         "| SU1 |",
         "| S-1 |",
@@ -134,7 +134,7 @@
       "requirement": "非空/非 - / 非 <占位符> / 禁含「检查没问题」类无据表述",
       "pattern": "非空且非 < 开头且不含黑名单词",
       "pattern_probe": "检查没问题",
-      "good": "bash scripts/check-spec-contract.sh → rc=0 且输出 4/4",
+      "good": "bash scripts/check-spec-contract.sh → rc=0 且输出 5/5",
       "bad": [
         "（空）",
         "<TBD>",

@@ -1,5 +1,5 @@
 <!-- 由 scripts/spec-contract.py sync 从 spec/format-contracts.json 渲染（禁手工编辑）；
-     加载面 digest 版嵌入 SKILL.md 与 lib/install-stub.sh（task-inject-slim-20261207 渲染分层） -->
+     加载面 digest 版嵌入 SKILL.md 与 lib/install-stub.sh（渲染分层，2026-12-07 注入瘦身批次） -->
 
 # 加载期固定格式契约·全表
 
@@ -7,13 +7,13 @@
 
 | 契约 | 格式要求 | 正例 | 反例（写出即 attest 拒锁返工） |
 |---|---|---|---|
-| task_plan.md 派发型 Phase S-unit 表数据行 | 行首必须为 \| S<纯数字> \|（S 后紧跟纯数字，禁字母前缀/后缀/连字符） | `\| S1 \| 实施 \| code-assistant(haiku-1) \| a.py \| PASS \| 10min \| 1f/60l/10min \| 9列含粒度三值 \| pending \|` | `\| SU1 \|` `\| S-1 \|` `\| S1a \|` |
+| task_plan.md 派发型 Phase S-unit 表数据行 | 行首必须为 \| S<纯数字> \|（S 后紧跟纯数字，禁字母前缀/后缀/连字符） | `\| S1 \| 实施 \| a.py \| code-assistant(haiku-1) \| PASS \| 10min \| 1f/60l/10min \| 9列含粒度三值 \| pending \|` | `\| SU1 \|` `\| S-1 \|` `\| S1a \|` |
 | S-unit 表头行 | 表头行以 \| ID \| 开头且整行含「执行体」字样，缺任一不计为有效表头 | `\| ID \| 目标 \| 输入 \| 执行体 \| 验收 \| 时长 \| 粒度 \| 风险 \| 状态 \|` | `\| ID \| 目标 \| 输入 \| （整行无执行体字样） \|` |
 | S-unit 数据行执行体列（第 4 列） | 执行体列非空且不能写 -（继承或具体类型） | `code-assistant(haiku-1)` | `（空）` `-` |
 | S-unit 数据行粒度三值列（第 8 列） | JSON 原生计划必填实值 Nf/Nl/Nmin，且 ≤2f/≤100l/≤15min；超限须行内「例外登记」放行 | `1f/60l/10min` | `（空，JSON 原生计划=拒锁）` `2h（格式不可解析）` `3f/60l/10min（超 2f 上限无例外登记）` |
 | task_plan.md 🎯 Goal 单元表区块 | standard/full 档必须有 🎯 Goal 单元表区块；表头行含 goal-id 且六列关键词齐（goal-id/任务名/目标/完整验证方式/对应 S-unit/状态） | `## 🎯 Goal 单元表\n\| goal-id \| 任务名 \| 目标 \| 完整验证方式 \| 对应 S-unit \| 状态 \|` | `（standard 档缺整个区块）` `表头缺「完整验证方式」列关键词` |
 | Goal 单元表数据行 goal-id 列 | goal-id 匹配 ^G([0-9]+)$ 且从 G1 起连续，禁 GU1/G-1/G1a | `G1` | `GU1` `G-1` `G2（跳号）` |
-| Goal 单元表「完整验证方式」列（第 5 列） | 非空/非 - / 非 <占位符> / 禁含「检查没问题」类无据表述 | `bash scripts/check-spec-contract.sh → rc=0 且输出 4/4` | `（空）` `<TBD>` `检查没问题` |
+| Goal 单元表「完整验证方式」列（第 5 列） | 非空/非 - / 非 <占位符> / 禁含「检查没问题」类无据表述 | `bash scripts/check-spec-contract.sh → rc=0 且输出 5/5` | `（空）` `<TBD>` `检查没问题` |
 | 子代理回执块（subagent-state 回执） | 回执块必须包含 8 字段（status/acceptance/files/evidence/checkpoint/findings_written/blockers/confidence），行首锚定 ^[[:space:]]*<field>:；缺字段/契约外字段/块尾附加/值域越界均违规 | `status: done
 acceptance: 1/1 pass
 files: none

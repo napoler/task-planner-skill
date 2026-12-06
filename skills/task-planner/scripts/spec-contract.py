@@ -89,7 +89,7 @@ def render_block(data, tier="hard", digest=False):
         bad = " ".join("`%s`" % esc(b) for b in c["bad"][:4])  # bad 同走 esc（裸 | 破坏表格列——2026-12-05 复核判例）
         rows.append("| %s | %s | `%s` | %s |" % (esc(c["scope"]), esc(c["requirement"]), esc(c["good"]), bad))
     tail = (
-        "其余契约（含全部反例判例）见 `references/format-contracts-full.md`（sync 同步生成）；"
+        "其余契约（含全部反例判例）见 `${TASK_PLANNER_ROOT}/references/format-contracts-full.md`（sync 同步生成）；"
         if digest
         else "反例即门拒锁判例（如 SU1 不被门正则识别→数据行 0→拒锁）；提示级（不阻断）契约用 "
         "`python3 scripts/spec-contract.py list` 查看。"
@@ -153,20 +153,31 @@ def sync(root, tier):
         out.append(ln)
     stub = "\n".join(out)
     atomic_write(stub_path, stub)
-    # 3) [task-inject-slim-20261207 3b] references 全表（渲染分层另一半；sync 幂等生成）
-    full_body = render_block(data, tier, digest=False)
-    full_body = re.sub(re.escape(BEGIN_MARK) + r"[^\n]*\n", "", full_body)
-    full_body = full_body.replace(END_MARK + "\n", "")
-    full_doc = (
-        "<!-- 由 scripts/spec-contract.py sync 从 spec/format-contracts.json 渲染（禁手工编辑）；\n"
-        "     加载面 digest 版嵌入 SKILL.md 与 lib/install-stub.sh（task-inject-slim-20261207 渲染分层） -->\n\n"
-        "# 加载期固定格式契约·全表\n\n" + full_body
-    )
+    # 3) [task-inject-slim-20261207 3b] references 全表（渲染分层另一半；sync 幂等生成）。
+    #    [CR-r1 MINOR-2] 三处写入非整体事务：若中途失败可出现「加载面新/全表旧」半态，
+    #    check 第 5 项会 rc=3 暴露（可检出、重跑 sync 即愈），不静默——接受此弱事务性。
+    full_doc = render_full_doc(data, tier)
     full_path = os.path.join(root, "references", "format-contracts-full.md")
     os.makedirs(os.path.dirname(full_path), exist_ok=True)
     atomic_write(full_path, full_doc)
     print("[spec-contract] sync 完成: SKILL.md(digest) + lib/install-stub.sh(digest) + references/format-contracts-full.md（v=%s sha=%s）" % (data.get("version", 1), re.search(r"sha=([0-9a-f]{6})", block).group(1)))
     return 0
+
+
+def render_full_doc(data, tier):
+    """构造 references/format-contracts-full.md 完整文档。
+
+    [CR-r1 MAJOR-1] sync 写入与 check 比对必须同源（原 check 侧独立构造导致漂移面分叉）；
+    返回整文档（含谱系头），供精确比对——防「追加/前置伪造行」类子串判定漏检。
+    """
+    full_body = render_block(data, tier, digest=False)
+    full_body = re.sub(re.escape(BEGIN_MARK) + r"[^\n]*\n", "", full_body)
+    full_body = full_body.replace(END_MARK + "\n", "")
+    return (
+        "<!-- 由 scripts/spec-contract.py sync 从 spec/format-contracts.json 渲染（禁手工编辑）；\n"
+        "     加载面 digest 版嵌入 SKILL.md 与 lib/install-stub.sh（渲染分层，2026-12-07 注入瘦身批次） -->\n\n"
+        "# 加载期固定格式契约·全表\n\n" + full_body
+    )
 
 
 def atomic_write(path, text):
@@ -248,17 +259,16 @@ def check(root, tier="hard"):
                     problems.append("门锚漂移: %s 行内未命中 probe「%s」——门正则变更后未同步 JSON" % (fpath_lno, probe))
             except Exception as e:  # noqa: BLE001 — 统一转 FAIL 项曝光，非静默
                 problems.append("门锚不可解析: %s（%s）" % (ref, e))
-    # 第 5 项: [task-inject-slim-20261207 3b] references 全表与 render 一致（防全表漂移）
+    # 第 5 项: [task-inject-slim-20261207 3b] references 全表与 render 一致（防全表漂移）。
+    # [CR-r1 MAJOR-1] 精确整文档比对（原子串判定对「追加伪造行/前置段落」漏检，CR 实测复现）
     full_path = os.path.join(root, "references", "format-contracts-full.md")
     if not os.path.isfile(full_path):
         problems.append("references/format-contracts-full.md 缺失——请跑 spec-contract.py sync（渲染分层产物）")
     else:
         with open(full_path, "r", encoding="utf-8") as f:
             full_txt = f.read()
-        expect_full = render_block(data, tier, digest=False)
-        expect_full = re.sub(re.escape(BEGIN_MARK) + r"[^\n]*\n", "", expect_full).replace(END_MARK + "\n", "")
-        if expect_full.strip() not in full_txt:
-            problems.append("references/format-contracts-full.md 与 render 全表不一致——JSON 已更新未 sync")
+        if full_txt != render_full_doc(data, tier):
+            problems.append("references/format-contracts-full.md 与 render 全表不一致——JSON 已更新未 sync 或文件被改")
     if problems:
         for p in problems:
             err("FAIL " + p)
@@ -282,9 +292,11 @@ def main():
     ap.add_argument("cmd", choices=["render", "sync", "check", "list"])
     ap.add_argument("--root", default=DEFAULT_ROOT, help="task-planner skill 根目录（默认脚本上级目录）")
     ap.add_argument("--tier", default="hard", choices=["hard", "advisory", "all"], help="render/sync/check 渲染层（默认 hard=拒锁级）")
+    ap.add_argument("--full", action="store_true", help="render 输出全表（默认 digest=与加载面嵌入一致）")
     args = ap.parse_args()
     if args.cmd == "render":
-        sys.stdout.write(render_block(load_contracts(args.root), args.tier))
+        # [CR-r1 MINOR-1] render=预览「将被嵌入的内容」，默认与加载面一致（digest）；--full 预览全表
+        sys.stdout.write(render_block(load_contracts(args.root), args.tier, digest=not args.full))
         return 0
     if args.cmd == "sync":
         return sync(args.root, args.tier)

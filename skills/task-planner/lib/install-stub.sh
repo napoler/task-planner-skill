@@ -80,16 +80,16 @@ DELIVERY_BLOCK='## 交付前必要步骤（Rule 120 + Rule 124）
 # [2026-12-05 task-format-contract-spec-20261205] What: 四薄壳模板注入「加载期固定格式契约」段（SPEC_BLOCK）。
 # Why: 格式契约（S-unit 行首 | S<纯数字> | 等）此前只在门正则里，薄壳加载面不可见——SU1 拒锁判例（task-v076，2026-12-05 用户裁决）。
 #   契约文本=spec/format-contracts.json 渲染产物（spec-contract.py sync 写入），sha 锚防漂移；置于 TOP0 之前=加载最靠前。
-SPEC_BLOCK='<!-- SPEC-INLINE:BEGIN v=3 sha=09fba0 generated=spec-contract.py -->
+SPEC_BLOCK='<!-- SPEC-INLINE:BEGIN v=3 sha=9ee491 generated=spec-contract.py -->
 ### 加载期固定格式契约（P0 — 与机器门同源；写计划前必读）
 
 | 契约 | 格式要求 | 正例 | 反例（写出即 attest 拒锁返工） |
 |---|---|---|---|
-| task_plan.md 派发型 Phase S-unit 表数据行 | 行首必须为 \| S<纯数字> \|（S 后紧跟纯数字，禁字母前缀/后缀/连字符） | `\| S1 \| 实施 \| code-assistant(haiku-1) \| a.py \| PASS \| 10min \| 1f/60l/10min \| 9列含粒度三值 \| pending \|` | `\| SU1 \|` `\| S-1 \|` `\| S1a \|` |
+| task_plan.md 派发型 Phase S-unit 表数据行 | 行首必须为 \| S<纯数字> \|（S 后紧跟纯数字，禁字母前缀/后缀/连字符） | `\| S1 \| 实施 \| a.py \| code-assistant(haiku-1) \| PASS \| 10min \| 1f/60l/10min \| 9列含粒度三值 \| pending \|` | `\| SU1 \|` `\| S-1 \|` `\| S1a \|` |
 | task_plan.md 🎯 Goal 单元表区块 | standard/full 档必须有 🎯 Goal 单元表区块；表头行含 goal-id 且六列关键词齐（goal-id/任务名/目标/完整验证方式/对应 S-unit/状态） | `## 🎯 Goal 单元表\n\| goal-id \| 任务名 \| 目标 \| 完整验证方式 \| 对应 S-unit \| 状态 \|` | `（standard 档缺整个区块）` `表头缺「完整验证方式」列关键词` |
 | verification.md 终验结论行（outcome） | verification 文本必须包含真实 outcome 行（跳过含 ` / ` 的模板示例行）；取最后一个真实 outcome；BLOCKED 必须紧邻 confirmed:true，否则 rc1 | `outcome: COMPLETE` | `缺 outcome 行（无真实结论）` `outcome: BLOCKED 但无 confirmed:true（未获用户确认）` |
 
-其余契约（含全部反例判例）见 `references/format-contracts-full.md`（sync 同步生成）；权威源 `spec/format-contracts.json`，本区块由其渲染（sync 写入），禁手工编辑本区段。
+其余契约（含全部反例判例）见 `${TASK_PLANNER_ROOT}/references/format-contracts-full.md`（sync 同步生成）；权威源 `spec/format-contracts.json`，本区块由其渲染（sync 写入），禁手工编辑本区段。
 <!-- SPEC-INLINE:END -->'
 
 # Per-tool SKILL.md frontmatter template generator

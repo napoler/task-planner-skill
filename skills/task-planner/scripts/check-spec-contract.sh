@@ -7,7 +7,7 @@
 #   防契约/门锚/加载面三方漂移（SU1 拒锁判例，2026-12-05 用户裁决）。
 # Usage:
 #   bash check-spec-contract.sh [--root <skill-root>] [--tier hard|all]
-# Exit: 0=4/4 一致  1=FAIL(不一致)  2=用法/输入错误（python3 缺失等由底层报）
+# Exit: 0=5/5 一致  1=FAIL(不一致)  2=用法/输入错误（python3 缺失等由底层报）
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

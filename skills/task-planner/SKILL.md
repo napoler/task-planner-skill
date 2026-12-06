@@ -12,16 +12,16 @@ model: opus
 
 **[P0]** 禁跨项目写入→违 R5 安全底线→只动当前项目，跨项目先获授权；禁虚构→违 R1→无执行/产出/验证三证据不称完成；禁未 Read 就改→盲写覆写风险→先 Read 再 Edit+diff 展示；禁补全缺失→掩盖真实缺口→STOP 报告；技能文件修改需逐项授权。
 
-<!-- SPEC-INLINE:BEGIN v=3 sha=09fba0 generated=spec-contract.py -->
+<!-- SPEC-INLINE:BEGIN v=3 sha=9ee491 generated=spec-contract.py -->
 ### 加载期固定格式契约（P0 — 与机器门同源；写计划前必读）
 
 | 契约 | 格式要求 | 正例 | 反例（写出即 attest 拒锁返工） |
 |---|---|---|---|
-| task_plan.md 派发型 Phase S-unit 表数据行 | 行首必须为 \| S<纯数字> \|（S 后紧跟纯数字，禁字母前缀/后缀/连字符） | `\| S1 \| 实施 \| code-assistant(haiku-1) \| a.py \| PASS \| 10min \| 1f/60l/10min \| 9列含粒度三值 \| pending \|` | `\| SU1 \|` `\| S-1 \|` `\| S1a \|` |
+| task_plan.md 派发型 Phase S-unit 表数据行 | 行首必须为 \| S<纯数字> \|（S 后紧跟纯数字，禁字母前缀/后缀/连字符） | `\| S1 \| 实施 \| a.py \| code-assistant(haiku-1) \| PASS \| 10min \| 1f/60l/10min \| 9列含粒度三值 \| pending \|` | `\| SU1 \|` `\| S-1 \|` `\| S1a \|` |
 | task_plan.md 🎯 Goal 单元表区块 | standard/full 档必须有 🎯 Goal 单元表区块；表头行含 goal-id 且六列关键词齐（goal-id/任务名/目标/完整验证方式/对应 S-unit/状态） | `## 🎯 Goal 单元表\n\| goal-id \| 任务名 \| 目标 \| 完整验证方式 \| 对应 S-unit \| 状态 \|` | `（standard 档缺整个区块）` `表头缺「完整验证方式」列关键词` |
 | verification.md 终验结论行（outcome） | verification 文本必须包含真实 outcome 行（跳过含 ` / ` 的模板示例行）；取最后一个真实 outcome；BLOCKED 必须紧邻 confirmed:true，否则 rc1 | `outcome: COMPLETE` | `缺 outcome 行（无真实结论）` `outcome: BLOCKED 但无 confirmed:true（未获用户确认）` |
 
-其余契约（含全部反例判例）见 `references/format-contracts-full.md`（sync 同步生成）；权威源 `spec/format-contracts.json`，本区块由其渲染（sync 写入），禁手工编辑本区段。
+其余契约（含全部反例判例）见 `${TASK_PLANNER_ROOT}/references/format-contracts-full.md`（sync 同步生成）；权威源 `spec/format-contracts.json`，本区块由其渲染（sync 写入），禁手工编辑本区段。
 <!-- SPEC-INLINE:END -->
 **完成总结（S58）**：交付前输出四字段中文总结——已完成事项 / 产出文件清单 / 遗留问题 / 下一步建议（≥2 条）；字段名逐字使用，禁用「应该没问题/已成功」等模糊语。
 
