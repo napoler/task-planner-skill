@@ -2,7 +2,7 @@
 # Findings: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T05:01:58Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T05:14:48Z
 
 ## Requirements
 - planctl 正规通道可写 research[].note：schemas/plan-state.schema.json research_item.properties + planctl_gates.py research 分支 known + planctl.py SECTION_DEFAULTS 三面同步加 note（可选字段，required 不变 id/claim/source），F7 门引导的字段不再被拒
@@ -55,6 +55,8 @@
 | [sp-os-receipt] brainstorming -> plans/task-gate-schema-consistency-20261206/design-schema-consistency.md（brainstorming 技能已实际加载并产出方案对比承接物） | B12 真实收据 [ev:VC3] plans/task-gate-schema-consistency-20261206/design-schema-consistency.md:1 |
 | 存量 FAILOPEN waiver（check-complete R-COVERAGE GATE F1 兜底+REPORT-LINT 无 delivery-summary.md，全仓 228 条 authorized=False）处置=对账披露不逐条补授权：系 R-COVERAGE/REPORT-LINT 在 delivery-summary 缺失时的既定 fail-open 兜底体例（cc-main-gates.sh:1235 口径同源），门语义本身合法， waiver 账本已逐条留痕可审计；随本任务交付的 delivery-summary.md 补齐后新增不再产生 | S5 存量清账裁决 [ev:VC4] plans/task-gate-schema-consistency-20261206/findings.md:1 plans/*/gate-waivers.jsonl |
 | [in-repo-sufficient] 本任务=纯内仓机制修复：F7×note 矛盾的权威源全部在内仓（schemas/plan-state.schema.json research_item+planctl_gates._validate_entry+check-research-footing.sh F7 判定+FIELD_ALIASES 判例），网络可达但外部资料不含本仓私有机制定义，网络调研对本任务无增量；probe REACHABLE 证据在案 | Rule 130.3 纯内仓任务声明 [ev:avail-network-20261206T043947Z-841386] skills/task-planner/scripts/check-research-footing.sh:342 |
+| [stage2-observe] 批准建立 stage2 观测计划 plans/task-gate-schema-consistency-20261206-rc（Rule 119 两段式；smart-merge-back [stage2-pending] 机器登记在案，action=init 命令原文留痕）：观测判据=对账门+selftest+verify 定期重跑；该计划目录内全部文件属本任务授权产物，随主计划台账纳管 | Rule 119 两段式观测裁决 [ev:VC4] plans/task-gate-schema-consistency-20261206-rc/plan-state.json:1 |
+| [machine-sidecars] 授权主计划目录内机器产物侧车随任务纳管：.spec-scan.json/.spec-scan.tsv（spec-scan --write 落盘回执）/INDEX.md（sync-todos --index 派生登记）/.research-budget-side/*.json（调研预算会话侧车）/plan-state.json（planctl 唯一写入口执行期簿记，monotonic 只增）；全部经正规机器通道产生，属 Rule 119/84.15 授权面 | 机器产物侧车纳管裁决 [ev:VC4] plans/task-gate-schema-consistency-20261206/plan-state.json:1 |
 
 ## Issues Encountered
 | Issue | Resolution |

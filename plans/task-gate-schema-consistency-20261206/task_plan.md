@@ -2,7 +2,7 @@
 # Task Plan: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T05:01:58Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T05:14:48Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -62,22 +62,22 @@ schema_version: 1
 ## Goals（目标单元）
 | id | text | evidence | tags |
 |---|---|---|---|
-| G1 | 机械矛盾闭环：F7 门引导的 research[].note 可经 planctl 正规通道写入，台账不再被迫直写 |  |  |
-| G2 | 通用机制落地：门-schema 一致性对账门 + selftest，防同型矛盾复发（通用性升级改造，非点状补丁） |  |  |
-| G3 | 存量清账+收口：schema 外字段清点、FAILOPEN waiver 对账登记、部署+verify 对账 |  |  |
+| G1 | 机械矛盾闭环：F7 门引导的 research[].note 可经 planctl 正规通道写入，台账不再被迫直写 | [goal:G1] VC1 pass（夹具 add rc=0+落库复验+存量兼容）+VC3 pass（F7 三态实测+attest 链真实拦截）→ plans/task-gate-schema-consistency-20261206/verification.md |  |
+| G2 | 通用机制落地：门-schema 一致性对账门 + selftest，防同型矛盾复发（通用性升级改造，非点状补丁） | [goal:G2] VC2 pass（门 39 section/233 键+selftest 8/0 含 T7/T8）+接线三要素（gate-schedule 声明+attest 锁定链调用+T8 去接线断言）+CR round2 APPROVED（NC1-5 负控制）→ plans/task-gate-schema-consistency-20261206/verification.md |  |
+| G3 | 存量清账+收口：schema 外字段清点、FAILOPEN waiver 对账登记、部署+verify 对账 | [goal:G3] VC4 pass（66/66 validate+灵敏度抽查+246 waiver 对账+部署 verify 41/0+部署位门 PASS）→ plans/task-gate-schema-consistency-20261206/verification.md |  |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
 |---|---|---|---|---|---|
-| G1 |  | 机械矛盾闭环：F7 门引导的 research[].note 可经 planctl 正规通道写入，台账不再被迫直写 | planctl add 带 note 条目 rc=0 + check-research-footing.sh --only F7 PASS（端到端） | S1, S3 | pending |
-| G2 |  | 通用机制落地：门-schema 一致性对账门 + selftest，防同型矛盾复发（通用性升级改造，非点状补丁） | check-gate-schema-consistency.sh 正例 PASS + 反例 FAIL + selftest-gate-schema-consistency.sh 全绿 | S2, S4 | pending |
-| G3 |  | 存量清账+收口：schema 外字段清点、FAILOPEN waiver 对账登记、部署+verify 对账 | 清点回执落 findings + decisions 登记在案 + verify.sh N pass/0 fail | S5, S6 | pending |
+| G1 |  | 机械矛盾闭环：F7 门引导的 research[].note 可经 planctl 正规通道写入，台账不再被迫直写 | planctl add 带 note 条目 rc=0 + check-research-footing.sh --only F7 PASS（端到端） | S1, S3 | complete |
+| G2 |  | 通用机制落地：门-schema 一致性对账门 + selftest，防同型矛盾复发（通用性升级改造，非点状补丁） | check-gate-schema-consistency.sh 正例 PASS + 反例 FAIL + selftest-gate-schema-consistency.sh 全绿 | S2, S4 | complete |
+| G3 |  | 存量清账+收口：schema 外字段清点、FAILOPEN waiver 对账登记、部署+verify 对账 | 清点回执落 findings + decisions 登记在案 + verify.sh N pass/0 fail | S5, S6 | complete |
 
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | complete | S1, S3 | VC1, VC3 | schema 三面同步+F7 端到端 |  |  |
-| P2 | complete | S2, S4 | VC2 | 对账门+selftest | 2026-12-06T04:29:02Z |  |
+| P1 | complete | S1, S3 | VC1, VC3 | note 字段三面同步+F7 端到端 |  |  |
+| P2 | complete | S2, S4 | VC2 | 对账门+selftest |  |  |
 | P3 | complete | S5, S6 | VC4 | 存量清账+部署收口 |  |  |
 
 ## R→VC 映射
@@ -149,10 +149,11 @@ bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] 
 
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
-### Phase 1: schema 三面同步+F7 端到端
+### Phase 1: note 字段三面同步+F7 端到端
 - **Status:** complete
 - **Started:** 
 - **Executor:** 主进程（①用户显式：/goal 原话直接修复授权；≤3 文件路径已知小改）、主进程（③机械验证：VC 复验与三态夹具实测）
+- **R 锚定**：R1（三面合法化=VC1/VC3 实测）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-1.1: VC1（Phase 1 验证契约映射）
 - [x] V-1.2: VC3（Phase 1 验证契约映射）
@@ -163,8 +164,9 @@ bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] 
 
 ### Phase 2: 对账门+selftest
 - **Status:** complete
-- **Started:** 2026-12-06T04:29:02Z
+- **Started:** 
 - **Executor:** general-coder
+- **R 锚定**：R2（对账门=VC2 正反双锚+T8 接线断言）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-2.1: VC2（Phase 2 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -176,6 +178,7 @@ bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] 
 - **Status:** complete
 - **Started:** 
 - **Executor:** 主进程（③机械验证：66/66 validate 清点+灵敏度抽查+246 条 waiver 对账）、主进程（①git 编排：合并合约+部署对账+收口链）
+- **R 锚定**：R3（存量清账=VC4 清点+对账+verify 41/0）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-3.1: VC4（Phase 3 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -267,7 +270,10 @@ bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] 
 ## 🔀 隔离决策
 | 字段 | 值 |
 |---|---|
-| merge_back | merged(274ddcb) |
+| conflict_scan | none |
+| isolation/worktree_path | tmp/worktrees/task-gate-schema-consistency-20261206（已合并清理） |
+| branch | wt/task-gate-schema-consistency-20261206（已删除） |
+| merge_back | merged(274ddcb); 修复批 merged(b3cf62ae) |
 
 ## Decisions Made
 | Decision | Rationale |
@@ -276,3 +282,10 @@ bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] 
 | [sp-os-receipt] brainstorming -> plans/task-gate-schema-consistency-20261206/design-schema-consistency.md（brainstorming 技能已实际加载并产出方案对比承接物） | B12 真实收据 [ev:VC3] plans/task-gate-schema-consistency-20261206/design-schema-consistency.md:1 |
 | 存量 FAILOPEN waiver（check-complete R-COVERAGE GATE F1 兜底+REPORT-LINT 无 delivery-summary.md，全仓 228 条 authorized=False）处置=对账披露不逐条补授权：系 R-COVERAGE/REPORT-LINT 在 delivery-summary 缺失时的既定 fail-open 兜底体例（cc-main-gates.sh:1235 口径同源），门语义本身合法， waiver 账本已逐条留痕可审计；随本任务交付的 delivery-summary.md 补齐后新增不再产生 | S5 存量清账裁决 [ev:VC4] plans/task-gate-schema-consistency-20261206/findings.md:1 plans/*/gate-waivers.jsonl |
 | [in-repo-sufficient] 本任务=纯内仓机制修复：F7×note 矛盾的权威源全部在内仓（schemas/plan-state.schema.json research_item+planctl_gates._validate_entry+check-research-footing.sh F7 判定+FIELD_ALIASES 判例），网络可达但外部资料不含本仓私有机制定义，网络调研对本任务无增量；probe REACHABLE 证据在案 | Rule 130.3 纯内仓任务声明 [ev:avail-network-20261206T043947Z-841386] skills/task-planner/scripts/check-research-footing.sh:342 |
+| [stage2-observe] 批准建立 stage2 观测计划 plans/task-gate-schema-consistency-20261206-rc（Rule 119 两段式；smart-merge-back [stage2-pending] 机器登记在案，action=init 命令原文留痕）：观测判据=对账门+selftest+verify 定期重跑；该计划目录内全部文件属本任务授权产物，随主计划台账纳管 | Rule 119 两段式观测裁决 [ev:VC4] plans/task-gate-schema-consistency-20261206-rc/plan-state.json:1 |
+| [machine-sidecars] 授权主计划目录内机器产物侧车随任务纳管：.spec-scan.json/.spec-scan.tsv（spec-scan --write 落盘回执）/INDEX.md（sync-todos --index 派生登记）/.research-budget-side/*.json（调研预算会话侧车）/plan-state.json（planctl 唯一写入口执行期簿记，monotonic 只增）；全部经正规机器通道产生，属 Rule 119/84.15 授权面 | 机器产物侧车纳管裁决 [ev:VC4] plans/task-gate-schema-consistency-20261206/plan-state.json:1 |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| S4 s_units update JSON 字段名生成退化：出现乱码字段" garanular入"致 schema 校验 rc=1 拒写（同会话另两处命令截断） | 1 | 单条重写 update 命令（去掉退化字段）后 rc=0 | 长 JSON 一律小步提交+逐条验证（本次即逐条发现逐条修复，未扩散）；复杂结构改用 python 文件驱动替代内联 |
