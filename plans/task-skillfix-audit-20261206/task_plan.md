@@ -2,13 +2,13 @@
 # Task Plan: task-skillfix-audit-20261206
 
 - task_id: `task-skillfix-audit-20261206`
-- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T06:43:33Z
+- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T06:47:56Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
 - 顶层 tags: followup-of:task-skillfix-audit-20261206
-- 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206
+- 验收: accepted
+> ▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206
 
 
 ## 🎯 用户需求原文
@@ -73,7 +73,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete | S1, S2 | VC1 | 审核诊断 |  |  |
-| P2 | in_progress | S3, S4 | VC2 | 纠正修复+收口 |  |  |
+| P2 | complete | S3, S4 | VC2 | 纠正修复+收口 |  |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -128,7 +128,7 @@ audit-diagnosis.md 结构：A 机械面表（标准/级/对象/现象/引用面�
 | S2 | [P1] 卫星快审+计数面（24 卫星 frontmatter 全扫（name 一致 24/24）+part10 切点+3 代表入口+计数漂移：11 条意见 P1×4/P2×6/INFO×1） | general-reviewer | plans/task-skillfix-audit-20261206/subagent-state/2-reviewer-satellites.md | 4/4 任务项+grep 实证 E1-E6 | 15min | 2f/100l/15min | 无 | - [parallel-group:true] | done |
 
 ### Phase 2: 纠正修复+收口
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 
 - **Executor:** general-coder、主进程（①git 编排：合并部署对账+CR+台账收口）
 - **R 锚定**：R2（纠正=VC2 扫描器终态+verify 41/0+CR 两轮 round2 APPROVED）
@@ -203,11 +203,8 @@ audit-diagnosis.md 结构：A 机械面表（标准/级/对象/现象/引用面�
 | NA-29 | 本任务修复面在 skills/ 与根文档，不改该规范源 | agents-path | 本任务修复面在 skills/ 与根文档，不改该规范源 |  |  | n/a | S1-S9 | NA |
 | NA-30 | 本任务修复面在 skills/ 与根文档，不改该规范源 | agents-path | 本任务修复面在 skills/ 与根文档，不改该规范源 |  |  | n/a | S1-S9 | NA |
 
-## Current Phase
-Phase 2
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206
+▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

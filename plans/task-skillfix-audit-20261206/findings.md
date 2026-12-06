@@ -2,7 +2,7 @@
 # Findings: task-skillfix-audit-20261206
 
 - task_id: `task-skillfix-audit-20261206`
-- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T06:43:33Z
+- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T06:47:56Z
 
 ## Requirements
 - 阶段1 诊断报告：25 技能机械面全量扫描+双子代理深审表汇总，产出 P0/P1/P2 分级清单（evidence 四元组）
