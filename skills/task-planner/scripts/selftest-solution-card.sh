@@ -11,6 +11,11 @@
 #   SC-08 T8 正例：零纠正事件计划 → rc=0
 #   SC-09 T9 负例：findings.md 缺失 → rc=2
 #   SC-10 T10 契约：--help → rc=0 且输出 Usage
+#   SC-11 T11 负例：重复候选编号 → rc=1 且含 dup-candidate-number（b6）
+#   SC-12 T12 层名变体（@约束层/@实现层）跨层识别：无锚 rc=1 / 有uslog:#8 rc=0（b2）
+#   SC-13 T13 负例：卡块吞并（伪候选缺字段）→ rc=1 不计入有效候选（b4）
+#   SC-14 T14 负例：非最小 verdict 无 uslog 锚 → rc=1 且含 verdict-not-minimal（b7/C-1 判例形态）
+#   SC-15 T15 正例：非最小 verdict 带 uslog:#N 裁决锚 → rc=0
 # 断言全 PASS exit 0；任一 FAIL exit 1。零断言=自暴自弃（run-selftests 有零断言假绿防护）。
 # 仅写 mktemp 沙箱，不改真实 plans/。
 
@@ -172,6 +177,97 @@ check "test $rc -eq 2 && grep -q 'findings.md not found' \"$out\"" "T9 负例:fi
 out="$TMPDIR_ST/t10.out"; rc=0
 bash "$GATE" --help >"$out" 2>&1 || rc=$?
 check "test $rc -eq 0 && grep -q 'Usage:' \"$out\"" "T10 契约:--help rc=0 且输出 Usage (rc=$rc)"
+
+# ==== T11 负例：重复候选编号（同一方案贴两层不同层面名）→ rc=1 且含 dup-candidate-number ====
+P11="$(mk_plan t11_dup_number)"
+write_findings "$P11" <<'F'
+# Findings
+
+- [correct:c11] 用户纠正：重复编号示例
+- [solution-card:c11] 纠正 c11 重复编号
+  - 候选1@流程/机制层 | 改流程入口 | 改动面=1文件/2行 | 根因=消除 | 终态=直达 | 授权=否
+  - 候选1@产物/实现层 | 同一方案换层名 | 改动面=1文件/2行 | 根因=消除 | 终态=直达 | 授权=否
+  - verdict: 选候选1(最小改动面)
+F
+out="$TMPDIR_ST/t11.out"; rc=0
+bash "$GATE" "$P11" >"$out" 2>&1 || rc=$?
+check "test $rc -eq 1 && grep -q 'dup-candidate-number' \"$out\"" "T11 负例:重复候选编号 rc=1 且含 dup-candidate-number (rc=$rc)"
+
+# ==== T12 层名变体（@约束层/@实现层 自声明变体）跨层识别 ====
+# 无 uslog 锚 → rc=1 且含 cross-layer-missing-uslog-anchor；含 uslog:#8 → rc=0（b2 绕过封堵）
+P12a="$(mk_plan t12_layer_variant_no_anchor)"
+write_findings "$P12a" <<'F'
+# Findings
+
+- [correct:c12a] 用户纠正：层名变体绕过示例
+- [solution-card:c12a] 纠正 c12a 层名变体
+  - 候选1@约束层 | 改约束 | 改动面=1文件/2行 | 根因=消除 | 终态=直达 | 授权=需用户
+  - 候选2@实现层 | 改实现 | 改动面=1文件/50行 | 根因=压制 | 终态=偏离 | 授权=否
+  - verdict: 选候选1(最小改动面)
+F
+out="$TMPDIR_ST/t12a.out"; rc12a=0
+bash "$GATE" "$P12a" >"$out" 2>&1 || rc12a=$?
+P12b="$(mk_plan t12_layer_variant_with_anchor)"
+write_findings "$P12b" <<'F'
+# Findings
+
+- [correct:c12b] 用户纠正：层名变体放行示例
+- [solution-card:c12b] 纠正 c12b 层名变体带锚
+  - 候选1@约束层 | 改约束 | 改动面=1文件/2行 | 根因=消除 | 终态=直达 | 授权=需用户
+  - 候选2@实现层 | 改实现 | 改动面=1文件/50行 | 根因=压制 | 终态=偏离 | 授权=否
+  - verdict: 选候选1(最小改动面)；跨层裁决 uslog:#8
+F
+out2="$TMPDIR_ST/t12b.out"; rc12b=0
+bash "$GATE" "$P12b" >"$out2" 2>&1 || rc12b=$?
+check "test $rc12a -eq 1 && grep -q 'cross-layer-missing-uslog-anchor' \"$out\" && test $rc12b -eq 0 && grep -q 'RESULT PASS' \"$out2\"" "T12 层名变体@约束层/@实现层:无uslog rc=1(含cross-layer-missing-uslog-anchor)/有uslog:#8 rc=0 (no_anchor=$rc12a with_anchor=$rc12b)"
+
+# ==== T13 负例：卡块吞并（真单候选卡+后续无关候选样式行）→ rc=1（吞并行不计入）====
+P13="$(mk_plan t13_swallow)"
+write_findings "$P13" <<'F'
+# Findings
+
+- [correct:c13] 用户纠正：吞并示例
+- [solution-card:c13] 纠正 c13 真单候选
+  - 候选1@产物/实现层 | 直接重写 | 改动面=1文件/200行 | 根因=压制 | 终态=偏离 | 授权=否
+  - verdict: 选候选1(唯一)
+
+后续笔记（不属于卡块，应被终止或不被当有效候选）：
+  - 候选2@约束/真源层 | 看起来像候选但缺少字段
+F
+out="$TMPDIR_ST/t13.out"; rc=0
+bash "$GATE" "$P13" >"$out" 2>&1 || rc=$?
+check "test $rc -eq 1 && (grep -q 'candidate-count' \"$out\" || grep -q 'layer-count' \"$out\")" "T13 负例:卡块吞并(后续伪候选缺字段) rc=1 不被计入有效候选 (rc=$rc)"
+
+# ==== T14 负例：非最小 verdict 无锚（候选1 2行消除 vs 候选2 316行压制，verdict 选候选2 无 uslog）====
+# 这是 critic b7/判例形态负例（C-1）
+P14="$(mk_plan t14_nonminimal_no_anchor)"
+write_findings "$P14" <<'F'
+# Findings
+
+- [correct:c14] 用户纠正：口粮链判例复现
+- [solution-card:c14] 纠正 c14 选了大改动面
+  - 候选1@约束/真源层 | 初期物资含3天基础食物(压缩饼干),吃完不追加 | 改动面=1文件/2行 | 根因=消除 | 终态=直达 | 授权=需用户
+  - 候选2@产物/实现层 | 全稿回炉+A15每日口粮链三选一闭合 | 改动面=全稿重写(1文件/316行)+新增规则 | 根因=压制 | 终态=偏离(D1-D3饿三天) | 授权=否
+  - verdict: 选候选2（全稿回炉）
+F
+out="$TMPDIR_ST/t14.out"; rc=0
+bash "$GATE" "$P14" >"$out" 2>&1 || rc=$?
+check "test $rc -eq 1 && grep -q 'verdict-not-minimal' \"$out\"" "T14 负例:判例b7-选大改动面候选2无uslog rc=1 且含 verdict-not-minimal (rc=$rc)"
+
+# ==== T15 正例：非最小 verdict 带 uslog 锚（用户裁决放行）====
+P15="$(mk_plan t15_nonminimal_with_anchor)"
+write_findings "$P15" <<'F'
+# Findings
+
+- [correct:c15] 用户纠正：用户裁决选大改动面
+- [solution-card:c15] 纠正 c15 用户裁决
+  - 候选1@约束/真源层 | 初期物资含3天基础食物(压缩饼干),吃完不追加 | 改动面=1文件/2行 | 根因=消除 | 终态=直达 | 授权=需用户
+  - 候选2@产物/实现层 | 全稿回炉+A15每日口粮链三选一闭合 | 改动面=全稿重写(1文件/316行)+新增规则 | 根因=压制 | 终态=偏离(D1-D3饿三天) | 授权=否
+  - verdict: 选候选2（用户明确要求全稿回炉）uslog:#8
+F
+out="$TMPDIR_ST/t15.out"; rc=0
+bash "$GATE" "$P15" >"$out" 2>&1 || rc=$?
+check "test $rc -eq 0 && grep -q 'RESULT PASS' \"$out\"" "T15 正例:非最小verdict但带uslog:#8裁决锚 rc=0 (rc=$rc)"
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$total" "$ok" "$bad"
 if [ "$bad" -gt 0 ]; then
