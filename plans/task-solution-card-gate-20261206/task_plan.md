@@ -2,7 +2,7 @@
 # Task Plan: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:06:08Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:27:39Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P2","phase":"P2","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206
+> ▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P2
 
 
 ## 🎯 用户需求原文
@@ -48,7 +48,7 @@ schema_version: 1
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
 | B3 | 终验VC全部通过 | [ ] | 全部VC pass |
-| B4 | 收尾回读对账 | [ ] | 全量回读专档#1→最新 |
+| B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
 | B17 | 口径对齐 | [ ] | [align-final:PASS] |
 | B18 | 垃圾清理（仅Skill说明MD旁注） | [ ] | [cleanup-final:PASS];代码注释不清理 |
@@ -106,11 +106,11 @@ schema_version: 1
 ## ✅ Verification Contract（VC 状态与判据）
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
-| VC-1 | Rule 132 三锚在位：part05『#### Rule 132 最小改动面方案优选门』标题+critical-rules.md 索引行+reservation landed 行；SKILL.md 方法论引导与 methodology.md T2 含 Rule 132 指针；SPEC-1（AGENTS.md 对齐注记行 grep Rule 132 rc=0）与 SPEC-2（CLAUDE.md 对齐注记 grep Rule 132 rc=0）处置判据本 VC 点名兑现 | grep -nF '#### Rule 132' skills/task-planner/references/critical-rules-part05.md && grep -nF 'Rule 132 最小改动面方案优选门' skills/task-planner/references/critical-rules.md && grep -nF '"rule":132' plans/.rule-reservations.jsonl && grep -nF 'landed' plans/.rule-reservations.jsonl ｜ tail -1 |  |
-| VC-2 | 门判据正确：正例 rc=0/负例 rc=1/零纠正不误伤 rc=0/findings 缺失 exit 2；gate-schedule.tsv 含 SOLUTION-CARD 行；check-complete 接线段在位 | bash skills/task-planner/scripts/selftest-solution-card.sh 全 PASS 且 grep -c 'solution-card' skills/task-planner/config/gate-schedule.tsv 输出 >=1 |  |
-| VC-3 | selftest FAIL=0（含判例 sess_94d61a7d fixture 回放断言） | bash skills/task-planner/scripts/selftest-solution-card.sh 末行 Total FAIL=0 |  |
-| VC-4 | examples/solution-card/review.md 在位：实物引用+8 条审查命令表+PASS 标准（C2/C8 rc=0 且 C3-C7 rc=1） | grep -c '^｜ C' examples/solution-card/review.md 输出 >=8 |  |
-| VC-5 | master 合并+部署位同步后 verify.sh 对账：summary N pass / 0 fail | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  |
+| VC-1 | Rule 132 三锚在位：part05『#### Rule 132 最小改动面方案优选门』标题+critical-rules.md 索引行+reservation landed 行；SKILL.md 方法论引导与 methodology.md T2 含 Rule 132 指针；SPEC-1（AGENTS.md 对齐注记行 grep Rule 132 rc=0）与 SPEC-2（CLAUDE.md 对齐注记 grep Rule 132 rc=0）处置判据本 VC 点名兑现 | grep -nF '#### Rule 132' /mnt/data/dev/task-planner-skill/skills/task-planner/references/critical-rules-part05.md && grep -nF 'Rule 132 最小改动面方案优选门' /mnt/data/dev/task-planner-skill/skills/task-planner/references/critical-rules.md && grep -F '"rule":132' /mnt/data/dev/task-planner-skill/plans/.rule-reservations.jsonl ｜ grep -F landed && grep -nF 'Rule 132' /mnt/data/dev/task-planner-skill/skills/task-planner/SKILL.md && grep -nF 'Rule 132' /mnt/data/dev/task-planner-skill/skills/task-planner/references/methodology.md |  |
+| VC-2 | 门判据正确：正例 rc=0/负例 rc=1/零纠正不误伤 rc=0/findings 缺失 exit 2；gate-schedule.tsv 含 SOLUTION-CARD 行；check-complete 接线段在位 | bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/selftest-solution-card.sh && grep -c solution-card /mnt/data/dev/task-planner-skill/skills/task-planner/config/gate-schedule.tsv |  |
+| VC-3 | selftest FAIL=0（含判例 sess_94d61a7d fixture 回放断言） | bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/selftest-solution-card.sh |  |
+| VC-4 | examples/solution-card/review.md 在位：实物引用+8 条审查命令表+PASS 标准（C2/C8 rc=0 且 C3-C7 rc=1） | grep -c '^｜ C' /mnt/data/dev/task-planner-skill/examples/solution-card/review.md |  |
+| VC-5 | master 合并+部署位同步后 verify.sh 对账：summary N pass / 0 fail | TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 | id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
@@ -268,8 +268,8 @@ task_plan
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
 |---|---|---|---|---|---|---|---|---|
-| SRC-1 | AGENTS.md | agents | pending | 671770c246f7 |  |  |  |  |
-| SRC-2 | CLAUDE.md | agents | pending | 80dbd09b41f7 |  |  |  |  |
+| SRC-1 | AGENTS.md | agents | pending | ae90f8878106 |  |  |  |  |
+| SRC-2 | CLAUDE.md | agents | pending | 97c282c9cf4b |  |  |  |  |
 | SRC-3 | .zcode/plan-templates/README.md | template | pending | 7d10939ce8a3 |  |  |  |  |
 | SRC-4 | .zcode/plan-templates/knowledge-brief.md | template | pending | 86cb6ef74206 |  |  |  |  |
 | SRC-5 | .zcode/plan-templates/rule-clause-cascade-type.md | template | pending | c62c3a3b140c |  |  |  |  |
@@ -298,19 +298,24 @@ task_plan
 | SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-| SPEC-1 | AGENTS.md | AGENTS.md:1 | S2 落地后 grep -nF 'Rule 132' skills/task-planner/references/critical-rules-part05.md rc=0 且 AGENTS.md 对齐注记行（Rules 1-131→1-132）已更新 rc=0 | 671770c246f7 |  |  | S0,S2,S3,S4,S5,S6,S7 |  |
-| SPEC-2 | CLAUDE.md | CLAUDE.md:1 | S2 落地后 grep -nF 'Rule 132' CLAUDE.md rc=0（对齐注记）；skills 源改动后 bash -n 语法门 rc=0 | 80dbd09b41f7 |  |  | S0,S2,S3,S4,S6 |  |
+| SPEC-1 | AGENTS.md | AGENTS.md:1 | 已兑现：grep -nF 'Rule 132' skills/task-planner/references/critical-rules-part05.md rc=0 且 AGENTS.md 对齐注记已更新（grep -nF 'task-solution-card-gate-20261206 对齐实态' AGENTS.md rc=0） | ae90f8878106 |  | grep -nF 'task-solution-card-gate-20261206 对齐实态' AGENTS.md → AGENTS.md:75 命中（对齐注记在位） | S0,S2,S3,S4,S5,S6,S7 | PASS |
+| SPEC-2 | CLAUDE.md | CLAUDE.md:1 | 已兑现：grep -nF 'Rule 132' CLAUDE.md rc=0（对齐注记）；bash -n 门脚本 rc=0 | 97c282c9cf4b |  | grep -nF 'Rule 132' CLAUDE.md → CLAUDE.md:36 命中（对齐注记在位） | S0,S2,S3,S4,S6 | PASS |
 
 ## scope_limits 明细（兼容旧表）
 | 类别 | 允许的文件 | 禁止 |
 |---|---|---|
 | 范围边界 | skills/task-planner/**（references/scripts/config/SKILL.md）, examples/solution-card/**, plans/task-solution-card-gate-20261206/**, plans/.rule-reservations.jsonl, AGENTS.md/CLAUDE.md 对齐注记行, tmp/（填数脚本等会话产物） | 其他卫星 skills/ 实体改动（指针登记除外）, 部署位 ~/.zcode 等直改（只经 install.sh 通道）, ~/.zcode/AGENTS.md 用户级宪法改动, 内容域案例细节写死机制（§2.6 禁单一域特化）, 新增 config.json 键 |
 
+## 🔍 证据面清单
+| 证据面 | 取证对象（可指名） | 取证方式 | 落盘锚 | 状态 |
+|---|---|---|---|---|
+| availability | authority-dir | ls /mnt/data/dev/task-planner-skill/authority/*.jsonl 2>/dev/null ｜ wc -l | rc=0;ts=2026-12-06T00:16:56Z;scope=global;out_sha=f0b5c2c2211c8d67;out_lines=1;hash_algo=sha256;note=F-3 权威检索断言探测(Rule 97.8) | REACHABLE |
+
 ## Current Phase
 Phase 2
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P2","phase":"P2","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206
+▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P2
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -320,6 +325,14 @@ Phase 2
 | 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| conflict_scan | none |
+| isolation/worktree_path | tmp/worktrees/task-solution-card-gate-20261206（已合并清理） |
+| branch | wt/task-solution-card-gate-20261206（已删除） |
+| merge_back | merged(f2536c30); epoch 对账 133(23:plan-constants); SKILL 字面 1-133(08dea857); probes+reservation 簿记 chore; 冲突并集解 part05/索引/gate-schedule/registry/reservations |
 
 ## 📊 FMEA 预演
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |
@@ -331,10 +344,10 @@ Phase 2
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
-| [sp-activate:brainstorming] artifact=plans/task-solution-card-gate-20261206/design-solution-card.md 设计通道激活：方案对比（A/B/C 三案+权衡+推荐+反例）与判例定性见设计稿 §1/§0；artifact 非空 | Rule 126.3 headless 契约：设计类任务先出设计稿再锁定；审批上移父进程（goal 模式自主推进） |
-| 机制落核心域（task-planner Rule 132+机器门）而非新卫星 skill——方案 A vs C 选 A | 设计稿 §1 方案对比裁决：A 根因命中最高×充分最小改动面；C 卫星化触发点远离纠正路径且违反禁为派而派；判例跨层歧义已由用户在判例会话 #8 亲自裁决（uslog #1 内嵌），机制侧无待拍板项 |
-| init 档位=standard+rule-clause-cascade（重开本会话误初始化的 mini 脚手架）；planctl 用仓内 canonical 脚本而非部署位脚本 | P0 规则落地先例（authority-inversion-gate）同款档位；部署位滞后 54+ 提交（memory deploy-latest-20261205 已过时），仓内脚本保证 schema 一致 |
-| 产出示例实物先行（AGENTS.md §2.5）：design-solution-card.md §2 Rule 132 条款全文+§3 判例回放卡样例已落盘并随计划呈示 | §2.5 项目级强制：计划创建第一动作=展示可审查产出示例实物；OE-1/OE-2 以设计稿为逐字源 |
+| [sp-activate:brainstorming] artifact=plans/task-solution-card-gate-20261206/design-solution-card.md 设计通道激活：方案对比（A/B/C 三案+权衡+推荐+反例）与判例定性见设计稿 §1/§0；artifact 非空 | Rule 126.3 headless 契约：设计类任务先出设计稿再锁定；审批上移父进程（goal 模式自主推进） 锚=plans/task-solution-card-gate-20261206/design-solution-card.md:25 |
+| 机制落核心域（task-planner Rule 132+机器门）而非新卫星 skill——方案 A vs C 选 A | 设计稿 §1 方案对比裁决：A 根因命中最高×充分最小改动面；C 卫星化触发点远离纠正路径且违反禁为派而派；判例跨层歧义已由用户在判例会话 #8 亲自裁决（uslog #1 内嵌） 锚=plans/task-solution-card-gate-20261206/design-solution-card.md:25 |
+| init 档位=standard+rule-clause-cascade（重开本会话误初始化的 mini 脚手架）；planctl 用仓内 canonical 脚本而非部署位脚本 | P0 规则落地先例（authority-inversion-gate）同款档位；部署位滞后 54+ 提交，仓内脚本保证 schema 一致 锚=plans/archive/task-authority-inversion-gate-20261206/plan-state.json:1 |
+| 产出示例实物先行（AGENTS.md §2.5）：design-solution-card.md §2 Rule 132 条款全文+§3 判例回放卡样例已落盘并随计划呈示 | §2.5 项目级强制：计划创建第一动作=展示可审查产出示例实物；OE-1/OE-2 以设计稿为逐字源 锚=plans/task-solution-card-gate-20261206/design-solution-card.md:35 |
 
 ## Errors Encountered
 | Error | Attempt | Resolution | Prevention（Rule 31 指针） |

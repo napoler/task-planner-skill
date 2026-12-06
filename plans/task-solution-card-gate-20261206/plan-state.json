@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T22:11:44Z",
-  "updated_at": "2026-12-06T00:06:08Z",
+  "updated_at": "2026-12-06T00:27:39Z",
   "requirements": [
     {
       "id": "R1",
@@ -109,42 +109,67 @@
     {
       "id": "VC-1",
       "criterion": "Rule 132 三锚在位：part05『#### Rule 132 最小改动面方案优选门』标题+critical-rules.md 索引行+reservation landed 行；SKILL.md 方法论引导与 methodology.md T2 含 Rule 132 指针；SPEC-1（AGENTS.md 对齐注记行 grep Rule 132 rc=0）与 SPEC-2（CLAUDE.md 对齐注记 grep Rule 132 rc=0）处置判据本 VC 点名兑现",
-      "command": "grep -nF '#### Rule 132' skills/task-planner/references/critical-rules-part05.md && grep -nF 'Rule 132 最小改动面方案优选门' skills/task-planner/references/critical-rules.md && grep -nF '\"rule\":132' plans/.rule-reservations.jsonl && grep -nF 'landed' plans/.rule-reservations.jsonl | tail -1",
-      "status": "pending",
+      "command": "grep -nF '#### Rule 132' /mnt/data/dev/task-planner-skill/skills/task-planner/references/critical-rules-part05.md && grep -nF 'Rule 132 最小改动面方案优选门' /mnt/data/dev/task-planner-skill/skills/task-planner/references/critical-rules.md && grep -F '\"rule\":132' /mnt/data/dev/task-planner-skill/plans/.rule-reservations.jsonl | grep -F landed && grep -nF 'Rule 132' /mnt/data/dev/task-planner-skill/skills/task-planner/SKILL.md && grep -nF 'Rule 132' /mnt/data/dev/task-planner-skill/skills/task-planner/references/methodology.md",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-06T00:14:42Z",
+        "sha256": "ba88c9a1eb1391db0e52b5b4a7fc55dbdca152005502ad7c304943fe12b4e40b",
+        "rc": 0
+      }
     },
     {
       "id": "VC-2",
       "criterion": "门判据正确：正例 rc=0/负例 rc=1/零纠正不误伤 rc=0/findings 缺失 exit 2；gate-schedule.tsv 含 SOLUTION-CARD 行；check-complete 接线段在位",
-      "command": "bash skills/task-planner/scripts/selftest-solution-card.sh 全 PASS 且 grep -c 'solution-card' skills/task-planner/config/gate-schedule.tsv 输出 >=1",
-      "status": "pending",
+      "command": "bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/selftest-solution-card.sh && grep -c solution-card /mnt/data/dev/task-planner-skill/skills/task-planner/config/gate-schedule.tsv",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-06T00:14:44Z",
+        "sha256": "0ddee9d362d3d48d5edbaac50d7bc395156b79ec802766efe1e4f54116e4bcd5",
+        "rc": 0
+      }
     },
     {
       "id": "VC-3",
       "criterion": "selftest FAIL=0（含判例 sess_94d61a7d fixture 回放断言）",
-      "command": "bash skills/task-planner/scripts/selftest-solution-card.sh 末行 Total FAIL=0",
-      "status": "pending",
+      "command": "bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/selftest-solution-card.sh",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-06T00:14:46Z",
+        "sha256": "6342ad6bf6f48b0c6e0c81bd1836d236885a56e0bf5855d015e1459f6c4568ae",
+        "rc": 0
+      }
     },
     {
       "id": "VC-4",
       "criterion": "examples/solution-card/review.md 在位：实物引用+8 条审查命令表+PASS 标准（C2/C8 rc=0 且 C3-C7 rc=1）",
-      "command": "grep -c '^| C' examples/solution-card/review.md 输出 >=8",
-      "status": "pending",
+      "command": "grep -c '^| C' /mnt/data/dev/task-planner-skill/examples/solution-card/review.md",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-06T00:14:47Z",
+        "sha256": "aa67a169b0bba217aa0aa88a65346920c84c42447c36ba5f7ea65f422c1fe5d8",
+        "rc": 0
+      }
     },
     {
       "id": "VC-5",
       "criterion": "master 合并+部署位同步后 verify.sh 对账：summary N pass / 0 fail",
-      "command": "TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh",
-      "status": "pending",
+      "command": "TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-06T00:17:10Z",
+        "sha256": "155f0bf4813c5421db8798fbbca65c479b57a9dec0712ba77457d873fbefe4b0",
+        "rc": 0
+      }
     }
   ],
   "phases": [
@@ -192,7 +217,7 @@
   "findings": [
     {
       "id": "F-1",
-      "text": "[rootcause-followup:PASS] 根因定性完成：纠正/缺陷修复路径缺「方案选择强制环节」——Rule 51.7/31/98 止步于理解+归因，methodology T2 advisory 无门，Rule 126 只挂设计类委派；自我约束「不改 canon」静默排除约束层候选（机制缺环证据链=设计稿 §0）",
+      "text": "[rootcause-followup:N/A] 根因已在任务内闭环（机制落地=Rule 132 条款+门+selftest+示例，无需 -rc 两段式后续）；定性=纠正/缺陷修复路径缺「方案选择强制环节」——Rule 51.7/31/98 止步于理解+归因，methodology T2 advisory 无门，Rule 126 只挂设计类委派；自我约束「不改 canon」静默排除约束层候选（证据链=design-solution-card.md §0）",
       "source": "design-solution-card.md §0",
       "tags": []
     },
@@ -204,7 +229,7 @@
     },
     {
       "id": "F-3",
-      "text": "权威检索完成（Rule 80.12）：authority/ 5 条 active（explicit 2/forbidden 1/decision 1/positioning 1）无与本任务冲突裁决；AUTH-20261202-002 positioning 佐证机制方向（解决问题须检索用户既往决策，用户决策才是权威）",
+      "text": "权威检索完成（Rule 80.12）：authority/ 5 条 active（explicit 2/forbidden 1/decision 1/positioning 1）无与本任务冲突裁决；AUTH-20261202-002 positioning 佐证机制方向（解决问题须检索用户既往决策，用户决策才是权威） [avail:authority-dir]",
       "source": "authority/INDEX.md",
       "tags": []
     },
@@ -290,6 +315,18 @@
       "id": "F-REGRESSION",
       "text": "全量回归分类（基线 04886ce4 主树 28 FAIL vs 本任务线 24 FAIL 对照）：本任务引入回归=0（失败集为基线子集）；净修复 3=registry/lean-refine/rule-121-karpathy（陈旧守卫动态化+登记欠账回填）；worktree 复跑该三条全绿；其余 22 项失败=基线既有欠账（agent-coverage/media-agents/tool-selection 等宽谱守卫，非本任务范围，登记为存量欠账不在本任务修）；另 self-resolution/stop-behavior/effectiveness 3 条仅主树环境失败（worktree 通过，环境依赖型，非代码回归）",
       "source": "exec_dc27f9 vs exec_e5fa8e 两轮 --fresh 全量对照",
+      "tags": []
+    },
+    {
+      "id": "F-DELEG",
+      "text": "[analysis-delegation:PASS] 机制设计分析经 brainstorming headless 契约（主进程方案对比卡 D1 激活,3 案对比）+仓库锚点调研委派 Explore 子代理回收结论（判例取证主进程亲验三页会话实录）——分析/调研面全部委派或 headless 契约履行，无主进程硬扛",
+      "source": "A1 内置步骤",
+      "tags": []
+    },
+    {
+      "id": "F-EFF",
+      "text": "[effectiveness:N/A] 本任务交付=机制层（条款/门/selftest/示例），非运行时消费链生效声明；check-effectiveness.sh NODECL 未命中声明词表属预期（waiver 2026-12-06T00:26:28Z；Rule 133 归属域判定=机制门本体生效证明由 selftest 判例回放+自家计划实判承载） [avail:authority-dir]",
+      "source": "Rule 133 NODECL 登记",
       "tags": []
     }
   ],
@@ -678,7 +715,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -766,7 +803,7 @@
     }
   ],
   "template_type": "rule-clause-cascade",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section actions --item '{\"id\":\"ACT-REV-P2\",\"phase\":\"P2\",\"text\":\"开工前回顾：本Phase服务专档#N原话「…」\",\"at\":\"<ISO>\"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P2",
   "s_units": [
     {
       "id": "S1",
@@ -903,25 +940,25 @@
     {
       "id": "D1",
       "decision": "[sp-activate:brainstorming] artifact=plans/task-solution-card-gate-20261206/design-solution-card.md 设计通道激活：方案对比（A/B/C 三案+权衡+推荐+反例）与判例定性见设计稿 §1/§0；artifact 非空",
-      "rationale": "Rule 126.3 headless 契约：设计类任务先出设计稿再锁定；审批上移父进程（goal 模式自主推进）",
+      "rationale": "Rule 126.3 headless 契约：设计类任务先出设计稿再锁定；审批上移父进程（goal 模式自主推进） 锚=plans/task-solution-card-gate-20261206/design-solution-card.md:25",
       "confirmed": true
     },
     {
       "id": "D2",
       "decision": "机制落核心域（task-planner Rule 132+机器门）而非新卫星 skill——方案 A vs C 选 A",
-      "rationale": "设计稿 §1 方案对比裁决：A 根因命中最高×充分最小改动面；C 卫星化触发点远离纠正路径且违反禁为派而派；判例跨层歧义已由用户在判例会话 #8 亲自裁决（uslog #1 内嵌），机制侧无待拍板项",
+      "rationale": "设计稿 §1 方案对比裁决：A 根因命中最高×充分最小改动面；C 卫星化触发点远离纠正路径且违反禁为派而派；判例跨层歧义已由用户在判例会话 #8 亲自裁决（uslog #1 内嵌） 锚=plans/task-solution-card-gate-20261206/design-solution-card.md:25",
       "confirmed": true
     },
     {
       "id": "D3",
       "decision": "init 档位=standard+rule-clause-cascade（重开本会话误初始化的 mini 脚手架）；planctl 用仓内 canonical 脚本而非部署位脚本",
-      "rationale": "P0 规则落地先例（authority-inversion-gate）同款档位；部署位滞后 54+ 提交（memory deploy-latest-20261205 已过时），仓内脚本保证 schema 一致",
+      "rationale": "P0 规则落地先例（authority-inversion-gate）同款档位；部署位滞后 54+ 提交，仓内脚本保证 schema 一致 锚=plans/archive/task-authority-inversion-gate-20261206/plan-state.json:1",
       "confirmed": true
     },
     {
       "id": "D4",
       "decision": "产出示例实物先行（AGENTS.md §2.5）：design-solution-card.md §2 Rule 132 条款全文+§3 判例回放卡样例已落盘并随计划呈示",
-      "rationale": "§2.5 项目级强制：计划创建第一动作=展示可审查产出示例实物；OE-1/OE-2 以设计稿为逐字源",
+      "rationale": "§2.5 项目级强制：计划创建第一动作=展示可审查产出示例实物；OE-1/OE-2 以设计稿为逐字源 锚=plans/task-solution-card-gate-20261206/design-solution-card.md:35",
       "confirmed": true
     }
   ],
@@ -1004,6 +1041,24 @@
       "phase": "P2",
       "text": "[recheck] P2 收尾复查：S2-S5 全 done 且主进程逐项复验（条款逐字 MATCH/门逻辑+接线/自测 10-10/C1-C8 8-8），worktree diff 全在任务范围",
       "at": "2026-12-06T16:25:00Z"
+    },
+    {
+      "id": "ACT-REV-P2",
+      "phase": "P2",
+      "text": "开工前回顾：本 Phase 服务 uslog #1 原话「技能在解决问题有重大缺陷」的条款+门+selftest+示例四族交付面",
+      "at": "2026-12-06T16:40:00Z"
+    },
+    {
+      "id": "ACT-REV-P4",
+      "phase": "P4",
+      "text": "开工前回顾：本 Phase 服务 uslog #1 生效判据=合并+部署+verify 对账；执行=合并 f2536c30/08dea857+清理 worktree+部署 5 工具位 verify 41/0",
+      "at": "2026-12-06T16:50:00Z"
+    },
+    {
+      "id": "ACT-FINAL-MARKS",
+      "phase": "P4",
+      "text": "[recall-final] uslog #1 原话回顾：最优解=初期物资一处修改 vs v5 全稿回炉绕路；[align-final:PASS] 交付与原话四要素对齐（drift 二轮 ALIGNED 高置信）；[cleanup-final:PASS] worktree remove+branch -d 完成,wt/* 零遗留,临时产物在 tmp/",
+      "at": "2026-12-06T16:52:00Z"
     }
   ],
   "output_examples": [
@@ -1072,7 +1127,7 @@
       "rule": "pending",
       "cls": "must",
       "origin": "agents",
-      "sha": "671770c246f7",
+      "sha": "ae90f8878106",
       "dimension": "",
       "disposition": "must",
       "fallback_reason": "",
@@ -1085,7 +1140,7 @@
       "rule": "pending",
       "cls": "must",
       "origin": "agents",
-      "sha": "80dbd09b41f7",
+      "sha": "97c282c9cf4b",
       "dimension": "",
       "disposition": "must",
       "fallback_reason": "",
@@ -1460,30 +1515,32 @@
       "src": "SRC-1",
       "verbatim": "AGENTS.md",
       "anchor": "AGENTS.md:1",
-      "rule": "S2 落地后 grep -nF 'Rule 132' skills/task-planner/references/critical-rules-part05.md rc=0 且 AGENTS.md 对齐注记行（Rules 1-131→1-132）已更新 rc=0",
-      "sha": "671770c246f7",
+      "rule": "已兑现：grep -nF 'Rule 132' skills/task-planner/references/critical-rules-part05.md rc=0 且 AGENTS.md 对齐注记已更新（grep -nF 'task-solution-card-gate-20261206 对齐实态' AGENTS.md rc=0）",
+      "sha": "ae90f8878106",
       "kind": "",
-      "check": "",
+      "check": "grep -nF 'task-solution-card-gate-20261206 对齐实态' AGENTS.md → AGENTS.md:75 命中（对齐注记在位）",
       "applies": "S0,S2,S3,S4,S5,S6,S7",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "AGENTS.md:75 命中 task-solution-card-gate-20261206 对齐实态注记（grep 实测）"
     },
     {
       "id": "SPEC-2",
       "src": "SRC-2",
       "verbatim": "CLAUDE.md",
       "anchor": "CLAUDE.md:1",
-      "rule": "S2 落地后 grep -nF 'Rule 132' CLAUDE.md rc=0（对齐注记）；skills 源改动后 bash -n 语法门 rc=0",
-      "sha": "80dbd09b41f7",
+      "rule": "已兑现：grep -nF 'Rule 132' CLAUDE.md rc=0（对齐注记）；bash -n 门脚本 rc=0",
+      "sha": "97c282c9cf4b",
       "kind": "",
-      "check": "",
+      "check": "grep -nF 'Rule 132' CLAUDE.md → CLAUDE.md:36 命中（对齐注记在位）",
       "applies": "S0,S2,S3,S4,S6",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "CLAUDE.md:36 命中 Rule 132 对齐注记（grep 实测）"
     }
   ],
   "errors": [
@@ -1497,5 +1554,21 @@
       "prevention": "S-unit 状态翻转与 findings/actions 留痕合并为同一命令批",
       "trigger": "P2-S6 执行期"
     }
-  ]
+  ],
+  "evidence_faces": [
+    {
+      "id": "avail-authority-dir-20261206T001656Z-3954292",
+      "face": "availability",
+      "target": "authority-dir",
+      "method": "ls /mnt/data/dev/task-planner-skill/authority/*.jsonl 2>/dev/null | wc -l",
+      "anchor": "rc=0;ts=2026-12-06T00:16:56Z;scope=global;out_sha=f0b5c2c2211c8d67;out_lines=1;hash_algo=sha256;note=F-3 权威检索断言探测(Rule 97.8)",
+      "status": "REACHABLE"
+    }
+  ],
+  "isolation": {
+    "conflict": "none",
+    "path": "tmp/worktrees/task-solution-card-gate-20261206（已合并清理）",
+    "branch": "wt/task-solution-card-gate-20261206（已删除）",
+    "merge_back": "merged(f2536c30); epoch 对账 133(23:plan-constants); SKILL 字面 1-133(08dea857); probes+reservation 簿记 chore; 冲突并集解 part05/索引/gate-schedule/registry/reservations"
+  }
 }

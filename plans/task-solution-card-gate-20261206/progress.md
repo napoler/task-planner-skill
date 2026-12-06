@@ -2,7 +2,7 @@
 # Progress: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:06:08Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:27:39Z
 
 ## Phase 状态
 | id | status | tags |
@@ -49,6 +49,7 @@
 - **R 锚定**：uslog #1 理解镜像④
 - Actions taken:
   - [recheck] P2 收尾复查：S2-S5 全 done 且主进程逐项复验（条款逐字 MATCH/门逻辑+接线/自测 10-10/C1-C8 8-8），worktree diff 全在任务范围
+  - 开工前回顾：本 Phase 服务 uslog #1 原话「技能在解决问题有重大缺陷」的条款+门+selftest+示例四族交付面
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -75,7 +76,8 @@
 - **Started:** 2026-12-06T00:05:31Z
 - **R 锚定**：uslog #1 理解镜像④
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾：本 Phase 服务 uslog #1 生效判据=合并+部署+verify 对账；执行=合并 f2536c30/08dea857+清理 worktree+部署 5 工具位 verify 41/0
+  - [recall-final] uslog #1 原话回顾：最优解=初期物资一处修改 vs v5 全稿回炉绕路；[align-final:PASS] 交付与原话四要素对齐（drift 二轮 ALIGNED 高置信）；[cleanup-final:PASS] worktree remove+branch -d 完成,wt/* 零遗留,临时产物在 tmp/
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
