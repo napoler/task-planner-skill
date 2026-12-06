@@ -1,0 +1,1374 @@
+{
+  "schema_version": 1,
+  "task_id": "task-skillfix-audit-20261206",
+  "plan_tier": "standard",
+  "execution_lane": "L1",
+  "created_at": "2026-12-06T05:31:26Z",
+  "updated_at": "2026-12-06T05:36:47Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "阶段1 诊断报告：25 技能机械面全量扫描+双子代理深审表汇总，产出 P0/P1/P2 分级清单（evidence 四元组）",
+      "type": "目标",
+      "vc": [
+        "VC1"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R2",
+      "text": "纠正不合规项（用户原话预授权）：机械面硬违规修复（S87 入口瘦身/S92 三文件切分/S90 指针补句/计数面），高风险面走 worktree+逐项回归",
+      "type": "手段",
+      "vc": [
+        "VC2"
+      ],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "94 标准审核诊断报告完整（机械面+人工深审面，分级+证据）",
+      "verify": "audit-diagnosis.md 含 A/B/C/D 四节+双子代理审计表锚",
+      "status": "pending",
+      "tags": [],
+      "evidence": ""
+    },
+    {
+      "id": "G2",
+      "text": "不合规项纠正：扫描器复跑硬违规清零+回归全绿",
+      "verify": "扫描器 violations=0 或余项均有豁免理由+verify.sh 41/0+相关 selftest",
+      "status": "pending",
+      "tags": [],
+      "evidence": ""
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC1",
+      "criterion": "诊断报告完整可审查",
+      "command": "SPEC-1/SPEC-2 点名；Read plans/task-skillfix-audit-20261206/audit-diagnosis.md：A 节 5 项+B 节双子代理审计表填充+C/D 节在案",
+      "status": "pass",
+      "evidence": "audit-diagnosis.md A 节 5 违规+B 节 23 条意见汇总（B1 入口 12 条/B2 卫星 11 条）+B3 修复范围与豁免判定（templates=机器消费面 N/A、SPEC-INLINE 渲染链泊车、frontmatter 形态泊车）+C/D 节在案；双子代理 checkpoint 在 subagent-state/",
+      "tags": []
+    },
+    {
+      "id": "VC2",
+      "criterion": "纠正后复验",
+      "command": "SPEC-1/SPEC-2 点名；python3 tmp/skillfix-audit-scan.py → violations 清零或余项登记豁免理由；TASK_PLANNER_ROOT 部署位 verify.sh 41/0；research+gate-schema selftest 回归",
+      "status": "pending",
+      "evidence": "",
+      "tags": []
+    }
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "status": "in_progress",
+      "s_units": [
+        "S1",
+        "S2"
+      ],
+      "v_checks": [
+        "VC1"
+      ],
+      "name": "审核诊断",
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P2",
+      "status": "in_progress",
+      "s_units": [
+        "S3",
+        "S4"
+      ],
+      "v_checks": [
+        "VC2"
+      ],
+      "name": "纠正修复+收口",
+      "tags": [],
+      "started": "2026-12-06T05:36:47Z"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F2",
+      "text": "[sp-os-receipt] brainstorming -> plans/task-skillfix-audit-20261206/audit-diagnosis.md（brainstorming 技能本会话已实际加载过并产出方案对比承接物；本任务切分方案对比 A/B/C 三案在 audit-diagnosis.md D 节）",
+      "source": "plans/task-skillfix-audit-20261206/audit-diagnosis.md:1",
+      "tags": []
+    },
+    {
+      "id": "F1",
+      "text": "[rootcause-followup:PASS] 线索包已落盘：审计根因面=机械扫描器第一手证据（tmp/skillfix-audit-evidence.json）+双子代理深审表；线索包=audit-diagnosis.md+evidence.json+引用面 grep 回执",
+      "source": "plans/task-skillfix-audit-20261206/audit-diagnosis.md:1",
+      "tags": []
+    },
+    {
+      "id": "F3",
+      "text": "[analysis-delegation:N/A] 审计深审面已按 Rule 126 委派双子代理 general-reviewer 并行（S1/S2 在案），无遗漏分析单元",
+      "source": "plans/task-skillfix-audit-20261206/audit-diagnosis.md:1",
+      "tags": []
+    },
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=30 must=2 ref=28 at=2026-12-06T05:31:59Z",
+      "source": "spec-scan",
+      "tags": []
+    }
+  ],
+  "audits": [],
+  "delegations": [],
+  "tags": [],
+  "template_checks": [
+    {
+      "id": "S0",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "开工前回顾用户原话",
+      "checked": true,
+      "note": "逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B6",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "设计通道实际激活（SP/OS/plan-mode）",
+      "checked": false,
+      "note": "必须实际走任一已登记设计通道并记录激活标记 + 非空 artifact：[sp-activate:<brainstorming|writing-plans>] / [os-activate:<openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] / [plan-mode] 或 [plan-mode:<步骤>]（含 approved/ExitPlanMode）/ [plan-activate:plan-mode]；唯一事实源=scripts/lib/design_channels.py；仅探测/N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B8",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "worktree核验或EXEMPT声明",
+      "checked": false,
+      "note": "实现类需worktree；明确豁免写EXEMPT",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B9",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Git基线快照（首次写入前）",
+      "checked": false,
+      "note": "B9证据读.git-baseline.json",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B12",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "SP/OS 技能承接收据（技能->产物）",
+      "checked": false,
+      "note": "必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B13",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Spec路由命中终判",
+      "checked": false,
+      "note": "命中路由须有route-receipts.jsonl末行",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B14",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "根因/风险线索包或N/A",
+      "checked": false,
+      "note": "修复类PASS+后续任务；非修复类N/A+理由",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B19",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "规范基线扫描",
+      "checked": false,
+      "note": "spec-scan/.spec-baseline侧车",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "A1",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "分析/调研/提案委派登记或N/A",
+      "checked": false,
+      "note": "须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "R1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "开工前回顾本Phase服务哪条原话",
+      "checked": false,
+      "note": "重读user-session-log最新条目；偏离先纠正再开工",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "修改后验证留痕",
+      "checked": false,
+      "note": "无改动写[recheck:N/A]",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B10",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git修改后备份（S-unit/Phase）",
+      "checked": false,
+      "note": "侧车有checkpoint",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B11",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git差异分析与处置（unresolved=0）",
+      "checked": false,
+      "note": "last_diff.unresolved=0",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B3",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "终验VC全部通过",
+      "checked": false,
+      "note": "全部VC pass",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B4",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "收尾回读对账",
+      "checked": false,
+      "note": "全量回读专档#1→最新",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B7",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "对齐核查",
+      "checked": false,
+      "note": "复用ALIGN-ANCHOR门",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B17",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "口径对齐",
+      "checked": false,
+      "note": "[align-final:PASS]",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B18",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "垃圾清理（仅Skill说明MD旁注）",
+      "checked": false,
+      "note": "[cleanup-final:PASS];代码注释不清理",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B5",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "Todo/索引终态",
+      "checked": false,
+      "note": "INDEX列出本计划",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B16",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "合并回主分支+回归核验",
+      "checked": false,
+      "note": "merge --no-ff+worktree清理+回归不增FAIL",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B19F",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "规范基线终验",
+      "checked": false,
+      "note": ".spec-final.json PASS",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    }
+  ],
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206 --id P1",
+  "s_units": [
+    {
+      "id": "S1",
+      "phase": "P1",
+      "name": "入口深审（S87-94 审计表）",
+      "executor": "general-reviewer",
+      "files": "plans/task-skillfix-audit-20261206/subagent-state/1-reviewer-entry.md",
+      "actions": "只读深审完成：12 条意见（P0×2/P1×6/P2×4）+逐行字节偏移表+切分映射+体积预测三档",
+      "verify": "五张审计表齐+evidence 四元组（sha 5321f3b003bf）",
+      "duration": "15min",
+      "granularity": "2f/100l/15min",
+      "parallel": "true",
+      "status": "done",
+      "escort_skills": []
+    },
+    {
+      "id": "S2",
+      "phase": "P1",
+      "name": "卫星快审+计数面",
+      "executor": "general-reviewer",
+      "files": "plans/task-skillfix-audit-20261206/subagent-state/2-reviewer-satellites.md",
+      "actions": "24 卫星 frontmatter 全扫（name 一致 24/24）+part10 切点+3 代表入口+计数漂移：11 条意见 P1×4/P2×6/INFO×1",
+      "verify": "4/4 任务项+grep 实证 E1-E6",
+      "duration": "15min",
+      "granularity": "2f/100l/15min",
+      "parallel": "true",
+      "status": "done",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "phase": "P2",
+      "name": "不合规纠正修复批",
+      "executor": "general-coder",
+      "files": "worktree 内：计数措辞/指针补句/分卷切分/入口瘦身",
+      "actions": "按诊断报告 D 节风险分级实施，高/中风险逐项回归",
+      "verify": "VC2 扫描器复跑+回归",
+      "duration": "15min",
+      "granularity": "2f/100l/15min",
+      "parallel": "false",
+      "status": "pending",
+      "escort_skills": []
+    },
+    {
+      "id": "S4",
+      "phase": "P2",
+      "name": "收口对账",
+      "executor": "主进程（①git 编排：合并部署对账+CR+台账收口）",
+      "files": "部署位 ~/.zcode/skills",
+      "actions": "smart-merge-back+install.sh+verify+selftest 回归+CR",
+      "verify": "VC2 全绿",
+      "duration": "10min",
+      "granularity": "1f/40l/10min",
+      "parallel": "false",
+      "status": "pending",
+      "escort_skills": []
+    }
+  ],
+  "resources": [
+    {
+      "id": "RES1",
+      "locator": "/mnt/data/dev/task-planner-skill/tmp/skillfix-audit-evidence.json:1"
+    },
+    {
+      "id": "RES2",
+      "locator": "/mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206/audit-diagnosis.md:1"
+    }
+  ],
+  "research": [
+    {
+      "id": "RE1",
+      "claim": "S92 切分现成范式=本仓 part 分卷机制（part01-05 既有五卷+索引节+触发行），新卷遵循同一形态即可，不另造结构",
+      "source": "/mnt/data/dev/task-planner-skill/skills/task-planner/references/critical-rules.md:1",
+      "note": "[wheel-check] decision=adapt [unverified-reference] 内仓锚参考等价"
+    },
+    {
+      "id": "RE2",
+      "claim": "S87 瘦身口径=skill-fix 标准 87 细则（瘦身映射四列：迁出细节→目标 references→入口自足核心行→复测 wc -c；预算真源 20000B）",
+      "source": "/home/terry/.zcode/skills/skill-fix/references/standard-87-entry-budget.md:1",
+      "note": "[wheel-check] decision=adapt [unverified-reference] 内仓判例锚"
+    },
+    {
+      "id": "RE3",
+      "claim": "切分回归面=AGENTS §5 明示改 references 须配合版本号升级+相关 selftest（spec-baseline 系）；part05 切分影响 7+ 引用面，templates 骨架影响 init 渲染契约+6 selftest",
+      "source": "/mnt/data/dev/task-planner-skill/AGENTS.md:1",
+      "note": "[wheel-check] decision=build [unverified-reference] 内仓锚"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "[sp-activate:brainstorming] artifact=plans/task-skillfix-audit-20261206/audit-diagnosis.md（上会话已实际加载 brainstorming 技能并产出方案对比承接物 design-schema-consistency.md，本任务沿用其通道形态；切分方案对比=part 范式复用 vs 全文拆条 vs 入口摘要在案）",
+      "rationale": "设计通道激活 [ev:VC1] plans/task-skillfix-audit-20261206/audit-diagnosis.md:1",
+      "blocking": false,
+      "confirmed": true
+    },
+    {
+      "id": "D2",
+      "decision": "[bookkeeping] 授权执行期簿记演进（plan-state.json 经 planctl 唯一写入口的 add/update/set/render 簿记=只增演进，monotonic 语义；attest 重锁循环为 Rule 20.1 语义投影三级判定设计内行为）",
+      "rationale": "簿记授权裁决 [ev:VC1] plans/task-skillfix-audit-20261206/plan-state.json:1",
+      "blocking": false,
+      "confirmed": true
+    }
+  ],
+  "output_examples": [
+    {
+      "id": "OE1",
+      "deliverable": "审计诊断报告",
+      "format": "Markdown 分级报告（A 机械面/B 深审面/C 复核/D 风险分级）",
+      "example": "plans/task-skillfix-audit-20261206/audit-diagnosis.md 已在案：A 节 5 项违规（S87 task-planner 入口 20618B/S92 part05 79K/S92 templates 55K/S92 part10 44K/计数 24 vs 25），C 节 S90 降级说明，D 节修复风险分级；双子代理审计表回执后将填充 B 节",
+      "template": "audit-diagnosis.md 结构：A 机械面表（标准/级/对象/现象/引用面）+ B 深审面（审计表锚）+ C 复核说明 + D 修复风险分级表",
+      "vc_refs": [
+        "VC1"
+      ],
+      "tags": [
+        "113.10"
+      ]
+    }
+  ],
+  "spec_baseline": [
+    {
+      "id": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "/mnt/data/dev/task-planner-skill/AGENTS.md:1",
+      "rule": "AGENTS §2.5 output_examples≥1 ⇄ OE1 在案 vc_refs≥1；§2.6 通用机制 ⇄ 分卷切分复用 part 范式",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "ae90f8878106",
+      "dimension": "",
+      "disposition": "must",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "/mnt/data/dev/task-planner-skill/CLAUDE.md:1",
+      "rule": "CLAUDE.md planctl 唯一写入口 ⇄ 状态写入 100% 经 planctl rc=0 实跑",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "97c282c9cf4b",
+      "dimension": "",
+      "disposition": "must",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-3",
+      "verbatim": ".zcode/plan-templates/README.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "7d10939ce8a3",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-4",
+      "verbatim": ".zcode/plan-templates/knowledge-brief.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-5",
+      "verbatim": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "c62c3a3b140c",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-6",
+      "verbatim": "CHANGELOG.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b7d9f855b3a3",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-7",
+      "verbatim": "CONTRIBUTING_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6d2686cbc0e9",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-8",
+      "verbatim": "INSTALL_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ea44710eaf95",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-9",
+      "verbatim": "README_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b3aea93ca01b",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-10",
+      "verbatim": "RETRIEVAL_EXCLUDE.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-11",
+      "verbatim": "examples/json-template-upgrade/review.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-12",
+      "verbatim": "plans/INDEX.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7898f53332af",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-13",
+      "verbatim": "plans/task-skillfix-audit-20261206/findings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "fe5b8945a699",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-14",
+      "verbatim": "plans/task-skillfix-audit-20261206/knowledge-brief.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1de94bbef02d",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-15",
+      "verbatim": "plans/task-skillfix-audit-20261206/notepad-learnings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "539a29c6f9ae",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-16",
+      "verbatim": "plans/task-skillfix-audit-20261206/plan-state.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "86bda4850a23",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-17",
+      "verbatim": "plans/task-skillfix-audit-20261206/task_plan.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4f20cceb3e83",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-18",
+      "verbatim": "plans/task-skillfix-audit-20261206/verification.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c01023e9b205",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-19",
+      "verbatim": "progress.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-20",
+      "verbatim": "skills/authority-ledger/scripts/authorityctl.py",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "091ceca33e7c",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-21",
+      "verbatim": "skills/plan-cost-guard/references/billing.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-22",
+      "verbatim": "skills/task-discipline/references/critical-rules-discipline-part10.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "67a8b6a8532c",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-23",
+      "verbatim": "skills/task-planner/config.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "0b21d7255335",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-24",
+      "verbatim": "skills/task-planner/install.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "47d417c72d79",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-25",
+      "verbatim": "skills/task-planner/lib/verify.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7fd4db776511",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-26",
+      "verbatim": "skills/task-planner/references/critical-rules-part03.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "2beb8b5e79e1",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-27",
+      "verbatim": "skills/task-planner/references/critical-rules.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4f5eaa0b54a6",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-28",
+      "verbatim": "skills/task-planner/scripts/check-drift.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-29",
+      "verbatim": "skills/task-planner/scripts/run-selftests.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "884fa0a2c9d4",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SRC-30",
+      "verbatim": "skills/task-planner/scripts/session-catchup.ts",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "tags": []
+    },
+    {
+      "id": "SPEC-1",
+      "src": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "/mnt/data/dev/task-planner-skill/AGENTS.md:1",
+      "rule": "AGENTS §2.5 output_examples≥1 条OE ⇄ example/template/vc_refs 齐备",
+      "sha": "ae90f8878106",
+      "kind": "",
+      "check": "",
+      "applies": "S0,S1,S2,S3,S4",
+      "result": "",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": ""
+    },
+    {
+      "id": "SPEC-2",
+      "src": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "/mnt/data/dev/task-planner-skill/CLAUDE.md:1",
+      "rule": "CLAUDE.md 唯一写入口 ⇄ 状态写入经 planctl 且 rc=0 ≥1 次",
+      "sha": "97c282c9cf4b",
+      "kind": "",
+      "check": "",
+      "applies": "S0,S1,S2,S3,S4",
+      "result": "",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": ""
+    },
+    {
+      "id": "NA-3",
+      "src": "SRC-3",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "template",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-4",
+      "src": "SRC-4",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "template",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-5",
+      "src": "SRC-5",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "template",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-6",
+      "src": "SRC-6",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-7",
+      "src": "SRC-7",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-8",
+      "src": "SRC-8",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-9",
+      "src": "SRC-9",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-10",
+      "src": "SRC-10",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-11",
+      "src": "SRC-11",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-12",
+      "src": "SRC-12",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-13",
+      "src": "SRC-13",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-14",
+      "src": "SRC-14",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-15",
+      "src": "SRC-15",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-16",
+      "src": "SRC-16",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-17",
+      "src": "SRC-17",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-18",
+      "src": "SRC-18",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-19",
+      "src": "SRC-19",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-20",
+      "src": "SRC-20",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-21",
+      "src": "SRC-21",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-22",
+      "src": "SRC-22",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-23",
+      "src": "SRC-23",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-24",
+      "src": "SRC-24",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-25",
+      "src": "SRC-25",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-26",
+      "src": "SRC-26",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-27",
+      "src": "SRC-27",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-28",
+      "src": "SRC-28",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-29",
+      "src": "SRC-29",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    },
+    {
+      "id": "NA-30",
+      "src": "SRC-30",
+      "verbatim": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "anchor": "agents-path",
+      "rule": "本任务修复面在 skills/ 与根文档，不改该规范源",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务修复面在 skills/ 与根文档，不改该规范源"
+    }
+  ],
+  "actions": [
+    {
+      "id": "ACT2",
+      "phase": "P1",
+      "text": "[recheck] P1 收口复查：双子代理审计表回执齐（12+11 条）+诊断报告四节完整+S90 复核降级说明；偏移自查=无（B 节全部内容源自子代理回执转写）",
+      "at": "2026-12-06T05:35:00Z"
+    },
+    {
+      "id": "ACT1",
+      "phase": "P1",
+      "text": "开工前回顾：重读用户纠正原话（user-session-log #1「Skill Fix对当前项目的技能的审查才是核心工作…对不合规的东西进行纠正」）——本 Phase 服务原话的审核诊断半程，产出=诊断报告四节",
+      "at": "2026-12-06T05:30:00Z"
+    }
+  ]
+}
