@@ -1,0 +1,52 @@
+<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->
+# Findings: task-skillfix-audit-20261206
+
+- task_id: `task-skillfix-audit-20261206`
+- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T05:34:05Z
+
+## Requirements
+- 阶段1 诊断报告：25 技能机械面全量扫描+双子代理深审表汇总，产出 P0/P1/P2 分级清单（evidence 四元组）
+- 纠正不合规项（用户原话预授权）：机械面硬违规修复（S87 入口瘦身/S92 三文件切分/S90 指针补句/计数面），高风险面走 worktree+逐项回归
+
+## Findings
+| id | text | source | tags |
+|---|---|---|---|
+| F2 | [sp-os-receipt] brainstorming -> plans/task-skillfix-audit-20261206/audit-diagnosis.md（brainstorming 技能本会话已实际加载过并产出方案对比承接物；本任务切分方案对比 A/B/C 三案在 audit-diagnosis.md D 节） | plans/task-skillfix-audit-20261206/audit-diagnosis.md:1 |  |
+| F1 | [rootcause-followup:PASS] 线索包已落盘：审计根因面=机械扫描器第一手证据（tmp/skillfix-audit-evidence.json）+双子代理深审表；线索包=audit-diagnosis.md+evidence.json+引用面 grep 回执 | plans/task-skillfix-audit-20261206/audit-diagnosis.md:1 |  |
+| F3 | [analysis-delegation:N/A] 审计深审面已按 Rule 126 委派双子代理 general-reviewer 并行（S1/S2 在案），无遗漏分析单元 | plans/task-skillfix-audit-20261206/audit-diagnosis.md:1 |  |
+| F-SPEC-SCAN | [spec-scan] n=30 must=2 ref=28 at=2026-12-06T05:31:59Z | spec-scan |  |
+
+## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
+| 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
+|---|---|---|---|
+| （本任务暂无知识对齐记录） |  |  |  |
+
+## Research Findings
+- S92 切分现成范式=本仓 part 分卷机制（part01-05 既有五卷+索引节+触发行），新卷遵循同一形态即可，不另造结构 — /mnt/data/dev/task-planner-skill/skills/task-planner/references/critical-rules.md:1
+- S87 瘦身口径=skill-fix 标准 87 细则（瘦身映射四列：迁出细节→目标 references→入口自足核心行→复测 wc -c；预算真源 20000B） — /home/terry/.zcode/skills/skill-fix/references/standard-87-entry-budget.md:1
+- 切分回归面=AGENTS §5 明示改 references 须配合版本号升级+相关 selftest（spec-baseline 系）；part05 切分影响 7+ 引用面，templates 骨架影响 init 渲染契约+6 selftest — /mnt/data/dev/task-planner-skill/AGENTS.md:1
+- [sp-os-receipt] brainstorming -> plans/task-skillfix-audit-20261206/audit-diagnosis.md（brainstorming 技能本会话已实际加载过并产出方案对比承接物；本任务切分方案对比 A/B/C 三案在 audit-diagnosis.md D 节） — plans/task-skillfix-audit-20261206/audit-diagnosis.md:1
+- [rootcause-followup:PASS] 线索包已落盘：审计根因面=机械扫描器第一手证据（tmp/skillfix-audit-evidence.json）+双子代理深审表；线索包=audit-diagnosis.md+evidence.json+引用面 grep 回执 — plans/task-skillfix-audit-20261206/audit-diagnosis.md:1
+- [analysis-delegation:N/A] 审计深审面已按 Rule 126 委派双子代理 general-reviewer 并行（S1/S2 在案），无遗漏分析单元 — plans/task-skillfix-audit-20261206/audit-diagnosis.md:1
+- [spec-scan] n=30 must=2 ref=28 at=2026-12-06T05:31:59Z — spec-scan
+
+## Technical Decisions
+| Decision | Rationale |
+|---|---|
+| [sp-activate:brainstorming] artifact=plans/task-skillfix-audit-20261206/audit-diagnosis.md（上会话已实际加载 brainstorming 技能并产出方案对比承接物 design-schema-consistency.md，本任务沿用其通道形态；切分方案对比=part 范式复用 vs 全文拆条 vs 入口摘要在案） | 设计通道激活 [ev:VC1] plans/task-skillfix-audit-20261206/audit-diagnosis.md:1 |
+
+## Issues Encountered
+| Issue | Resolution |
+|---|---|
+| （本任务暂无问题记录） |  |
+
+## Resources
+- /mnt/data/dev/task-planner-skill/tmp/skillfix-audit-evidence.json:1
+- /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206/audit-diagnosis.md:1
+
+## Visual/Browser Findings
+- （本任务暂无多模态发现——未产生截图/PDF/网页证据）
+
+---
+## 本任务 tag 倒排引用
+- （本任务暂无tag 引用）
