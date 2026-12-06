@@ -1,7 +1,6 @@
 # task-discipline 规则 索引
 
 > 触发：定位规则全文时；关键词：critical-rules-discipline 规则索引
-> 本文件为索引（S92 拆分）；机器兼容全文见技能根 `critical-rules-discipline.full.md`。
 
 ## critical-rules-discipline-part01.md（11334B）
 触发：本卷规则命中时；关键词：4 6 7 8 9 10
