@@ -2,14 +2,14 @@
 # Progress: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:05:44Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:06:08Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
 | P2 | in_progress |  |
-| P3 | pending |  |
+| P3 | complete |  |
 | P4 | in_progress |  |
 
 ## Goals（证据锚）
@@ -48,7 +48,7 @@
 - **Started:** 2026-12-05T22:44:42Z
 - **R 锚定**：uslog #1 理解镜像④
 - Actions taken:
-  - （本任务暂无动作记录）
+  - [recheck] P2 收尾复查：S2-S5 全 done 且主进程逐项复验（条款逐字 MATCH/门逻辑+接线/自测 10-10/C1-C8 8-8），worktree diff 全在任务范围
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -57,7 +57,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 判例回放验证与回归
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **R 锚定**：uslog #1 理解镜像④
 - Actions taken:

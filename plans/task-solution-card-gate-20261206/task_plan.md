@@ -2,7 +2,7 @@
 # Task Plan: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:05:44Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:06:08Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -86,7 +86,7 @@ schema_version: 1
 |---|---|---|---|---|---|---|
 | P1 | complete |  |  | 计划锁定 | 2026-12-05T22:19:47Z |  |
 | P2 | in_progress |  |  | worktree 实施（条款+门+selftest+示例） | 2026-12-05T22:44:42Z |  |
-| P3 | pending |  |  | 判例回放验证与回归 |  |  |
+| P3 | complete |  |  | 判例回放验证与回归 |  |  |
 | P4 | in_progress |  |  | 合并部署对账 | 2026-12-06T00:05:31Z |  |
 
 ## R→VC 映射
@@ -245,7 +245,7 @@ task_plan
 | S4 | [P2] selftest 面（selftest-solution-card.sh+registry 登记）（输入=设计稿 §5 T1-T10；新增 selftest（mktemp 沙箱 fixture 正负控制+判例回放）；selftest-registry.tsv +1 行） | code-assistant(sonnet-1) | skills/task-planner/scripts/selftest-solution-card.sh,selftest-registry.tsv | run-selftests --only solution-card FAIL=0 | 15min | 1f/170l/15min 例外登记:10组正负控制fixture>100l | 无 | - | done |
 
 ### Phase 3: 判例回放验证与回归
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** code-assistant(haiku-1)、主进程
 - **R 锚定**：uslog #1 理解镜像④
