@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T18:01:32Z",
-  "updated_at": "2026-12-06T18:37:40Z",
+  "updated_at": "2026-12-06T18:42:50Z",
   "requirements": [
     {
       "id": "R1",
@@ -100,7 +100,7 @@
       "id": "VC4",
       "criterion": "selftest-contract-writer-split.sh 退出 0：三断言（writer 缺失被 load_contracts 拒、SPEC-INLINE 瘦身面、SU1 入口拒收含示例）全 PASS",
       "command": "cd <worktree> 后：bash skills/task-planner/scripts/selftest-contract-writer-split.sh 退出 0 且输出无 FAIL 行",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -130,7 +130,7 @@
     {
       "id": "P2",
       "name": "入口校验下沉与分流渲染瘦身",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S2",
         "S3"
@@ -2187,7 +2187,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --id P2",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 P3/B11「Git差异分析与处置（unresolved=0）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh diff /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --repo /mnt/data/dev/task-planner-skill",
   "s_units": [
     {
       "id": "S1",
@@ -2403,6 +2403,12 @@
       "text": "[recheck] S2 主进程独立复验：add SU1 rc=1 单行报错与 OE-2 同构（含 s-unit-row+S1 示例）；S1 rc=0；findings rc=0 不变；set executor=- rc=1/duration=2h rc=1/granularity 超限 rc=0（只校形态）/合法值 rc=0；diff 审查=set+add 双接线注释合规、selftest-template-json 夹具迁移仅 id 字面",
       "phase": "P2",
       "at": "2026-12-06T18:50:00Z"
+    },
+    {
+      "id": "A11",
+      "text": "[recheck] S4 主进程独立复验：selftest-contract-writer-split.sh 8/8 PASS rc=0（主进程实跑）；改动面=新增 selftest 脚本+registry 1 行，无越界面；三断言组覆盖 writer 必填/瘦身面/SU1 入口拒收",
+      "phase": "P3",
+      "at": "2026-12-06T19:00:00Z"
     }
   ],
   "fmea": [

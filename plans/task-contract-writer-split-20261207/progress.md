@@ -2,13 +2,13 @@
 # Progress: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:37:40Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:42:50Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
-| P2 | in_progress |  |
+| P2 | complete |  |
 | P3 | in_progress |  |
 
 ## Goals（证据锚）
@@ -41,7 +41,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: 入口校验下沉与分流渲染瘦身
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-06T18:24:18Z
 - Actions taken:
   - 开工前回顾：核对 S1 产出的 writer 字段表与 entry_check 声明后开工 S2/S3
@@ -59,6 +59,7 @@
 - **Started:** 2026-12-06T18:37:40Z
 - Actions taken:
   - 开工前回顾：核对 S2-S4 验证证据后进入部署对账与 CR
+  - [recheck] S4 主进程独立复验：selftest-contract-writer-split.sh 8/8 PASS rc=0（主进程实跑）；改动面=新增 selftest 脚本+registry 1 行，无越界面；三断言组覆盖 writer 必填/瘦身面/SU1 入口拒收
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

@@ -2,7 +2,7 @@
 # Findings: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:37:40Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:42:50Z
 
 ## Requirements
 - 19 条格式契约按写入主体分型（writer=render/data/agent-text 落 spec/format-contracts.json），render 型格式模型零手写，加载区块不再以 md 行级正反例教学
