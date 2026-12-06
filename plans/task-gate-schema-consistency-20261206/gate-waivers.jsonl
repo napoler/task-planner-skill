@@ -4,3 +4,5 @@
 {"at":"2026-12-06T04:28:38Z","gate":"check-plan-audit-gate.sh","kind":"FAILOPEN","via":"rc=2 JSON 审计判定输入异常","authorized":false,"sid":"sess_d9a76376-69ff-4913-b565-a2959131c711","task_id":"task-gate-schema-consistency-20261206"}
 {"at":"2026-12-06T04:29:47Z","gate":"check-plan-audit-gate.sh","kind":"FAILOPEN","via":"rc=2 JSON 审计判定输入异常","authorized":false,"sid":"sess_d9a76376-69ff-4913-b565-a2959131c711","task_id":"task-gate-schema-consistency-20261206"}
 {"at":"2026-12-06T04:35:26Z","gate":"check-plan-audit-gate.sh","kind":"FAILOPEN","via":"rc=2 JSON 审计判定输入异常","authorized":false,"sid":"sess_d9a76376-69ff-4913-b565-a2959131c711","task_id":"task-gate-schema-consistency-20261206"}
+{"at":"2026-12-06T04:44:27Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底","authorized":true,"sid":"sess_d9a76376-69ff-4913-b565-a2959131c711","task_id":"task-gate-schema-consistency-20261206"}
+{"at":"2026-12-06T04:44:27Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"REPORT-LINT 无 delivery-summary.md","authorized":true,"sid":"sess_d9a76376-69ff-4913-b565-a2959131c711","task_id":"task-gate-schema-consistency-20261206"}

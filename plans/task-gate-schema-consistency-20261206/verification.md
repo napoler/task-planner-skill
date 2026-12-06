@@ -2,7 +2,7 @@
 # Verification: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:38:38Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T05:01:58Z
 
 ## Goal (1 sentence)
 - 机械矛盾闭环：F7 门引导的 research[].note 可经 planctl 正规通道写入，台账不再被迫直写
@@ -55,5 +55,5 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-1 | AGENTS.md §2.5 output_examples≥3 条OE ⇄ example/template/vc_refs 齐备 |  | 待终验 | /mnt/data/dev/task-planner-skill/AGENTS.md:1 | 待终验 |
-| SPEC-2 | CLAUDE.md 唯一写入口 ⇄ 状态写入 100% 经 planctl 且 rc=0 ≥1 次实跑 |  | 待终验 | /mnt/data/dev/task-planner-skill/CLAUDE.md:1 | 待终验 |
+| SPEC-1 | AGENTS.md §2.5 output_examples≥3 条OE ⇄ example/template/vc_refs 齐备 | attest example-gate OK 3 条可审查示例（attest rc=0 锁定在案） | .plan-attestation SHA-256 06a66b86+example-gate OK（attest 输出 2026-12-06） | /mnt/data/dev/task-planner-skill/AGENTS.md:1 | PASS |
+| SPEC-2 | CLAUDE.md 唯一写入口 ⇄ 状态写入 100% 经 planctl 且 rc=0 ≥1 次实跑 | 全程 planctl add/update/set/render/vc-pass/phase-done 实跑（40+ 次调用全 rc=0 或门控拒绝如实披露） | plan-state.json 簿记+3 plan-commit（f33b977c/5f298dcc/f8edab52）在案 | /mnt/data/dev/task-planner-skill/CLAUDE.md:1 | PASS |

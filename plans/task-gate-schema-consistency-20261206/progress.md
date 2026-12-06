@@ -2,14 +2,14 @@
 # Progress: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:38:38Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T05:01:58Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
 | P2 | complete |  |
-| P3 | pending |  |
+| P3 | complete |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -21,6 +21,8 @@
 ## Delegations（派发登记）
 | id | agent | scope | status | tags |
 |---|---|---|---|---|
+| DL1 | general-coder | S2+S4：worktree 内新写 check-gate-schema-consistency.sh 三面对账门+selftest 六断言 | done |  |
+| DL2 | drift-checker | Rule 15/61 只读偏移检查（post-S1/pre-S2） | done |  |
 
 ## Phase 执行明细
 ### Phase 1: schema 三面同步+F7 端到端
@@ -49,10 +51,13 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 存量清账+部署收口
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - 开工前回顾：P3（存量清账+部署收口）——S5 清点/对账已完成，S6 合并部署已实测（master e13d15ed+部署位 verify 41/0），剩余=VC4 pass+P3 收口+终验，服务 G3
+  - [recall-final] 全量回读专档 #1→最新：用户原话三点（修矛盾/通用机制/存量清账）与交付逐项对照无漂移（详见 findings F6-F10 与 delivery-summary R-COVERAGE 表）
+  - [recheck] CR 修复批收口复查：I-1/I-2/W-1/W-2 全修复+复验证据在案（F11），round 2 复审在途（同 reviewer 上下文续审）；B1 误报修=S1 name 去 research 词（原判据误命中调研词表，非语义变更）
+  - CR APPROVED（round 2，2026-12-06）：round 1 四项意见（I-1 registry/I-2 接线/W-1 口径/W-2 变量名）逐条复验闭合；负控制 NC1-NC5 全真（拒锁/去锚失败/fail-open 同模式）；checkpoint=subagent-state/3-general-reviewer.md round 2 段；修复批合并 b3cf62ae
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
