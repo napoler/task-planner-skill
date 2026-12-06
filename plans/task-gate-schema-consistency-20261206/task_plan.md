@@ -2,13 +2,13 @@
 # Task Plan: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:35:07Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:35:18Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-schema-consistency-20261206/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P2","phase":"P2","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206
+> ▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-schema-consistency-20261206/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206 --id P2
 
 
 ## 🎯 用户需求原文
@@ -251,7 +251,7 @@ bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] 
 Phase 2
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-schema-consistency-20261206/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P2","phase":"P2","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206
+▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-schema-consistency-20261206/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206 --id P2
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

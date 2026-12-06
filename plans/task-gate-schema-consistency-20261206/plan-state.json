@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T04:17:58Z",
-  "updated_at": "2026-12-06T04:35:07Z",
+  "updated_at": "2026-12-06T04:35:18Z",
   "requirements": [
     {
       "id": "R1",
@@ -465,7 +465,7 @@
       ]
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-schema-consistency-20261206/skills/task-planner/scripts/planctl.py add --section actions --item '{\"id\":\"ACT-REV-P2\",\"phase\":\"P2\",\"text\":\"开工前回顾：本Phase服务专档#N原话「…」\",\"at\":\"<ISO>\"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-schema-consistency-20261206/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206 --id P2",
   "s_units": [
     {
       "id": "S1",
@@ -1516,6 +1516,12 @@
       "phase": "P1",
       "text": "开工前回顾：重读用户 /goal 原话（user-session-log #1）——修 F7×note 机械矛盾+通用对账门+存量清账，drift-checker on_track 裁决在案（subagent-state/2-drift-checker.md），本行动服务 G1/G2/G3",
       "at": "2026-12-06T04:28:30Z"
+    },
+    {
+      "id": "ACT2",
+      "phase": "P2",
+      "text": "开工前回顾：P2（对账门+selftest）——用户原话锚不变（修矛盾+通用机制+存量清账），S2/S4 子代理回执 done 且主进程实跑复验通过（门 39 section/233 键+selftest 6/0），服务 G2",
+      "at": "2026-12-06T04:33:00Z"
     }
   ]
 }
