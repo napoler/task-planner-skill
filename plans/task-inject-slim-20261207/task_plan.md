@@ -2,7 +2,7 @@
 # Task Plan: task-inject-slim-20261207
 
 - task_id: `task-inject-slim-20261207`
-- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T18:42:43Z
+- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T18:45:29Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -68,6 +68,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
+| P1 | in_progress |  |  | 3b 实施与收口 |  |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -91,6 +92,17 @@ schema_version: 1
 | unit | 三态(LOCAL-ONLY/NET-RESEARCH/NET-DATA-DEPENDENT) | 检索关键词 | 渠道 | 预期产出形态 |
 |---|---|---|---|---|
 | 全局 | LOCAL-ONLY | （无 NET-* 检索项；执行期新增外部调研须先 planctl set --section research_status 补登） | - | - |
+
+## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
+
+### Phase 1: 3b 实施与收口
+- **Status:** in_progress
+- **Started:** 
+- **Executor:** executor
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
+| ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
+|---|---|---|---|---|---|---|---|---|---|
+| S1 | [P1] 3b 渲染分层实施与验证（SPEC_BLOCK -72%，selftest 6/0，check 5/5；含 FC-01 断言演进） | executor | skills/task-planner/scripts/spec-contract.py | VC1-VC3 通过 | 15min | 5f/100l/15min | 无 | - | done |
 
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
@@ -126,6 +138,9 @@ schema_version: 1
 | SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
 
+## Current Phase
+Phase 1
+
 ## Next Step
 ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207
 
@@ -148,8 +163,9 @@ schema_version: 1
 |---|---|
 | 3c 收窄：只盘点/只处理本仓库 skills/ 25 个技能自身的注入面（description 等）；~/.zcode、~/.agents 下其他项目产物一律不碰不裁 | 用户纠正原话锚=plans/task-inject-slim-20261207/user-session-log.md:44（「不对其他skill不是当前项目 不涉及」）；项目产品定义锚=/mnt/data/dev/task-planner-skill/AGENTS.md:7（产品=skills/ 目录技能包）；跨项目隔离 §五 |
 | 第2次纠正：3a/3c 提案撤回停止推进（真文件未动过）；3b 已 commit 未合并，去留待用户裁决；与本项目直接相关的批次3（FAILOPEN 根治+selftest 分层）才是正题，待用户重新定向 | 第2次纠正停写入+漂移报告；锚=plans/task-inject-slim-20261207/findings.md:14（F-DRIFT2）+ plans/task-inject-slim-20261207/user-session-log.md:45 |
-| [E类裁决] 3a（宪法瘦身）与 3c（description 收敛）正式取消——非当前项目内容放弃；3b（契约渲染分层，本仓库产品文件）继续完成：CR→合并 master→部署→verify→收尾；staging 留 tmp 不部署 | E 类裁决（3a/3c 取消/3b 完成合并）；锚=plans/task-inject-slim-20261207/user-session-log.md:46（逐字原话「完成 放弃非当前项目的内容 合并回到主分支」）+ git 证据 merged(1abb389) |
-| [plan-mode:approved] artifact=用户逐字裁决「完成 放弃非当前项目的内容 合并回到主分支」+本计划 task_plan.md VC1-VC3（attest 锁定） | 批次2 设计通道锚定（B6）；锚=plans/task-inject-slim-20261207/user-session-log.md:46 |
+| [E类裁决] 3a（宪法瘦身）与 3c（description 收敛）正式取消——非当前项目内容放弃；3b（契约渲染分层，本仓库产品文件）继续完成：CR→合并 master→部署→verify→收尾；staging 留 tmp 不部署 | E 类裁决（3a/3c 取消/3b 完成合并）；锚=plans/task-inject-slim-20261207/user-session-log.md:45（逐字原话「完成 放弃非当前项目的内容 合并回到主分支」）+ git 证据 merged(1abb389) |
+| [plan-mode:approved] artifact=用户逐字裁决「完成 放弃非当前项目的内容 合并回到主分支」+本计划 task_plan.md VC1-VC3（attest 锁定） | 批次2 设计通道锚定（B6）；锚=plans/task-inject-slim-20261207/user-session-log.md:45 |
+| [tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接） | task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1 |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>

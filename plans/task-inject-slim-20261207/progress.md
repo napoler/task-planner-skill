@@ -2,11 +2,12 @@
 # Progress: task-inject-slim-20261207
 
 - task_id: `task-inject-slim-20261207`
-- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T18:42:43Z
+- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T18:45:29Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
+| P1 | in_progress |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -20,6 +21,19 @@
 |---|---|---|---|---|
 
 ## Phase 执行明细
+### Phase 1: 3b 实施与收口
+- **Status:** in_progress
+- **Started:** 
+- Actions taken:
+  - 开工前回顾：用户原话六条已回顾（uslog 锚 uslog:40-45）；目标=3b 渲染分层交付合并部署；3a/3c 已取消；验收=VC1-VC3
+- Files created/modified:
+  - （本任务暂无文件记录）
+- Test Results:
+| Test | Input | Expected | Actual | Status |
+|---|---|---|---|---|
+| [recheck] 终验前复查 |  | 全绿 | CR R1 REJECTED→修复 21237ac6→R2 APPROVED；合并 1abb3895 merged 登记；部署位重装；verify 41/0 | pass |
+| [recall-final] 5Q reboot |  | 五问可答 | 在哪=批次2收尾/目标=3b交付合并/学到=精确比对防篡改+渲染分层/做了=c0c8719e+21237ac6合并1abb3895/将做=收尾 | pass |
+
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |
 |---|---|---|
