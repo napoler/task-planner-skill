@@ -2,7 +2,7 @@
 # Findings: task-skillfix-audit-20261206
 
 - task_id: `task-skillfix-audit-20261206`
-- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T05:36:47Z
+- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T06:28:33Z
 
 ## Requirements
 - 阶段1 诊断报告：25 技能机械面全量扫描+双子代理深审表汇总，产出 P0/P1/P2 分级清单（evidence 四元组）
@@ -15,6 +15,9 @@
 | F1 | [rootcause-followup:PASS] 线索包已落盘：审计根因面=机械扫描器第一手证据（tmp/skillfix-audit-evidence.json）+双子代理深审表；线索包=audit-diagnosis.md+evidence.json+引用面 grep 回执 | plans/task-skillfix-audit-20261206/audit-diagnosis.md:1 |  |
 | F3 | [analysis-delegation:N/A] 审计深审面已按 Rule 126 委派双子代理 general-reviewer 并行（S1/S2 在案），无遗漏分析单元 | plans/task-skillfix-audit-20261206/audit-diagnosis.md:1 |  |
 | F-SPEC-SCAN | [spec-scan] n=30 must=2 ref=28 at=2026-12-06T05:31:59Z | spec-scan |  |
+| F12 | [CR 两轮记录] round1 REJECTED 抓到 B 批越权删节 discipline 索引（120→24 行 58 摘要丢失）+回执宣称失实（三标注值零命中）——修复=索引全文恢复+五处实测标注+98-100 归属 part13 节+回执更正段；round2 APPROVED（13 节标注全等复核）；CR 价值实证=拦截了 R1/R2 违规 | plans/task-skillfix-audit-20261206/subagent-state/5-cr-final.md:1 |  |
+| F13 | [MAJOR-2 处置记录] templates/task_plan.md 撤销 N/A 豁免（S92 §1 明文含 templates/，原论证与标准文本冲突）→登记已排期专项工单（init 渲染契约+Rule 34.2 登记链+回归面）；S92 该项维持 FAIL；本任务 outcome 判 PARTIAL 如实披露 | plans/task-skillfix-audit-20261206/audit-diagnosis.md:1 |  |
+| F14 | [审计新发现 P2] selftest 部署形态适配缺口：selftest-analysis-delegation AD-01/karpathy K2 的 SKILL 锚断言在薄壳部署位结构性不可达（薄壳生成器 install-stub.sh 拼装模板不含源正文锚词「思考型工作委派/Rule 126」，部署位 SKILL.md=10171B 薄壳 vs 源仓 19493B）；主仓形态 12/12、17/17 全绿，verify 41/0 过；非本批回归（部署位形态从未全绿）；修法工单=薄壳生成器补锚词或 selftest SKILLMD 解析适配薄壳（读 canonical） | skills/task-planner/lib/install-stub.sh:53 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -29,6 +32,9 @@
 - [rootcause-followup:PASS] 线索包已落盘：审计根因面=机械扫描器第一手证据（tmp/skillfix-audit-evidence.json）+双子代理深审表；线索包=audit-diagnosis.md+evidence.json+引用面 grep 回执 — plans/task-skillfix-audit-20261206/audit-diagnosis.md:1
 - [analysis-delegation:N/A] 审计深审面已按 Rule 126 委派双子代理 general-reviewer 并行（S1/S2 在案），无遗漏分析单元 — plans/task-skillfix-audit-20261206/audit-diagnosis.md:1
 - [spec-scan] n=30 must=2 ref=28 at=2026-12-06T05:31:59Z — spec-scan
+- [CR 两轮记录] round1 REJECTED 抓到 B 批越权删节 discipline 索引（120→24 行 58 摘要丢失）+回执宣称失实（三标注值零命中）——修复=索引全文恢复+五处实测标注+98-100 归属 part13 节+回执更正段；round2 APPROVED（13 节标注全等复核）；CR 价值实证=拦截了 R1/R2 违规 — plans/task-skillfix-audit-20261206/subagent-state/5-cr-final.md:1
+- [MAJOR-2 处置记录] templates/task_plan.md 撤销 N/A 豁免（S92 §1 明文含 templates/，原论证与标准文本冲突）→登记已排期专项工单（init 渲染契约+Rule 34.2 登记链+回归面）；S92 该项维持 FAIL；本任务 outcome 判 PARTIAL 如实披露 — plans/task-skillfix-audit-20261206/audit-diagnosis.md:1
+- [审计新发现 P2] selftest 部署形态适配缺口：selftest-analysis-delegation AD-01/karpathy K2 的 SKILL 锚断言在薄壳部署位结构性不可达（薄壳生成器 install-stub.sh 拼装模板不含源正文锚词「思考型工作委派/Rule 126」，部署位 SKILL.md=10171B 薄壳 vs 源仓 19493B）；主仓形态 12/12、17/17 全绿，verify 41/0 过；非本批回归（部署位形态从未全绿）；修法工单=薄壳生成器补锚词或 selftest SKILLMD 解析适配薄壳（读 canonical） — skills/task-planner/lib/install-stub.sh:53
 
 ## Technical Decisions
 | Decision | Rationale |
@@ -50,4 +56,4 @@
 
 ---
 ## 本任务 tag 倒排引用
-- （本任务暂无tag 引用）
+- task-skillfix-audit-20261206#tags/followup-of:task-skillfix-audit-20261206

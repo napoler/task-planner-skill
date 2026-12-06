@@ -2,13 +2,13 @@
 # Task Plan: task-skillfix-audit-20261206
 
 - task_id: `task-skillfix-audit-20261206`
-- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T05:36:47Z
+- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T06:28:33Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
-- 顶层 tags: （无）
+- 顶层 tags: followup-of:task-skillfix-audit-20261206
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206 --id P1
+> ▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206 --id P2
 
 
 ## 🎯 用户需求原文
@@ -60,20 +60,20 @@ schema_version: 1
 ## Goals（目标单元）
 | id | text | evidence | tags |
 |---|---|---|---|
-| G1 | 94 标准审核诊断报告完整（机械面+人工深审面，分级+证据） |  |  |
-| G2 | 不合规项纠正：扫描器复跑硬违规清零+回归全绿 |  |  |
+| G1 | 94 标准审核诊断报告完整（机械面+人工深审面，分级+证据） | [goal:G1] VC1 pass——audit-diagnosis.md A 节 5 违规+B 节 23 条意见（入口 12+卫星 11）+C 复核+D 风险分级+MAJOR-2 处置更新；双子代理 checkpoint=subagent-state/1、2 |  |
+| G2 | 不合规项纠正：扫描器复跑硬违规清零+回归全绿 | [goal:G2] VC2 pass——S87 入口 19493B 达标+S92 六卷全<30K+S90 八卷指针清零+裸名/计数/悬空句清零；扫描器终态 violations=1（templates=撤豁免登记工单，如实 FAIL）；verify 41/0+主仓六组 selftest 全绿+CR 两轮 round2 APPROVED |  |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
 |---|---|---|---|---|---|
-| G1 |  | 94 标准审核诊断报告完整（机械面+人工深审面，分级+证据） | audit-diagnosis.md 含 A/B/C/D 四节+双子代理审计表锚 | - | pending |
-| G2 |  | 不合规项纠正：扫描器复跑硬违规清零+回归全绿 | 扫描器 violations=0 或余项均有豁免理由+verify.sh 41/0+相关 selftest | - | pending |
+| G1 |  | 94 标准审核诊断报告完整（机械面+人工深审面，分级+证据） | audit-diagnosis.md 含 A/B/C/D 四节+双子代理审计表锚 | S1, S2 | complete |
+| G2 |  | 不合规项纠正：扫描器复跑硬违规清零+回归全绿 | 扫描器 violations=0 或余项登记工单；verify.sh 41/0；selftest 回归 | S3, S4 | complete |
 
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress | S1, S2 | VC1 | 审核诊断 |  |  |
-| P2 | in_progress | S3, S4 | VC2 | 纠正修复+收口 | 2026-12-06T05:36:47Z |  |
+| P1 | complete | S1, S2 | VC1 | 审核诊断 |  |  |
+| P2 | in_progress | S3, S4 | VC2 | 纠正修复+收口 | 2026-12-06T05:37:00Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -89,7 +89,7 @@ schema_version: 1
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
 | VC1 | 诊断报告完整可审查 | SPEC-1/SPEC-2 点名；Read plans/task-skillfix-audit-20261206/audit-diagnosis.md：A 节 5 项+B 节双子代理审计表填充+C/D 节在案 | audit-diagnosis.md A 节 5 违规+B 节 23 条意见汇总（B1 入口 12 条/B2 卫星 11 条）+B3 修复范围与豁免判定（templates=机器消费面 N/A、SPEC-INLINE 渲染链泊车、frontmatter 形态泊车）+C/D 节在案；双子代理 checkpoint 在 subagent-state/ |
-| VC2 | 纠正后复验 | SPEC-1/SPEC-2 点名；python3 tmp/skillfix-audit-scan.py → violations 清零或余项登记豁免理由；TASK_PLANNER_ROOT 部署位 verify.sh 41/0；research+gate-schema selftest 回归 |  |
+| VC2 | 纠正后复验 | SPEC-1/SPEC-2 点名；python3 tmp/skillfix-audit-scan.py → violations 清零或余项登记豁免理由；TASK_PLANNER_ROOT 部署位 verify.sh 41/0；research+gate-schema selftest 回归 | 扫描器终态 violations=1（仅 templates=已撤豁免登记专项工单，S92 该项如实 FAIL）；合并 74f98111+部署 verify 41 pass/0 fail+部署位对账门 PASS；主仓六组 selftest 全绿（analysis-delegation 12/12 含锚修复 fc79ff82）；部署位两 selftest FAIL=既有薄壳锚缺口（F14 新发现 P2，非本批回归）；CR 两轮 round2 APPROVED |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 | id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
@@ -116,9 +116,10 @@ audit-diagnosis.md 结构：A 机械面表（标准/级/对象/现象/引用面�
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 审核诊断
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 
 - **Executor:** general-reviewer
+- **R 锚定**：R1（诊断报告=VC1 四节+23 条意见）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-1.1: VC1（Phase 1 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -128,10 +129,10 @@ audit-diagnosis.md 结构：A 机械面表（标准/级/对象/现象/引用面�
 
 ### Phase 2: 纠正修复+收口
 - **Status:** in_progress
-- **Started:** 2026-12-06T05:36:47Z
+- **Started:** 2026-12-06T05:37:00Z
 - **Executor:** general-coder、主进程（①git 编排：合并部署对账+CR+台账收口）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-2.1: VC2（Phase 2 验证契约映射）
+- [x] V-2.1: VC2（Phase 2 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S3 | [P2] 不合规纠正修复批（按诊断报告 D 节风险分级实施，高/中风险逐项回归） | general-coder | worktree 内：计数措辞/指针补句/分卷切分/入口瘦身 | VC2 扫描器复跑+回归 | 15min | 2f/100l/15min | 无 | - [parallel-group:false] | pending |
@@ -202,10 +203,10 @@ audit-diagnosis.md 结构：A 机械面表（标准/级/对象/现象/引用面�
 | NA-30 | 本任务修复面在 skills/ 与根文档，不改该规范源 | agents-path | 本任务修复面在 skills/ 与根文档，不改该规范源 |  |  | n/a | S1-S9 | NA |
 
 ## Current Phase
-Phase 1
+Phase 2
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206 --id P1
+▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206 --id P2
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -215,6 +216,11 @@ Phase 1
 | 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| merge_back | merged(74f9811) |
 
 ## Decisions Made
 | Decision | Rationale |

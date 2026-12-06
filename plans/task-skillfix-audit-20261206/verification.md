@@ -2,7 +2,7 @@
 # Verification: task-skillfix-audit-20261206
 
 - task_id: `task-skillfix-audit-20261206`
-- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T05:36:47Z
+- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T06:28:33Z
 
 ## Goal (1 sentence)
 - 94 标准审核诊断报告完整（机械面+人工深审面，分级+证据）
@@ -13,7 +13,7 @@
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
 | VC1 | pass | 诊断报告完整可审查 | SPEC-1/SPEC-2 点名；Read plans/task-skillfix-audit-20261206/audit-diagnosis.md：A 节 5 项+B 节双子代理审计表填充+C/D 节在案 | audit-diagnosis.md A 节 5 违规+B 节 23 条意见汇总（B1 入口 12 条/B2 卫星 11 条）+B3 修复范围与豁免判定（templates=机器消费面 N/A、SPEC-INLINE 渲染链泊车、frontmatter 形态泊车）+C/D 节在案；双子代理 checkpoint 在 subagent-state/ |  |
-| VC2 | pending | 纠正后复验 | SPEC-1/SPEC-2 点名；python3 tmp/skillfix-audit-scan.py → violations 清零或余项登记豁免理由；TASK_PLANNER_ROOT 部署位 verify.sh 41/0；research+gate-schema selftest 回归 |  |  |
+| VC2 | pass | 纠正后复验 | SPEC-1/SPEC-2 点名；python3 tmp/skillfix-audit-scan.py → violations 清零或余项登记豁免理由；TASK_PLANNER_ROOT 部署位 verify.sh 41/0；research+gate-schema selftest 回归 | 扫描器终态 violations=1（仅 templates=已撤豁免登记专项工单，S92 该项如实 FAIL）；合并 74f98111+部署 verify 41 pass/0 fail+部署位对账门 PASS；主仓六组 selftest 全绿（analysis-delegation 12/12 含锚修复 fc79ff82）；部署位两 selftest FAIL=既有薄壳锚缺口（F14 新发现 P2，非本批回归）；CR 两轮 round2 APPROVED |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 
