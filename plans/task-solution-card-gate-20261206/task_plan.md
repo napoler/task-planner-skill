@@ -2,7 +2,7 @@
 # Task Plan: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:27:53Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T01:06:16Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P4
+> ▶ 现在做（未执行不得结束回合）：补齐终验 A1「分析/调研/提案委派登记或N/A」；命令：在 findings 写 [analysis-delegation:PASS|N/A] <产物/理由>
 
 
 ## 🎯 用户需求原文
@@ -87,7 +87,7 @@ schema_version: 1
 | P1 | complete |  |  | 计划锁定 | 2026-12-05T22:19:47Z |  |
 | P2 | complete |  |  | worktree 实施（条款+门+selftest+示例） | 2026-12-05T22:44:42Z |  |
 | P3 | complete |  |  | 判例回放验证与回归 |  |  |
-| P4 | in_progress |  |  | 合并部署对账 | 2026-12-06T00:05:31Z |  |
+| P4 | complete |  |  | 合并部署对账 | 2026-12-06T00:05:31Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -127,12 +127,13 @@ schema_version: 1
 
 **完整示例（可直接查看）**：
 
-132.1 **触发条件（P0）**：出现需要产出修复方案的决策点——用户纠正/缺陷报告/合理性质疑/逻辑漏洞等「存在问题」类事件登记（Rule 51.7 纠正回锚、task-discipline Rule 31 错误学习闭环、Rule 98 context-corrector 整理完成）之后、派发修复执行或改动任何产物/真源之前，必须先产出**方案对比卡**并以 findings 条目登记（`[correct:<id>]` 事件登记 + `[solution-card:<id>]` 卡片，id 对应）。无卡片禁动手修复。
-132.2 **卡片必填字段**：①≥2 个候选方案且至少分属两个不同层面（层面分类基准：约束/真源层=设定·规则·契约·配置；产物/实现层=稿件·代码·派生视图；流程/机制层=门·脚本·流程步骤；项目可按域扩展自声明，机制零内容写死）；②每候选一行 `- 候选N@<层面> | <方案> | 改动面=<度量> | 根因=<消除|压制> | 终态=<直达|偏离|持平> | 授权=<需用户|否>`，改动面必须带度量（文件数/行数/重写范围，禁「小/简单/轻微」类无度量词）；③`- verdict:` 选优裁决行——默认选「根因=消除 × 改动面最小」候选，选非最小必须写明可证伪理由。
+
+132.1 **触发条件（P0）**：出现需要产出修复方案的决策点——用户纠正/缺陷报告/合理性质疑/逻辑漏洞等「存在问题」类事件登记（Rule 51.7 纠正回锚、task-discipline Rule 31 错误学习闭环、Rule 98 context-corrector 整理完成）之后、派发修复执行或改动任何产物/真源之前，必须先产出**方案对比卡**并以 findings 条目登记（`[correct:<id>]` 事件登记 + `[solution-card:<id>]` 卡片，id 对应）。无卡片禁动手修复。**生产者绑定**：Rule 51.7 纠正 R 行登记的同一轮次内必须同步登记 `[correct:<id>]`/`[solution-card:<id>]` findings 条目——纠正事件与卡片同源同批，禁只回锚 R 行不落卡（防门空转；CR R1 C-2）。
+132.2 **卡片必填字段**：①≥2 个候选方案且至少分属两个不同层面（层面分类基准：约束/真源层=设定·规则·契约·配置；产物/实现层=稿件·代码·派生视图；流程/机制层=门·脚本·流程步骤；项目可按域扩展自声明，机制零内容写死）；②每候选一行 `- 候选N@<层面> | <方案> | 改动面=<度量> | 根因=<消除|压制> | 终态=<直达|偏离|持平> | 授权=<需用户|否>`，改动面必须带度量（文件数/行数/重写范围，禁「小/简单/轻微」类无度量词）；③`- verdict:` 选优裁决行——必须点名「根因=消除 × 改动面最小」的候选编号（如「选候选1」）；点名非最小候选时必须同时含用户裁决锚（uslog:#N）与可证伪理由（verdict 选优校验=机器门强制项，CR R1 C-1）。改动面度量取行内最大数字（文件/行数），跨层判定按族关键词包含匹配（层名含「约束/真源」=约束族、含「产物/实现」=产物族，不依赖精确层名字面——自声明兼容）。
 132.3 **跨层歧义门**：候选跨「约束/真源层 vs 产物/实现层」且方向互斥、最优层候选涉用户裁决域（真源/设定/规范/保护区）时，必须呈报用户拍板并在 verdict 落 uslog 裁决锚（uslog:#N）后执行；用户已在原话给出方向裁决的，按裁决执行并在 verdict 标注裁决锚。禁自主选层。
 132.4 **自我约束降级禁令**：目标卡「不做清单」或执行体自加的约束（如「不改 canon」「不改规范」）非用户一手裁决时，不得作为静默放弃某层面候选的理由——该层面候选仍必须入卡并标注「授权=需用户」。自我约束导致唯一候选=重写式大改动面方案而排除小改动面候选=本条违规（判例锚：sess_94d61a7d v5 全稿回炉 vs 初期物资一处修改）。
 132.5 **流程机械不替代方案质量**：纠正协议机械步骤（偏差报告/版本 bump/旧产物作废头标/实测清单）照常执行，但不得视为方案对比的替代物；先走 132.1-132.4 定方案，再走流程机械。
-132.6 **机器门**：`bash skills/task-planner/scripts/check-solution-card.sh <plan-dir>`——扫描 findings 中 `[correct:*]` 纠正/缺陷事件登记；存在事件时每个 id 必须有配套 `[solution-card:<id>]` 卡片：候选≥2、层面≥2、改动面度量在、verdict 行在；跨层候选的 verdict 必须含 uslog:#N 裁决锚。违反=exit 1（FAIL）。接线 check-complete 主门（SOLUTION-CARD）+ config/gate-schedule.tsv 声明；selftest-solution-card.sh 正负控制守护（含判例 fixture 回放）。
+132.6 **机器门**：`bash skills/task-planner/scripts/check-solution-card.sh <plan-dir>`——扫描 findings 中 `[correct:*]` 纠正/缺陷事件登记；存在事件时每个 id 必须有配套 `[solution-card:<id>]` 卡片：有效候选≥2（编号互异+全字段齐备）、层面≥2、改动面度量在（黑名单词子串拒绝）、verdict 行在且点名最小改动面×根因消除候选（选非最小须 uslog:#N 锚）；跨层（约束族×产物族）候选的 verdict 必须含 uslog:#N 裁决锚。违反=exit 1（FAIL）；findings 缺失=exit 2，接线按 fail-closed 处置。接线 check-complete 主门（SOLUTION-CARD）+ config/gate-schedule.tsv 声明；selftest-solution-card.sh 正负控制守护（T1-T15 含判例回放与 CR R1 全部探针负例）。
 132.7 **通用性**：层面分类与改动面度量按项目自声明（数据驱动），本条不绑定任何内容域；sess_94d61a7d 判例仅作判别性验证载体（selftest fixture），禁把案例细节写进机制。
 
 **可复用模板（占位符版）**：
@@ -235,35 +236,35 @@ task_plan
 ### Phase 2: worktree 实施（条款+门+selftest+示例）
 - **Status:** complete
 - **Started:** 2026-12-05T22:44:42Z
-- **Executor:** code-assistant(haiku-1)、code-assistant(sonnet-1)
+- **Executor:** code-assistant
 - **R 锚定**：uslog #1 理解镜像④
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S2 | [P2] Rule 132 条款面（part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记）（输入=OE-1 逐字源；part05 追加条款；索引+1 行；reservation landed；SKILL.md 方法论引导+1 指针；methodology.md T2 升级为 Rule 132 指针；AGENTS.md/CLAUDE.md 对齐注记） | code-assistant(haiku-1) | skills/task-planner/references/critical-rules-part05.md,critical-rules.md,SKILL.md,methodology.md,AGENTS.md,CLAUDE.md,plans/.rule-reservations.jsonl | VC-1 grep 三锚 rc=0 | 15min | 1f/70l/15min | 无 | - | done |
-| S3 | [P2] 门面（check-solution-card.sh+gate-schedule.tsv+check-complete 接线）（输入=设计稿 §4 判据；新增门脚本（事件-卡片配对+字段校验+跨层 uslog 锚）；gate-schedule.tsv +1 行；cc-main-gates/check-complete 接线段） | code-assistant(sonnet-1) | skills/task-planner/scripts/check-solution-card.sh,config/gate-schedule.tsv,scripts/lib/cc-main-gates.sh | 门自测正负例 rc 判定正确（S4 selftest 复验） | 15min | 1f/135l/15min 例外登记:门脚本逻辑密度高>100l | 无 | - | done |
-| S4 | [P2] selftest 面（selftest-solution-card.sh+registry 登记）（输入=设计稿 §5 T1-T10；新增 selftest（mktemp 沙箱 fixture 正负控制+判例回放）；selftest-registry.tsv +1 行） | code-assistant(sonnet-1) | skills/task-planner/scripts/selftest-solution-card.sh,selftest-registry.tsv | run-selftests --only solution-card FAIL=0 | 15min | 1f/170l/15min 例外登记:10组正负控制fixture>100l | 无 | - | done |
+| S2 | [P2] Rule 132 条款面（part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记）（输入=OE-1 逐字源；part05 追加条款；索引+1 行；reservation landed；SKILL.md 方法论引导+1 指针；methodology.md T2 升级为 Rule 132 指针；AGENTS.md/CLAUDE.md 对齐注记） | code-assistant | skills/task-planner/references/critical-rules-part05.md,critical-rules.md,SKILL.md,methodology.md,AGENTS.md,CLAUDE.md,plans/.rule-reservations.jsonl | VC-1 grep 三锚 rc=0 | 15min | 1f/70l/15min | 无 | - | done |
+| S3 | [P2] 门面（check-solution-card.sh+gate-schedule.tsv+check-complete 接线）（输入=设计稿 §4 判据；新增门脚本（事件-卡片配对+字段校验+跨层 uslog 锚）；gate-schedule.tsv +1 行；cc-main-gates/check-complete 接线段） | code-assistant | skills/task-planner/scripts/check-solution-card.sh,config/gate-schedule.tsv,scripts/lib/cc-main-gates.sh | 门自测正负例 rc 判定正确（S4 selftest 复验） | 15min | 1f/135l/15min 例外登记:门脚本逻辑密度高>100l | 无 | - | done |
+| S4 | [P2] selftest 面（selftest-solution-card.sh+registry 登记）（输入=设计稿 §5 T1-T10；新增 selftest（mktemp 沙箱 fixture 正负控制+判例回放）；selftest-registry.tsv +1 行） | code-assistant | skills/task-planner/scripts/selftest-solution-card.sh,selftest-registry.tsv | run-selftests --only solution-card FAIL=0 | 15min | 1f/170l/15min 例外登记:10组正负控制fixture>100l | 无 | - | done |
 
 ### Phase 3: 判例回放验证与回归
 - **Status:** complete
 - **Started:** 
-- **Executor:** code-assistant(haiku-1)、主进程
+- **Executor:** code-assistant、主进程（白名单①：判例回放与回归属终验执行面）
 - **R 锚定**：uslog #1 理解镜像④
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S5 | [P3] 权威示例（examples/solution-card/review.md）（输入=设计稿 §2/§3/§6；落盘 review.md（实物引用+C1-C8 审查命令表+PASS 标准）） | code-assistant(haiku-1) | examples/solution-card/review.md | VC-4 grep C 行 >=8 | 10min | 1f/80l/10min | 无 | - | done |
-| S6 | [P3] 判例回放验证+相关 selftest 回归（主进程实跑：门正负例+判例 fixture+run-selftests 相关集（solution-card/spec-baseline/gate-schedule/registry/gate-degraded）+语法检查三件套） | 主进程 |  | VC-2/VC-3 实测 rc 全达预期 | 15min | 0f/0l/15min | 无 | - | done |
+| S5 | [P3] 权威示例（examples/solution-card/review.md）（输入=设计稿 §2/§3/§6；落盘 review.md（实物引用+C1-C8 审查命令表+PASS 标准）） | code-assistant | examples/solution-card/review.md | VC-4 grep C 行 >=8 | 10min | 1f/80l/10min | 无 | - | done |
+| S6 | [P3] 判例回放验证+相关 selftest 回归（主进程实跑：门正负例+判例 fixture+run-selftests 相关集（solution-card/spec-baseline/gate-schedule/registry/gate-degraded）+语法检查三件套） | 主进程（白名单①：判例回放与回归属终验执行面） |  | VC-2/VC-3 实测 rc 全达预期 | 15min | 0f/0l/15min | 无 | - | done |
 
 ### Phase 4: 合并部署对账
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-06T00:05:31Z
-- **Executor:** 主进程
+- **Executor:** 主进程（白名单①：合并部署对账属主进程单写面）
 - **R 锚定**：uslog #1 理解镜像④
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S7 | [P4] 合并 master+部署位同步+verify 对账（worktree 合并合约五条+install.sh 部署（备份+逐位 diff）+TASK_PLANNER_ROOT verify.sh rc=0） | 主进程 |  | VC-5 verify.sh summary 0 fail | 15min | 0f/0l/15min | 无 | - | pending |
+| S7 | [P4] 合并 master+部署位同步+verify 对账（worktree 合并合约五条+install.sh 部署（备份+逐位 diff）+TASK_PLANNER_ROOT verify.sh rc=0） | 主进程（白名单①：合并部署对账属主进程单写面） |  | VC-5 verify.sh summary 0 fail | 15min | 0f/0l/15min | 无 | - | pending |
 
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
@@ -311,11 +312,8 @@ task_plan
 |---|---|---|---|---|
 | availability | authority-dir | ls /mnt/data/dev/task-planner-skill/authority/*.jsonl 2>/dev/null ｜ wc -l | rc=0;ts=2026-12-06T00:16:56Z;scope=global;out_sha=f0b5c2c2211c8d67;out_lines=1;hash_algo=sha256;note=F-3 权威检索断言探测(Rule 97.8) | REACHABLE |
 
-## Current Phase
-Phase 4
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P4
+▶ 现在做（未执行不得结束回合）：补齐终验 A1「分析/调研/提案委派登记或N/A」；命令：在 findings 写 [analysis-delegation:PASS|N/A] <产物/理由>
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

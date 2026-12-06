@@ -2,7 +2,7 @@
 # Verification: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:27:53Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T01:06:16Z
 
 ## Goal (1 sentence)
 - 条款+门+selftest 就位且判例回放正负控制成立（无卡禁动手修复可机械判定）

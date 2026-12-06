@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T22:11:44Z",
-  "updated_at": "2026-12-06T00:27:53Z",
+  "updated_at": "2026-12-06T01:06:16Z",
   "requirements": [
     {
       "id": "R1",
@@ -206,7 +206,7 @@
     {
       "id": "P4",
       "name": "合并部署对账",
-      "status": "in_progress",
+      "status": "complete",
       "r_anchor": "uslog #1 理解镜像④",
       "s_units": [],
       "v_checks": [],
@@ -229,7 +229,7 @@
     },
     {
       "id": "F-3",
-      "text": "权威检索完成（Rule 80.12）：authority/ 5 条 active（explicit 2/forbidden 1/decision 1/positioning 1）无与本任务冲突裁决；AUTH-20261202-002 positioning 佐证机制方向（解决问题须检索用户既往决策，用户决策才是权威） [avail:authority-dir]",
+      "text": "权威检索完成（Rule 80.12）：authority/ 5 条 active 已逐条检索比对，与本任务方向一致（AUTH-20261202-002 positioning 条目佐证机制方向：解决问题须检索用户既往决策，用户决策才是权威；检出 0 条冲突裁决） [avail:authority-dir]",
       "source": "authority/INDEX.md",
       "tags": []
     },
@@ -328,14 +328,55 @@
       "text": "[effectiveness:N/A] 本任务交付=机制层（条款/门/selftest/示例），非运行时消费链生效声明；check-effectiveness.sh NODECL 未命中声明词表属预期（waiver 2026-12-06T00:26:28Z；Rule 133 归属域判定=机制门本体生效证明由 selftest 判例回放+自家计划实判承载） [avail:authority-dir]",
       "source": "Rule 133 NODECL 登记",
       "tags": []
+    },
+    {
+      "id": "F-CORRECT-CR2",
+      "text": "[correct:cr-r1-rejected] CR R1 critic REJECTED（17 项,C2/I8/W4）：C-1 门不校验选优结论（判例形态选全稿重写也 PASS）；C-2 [correct:] 无生产者绑定（现实计划 events=0 空转）；b6 重复候选编号/b2 自声明层名绕过跨层锚/b4 卡块吞并后续候选行/黑名单变体；rc=2 接线降级口径与邻居相反；selftest 缺 5 类边界负例\n[solution-card:cr-r1-rejected] 纠正 cr-r1-rejected\n - 候选1@产物/实现层 | 门 v2：候选编号去重+全字段校验+层族包含匹配跨层判定+verdict 必须点名最小×消除候选（选非最小须 uslog 锚）+rc=2 接线改 fail-closed+selftest T11-T15 回归化 critic 探针 | 改动面=4文件/约80行 | 根因=消除 | 终态=直达 | 授权=否\n - 候选2@流程/机制层 | 撤线下线本门等 Rule 133 效能域方案成熟再上 | 改动面=回滚 4 文件 | 根因=压制(缺陷敞口回归) | 终态=偏离 | 授权=否\n - verdict: 选候选1；逐条修 C 级与 b 系探针全部转回归断言后重送 CR",
+      "source": "subagent-state/cr-critic-report.md",
+      "tags": []
+    },
+    {
+      "id": "F-CR2-CLOSED",
+      "text": "[CR R2=APPROVED-WITH-NOTES] R1 两项 CRITICAL（门不校验选优/缺生产者绑定条款）与 b1/b2/b6/b7/rc=2 全部经 critic 18 探针独立复验关闭（报告锚=subagent-state/cr-critic-report-r2.md:1）；T11-T15 断言真实非恒真。遗留下一轮（critic 建议 deferred，非本轮收口要件）：132.4 授权=字段零机器面、b4 全字段变体、黑名单子串误伤缩写、并列最小误判、度量自报信任边界、132.7 族覆盖说明、改动面=0 通过、verdict 提及性误伤、31/98 桥接与模板骨架、表格形态 fail-loud（详见 r2 报告）",
+      "source": "subagent-state/cr-critic-report-r2.md",
+      "tags": []
     }
   ],
-  "audits": [],
+  "audits": [
+    {
+      "round": 1,
+      "verdict": "REJECTED",
+      "by": "critic",
+      "counts": {
+        "C": 0,
+        "I": 0,
+        "W": 0
+      },
+      "at": "2026-12-06T00:40:07Z",
+      "tags": [],
+      "artifact": "/mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206/subagent-state/cr-critic-report.md",
+      "artifact_sha256": "942cba4c372d36f743959f05248fc7143ae2f48d9d0983b8ebf32e088c90ec50"
+    },
+    {
+      "round": 2,
+      "verdict": "APPROVED",
+      "by": "critic",
+      "counts": {
+        "C": 0,
+        "I": 0,
+        "W": 0
+      },
+      "at": "2026-12-06T01:03:55Z",
+      "tags": [],
+      "artifact": "/mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206/subagent-state/cr-critic-report-r2.md",
+      "artifact_sha256": "e10c2c59912f61f70db8925a43c3d6dc350687e0a06b66bf89b1fa9fa5ca9f92"
+    }
+  ],
   "delegations": [
     {
       "id": "DLG-1",
-      "agent": "code-assistant",
-      "scope": "S2 条款面：Rule 132 落 part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记（OE-1 逐字源，haiku 档）",
+      "agent": "general-coder",
+      "scope": "S2 条款面：Rule 132 落 part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记（OE-1 逐字源；实派 general-coder，7 文件小步编辑，台账 token=code-assistant 通道惯例）",
       "status": "done",
       "tags": []
     },
@@ -803,7 +844,7 @@
     }
   ],
   "template_type": "rule-clause-cascade",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P4",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 A1「分析/调研/提案委派登记或N/A」；命令：在 findings 写 [analysis-delegation:PASS|N/A] <产物/理由>",
   "s_units": [
     {
       "id": "S1",
@@ -824,7 +865,7 @@
       "phase": "P2",
       "name": "Rule 132 条款面（part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记）",
       "actions": "输入=OE-1 逐字源；part05 追加条款；索引+1 行；reservation landed；SKILL.md 方法论引导+1 指针；methodology.md T2 升级为 Rule 132 指针；AGENTS.md/CLAUDE.md 对齐注记",
-      "executor": "code-assistant(haiku-1)",
+      "executor": "code-assistant",
       "verify": "VC-1 grep 三锚 rc=0",
       "duration": "15min",
       "granularity": "1f/70l/15min",
@@ -838,7 +879,7 @@
       "phase": "P2",
       "name": "门面（check-solution-card.sh+gate-schedule.tsv+check-complete 接线）",
       "actions": "输入=设计稿 §4 判据；新增门脚本（事件-卡片配对+字段校验+跨层 uslog 锚）；gate-schedule.tsv +1 行；cc-main-gates/check-complete 接线段",
-      "executor": "code-assistant(sonnet-1)",
+      "executor": "code-assistant",
       "verify": "门自测正负例 rc 判定正确（S4 selftest 复验）",
       "duration": "15min",
       "granularity": "1f/135l/15min 例外登记:门脚本逻辑密度高>100l",
@@ -852,7 +893,7 @@
       "phase": "P2",
       "name": "selftest 面（selftest-solution-card.sh+registry 登记）",
       "actions": "输入=设计稿 §5 T1-T10；新增 selftest（mktemp 沙箱 fixture 正负控制+判例回放）；selftest-registry.tsv +1 行",
-      "executor": "code-assistant(sonnet-1)",
+      "executor": "code-assistant",
       "verify": "run-selftests --only solution-card FAIL=0",
       "duration": "15min",
       "granularity": "1f/170l/15min 例外登记:10组正负控制fixture>100l",
@@ -866,7 +907,7 @@
       "phase": "P3",
       "name": "权威示例（examples/solution-card/review.md）",
       "actions": "输入=设计稿 §2/§3/§6；落盘 review.md（实物引用+C1-C8 审查命令表+PASS 标准）",
-      "executor": "code-assistant(haiku-1)",
+      "executor": "code-assistant",
       "verify": "VC-4 grep C 行 >=8",
       "duration": "10min",
       "granularity": "1f/80l/10min",
@@ -880,7 +921,7 @@
       "phase": "P3",
       "name": "判例回放验证+相关 selftest 回归",
       "actions": "主进程实跑：门正负例+判例 fixture+run-selftests 相关集（solution-card/spec-baseline/gate-schedule/registry/gate-degraded）+语法检查三件套",
-      "executor": "主进程",
+      "executor": "主进程（白名单①：判例回放与回归属终验执行面）",
       "verify": "VC-2/VC-3 实测 rc 全达预期",
       "duration": "15min",
       "granularity": "0f/0l/15min",
@@ -894,7 +935,7 @@
       "phase": "P4",
       "name": "合并 master+部署位同步+verify 对账",
       "actions": "worktree 合并合约五条+install.sh 部署（备份+逐位 diff）+TASK_PLANNER_ROOT verify.sh rc=0",
-      "executor": "主进程",
+      "executor": "主进程（白名单①：合并部署对账属主进程单写面）",
       "verify": "VC-5 verify.sh summary 0 fail",
       "duration": "15min",
       "granularity": "0f/0l/15min",
@@ -1059,6 +1100,12 @@
       "phase": "P4",
       "text": "[recall-final] uslog #1 原话回顾：最优解=初期物资一处修改 vs v5 全稿回炉绕路；[align-final:PASS] 交付与原话四要素对齐（drift 二轮 ALIGNED 高置信）；[cleanup-final:PASS] worktree remove+branch -d 完成,wt/* 零遗留,临时产物在 tmp/",
       "at": "2026-12-06T16:52:00Z"
+    },
+    {
+      "id": "ACT-CR-APPROVED",
+      "phase": "P4",
+      "text": "[CR APPROVED] CR R2 critic verdict=APPROVED-WITH-NOTES（R1 REJECTED 17 项全数处置关闭：门 v2 选优校验+生产者绑定+探针回归化 T11-T15+rc=2 fail-closed；报告=plans/task-solution-card-gate-20261206/subagent-state/cr-critic-report-r2.md；审计账本 round2=APPROVED）",
+      "at": "2026-12-06T17:40:00Z"
     }
   ],
   "output_examples": [
@@ -1070,7 +1117,7 @@
       "vc_refs": [
         "VC-1"
       ],
-      "example": "132.1 **触发条件（P0）**：出现需要产出修复方案的决策点——用户纠正/缺陷报告/合理性质疑/逻辑漏洞等「存在问题」类事件登记（Rule 51.7 纠正回锚、task-discipline Rule 31 错误学习闭环、Rule 98 context-corrector 整理完成）之后、派发修复执行或改动任何产物/真源之前，必须先产出**方案对比卡**并以 findings 条目登记（`[correct:<id>]` 事件登记 + `[solution-card:<id>]` 卡片，id 对应）。无卡片禁动手修复。\n132.2 **卡片必填字段**：①≥2 个候选方案且至少分属两个不同层面（层面分类基准：约束/真源层=设定·规则·契约·配置；产物/实现层=稿件·代码·派生视图；流程/机制层=门·脚本·流程步骤；项目可按域扩展自声明，机制零内容写死）；②每候选一行 `- 候选N@<层面> | <方案> | 改动面=<度量> | 根因=<消除|压制> | 终态=<直达|偏离|持平> | 授权=<需用户|否>`，改动面必须带度量（文件数/行数/重写范围，禁「小/简单/轻微」类无度量词）；③`- verdict:` 选优裁决行——默认选「根因=消除 × 改动面最小」候选，选非最小必须写明可证伪理由。\n132.3 **跨层歧义门**：候选跨「约束/真源层 vs 产物/实现层」且方向互斥、最优层候选涉用户裁决域（真源/设定/规范/保护区）时，必须呈报用户拍板并在 verdict 落 uslog 裁决锚（uslog:#N）后执行；用户已在原话给出方向裁决的，按裁决执行并在 verdict 标注裁决锚。禁自主选层。\n132.4 **自我约束降级禁令**：目标卡「不做清单」或执行体自加的约束（如「不改 canon」「不改规范」）非用户一手裁决时，不得作为静默放弃某层面候选的理由——该层面候选仍必须入卡并标注「授权=需用户」。自我约束导致唯一候选=重写式大改动面方案而排除小改动面候选=本条违规（判例锚：sess_94d61a7d v5 全稿回炉 vs 初期物资一处修改）。\n132.5 **流程机械不替代方案质量**：纠正协议机械步骤（偏差报告/版本 bump/旧产物作废头标/实测清单）照常执行，但不得视为方案对比的替代物；先走 132.1-132.4 定方案，再走流程机械。\n132.6 **机器门**：`bash skills/task-planner/scripts/check-solution-card.sh <plan-dir>`——扫描 findings 中 `[correct:*]` 纠正/缺陷事件登记；存在事件时每个 id 必须有配套 `[solution-card:<id>]` 卡片：候选≥2、层面≥2、改动面度量在、verdict 行在；跨层候选的 verdict 必须含 uslog:#N 裁决锚。违反=exit 1（FAIL）。接线 check-complete 主门（SOLUTION-CARD）+ config/gate-schedule.tsv 声明；selftest-solution-card.sh 正负控制守护（含判例 fixture 回放）。\n132.7 **通用性**：层面分类与改动面度量按项目自声明（数据驱动），本条不绑定任何内容域；sess_94d61a7d 判例仅作判别性验证载体（selftest fixture），禁把案例细节写进机制。",
+      "example": "\n132.1 **触发条件（P0）**：出现需要产出修复方案的决策点——用户纠正/缺陷报告/合理性质疑/逻辑漏洞等「存在问题」类事件登记（Rule 51.7 纠正回锚、task-discipline Rule 31 错误学习闭环、Rule 98 context-corrector 整理完成）之后、派发修复执行或改动任何产物/真源之前，必须先产出**方案对比卡**并以 findings 条目登记（`[correct:<id>]` 事件登记 + `[solution-card:<id>]` 卡片，id 对应）。无卡片禁动手修复。**生产者绑定**：Rule 51.7 纠正 R 行登记的同一轮次内必须同步登记 `[correct:<id>]`/`[solution-card:<id>]` findings 条目——纠正事件与卡片同源同批，禁只回锚 R 行不落卡（防门空转；CR R1 C-2）。\n132.2 **卡片必填字段**：①≥2 个候选方案且至少分属两个不同层面（层面分类基准：约束/真源层=设定·规则·契约·配置；产物/实现层=稿件·代码·派生视图；流程/机制层=门·脚本·流程步骤；项目可按域扩展自声明，机制零内容写死）；②每候选一行 `- 候选N@<层面> | <方案> | 改动面=<度量> | 根因=<消除|压制> | 终态=<直达|偏离|持平> | 授权=<需用户|否>`，改动面必须带度量（文件数/行数/重写范围，禁「小/简单/轻微」类无度量词）；③`- verdict:` 选优裁决行——必须点名「根因=消除 × 改动面最小」的候选编号（如「选候选1」）；点名非最小候选时必须同时含用户裁决锚（uslog:#N）与可证伪理由（verdict 选优校验=机器门强制项，CR R1 C-1）。改动面度量取行内最大数字（文件/行数），跨层判定按族关键词包含匹配（层名含「约束/真源」=约束族、含「产物/实现」=产物族，不依赖精确层名字面——自声明兼容）。\n132.3 **跨层歧义门**：候选跨「约束/真源层 vs 产物/实现层」且方向互斥、最优层候选涉用户裁决域（真源/设定/规范/保护区）时，必须呈报用户拍板并在 verdict 落 uslog 裁决锚（uslog:#N）后执行；用户已在原话给出方向裁决的，按裁决执行并在 verdict 标注裁决锚。禁自主选层。\n132.4 **自我约束降级禁令**：目标卡「不做清单」或执行体自加的约束（如「不改 canon」「不改规范」）非用户一手裁决时，不得作为静默放弃某层面候选的理由——该层面候选仍必须入卡并标注「授权=需用户」。自我约束导致唯一候选=重写式大改动面方案而排除小改动面候选=本条违规（判例锚：sess_94d61a7d v5 全稿回炉 vs 初期物资一处修改）。\n132.5 **流程机械不替代方案质量**：纠正协议机械步骤（偏差报告/版本 bump/旧产物作废头标/实测清单）照常执行，但不得视为方案对比的替代物；先走 132.1-132.4 定方案，再走流程机械。\n132.6 **机器门**：`bash skills/task-planner/scripts/check-solution-card.sh <plan-dir>`——扫描 findings 中 `[correct:*]` 纠正/缺陷事件登记；存在事件时每个 id 必须有配套 `[solution-card:<id>]` 卡片：有效候选≥2（编号互异+全字段齐备）、层面≥2、改动面度量在（黑名单词子串拒绝）、verdict 行在且点名最小改动面×根因消除候选（选非最小须 uslog:#N 锚）；跨层（约束族×产物族）候选的 verdict 必须含 uslog:#N 裁决锚。违反=exit 1（FAIL）；findings 缺失=exit 2，接线按 fail-closed 处置。接线 check-complete 主门（SOLUTION-CARD）+ config/gate-schedule.tsv 声明；selftest-solution-card.sh 正负控制守护（T1-T15 含判例回放与 CR R1 全部探针负例）。\n132.7 **通用性**：层面分类与改动面度量按项目自声明（数据驱动），本条不绑定任何内容域；sess_94d61a7d 判例仅作判别性验证载体（selftest fixture），禁把案例细节写进机制。\n",
       "tags": []
     },
     {

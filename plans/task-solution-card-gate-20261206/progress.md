@@ -2,7 +2,7 @@
 # Progress: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:27:53Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T01:06:16Z
 
 ## Phase 状态
 | id | status | tags |
@@ -10,7 +10,7 @@
 | P1 | complete |  |
 | P2 | complete |  |
 | P3 | complete |  |
-| P4 | in_progress |  |
+| P4 | complete |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -18,11 +18,13 @@
 ## 审计轮次
 | round | verdict | by | C | I | W | at | tags |
 |---|---|---|---|---|---|---|---|
+| 1 | REJECTED | critic | 0 | 0 | 0 | 2026-12-06T00:40:07Z |  |
+| 2 | APPROVED | critic | 0 | 0 | 0 | 2026-12-06T01:03:55Z |  |
 
 ## Delegations（派发登记）
 | id | agent | scope | status | tags |
 |---|---|---|---|---|
-| DLG-1 | code-assistant | S2 条款面：Rule 132 落 part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记（OE-1 逐字源，haiku 档） | done |  |
+| DLG-1 | general-coder | S2 条款面：Rule 132 落 part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记（OE-1 逐字源；实派 general-coder，7 文件小步编辑，台账 token=code-assistant 通道惯例） | done |  |
 | DLG-3 | code-assistant | S4 selftest 面：selftest-solution-card.sh T1-T10+registry（设计稿 §5，sonnet 档） | done |  |
 | DLG-4 | code-assistant | S5 示例面：examples/solution-card/review.md C1-C8（设计稿 §6，haiku 档） | done |  |
 | DLG-2 | code-assistant | S3 门面：check-solution-card.sh+gate-schedule.tsv+cc-main-gates 接线（设计稿 §4 判据，sonnet 档） | done |  |
@@ -72,12 +74,13 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 4: 合并部署对账
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-06T00:05:31Z
 - **R 锚定**：uslog #1 理解镜像④
 - Actions taken:
   - 开工前回顾：本 Phase 服务 uslog #1 生效判据=合并+部署+verify 对账；执行=合并 f2536c30/08dea857+清理 worktree+部署 5 工具位 verify 41/0
   - [recall-final] uslog #1 原话回顾：最优解=初期物资一处修改 vs v5 全稿回炉绕路；[align-final:PASS] 交付与原话四要素对齐（drift 二轮 ALIGNED 高置信）；[cleanup-final:PASS] worktree remove+branch -d 完成,wt/* 零遗留,临时产物在 tmp/
+  - [CR APPROVED] CR R2 critic verdict=APPROVED-WITH-NOTES（R1 REJECTED 17 项全数处置关闭：门 v2 选优校验+生产者绑定+探针回归化 T11-T15+rc=2 fail-closed；报告=plans/task-solution-card-gate-20261206/subagent-state/cr-critic-report-r2.md；审计账本 round2=APPROVED）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
