@@ -2,7 +2,7 @@
 # Task Plan: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:50:33Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:52:56Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -97,8 +97,8 @@ schema_version: 1
 ## ✅ Verification Contract（VC 状态与判据）
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
-| VC1 | cmd_update 在落盘前对显式供值字段调用 check_entry | bash skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |
-| VC2 | update 旁路负例被拒且未落盘，合法 update rc=0 对照通过 | bash skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |
+| VC1 | cmd_update 在落盘前对显式供值字段调用 check_entry | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |
+| VC2 | update 旁路负例被拒且未落盘，合法 update rc=0 对照通过 | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |
 | VC3 | 两条契约 writer=data 且 entry_check 可编译、advisory tier 不变 | python3 skills/task-planner/scripts/spec-contract.py check | 待复验 |
 | VC4 | mini-tier 维持 render，D3 扩展登记在 findings | grep -n 'mini-tier-conditions' skills/task-planner/spec/format-contracts.json | 待复验 |
 | VC5 | SPEC-INLINE 区块 ≤2000B 且三方 sha 一致 | awk '/SPEC-INLINE:BEGIN/,/SPEC-INLINE:END/' skills/task-planner/SKILL.md ｜ wc -c | 待复验 |
