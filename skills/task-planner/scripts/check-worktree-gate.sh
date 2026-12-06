@@ -98,9 +98,12 @@ _resolve_plan_dir() {
       fi
     done
   fi
-  # 回退：最新 task_plan.md 所在目录（与 check-scope 的 D10 口径一致）
-  f="$(ls -t "$PROJECT_ROOT"/plans/*/task_plan.md 2>/dev/null | head -1)"
-  [[ -n "$f" ]] && { dirname "$f"; return 0; }
+  # [2026-12-07 task-slow-exec-fix-20261207] 删除「ls -t 最新 task_plan.md」mtime 回退。
+  # 现象: sid 未注册 active_plan 时按 mtime 抓最新计划目录充当当前任务，配合同函数下游
+  #   taskid 兜底把自动建树建到不相干旧任务名下（sess_89046d41 判例：误建
+  #   wt/task-audit-cap-scope-20261201）。根因: mtime 最新 ≠ 本 session 任务。
+  # 修法: 未注册 → 解析失败（return 1），由 _auto_provision 拒绝建树并给指引；
+  #   已核实 check-scope.sh 无独立 ls -t 回退（仅 active_plan 指针查询），无口径冲突。
   return 1
 }
 
@@ -223,9 +226,16 @@ _auto_provision() {
   [[ -n "$common" ]] || common="$repo/.git"
   mainroot="$(cd "$repo" && cd "$(dirname "$common")" && pwd)"
 
-  # task-id：优先活跃计划目录名（basename 即 task-id 语义），无计划回退时间戳
-  taskid="$(basename "${PLAN_DIR:-}")"
-  [[ -n "$taskid" ]] || taskid="auto-wt-$(date +%Y%m%d-%H%M%S)"
+  # task-id：活跃计划目录名（basename 即 task-id 语义）。
+  # [2026-12-07 task-slow-exec-fix-20261207] 现象: 旧逻辑无计划时用 auto-wt-<时间戳> 兜底建
+  #   无名树，配合上游 mtime 回退会把树建到不相干旧任务名下；两者都是"推测任务归属"的污染源
+  #   （sess_89046d41 判例）。修法: PLAN_DIR 缺失 → 不建树，走 _prompt_fallback 给明确指引
+  #   （保持拦截语义，不误建）；显式 --plan-dir 与已注册 active_plan 两条正路不受影响。
+  if [[ -z "${PLAN_DIR:-}" ]]; then
+    _prompt_fallback "$target" "$cls" "session 未注册 active_plan 且未显式传 --plan-dir，拒绝按 mtime/时间戳推测任务建树（先 init 计划或显式指定 --plan-dir）" "$repo" "" ""
+    return
+  fi
+  taskid="$(basename "$PLAN_DIR")"
 
   wtpath="$mainroot/tmp/worktrees/$taskid"
   branch="wt/$taskid"
