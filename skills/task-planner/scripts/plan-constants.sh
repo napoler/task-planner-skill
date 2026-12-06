@@ -18,7 +18,9 @@ set -u
 #   依赖方 source 本文件自动取得新上界，避免 selftest/正则窗口内硬编码旧纪元造成漂移。
 # [2026-12-05 task-research-first-20261205] What: 纪元上限 126→130；Why: Rule 130(调研先行与来源等价)落地；历史遗留：127-129 未递增
 # [2026-12-05 task-research-budget-gate-20261205] What: 纪元上限 130→131；Why: Rule 131(主进程调研隔离与双阈值预算；原编号 130 并行冲突消解让位 research-first 线,重编号 130→131)落地,并补齐 127-129 演进漏级联欠账——CP-07 全集串=0 主仓/部署位同 FAIL 存量欠账实证还清
-PLAN_EPOCH_MAX=131
+# [2026-12-06 task-solution-card-gate-20261206] What: 纪元上限 131→132；Why: Rule 132(最小改动面方案优选门/方案对比卡)落地；判例=sess_94d61a7d 口粮链 bug 绕路重写
+# [2026-12-06 task-solution-card-gate-20261206] What: 纪元上限 132→133；Why: 并行任务 Rule 133(起效证明门)已先落地 master,合并后 part05 最大 Rule=133,纪元单一数值源对账(动态守卫 R121-12/LR-11 抓到脱同步,机制自证)
+PLAN_EPOCH_MAX=133
 # [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
 PLAN_CONFIG_KEY_COUNT=55
 

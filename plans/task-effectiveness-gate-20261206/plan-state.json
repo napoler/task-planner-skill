@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-05T23:17:01Z",
-  "updated_at": "2026-12-05T23:55:03Z",
+  "updated_at": "2026-12-06T00:08:42Z",
   "requirements": [
     {
       "id": "R1",
@@ -128,18 +128,23 @@
     },
     {
       "id": "VC-5",
-      "status": "pending",
+      "status": "pass",
       "criterion": "部署位形态实测（薄壳位抽跑 rc 判定正确）+verify.sh 对账 0 fail+spec 契约面不变",
-      "command": "TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/lib/verify.sh 2>&1 | grep -q '0 fail'",
+      "command": "TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh 2>&1 | grep -qE '0 fail'",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-06T00:05:09Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
     }
   ],
   "phases": [
     {
       "id": "P2",
       "name": "实施（worktree 隔离）",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -148,11 +153,11 @@
     {
       "id": "P3",
       "name": "验证与合并收尾",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-05T23:55:08Z"
     },
     {
       "id": "P1",
@@ -646,7 +651,7 @@
     }
   ],
   "template_type": "rule-clause-cascade",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P2",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P3",
   "decisions": [
     {
       "id": "D1",
@@ -884,6 +889,36 @@
       "phase": "P2",
       "text": "开工前回顾：P2 服务目标卡第 3 项（条款+门+selftest+examples），S3/S4/S5 子代理产物均主进程 Read/diff 复核；停车场（FAILOPEN 治理）未扩面",
       "at": "2026-12-05T23:55:03Z"
+    },
+    {
+      "id": "A5",
+      "phase": "P3",
+      "text": "[recall-final] Rule 84.14 收尾回读：user-session-log #1 原话逐条对照——「文档堆不起效却声称完成」=判例已闭环（门对判例形态 rc=1）、「必须纠正」=Rule 133 三要件+六类不充分证据落地、「适用创作流程」=开放词表+声明源绑定零内容域写死、判例回放 paper rc=1/wired rc=0、部署位薄壳抽跑双向 rc 正确；五维互洽无漂移",
+      "at": "2026-12-06T00:08:15Z"
+    },
+    {
+      "id": "A6",
+      "phase": "P3",
+      "text": "[align-final] 终对齐核查：关联面=part05 Rule 133 六分条/critical-rules.md 索引行/check-complete 接线段/check-effectiveness.sh/selftest 17 断言/selftest-registry 行/gate-schedule 行/examples C1-C7 全部在位且相互引用可达；部署位 5 工具位 verify.sh 41 pass 0 fail；判例侧只读未写入",
+      "at": "2026-12-06T00:08:17Z"
+    },
+    {
+      "id": "A7",
+      "phase": "P3",
+      "text": "[cleanup-final] 收尾清理：worktree 已 remove+分支已 -d（两次合并后均清理）；tmp/vcjson 中转文件与预算计数器已清/保留豁免标志与夹具（VC 证据）；判例项目零写入；并行任务文件零触碰",
+      "at": "2026-12-06T00:08:18Z"
+    },
+    {
+      "id": "A8",
+      "phase": "P3",
+      "text": "开工前回顾：P3 服务目标卡第 3 项终验面（VC-5 部署位实测+全 VC 复验+合并簿记），用户原话无新增，目标卡无漂移",
+      "at": "2026-12-06T00:08:41Z"
+    },
+    {
+      "id": "A9",
+      "phase": "P3",
+      "text": "[recheck] P3 阶段中回顾：VC 5/5 pass+门对判例形态 rc=1/部署位双向 rc 正确+worktree 双清理，B11 终差 unresolved=0（late 重播种文档化出口）",
+      "at": "2026-12-06T00:08:42Z"
     }
   ],
   "spec_baseline": [
@@ -1352,7 +1387,7 @@
       "verbatim": "skills/task-planner/references/critical-rules-part05.md",
       "anchor": "skills/task-planner/references/critical-rules-part05.md:217",
       "rule": "Rule 133 分条齐备：判定式 grep -cE 133.1 至 133.6 锚命中大于等于 6 且 grep -cE \"^#### Rule 133\" 输出 1",
-      "sha": "0bc26be048bb",
+      "sha": "63dba1d906f3",
       "kind": "",
       "check": "",
       "applies": "VC-1,S3",
@@ -1382,7 +1417,7 @@
       "verbatim": "skills/task-planner/scripts/selftest-registry.tsv",
       "anchor": "skills/task-planner/scripts/selftest-registry.tsv:1",
       "rule": "selftest 全绿可判定：判定式 bash skills/task-planner/scripts/run-selftests.sh --only effectiveness 输出含 0 fail 且 rc=0",
-      "sha": "fce3916039ec",
+      "sha": "fbced83d6b48",
       "kind": "",
       "check": "",
       "applies": "VC-3,S5,S6",
@@ -1391,5 +1426,10 @@
       "disposition": "must",
       "fallback_reason": ""
     }
-  ]
+  ],
+  "isolation": {
+    "path": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206",
+    "branch": "wt/task-effectiveness-gate-20261206",
+    "merge_back": "merged(a7f50e57)"
+  }
 }

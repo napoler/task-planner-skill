@@ -1,0 +1,8 @@
+status: DONE（审读+登记模式；未改任何代码；报告已落主仓计划目录）
+acceptance: PASS — 四产物按 lean-refine SOP S0–S5 审读完毕：E1 行为输出（13 候选，0 项可安全精简执行）、E2 接口面（CLI/env/文件契约零冗余）、E3 引用完整性（17 条 path:line 锚实测全 OK + 3 处问题）、精简裁决（可删/可改 3 项只登记、必留项逐条理由）。确认 2 处文档双源漂移 + 1 处路径失效，均未执行修改。
+files: /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206/lean-refine-report.md（新建+1）；回执 subagent-state/6-leanrefine.md（+1）；worktree 内代码零改动（且审读中途该 worktree 被主进程合并回 master 784cb51a 并清理，非本 agent 动作）。
+evidence: `bash selftest-effectiveness.sh` → 17 PASS=17 FAIL=0 rc=0（master 复核）；`grep -n` 逐条锚：门:265-268 Rule133.1-4 / design §0(:33) §4(:124) / check-research-footing.sh:206 PATHLINE_RE+:300 resolve_pathline / check-research-budget.sh:227-266 行级锚 / waiver-log.sh 存在(9631B) / gate-schedule.tsv:12 / selftest-registry.tsv:159 / check-complete.sh:197 接线段+:224 汇合点 / verification.md:17-22 / gate-waivers.jsonl:30 行 / chain_integrity_check.py:547定义+:628调用点 / findings.md:9 散文引用。`git numstat check-complete.sh`=27增0删。门:419-430 S6 修 rc 只由所指定子检查决定。
+checkpoint: 全部结论已落 lean-refine-report.md §1-8；判据形态稳定，后续若采纳 C1-C3 建议须主进程裁决并自行改码（本 agent 只读）。
+findings_written: D5-1(高)`--only` rc「已知边界」过期——selftest:8-10/:127-129 + review.md:83 仍称 rc 汇总另一子检查 FAIL，但门:419-430 已修、T12-T15 实测 PASS；D5-2(高文本) tier 集合漂移——条款 critical-rules-part05.md:268 `{mini,l0-lite}` vs 门:26/:284 `^(mini|l0|l0-lite)$`，仓库 tier 定义无独立 `l0`；E3-1 review.md:4-5/:12-20 `$WT` 硬编码 worktree 路径在合并清理后失效。三项均登记未改。无 SAFE-DELETE/SAFE-MERGE 项（功能面零冗余）。
+blockers: 无阻塞。范围说明：改代码/条款需主进程另行授权（D5-1/C2 涉功能面注释与条款语义）；外部 plan 是否存在 plan_tier=l0 未全量核（影响 C2 裁决，中置信）；部署位薄壳形态抽跑属设计 §6③ 非本轮范围。
+confidence: 高（E1/E2 判定与 E3 17 条锚 + 3 问题均有命令/file:line 实测；等价验证按「未改码」标 UNVERIFIED=after/before 同态，非缺口）

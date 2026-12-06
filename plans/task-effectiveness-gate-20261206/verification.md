@@ -2,7 +2,7 @@
 # Verification: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:55:03Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-06T00:08:42Z
 
 ## Goal (1 sentence)
 - 纠正「文档堆冒充实现、声明生效但运行时零消费却声称完成」的虚假实现：凡交付物声明生效，完成前必须提供三要件证明；机制零内容域写死，判例 sess_3f28ea3b 只作判别载体
@@ -15,7 +15,7 @@
 | VC-2 | pass | 机器门 rc 行为四向：判例形态夹具（指针计数判据+纸面回放）rc=1 且输出点名不充分证据类；合规形态夹具 rc=0；豁免双锚齐 rc=0 缺一 rc=1；warn/off 档位 rc=0；SPEC-2 独立门不挂 F 通道 | ! bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh /mnt/data/dev/task-planner-skill/tmp/effectiveness-gate-fixtures/paper-gate >/dev/null 2>&1 && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh /mnt/data/dev/task-planner-skill/tmp/effectiveness-gate-fixtures/wired-gate >/dev/null 2>&1 |  |  |
 | VC-3 | pass | selftest-effectiveness.sh 全绿（正例/负例判例形态/豁免双锚/档位/mini 含声明不 SKIP 断言组）且 SPEC-4/SPEC-5 注册锚满足 | bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/run-selftests.sh --only effectiveness 2>&1 ｜ grep -qE 'FAIL=0' |  |  |
 | VC-4 | pass | 判例回放双向记录落 findings（[effectiveness:replay] 锚含消费面 path:line+双向结果）且 check-complete.sh 含 EFFECTIVENESS GATE 接线段 | grep -qF '[effectiveness:replay]' /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206/findings.md && grep -q 'EFFECTIVENESS GATE' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-complete.sh |  |  |
-| VC-5 | pending | 部署位形态实测（薄壳位抽跑 rc 判定正确）+verify.sh 对账 0 fail+spec 契约面不变 | TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/lib/verify.sh 2>&1 ｜ grep -q '0 fail' |  |  |
+| VC-5 | pass | 部署位形态实测（薄壳位抽跑 rc 判定正确）+verify.sh 对账 0 fail+spec 契约面不变 | TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh 2>&1 ｜ grep -qE '0 fail' |  |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 

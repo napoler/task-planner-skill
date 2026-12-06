@@ -2,7 +2,7 @@
 # Task Plan: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:55:03Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-06T00:08:42Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P2
+> ▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P3
 
 
 ## 🎯 用户需求原文
@@ -78,8 +78,8 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P2 | in_progress |  |  | 实施（worktree 隔离） | 2026-12-05T23:34:17Z |  |
-| P3 | pending |  |  | 验证与合并收尾 |  |  |
+| P2 | complete |  |  | 实施（worktree 隔离） | 2026-12-05T23:34:17Z |  |
+| P3 | in_progress |  |  | 验证与合并收尾 | 2026-12-05T23:55:08Z |  |
 | P1 | complete |  |  | 规划与锁定 | 2026-12-05T23:24:03Z |  |
 
 ## R→VC 映射
@@ -102,7 +102,7 @@ schema_version: 1
 | VC-2 | 机器门 rc 行为四向：判例形态夹具（指针计数判据+纸面回放）rc=1 且输出点名不充分证据类；合规形态夹具 rc=0；豁免双锚齐 rc=0 缺一 rc=1；warn/off 档位 rc=0；SPEC-2 独立门不挂 F 通道 | ! bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh /mnt/data/dev/task-planner-skill/tmp/effectiveness-gate-fixtures/paper-gate >/dev/null 2>&1 && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-effectiveness.sh /mnt/data/dev/task-planner-skill/tmp/effectiveness-gate-fixtures/wired-gate >/dev/null 2>&1 |  |
 | VC-3 | selftest-effectiveness.sh 全绿（正例/负例判例形态/豁免双锚/档位/mini 含声明不 SKIP 断言组）且 SPEC-4/SPEC-5 注册锚满足 | bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/run-selftests.sh --only effectiveness 2>&1 ｜ grep -qE 'FAIL=0' |  |
 | VC-4 | 判例回放双向记录落 findings（[effectiveness:replay] 锚含消费面 path:line+双向结果）且 check-complete.sh 含 EFFECTIVENESS GATE 接线段 | grep -qF '[effectiveness:replay]' /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206/findings.md && grep -q 'EFFECTIVENESS GATE' /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/scripts/check-complete.sh |  |
-| VC-5 | 部署位形态实测（薄壳位抽跑 rc 判定正确）+verify.sh 对账 0 fail+spec 契约面不变 | TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206/skills/task-planner/lib/verify.sh 2>&1 ｜ grep -q '0 fail' |  |
+| VC-5 | 部署位形态实测（薄壳位抽跑 rc 判定正确）+verify.sh 对账 0 fail+spec 契约面不变 | TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh 2>&1 ｜ grep -qE '0 fail' |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 | id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
@@ -155,7 +155,7 @@ tmp/effectiveness-gate-fixtures/<paper-gate 或 wired-gate>/plan-state.json 最�
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 2: 实施（worktree 隔离）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T23:34:17Z
 - **Executor:** general-coder(sonnet-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -166,8 +166,8 @@ tmp/effectiveness-gate-fixtures/<paper-gate 或 wired-gate>/plan-state.json 最�
 | S5 | [P2] 接线+selftest+示例实物（check-complete.sh EFFECTIVENESS GATE 接线段+selftest-effectiveness.sh 断言组+selftest-registry.tsv/.sh 注册行+examples/effectiveness/review.md 审查实物（C1-C5 实测输出回填）） | general-coder(sonnet-1) | skills/task-planner/scripts/check-complete.sh | VC-3 selftest 0 fail；VC-4 接线段在终验输出 | 15min | 3f/120l/15min 例外登记：selftest 断言组体量超限 | 无 | - | pending |
 
 ### Phase 3: 验证与合并收尾
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T23:55:08Z
 - **Executor:** 主进程
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -222,9 +222,9 @@ tmp/effectiveness-gate-fixtures/<paper-gate 或 wired-gate>/plan-state.json 最�
 | SRC-33 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
 | SPEC-1 | AGENTS.md | AGENTS.md:1 | 通用性铁律：机制零内容域写死+通用面三问自检，判定式 grep -c 通用面 skills/task-planner/references/critical-rules-part05.md 输出大于等于 1 且门词表零内容域词 | 671770c246f7 |  |  | VC-1,VC-2,S0,S3,S4,S5 |  |
 | SPEC-2 | CLAUDE.md | CLAUDE.md:1 | 机制细节权威：门为独立 rc 判定不挂调研门 F 通道，判定式 bash skills/task-planner/scripts/check-effectiveness.sh 判例夹具 rc=1 且合规夹具 rc=0 | 80dbd09b41f7 |  |  | VC-2,S4,S6 |  |
-| SPEC-3 | skills/task-planner/references/critical-rules-part05.md | skills/task-planner/references/critical-rules-part05.md:217 | Rule 133 分条齐备：判定式 grep -cE 133.1 至 133.6 锚命中大于等于 6 且 grep -cE "^#### Rule 133" 输出 1 | 0bc26be048bb |  |  | VC-1,S3 |  |
+| SPEC-3 | skills/task-planner/references/critical-rules-part05.md | skills/task-planner/references/critical-rules-part05.md:217 | Rule 133 分条齐备：判定式 grep -cE 133.1 至 133.6 锚命中大于等于 6 且 grep -cE "^#### Rule 133" 输出 1 | 63dba1d906f3 |  |  | VC-1,S3 |  |
 | SPEC-4 | skills/task-planner/scripts/selftest-registry.sh | skills/task-planner/scripts/selftest-registry.sh:1 | selftest 注册机制在位：判定式 grep -c effectiveness skills/task-planner/scripts/selftest-registry.tsv 输出大于等于 1 且 run-selftests --only effectiveness 可发现 | 7dfd08ff8776 |  |  | VC-3,S5 |  |
-| SPEC-5 | skills/task-planner/scripts/selftest-registry.tsv | skills/task-planner/scripts/selftest-registry.tsv:1 | selftest 全绿可判定：判定式 bash skills/task-planner/scripts/run-selftests.sh --only effectiveness 输出含 0 fail 且 rc=0 | fce3916039ec |  |  | VC-3,S5,S6 |  |
+| SPEC-5 | skills/task-planner/scripts/selftest-registry.tsv | skills/task-planner/scripts/selftest-registry.tsv:1 | selftest 全绿可判定：判定式 bash skills/task-planner/scripts/run-selftests.sh --only effectiveness 输出含 0 fail 且 rc=0 | fbced83d6b48 |  |  | VC-3,S5,S6 |  |
 
 ## scope_limits 明细（兼容旧表）
 | 类别 | 允许的文件 | 禁止 |
@@ -232,10 +232,10 @@ tmp/effectiveness-gate-fixtures/<paper-gate 或 wired-gate>/plan-state.json 最�
 | 执行范围 | skills/task-planner/references/critical-rules-part05.md（Rule 133 增补）, skills/task-planner/references/critical-rules.md（索引行）, skills/task-planner/scripts/check-effectiveness.sh（新建）, skills/task-planner/scripts/check-complete.sh（接线段）, skills/task-planner/scripts/selftest-effectiveness.sh（新建）, skills/task-planner/scripts/selftest-registry.tsv/.sh（注册行）, examples/effectiveness/（审查实物）, plans/.rule-reservations.jsonl（133 reserved/landed）, plans/task-effectiveness-gate-20261206/（本计划目录）, tmp/effectiveness-gate-fixtures/（回放夹具） | 其他技能目录与卫星 skill 源码, 部署位直接改（走 install 链路）, 其他计划目录与并行任务文件（task-solution-card-gate-20261206 等）, 外部项目写操作（StoryLab 等判例项目只读）, spec/format-contracts.json（契约面不动） |
 
 ## Current Phase
-Phase 2
+Phase 3
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P2
+▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206 --id P3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -245,6 +245,13 @@ Phase 2
 | 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| isolation/worktree_path | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206 |
+| branch | wt/task-effectiveness-gate-20261206 |
+| merge_back | merged(a7f50e57) |
 
 ## Decisions Made
 | Decision | Rationale |

@@ -55,6 +55,7 @@ confidence: HIGH` | `缺 status 行（8 字段不全）` `status 与 acceptance 
 - **根因+核心冲突（5 Whys/TOC）**：只认一个主断点，连问为什么到不可再分；其余归副作用，禁到处撒网改。
 - **TRIZ 矛盾分离**：两难（保内容 vs 达指标、加载链 vs 新文档）先找分离原理，禁取舍式删除。
 - 反演/预演失败、可证伪验证与判例 → `methodology.md` §加载面引导（触发：需展开某方法时）
+- **第一性原理落地闸（Rule 132 方案对比卡）**：修复方案动手前必须先登记方案对比卡（findings 登记 [correct:<id>] + [solution-card:<id>] 配对，门=scripts/check-solution-card.sh），根因消除×最小改动面优先，跨层歧义报用户拍板；条款=critical-rules-part05.md Rule 132，守护=selftest-solution-card.sh
 
 **Goal**：产出结构化 `task_plan.md`（含 Phases/VC/V-N），按 phase 推进，全 phase complete 后逐条复验 VC，交付 COMPLETE/PARTIAL/BLOCKED。**每轮锚定**：每次回答前先复述当前任务 Goal 与 Requirements 首条用户原话（≤2 行）；锚不明先读 plan-state.json，禁凭摘要继续。恢复/纠偏/接手前先读 `authority/INDEX.md` + `authorityctl brief`；active 权威与当前方向冲突 → 按 Rule 80.12 停止并引条目 ID。
 
@@ -91,8 +92,8 @@ confidence: HIGH` | `缺 status 行（8 字段不全）` `status 与 acceptance 
 | authority-ledger | 用户一手授权/禁令/裁决收录与检索（Rule 80.9-80.13） | `../authority-ledger/SKILL.md` |
 
 ## Critical Rules 指针（核心域）
-<!-- 纪元锚 1-131 宽容；Rule 131 落地后纪元字面同步 -->
-Rules 1-131 全集索引：核心 30 条（全文见 `references/critical-rules-partNN.md`；`critical-rules.md` 为索引）；其余 101 条已按域迁至上表 12 卫星（含 Rule 103 双轮索引核查与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a <!-- 2026-12-05 task-research-budget-gate-20261205 对齐实态：纪元 129→130（Rule 130 调研先行与来源等价落地,task-research-first-20261205）→131（Rule 131 主进程调研隔离与双阈值预算落地,原编号 130 并行冲突消解让位并重编号 130→131,task-research-budget-gate-20261205），其余 99→101（131-30） --> <!-- 历史：2026-12-05 task-gitbaseline-ledger-20261205 纪元 128→129（Rule 129 落地），其余 98→99（129-30） -->
+<!-- 纪元锚 1-133 宽容；Rule 133 落地后纪元字面同步 -->
+Rules 1-133 全集索引：核心 32 条（全文见 `references/critical-rules-partNN.md`；`critical-rules.md` 为索引）；其余 101 条已按域迁至上表 12 卫星（133-32=101（含 Rule 103 双轮索引核查与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a <!-- 2026-12-06 task-solution-card-gate-20261206 对齐实态：纪元 131→132→133（Rule 132 落地+并行 Rule 133 已先落地,合并纪元对账 133,核心 30→32 含 132/133 双落地），卫星 101 不变 --> <!-- 历史：2026-12-05 task-research-budget-gate-20261205 对齐实态：纪元 129→130（Rule 130 调研先行与来源等价落地,task-research-first-20261205）→131（Rule 131 主进程调研隔离与双阈值预算落地,原编号 130 并行冲突消解让位并重编号 130→131,task-research-budget-gate-20261205），其余 99→101（131-30） --> <!-- 历史：2026-12-05 task-gitbaseline-ledger-20261205 纪元 128→129（Rule 129 落地），其余 98→99（129-30） -->
 - **Rule 26 质量优先于速度**：6 类降质可观察触发+确定性惩罚（回炉→PARTIAL→BLOCKED），伪造证据无豁免
 - **Rule 51 需求覆盖与完成声称**：逐字锚+R→VC；未测试禁声称完成；51.14 档位自证
 - **Rule 62 四文件罗盘数据流转**：读写契约不可收窄+调研双落盘+kb 门控
@@ -125,7 +126,7 @@ Rules 1-131 全集索引：核心 30 条（全文见 `references/critical-rules-
 
 | 文档 | 触发 |
 |------|------|
-| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-131 全集索引；其余 101 条归 12 卫星） | 触发：查规则时 |
+| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-132 全集索引；其余 101 条归 12 卫星） | 触发：查规则时 |
 <!-- 2026-12-05 task-research-first-20261205 演进段：纪元 129→130（Rule 130 调研先行与来源等价落地） -->
 | `references/plan-workflow-details.md`（分卷索引；机器全文=`scripts/rules-lookup.sh path plan-workflow-details`） | 触发：查工作流 |
 | `completion-gate.md`、`goal-gate.md`、`todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：done/VC/Todo/Spec 时 |

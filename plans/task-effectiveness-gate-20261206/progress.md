@@ -2,13 +2,13 @@
 # Progress: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-05T23:55:03Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-06T00:08:42Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P2 | in_progress |  |
-| P3 | pending |  |
+| P2 | complete |  |
+| P3 | in_progress |  |
 | P1 | complete |  |
 
 ## Goals（证据锚）
@@ -24,7 +24,7 @@
 
 ## Phase 执行明细
 ### Phase 2: 实施（worktree 隔离）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T23:34:17Z
 - Actions taken:
   - [recheck] P2 开工前回顾：S3/S4 子代理已按指针化派发（唯一真源=design/design-comparison.md §0/§3/§4，体例锚=worktree 内 Rule 128-131 与 check-research-footing.sh），禁碰主仓与其他 worktree；S5 等 S4 接口定型后派发
@@ -37,10 +37,14 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 验证与合并收尾
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T23:55:08Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - [recall-final] Rule 84.14 收尾回读：user-session-log #1 原话逐条对照——「文档堆不起效却声称完成」=判例已闭环（门对判例形态 rc=1）、「必须纠正」=Rule 133 三要件+六类不充分证据落地、「适用创作流程」=开放词表+声明源绑定零内容域写死、判例回放 paper rc=1/wired rc=0、部署位薄壳抽跑双向 rc 正确；五维互洽无漂移
+  - [align-final] 终对齐核查：关联面=part05 Rule 133 六分条/critical-rules.md 索引行/check-complete 接线段/check-effectiveness.sh/selftest 17 断言/selftest-registry 行/gate-schedule 行/examples C1-C7 全部在位且相互引用可达；部署位 5 工具位 verify.sh 41 pass 0 fail；判例侧只读未写入
+  - [cleanup-final] 收尾清理：worktree 已 remove+分支已 -d（两次合并后均清理）；tmp/vcjson 中转文件与预算计数器已清/保留豁免标志与夹具（VC 证据）；判例项目零写入；并行任务文件零触碰
+  - 开工前回顾：P3 服务目标卡第 3 项终验面（VC-5 部署位实测+全 VC 复验+合并簿记），用户原话无新增，目标卡无漂移
+  - [recheck] P3 阶段中回顾：VC 5/5 pass+门对判例形态 rc=1/部署位双向 rc 正确+worktree 双清理，B11 终差 unresolved=0（late 重播种文档化出口）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
