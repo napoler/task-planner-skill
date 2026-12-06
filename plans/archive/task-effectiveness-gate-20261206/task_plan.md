@@ -2,14 +2,14 @@
 # Task Plan: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-06T01:05:34Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-06T01:08:06Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
-- 验收: awaiting
+- 验收: accepted
 > ✅ 终态 COMPLETE；可结束回合
 
 

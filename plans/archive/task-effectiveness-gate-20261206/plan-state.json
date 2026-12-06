@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-05T23:17:01Z",
-  "updated_at": "2026-12-06T01:05:34Z",
+  "updated_at": "2026-12-06T01:08:06Z",
   "requirements": [
     {
       "id": "R1",
@@ -1512,5 +1512,10 @@
       "at": "2026-12-06T01:04:14Z",
       "state_sha256": "eb5c82500ca2f46aca3df42b39849d78584213017e4b2a3e723bac08b6888684"
     }
+  },
+  "acceptance": {
+    "status": "accepted",
+    "date": "2026-12-06T01:08:06Z",
+    "anchor": "plans/task-effectiveness-gate-20261206/verification.md outcome COMPLETE FINAL-rc=0; CR APPROVED 终裁 subagent-state/7-cr-review.md §5; 用户 /goal 目标卡四要素全交付（判例回放+部署位实测+合并收尾）"
   }
 }

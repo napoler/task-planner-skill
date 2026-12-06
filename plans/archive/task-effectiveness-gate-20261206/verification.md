@@ -2,7 +2,7 @@
 # Verification: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-06T01:05:34Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-06T01:08:06Z
 
 ## Goal (1 sentence)
 - 纠正「文档堆冒充实现、声明生效但运行时零消费却声称完成」的虚假实现：凡交付物声明生效，完成前必须提供三要件证明；机制零内容域写死，判例 sess_3f28ea3b 只作判别载体
