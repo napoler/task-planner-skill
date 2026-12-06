@@ -13,6 +13,8 @@
 | `$WT/skills/task-planner/scripts/check-complete.sh:197+` | S5 接线段 `EFFECTIVENESS GATE（Rule 133）`：rc=1 阻断 complete，rc=2/门缺失 WARN 放行，无活跃计划 SKIP | 本任务 worktree，S5 新增（既有门段零改动） |
 | `$WT/skills/task-planner/scripts/selftest-effectiveness.sh` | 17 条行为断言（判例/合规/豁免/mini/legacy/档位/--only/接线静态锚），自建 mktemp 夹具并自清理 | 本任务 worktree，S5 新建 |
 | `$WT/skills/task-planner/scripts/selftest-registry.tsv` | 新增一行注册 `selftest-effectiveness.sh`，使 `--only effectiveness` 可发现 | 本任务 worktree，S5 追加 1 行 |
+| `$WT/skills/task-planner/config/gate-schedule.tsv:12` | `check-effectiveness.sh--E1E2` 门调度声明（outcome=COMPLETE;attest;phase-start(first)，档位 enforce） | 本任务 S5 新增行；[2026-12-06 CR 修 N3] 补充实际路径（派发材料所写 `examples/effectiveness/config/gate-schedule.tsv` 不存在） |
+| `$WT/skills/task-planner/scripts/selftest-registry.tsv:159` | `selftest-effectiveness.sh` 注册行（effectiveness-gate 类目，绑定门/接线/条款/注册表） | 本任务 S5 新增行；[2026-12-06 CR 修 N3] 补精确行号 |
 | `review.md` | 本文件：实物清单 + C1–C5 审查命令 + 实测输出 | 本次采集 |
 | 判例侧（只读锚） | `.../task-basic-logic-gate-001/verification.md:17-22`：VC-1~6 全 pass，VC-2=`rg -l` 计数、VC-4=「回放记录写入 verification.md」、VC-5=「不破坏现有链路 exit 0」 | `/home/terry/.zcode/worktrees/c3d4/StoryLab/plans/task-basic-logic-gate-001/verification.md` |
 | 判例侧（只读锚） | `.../task-basic-logic-gate-001/gate-waivers.jsonl:1-30`：30 条 `check-complete.sh` `FAILOPEN`、`authorized:false`、22:33→22:51 | 同上目录（只读，禁写） |

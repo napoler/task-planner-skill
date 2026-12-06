@@ -201,9 +201,10 @@ fi
 # Why:  判例 sess_3f28ea3b 的 VC-1~6 全 pass、27 处 md 指针与 30× 未授权 FAILOPEN 托底，
 #       完成时点 chain_integrity_check.py:628 调用点不存在（:547 仅定义，c4d00fb 二次令后补挂）；
 #       既有门只拦真空/调研权重，拦不住「真命令但判错对象」，故完成时点补消费性终验门。
-# 体例: 插入点=全部既有门控段之后、cc-final-gates.sh 汇合点之前；照上方 RESEARCH-BUDGET
-#       RECEIPT GATE 的 fail-open 口径（门脚本缺失/判定器 rc=2 → 一行 SKIPPED WARN 放行），
-#       不改动任何既有门段语义；门输出原样透传，warn/off 档由门自身 rc=0 放行不阻断。
+# 体例: 插入点=全部既有门控段之后、cc-final-gates.sh 汇合点之前；门脚本缺失 SKIPPED WARN 放行
+#       （fail-open 体例），不改动任何既有门段语义；门输出原样透传，warn/off 档由门自身 rc=0 放行不阻断。
+#       [2026-12-06 CR 修 M2] 判定器 rc=2（输入/环境错误）不再一律 fail-open：enforce 档（env 默认）
+#       WARN 后 exit 1 阻断终验，warn/off 档仍 WARN 放行；「照 research-budget 类推放行」无本条授权。
 # 相对引用: SCRIPT_DIR 从 BASH_SOURCE 现算，禁绝对路径硬编码，保证部署位薄壳形态可用。
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
 if [ -z "${PLAN_DIR_GUESS:-}" ] || [ ! -d "$PLAN_DIR_GUESS" ]; then
@@ -217,7 +218,14 @@ else
       1) printf '%s\n' "$_eff_out" >&2
          printf '[effectiveness-gate] FAIL: Rule 133 起效证明未通过（缺 replay 可解析锚／vcs 回放命令不充分／豁免双锚不全），终验拒绝 complete\n' >&2
          exit 1 ;;
-      *) printf '[effectiveness-gate] SKIPPED: 判定器 rc=%s（输入/环境错误，fail-open，不改终验退出码）\n' "$_eff_rc" >&2 ;;
+      2) printf '%s\n' "$_eff_out" >&2
+         printf '[effectiveness-gate] WARN: 判定器 rc=2（输入/环境错误，不放行生效计划的终验判定）\n' >&2
+         case "${TASK_PLANNER_EFFECTIVENESS_ENFORCE:-enforce}" in
+           enforce) printf '[effectiveness-gate] FAIL: rc=2 在 enforce 档阻断终验（输入/环境异常不放行，warn/off 除外）\n' >&2
+                    exit 1 ;;
+           *) printf '[effectiveness-gate] WARN: rc=2 在 warn/off 档仅告警放行\n' >&2 ;;
+         esac ;;
+      *) printf '[effectiveness-gate] SKIPPED: 判定器 rc=%s（未知 rc，fail-open，不改终验退出码）\n' "$_eff_rc" >&2 ;;
     esac
 fi
 
