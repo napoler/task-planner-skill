@@ -2,7 +2,7 @@
 # Verification: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-06T00:08:42Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-06T00:46:48Z
 
 ## Goal (1 sentence)
 - 纠正「文档堆冒充实现、声明生效但运行时零消费却声称完成」的虚假实现：凡交付物声明生效，完成前必须提供三要件证明；机制零内容域写死，判例 sess_3f28ea3b 只作判别载体
@@ -54,8 +54,8 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-1 | 通用性铁律：机制零内容域写死+通用面三问自检，判定式 grep -c 通用面 skills/task-planner/references/critical-rules-part05.md 输出大于等于 1 且门词表零内容域词 |  | 待终验 | AGENTS.md:1 | 待终验 |
-| SPEC-2 | 机制细节权威：门为独立 rc 判定不挂调研门 F 通道，判定式 bash skills/task-planner/scripts/check-effectiveness.sh 判例夹具 rc=1 且合规夹具 rc=0 |  | 待终验 | CLAUDE.md:1 | 待终验 |
-| SPEC-3 | Rule 133 分条齐备：判定式 grep -cE 133.1 至 133.6 锚命中大于等于 6 且 grep -cE "^#### Rule 133" 输出 1 |  | 待终验 | skills/task-planner/references/critical-rules-part05.md:217 | 待终验 |
-| SPEC-4 | selftest 注册机制在位：判定式 grep -c effectiveness skills/task-planner/scripts/selftest-registry.tsv 输出大于等于 1 且 run-selftests --only effectiveness 可发现 |  | 待终验 | skills/task-planner/scripts/selftest-registry.sh:1 | 待终验 |
-| SPEC-5 | selftest 全绿可判定：判定式 bash skills/task-planner/scripts/run-selftests.sh --only effectiveness 输出含 0 fail 且 rc=0 |  | 待终验 | skills/task-planner/scripts/selftest-registry.tsv:1 | 待终验 |
+| SPEC-1 | 通用性铁律：机制零内容域写死+通用面三问自检，判定式 grep -c 通用面 skills/task-planner/references/critical-rules-part05.md 输出大于等于 1 且门词表零内容域词 | grep -c 通用面 critical-rules-part05.md 输出 11 大于等于 1；grep -c 判例全称 sess_3f28ea3b-b4f2-44d9-89b8-013a942c6c04 输出 2 大于等于 1（合并后主仓实跑） | 实测：grep -c 通用面=11 大于等于 1；判例全称=2 大于等于 1（合并后主仓 grep 实跑输出） | AGENTS.md:1 | PASS |
+| SPEC-2 | 机制细节权威：门为独立 rc 判定不挂调研门 F 通道，判定式 bash skills/task-planner/scripts/check-effectiveness.sh 判例夹具 rc=1 且合规夹具 rc=0 | 门独立成脚本不挂 F 通道；判例夹具 rc=1 且合规夹具 rc=0（VC-2 --run 实跑；部署位薄壳抽跑同 rc 形态） | 实测：paper-gate rc=1 且 wired-gate rc=0（VC-2 --run 管道退出码 0）；部署位抽跑同 rc 形态 | CLAUDE.md:1 | PASS |
+| SPEC-3 | Rule 133 分条齐备：判定式 grep -cE 133.1 至 133.6 锚命中大于等于 6 且 grep -cE "^#### Rule 133" 输出 1 | grep -cE 133.1 至 133.6 锚=6 且 grep -cE 标题 Rule 133=1（合并后主仓实跑） | 实测：Rule 133 标题=1、133.1-133.6 锚=6（合并后主仓 grep 实跑输出） | skills/task-planner/references/critical-rules-part05.md:217 | PASS |
+| SPEC-4 | selftest 注册机制在位：判定式 grep -c effectiveness skills/task-planner/scripts/selftest-registry.tsv 输出大于等于 1 且 run-selftests --only effectiveness 可发现 | selftest-registry.tsv effectiveness 行在位（grep -c effectiveness=1 大于等于 1） | 实测：selftest-registry.tsv effectiveness 行 grep=1 大于等于 1 | skills/task-planner/scripts/selftest-registry.sh:1 | PASS |
+| SPEC-5 | selftest 全绿可判定：判定式 bash skills/task-planner/scripts/run-selftests.sh --only effectiveness 输出含 0 fail 且 rc=0 | run-selftests --only effectiveness 输出 FAIL=0（17/17 实跑） | 实测：run-selftests --only effectiveness FAIL=0（17/17） | skills/task-planner/scripts/selftest-registry.tsv:1 | PASS |
