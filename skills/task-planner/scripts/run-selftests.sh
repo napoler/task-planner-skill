@@ -28,6 +28,7 @@
 #   run-selftests.sh --only PAT     # 仅跑脚本名匹配 PAT 的子集（如 --only dispatch；"--only PAT" 与 "--only=PAT" 均可）
 #   run-selftests.sh --status       # 只读：打印指纹与缓存目录，立即退出（不执行任何脚本）
 #   run-selftests.sh --affected [--base REF]  # 按受影响域选子集（fast 集兜底）
+# 合并/发布前仍以 --fresh 全量为完成判据（子集=开发内环）
 #
 # 环境变量：
 #   TASK_PLANNER_SELFTEST_CACHE_DIR   # 自定义缓存根目录（默认 ~/.cache/task-planner-selftest）
@@ -60,10 +61,10 @@ done
 #       全不命中或 diff 为空 → fast 集（核心门 selftest）。--only 优先级高于 --affected。
 # Why:  全量 162 脚本每轮 6-15 分钟而两轮间源码常零变更或仅单域变更；按域选子集把日常回归
 #       降到分钟内。声明式映射为开放清单（可增补）；合并/发布前仍应跑 --fresh 全量兜底。
-# 边界:  映射未覆盖的域不猜（宁漏勿错）；git 不可用或非仓 → 退化为全量（原行为）。
+# 边界:  映射未覆盖的域不猜（宁漏勿错）；git 不可用或非仓 → 无法算受影响面，退化 fast 集（合并/发布前须 --fresh 全量兜底）。
 # 位置:  置于 --status 早退之前，使 --affected --status 也能观察到实际选定的子集模式。
 if [ "$AFFECTED" -eq 1 ] && [ -z "$ONLY" ]; then
-  _aff_diff="$(git -C "$REPO_ROOT" diff --name-only "${BASE_REF}...HEAD" 2>/dev/null; git -C "$REPO_ROOT" diff --name-only 2>/dev/null)" || _aff_diff=""
+  _aff_diff="$(git -C "$REPO_ROOT" diff "${BASE_REF}...HEAD" --name-only 2>/dev/null; git -C "$REPO_ROOT" diff HEAD --name-only 2>/dev/null; git -C "$REPO_ROOT" ls-files --others --exclude-standard 2>/dev/null)" || _aff_diff=""
   _aff_files="$(printf '%s\n' "$_aff_diff" | grep -v '^$' | sort -u)"
   if [ -z "$_aff_files" ]; then
     echo "[affected] diff 为空（vs ${BASE_REF}）→ 跑 fast 集"
@@ -94,9 +95,9 @@ zcode-userpromptsubmit|selftest-hook-latency selftest-hook-contract selftest-ver
 planctl|selftest-plan-audit-gate selftest-vc-gate selftest-locked-decisions
 plan-state|selftest-plan-audit-gate selftest-vc-gate selftest-locked-decisions
 attest|selftest-plan-audit-gate selftest-vc-gate selftest-locked-decisions
-check-complete|selftest-gate-schedule selftest-gate-degraded selftest-softonly-gate
-cc-main-gates|selftest-gate-schedule selftest-gate-degraded selftest-softonly-gate
-cc-final-gates|selftest-gate-schedule selftest-gate-degraded selftest-softonly-gate
+check-complete|selftest-gate-schedule selftest-gate-degraded selftest-softonly-gate selftest-waiver-log
+cc-main-gates|selftest-gate-schedule selftest-gate-degraded selftest-softonly-gate selftest-waiver-log
+cc-final-gates|selftest-gate-schedule selftest-gate-degraded selftest-softonly-gate selftest-waiver-log
 AFFECTED_MAP
     _sel="$(printf '%s' "${_sel# }" | tr ' ' '\n' | sort -u | grep -v '^$' | paste -sd'|' -)"
     if [ -n "$_sel" ]; then
