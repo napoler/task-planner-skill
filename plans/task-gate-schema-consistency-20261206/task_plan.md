@@ -2,7 +2,7 @@
 # Task Plan: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:29:38Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:35:07Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -76,7 +76,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | pending | S1, S3 | VC1, VC3 | schema 三面同步+F7 端到端 |  |  |
+| P1 | complete | S1, S3 | VC1, VC3 | schema 三面同步+F7 端到端 |  |  |
 | P2 | in_progress | S2, S4 | VC2 | 对账门+selftest | 2026-12-06T04:29:02Z |  |
 | P3 | pending | S5, S6 | VC4 | 存量清账+部署收口 |  |  |
 
@@ -95,7 +95,7 @@ schema_version: 1
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
 | VC1 | planctl 正规通道写 research[].note 成功 | SPEC-1/SPEC-2 点名；tmp 夹具 planctl init 后 add --section research 带 note 条目 rc=0 且落库（写前基线 rc=1 已实证） | 2026-12-06 实跑：worktree 版 add 带 note rc=0，落库 note=[wheel-check] decision=build 复验一致；显式空 note/无 note 存量 rc=0 兼容 |
-| VC2 | 对账门正反双锚 | SPEC-1/SPEC-2 点名；bash skills/task-planner/scripts/check-gate-schema-consistency.sh 现仓 PASS rc0+夹具注入 FAIL rc1+selftest 全绿 |  |
+| VC2 | 对账门正反双锚 | SPEC-1/SPEC-2 点名；bash skills/task-planner/scripts/check-gate-schema-consistency.sh 现仓 PASS rc0+夹具注入 FAIL rc1+selftest 全绿 | 主进程复验实跑：门 PASS 39 section/233 字段键（4 处注册表豁免已复核真实）；selftest PASS=6 FAIL=0（T2/T3 反例夹具 FAIL 定位正确）；worktree planctl 系 selftest 回归仅 chokepoints T04 两断言败=master 基线存量失败（主仓对照同败），非 S1/S2 回归 |
 | VC3 | F7 门端到端 | SPEC-1/SPEC-2 点名；夹具含 wheel-check note 条目（经 planctl 写入）: bash check-research-footing.sh <夹具> --only F7 → PASS F7 | S3 三态实测：网络锚 PASS/无条目 FAIL rc=1 引导语含 note 引导/本地锚+声明 PASS；attest 链真实拦截后 PASS（.plan-attestation SHA 26a49664） |
 | VC4 | 存量清账回执 | SPEC-1/SPEC-2 点名；清点脚本对全仓 plans/*/plan-state.json 出回执+decisions FAILOPEN 对账登记+verify.sh N pass/0 fail rc=0 |  |
 
@@ -150,7 +150,7 @@ bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] 
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: schema 三面同步+F7 端到端
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** code-assistant(haiku-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -166,7 +166,7 @@ bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] 
 - **Started:** 2026-12-06T04:29:02Z
 - **Executor:** general-coder(sonnet-1)、code-assistant(haiku-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-2.1: VC2（Phase 2 验证契约映射）
+- [x] V-2.1: VC2（Phase 2 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S2 | [P2] 门-schema 对账门新写（worktree 内静态扫描门读字段对账 schema；未声明 enforce=exit1, --warn 档告警, --dry-run 默认） | general-coder(sonnet-1) | scripts/check-gate-schema-consistency.sh | VC2 正反双锚 | 15min | 2f/100l/15min | 无 | - [parallel-group:false] | pending |

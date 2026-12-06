@@ -2,12 +2,12 @@
 # Progress: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:29:38Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:35:07Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | pending |  |
+| P1 | complete |  |
 | P2 | in_progress |  |
 | P3 | pending |  |
 
@@ -24,7 +24,7 @@
 
 ## Phase 执行明细
 ### Phase 1: schema 三面同步+F7 端到端
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - Actions taken:
   - [recheck] P1 收口复查：VC1/VC3 证据在案（note 写入 rc=0+F7 三态实测），S-unit S1/S3 done，B 门（git-baseline checkpoint p1-done）在案

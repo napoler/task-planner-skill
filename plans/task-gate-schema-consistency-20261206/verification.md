@@ -2,7 +2,7 @@
 # Verification: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:29:38Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:35:07Z
 
 ## Goal (1 sentence)
 - 机械矛盾闭环：F7 门引导的 research[].note 可经 planctl 正规通道写入，台账不再被迫直写
@@ -14,7 +14,7 @@
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
 | VC1 | pass | planctl 正规通道写 research[].note 成功 | SPEC-1/SPEC-2 点名；tmp 夹具 planctl init 后 add --section research 带 note 条目 rc=0 且落库（写前基线 rc=1 已实证） | 2026-12-06 实跑：worktree 版 add 带 note rc=0，落库 note=[wheel-check] decision=build 复验一致；显式空 note/无 note 存量 rc=0 兼容 |  |
-| VC2 | pending | 对账门正反双锚 | SPEC-1/SPEC-2 点名；bash skills/task-planner/scripts/check-gate-schema-consistency.sh 现仓 PASS rc0+夹具注入 FAIL rc1+selftest 全绿 |  |  |
+| VC2 | pass | 对账门正反双锚 | SPEC-1/SPEC-2 点名；bash skills/task-planner/scripts/check-gate-schema-consistency.sh 现仓 PASS rc0+夹具注入 FAIL rc1+selftest 全绿 | 主进程复验实跑：门 PASS 39 section/233 字段键（4 处注册表豁免已复核真实）；selftest PASS=6 FAIL=0（T2/T3 反例夹具 FAIL 定位正确）；worktree planctl 系 selftest 回归仅 chokepoints T04 两断言败=master 基线存量失败（主仓对照同败），非 S1/S2 回归 |  |
 | VC3 | pass | F7 门端到端 | SPEC-1/SPEC-2 点名；夹具含 wheel-check note 条目（经 planctl 写入）: bash check-research-footing.sh <夹具> --only F7 → PASS F7 | S3 三态实测：网络锚 PASS/无条目 FAIL rc=1 引导语含 note 引导/本地锚+声明 PASS；attest 链真实拦截后 PASS（.plan-attestation SHA 26a49664） |  |
 | VC4 | pending | 存量清账回执 | SPEC-1/SPEC-2 点名；清点脚本对全仓 plans/*/plan-state.json 出回执+decisions FAILOPEN 对账登记+verify.sh N pass/0 fail rc=0 |  |  |
 
