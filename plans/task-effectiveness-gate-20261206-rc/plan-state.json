@@ -1,0 +1,303 @@
+{
+  "schema_version": 1,
+  "task_id": "task-effectiveness-gate-20261206-rc",
+  "plan_tier": "mini",
+  "execution_lane": "L0",
+  "created_at": "2026-12-06T00:56:52Z",
+  "updated_at": "2026-12-06T00:56:52Z",
+  "requirements": [],
+  "goals": [
+    {
+      "id": "G1",
+      "name": "Rule 133 起效证明门阶段2观测",
+      "text": "观测期回归：收集门在后续真实任务上的消费数据（声明命中/回放锚形态/误伤率），回归判据=selftest 27 断言持续全绿+判例夹具 paper rc=1/wired rc=0 不回归+133 六分条判据命令定期重跑；发现误伤或绕门新形态→回炉 Rule 133 条款/门（两段式阶段2，Rule 119）",
+      "verify": "selftest 27/27 与夹具双向 rc 定期回归抽测；任何 FAIL 触发回炉",
+      "s_units": [],
+      "status": "pending",
+      "tags": [],
+      "evidence": ""
+    }
+  ],
+  "vcs": [],
+  "phases": [],
+  "findings": [],
+  "audits": [],
+  "delegations": [],
+  "tags": [],
+  "template_checks": [
+    {
+      "id": "S0",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "开工前回顾用户原话",
+      "checked": false,
+      "note": "逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B6",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "设计通道实际激活（SP/OS/plan-mode）",
+      "checked": false,
+      "note": "必须实际走任一已登记设计通道并记录激活标记 + 非空 artifact：[sp-activate:<brainstorming|writing-plans>] / [os-activate:<openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] / [plan-mode] 或 [plan-mode:<步骤>]（含 approved/ExitPlanMode）/ [plan-activate:plan-mode]；唯一事实源=scripts/lib/design_channels.py；仅探测/N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B8",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "worktree核验或EXEMPT声明",
+      "checked": false,
+      "note": "实现类需worktree；明确豁免写EXEMPT",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B9",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Git基线快照（首次写入前）",
+      "checked": false,
+      "note": "B9证据读.git-baseline.json",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B12",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "SP/OS 技能承接收据（技能->产物）",
+      "checked": false,
+      "note": "必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B13",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Spec路由命中终判",
+      "checked": false,
+      "note": "命中路由须有route-receipts.jsonl末行",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B14",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "根因/风险线索包或N/A",
+      "checked": false,
+      "note": "修复类PASS+后续任务；非修复类N/A+理由",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B19",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "规范基线扫描",
+      "checked": false,
+      "note": "spec-scan/.spec-baseline侧车",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "A1",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "分析/调研/提案委派登记或N/A",
+      "checked": false,
+      "note": "须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "R1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "开工前回顾本Phase服务哪条原话",
+      "checked": false,
+      "note": "重读user-session-log最新条目；偏离先纠正再开工",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "修改后验证留痕",
+      "checked": false,
+      "note": "无改动写[recheck:N/A]",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B10",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git修改后备份（S-unit/Phase）",
+      "checked": false,
+      "note": "侧车有checkpoint",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B11",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git差异分析与处置（unresolved=0）",
+      "checked": false,
+      "note": "last_diff.unresolved=0",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B3",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "终验VC全部通过",
+      "checked": false,
+      "note": "全部VC pass",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B4",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "收尾回读对账",
+      "checked": false,
+      "note": "全量回读专档#1→最新",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B7",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "对齐核查",
+      "checked": false,
+      "note": "复用ALIGN-ANCHOR门",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B17",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "口径对齐",
+      "checked": false,
+      "note": "[align-final:PASS]",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B18",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "垃圾清理（仅Skill说明MD旁注）",
+      "checked": false,
+      "note": "[cleanup-final:PASS];代码注释不清理",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B5",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "Todo/索引终态",
+      "checked": false,
+      "note": "INDEX列出本计划",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B16",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "合并回主分支+回归核验",
+      "checked": false,
+      "note": "merge --no-ff+worktree清理+回归不增FAIL",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B19F",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "规范基线终验",
+      "checked": false,
+      "note": ".spec-final.json PASS",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    }
+  ],
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206-rc"
+}
