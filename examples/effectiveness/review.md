@@ -1,8 +1,8 @@
 # 起效门（Rule 133）：产出实物与审查清单
 
 > 产物性质：**S5 实施实物**（先有可审查样例，再落条款/接线）；判据源=`skills/task-planner/references/critical-rules-part05.md` Rule 133，设计=`plans/task-effectiveness-gate-20261206/design/design-comparison.md` §0 样例 C / §4。
-> 证据采集：2026-12-06，worktree `wt/task-effectiveness-gate-20261206`（基点 master；本目录只写本 worktree）。
-> 以下 `$WT` = `/mnt/data/dev/task-planner-skill/tmp/worktrees/task-effectiveness-gate-20261206`，`$P` = 主仓活跃计划 `/mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206`（只读引用，禁写）。门/脚本命令均在 `$WT` 内执行；判例侧文件只读。
+> 证据采集：2026-12-06，worktree `wt/task-effectiveness-gate-20261206`（基点 master；已并入 master 并清理 worktree，本节路径为合并后主仓口径）。
+> 以下 `$WT` = 主仓 `/mnt/data/dev/task-planner-skill`（合并后实物面；原 worktree 路径为历史注释），`$P` = 主仓活跃计划 `/mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206`（只读引用，禁写）。门/脚本命令均在主仓 `skills/task-planner/scripts/` 执行；判例侧文件只读。
 > 纪律：样例只作判别载体，机制零内容域写死（AGENTS.md §2.6）；机制改动不得特化为「StoryLab / basic-logic-gate」单案例补丁。
 
 ## 1. 实物清单（可直接打开看）
@@ -80,7 +80,7 @@ rc=0
 
 - **C4 的长行被门本体按 `${_text:0:110}` 截断**，上表/上块保留截断实况，属门输出设计非采集缺失；判据是 `133.3 <类名>` 前缀与 rc，不依赖完整文本。
 - **本计划是活体 FAIL 形态**：`findings.md:9` 虽含 `[effectiveness:replay]` / `[effectiveness:N/A]` 字面，但一是无 `path:line` 可解析锚、二是散文引用不在行首，故 E1 FAIL 且不获豁免。补齐时点证据须落**行首** `[effectiveness:replay] <消费面 path:line>; 判例形态 FAIL / 合规形态 PASS; <命令>`，与 `.research-budget-side/<sid>.exempt`（理由≥10字）双锚互补。
-- **`--only` 现状**：门 Usage 写「另一子检查的 FAIL 不影响 rc」，但实跑（T12–T15 判别夹具）显示 rc 仍汇总另一子检查 FAIL。selftest 按可实现语义断言「输出选择性 + 被选子检查 verdict」，此 S4 门与文档不一致已在 S5 回执登记，不静默吞错。
+- **`--only` 现状**：已修复（2026-12-06 S6 修）——门 rc 现只由 --only 所指定子检查决定，与 Usage「另一子检查的 FAIL 不影响 rc」契约一致；T12–T15 判别夹具实测 rc 隔离（原 S4 缺陷已在 selftest 头注与门 ：419 段留修注）。
 - **`selftest-registry.sh` 存量漂移**：T02 报 `selftest-format-contract.sh` / `selftest-gitbaseline-ledger.sh` 未登记（S1/S2 遗留，非本任务范围）；本任务新增行已登记，T03/T04/T05 PASS。`--only effectiveness` 发现与全绿不受该存量漂移影响。
 - **部署位形态未在本目录实测**：本目录只做源码侧审查；薄壳/全量部署位抽跑属实现期后续项（设计 §6③），禁据本文件声称部署位已验证。
 

@@ -5,9 +5,9 @@
 #       legacy 不追溯、warn/off 档位、--only E1/E2 选择性与 check-complete 接线静态锚。
 # Why:  2026-12-06 判例 sess_3f28ea3b 的 VC 全 pass + 30× 未授权 FAILOPEN 掩盖完成时点零消费；
 #       门若被削弱为「指针/文档齐全即 PASS」会重演虚假完成，故以判别性回放（正反夹具）守护。
-# 已知边界（实测，非静默吞错）：当前 check-effectiveness.sh 的 --only 只过滤输出，rc 仍汇总
-#       另一子检查的 FAIL（与其 Usage 行所述「另一子检查 FAIL 不影响 rc」不一致）；本守护按
-#       可实现语义断言「输出选择性 + 被选子检查 verdict」，并在 S5 回执中登记该 S4 门缺陷。
+# 已知边界（实测，非静默吞错）→ [2026-12-06 S6 修] --only rc 语义已修复：check-effectiveness.sh
+#       rc 现只由 --only 所指定子检查决定（与 Usage 契约一致）；本守护 T12-T15 断言随之升级=
+#       输出选择性 + 被选子检查 verdict + rc 隔离；原 S4 缺陷（rc 汇总连坐）已消除并留本注记。
 # Usage: bash skills/task-planner/scripts/selftest-effectiveness.sh
 # Exit: 0=全 PASS；1=有 FAIL
 # 依赖: bash + python3 + mktemp + jq（门本体依赖）
@@ -124,9 +124,9 @@ run "T10 off 档整门 SKIP rc=0" 0 'SKIP TASK_PLANNER_EFFECTIVENESS_ENFORCE=off
 run "T11 --warn 覆盖 env=enforce rc=0" 0 'WARN 档：FAIL 未阻断' env TASK_PLANNER_EFFECTIVENESS_ENFORCE=enforce bash "$GATE" "$TMPD/paper" --warn
 
 # ═══ T12-T15 --only E1/E2 输出选择性与被选子检查 verdict ═══
-# 说明: 见头部「已知边界」——当前门 --only 仅过滤输出，rc 仍汇总另一子检查；故用
-#       only_e1（E1 FAIL / E2 PASS）与 only_e2（E1 PASS / E2 FAIL）分别验被选子检查 verdict，
-#       用 wired（双 PASS）验 PASS 分支输出仅含被选子检查。
+# 说明: 见头部注记——门 --only rc 已修复为只看所指定子检查（S6 修）；T12/T13 用
+#       only_e1（E1 FAIL / E2 PASS）与 only_e2（E1 PASS / E2 FAIL）分别验被选子检查 verdict
+#       与 rc 隔离，用 wired（双 PASS）验 PASS 分支输出仅含被选子检查。
 run_absent "T12 --only E2 只输出 E2：PASS 分支 rc=0" 0 'PASS: E1' 'PASS: E2=PASS' bash "$GATE" "$TMPD/wired" --only E2
 run_absent "T13 --only E1 只输出 E1：PASS 分支 rc=0" 0 'PASS: E2' 'PASS: E1=PASS' bash "$GATE" "$TMPD/wired" --only E1
 run_absent "T14 --only E1 命中 E1 FAIL、不输出 E2 rc=1" 1 'PASS E2:' 'FAIL E1:' bash "$GATE" "$TMPD/only_e1" --only E1

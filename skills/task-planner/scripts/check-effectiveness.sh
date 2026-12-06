@@ -281,7 +281,7 @@ if [ "$NA_CLAIM" -eq 1 ] || [ "$EXEMPT_CLAIM" -eq 1 ]; then
 fi
 
 # mini/l0 无声明 SKIP；含机制交付声明不 SKIP（防降档绕过）。
-if [[ "$TIER" =~ ^(mini|l0|l0-lite)$ ]]; then
+if [[ "$TIER" =~ ^(mini|l0-lite)$ ]]; then
   if [ "$DECL" -eq 0 ]; then
     skip_gate TIER "plan_tier=$TIER 且未命中生效声明词表（含声明不 SKIP，防降档绕过）"
   fi
