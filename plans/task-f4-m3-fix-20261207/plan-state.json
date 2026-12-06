@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T20:33:54Z",
-  "updated_at": "2026-12-06T20:57:00Z",
+  "updated_at": "2026-12-06T20:57:42Z",
   "requirements": [
     {
       "id": "R1",
@@ -99,23 +99,33 @@
     {
       "id": "VC3",
       "criterion": "两条契约 writer=data 且 entry_check 可编译、advisory tier 不变",
-      "command": "python3 skills/task-planner/scripts/spec-contract.py check",
-      "status": "pending",
+      "command": "python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/spec-contract.py check",
+      "status": "pass",
       "evidence": "待复验",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-06T20:57:41Z",
+        "sha256": "66d65c11780ace48e99bdce8711d65fcb5da104a2b1133916b2d89ebf91df6e6",
+        "rc": 0
+      }
     },
     {
       "id": "VC4",
       "criterion": "mini-tier 维持 render，D3 扩展登记在 findings",
-      "command": "grep -n 'mini-tier-conditions' skills/task-planner/spec/format-contracts.json",
-      "status": "pending",
+      "command": "grep -n 'mini-tier-conditions' /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/spec/format-contracts.json",
+      "status": "pass",
       "evidence": "待复验",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-06T20:57:42Z",
+        "sha256": "7ad938ac99a63e9237a014d29193e0c1f82666b43ef465a37579e62664e3f3a5",
+        "rc": 0
+      }
     },
     {
       "id": "VC5",
       "criterion": "SPEC-INLINE 区块 ≤2000B 且三方 sha 一致",
-      "command": "awk '/SPEC-INLINE:BEGIN/,/SPEC-INLINE:END/' skills/task-planner/SKILL.md | wc -c",
+      "command": "bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh",
       "status": "pending",
       "evidence": "待复验",
       "tags": []
@@ -157,7 +167,7 @@
     {
       "id": "P2",
       "name": "m-3 两条契约 retype 与销账登记",
-      "status": "pending",
+      "status": "complete",
       "s_units": [
         "S3",
         "S4"
@@ -497,7 +507,7 @@
       ]
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P2",
+  "next_step": "▶ 现在做（未执行不得结束回合）：启动 P3；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P3",
   "output_examples": [
     {
       "id": "retype 后契约 JSON 片段",

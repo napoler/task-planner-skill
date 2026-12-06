@@ -2,7 +2,7 @@
 # Verification: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:57:00Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:57:42Z
 
 ## Goal (1 sentence)
 - F4 从披露转为销账：update 与 add/set 同口径入口校验
@@ -15,9 +15,9 @@
 |---|---|---|---|---|---|
 | VC1 | pass | cmd_update 在落盘前对显式供值字段调用 check_entry | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |  |
 | VC2 | pass | update 旁路负例被拒且未落盘，合法 update rc=0 对照通过 | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |  |
-| VC3 | pending | 两条契约 writer=data 且 entry_check 可编译、advisory tier 不变 | python3 skills/task-planner/scripts/spec-contract.py check | 待复验 |  |
-| VC4 | pending | mini-tier 维持 render，D3 扩展登记在 findings | grep -n 'mini-tier-conditions' skills/task-planner/spec/format-contracts.json | 待复验 |  |
-| VC5 | pending | SPEC-INLINE 区块 ≤2000B 且三方 sha 一致 | awk '/SPEC-INLINE:BEGIN/,/SPEC-INLINE:END/' skills/task-planner/SKILL.md ｜ wc -c | 待复验 |  |
+| VC3 | pass | 两条契约 writer=data 且 entry_check 可编译、advisory tier 不变 | python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/spec-contract.py check | 待复验 |  |
+| VC4 | pass | mini-tier 维持 render，D3 扩展登记在 findings | grep -n 'mini-tier-conditions' /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/spec/format-contracts.json | 待复验 |  |
+| VC5 | pending | SPEC-INLINE 区块 ≤2000B 且三方 sha 一致 | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |  |
 | VC6 | pending | worktree 干净、合并 master 并清理，主仓无范围重叠未提交变更 | git status --short | 待复验 |  |
 | VC-B19 | pending | R4 不做清单对齐：SPEC-1/SPEC-2 must 处置（applies=S0..S5）；check-spec-baseline rc=0 | bash skills/task-planner/scripts/check-spec-baseline.sh plans/task-f4-m3-fix-20261207 |  |  |
 

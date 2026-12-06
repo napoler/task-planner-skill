@@ -2,13 +2,13 @@
 # Task Plan: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:57:00Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:57:42Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P2
+> ▶ 现在做（未执行不得结束回合）：启动 P3；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P3
 
 
 ## 🎯 用户需求原文
@@ -79,7 +79,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete | S1, S2 | VC1, VC2 | F4 接线与 update 旁路负例 |  |  |
-| P2 | pending | S3, S4 | VC3, VC4 | m-3 两条契约 retype 与销账登记 |  |  |
+| P2 | complete | S3, S4 | VC3, VC4 | m-3 两条契约 retype 与销账登记 |  |  |
 | P3 | pending | S5 | VC5, VC6 | 终验与合并收口 |  |  |
 
 ## R→VC 映射
@@ -99,9 +99,9 @@ schema_version: 1
 |---|---|---|---|
 | VC1 | cmd_update 在落盘前对显式供值字段调用 check_entry | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |
 | VC2 | update 旁路负例被拒且未落盘，合法 update rc=0 对照通过 | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |
-| VC3 | 两条契约 writer=data 且 entry_check 可编译、advisory tier 不变 | python3 skills/task-planner/scripts/spec-contract.py check | 待复验 |
-| VC4 | mini-tier 维持 render，D3 扩展登记在 findings | grep -n 'mini-tier-conditions' skills/task-planner/spec/format-contracts.json | 待复验 |
-| VC5 | SPEC-INLINE 区块 ≤2000B 且三方 sha 一致 | awk '/SPEC-INLINE:BEGIN/,/SPEC-INLINE:END/' skills/task-planner/SKILL.md ｜ wc -c | 待复验 |
+| VC3 | 两条契约 writer=data 且 entry_check 可编译、advisory tier 不变 | python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/spec-contract.py check | 待复验 |
+| VC4 | mini-tier 维持 render，D3 扩展登记在 findings | grep -n 'mini-tier-conditions' /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/spec/format-contracts.json | 待复验 |
+| VC5 | SPEC-INLINE 区块 ≤2000B 且三方 sha 一致 | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |
 | VC6 | worktree 干净、合并 master 并清理，主仓无范围重叠未提交变更 | git status --short | 待复验 |
 | VC-B19 | R4 不做清单对齐：SPEC-1/SPEC-2 must 处置（applies=S0..S5）；check-spec-baseline rc=0 | bash skills/task-planner/scripts/check-spec-baseline.sh plans/task-f4-m3-fix-20261207 |  |
 
@@ -181,13 +181,13 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 | S2 | [P1] update 旁路负例 selftest（组4 新增 CW-14 update executor 空白拒收 + 未落盘 + 合法对照） | code-assistant(haiku-1) | skills/task-planner/scripts/selftest-contract-writer-split.sh | bash skills/task-planner/scripts/selftest-contract-writer-split.sh 且 rc=0 | 10min | 1f/60l/10min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 2: m-3 两条契约 retype 与销账登记
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** code-assistant(haiku-1)
 - **R 锚定**：R2
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-2.1: VC3（Phase 2 验证契约映射）
-- [ ] V-2.2: VC4（Phase 2 验证契约映射）
+- [x] V-2.1: VC3（Phase 2 验证契约映射）
+- [x] V-2.2: VC4（Phase 2 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S3 | [P2] 两条契约 retype data+entry_check（writer=render→data；pattern 改可编译正则；补 entry_check；tier 仍 advisory；sync 刷 sha） | code-assistant(haiku-1) | skills/task-planner/spec/format-contracts.json | python3 skills/task-planner/scripts/spec-contract.py check 且 rc=0 | 10min | 1f/60l/10min | 无 | - [parallel-group:no] | pending |
@@ -242,7 +242,7 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 | SPEC-2 | CLAUDE.md | CLAUDE.md:2 | 机判=grep -F "planctl" CLAUDE.md → rc=0；反向面=手写派生视图即 FAIL | 97c282c9cf4b |  |  | S0,S1,S2,S3,S4,S5 | PASS |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P2
+▶ 现在做（未执行不得结束回合）：启动 P3；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

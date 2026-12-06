@@ -2,13 +2,13 @@
 # Progress: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:57:00Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:57:42Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
-| P2 | pending |  |
+| P2 | complete |  |
 | P3 | pending |  |
 
 ## Goals（证据锚）
@@ -40,7 +40,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: m-3 两条契约 retype 与销账登记
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **R 锚定**：R2
 - Actions taken:
