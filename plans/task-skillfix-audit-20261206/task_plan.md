@@ -8,7 +8,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: followup-of:task-skillfix-audit-20261206
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206 --id P2
+> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206
 
 
 ## 🎯 用户需求原文
@@ -206,7 +206,7 @@ audit-diagnosis.md 结构：A 机械面表（标准/级/对象/现象/引用面�
 Phase 2
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206 --id P2
+▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
