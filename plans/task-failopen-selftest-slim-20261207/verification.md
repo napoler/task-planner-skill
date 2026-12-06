@@ -2,7 +2,7 @@
 # Verification: task-failopen-selftest-slim-20261207
 
 - task_id: `task-failopen-selftest-slim-20261207`
-- 时间: created_at=2026-12-06T19:03:52Z / updated_at=2026-12-06T19:36:15Z
+- 时间: created_at=2026-12-06T19:03:52Z / updated_at=2026-12-06T19:40:16Z
 
 ## Goal (1 sentence)
 - 豁免记账幂等化+受影响面子集选择交付合并部署

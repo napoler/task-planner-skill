@@ -2,7 +2,7 @@
 # Findings: task-failopen-selftest-slim-20261207
 
 - task_id: `task-failopen-selftest-slim-20261207`
-- 时间: created_at=2026-12-06T19:03:52Z / updated_at=2026-12-06T19:36:15Z
+- 时间: created_at=2026-12-06T19:03:52Z / updated_at=2026-12-06T19:40:16Z
 
 ## Requirements
 - FAILOPEN 豁免记账 254 条全部为 delivery-summary.md 缺失成对重复（取证 sess_8904），每跑一次 check-complete 重复记一对=记账噪声+门判定与事实脱节不可见；需同因去重+存量计数升级提示
@@ -35,7 +35,7 @@
 ## Technical Decisions
 | Decision | Rationale |
 |---|---|
-| [CR-r2 W-2 显式裁决] 接受现状：≥3 升级线仅历史存量（旧重复记账）触发——有意设计语义。去重生效后新账本首条照记（首因审计）+后续去重提示，计数封顶即「存量噪声可见化」而非「新噪声计数」；若未来需要新噪声计数，走 waiver 域独立任务 | CR-r2 放行条件登记；锚=plans/task-failopen-selftest-slim-20261207/subagent-state/cr-critic-report-r2.md 残留项段 |
+| [CR-r2 W-2 显式裁决] 接受现状：≥3 升级线仅历史存量（旧重复记账）触发——有意设计语义。去重生效后新账本首条照记（首因审计）+后续去重提示，计数封顶即「存量噪声可见化」而非「新噪声计数」；若未来需要新噪声计数，走 waiver 域独立任务 | CR-r2 放行条件登记；W-2=升级线仅历史存量触发属有意语义（新账本首条照记+去重封顶）；锚=plans/task-failopen-selftest-slim-20261207/subagent-state/cr-critic-report-r2.md:1（残留项段） |
 
 ## Issues Encountered
 | Issue | Resolution |
