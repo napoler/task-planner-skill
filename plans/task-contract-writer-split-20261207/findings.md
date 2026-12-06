@@ -1,0 +1,57 @@
+<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->
+# Findings: task-contract-writer-split-20261207
+
+- task_id: `task-contract-writer-split-20261207`
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:23:13Z
+
+## Requirements
+- 19 条格式契约按写入主体分型（writer=render/data/agent-text 落 spec/format-contracts.json），render 型格式模型零手写，加载区块不再以 md 行级正反例教学
+- data 型契约经 entry_check 在 planctl add/set 入口校验，拒收即报错内嵌 good 示例（格式学习下沉到报错点，替代加载期整表教学），通道通用不特判契约 id
+- SPEC-INLINE 加载区块瘦身至 2000 字节以内：render 型契约不出行级正反例（聚合为一条 CLI 产出禁令+供值速查），agent-text 型契约保留正反例并可指针化到消费时机
+- 防回归 selftest 三断言：writer 字段必填校验生效、SPEC-INLINE 无 render 型 md 行正反例、SU1 入口拒收且报错含 good 示例
+- 全链对齐交付：spec-contract sync 两处嵌入段（源仓 SKILL.md+lib/install-stub.sh）一致，部署位经 install.sh 同步，verify.sh 0 fail，相关 selftest 全绿
+
+## Findings
+| id | text | source | tags |
+|---|---|---|---|
+| F1 | [rootcause-followup:N/A] 非两段式表修任务：用户直接立项根治，机制改造即最终形态；rootcause 已定位（契约无写入主体分型+planctl 入口校验缺位，格式强制全靠事后门），诊断证据=D1 rationale 实测记录 | /mnt/data/dev/task-planner-skill/skills/task-planner/spec/format-contracts.json:1 |  |
+| F-SPEC-SCAN | [spec-scan] n=30 must=2 ref=28 at=2026-12-06T18:07:56Z | spec-scan |  |
+| F2 | [sp-os-receipt] brainstorming -> /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/design-solution-card.md（方案对比卡已定稿：A 全机制获用户 2026-12-07 拍板，B 最小步/C 暂不改否决） |  |  |
+| F3 | [drift-check] 派发登记（Rule 15/61 节拍）：drift-checker 只读三态判定，checkpoint=subagent-state/drift-check-20261207.md（在途）；留痕三件套=本条+progress 行+checkpoint 文件 | /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/task_plan.md:76 |  |
+
+## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
+| 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
+|---|---|---|---|
+| （本任务暂无知识对齐记录） |  |  |  |
+
+## Research Findings
+-  — /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/spec-contract.py:10
+-  — /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/spec-contract.py:10
+- [rootcause-followup:N/A] 非两段式表修任务：用户直接立项根治，机制改造即最终形态；rootcause 已定位（契约无写入主体分型+planctl 入口校验缺位，格式强制全靠事后门），诊断证据=D1 rationale 实测记录 — /mnt/data/dev/task-planner-skill/skills/task-planner/spec/format-contracts.json:1
+- [spec-scan] n=30 must=2 ref=28 at=2026-12-06T18:07:56Z — spec-scan
+- [sp-os-receipt] brainstorming -> /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/design-solution-card.md（方案对比卡已定稿：A 全机制获用户 2026-12-07 拍板，B 最小步/C 暂不改否决）
+- [drift-check] 派发登记（Rule 15/61 节拍）：drift-checker 只读三态判定，checkpoint=subagent-state/drift-check-20261207.md（在途）；留痕三件套=本条+progress 行+checkpoint 文件 — /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/task_plan.md:76
+
+## Technical Decisions
+| Decision | Rationale |
+|---|---|
+| 采纳全机制方案：writer 三型分型+entry_check 入口校验下沉+SPEC-INLINE 分流瘦身+防回归 selftest，演进 2026-12-05「契约 JSON 化+加载初期内联」裁决为分型分流形态 | 用户 2026-12-07 本轮 AskUserQuestion 拍板「全机制立项（Recommended）」（原话见 user-session-log #2）；根因证据锚=skills/task-planner/scripts/spec-contract.py:10（Why 注记：12-05 判例驱动，修法选择了让模型看见格式而非让 CLI 入口拦截格式）；诊断实测=19 条契约 enforced_by 全为事后门、planctl 入口 S[0-9] 零命中 |
+| [template-select] general 兜底：本任务为 skill 内聚机制改造（契约分型/入口校验/渲染分流），项目级 .zcode/plan-templates 内容管线变体族（writing/storyboard/research 等）无适配场景；plans/ 类型分布近三月 skill 机制类任务均 general 兜底（task-slow-exec-fix/task-skillfix-audit/task-solution-card-gate） | 豁免依据=skills/task-planner/scripts/check-tier-consistency.sh:167（门只认 PLAN_FILE 内 [template-select] 行，decisions 渲染进 task_plan.md）；general 兜底属既有判例链；锚=skills/task-planner/scripts/check-tier-consistency.sh:167 |
+
+## Issues Encountered
+| Issue | Resolution |
+|---|---|
+| （本任务暂无问题记录） |  |
+
+## Resources
+- /mnt/data/dev/task-planner-skill/skills/task-planner/spec/format-contracts.json:1
+- /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/spec-contract.py:10
+- /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py:896
+- /mnt/data/dev/task-planner-skill/skills/task-planner/companion/agents/plan-writer.md:152
+
+## Visual/Browser Findings
+- （本任务暂无多模态发现——未产生截图/PDF/网页证据）
+
+---
+## 本任务 tag 倒排引用
+- （本任务暂无tag 引用）
