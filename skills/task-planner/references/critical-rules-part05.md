@@ -265,7 +265,7 @@
 - 132.3 **跨层歧义门**：候选跨「约束/真源层 vs 产物/实现层」且方向互斥、最优层候选涉用户裁决域（真源/设定/规范/保护区）时，必须呈报用户拍板并在 verdict 落 uslog 裁决锚（uslog:#N）后执行；用户已在原话给出方向裁决的，按裁决执行并在 verdict 标注裁决锚。禁自主选层。
 - 132.4 **自我约束降级禁令**：目标卡「不做清单」或执行体自加的约束（如「不改 canon」「不改规范」）非用户一手裁决时，不得作为静默放弃某层面候选的理由——该层面候选仍必须入卡并标注「授权=需用户」。自我约束导致唯一候选=重写式大改动面方案而排除小改动面候选=本条违规（判例锚：sess_94d61a7d v5 全稿回炉 vs 初期物资一处修改）。
 - 132.5 **流程机械不替代方案质量**：纠正协议机械步骤（偏差报告/版本 bump/旧产物作废头标/实测清单）照常执行，但不得视为方案对比的替代物；先走 132.1-132.4 定方案，再走流程机械。
-- 132.6 **机器门**：`bash skills/task-planner/scripts/check-solution-card.sh <plan-dir>`——扫描 findings 中 `[correct:*]` 纠正/缺陷事件登记；存在事件时每个 id 必须有配套 `[solution-card:<id>]` 卡片：有效候选≥2（编号互异+全字段齐备）、层面≥2、改动面度量在（黑名单词子串拒绝）、verdict 行在且点名最小改动面×根因消除候选（选非最小须 uslog:#N 锚）；跨层（约束族×产物族）候选的 verdict 必须含 uslog:#N 裁决锚。违反=exit 1（FAIL）；findings 缺失=exit 2，接线按 fail-closed 处置。接线 check-complete 主门（SOLUTION-CARD）+ config/gate-schedule.tsv 声明；selftest-solution-card.sh 正负控制守护（T1-T15 含判例回放与 CR R1 全部探针负例）。
+- 132.6 **机器门**：`bash skills/task-planner/scripts/check-solution-card.sh <plan-dir>`——扫描 findings 中 `[correct:*]` 纠正/缺陷事件登记；存在事件时每个 id 必须有配套 `[solution-card:<id>]` 卡片：有效候选≥2（编号互异+改动面/根因/终态三字段齐备；授权=字段的机器面与全字段名目随 132.4 下一轮补齐——CR R2 复核边界）、层面≥2、改动面度量在（黑名单词子串拒绝）、verdict 行在且点名最小改动面×根因消除候选（选非最小须 uslog:#N 锚）；跨层（约束族×产物族）候选的 verdict 必须含 uslog:#N 裁决锚。违反=exit 1（FAIL）；findings 缺失=exit 2，接线按 fail-closed 处置。接线 check-complete 主门（SOLUTION-CARD）+ config/gate-schedule.tsv 声明；selftest-solution-card.sh 正负控制守护（T1-T15 含判例回放与 CR R1 全部探针负例）。
 - 132.7 **通用性**：层面分类与改动面度量按项目自声明（数据驱动），本条不绑定任何内容域；sess_94d61a7d 判例仅作判别性验证载体（selftest fixture），禁把案例细节写进机制。
 
 #### Rule 133 起效证明门（Effectiveness Gate，P0, 2026-12-06 task-effectiveness-gate-20261206；治理目标：根治「交付文档/指针齐全、VC 全 pass 即称完成，但真实执行链零消费、零起效」的虚假实现）
