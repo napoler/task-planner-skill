@@ -7,7 +7,8 @@
 #       且无持久留痕（track-c-brief:18-20），事后无法回答「谁在何时授权了哪次放行」。
 #       本文件是 C-1 对外契约，字段名与 summary 文案不得改；轨道 A 按同一契约调用。
 # 契约: 永不阻断调用方——参数缺失、目录不存在/不可写、jq 缺失、JSON 解析失败一律 rc=0，
-#       并在 stderr 打 WARN；同 gate+kind+via 重复出现仍逐次追加（保留次数信息）。
+#       并在 stderr 打 WARN；同 gate+kind+via 重复出现按在案去重（首因保留，≥3 条附升级提示），
+#       rc 与放行语义零变化。
 # 依赖: bash + jq（可选；jq 缺失时 authorized=false；summary 走纯 bash 文本回退），
 #       不依赖 Python/Node（AGENTS.md §5 脚本规范）。
 set -euo pipefail
@@ -145,6 +146,27 @@ waiver_record() {
   if [ -e "$log" ] && [ ! -w "$log" ]; then
     waiver_log_warn "账本文件不可写，放弃留痕：$log"
     return 0
+  fi
+
+  # [2026-12-07 task-failopen-selftest-slim-20261207 修复4] 同因豁免去重+存量计数升级提示
+  # What: 同 plan 内同 gate+kind+via 三元组已有记录 → 不重复追加（记账幂等化）；在案 ≥3 条
+  #       → 额外输出「门判定与事实脱节」升级指引（不阻断原流程，rc 与放行语义零变化）。
+  # Why:  取证 sess_8904 判例：254 条 FAILOPEN 全部为「delivery-summary.md 缺失」成对重复
+  #       (每跑一次 check-complete 记一对)，单任务 8-44 条纯记账噪声——重复记账不改判定
+  #       只涨日志，且把「可选交付物被门当必填」的脱节信号淹没在重复里。去重消除噪声；
+  #       存量计数提示让脱节浮出水面（产出交付物，或在门判定/计划中声明可选）。
+  # 边界:  历史存量（≥3 条同因）首次再触发即见升级提示；新账本首条照记（保留首因审计）。
+  local _dup=0 _pat
+  if [ -f "$log" ]; then
+    _pat="\"gate\":$(_waiver_json_quote "$gate"),\"kind\":$(_waiver_json_quote "$kind"),\"via\":$(_waiver_json_quote "$via")"
+    _dup=$(grep -cF -- "$_pat" "$log" 2>/dev/null) || _dup=0
+    if [ "${_dup:-0}" -ge 1 ]; then
+      waiver_log_warn "既有同因豁免在案（gate=$gate via=${via:0:48}…，在案 $_dup 条，去重不重复记账）"
+      if [ "${_dup:-0}" -ge 3 ]; then
+        waiver_log_warn "同因豁免在案已达 ${_dup} 条（≥3 升级线）——门判定与事实脱节信号：要么产出该交付物，要么在门判定/计划中声明其为可选；请人工裁决，本门不再重复记账"
+      fi
+      return 0
+    fi
   fi
 
   local at sid authorized base task_id line

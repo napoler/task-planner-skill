@@ -27,6 +27,8 @@
 #   run-selftests.sh --fresh        # 忽略缓存，全量重跑（新基线/发布前用）
 #   run-selftests.sh --only PAT     # 仅跑脚本名匹配 PAT 的子集（如 --only dispatch；"--only PAT" 与 "--only=PAT" 均可）
 #   run-selftests.sh --status       # 只读：打印指纹与缓存目录，立即退出（不执行任何脚本）
+#   run-selftests.sh --affected [--base REF]  # 按受影响域选子集（fast 集兜底）
+# 合并/发布前仍以 --fresh 全量为完成判据（子集=开发内环）
 #
 # 环境变量：
 #   TASK_PLANNER_SELFTEST_CACHE_DIR   # 自定义缓存根目录（默认 ~/.cache/task-planner-selftest）
@@ -38,7 +40,7 @@ SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 REPO_ROOT="$(cd "$SKILL_ROOT/../.." && pwd)"
 
 CACHE_DIR="${TASK_PLANNER_SELFTEST_CACHE_DIR:-${HOME}/.cache/task-planner-selftest}"
-FRESH=0; ONLY=""; STATUS=0
+FRESH=0; ONLY=""; STATUS=0; AFFECTED=0; BASE_REF="master"
 # 参数解析（2026-10-11 缺陷修正）：while+shift 循环，--only PAT 分离写法与 --only=PAT 相等写法均支持；
 # 原 for+PREV 方案中 "--only PAT" 分离写法会在下一轮 case 把 PAT 落入 * 分支误报 usage
 while [ $# -gt 0 ]; do
@@ -47,9 +49,66 @@ while [ $# -gt 0 ]; do
     --status)  STATUS=1; shift ;;
     --only)    ONLY="${2:-}"; shift 2 ;;
     --only=*)  ONLY="${1#--only=}"; shift ;;
-    *) echo "usage: $0 [--fresh] [--only PAT] [--status]" >&2; exit 2 ;;
+    --affected) AFFECTED=1; shift ;;
+    --base)     BASE_REF="${2:-master}"; shift 2 ;;
+    --base=*)   BASE_REF="${1#--base=}"; shift ;;
+    *) echo "usage: $0 [--fresh] [--only PAT] [--affected] [--base REF] [--status]" >&2; exit 2 ;;
   esac
 done
+
+# [2026-12-07 task-failopen-selftest-slim-20261207 修复5] --affected 受影响面子集选择
+# What: git diff（BASE...HEAD+未提交）文件列表 × 声明式域映射表 → selftest 子集；
+#       全不命中或 diff 为空 → fast 集（核心门 selftest）。--only 优先级高于 --affected。
+# Why:  全量 162 脚本每轮 6-15 分钟而两轮间源码常零变更或仅单域变更；按域选子集把日常回归
+#       降到分钟内。声明式映射为开放清单（可增补）；合并/发布前仍应跑 --fresh 全量兜底。
+# 边界:  映射未覆盖的域不猜（宁漏勿错）；git 不可用或非仓 → 无法算受影响面，退化 fast 集（合并/发布前须 --fresh 全量兜底）。
+# 位置:  置于 --status 早退之前，使 --affected --status 也能观察到实际选定的子集模式。
+if [ "$AFFECTED" -eq 1 ] && [ -z "$ONLY" ]; then
+  _aff_diff="$(git -C "$REPO_ROOT" diff "${BASE_REF}...HEAD" --name-only 2>/dev/null; git -C "$REPO_ROOT" diff HEAD --name-only 2>/dev/null; git -C "$REPO_ROOT" ls-files --others --exclude-standard 2>/dev/null)" || _aff_diff=""
+  _aff_files="$(printf '%s\n' "$_aff_diff" | grep -v '^$' | sort -u)"
+  if [ -z "$_aff_files" ]; then
+    echo "[affected] diff 为空（vs ${BASE_REF}）→ 跑 fast 集"
+    ONLY="worktree-required|worktree-gate|format-contract|waiver-log|hook-latency|todo-plan-integration"
+  else
+    _sel=""
+    # 声明式域映射表（开放清单：key=grep -E 域模式，value=空格分隔的 selftest 名单；按需增补）
+    # 说明: IFS='|' 只切两列，故域模式用单条 grep -E 表达式；一个域多个模式各占一行，名单列空格分隔。
+    while IFS='|' read -r _pat _tests; do
+      [ -n "$_pat" ] || continue
+      if printf '%s\n' "$_aff_files" | grep -Eq -- "$_pat"; then
+        _sel="$_sel $_tests"
+      fi
+    done <<'AFFECTED_MAP'
+spec-contract|selftest-format-contract
+format[-_]contract|selftest-format-contract
+selftest-format-contract|selftest-format-contract
+check-worktree|selftest-worktree-required selftest-worktree-gate
+worktree-gate|selftest-worktree-required selftest-worktree-gate
+smart-merge-back|selftest-worktree-required selftest-worktree-gate
+waiver-log|selftest-waiver-log
+run-selftests|selftest-registry selftest-assertion-guard selftest-todo-plan-integration
+selftest-registry|selftest-registry selftest-assertion-guard selftest-todo-plan-integration
+selftest-assertion-guard|selftest-registry selftest-assertion-guard selftest-todo-plan-integration
+hook|selftest-hook-latency selftest-hook-contract selftest-verify-hooks
+zcode-pretooluse|selftest-hook-latency selftest-hook-contract selftest-verify-hooks
+zcode-userpromptsubmit|selftest-hook-latency selftest-hook-contract selftest-verify-hooks
+planctl|selftest-plan-audit-gate selftest-vc-gate selftest-locked-decisions
+plan-state|selftest-plan-audit-gate selftest-vc-gate selftest-locked-decisions
+attest|selftest-plan-audit-gate selftest-vc-gate selftest-locked-decisions
+check-complete|selftest-gate-schedule selftest-gate-degraded selftest-softonly-gate selftest-waiver-log
+cc-main-gates|selftest-gate-schedule selftest-gate-degraded selftest-softonly-gate selftest-waiver-log
+cc-final-gates|selftest-gate-schedule selftest-gate-degraded selftest-softonly-gate selftest-waiver-log
+AFFECTED_MAP
+    _sel="$(printf '%s' "${_sel# }" | tr ' ' '\n' | sort -u | grep -v '^$' | paste -sd'|' -)"
+    if [ -n "$_sel" ]; then
+      echo "[affected] 命中域映射 → 子集模式: $_sel"
+      ONLY="$_sel"
+    else
+      echo "[affected] diff 非空但无域命中 → 跑 fast 集"
+      ONLY="worktree-required|worktree-gate|format-contract|waiver-log|hook-latency|todo-plan-integration"
+    fi
+  fi
+fi
 
 # ---- 全局指纹：所有 selftest 内容 + 技能源目录状态 ----
 fingerprint() {
@@ -154,7 +213,9 @@ for script in "$SCRIPT_DIR"/selftest-*.sh; do
   # [Task4 2026-11-27] guard 是需参数的元检查器，不是断言脚本：不纳入枚举计数，避免无参 rc2 污染基线
   [ "$(basename "$script")" = "selftest-assertion-guard.sh" ] && continue
   base="$(basename "$script" .sh)"
-  if [ -n "$ONLY" ] && ! printf '%s' "$base" | grep -q "$ONLY"; then continue; fi
+  # [2026-12-07 修复5 配套] 原 grep -q 按 BRE 把 '|' 当字面量，--affected 生成的 a|b|c 会选中空集；
+  # 改 -E 后 --only 的单名模式语义不变（tier-consistency 等既有调用不受影响）。
+  if [ -n "$ONLY" ] && ! printf '%s' "$base" | grep -qE -- "$ONLY"; then continue; fi
   TOTAL=$((TOTAL+1))
   cache_key="$(printf '%s' "$FP$base" | sha256sum | cut -d' ' -f1)"
   cache_file="$CACHE_DIR/$cache_key"
@@ -225,7 +286,7 @@ GUARD_FAIL_LIST=""
 for script in "$SCRIPT_DIR"/selftest-*.sh; do
   [ "$(basename "$script")" = "selftest-assertion-guard.sh" ] && continue
   base="$(basename "$script" .sh)"
-  if [ -n "$ONLY" ] && ! printf '%s' "$base" | grep -q "$ONLY"; then continue; fi
+  if [ -n "$ONLY" ] && ! printf '%s' "$base" | grep -qE -- "$ONLY"; then continue; fi
   out_file="$_RUN_DIR/$base.out"
   if [ ! -f "$out_file" ]; then
     echo "[ASSERTION-GUARD-FAIL] $base (no captured output)" >&2
