@@ -1,0 +1,2 @@
+channel	probe_cmd	expect	scope	require_env	notes
+authority-dir	ls /mnt/data/dev/task-planner-skill/authority/*.jsonl 2>/dev/null | wc -l	>=1 可读	global	-	Rule 80.12 权威母目录可用性
