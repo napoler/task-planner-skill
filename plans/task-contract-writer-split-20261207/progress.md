@@ -2,13 +2,13 @@
 # Progress: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:23:13Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:37:22Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | in_progress |  |
-| P2 | pending |  |
+| P1 | complete |  |
+| P2 | in_progress |  |
 | P3 | pending |  |
 
 ## Goals（证据锚）
@@ -24,7 +24,7 @@
 
 ## Phase 执行明细
 ### Phase 1: 契约分型与 schema 同源扩展
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-06T18:17:17Z
 - Actions taken:
   - 开工前回顾：重读目标卡 G1 与 D1 根因证据，核对 R/VC 映射与 writer 分型草案后开工 S1
@@ -41,10 +41,12 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: 入口校验下沉与分流渲染瘦身
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-06T18:24:18Z
 - Actions taken:
   - 开工前回顾：核对 S1 产出的 writer 字段表与 entry_check 声明后开工 S2/S3
+  - [recheck] S3 主进程独立复验：区块 1992B≤2000B；| S1 | 实施/SU1 零命中；禁手写禁令在位；check 4/4+瘦身面 PASS；sync 幂等（复跑 diff 逐字节同）；py_compile OK；render 分流/检查瘦身面/负例回放代码抽查在位
+  - [recheck] S2 主进程独立复验：add SU1 rc=1 单行报错与 OE-2 同构（含 s-unit-row+S1 示例）；S1 rc=0；findings rc=0 不变；set executor=- rc=1/duration=2h rc=1/granularity 超限 rc=0（只校形态）/合法值 rc=0；diff 审查=set+add 双接线注释合规、selftest-template-json 夹具迁移仅 id 字面
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

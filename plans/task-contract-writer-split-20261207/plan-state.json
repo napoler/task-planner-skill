@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T18:01:32Z",
-  "updated_at": "2026-12-06T18:23:13Z",
+  "updated_at": "2026-12-06T18:37:22Z",
   "requirements": [
     {
       "id": "R1",
@@ -84,7 +84,7 @@
       "id": "VC2",
       "criterion": "planctl add s_units 喂 id=SU1 退出非 0 且报错含「S1」good 示例与契约 id；喂 id=S1 合法入库 rc=0（entry_check 通用通道，非 id 特判硬码）",
       "command": "在 <worktree> 内建临时 plan-dir（planctl init）实喂 SU1 与 S1 两值对照：SU1 退出非 0 且 stderr 含 S1 与 s-unit-row，S1 退出 0",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -92,7 +92,7 @@
       "id": "VC3",
       "criterion": "sync 后源仓 SKILL.md SPEC-INLINE 区块 ≤2000 字节、不含 render 型契约行级正反例（grep -F 「| S1 | 实施」零命中）、含禁令行且 lib/install-stub.sh 嵌入段 sha 一致",
       "command": "cd <worktree> 后：awk 提取 SPEC-INLINE 区块 wc -c 断言 ≤2000；grep -cF 「| S1 | 实施」结果为 0；grep 禁令词「禁手写」命中；python3 skills/task-planner/scripts/spec-contract.py check --root skills/task-planner 退出 0",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -117,7 +117,7 @@
     {
       "id": "P1",
       "name": "契约分型与 schema 同源扩展",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S1"
       ],
@@ -130,7 +130,7 @@
     {
       "id": "P2",
       "name": "入口校验下沉与分流渲染瘦身",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S2",
         "S3"
@@ -140,7 +140,7 @@
         "VC3"
       ],
       "tags": [],
-      "started": ""
+      "started": "2026-12-06T18:24:18Z"
     },
     {
       "id": "P3",
@@ -181,6 +181,12 @@
       "id": "F3",
       "text": "[drift-check] 派发登记（Rule 15/61 节拍）：drift-checker 只读三态判定，checkpoint=subagent-state/drift-check-20261207.md（在途）；留痕三件套=本条+progress 行+checkpoint 文件",
       "source": "/mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/task_plan.md:76",
+      "tags": []
+    },
+    {
+      "id": "F4",
+      "text": "[entry-check-bypass:disclosed] planctl update（整对象分节更新）与顶层 set 未接 entry_check——R2 字面范围=add/set 分节写入口，update 通道存在绕过面；本轮按计划范围交付不擅自扩（R2 修 A 不做 A+B），登记为 followup 候选最小扩展单元，终验报告同面披露",
+      "source": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-contract-writer-split-20261207/skills/task-planner/scripts/planctl.py:910",
       "tags": []
     }
   ],
@@ -2181,7 +2187,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --id P1",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 P2/B11「Git差异分析与处置（unresolved=0）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh diff /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --repo /mnt/data/dev/task-planner-skill",
   "s_units": [
     {
       "id": "S1",
@@ -2385,6 +2391,18 @@
       "text": "[recheck] S1 主进程独立复验：diff=2 文件+34 行仅计划面；py_compile OK；jq has(writer)/枚举断言 OK；spec-contract check 4/4 rc=0；负例三通道（整拷 rc0/缺 writer rc3/非法枚举 rc3）全部真生效；检查点 1-general-coder.md 在位",
       "phase": "P1",
       "at": "2026-12-06T18:30:00Z"
+    },
+    {
+      "id": "A9",
+      "text": "[recheck] S3 主进程独立复验：区块 1992B≤2000B；| S1 | 实施/SU1 零命中；禁手写禁令在位；check 4/4+瘦身面 PASS；sync 幂等（复跑 diff 逐字节同）；py_compile OK；render 分流/检查瘦身面/负例回放代码抽查在位",
+      "phase": "P2",
+      "at": "2026-12-06T18:40:00Z"
+    },
+    {
+      "id": "A10",
+      "text": "[recheck] S2 主进程独立复验：add SU1 rc=1 单行报错与 OE-2 同构（含 s-unit-row+S1 示例）；S1 rc=0；findings rc=0 不变；set executor=- rc=1/duration=2h rc=1/granularity 超限 rc=0（只校形态）/合法值 rc=0；diff 审查=set+add 双接线注释合规、selftest-template-json 夹具迁移仅 id 字面",
+      "phase": "P2",
+      "at": "2026-12-06T18:50:00Z"
     }
   ],
   "fmea": [

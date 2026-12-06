@@ -2,7 +2,7 @@
 # Findings: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:23:13Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:37:22Z
 
 ## Requirements
 - 19 条格式契约按写入主体分型（writer=render/data/agent-text 落 spec/format-contracts.json），render 型格式模型零手写，加载区块不再以 md 行级正反例教学
@@ -18,6 +18,7 @@
 | F-SPEC-SCAN | [spec-scan] n=30 must=2 ref=28 at=2026-12-06T18:07:56Z | spec-scan |  |
 | F2 | [sp-os-receipt] brainstorming -> /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/design-solution-card.md（方案对比卡已定稿：A 全机制获用户 2026-12-07 拍板，B 最小步/C 暂不改否决） |  |  |
 | F3 | [drift-check] 派发登记（Rule 15/61 节拍）：drift-checker 只读三态判定，checkpoint=subagent-state/drift-check-20261207.md（在途）；留痕三件套=本条+progress 行+checkpoint 文件 | /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/task_plan.md:76 |  |
+| F4 | [entry-check-bypass:disclosed] planctl update（整对象分节更新）与顶层 set 未接 entry_check——R2 字面范围=add/set 分节写入口，update 通道存在绕过面；本轮按计划范围交付不擅自扩（R2 修 A 不做 A+B），登记为 followup 候选最小扩展单元，终验报告同面披露 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-contract-writer-split-20261207/skills/task-planner/scripts/planctl.py:910 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -31,6 +32,7 @@
 - [spec-scan] n=30 must=2 ref=28 at=2026-12-06T18:07:56Z — spec-scan
 - [sp-os-receipt] brainstorming -> /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/design-solution-card.md（方案对比卡已定稿：A 全机制获用户 2026-12-07 拍板，B 最小步/C 暂不改否决）
 - [drift-check] 派发登记（Rule 15/61 节拍）：drift-checker 只读三态判定，checkpoint=subagent-state/drift-check-20261207.md（在途）；留痕三件套=本条+progress 行+checkpoint 文件 — /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/task_plan.md:76
+- [entry-check-bypass:disclosed] planctl update（整对象分节更新）与顶层 set 未接 entry_check——R2 字面范围=add/set 分节写入口，update 通道存在绕过面；本轮按计划范围交付不擅自扩（R2 修 A 不做 A+B），登记为 followup 候选最小扩展单元，终验报告同面披露 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-contract-writer-split-20261207/skills/task-planner/scripts/planctl.py:910
 
 ## Technical Decisions
 | Decision | Rationale |

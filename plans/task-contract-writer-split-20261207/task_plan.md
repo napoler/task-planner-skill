@@ -2,7 +2,7 @@
 # Task Plan: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:23:13Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:37:22Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --id P1
+> ▶ 现在做（未执行不得结束回合）：补齐 P2/B11「Git差异分析与处置（unresolved=0）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh diff /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --repo /mnt/data/dev/task-planner-skill
 
 
 ## 🎯 用户需求原文
@@ -78,8 +78,8 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress | S1 | VC1 | 契约分型与 schema 同源扩展 | 2026-12-06T18:17:17Z |  |
-| P2 | pending | S2, S3 | VC2, VC3 | 入口校验下沉与分流渲染瘦身 |  |  |
+| P1 | complete | S1 | VC1 | 契约分型与 schema 同源扩展 | 2026-12-06T18:17:17Z |  |
+| P2 | in_progress | S2, S3 | VC2, VC3 | 入口校验下沉与分流渲染瘦身 | 2026-12-06T18:24:18Z |  |
 | P3 | pending | S4, S5 | VC4, VC5 | 防回归与部署对账收尾 |  |  |
 
 ## R→VC 映射
@@ -163,7 +163,7 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 契约分型与 schema 同源扩展
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-06T18:17:17Z
 - **Executor:** general-coder
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -173,12 +173,12 @@ schema_version: 1
 | S1 | [P1] 契约分型落库：19 条逐条核验消费链写 writer+entry_check 字段，load_contracts 校验扩展 | general-coder | skills/task-planner/spec/format-contracts.json,skills/task-planner/scripts/spec-contract.py | VC1 通过 | 15min | 2f/95l/15min | 无 | - | pending |
 
 ### Phase 2: 入口校验下沉与分流渲染瘦身
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-06T18:24:18Z
 - **Executor:** general-coder
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-2.1: VC2（Phase 2 验证契约映射）
-- [ ] V-2.2: VC3（Phase 2 验证契约映射）
+- [x] V-2.1: VC2（Phase 2 验证契约映射）
+- [x] V-2.2: VC3（Phase 2 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S2 | [P2] planctl 入口校验下沉：entry_check 通用通道接线 add/set，拒收报错内嵌 good 示例 | general-coder | skills/task-planner/scripts/planctl.py,skills/task-planner/scripts/lib/planctl_entry_check.py(新) | VC2 通过 | 15min | 2f/90l/15min | 无 | - | pending |
@@ -233,10 +233,10 @@ schema_version: 1
 | SPEC-2 | CLAUDE.md | /mnt/data/dev/task-planner-skill/CLAUDE.md:2 | 本计划消费 CLAUDE.md 四文件 render 派生与 planctl 唯一写入口机制；机判=worktree 内 grep -F 「entry_check」 skills/task-planner/scripts/planctl.py → rc=0 且 spec-contract.py check → rc=0；反向面=绕过 planctl 手写派生视图即 FAIL | 97c282c9cf4b |  |  | S0,S1,S2,S3,S4,S5 |  |
 
 ## Current Phase
-Phase 1
+Phase 2
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --id P1
+▶ 现在做（未执行不得结束回合）：补齐 P2/B11「Git差异分析与处置（unresolved=0）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh diff /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --repo /mnt/data/dev/task-planner-skill
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
