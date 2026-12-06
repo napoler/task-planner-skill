@@ -56,6 +56,14 @@ def load_contracts(root):
                 fail("契约 %s 缺字段 %s" % (c.get("id", "?"), key))
         if c["tier"] not in ("hard", "advisory"):
             fail("契约 %s tier 非法: %s" % (c["id"], c["tier"]))
+        # [2026-12-07 task-contract-writer-split S1] What: writer 必填 + 三枚举校验（render/data/agent-text）。
+        # Why: 契约按写入主体分型后，writer 是 render_block 分流渲染/入口校验下沉的唯一事实源；缺 writer
+        #      或非法枚举会让分流失源、加载面静默漏教，故在 load_contracts 出口 fail-closed（对齐 tier 校验
+        #      风格与退出码 3）。原行为无 writer 校验。
+        if "writer" not in c:
+            fail("契约 %s 缺 writer" % c["id"])
+        if c["writer"] not in ("render", "data", "agent-text"):
+            fail("契约 %s writer 非法: %s" % (c["id"], c["writer"]))
         if c["id"] in seen:
             fail("契约 id 重复: %s" % c["id"])
         seen.add(c["id"])
