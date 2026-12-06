@@ -1,6 +1,6 @@
 # 起效门（Rule 133）：产出实物与审查清单
 
-> 产物性质：**S5 实施实物**（先有可审查样例，再落条款/接线）；判据源=`skills/task-planner/references/critical-rules-part05.md` Rule 133，设计=`plans/task-effectiveness-gate-20261206/design/design-comparison.md` §0 样例 C / §4。
+> 产物性质：**S5 实施实物**（先有可审查样例，再落条款/接线）；判据源=`skills/task-planner/references/critical-rules-part08.md` Rule 133，设计=`plans/task-effectiveness-gate-20261206/design/design-comparison.md` §0 样例 C / §4。
 > 证据采集：2026-12-06，worktree `wt/task-effectiveness-gate-20261206`（基点 master；已并入 master 并清理 worktree，本节路径为合并后主仓口径）。
 > 以下 `$WT` = 主仓 `/mnt/data/dev/task-planner-skill`（合并后实物面；原 worktree 路径为历史注释），`$P` = 主仓活跃计划 `/mnt/data/dev/task-planner-skill/plans/task-effectiveness-gate-20261206`（只读引用，禁写）。门/脚本命令均在主仓 `skills/task-planner/scripts/` 执行；判例侧文件只读。
 > 纪律：样例只作判别载体，机制零内容域写死（AGENTS.md §2.6）；机制改动不得特化为「StoryLab / basic-logic-gate」单案例补丁。

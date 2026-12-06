@@ -6,7 +6,7 @@
 set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-RULE126="$SKILL_ROOT/references/critical-rules-part05.md"
+RULE126="$SKILL_ROOT/references/critical-rules-part06.md"
 RULE_INDEX="$SKILL_ROOT/references/critical-rules.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 STEPS="$SKILL_ROOT/config/builtin-steps.tsv"
@@ -140,7 +140,7 @@ cat > "$TMP/full/analysis-brainstorm.md" <<'MD'
 权衡: A 轻但无执行载体；B 平衡；C 越界（保护区改动）
 推荐: B，机制与载体配套，零新 config 键
 反例: 若宿主无绝对路径读权限，退化为 N/A 并登记理由
-证据锚: critical-rules-part05.md:196（Rule 126.1）
+证据锚: critical-rules-part06.md:77（Rule 126.1）
 MD
 cat > "$TMP/full/subagent-state/02-analysis.md" <<'MD'
 status: PASS
@@ -150,7 +150,7 @@ result_ref: analysis-brainstorm.md
 方案B: 机制 + 伴生体（推荐）
 权衡: A 轻但无载体 / B 平衡 / C 越界
 反例: 路径不可读则 N/A
-证据锚: critical-rules-part05.md:196
+证据锚: critical-rules-part06.md:77
 待父审批项: 是否部署伴生体
 MD
 

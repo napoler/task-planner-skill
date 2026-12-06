@@ -251,7 +251,10 @@
 | `references/critical-rules-part02.md` | Critical Rules 分卷 02 | 触发：查阅分卷 02 覆盖规则时；关键词：critical-rules part02 |
 | `references/critical-rules-part03.md` | Critical Rules 分卷 03 | 触发：查阅分卷 03 覆盖规则时；关键词：critical-rules part03 |
 | `references/critical-rules-part04.md` | Critical Rules 分卷 04 | 触发：查阅分卷 04 覆盖规则时；关键词：critical-rules part04 |
-| `references/critical-rules-part05.md` | Critical Rules 分卷 05 | 触发：查阅分卷 05 覆盖规则时；关键词：critical-rules part05 |
+| `references/critical-rules-part05.md` | Critical Rules 分卷 05（Rule 115-120） | 触发：查阅分卷 05 覆盖规则时；关键词：critical-rules part05 |
+| `references/critical-rules-part06.md` | Critical Rules 分卷 06（Rule 121-127） | 触发：查阅分卷 06 覆盖规则时；关键词：critical-rules part06 |
+| `references/critical-rules-part07.md` | Critical Rules 分卷 07（Rule 128-131） | 触发：查阅分卷 07 覆盖规则时；关键词：critical-rules part07 |
+| `references/critical-rules-part08.md` | Critical Rules 分卷 08（Rule 132-133） | 触发：查阅分卷 08 覆盖规则时；关键词：critical-rules part08 |
 | `references/review-report-template.md` | 审查报告最小骨架 | 触发：审查类任务需产出报告或核对格式时；关键词：review report 模板 |
 | `references/review-prohibitions.md` | 审查类高危禁令三联表（Rule 82 共享源） | 触发：审查执行/修改审查技能或判定 APPROVED 时；关键词：审查禁令 假绿 放行 |
 | `references/spec-mode.md` | Spec 模式路由（Superpowers×OpenSpec） | 触发：任务需规格化/变更管理或 Superpowers 路由时；关键词：spec mode openspec |

@@ -8,7 +8,7 @@
 #       30× 未授权 FAILOPEN，但完成时点 chain_integrity_check.py:628 调用点不存在
 #       （仅 :547 定义，c4d00fb 二次令后才补挂）。既有门只拦真空命令与调研权重，
 #       拦不住「真命令但判错对象（计数/写文档/不破坏 exit 0）」，故独立成门。
-# 判据锚: skills/task-planner/references/critical-rules-part05.md Rule 133.1-133.4
+# 判据锚: skills/task-planner/references/critical-rules-part08.md Rule 133.1-133.4
 #         （P0，2026-12-06 task-effectiveness-gate-20261206）；
 #         plans/task-effectiveness-gate-20261206/design/design-comparison.md §0 样例 C（输出形态）
 #         与 §4（扫描面/词表/replay 锚/豁免双锚/档位/mini-l0 SKIP）。

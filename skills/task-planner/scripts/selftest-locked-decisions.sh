@@ -8,7 +8,7 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PLANCTL="$SCRIPT_DIR/planctl.py"
-RULES="$SCRIPT_DIR/../references/critical-rules-part05.md"
+RULES="$SCRIPT_DIR/../references/critical-rules-part06.md"
 SLOG_TPL="$SCRIPT_DIR/../templates/user-session-log.md"
 DISPATCH_TPL="$SCRIPT_DIR/../templates/subagent_dispatch.md"
 

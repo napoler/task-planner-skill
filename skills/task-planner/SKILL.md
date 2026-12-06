@@ -7,8 +7,10 @@ user-invocable: true
 # hooks: TOOL-ADAPTED — per-tool stubs register hooks; see ~/.zcode/skills/task-planner/SKILL.md
 model: opus
 ---
+<!-- S87 入口预算: 本文件 ≤20000B 硬门; 超限先压缩表述再外迁 references（外迁块留自足核心） -->
+> Standard 87 细则: /home/terry/.zcode/skills/skill-fix/references/standard-87-entry-budget.md（触发: 入口超限/追加条款前）
 
-**[P0]** 禁止跨项目污染 · 禁止虚构 · 修改前必须 Read 并展示 diff · 技能文件修改需逐项授权。发现缺失=STOP 报告，禁止补全。
+**[P0]** 禁跨项目写入→违 R5 安全底线→只动当前项目，跨项目先获授权；禁虚构→违 R1→无执行/产出/验证三证据不称完成；禁未 Read 就改→盲写覆写风险→先 Read 再 Edit+diff 展示；禁补全缺失→掩盖真实缺口→STOP 报告；技能文件修改需逐项授权。
 
 <!-- SPEC-INLINE:BEGIN v=3 sha=8d88ec generated=spec-contract.py -->
 ### 加载期固定格式契约（P0 — 与机器门同源；写计划前必读）
@@ -54,8 +56,8 @@ confidence: HIGH` | `缺 status 行（8 字段不全）` `status 与 acceptance 
 - **第一性原理·终态先行**：先写"解决后的可观察结果"；写文档/过指标/加门都是手段，不是终态。
 - **根因+核心冲突（5 Whys/TOC）**：只认一个主断点，连问为什么到不可再分；其余归副作用，禁到处撒网改。
 - **TRIZ 矛盾分离**：两难（保内容 vs 达指标、加载链 vs 新文档）先找分离原理，禁取舍式删除。
-- 反演/预演失败、可证伪验证与判例 → `methodology.md` §加载面引导（触发：需展开某方法时）
-- **第一性原理落地闸（Rule 132 方案对比卡）**：修复方案动手前必须先登记方案对比卡（findings 登记 [correct:<id>] + [solution-card:<id>] 配对，门=scripts/check-solution-card.sh），根因消除×最小改动面优先，跨层歧义报用户拍板；条款=critical-rules-part05.md Rule 132，守护=selftest-solution-card.sh
+- 反演/预演失败、可证伪验证与判例 → `references/methodology.md` §加载面引导（触发：需展开某方法时）
+- **第一性原理落地闸（Rule 132）**：动手前登记方案对比卡（门=`scripts/check-solution-card.sh`，Rule 132）；细则见 `references/critical-rules-part08.md`（触发：修复方案动手前）。
 
 **Goal**：产出结构化 `task_plan.md`（含 Phases/VC/V-N），按 phase 推进，全 phase complete 后逐条复验 VC，交付 COMPLETE/PARTIAL/BLOCKED。**每轮锚定**：每次回答前先复述当前任务 Goal 与 Requirements 首条用户原话（≤2 行）；锚不明先读 plan-state.json，禁凭摘要继续。恢复/纠偏/接手前先读 `authority/INDEX.md` + `authorityctl brief`；active 权威与当前方向冲突 → 按 Rule 80.12 停止并引条目 ID。
 
@@ -63,15 +65,15 @@ confidence: HIGH` | `缺 status 行（8 字段不全）` `status 与 acceptance 
 > **核心定位**：本技能 = 四文件罗盘的唯一管理域；唯一执行引擎与唯一写入口 = `scripts/planctl.py`（状态/语义变更必须经 `planctl.py <subcommand>` + `render`；`plan-state.json` = 唯一权威源；四视图禁手工 Edit/Write（render 覆盖）；knowledge-brief.md 链外专档（Rule 62））。四文件 = 主代理↔子代理唯一协议介质（Rule 62.1）。定位演进 → §positioning-details；触发：确认写入口时
 > **非核心域分层**：派发→task-dispatch；纪律→task-discipline；媒体→media-planner（Rule 47,49,50）；Rule 82 禁回潮禁镜像。
 **分流铁律**：状态→`planctl set/add`（Rule 19.6）；调研→findings；动作/测试→actions/errors；知识→knowledge-brief.md（Rule 62 门控）；写入本体=planctl 子命令；外部内容只进 findings.md（Rule 20.2）；结论禁只留会话记忆（Rule 19.1）。**范围边界（Rule 118）**：`scope-set` 声明，`check-scope.sh` 拦截越界，`scope-extend` 须批准+登记。
-- **执行期数据操作默认（JSON+Python）**：执行中遇结构化数据的创建/存储/读取/修改/校验/批量生成/未来重跑（文章字段、检查清单、抽取结果、临时任务数据、技能改造数据资产等）→优先 **JSON 承载数据（固定字段、可校验、可 diff）+ Python 脚本承载操作**（`argparse` CLI，按需 `init/add/get/update/list/check/render`，`--dry-run`，校验失败 rc!=0，原子写 tmp+fsync+`os.replace`）；一次写脚本，后续填数据/传参复跑。Markdown 仅叙事/人读说明；禁 `python3 -c`/heredoc 手拼改 JSON。task-planner 自身 `scripts/*.py` 仍 stdlib-only（`jsonschema` 仅 optional warn/degrade）；任务脚本可按需复用高频包（先确认环境、最小安装）。详见 `references/plan-workflow-details.md` §python-json-exec（触发：重复/结构化数据操作、批量文章 JSON、固定检查脚本时；关键词：JSON Python 脚本 原子写 高频包）。
+- **执行期数据操作默认（JSON+Python）**：结构化数据→JSON 承载+Python 脚本；Markdown 仅叙事；禁 `python3 -c`/heredoc 手拼 JSON。（触发：结构化数据操作/批量 JSON/检查脚本/高频包选型时读 `references/plan-workflow-details.md` §python-json-exec）
 
 ## 工作流（计划制作与终验细则 → 详见 `references/plan-workflow-details.md`；触发：执行计划/Phase/终验任一环节时）
 - 计划制作：初始化（45min 硬兜底；进度产出基线登记（Rule 111））/隔离/审计门（Rule 109）/确认（VC 可执行 Rule 84.1；Rule 70）/共享内容追踪检查点（Rule 30）/Phase 循环/终验步骤 → §计划制作循环
 - 思维方法论解构（T1-T5；Poka-Yoke §R1/R2；`references/methodology.md`）→ §methodology-t1-t5
-- 新指令统一收口序列：①逐字落盘 user-session-log.md+理解镜像 ②D/A/B/C/E 判定 ③指令理解迭代（28.2.2） ④文档同步 ⑤Todo S5 ⑥Rule 103.6 衔接 ⑦用户明确授权/禁令/裁决 → authority-ledger 收录（Rule 80.9-80.13，逐字引文+--confirm-user，缺引文不收） → §inbound-instruction-screen
-- Phase 锚面：Rule 25 委派检查点（使用点标注速查；task-dispatch 兜底）；变更类型判定（Rule 74 三判门）；上下文卫生（Rule 29）；3h 双轮质检（Rule 103）（103.6 同步核对清单；回写再核 103.6 同步核对清单）；[DRIFT CHECK] 派发 drift-checker（Rule 61/64，留痕三件套）；Code Review Gate（轻 diff 单轮·重 diff 多轮）；防倒退终检（Rule 111/106.8）；全文档收尾回读梳理（Rule 84.14）；收尾降复杂度精简（Rule 124 / lean-refine）；思考型工作委派（Rule 126：根因/方案/调研/提案/审查默认派子代理、Read-escort 伴飞；详见 references/analysis-delegation.md，触发：分析/调研/提案委派与子代理技能伴飞时；关键词：分析委派 Read-escort brainstorming）
+- 新指令收口：①逐字落盘+理解镜像 ②D/A/B/C/E 判定 ③理解迭代（Rule 28.2.2） ④文档同步 ⑤Todo S5 ⑥Rule 103.6 ⑦授权/禁令/裁决→authority-ledger（Rule 80.9-80.13，缺引文不收）（触发：收到新指令读 `references/plan-workflow-part02.md` §inbound-instruction-screen）
+- Phase 锚面：委派（25）/变更（74）/上下文（29）/双轮质检（103/103.6）/DRIFT（61/64）/Code Review/防倒退（111/106.8）/回读（84.14）/精简（124）/思考型工作委派（Rule 126）（触发：读 `references/plan-workflow-part02.md`；委派 `references/analysis-delegation.md`；隔离 `references/worktree-isolation.md`）
 - 终裁 T1-T5→`decision-arbiter`（Rule 69）；实现类默认 worktree → 详见 `references/worktree-isolation.md`；主进程一律 `Agent()` 派发（Rule 25,52,59,68,96；`check-delegation.sh` 拦截白名单外）；触发：隔离决策
-- Rule 123 工作树强制门：判定按**路径类别**（PROTECTED/IMPL/UNKNOWN→REQUIRED，LEDGER/过程文档→EXEMPT），不看体积；Write/Edit 与 Bash 写通道同门（`check-worktree-gate.sh`）；豁免只认 linked worktree 或用户终端 `allow-direct.sh` 令牌；终验 `check-complete.sh` WORKTREE-CLOSE 阻断“未声明隔离”逃逸。触发：改 skills/**、AGENTS.md、agents/*.md、hook 配置或任何 shell 落盘时
+- Rule 123 工作树强制门：判定按**路径类别**（PROTECTED/IMPL/UNKNOWN→REQUIRED，LEDGER/过程文档→EXEMPT），不看体积；Write/Edit 与 Bash 写通道同门（`scripts/check-worktree-gate.sh`）；豁免只认 linked worktree 或用户终端 `scripts/allow-direct.sh` 令牌；终验 `scripts/check-complete.sh` WORKTREE-CLOSE 阻断“未声明隔离”逃逸。触发：改 skills/**、AGENTS.md、agents/*.md、hook 配置或任何 shell 落盘时
 
 ## 卫星路由表（13 卫星；触发：定位规则归属卫星时）
 
@@ -92,8 +94,7 @@ confidence: HIGH` | `缺 status 行（8 字段不全）` `status 与 acceptance 
 | authority-ledger | 用户一手授权/禁令/裁决收录与检索（Rule 80.9-80.13） | `../authority-ledger/SKILL.md` |
 
 ## Critical Rules 指针（核心域）
-<!-- 纪元锚 1-133 宽容；Rule 133 落地后纪元字面同步 -->
-Rules 1-133 全集索引：核心 32 条（全文见 `references/critical-rules-partNN.md`；`critical-rules.md` 为索引）；其余 101 条已按域迁至上表 12 卫星（133-32=101；含 Rule 103 双轮索引核查与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a <!-- 2026-12-06 task-solution-card-gate-20261206 对齐实态：纪元 131→132→133（Rule 132 落地+并行 Rule 133 已先落地,合并纪元对账 133,核心 30→32 含 132/133 双落地），卫星 101 不变 --> <!-- 历史：2026-12-05 task-research-budget-gate-20261205 对齐实态：纪元 129→130（Rule 130 调研先行与来源等价落地,task-research-first-20261205）→131（Rule 131 主进程调研隔离与双阈值预算落地,原编号 130 并行冲突消解让位并重编号 130→131,task-research-budget-gate-20261205），其余 99→101（131-30） --> <!-- 历史：2026-12-05 task-gitbaseline-ledger-20261205 纪元 128→129（Rule 129 落地），其余 98→99（129-30） -->
+Rules 1-133 全集索引：核心 32 条（八卷全文见 `references/critical-rules-part01.md`…`critical-rules-part08.md`；`critical-rules.md` 为索引）；其余 101 条已按域迁至上表 12 卫星（133-32=101）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a
 - **Rule 26 质量优先于速度**：6 类降质可观察触发+确定性惩罚（回炉→PARTIAL→BLOCKED），伪造证据无豁免
 - **Rule 51 需求覆盖与完成声称**：逐字锚+R→VC；未测试禁声称完成；51.14 档位自证
 - **Rule 62 四文件罗盘数据流转**：读写契约不可收窄+调研双落盘+kb 门控
@@ -103,18 +104,16 @@ Rules 1-133 全集索引：核心 32 条（全文见 `references/critical-rules-
 - Scope：`check-scope.sh Write "<file>" task_plan.md`；越界出口=Rule 74 变更标注。Goal Gate：VC 表+可执行命令（Rule 84.1/84.3）。Completion Gate：子代理 "done" 后 Read 验证（Rule 84.4）。
 
 ## I/O 契约与协同路由
-- 输入=任务/CWD/plan；输出=草稿+plan/错误/[x]+验证。`chain_mode` 默认 `single`（`reference.md` §Chain Handoff Contract）；协同=`../plan-collab-router/references/skill-collaboration.md`
+- 输入=任务/CWD/plan；输出=草稿+plan/错误/[x]+验证。`chain_mode` 默认 `single`（技能根 `reference.md` §Chain Handoff Contract）；协同=`../plan-collab-router/references/skill-collaboration.md`
 
 ## 结构化状态操作 SOP（JSON 权威源）
 - 机器门 `check vc-nonvacuous|rvc|audit|evidence` → `PLANCTL CHECK`（权威源与派生关系见 §定位）。
 - 命令表/示例/索引/备份 → 详见 `references/plan-workflow-details.md`；触发：查 planctl 细节时
 
-修改完成后强制对齐：核对关联面四族+部署位+引用面，终验强制对齐留痕（对齐核查）。
-
 ## 交付前必要步骤（P0，Rule 120；细则见 `references/skill-step-baseline.md`）
 1. [M] 读输入实物：初始化与 Phase 3 前 Read 现状（Rule 19.1）。
 2. [M] 产出回读：子代理返回后 Read 实际文件（Rule 84.4；3h 双轮质检 103.2）。
-2.5 [M] **收尾同步清理（Rule 127）**：方案切换残留扫描（check-sync-cleanup.sh）+ 垃圾盘点（sweep-garbage.sh，dry-run 默认）；证据行 progress [sync-cleanup]/[sweep] 行；纯文档/只读任务登记 SKIP:<理由>，禁口头跳过。
+2.5 [M] **收尾同步清理（Rule 127）**：方案切换残留扫描（`../sync-cleanup/scripts/check-sync-cleanup.sh`）+ 垃圾盘点（`../sync-cleanup/scripts/sweep-garbage.sh`，dry-run 默认）；证据行 progress [sync-cleanup]/[sweep] 行；纯文档/只读任务登记 SKIP:<理由>，禁口头跳过。
 3. [M] 一致性/对齐核查：步骤 4「对齐必选步骤」+「终验强制对齐」，关联面四族+部署位+引用面零丢弃（Rule 103.6 同步核对清单/114）。
 4. [M] 验证实跑：`bash scripts/check-complete.sh` + VC 逐条复验（Rule 84.1/84.5），失败即修禁 skip。
 5. [M] 收口登记：progress 证据行 + 遗留项 + `sync-todos.sh --index`（S4）。
@@ -127,11 +126,17 @@ Rules 1-133 全集索引：核心 32 条（全文见 `references/critical-rules-
 | 文档 | 触发 |
 |------|------|
 | `references/critical-rules.md`（Critical Rules 核心域——Rules 1-133 全集索引；其余 101 条归 12 卫星） | 触发：查规则时 |
-<!-- 2026-12-05 task-research-first-20261205 演进段：纪元 129→130（Rule 130 调研先行与来源等价落地） -->
 | `references/plan-workflow-details.md`（分卷索引；机器全文=`scripts/rules-lookup.sh path plan-workflow-details`） | 触发：查工作流 |
-| `completion-gate.md`、`goal-gate.md`、`todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：done/VC/Todo/Spec 时 |
-| `methodology.md`、`review-prohibitions.md`、`review-report-template.md`、`skill-step-baseline.md` | 触发：解构/审查/报告时 |
-| `longform-continuity-methodology.md` | 触发：长篇连续性时 |
-| `references/critical-rules-part01.md`…`critical-rules-part05.md`（实际覆盖：part01 1,2,3,5,19,20,26；part02 51,62,66；part03 80-83；part04 109,111-113；part05 115-129；权威索引见 `critical-rules.md`） | 触发：查规则分卷时 |
+| `references/completion-gate.md`、`goal-gate.md`、`todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：done/VC/Todo/Spec 时 |
+| `references/methodology.md`、`review-prohibitions.md`、`review-report-template.md`、`skill-step-baseline.md` | 触发：解构/审查/报告时 |
+| `references/longform-continuity-methodology.md` | 触发：长篇连续性时 |
+| `${TASK_PLANNER_ROOT}/references/critical-rules-part01.md` | 触发：命中 Rule 1,2,3,5,19,20,26 时按需读取（L2） |
+| `${TASK_PLANNER_ROOT}/references/critical-rules-part02.md` | 触发：命中 Rule 51,62,66 时按需读取（L2） |
+| `${TASK_PLANNER_ROOT}/references/critical-rules-part03.md` | 触发：命中 Rule 80-83 时按需读取（L2） |
+| `${TASK_PLANNER_ROOT}/references/critical-rules-part04.md` | 触发：命中 Rule 109,111-113 时按需读取（L2） |
+| `${TASK_PLANNER_ROOT}/references/critical-rules-part05.md` | 触发：命中 Rule 115-120 时按需读取（L2） |
+| `${TASK_PLANNER_ROOT}/references/critical-rules-part06.md` | 触发：命中 Rule 121-127 时按需读取（L2） |
+| `${TASK_PLANNER_ROOT}/references/critical-rules-part07.md` | 触发：命中 Rule 128-131 时按需读取（L2） |
+| `${TASK_PLANNER_ROOT}/references/critical-rules-part08.md` | 触发：命中 Rule 132-133 时按需读取（L2） |
 | `references/plan-workflow-part01.md`、`plan-workflow-part02.md`、`plan-workflow-part03.md`、`plan-workflow-part04.md` | 触发：查工作流分卷时 |
-| `references/plan-workflow-part04.md` §python-json-exec（执行期 JSON+Python 默认） | 触发：重复/结构化数据操作、批量文章 JSON、固定检查脚本、高频包选型时 |
+| `references/plan-workflow-details.md` §python-json-exec（执行期 JSON+Python 默认） | 触发：重复/结构化数据操作、批量文章 JSON、固定检查脚本、高频包选型时 |

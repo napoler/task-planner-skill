@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # selftest-rule-121-karpathy.sh — Rule 121 编码行为六原则（Karpathy 六原则升格）静态守护
 # 守护定位：防条款误删/半截落地/索引漂移/纪元漂移/未授权新 config 键的静态锚，断言对象=权威源文件，只读零副作用。
-#   R121-01 part05 含 Rule 121 段标题（^#### Rule 121）
+#   R121-01 part06 含 Rule 121 段标题（^#### Rule 121）
 #   R121-02 121.1-121.7 七子条各在位
 #   R121-03 121.2 含关键词「扩展点」
 #   R121-04 121.4 含关键词「无成功标准不得开工」
@@ -12,9 +12,9 @@
 #   R121-09 TOP0 区块（从含 TOP0 的标题行到下一个 ^## 前的最小闭合区间，≤12行）内同时含 `冲突` 与 `以本六原则为准`
 #   R121-10 plan-constants.sh PLAN_EPOCH_MAX=126（纪元随 Rule 126 顺延）
 #   R121-11 SKILL.md 纪元字面 `1-${PLAN_EPOCH_MAX}` >= 1（动态读取，消除写死漂移）
-#   R121-12 负断言：part05 中最大 #### Rule 编号 == PLAN_EPOCH_MAX（动态读取，当前 126）
+#   R121-12 负断言：四卷分卷集合(part05-08)中最大 #### Rule 编号 == PLAN_EPOCH_MAX（动态读取，当前 126）
 #   R121-13 负断言：config.json properties 键数==55（source plan-constants.sh；jq 缺失 SKIPPED）
-#   R121-14 part05 以 `#### Rule 121` 开头的段落存在，其后仅允许顺延规则（122+）
+#   R121-14 part06 以 `#### Rule 121` 开头的段落存在，其后仅允许顺延规则（122+）
 #   R121-15 mutation 负控制：SKILL.md 副本将 `唯一执行引擎`→`唯一执行_变异` 后 R121-08 断言必须 FAIL；原文件必须 PASS（负控制真实翻转）
 #   R121-16 一致性断言：121.6 含 `六原则作为整体优先` 与 `唯一例外`；TOP0 区块含 `以本六原则为准` 与 `唯一例外`；两者同时成立才 PASS
 #   R121-17 mutation 负控制：121.6 副本中 `六原则作为整体优先`→`部分优先` 后 R121-16 逻辑必须 FAIL；原文件必须 PASS（/tmp 副本，不改原文件）
@@ -27,6 +27,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 PART05="$SKILL_ROOT/references/critical-rules-part05.md"
+# [2026-12-06 skill-fix-audit] What: Rule 121 迁 part06，纪元最大值须扫四卷全集；Why: 原单卷假设在 S92 切分后失效。
+PART06="$SKILL_ROOT/references/critical-rules-part06.md"
+ALL_PARTS="$PART05 $PART06 $SKILL_ROOT/references/critical-rules-part07.md $SKILL_ROOT/references/critical-rules-part08.md"
 CR_MD="$SKILL_ROOT/references/critical-rules.md"
 PLAN_CONST="$SCRIPT_DIR/plan-constants.sh"
 SKILL_MD="$SKILL_ROOT/SKILL.md"
@@ -69,16 +72,16 @@ check_top0_block() {
 }
 
 # R121-01
-if grep -qE '^#### Rule 121 ' "$PART05"; then
-  ok 01 "part05 含 Rule 121 段标题"
+if grep -qE '^#### Rule 121 ' "$PART06"; then
+  ok 01 "part06 含 Rule 121 段标题"
 else
-  bad 01 "part05 缺少 Rule 121 段标题"
+  bad 01 "part06 缺少 Rule 121 段标题"
 fi
 
 # R121-02
 missing_sub=()
 for n in 1 2 3 4 5 6 7; do
-  if ! grep -qE "^- \\*\\*121\\.${n} " "$PART05"; then
+  if ! grep -qE "^- \\*\\*121\\.${n} " "$PART06"; then
     missing_sub+=("121.${n}")
   fi
 done
@@ -89,21 +92,21 @@ else
 fi
 
 # R121-03
-if awk '/^- \*\*121\.2 /{print; exit}' "$PART05" | grep -q '扩展点'; then
+if awk '/^- \*\*121\.2 /{print; exit}' "$PART06" | grep -q '扩展点'; then
   ok 03 "121.2 含关键词「扩展点」"
 else
   bad 03 "121.2 行缺少关键词「扩展点」"
 fi
 
 # R121-04
-if awk '/^- \*\*121\.4 /{print; exit}' "$PART05" | grep -q '无成功标准不得开工'; then
+if awk '/^- \*\*121\.4 /{print; exit}' "$PART06" | grep -q '无成功标准不得开工'; then
   ok 04 "121.4 含关键词「无成功标准不得开工」"
 else
   bad 04 "121.4 行缺少关键词「无成功标准不得开工」"
 fi
 
 # R121-05
-if awk '/^- \*\*121\.5 /{print; exit}' "$PART05" | grep -q '未完成项与风险'; then
+if awk '/^- \*\*121\.5 /{print; exit}' "$PART06" | grep -q '未完成项与风险'; then
   ok 05 "121.5 含关键词「未完成项与风险」"
 else
   bad 05 "121.5 行缺少关键词「未完成项与风险」"
@@ -190,14 +193,14 @@ fi
 
 # R121-10
 # [2026-12-06 task-solution-card-gate-20261206] What: 期望值从写死 126 改为动态同步判（PLAN_EPOCH_MAX ==
-#   part05 最大 #### Rule 号，与 R121-12 同款）；Why: 127-131 五次落地均未回填本断言（欠账轨迹 125→126 后停更）
+#   四卷分卷集合(part05-08)最大 #### Rule 号，与 R121-12 同款）；Why: 127-131 五次落地均未回填本断言（欠账轨迹 125→126 后停更）
 #   造成长期误报，动态化后随纪元自动顺延，漂移类根除，越界/脱同步值仍 FAIL。
 _epoch_val="$(grep -E '^PLAN_EPOCH_MAX=' "$PLAN_CONST" | head -1 | cut -d= -f2)"
-_max_rule="$(grep -oE '^#### Rule [0-9]+' "$PART05" | grep -oE '[0-9]+$' | sort -n | tail -1)"
+_max_rule="$(grep -hoE '^#### Rule [0-9]+' $ALL_PARTS | grep -oE '[0-9]+$' | sort -n | tail -1)"
 if [ -n "$_epoch_val" ] && [ -n "$_max_rule" ] && [ "$_epoch_val" = "$_max_rule" ] ; then
-  ok 10 "plan-constants.sh PLAN_EPOCH_MAX($_epoch_val) 与 part05 最大 Rule($_max_rule) 同步"
+  ok 10 "plan-constants.sh PLAN_EPOCH_MAX($_epoch_val) 与 分卷集合最大 Rule($_max_rule) 同步"
 else
-  bad 10 "plan-constants.sh PLAN_EPOCH_MAX($_epoch_val) 与 part05 最大 Rule($_max_rule) 脱同步"
+  bad 10 "plan-constants.sh PLAN_EPOCH_MAX($_epoch_val) 与 分卷集合最大 Rule($_max_rule) 脱同步"
 fi
 
 # R121-11
@@ -219,21 +222,21 @@ fi
 # R121-12: part05 中最大 #### Rule 编号 = 当前纪元（PLAN_EPOCH_MAX；Rule 122 起不再固定 121）
 # [2026-12-03 task-analysis-delegation-20261203] What: 移除过期的 ${PLAN_EPOCH_MAX:-125} 回退，直接比较 source 进来的 $PLAN_EPOCH_MAX；
 #   Why: Rule 126 落地后旧回退值 125 会误导判据；仍逐字比对末尾编号，越界编号继续 FAIL；set -u 下常量缺失即报错，不静默放行。
-if [ -f "$PART05" ]; then
-  last_rule_line="$(grep -nE '^#### Rule [0-9]+ ' "$PART05" | tail -1 || true)"
+if [ -f "$PART06" ]; then
+  last_rule_line="$(grep -hE '^#### Rule [0-9]+ ' $ALL_PARTS | tail -1 || true)"
   if [ -n "$last_rule_line" ]; then
     last_num="$(printf '%s\n' "$last_rule_line" | grep -oE '#### Rule [0-9]+' | grep -oE '[0-9]+' | tail -1 || true)"
     if [ "$last_num" = "$PLAN_EPOCH_MAX" ]; then
       # [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
-      ok 12 "part05 末尾 #### Rule 编号为 ${last_num}（=PLAN_EPOCH_MAX，无更大编号规则）"
+      ok 12 "分卷集合末尾 #### Rule 编号为 ${last_num}（=PLAN_EPOCH_MAX，无更大编号规则）"
     else
-      bad 12 "part05 末尾 #### Rule 编号为 ${last_num:-unknown}，非 PLAN_EPOCH_MAX=${PLAN_EPOCH_MAX}"
+      bad 12 "分卷集合末尾 #### Rule 编号为 ${last_num:-unknown}，非 PLAN_EPOCH_MAX=${PLAN_EPOCH_MAX}"
     fi
   else
-    bad 12 "part05 未找到任何 #### Rule 标题"
+    bad 12 "分卷集合未找到任何 #### Rule 标题"
   fi
 else
-  bad 12 "part05 不存在"
+  bad 12 "分卷集合不存在"
 fi
 
 # R121-13: config.json keys == 55
@@ -249,8 +252,8 @@ else
 fi
 
 # R121-14: structural check - Rule 121 存在；其后仅允许顺延纪元规则（Rule 122+），不得回退或跳号
-if grep -qE '^#### Rule 121 ' "$PART05"; then
-  after_121="$(awk '/^#### Rule 121 /{found=1; next} found && /^#### Rule /{print $3; exit}' "$PART05")"
+if grep -qE '^#### Rule 121 ' "$PART06"; then
+  after_121="$(awk '/^#### Rule 121 /{found=1; next} found && /^#### Rule /{print $3; exit}' "$PART06")"
   if [ -z "$after_121" ] || [ "$after_121" = "122" ]; then
     ok 14 "结构检查：Rule 121 之后仅顺延规则（${after_121:-无}），无回退/跳号"
   else
@@ -281,9 +284,9 @@ fi
 
 # R121-16: 一致性断言 — 121.6 含 `六原则作为整体优先` 与 `唯一例外`；TOP0 区块含 `以本六原则为准` 与 `唯一例外`；两者同时成立才 PASS
 check_r121_16() {
-  local part05="$1" cr_md="$2"
+  local part06="$1" cr_md="$2"
   local rule_1216_line
-  rule_1216_line="$(awk '/^- \*\*121\.6 /{print; exit}' "$part05")"
+  rule_1216_line="$(awk '/^- \*\*121\.6 /{print; exit}' "$part06")"
   [ -n "$rule_1216_line" ] || return 1
   printf '%s\n' "$rule_1216_line" | grep -q '六原则作为整体优先' || return 1
   printf '%s\n' "$rule_1216_line" | grep -q '唯一例外' || return 1
@@ -298,33 +301,33 @@ check_r121_16() {
   [ "$ok16" -eq 1 ]
 }
 
-if [ -f "$PART05" ] && [ -f "$CR_MD" ]; then
-  if check_r121_16 "$PART05" "$CR_MD"; then
+if [ -f "$PART06" ] && [ -f "$CR_MD" ]; then
+  if check_r121_16 "$PART06" "$CR_MD"; then
     ok 16 "121.6 与 TOP0 仲裁口径一致（六原则作为整体优先+唯一例外 / 以本六原则为准+唯一例外）"
   else
     bad 16 "121.6 与 TOP0 仲裁口径不一致或缺关键字"
   fi
 else
-  bad 16 "part05 或 critical-rules.md 不存在，无法检查一致性"
+  bad 16 "part06 或 critical-rules.md 不存在，无法检查一致性"
 fi
 
 # R121-17: mutation 负控制 — 121.6 副本中 `六原则作为整体优先`→`部分优先` 后 R121-16 逻辑必须 FAIL；原文件必须 PASS（/tmp 副本，不改原文件）
-if [ -f "$PART05" ] && [ -f "$CR_MD" ]; then
-  mut_part05="$(mktemp /tmp/r121-part05-mut.XXXXXX.md)"
-  sed 's/六原则作为整体优先/部分优先/g' "$PART05" > "$mut_part05"
+if [ -f "$PART06" ] && [ -f "$CR_MD" ]; then
+  mut_part05="$(mktemp /tmp/r121-part06-mut.XXXXXX.md)"
+  sed 's/六原则作为整体优先/部分优先/g' "$PART06" > "$mut_part05"
   if check_r121_16 "$mut_part05" "$CR_MD"; then
     rm -f "$mut_part05"
     bad 17 "mutation 负控制失败：六原则作为整体优先→部分优先 后 R121-16 仍 PASS（断言不敏感）"
   else
     rm -f "$mut_part05"
-    if check_r121_16 "$PART05" "$CR_MD"; then
+    if check_r121_16 "$PART06" "$CR_MD"; then
       ok 17 "mutation 负控制通过：六原则作为整体优先→部分优先 后 FAIL，原文件 PASS"
     else
       bad 17 "mutation 负控制异常：原文件 R121-16 未通过 PASS"
     fi
   fi
 else
-  bad 17 "part05 或 critical-rules.md 不存在，无法执行 mutation 负控制"
+  bad 17 "part06 或 critical-rules.md 不存在，无法执行 mutation 负控制"
 fi
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
