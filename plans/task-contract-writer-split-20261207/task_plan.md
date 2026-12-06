@@ -2,7 +2,7 @@
 # Task Plan: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T19:40:07Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T19:44:06Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -267,6 +267,7 @@ schema_version: 1
 | 采纳全机制方案：writer 三型分型+entry_check 入口校验下沉+SPEC-INLINE 分流瘦身+防回归 selftest，演进 2026-12-05「契约 JSON 化+加载初期内联」裁决为分型分流形态 | 用户 2026-12-07 本轮 AskUserQuestion 拍板「全机制立项（Recommended）」（原话见 user-session-log #2）；根因证据锚=skills/task-planner/scripts/spec-contract.py:10（Why 注记：12-05 判例驱动，修法选择了让模型看见格式而非让 CLI 入口拦截格式）；诊断实测=19 条契约 enforced_by 全为事后门、planctl 入口 S[0-9] 零命中 |
 | [template-select] general 兜底：本任务为 skill 内聚机制改造（契约分型/入口校验/渲染分流），项目级 .zcode/plan-templates 内容管线变体族（writing/storyboard/research 等）无适配场景；plans/ 类型分布近三月 skill 机制类任务均 general 兜底（task-slow-exec-fix/task-skillfix-audit/task-solution-card-gate） | 豁免依据=skills/task-planner/scripts/check-tier-consistency.sh:167（门只认 PLAN_FILE 内 [template-select] 行，decisions 渲染进 task_plan.md）；general 兜底属既有判例链；锚=skills/task-planner/scripts/check-tier-consistency.sh:167 |
 | m-3 处置=登记口径不 retype：s-unit-input-files/s-unit-steps-count/mini-tier-conditions 维持 writer=render（约束面含供值列与档位声明，但 init/渲染链无对应 planctl 入口面；retype 将使加载区块体积震荡且 init 通道未接 entry_check） | CR-r1 m-3 两选项中取登记口径分支（critic 认可的替代项）；区块体积实测 1957B 余量 43B，retype 三条入 data 分区将逼近或突破 2000B 上限（R3/VC3 硬约束）；FMEA-1 同族隐患由本登记+终验披露承接；锚=skills/task-planner/scripts/spec-contract.py:78（WRITER_SECTIONS 体积约束面） |
+| 终验簿记处置裁决：findings.md/计划目录 A 类簿记文件（compact-recovery/attestation/sidecar/drift 账本等）属 render 派生或会话私有机器簿记，按受管提交+fixed/authorized dispose 收口，不回滚不视作越界改动 | 判据=git-baseline.sh:620 volatile 白名单仅 spec 快照、:505 retained/fixed 需片段命中当前文件（派生视图头部时间戳刷新致片段失配）；授权锚机制=git-baseline.sh:511 authorized 只认 anchor-auth 固化快照防洗白；锚=skills/task-planner/scripts/git-baseline.sh:511 |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>

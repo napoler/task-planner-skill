@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T18:01:32Z",
-  "updated_at": "2026-12-06T19:40:07Z",
+  "updated_at": "2026-12-06T19:44:06Z",
   "requirements": [
     {
       "id": "R1",
@@ -2317,6 +2317,13 @@
       "id": "D3",
       "decision": "m-3 处置=登记口径不 retype：s-unit-input-files/s-unit-steps-count/mini-tier-conditions 维持 writer=render（约束面含供值列与档位声明，但 init/渲染链无对应 planctl 入口面；retype 将使加载区块体积震荡且 init 通道未接 entry_check）",
       "rationale": "CR-r1 m-3 两选项中取登记口径分支（critic 认可的替代项）；区块体积实测 1957B 余量 43B，retype 三条入 data 分区将逼近或突破 2000B 上限（R3/VC3 硬约束）；FMEA-1 同族隐患由本登记+终验披露承接；锚=skills/task-planner/scripts/spec-contract.py:78（WRITER_SECTIONS 体积约束面）",
+      "confirmed": true,
+      "blocking": false
+    },
+    {
+      "id": "D4",
+      "decision": "终验簿记处置裁决：findings.md/计划目录 A 类簿记文件（compact-recovery/attestation/sidecar/drift 账本等）属 render 派生或会话私有机器簿记，按受管提交+fixed/authorized dispose 收口，不回滚不视作越界改动",
+      "rationale": "判据=git-baseline.sh:620 volatile 白名单仅 spec 快照、:505 retained/fixed 需片段命中当前文件（派生视图头部时间戳刷新致片段失配）；授权锚机制=git-baseline.sh:511 authorized 只认 anchor-auth 固化快照防洗白；锚=skills/task-planner/scripts/git-baseline.sh:511",
       "confirmed": true,
       "blocking": false
     }
