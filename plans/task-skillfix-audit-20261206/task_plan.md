@@ -2,13 +2,13 @@
 # Task Plan: task-skillfix-audit-20261206
 
 - task_id: `task-skillfix-audit-20261206`
-- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T05:34:05Z
+- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T05:36:47Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 P1/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P1","phase":"P1","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206
+> ▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206 --id P1
 
 
 ## 🎯 用户需求原文
@@ -73,7 +73,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | in_progress | S1, S2 | VC1 | 审核诊断 |  |  |
-| P2 | pending | S3, S4 | VC2 | 纠正修复+收口 |  |  |
+| P2 | in_progress | S3, S4 | VC2 | 纠正修复+收口 | 2026-12-06T05:36:47Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -127,8 +127,8 @@ audit-diagnosis.md 结构：A 机械面表（标准/级/对象/现象/引用面�
 | S2 | [P1] 卫星快审+计数面（24 卫星 frontmatter 全扫（name 一致 24/24）+part10 切点+3 代表入口+计数漂移：11 条意见 P1×4/P2×6/INFO×1） | general-reviewer | plans/task-skillfix-audit-20261206/subagent-state/2-reviewer-satellites.md | 4/4 任务项+grep 实证 E1-E6 | 15min | 2f/100l/15min | 无 | - [parallel-group:true] | done |
 
 ### Phase 2: 纠正修复+收口
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-06T05:36:47Z
 - **Executor:** general-coder、主进程（①git 编排：合并部署对账+CR+台账收口）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [ ] V-2.1: VC2（Phase 2 验证契约映射）
@@ -205,7 +205,7 @@ audit-diagnosis.md 结构：A 机械面表（标准/级/对象/现象/引用面�
 Phase 1
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 P1/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P1","phase":"P1","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206
+▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206 --id P1
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -220,3 +220,4 @@ Phase 1
 | Decision | Rationale |
 |---|---|
 | [sp-activate:brainstorming] artifact=plans/task-skillfix-audit-20261206/audit-diagnosis.md（上会话已实际加载 brainstorming 技能并产出方案对比承接物 design-schema-consistency.md，本任务沿用其通道形态；切分方案对比=part 范式复用 vs 全文拆条 vs 入口摘要在案） | 设计通道激活 [ev:VC1] plans/task-skillfix-audit-20261206/audit-diagnosis.md:1 |
+| [bookkeeping] 授权执行期簿记演进（plan-state.json 经 planctl 唯一写入口的 add/update/set/render 簿记=只增演进，monotonic 语义；attest 重锁循环为 Rule 20.1 语义投影三级判定设计内行为） | 簿记授权裁决 [ev:VC1] plans/task-skillfix-audit-20261206/plan-state.json:1 |

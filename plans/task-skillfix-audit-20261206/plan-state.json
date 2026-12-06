@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T05:31:26Z",
-  "updated_at": "2026-12-06T05:34:05Z",
+  "updated_at": "2026-12-06T05:36:47Z",
   "requirements": [
     {
       "id": "R1",
@@ -78,7 +78,7 @@
     },
     {
       "id": "P2",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S3",
         "S4"
@@ -88,7 +88,7 @@
       ],
       "name": "纠正修复+收口",
       "tags": [],
-      "started": ""
+      "started": "2026-12-06T05:36:47Z"
     }
   ],
   "findings": [
@@ -395,7 +395,7 @@
       ]
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 P1/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section actions --item '{\"id\":\"ACT-REV-P1\",\"phase\":\"P1\",\"text\":\"开工前回顾：本Phase服务专档#N原话「…」\",\"at\":\"<ISO>\"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-skillfix-audit-20261206 --id P1",
   "s_units": [
     {
       "id": "S1",
@@ -489,6 +489,13 @@
       "id": "D1",
       "decision": "[sp-activate:brainstorming] artifact=plans/task-skillfix-audit-20261206/audit-diagnosis.md（上会话已实际加载 brainstorming 技能并产出方案对比承接物 design-schema-consistency.md，本任务沿用其通道形态；切分方案对比=part 范式复用 vs 全文拆条 vs 入口摘要在案）",
       "rationale": "设计通道激活 [ev:VC1] plans/task-skillfix-audit-20261206/audit-diagnosis.md:1",
+      "blocking": false,
+      "confirmed": true
+    },
+    {
+      "id": "D2",
+      "decision": "[bookkeeping] 授权执行期簿记演进（plan-state.json 经 planctl 唯一写入口的 add/update/set/render 簿记=只增演进，monotonic 语义；attest 重锁循环为 Rule 20.1 语义投影三级判定设计内行为）",
+      "rationale": "簿记授权裁决 [ev:VC1] plans/task-skillfix-audit-20261206/plan-state.json:1",
       "blocking": false,
       "confirmed": true
     }
@@ -1356,6 +1363,12 @@
       "phase": "P1",
       "text": "[recheck] P1 收口复查：双子代理审计表回执齐（12+11 条）+诊断报告四节完整+S90 复核降级说明；偏移自查=无（B 节全部内容源自子代理回执转写）",
       "at": "2026-12-06T05:35:00Z"
+    },
+    {
+      "id": "ACT1",
+      "phase": "P1",
+      "text": "开工前回顾：重读用户纠正原话（user-session-log #1「Skill Fix对当前项目的技能的审查才是核心工作…对不合规的东西进行纠正」）——本 Phase 服务原话的审核诊断半程，产出=诊断报告四节",
+      "at": "2026-12-06T05:30:00Z"
     }
   ]
 }

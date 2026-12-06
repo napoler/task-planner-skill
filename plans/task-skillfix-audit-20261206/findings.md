@@ -2,7 +2,7 @@
 # Findings: task-skillfix-audit-20261206
 
 - task_id: `task-skillfix-audit-20261206`
-- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T05:34:05Z
+- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T05:36:47Z
 
 ## Requirements
 - 阶段1 诊断报告：25 技能机械面全量扫描+双子代理深审表汇总，产出 P0/P1/P2 分级清单（evidence 四元组）
@@ -34,6 +34,7 @@
 | Decision | Rationale |
 |---|---|
 | [sp-activate:brainstorming] artifact=plans/task-skillfix-audit-20261206/audit-diagnosis.md（上会话已实际加载 brainstorming 技能并产出方案对比承接物 design-schema-consistency.md，本任务沿用其通道形态；切分方案对比=part 范式复用 vs 全文拆条 vs 入口摘要在案） | 设计通道激活 [ev:VC1] plans/task-skillfix-audit-20261206/audit-diagnosis.md:1 |
+| [bookkeeping] 授权执行期簿记演进（plan-state.json 经 planctl 唯一写入口的 add/update/set/render 簿记=只增演进，monotonic 语义；attest 重锁循环为 Rule 20.1 语义投影三级判定设计内行为） | 簿记授权裁决 [ev:VC1] plans/task-skillfix-audit-20261206/plan-state.json:1 |
 
 ## Issues Encountered
 | Issue | Resolution |
