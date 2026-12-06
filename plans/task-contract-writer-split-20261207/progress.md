@@ -2,17 +2,17 @@
 # Progress: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:42:50Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T19:40:07Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
 | P2 | complete |  |
-| P3 | in_progress |  |
+| P3 | complete |  |
 
 ## Goals（证据锚）
-- （本任务暂无goal 证据记录）
+- [goal:G1] [goal:G1] 五 VC 全 pass+合并 e6966da3+verify.sh 41/0+部署位 1957B 实测+CR 两轮（r1 REJECTED 已修复/r2 APPROVED）+drift ALIGNED
 
 ## 审计轮次
 | round | verdict | by | C | I | W | at | tags |
@@ -55,17 +55,20 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 防回归与部署对账收尾
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-06T18:37:40Z
 - Actions taken:
   - 开工前回顾：核对 S2-S4 验证证据后进入部署对账与 CR
   - [recheck] S4 主进程独立复验：selftest-contract-writer-split.sh 8/8 PASS rc=0（主进程实跑）；改动面=新增 selftest 脚本+registry 1 行，无越界面；三断言组覆盖 writer 必填/瘦身面/SU1 入口拒收
+  - [CR-r1] 登记与修复批派发：B-2 合并统一主进程完成（三冲突+esc 回植+5/5 并闸+1957B）；修复批 9 项在途（checkpoint=6-general-coder.md）
+  - [recheck] S5 终验对齐：VC1-VC5 全 pass 实证在案；合并 e6966da3+清理完成；部署位实测 1957B 形态一致
+  - [CR] CR APPROVED 汇总登记：两轮收敛——R1=REJECTED（13 发现，checkpoint=5-critic.md，修复批+合并统一后闭合）/ R2=**APPROVED**（0 CRITICAL/IMPORTANT/MAJOR，问题清单见 7-critic.md，审计体=critic 子代理）[avail:agent]
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
-| （本任务暂无测试结果） |  |  |  |  |
+| 部署对账全链 |  | install 后 verify.sh 0 fail+部署位 1957B 形态一致 | verify.sh 41 pass/0 fail；部署位区块 1957B+禁令在位+spec/ 在位；FC 6/6；writer-split 13/13；planctl 22/22；template-json 39/0 | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |

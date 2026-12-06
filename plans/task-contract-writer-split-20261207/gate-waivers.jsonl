@@ -1,0 +1,2 @@
+{"at":"2026-12-06T19:39:18Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底","authorized":false,"sid":"sess_a495aa16-08b9-4814-9111-282916a64e39","task_id":"task-contract-writer-split-20261207"}
+{"at":"2026-12-06T19:39:19Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"REPORT-LINT 无 delivery-summary.md","authorized":false,"sid":"sess_a495aa16-08b9-4814-9111-282916a64e39","task_id":"task-contract-writer-split-20261207"}

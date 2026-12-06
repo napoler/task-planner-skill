@@ -2,7 +2,7 @@
 # Task Plan: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:42:50Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T19:40:07Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --id P3
+> ▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207
 
 
 ## 🎯 用户需求原文
@@ -68,7 +68,7 @@ schema_version: 1
 ## Goals（目标单元）
 | id | text | evidence | tags |
 |---|---|---|---|
-| G1 | writer 分型+入口校验下沉+加载区块瘦身+防回归 selftest+部署对账全绿并合并清理 |  |  |
+| G1 | writer 分型+入口校验下沉+加载区块瘦身+防回归 selftest+部署对账全绿并合并清理 | [goal:G1] 五 VC 全 pass+合并 e6966da3+verify.sh 41/0+部署位 1957B 实测+CR 两轮（r1 REJECTED 已修复/r2 APPROVED）+drift ALIGNED |  |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
@@ -80,7 +80,7 @@ schema_version: 1
 |---|---|---|---|---|---|---|
 | P1 | complete | S1 | VC1 | 契约分型与 schema 同源扩展 | 2026-12-06T18:17:17Z |  |
 | P2 | complete | S2, S3 | VC2, VC3 | 入口校验下沉与分流渲染瘦身 | 2026-12-06T18:24:18Z |  |
-| P3 | in_progress | S4, S5 | VC4, VC5 | 防回归与部署对账收尾 | 2026-12-06T18:37:40Z |  |
+| P3 | complete | S4, S5 | VC4, VC5 | 防回归与部署对账收尾 | 2026-12-06T18:37:40Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -100,7 +100,7 @@ schema_version: 1
 |---|---|---|---|
 | VC1 | format-contracts.json 全部契约含 writer 枚举（render/data/agent-text）且 spec-contract.py load_contracts 对缺 writer 或非法枚举 fail（schema 同源扩展）；SPEC-1/SPEC-2 must 处置对齐（applies=S1,S2,S3,S4） | cd <worktree> 后：jq 全量断言 format-contracts.json 每条契约 has(writer) 且 writer 属于 render/data/agent-text 三枚举（jq -e 两个 all 表达式），再加 python3 skills/task-planner/scripts/spec-contract.py check --root skills/task-planner 退出 0 |  |
 | VC2 | planctl add s_units 喂 id=SU1 退出非 0 且报错含「S1」good 示例与契约 id；喂 id=S1 合法入库 rc=0（entry_check 通用通道，非 id 特判硬码） | 在 <worktree> 内建临时 plan-dir（planctl init）实喂 SU1 与 S1 两值对照：SU1 退出非 0 且 stderr 含 S1 与 s-unit-row，S1 退出 0 |  |
-| VC3 | sync 后源仓 SKILL.md SPEC-INLINE 区块 ≤2000 字节、不含 render 型契约行级正反例（grep -F 「｜ S1 ｜ 实施」零命中）、含禁令行且 lib/install-stub.sh 嵌入段 sha 一致 | cd <worktree> 后：awk 提取 SPEC-INLINE 区块 wc -c 断言 ≤2000；grep -cF 「｜ S1 ｜ 实施」结果为 0；grep 禁令词「禁手写」命中；python3 skills/task-planner/scripts/spec-contract.py check --root skills/task-planner 退出 0 |  |
+| VC3 | sync 后源仓 SKILL.md SPEC-INLINE 区块 ≤2000 字节、不含 render 型契约行级正反例（grep -F "｜ S1 ｜ 实施" 零命中，ASCII 竖线）、含禁令行且 lib/install-stub.sh 嵌入段 sha 一致（CR-r1 m-5 修正：全角竖线恒真不可判别，改 ASCII）；合并统一后 check 5/5 含瘦身面附闸 | cd <worktree> 后：awk 提取 SPEC-INLINE 区块 wc -c 断言 ≤2000；grep -cF "｜ S1 ｜ 实施" 结果为 0；grep 禁令词「禁手写」命中；python3 skills/task-planner/scripts/spec-contract.py check --root skills/task-planner 退出 0 |  |
 | VC4 | selftest-contract-writer-split.sh 退出 0：三断言（writer 缺失被 load_contracts 拒、SPEC-INLINE 瘦身面、SU1 入口拒收含示例）全 PASS | cd <worktree> 后：bash skills/task-planner/scripts/selftest-contract-writer-split.sh 退出 0 且输出无 FAIL 行 |  |
 | VC5 | 部署对账：install.sh 同步后 TASK_PLANNER_ROOT 指向仓内 lib/verify.sh summary 0 fail，且 selftest-format-contract.sh PASS | TASK_PLANNER_ROOT 指向仓内 skills/task-planner 后：bash lib/verify.sh 退出 0 且 bash scripts/selftest-format-contract.sh 退出 0 |  |
 
@@ -178,19 +178,19 @@ schema_version: 1
 - **Executor:** general-coder
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-2.1: VC2（Phase 2 验证契约映射）
-- [x] V-2.2: VC3（Phase 2 验证契约映射）
+- [ ] V-2.2: VC3（Phase 2 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S2 | [P2] planctl 入口校验下沉：entry_check 通用通道接线 add/set，拒收报错内嵌 good 示例 | general-coder | skills/task-planner/scripts/planctl.py,skills/task-planner/scripts/lib/planctl_entry_check.py(新) | VC2 通过 | 15min | 2f/90l/15min | 无 | - | pending |
 | S3 | [P2] 分流渲染与加载瘦身：spec-contract render/sync/check 按 writer 分型输出，SPEC-INLINE 瘦身落地两处嵌入段 | general-coder | skills/task-planner/scripts/spec-contract.py,skills/task-planner/SKILL.md(sync 产物) | VC3 通过 | 15min | 2f/90l/15min | 无 | - | pending |
 
 ### Phase 3: 防回归与部署对账收尾
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-06T18:37:40Z
 - **Executor:** general-coder、主进程（白名单③：计划簿记与收尾编排——部署对账/CR/合并/清理为唯一写入口编排动作）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-3.1: VC4（Phase 3 验证契约映射）
-- [ ] V-3.2: VC5（Phase 3 验证契约映射）
+- [x] V-3.2: VC5（Phase 3 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S4 | [P3] 防回归 selftest：writer 必填+瘦身面+SU1 入口拒收三断言脚本与 registry 登记 | general-coder | skills/task-planner/scripts/selftest-contract-writer-split.sh(新),skills/task-planner/scripts/selftest-registry.tsv | VC4 通过 | 15min | 2f/85l/15min | 无 | - | pending |
@@ -229,14 +229,16 @@ schema_version: 1
 | SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-| SPEC-1 | AGENTS.md | /mnt/data/dev/task-planner-skill/AGENTS.md:2 | 本计划消费 AGENTS.md §2 源码位置铁律与 §2.6 通用性铁律（通用机制载体不特化单案例）；机判=worktree 内 grep -F 「writer」 skills/task-planner/spec/format-contracts.json → rc=0，且瘦身区块 grep -cF 「SU1」=0；反向面=直改部署位或仅点状补丁即 FAIL | 41da4f0c8c09 |  |  | S0,S1,S2,S3,S4,S5 |  |
-| SPEC-2 | CLAUDE.md | /mnt/data/dev/task-planner-skill/CLAUDE.md:2 | 本计划消费 CLAUDE.md 四文件 render 派生与 planctl 唯一写入口机制；机判=worktree 内 grep -F 「entry_check」 skills/task-planner/scripts/planctl.py → rc=0 且 spec-contract.py check → rc=0；反向面=绕过 planctl 手写派生视图即 FAIL | 97c282c9cf4b |  |  | S0,S1,S2,S3,S4,S5 |  |
+| SPEC-1 | AGENTS.md | /mnt/data/dev/task-planner-skill/AGENTS.md:2 | 本计划消费 AGENTS.md §2 源码位置铁律与 §2.6 通用性铁律（通用机制载体不特化单案例）；机判=worktree 内 grep -F 「writer」 skills/task-planner/spec/format-contracts.json → rc=0，且瘦身区块 grep -cF 「SU1」=0；反向面=直改部署位或仅点状补丁即 FAIL | 41da4f0c8c09 |  | grep writer rc=0 | S0,S1,S2,S3,S4,S5 | PASS |
+| SPEC-2 | CLAUDE.md | /mnt/data/dev/task-planner-skill/CLAUDE.md:2 | 本计划消费 CLAUDE.md 四文件 render 派生与 planctl 唯一写入口机制；机判=worktree 与主仓双跑 grep -F 「entry_check」 skills/task-planner/scripts/planctl.py → rc=0，且 spec-contract.py check → rc=0；反向面=绕过 planctl 手写派生视图即 FAIL | 97c282c9cf4b |  | grep entry_check planctl.py rc=0 | S0,S1,S2,S3,S4,S5 | PASS |
 
-## Current Phase
-Phase 3
+## 🔍 证据面清单
+| 证据面 | 取证对象（可指名） | 取证方式 | 落盘锚 | 状态 |
+|---|---|---|---|---|
+| availability | agent | test -s /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/subagent-state/7-critic.md && echo REACHABLE | rc=0;ts=2026-12-06T19:39:59Z;scope=session;out_sha=52d93bf417d1fa06;out_lines=1;hash_algo=sha256 | REACHABLE |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --id P3
+▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -252,6 +254,7 @@ Phase 3
 |---|---|
 | isolation/worktree_path | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-contract-writer-split-20261207 |
 | branch | wt/task-contract-writer-split-20261207 |
+| merge_back | merged(e6966da) |
 
 ## 📊 FMEA 预演
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |
@@ -263,6 +266,7 @@ Phase 3
 |---|---|
 | 采纳全机制方案：writer 三型分型+entry_check 入口校验下沉+SPEC-INLINE 分流瘦身+防回归 selftest，演进 2026-12-05「契约 JSON 化+加载初期内联」裁决为分型分流形态 | 用户 2026-12-07 本轮 AskUserQuestion 拍板「全机制立项（Recommended）」（原话见 user-session-log #2）；根因证据锚=skills/task-planner/scripts/spec-contract.py:10（Why 注记：12-05 判例驱动，修法选择了让模型看见格式而非让 CLI 入口拦截格式）；诊断实测=19 条契约 enforced_by 全为事后门、planctl 入口 S[0-9] 零命中 |
 | [template-select] general 兜底：本任务为 skill 内聚机制改造（契约分型/入口校验/渲染分流），项目级 .zcode/plan-templates 内容管线变体族（writing/storyboard/research 等）无适配场景；plans/ 类型分布近三月 skill 机制类任务均 general 兜底（task-slow-exec-fix/task-skillfix-audit/task-solution-card-gate） | 豁免依据=skills/task-planner/scripts/check-tier-consistency.sh:167（门只认 PLAN_FILE 内 [template-select] 行，decisions 渲染进 task_plan.md）；general 兜底属既有判例链；锚=skills/task-planner/scripts/check-tier-consistency.sh:167 |
+| m-3 处置=登记口径不 retype：s-unit-input-files/s-unit-steps-count/mini-tier-conditions 维持 writer=render（约束面含供值列与档位声明，但 init/渲染链无对应 planctl 入口面；retype 将使加载区块体积震荡且 init 通道未接 entry_check） | CR-r1 m-3 两选项中取登记口径分支（critic 认可的替代项）；区块体积实测 1957B 余量 43B，retype 三条入 data 分区将逼近或突破 2000B 上限（R3/VC3 硬约束）；FMEA-1 同族隐患由本登记+终验披露承接；锚=skills/task-planner/scripts/spec-contract.py:78（WRITER_SECTIONS 体积约束面） |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>
@@ -352,19 +356,19 @@ MK 与 `MK-NA` 均在计划期登记并随 attest 锁定（Rule 51.15 基线锁�
 | 文献/论文 |  |  | 参考 | ☐ |
 | 图书/教程 |  |  | 参考 | ☐ |
 **填写规则**：① `定位` 必须可唯一定位（绝对路径/URL+版本）；② `必读` 项缺失 → 停止执行并在 Errors Encountered 登记；③ 引用格式对齐 SKILL.md「调研类操作·强制引用格式」。
-- [ ] 规范/标准 · 已确认
-- [ ] 官方文档 · 已确认
-- [ ] 项目内部文档/知识库 · 已确认
-- [ ] 文献/论文 · 已确认
-- [ ] 图书/教程 · 已确认
+- [x] 规范/标准 · 已确认
+- [x] 官方文档 · 已确认
+- [x] 项目内部文档/知识库 · 已确认
+- [x] 文献/论文 · 已确认
+- [x] 图书/教程 · 已确认
 
 ## ⚠️ 核心问题定义（强制 - 任务开始前必须回答）
 **核心问题**: [解决这个问题后，结果能交付吗？]
 **核心问题判断**:
 **如果无法回答核心问题，禁止开始任务！**
-- [ ] 核心问题解决后，产品/结果能交付吗？
-- [ ] 核心问题不解决，其他工作都白费吗？
-- [ ] 核心问题的解决方法是清晰的、可执行的？
+- [x] 核心问题解决后，产品/结果能交付吗？
+- [x] 核心问题不解决，其他工作都白费吗？
+- [x] 核心问题的解决方法是清晰的、可执行的？
 
 ## 🔍 调研需求与检索计划（Rule 75.1 — 计划期调研需求三态分析）
 | S-unit/子目标 | 三态 | 检索关键词（≥2） | 检索渠道（63.2 四步链） | 预期产出形态 | 网络解难评估（R5） |

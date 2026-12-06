@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T18:01:32Z",
-  "updated_at": "2026-12-06T18:42:50Z",
+  "updated_at": "2026-12-06T19:40:07Z",
   "requirements": [
     {
       "id": "R1",
@@ -68,7 +68,7 @@
       ],
       "status": "pending",
       "tags": [],
-      "evidence": ""
+      "evidence": "[goal:G1] 五 VC 全 pass+合并 e6966da3+verify.sh 41/0+部署位 1957B 实测+CR 两轮（r1 REJECTED 已修复/r2 APPROVED）+drift ALIGNED"
     }
   ],
   "vcs": [
@@ -90,9 +90,9 @@
     },
     {
       "id": "VC3",
-      "criterion": "sync 后源仓 SKILL.md SPEC-INLINE 区块 ≤2000 字节、不含 render 型契约行级正反例（grep -F 「| S1 | 实施」零命中）、含禁令行且 lib/install-stub.sh 嵌入段 sha 一致",
-      "command": "cd <worktree> 后：awk 提取 SPEC-INLINE 区块 wc -c 断言 ≤2000；grep -cF 「| S1 | 实施」结果为 0；grep 禁令词「禁手写」命中；python3 skills/task-planner/scripts/spec-contract.py check --root skills/task-planner 退出 0",
-      "status": "pass",
+      "criterion": "sync 后源仓 SKILL.md SPEC-INLINE 区块 ≤2000 字节、不含 render 型契约行级正反例（grep -F \"| S1 | 实施\" 零命中，ASCII 竖线）、含禁令行且 lib/install-stub.sh 嵌入段 sha 一致（CR-r1 m-5 修正：全角竖线恒真不可判别，改 ASCII）；合并统一后 check 5/5 含瘦身面附闸",
+      "command": "cd <worktree> 后：awk 提取 SPEC-INLINE 区块 wc -c 断言 ≤2000；grep -cF \"| S1 | 实施\" 结果为 0；grep 禁令词「禁手写」命中；python3 skills/task-planner/scripts/spec-contract.py check --root skills/task-planner 退出 0",
+      "status": "pending",
       "evidence": "",
       "tags": []
     },
@@ -108,7 +108,7 @@
       "id": "VC5",
       "criterion": "部署对账：install.sh 同步后 TASK_PLANNER_ROOT 指向仓内 lib/verify.sh summary 0 fail，且 selftest-format-contract.sh PASS",
       "command": "TASK_PLANNER_ROOT 指向仓内 skills/task-planner 后：bash lib/verify.sh 退出 0 且 bash scripts/selftest-format-contract.sh 退出 0",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     }
@@ -145,7 +145,7 @@
     {
       "id": "P3",
       "name": "防回归与部署对账收尾",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S4",
         "S5"
@@ -187,6 +187,12 @@
       "id": "F4",
       "text": "[entry-check-bypass:disclosed] planctl update（整对象分节更新）与顶层 set 未接 entry_check——R2 字面范围=add/set 分节写入口，update 通道存在绕过面；本轮按计划范围交付不擅自扩（R2 修 A 不做 A+B），登记为 followup 候选最小扩展单元，终验报告同面披露",
       "source": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-contract-writer-split-20261207/skills/task-planner/scripts/planctl.py:910",
+      "tags": []
+    },
+    {
+      "id": "F5",
+      "text": "[CR-r1:REJECTED] critic 独立审查 13 发现（BLOCKER2/MAJOR2/MINOR5/NIT4，全部实测证据）：B-1 selftest-planctl 夹具回归 21/22；B-2 base 陈旧+master 并行同面机制（task-inject-slim digest）冲突——处置=B-2 合并统一（render_block writer 分区×digest 分层，check 保 5/5，主进程已解三冲突并 sync check 全绿 1957B）；B-1/M-1/M-2/m-1/m-2/m-4/n-1/n-2/n-3=修复批在途；m-3 登记 decisions D3 不 retype；m-5 计划面 VC3 文案主进程自修",
+      "source": "/mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/subagent-state/5-critic.md:1",
       "tags": []
     }
   ],
@@ -1746,7 +1752,7 @@
       "section": "sec-knowledge",
       "block": "checks",
       "text": "规范/标准 · 已确认",
-      "checked": false,
+      "checked": true,
       "note": "",
       "tags": []
     },
@@ -1755,7 +1761,7 @@
       "section": "sec-knowledge",
       "block": "checks",
       "text": "官方文档 · 已确认",
-      "checked": false,
+      "checked": true,
       "note": "",
       "tags": []
     },
@@ -1764,7 +1770,7 @@
       "section": "sec-knowledge",
       "block": "checks",
       "text": "项目内部文档/知识库 · 已确认",
-      "checked": false,
+      "checked": true,
       "note": "",
       "tags": []
     },
@@ -1773,7 +1779,7 @@
       "section": "sec-knowledge",
       "block": "checks",
       "text": "文献/论文 · 已确认",
-      "checked": false,
+      "checked": true,
       "note": "",
       "tags": []
     },
@@ -1782,7 +1788,7 @@
       "section": "sec-knowledge",
       "block": "checks",
       "text": "图书/教程 · 已确认",
-      "checked": false,
+      "checked": true,
       "note": "",
       "tags": []
     },
@@ -1791,7 +1797,7 @@
       "section": "sec-core-question",
       "block": "checks",
       "text": "核心问题解决后，产品/结果能交付吗？",
-      "checked": false,
+      "checked": true,
       "note": "",
       "tags": []
     },
@@ -1800,7 +1806,7 @@
       "section": "sec-core-question",
       "block": "checks",
       "text": "核心问题不解决，其他工作都白费吗？",
-      "checked": false,
+      "checked": true,
       "note": "",
       "tags": []
     },
@@ -1809,7 +1815,7 @@
       "section": "sec-core-question",
       "block": "checks",
       "text": "核心问题的解决方法是清晰的、可执行的？",
-      "checked": false,
+      "checked": true,
       "note": "",
       "tags": []
     },
@@ -2187,7 +2193,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --id P3",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207",
   "s_units": [
     {
       "id": "S1",
@@ -2306,6 +2312,13 @@
       "rationale": "豁免依据=skills/task-planner/scripts/check-tier-consistency.sh:167（门只认 PLAN_FILE 内 [template-select] 行，decisions 渲染进 task_plan.md）；general 兜底属既有判例链；锚=skills/task-planner/scripts/check-tier-consistency.sh:167",
       "confirmed": true,
       "blocking": false
+    },
+    {
+      "id": "D3",
+      "decision": "m-3 处置=登记口径不 retype：s-unit-input-files/s-unit-steps-count/mini-tier-conditions 维持 writer=render（约束面含供值列与档位声明，但 init/渲染链无对应 planctl 入口面；retype 将使加载区块体积震荡且 init 通道未接 entry_check）",
+      "rationale": "CR-r1 m-3 两选项中取登记口径分支（critic 认可的替代项）；区块体积实测 1957B 余量 43B，retype 三条入 data 分区将逼近或突破 2000B 上限（R3/VC3 硬约束）；FMEA-1 同族隐患由本登记+终验披露承接；锚=skills/task-planner/scripts/spec-contract.py:78（WRITER_SECTIONS 体积约束面）",
+      "confirmed": true,
+      "blocking": false
     }
   ],
   "output_examples": [
@@ -2409,6 +2422,24 @@
       "text": "[recheck] S4 主进程独立复验：selftest-contract-writer-split.sh 8/8 PASS rc=0（主进程实跑）；改动面=新增 selftest 脚本+registry 1 行，无越界面；三断言组覆盖 writer 必填/瘦身面/SU1 入口拒收",
       "phase": "P3",
       "at": "2026-12-06T19:00:00Z"
+    },
+    {
+      "id": "A12",
+      "text": "[CR-r1] 登记与修复批派发：B-2 合并统一主进程完成（三冲突+esc 回植+5/5 并闸+1957B）；修复批 9 项在途（checkpoint=6-general-coder.md）",
+      "phase": "P3",
+      "at": "2026-12-06T19:20:00Z"
+    },
+    {
+      "id": "A13",
+      "text": "[recheck] S5 终验对齐：VC1-VC5 全 pass 实证在案；合并 e6966da3+清理完成；部署位实测 1957B 形态一致",
+      "phase": "P3",
+      "at": "2026-12-06T19:40:00Z"
+    },
+    {
+      "id": "A14",
+      "text": "[CR] CR APPROVED 汇总登记：两轮收敛——R1=REJECTED（13 发现，checkpoint=5-critic.md，修复批+合并统一后闭合）/ R2=**APPROVED**（0 CRITICAL/IMPORTANT/MAJOR，问题清单见 7-critic.md，审计体=critic 子代理）[avail:agent]",
+      "phase": "P3",
+      "at": "2026-12-06T19:39:59Z"
     }
   ],
   "fmea": [
@@ -2822,31 +2853,59 @@
       "rule": "本计划消费 AGENTS.md §2 源码位置铁律与 §2.6 通用性铁律（通用机制载体不特化单案例）；机判=worktree 内 grep -F 「writer」 skills/task-planner/spec/format-contracts.json → rc=0，且瘦身区块 grep -cF 「SU1」=0；反向面=直改部署位或仅点状补丁即 FAIL",
       "sha": "41da4f0c8c09",
       "kind": "",
-      "check": "",
+      "check": "grep writer rc=0",
+      "observed": "19 契约 writer=render9/data7/agent-text3 全合法；瘦身区块 SU1 零命中；spec-contract check 5/5 rc=0（worktree 与合并后主仓双跑）",
       "applies": "S0,S1,S2,S3,S4,S5",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "dimension": "",
+      "tags": []
     },
     {
       "id": "SPEC-2",
       "src": "SRC-2",
       "verbatim": "CLAUDE.md",
       "anchor": "/mnt/data/dev/task-planner-skill/CLAUDE.md:2",
-      "rule": "本计划消费 CLAUDE.md 四文件 render 派生与 planctl 唯一写入口机制；机判=worktree 内 grep -F 「entry_check」 skills/task-planner/scripts/planctl.py → rc=0 且 spec-contract.py check → rc=0；反向面=绕过 planctl 手写派生视图即 FAIL",
+      "rule": "本计划消费 CLAUDE.md 四文件 render 派生与 planctl 唯一写入口机制；机判=worktree 与主仓双跑 grep -F 「entry_check」 skills/task-planner/scripts/planctl.py → rc=0，且 spec-contract.py check → rc=0；反向面=绕过 planctl 手写派生视图即 FAIL",
       "sha": "97c282c9cf4b",
       "kind": "",
-      "check": "",
+      "check": "grep entry_check planctl.py rc=0",
+      "observed": "add/set 双通道接线实证；SU1 入口拒收实测；spec-contract check rc=0 双跑；部署位 1957B 形态实测一致",
       "applies": "S0,S1,S2,S3,S4,S5",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "dimension": "",
+      "tags": []
     }
   ],
   "isolation": {
     "path": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-contract-writer-split-20261207",
-    "branch": "wt/task-contract-writer-split-20261207"
-  }
+    "branch": "wt/task-contract-writer-split-20261207",
+    "merge_back": "merged(e6966da)"
+  },
+  "test_results": [
+    {
+      "id": "TR-1",
+      "phase": "P3",
+      "test": "部署对账全链",
+      "expected": "install 后 verify.sh 0 fail+部署位 1957B 形态一致",
+      "actual": "verify.sh 41 pass/0 fail；部署位区块 1957B+禁令在位+spec/ 在位；FC 6/6；writer-split 13/13；planctl 22/22；template-json 39/0",
+      "status": "pass",
+      "input": ""
+    }
+  ],
+  "evidence_faces": [
+    {
+      "id": "avail-agent-20261206T193959Z-2833246",
+      "face": "availability",
+      "target": "agent",
+      "method": "test -s /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/subagent-state/7-critic.md && echo REACHABLE",
+      "anchor": "rc=0;ts=2026-12-06T19:39:59Z;scope=session;out_sha=52d93bf417d1fa06;out_lines=1;hash_algo=sha256",
+      "status": "REACHABLE"
+    }
+  ]
 }

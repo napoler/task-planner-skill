@@ -2,7 +2,7 @@
 # Findings: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:42:50Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T19:40:07Z
 
 ## Requirements
 - 19 条格式契约按写入主体分型（writer=render/data/agent-text 落 spec/format-contracts.json），render 型格式模型零手写，加载区块不再以 md 行级正反例教学
@@ -19,6 +19,7 @@
 | F2 | [sp-os-receipt] brainstorming -> /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/design-solution-card.md（方案对比卡已定稿：A 全机制获用户 2026-12-07 拍板，B 最小步/C 暂不改否决） |  |  |
 | F3 | [drift-check] 派发登记（Rule 15/61 节拍）：drift-checker 只读三态判定，checkpoint=subagent-state/drift-check-20261207.md（在途）；留痕三件套=本条+progress 行+checkpoint 文件 | /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/task_plan.md:76 |  |
 | F4 | [entry-check-bypass:disclosed] planctl update（整对象分节更新）与顶层 set 未接 entry_check——R2 字面范围=add/set 分节写入口，update 通道存在绕过面；本轮按计划范围交付不擅自扩（R2 修 A 不做 A+B），登记为 followup 候选最小扩展单元，终验报告同面披露 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-contract-writer-split-20261207/skills/task-planner/scripts/planctl.py:910 |  |
+| F5 | [CR-r1:REJECTED] critic 独立审查 13 发现（BLOCKER2/MAJOR2/MINOR5/NIT4，全部实测证据）：B-1 selftest-planctl 夹具回归 21/22；B-2 base 陈旧+master 并行同面机制（task-inject-slim digest）冲突——处置=B-2 合并统一（render_block writer 分区×digest 分层，check 保 5/5，主进程已解三冲突并 sync check 全绿 1957B）；B-1/M-1/M-2/m-1/m-2/m-4/n-1/n-2/n-3=修复批在途；m-3 登记 decisions D3 不 retype；m-5 计划面 VC3 文案主进程自修 | /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/subagent-state/5-critic.md:1 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -33,12 +34,14 @@
 - [sp-os-receipt] brainstorming -> /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/design-solution-card.md（方案对比卡已定稿：A 全机制获用户 2026-12-07 拍板，B 最小步/C 暂不改否决）
 - [drift-check] 派发登记（Rule 15/61 节拍）：drift-checker 只读三态判定，checkpoint=subagent-state/drift-check-20261207.md（在途）；留痕三件套=本条+progress 行+checkpoint 文件 — /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/task_plan.md:76
 - [entry-check-bypass:disclosed] planctl update（整对象分节更新）与顶层 set 未接 entry_check——R2 字面范围=add/set 分节写入口，update 通道存在绕过面；本轮按计划范围交付不擅自扩（R2 修 A 不做 A+B），登记为 followup 候选最小扩展单元，终验报告同面披露 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-contract-writer-split-20261207/skills/task-planner/scripts/planctl.py:910
+- [CR-r1:REJECTED] critic 独立审查 13 发现（BLOCKER2/MAJOR2/MINOR5/NIT4，全部实测证据）：B-1 selftest-planctl 夹具回归 21/22；B-2 base 陈旧+master 并行同面机制（task-inject-slim digest）冲突——处置=B-2 合并统一（render_block writer 分区×digest 分层，check 保 5/5，主进程已解三冲突并 sync check 全绿 1957B）；B-1/M-1/M-2/m-1/m-2/m-4/n-1/n-2/n-3=修复批在途；m-3 登记 decisions D3 不 retype；m-5 计划面 VC3 文案主进程自修 — /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/subagent-state/5-critic.md:1
 
 ## Technical Decisions
 | Decision | Rationale |
 |---|---|
 | 采纳全机制方案：writer 三型分型+entry_check 入口校验下沉+SPEC-INLINE 分流瘦身+防回归 selftest，演进 2026-12-05「契约 JSON 化+加载初期内联」裁决为分型分流形态 | 用户 2026-12-07 本轮 AskUserQuestion 拍板「全机制立项（Recommended）」（原话见 user-session-log #2）；根因证据锚=skills/task-planner/scripts/spec-contract.py:10（Why 注记：12-05 判例驱动，修法选择了让模型看见格式而非让 CLI 入口拦截格式）；诊断实测=19 条契约 enforced_by 全为事后门、planctl 入口 S[0-9] 零命中 |
 | [template-select] general 兜底：本任务为 skill 内聚机制改造（契约分型/入口校验/渲染分流），项目级 .zcode/plan-templates 内容管线变体族（writing/storyboard/research 等）无适配场景；plans/ 类型分布近三月 skill 机制类任务均 general 兜底（task-slow-exec-fix/task-skillfix-audit/task-solution-card-gate） | 豁免依据=skills/task-planner/scripts/check-tier-consistency.sh:167（门只认 PLAN_FILE 内 [template-select] 行，decisions 渲染进 task_plan.md）；general 兜底属既有判例链；锚=skills/task-planner/scripts/check-tier-consistency.sh:167 |
+| m-3 处置=登记口径不 retype：s-unit-input-files/s-unit-steps-count/mini-tier-conditions 维持 writer=render（约束面含供值列与档位声明，但 init/渲染链无对应 planctl 入口面；retype 将使加载区块体积震荡且 init 通道未接 entry_check） | CR-r1 m-3 两选项中取登记口径分支（critic 认可的替代项）；区块体积实测 1957B 余量 43B，retype 三条入 data 分区将逼近或突破 2000B 上限（R3/VC3 硬约束）；FMEA-1 同族隐患由本登记+终验披露承接；锚=skills/task-planner/scripts/spec-contract.py:78（WRITER_SECTIONS 体积约束面） |
 
 ## Issues Encountered
 | Issue | Resolution |
