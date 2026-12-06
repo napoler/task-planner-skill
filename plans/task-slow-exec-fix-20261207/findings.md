@@ -2,7 +2,7 @@
 # Findings: task-slow-exec-fix-20261207
 
 - task_id: `task-slow-exec-fix-20261207`
-- 时间: created_at=2026-12-06T16:56:17Z / updated_at=2026-12-06T17:42:22Z
+- 时间: created_at=2026-12-06T16:56:17Z / updated_at=2026-12-06T17:44:14Z
 
 ## Requirements
 - worktree-gate 对 .planning/ 工作记忆载体误判 delivery doc 导致每写必拦+误建旧任务 worktree（sess_89046d41 判例：3 次 Write 全 BLOCKED，wt/task-audit-cap-scope-20261201 错配），需豁免并禁止 mtime 推测建树
@@ -18,6 +18,7 @@
 | F-AF | [align-final:PASS] 对齐核查：源码族(required/gate/selftest×2)合并到位 e23746ae 复验✓；规则族(Rule 123.1/123.7/123.8)已同步修订✓；部署位(verify 41/0 且双脚本含修复 grep 计数 5/1)✓；引用族(全仓调用方 grep 零悬空、references 无 ls -t 残留)✓ |  |  |
 | F-SP | [sp-os-receipt] brainstorming -> plans/task-slow-exec-fix-20261207/task_plan.md（承接物=用户会话内逐字批准的批次1方案+VC1-VC5 判据；CR 两轮核验 r1/r2 在案） |  |  |
 | F-RC | [rootcause-followup:N/A] 批次1 为独立完整修复（判例驱动的通用机制修复，非两段式深挖计划）；根因深挖已在诊断阶段完成（sess_89046d41 判例 + 6 瓶颈定位），本计划无阶段2深挖需求 |  |  |
+| F-SPEC-SCAN | [spec-scan] n=30 must=2 ref=28 at=2026-12-06T17:42:52Z | spec-scan |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -32,6 +33,7 @@
 - [align-final:PASS] 对齐核查：源码族(required/gate/selftest×2)合并到位 e23746ae 复验✓；规则族(Rule 123.1/123.7/123.8)已同步修订✓；部署位(verify 41/0 且双脚本含修复 grep 计数 5/1)✓；引用族(全仓调用方 grep 零悬空、references 无 ls -t 残留)✓
 - [sp-os-receipt] brainstorming -> plans/task-slow-exec-fix-20261207/task_plan.md（承接物=用户会话内逐字批准的批次1方案+VC1-VC5 判据；CR 两轮核验 r1/r2 在案）
 - [rootcause-followup:N/A] 批次1 为独立完整修复（判例驱动的通用机制修复，非两段式深挖计划）；根因深挖已在诊断阶段完成（sess_89046d41 判例 + 6 瓶颈定位），本计划无阶段2深挖需求
+- [spec-scan] n=30 must=2 ref=28 at=2026-12-06T17:42:52Z — spec-scan
 
 ## Technical Decisions
 | Decision | Rationale |

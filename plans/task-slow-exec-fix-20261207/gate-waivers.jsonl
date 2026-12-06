@@ -1,3 +1,5 @@
 {"at":"2026-12-06T17:31:05Z","gate":"check-effectiveness.sh","kind":"NODECL","via":"未命中生效声明词表（非机制交付；建议补 N/A 双锚登记）","authorized":false,"sid":"sess_89046d41-b1a9-4e26-8311-8c63024bb51a","task_id":"task-slow-exec-fix-20261207"}
 {"at":"2026-12-06T17:35:57Z","gate":"check-effectiveness.sh","kind":"NODECL","via":"未命中生效声明词表（非机制交付；建议补 N/A 双锚登记）","authorized":false,"sid":"sess_89046d41-b1a9-4e26-8311-8c63024bb51a","task_id":"task-slow-exec-fix-20261207"}
 {"at":"2026-12-06T17:39:09Z","gate":"check-effectiveness.sh","kind":"NODECL","via":"未命中生效声明词表（非机制交付；建议补 N/A 双锚登记）","authorized":false,"sid":"sess_89046d41-b1a9-4e26-8311-8c63024bb51a","task_id":"task-slow-exec-fix-20261207"}
+{"at":"2026-12-06T17:44:25Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"R-COVERAGE GATE delivery-summary.md 缺失 F1 兜底","authorized":false,"sid":"sess_89046d41-b1a9-4e26-8311-8c63024bb51a","task_id":"task-slow-exec-fix-20261207"}
+{"at":"2026-12-06T17:44:25Z","gate":"check-complete.sh","kind":"FAILOPEN","via":"REPORT-LINT 无 delivery-summary.md","authorized":false,"sid":"sess_89046d41-b1a9-4e26-8311-8c63024bb51a","task_id":"task-slow-exec-fix-20261207"}

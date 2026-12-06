@@ -2,7 +2,7 @@
 # Task Plan: task-slow-exec-fix-20261207
 
 - task_id: `task-slow-exec-fix-20261207`
-- 时间: created_at=2026-12-06T16:56:17Z / updated_at=2026-12-06T17:42:22Z
+- 时间: created_at=2026-12-06T16:56:17Z / updated_at=2026-12-06T17:44:14Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-spec-baseline.sh --scan /mnt/data/dev/task-planner-skill/plans/task-slow-exec-fix-20261207
+> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-slow-exec-fix-20261207
 
 
 ## 🎯 用户需求原文
@@ -45,7 +45,7 @@ schema_version: 1
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
 | B3 | 终验VC全部通过 | [ ] | 全部VC pass |
-| B4 | 收尾回读对账 | [ ] | 全量回读专档#1→最新 |
+| B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
 | B17 | 口径对齐 | [ ] | [align-final:PASS] |
 | B18 | 垃圾清理（仅Skill说明MD旁注） | [ ] | [cleanup-final:PASS];代码注释不清理 |
@@ -57,9 +57,9 @@ schema_version: 1
 ## Requirements（用户需求）
 | id | type | text | vc | tags |
 |---|---|---|---|---|
-| R1 | 手段 | worktree-gate 对 .planning/ 工作记忆载体误判 delivery doc 导致每写必拦+误建旧任务 worktree（sess_89046d41 判例：3 次 Write 全 BLOCKED，wt/task-audit-cap-scope-20261201 错配），需豁免并禁止 mtime 推测建树 |  |  |
-| R2 | 手段 | check-worktree-required 单次判定 82ms 且同文件连续写重复计算，需判定缓存（只影响性能不改判定语义）；matcher 不得收窄（5 只读工具=check-research-budget.sh 挂载点，hooks.zcode.json $comment 明示） |  |  |
-| R3 | 目标 | 用户已批准方案批次1（2026-12-07），验收=判例路径重放 EXEMPT+回归不变+缓存有效+selftest 绿+部署 verify 41/0 |  |  |
+| R1 | 手段 | worktree-gate 对 .planning/ 工作记忆载体误判 delivery doc 导致每写必拦+误建旧任务 worktree（sess_89046d41 判例：3 次 Write 全 BLOCKED，wt/task-audit-cap-scope-20261201 错配），需豁免并禁止 mtime 推测建树 | VC1, VC2, VC3 |  |
+| R2 | 手段 | check-worktree-required 单次判定 82ms 且同文件连续写重复计算，需判定缓存（只影响性能不改判定语义）；matcher 不得收窄（5 只读工具=check-research-budget.sh 挂载点，hooks.zcode.json $comment 明示） | VC3, VC4 |  |
+| R3 | 目标 | 用户已批准方案批次1（2026-12-07），验收=判例路径重放 EXEMPT+回归不变+缓存有效+selftest 绿+部署 verify 41/0 | VC5 |  |
 
 ## Goals（目标单元）
 | id | text | evidence | tags |
@@ -74,14 +74,14 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress |  |  | 实施与验证 |  |  |
+| P1 | complete |  |  | 实施与验证 |  |  |
 
 ## R→VC 映射
 | requirement | vcs |
 |---|---|
-| R1 |  |
-| R2 |  |
-| R3 |  |
+| R1 | VC1, VC2, VC3 |
+| R2 | VC3, VC4 |
+| R3 | VC5 |
 ## 🧮 根源覆盖表（Rule 53.1 — 结果级需求全链工序审计）
 | 工序 | 缺陷面 | 修复点 | VC |
 |---|---|---|---|
@@ -107,7 +107,7 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 实施与验证
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 
 - **Executor:** executor
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -117,16 +117,47 @@ schema_version: 1
 | S2 | [P1] gate：删 mtime 回退+无 PLAN_DIR 拒绝建树走 prompt_fallback（风险=check-scope D10 口径联动，已核实 scope 无独立回退） | executor | skills/task-planner/scripts/check-worktree-gate.sh | VC2 通过 | 8min | 1f/30l/8min | 无 | - | done |
 | S3 | [P1] 验证链实跑：重放判例+缓存时序+selftest 三件套（风险=selftest 基线波动，失败即修禁 skip） | executor | none | VC1-VC4 全过 | 10min | 0f/0l/10min | 无 | - | done |
 
+## 🔒 规范基线（Spec-Baseline）
+| spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
+|---|---|---|---|---|---|---|---|---|
+| SRC-1 | AGENTS.md | agents | pending | 41da4f0c8c09 |  |  |  |  |
+| SRC-2 | CLAUDE.md | agents | pending | 97c282c9cf4b |  |  |  |  |
+| SRC-3 | .zcode/plan-templates/README.md | template | pending | 7d10939ce8a3 |  |  |  |  |
+| SRC-4 | .zcode/plan-templates/knowledge-brief.md | template | pending | 86cb6ef74206 |  |  |  |  |
+| SRC-5 | .zcode/plan-templates/rule-clause-cascade-type.md | template | pending | c62c3a3b140c |  |  |  |  |
+| SRC-6 | CHANGELOG.md | agents-path | pending | b7d9f855b3a3 |  |  |  |  |
+| SRC-7 | CONTRIBUTING_zh.md | agents-path | pending | 6d2686cbc0e9 |  |  |  |  |
+| SRC-8 | INSTALL_zh.md | agents-path | pending | ea44710eaf95 |  |  |  |  |
+| SRC-9 | README_zh.md | agents-path | pending | b3aea93ca01b |  |  |  |  |
+| SRC-10 | RETRIEVAL_EXCLUDE.md | agents-path | pending | e9692de60e9f |  |  |  |  |
+| SRC-11 | examples/json-template-upgrade/review.md | agents-path | pending | c14e27132eec |  |  |  |  |
+| SRC-12 | plans/INDEX.md | agents-path | pending | 4270fe041182 |  |  |  |  |
+| SRC-13 | plans/task-slow-exec-fix-20261207/findings.md | agents-path | pending | e4e0f0de8669 |  |  |  |  |
+| SRC-14 | plans/task-slow-exec-fix-20261207/knowledge-brief.md | agents-path | pending | 5b070128687b |  |  |  |  |
+| SRC-15 | plans/task-slow-exec-fix-20261207/notepad-learnings.md | agents-path | pending | 539a29c6f9ae |  |  |  |  |
+| SRC-16 | plans/task-slow-exec-fix-20261207/plan-state.json | agents-path | pending | 67b7d1c79ce7 |  |  |  |  |
+| SRC-17 | plans/task-slow-exec-fix-20261207/task_plan.md | agents-path | pending | 8cde279ea92f |  |  |  |  |
+| SRC-18 | plans/task-slow-exec-fix-20261207/verification.md | agents-path | pending | 174f2a4aa55d |  |  |  |  |
+| SRC-19 | progress.md | agents-path | pending | 71eed07d13de |  |  |  |  |
+| SRC-20 | skills/authority-ledger/scripts/authorityctl.py | agents-path | pending | 091ceca33e7c |  |  |  |  |
+| SRC-21 | skills/plan-cost-guard/references/billing.md | agents-path | pending | 59677c682062 |  |  |  |  |
+| SRC-22 | skills/task-discipline/references/critical-rules-discipline-part10.md | agents-path | pending | f3246810eaaa |  |  |  |  |
+| SRC-23 | skills/task-planner/config.json | agents-path | pending | 0b21d7255335 |  |  |  |  |
+| SRC-24 | skills/task-planner/install.sh | agents-path | pending | 47d417c72d79 |  |  |  |  |
+| SRC-25 | skills/task-planner/lib/verify.sh | agents-path | pending | 7fd4db776511 |  |  |  |  |
+| SRC-26 | skills/task-planner/references/critical-rules-part03.md | agents-path | pending | 2beb8b5e79e1 |  |  |  |  |
+| SRC-27 | skills/task-planner/references/critical-rules.md | agents-path | pending | 0c309262c505 |  |  |  |  |
+| SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
+| SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
+| SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
+
 ## 📦 进度产出基线
 | 基线项 | 动工前快照 | 关键产出/指标 | 禁倒退清单 | 状态 |
 |---|---|---|---|---|
 | [recheck] 终验前复查:VC1-VC5 全 pass；CR R1 REJECTED→修复→R2 APPROVED；合并 e23746ae；部署位 verify 41/0；worktree+分支已清理 |  |  |  | done |
 
-## Current Phase
-Phase 1
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-spec-baseline.sh --scan /mnt/data/dev/task-planner-skill/plans/task-slow-exec-fix-20261207
+▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-slow-exec-fix-20261207
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -136,6 +167,11 @@ Phase 1
 | 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| merge_back | merged(d2e0db9) |
 
 ## Decisions Made
 | Decision | Rationale |
