@@ -21,7 +21,8 @@
 #   EXEMPT trivial: <reason>
 #
 # 类别：
-#   LEDGER     plans/ 段、tmp/ output/ .cache/、git check-ignore 命中 → EXEMPT
+#   LEDGER     plans/ 段、.planning/ 段（计划工作记忆载体）、tmp/ output/ .cache/、
+#              git check-ignore 命中 → EXEMPT
 #   DOC        .md/.txt 且 <=2 行且非交付型（delivery=0）→ EXEMPT
 #   PROTECTED  任一路径含 skills/ 段；**/AGENTS.md、**/CLAUDE.md；$HOME 下
 #              .zcode/.agents/.claude/.cursor/.config/opencode 的 skills|agents|commands 段；
@@ -111,10 +112,16 @@ _classify_one() {
   local abs
   abs="$(realpath -m -- "$(_abs "$1")" 2>/dev/null || _abs "$1")"
 
-  # LEDGER：计划簿记段（任意项目）+ 项目内机械产物区 + 全局临时区
+  # LEDGER：计划簿记段（任意项目）+ 计划工作记忆载体 + 项目内机械产物区 + 全局临时区
   # 注意：不能用通配 */tmp/* —— 会把 <repo>/tmp/worktrees/<id>/skills/** 误判成产物区。
+  # [2026-12-07 task-slow-exec-fix-20261207] 现象: planning-with-files 技能载体 .planning/<id>/ 下
+  #   的 task_plan/findings/progress.md（≥3 行）被判 DOCDELIVERY → 每写必拦，且 gate 按 mtime
+  #   推测把自动建树建到不相干旧任务名下（sess_89046d41 判例：3 次 Write 全 BLOCKED，
+  #   误建 wt/task-audit-cap-scope-20261201）。根因: 豁免清单未覆盖 .planning/ 工作记忆目录，
+  #   .md 行数>2 即 DOCDELIVERY。修法: .planning/ 段归 LEDGER——目录名专属计划技能载体，
+  #   模式本身已足够窄，不另加文件名白名单（13.2 简洁优先）。
   case "$abs" in
-    */plans/*|*/authority/*) printf 'LEDGER %s\n' "$abs"; return 0 ;;
+    */plans/*|*/authority/*|*/.planning/*) printf 'LEDGER %s\n' "$abs"; return 0 ;;
   esac
   case "$abs" in
     /tmp/*|"${TMPDIR:-/tmp}"/*) printf 'LEDGER %s\n' "$abs"; return 0 ;;
@@ -155,11 +162,48 @@ _classify_one() {
 
 [[ -n "$PATHS_CSV" && "$PATHS_CSV" != "none" ]] || { echo "EXEMPT trivial: no changes specified"; exit 0; }
 
-_offending_class=""
-_offending_path=""
-_high_count=0
-_doc_count=0
-_count=0
+# ─── 判定缓存（2026-12-07 task-slow-exec-fix-20261207 修复 2b）─────────────────
+# What: 同参数+同目标文件态（mtime/size）+同脚本版本在 TTL 内直接复用上次判定输出与退出码。
+# Why:  gate 对每次写操作都调本脚本（sess_89046d41 实测 82ms/次），同文件连续多轮 Edit 时
+#       判定输入完全不变，重复的路径归类与 git 调用是纯浪费。
+# 边界: 缓存层为可选性能层，读写失败一律静默跳过（fail-open，不影响判定语义——属基础设施
+#       容错，非 R6 业务错误掩蔽）；键含目标文件 mtime/size 与脚本自身 mtime，文件被改或
+#       脚本升级即自然失效，TTL 300s 仅作兜底。
+_rc_dir="${TMPDIR:-/tmp}/task-planner-required-cache"
+_rc_ttl=300
+_rc_targets_state=""
+IFS=',' read -r -a _cpaths <<< "$PATHS_CSV"
+for _cp in "${_cpaths[@]}"; do
+  _cp_trim="$(printf '%s' "$_cp" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')"
+  [[ -n "$_cp_trim" ]] || continue
+  if [[ -e "$_cp_trim" ]]; then
+    _rc_targets_state+="${_cp_trim}:$(stat -c %Y "$_cp_trim" 2>/dev/null || printf X):$(stat -c %s "$_cp_trim" 2>/dev/null || printf X);"
+  else
+    _rc_targets_state+="${_cp_trim}:missing;"
+  fi
+done
+# [CR-r1 MAJOR-1 修复 2026-12-07] `|| _rc_key=""`：sha1sum 缺失平台（macOS/BSD）管道 rc=127，
+# set -euo pipefail 下会让整脚本早退（rc=127 空输出）→ gate 拿空串静默 fail-open 全门失效
+# （CR 实测：端到端对 PROTECTED 写 rc=0，应 rc=2）。修复后：键算失败 → 空键 → 跳过缓存走
+# 正常判定（门语义恢复，仅失去缓存收益）。
+# [CR-r1 m-1 披露 2026-12-07] 键不含 git check-ignore 状态：TTL 300s 内 gitignore 翻转可能
+# 陈旧放行；靠 TTL 兜底，DEFER 未修（修复需键内跑 git，抵消缓存收益）。
+_rc_key="$({ printf '%s' "v1|$PATHS_CSV|$DELIVERY|$LINES|$ROOT|${CWD:-}|${_rc_targets_state}|$(stat -c %Y "$0" 2>/dev/null || printf X)" ; } | sha1sum 2>/dev/null | cut -d' ' -f1)" || _rc_key=""
+_rc_file="$_rc_dir/$_rc_key.out"
+if [[ -n "$_rc_key" && -f "$_rc_file" ]]; then
+  _rc_age=$(( $(date +%s) - $(stat -c %Y "$_rc_file" 2>/dev/null || printf 0) ))
+  if [[ "$_rc_age" -le "$_rc_ttl" && -f "$_rc_dir/$_rc_key.rc" ]]; then
+    cat "$_rc_dir/$_rc_key.out"
+    exit "$(cat "$_rc_dir/$_rc_key.rc")"
+  fi
+fi
+
+_judge() {
+  _offending_class=""
+  _offending_path=""
+  _high_count=0
+  _doc_count=0
+  _count=0
 
 IFS=',' read -r -a _paths <<< "$PATHS_CSV"
 for _p in "${_paths[@]}"; do
@@ -185,7 +229,7 @@ for _p in "${_paths[@]}"; do
 done
 
 if [[ "$_count" -eq 0 ]]; then
-  echo "EXEMPT trivial: no changes specified"; exit 0
+  echo "EXEMPT trivial: no changes specified"; return 0
 fi
 
 if [[ -n "$_offending_class" ]]; then
@@ -195,17 +239,27 @@ if [[ -n "$_offending_class" ]]; then
     DOCDELIVERY) echo "REQUIRED worktree: delivery doc path $_offending_path" ;;
     *)           echo "REQUIRED worktree: unclassified (fail-closed) $_offending_path" ;;
   esac
-  exit 0
+  return 0
 fi
 
 if [[ "$_high_count" -gt 0 ]]; then
-  echo "SATISFIED worktree"; exit 0
+  echo "SATISFIED worktree"; return 0
 fi
 
 # 契约保留项：多文件改动 → REQUIRED（含纯过程文档；2026-11-27 决策矩阵原文）
 if [[ "$_doc_count" -ge 2 ]]; then
-  echo "REQUIRED worktree: multi-file change (files=${_doc_count})"; exit 0
+  echo "REQUIRED worktree: multi-file change (files=${_doc_count})"; return 0
 fi
 
 echo "EXEMPT trivial: process doc <=2 lines (lines=${LINES})"
-exit 0
+return 0
+}
+
+_judge_out="$(_judge)"; _judge_rc=$?
+# 原子写缓存（fail-open：写失败静默跳过——可选性能层，非业务错误路径）
+if [[ -n "$_rc_key" ]] && mkdir -p "$_rc_dir" 2>/dev/null; then
+  printf '%s\n' "$_judge_out" > "$_rc_dir/$_rc_key.out.tmp" 2>/dev/null && mv -f "$_rc_dir/$_rc_key.out.tmp" "$_rc_dir/$_rc_key.out" 2>/dev/null || true
+  printf '%s' "$_judge_rc" > "$_rc_dir/$_rc_key.rc.tmp" 2>/dev/null && mv -f "$_rc_dir/$_rc_key.rc.tmp" "$_rc_dir/$_rc_key.rc" 2>/dev/null || true
+fi
+printf '%s\n' "$_judge_out"
+exit "$_judge_rc"
