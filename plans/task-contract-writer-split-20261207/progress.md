@@ -2,14 +2,14 @@
 # Progress: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:37:22Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T18:37:40Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
 | P2 | in_progress |  |
-| P3 | pending |  |
+| P3 | in_progress |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -55,8 +55,8 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 防回归与部署对账收尾
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-06T18:37:40Z
 - Actions taken:
   - 开工前回顾：核对 S2-S4 验证证据后进入部署对账与 CR
 - Files created/modified:
