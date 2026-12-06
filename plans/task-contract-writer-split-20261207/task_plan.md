@@ -2,7 +2,7 @@
 # Task Plan: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T20:00:06Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T20:03:58Z
 template_type: general
 template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207
+> ✅ 终态 COMPLETE；可结束回合
 
 
 ## 🎯 用户需求原文
@@ -241,7 +241,7 @@ schema_version: 1
 | availability | agent | test -s /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/subagent-state/7-critic.md && echo REACHABLE | rc=0;ts=2026-12-06T19:39:59Z;scope=session;out_sha=52d93bf417d1fa06;out_lines=1;hash_algo=sha256 | REACHABLE |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207
+✅ 终态 COMPLETE；可结束回合
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
