@@ -121,3 +121,5 @@
 {"rule":122,"status":"landed","task_id":"task-canon-lock-option-legality-20261201","ts":"2026-12-01","note":""}
 {"rule":130,"status":"reserved","task_id":"task-research-first-20261205","ts":"2026-12-05","note":"调研先行与来源等价（Research-First & Source Equivalence）：F4 内仓出口+F7 wheel-check+模板两块执行载体标注"}
 {"rule":130,"status":"landed","task_id":"task-research-first-20261205","ts":"2026-12-05","note":""}
+{"rule":132,"status":"landed","task_id":"task-solution-card-gate-20261206","ts":"2026-12-06T00:00:00+08:00","note":"最小改动面方案优选门(方案对比卡):纠正/缺陷修复路径强制多候选+最小改动面优选+跨层歧义问用户;判例=sess_94d61a7d 口粮链bug"}
+{"rule":133,"status":"reserved","task_id":"task-effectiveness-gate-20261206","ts":"2026-12-06T07:30:00+08:00","note":"起效证明门(Effectiveness Proof Gate):凡声明生效者完成前必须证明运行时消费链+双向机器回放+声明源绑定;判例=sess_3f28ea3b basic-logic-gate 纸面门"}
