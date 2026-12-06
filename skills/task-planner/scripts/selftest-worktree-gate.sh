@@ -178,6 +178,19 @@ else
   bad "N-04-mutation" "rc=$n04_rc before=$n04_before after=$n04_after err=$(head -2 "$FIX/n04.err" 2>/dev/null | tr '\n' ' ')"
 fi
 
+# N-05 未注册 sid 且无 --plan-dir → 拦截保持（rc=2）且不建树
+# （2026-12-07 task-slow-exec-fix-20261207：删 mtime 回退后无计划=拒绝推测建树；CR-r1 m-2 守护断言）
+n05_before="$(git -C "$GREPO" worktree list --porcelain 2>/dev/null | grep -c '^worktree ')"
+n05_out="$(bash "$GATE" --tool Write --file "$GREPO/skills/demo/SKILL.md" --cwd "$FIX" --sid nosuch-sess-00000000 2>&1)"; n05_rc=$?
+n05_after="$(git -C "$GREPO" worktree list --porcelain 2>/dev/null | grep -c '^worktree ')"
+if [ "$n05_rc" -eq 2 ] \
+   && printf '%s' "$n05_out" | grep -q '拒绝按 mtime/时间戳推测任务建树' \
+   && [ "$n05_before" -eq "$n05_after" ]; then
+  ok "N-05-noreg" "未注册 sid→拦截保持且不建树（拒绝推测）"
+else
+  bad "N-05-noreg" "rc=$n05_rc before=$n05_before after=$n05_after out=$(printf '%s' "$n05_out" | head -3 | tr '\n' ' ')"
+fi
+
 # --- Mutation：坏门恒放行，同一输入不得再 BLOCKED ---
 cat > "$MUT" <<'MUTEOF'
 #!/usr/bin/env bash

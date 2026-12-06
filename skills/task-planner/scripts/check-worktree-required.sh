@@ -182,7 +182,13 @@ for _cp in "${_cpaths[@]}"; do
     _rc_targets_state+="${_cp_trim}:missing;"
   fi
 done
-_rc_key="$({ printf '%s' "v1|$PATHS_CSV|$DELIVERY|$LINES|$ROOT|${CWD:-}|${_rc_targets_state}|$(stat -c %Y "$0" 2>/dev/null || printf X)" ; } | sha1sum 2>/dev/null | cut -d' ' -f1)"
+# [CR-r1 MAJOR-1 修复 2026-12-07] `|| _rc_key=""`：sha1sum 缺失平台（macOS/BSD）管道 rc=127，
+# set -euo pipefail 下会让整脚本早退（rc=127 空输出）→ gate 拿空串静默 fail-open 全门失效
+# （CR 实测：端到端对 PROTECTED 写 rc=0，应 rc=2）。修复后：键算失败 → 空键 → 跳过缓存走
+# 正常判定（门语义恢复，仅失去缓存收益）。
+# [CR-r1 m-1 披露 2026-12-07] 键不含 git check-ignore 状态：TTL 300s 内 gitignore 翻转可能
+# 陈旧放行；靠 TTL 兜底，DEFER 未修（修复需键内跑 git，抵消缓存收益）。
+_rc_key="$({ printf '%s' "v1|$PATHS_CSV|$DELIVERY|$LINES|$ROOT|${CWD:-}|${_rc_targets_state}|$(stat -c %Y "$0" 2>/dev/null || printf X)" ; } | sha1sum 2>/dev/null | cut -d' ' -f1)" || _rc_key=""
 _rc_file="$_rc_dir/$_rc_key.out"
 if [[ -n "$_rc_key" && -f "$_rc_file" ]]; then
   _rc_age=$(( $(date +%s) - $(stat -c %Y "$_rc_file" 2>/dev/null || printf 0) ))

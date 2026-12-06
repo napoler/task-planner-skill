@@ -164,6 +164,15 @@ else
   ok "M1" "mutation 后不再输出 REQUIRED（判别有效，坏脚本 out=$mut_out）"
 fi
 
+# --- W-P2: .planning 工作记忆载体 → EXEMPT（LEDGER；2026-12-07 task-slow-exec-fix-20261207，CR-r1 m-2 守护断言）---
+mkdir -p "$FIX_ROOT/proj/.planning/2026-12-07-plan-a"
+out="$(bash "$CHECK" --paths "$FIX_ROOT/proj/.planning/2026-12-07-plan-a/task_plan.md" --lines 3 --delivery 0 --cwd "$FIX_ROOT/proj" --root "$FIX_ROOT/proj" 2>&1)"; rc=$?
+if [[ $rc -eq 0 ]] && printf '%s\n' "$out" | grep -q '^EXEMPT'; then
+  ok "P6" ".planning/** 计划工作记忆 → EXEMPT（不判 DOCDELIVERY）"
+else
+  bad "P6" "期望 EXEMPT（.planning 豁免），rc=$rc out=$out"
+fi
+
 echo "Total: $((PASS+FAIL)) PASS=$PASS FAIL=$FAIL"
 if [[ $FAIL -gt 0 ]]; then
   exit 1
