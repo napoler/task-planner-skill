@@ -250,7 +250,10 @@ ENTRY_DEFAULTS: dict[str, dict[str, Any]] = {
                "root_cause": "", "prevention": "", "trigger": ""},
     "reboot5q": {"question": "", "answer": ""},
     "knowledge_use": {"phase": "", "source": "", "purpose": ""},
-    "research": {"claim": "", "source": ""},
+    # [2026-12-06 task-gate-schema-consistency-20261206] What: research 默认面追加 note 空串（与 schema
+    #   research_item/planctl_gates 三面同步）；Why: F7 wheel-check 门引导落 research[].note，原默认面无
+    #   note 导致 normalize 补默认+校验拒收逼台账直写；空串默认=存量条目行为不变。
+    "research": {"claim": "", "source": "", "note": ""},
     "decisions": {"decision": "", "rationale": ""},
     "issues": {"issue": "", "resolution": ""},
     "resources": {"locator": ""},

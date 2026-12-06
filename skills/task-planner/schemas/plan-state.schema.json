@@ -1002,7 +1002,7 @@
     },
     "research_item": {
       "type": "object",
-      "description": "[2026-11-22 task-jsonderive-deploy-20261122] What: Research Findings 三列（Rule 71 无源不写）；原行为仅 findings.md 文本；Why: source 必填使无源断言无法入库。",
+      "description": "[2026-11-22 task-jsonderive-deploy-20261122] What: Research Findings 三列（Rule 71 无源不写）；原行为仅 findings.md 文本；Why: source 必填使无源断言无法入库。[2026-12-06 task-gate-schema-consistency-20261206] What: 追加可选 note（机器消费标记面：check-research-footing.sh F7 wheel-check 读 note 判 [wheel-check]/decision=…/[unverified-reference]）；Why: F7 门引导落 research[] 的 note 原被 additionalProperties:false 拒绝（rc=1 未知字段），门引导字段与 schema 声明面矛盾逼台账直写——三面（schema/planctl_gates/SECTION_DEFAULTS）同步合法化，存量无 note 条目不受影响。",
       "required": [
         "id",
         "claim",
@@ -1019,6 +1019,10 @@
         },
         "source": {
           "type": "string"
+        },
+        "note": {
+          "type": "string",
+          "description": "可选机器消费标记（F7 wheel-check：[wheel-check] + decision=reuse|adapt|build；参考等价：[unverified-reference]）"
         }
       }
     },

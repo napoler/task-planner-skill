@@ -678,7 +678,11 @@ def _validate_entry(section: str, entry: Any, where: str, errs: list[str]) -> No
         known.update({k: STR_FIELD for k in ("phase", "source", "purpose")})
         required = {"id", "source", "purpose"}
     elif section == "research":
-        known.update({"claim": STR_FIELD, "source": STR_FIELD})
+        # [2026-12-06 task-gate-schema-consistency-20261206] What: 追加可选 note（与 schema research_item
+        #   同步）；Why: check-research-footing.sh F7 wheel-check 读 research[].note 判定，原 schema
+        #   additionalProperties:false 拒收该字段（rc=1 未知字段），门引导字段与校验面矛盾逼台账直写。
+        #   required 不变（id/claim/source），存量无 note 条目继续合法。
+        known.update({"claim": STR_FIELD, "source": STR_FIELD, "note": STR_FIELD})
         required = {"id", "claim", "source"}
     elif section == "decisions":
         # [2026-11-27 Task 6] What: decisions 条目可选 blocking/confirmed，类型严格 boolean，required 仍仅 id/decision。
