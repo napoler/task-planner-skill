@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T22:11:44Z",
-  "updated_at": "2026-12-06T00:27:39Z",
+  "updated_at": "2026-12-06T00:27:53Z",
   "requirements": [
     {
       "id": "R1",
@@ -186,7 +186,7 @@
     {
       "id": "P2",
       "name": "worktree 实施（条款+门+selftest+示例）",
-      "status": "in_progress",
+      "status": "complete",
       "r_anchor": "uslog #1 理解镜像④",
       "s_units": [],
       "v_checks": [],
@@ -803,7 +803,7 @@
     }
   ],
   "template_type": "rule-clause-cascade",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P2",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P4",
   "s_units": [
     {
       "id": "S1",

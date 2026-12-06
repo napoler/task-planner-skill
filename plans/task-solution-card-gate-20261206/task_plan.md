@@ -2,7 +2,7 @@
 # Task Plan: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:27:39Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:27:53Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P2
+> ▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P4
 
 
 ## 🎯 用户需求原文
@@ -85,7 +85,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete |  |  | 计划锁定 | 2026-12-05T22:19:47Z |  |
-| P2 | in_progress |  |  | worktree 实施（条款+门+selftest+示例） | 2026-12-05T22:44:42Z |  |
+| P2 | complete |  |  | worktree 实施（条款+门+selftest+示例） | 2026-12-05T22:44:42Z |  |
 | P3 | complete |  |  | 判例回放验证与回归 |  |  |
 | P4 | in_progress |  |  | 合并部署对账 | 2026-12-06T00:05:31Z |  |
 
@@ -233,7 +233,7 @@ task_plan
 | S1 | [P1] 计划数据填充与 attest 锁定（输入=uslog #1+设计稿；填充 plan-state 全 section；spec-scan 处置；git-baseline snapshot；attest 锁定） | 主进程（白名单①：计划锁定属主进程单写面） |  | attest-plan.sh 锁定 rc=0 | 10min | 0f/40l/10min | 无 | - | done |
 
 ### Phase 2: worktree 实施（条款+门+selftest+示例）
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T22:44:42Z
 - **Executor:** code-assistant(haiku-1)、code-assistant(sonnet-1)
 - **R 锚定**：uslog #1 理解镜像④
@@ -312,10 +312,10 @@ task_plan
 | availability | authority-dir | ls /mnt/data/dev/task-planner-skill/authority/*.jsonl 2>/dev/null ｜ wc -l | rc=0;ts=2026-12-06T00:16:56Z;scope=global;out_sha=f0b5c2c2211c8d67;out_lines=1;hash_algo=sha256;note=F-3 权威检索断言探测(Rule 97.8) | REACHABLE |
 
 ## Current Phase
-Phase 2
+Phase 4
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P2
+▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P4
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

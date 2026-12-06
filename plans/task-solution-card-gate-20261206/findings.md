@@ -2,7 +2,7 @@
 # Findings: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:27:39Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:27:53Z
 
 ## Requirements
 - 纠正/缺陷修复路径强制方案对比卡：≥2 候选分属不同层面+最小改动面优选+跨层歧义报用户拍板（uslog #1 逐字锚：判例 sess_94d61a7d v5 全稿回炉绕路 vs 初期物资一处修改）
