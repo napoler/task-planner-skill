@@ -13,9 +13,15 @@
 #     CW-06 planctl add s_units id=SU1 → rc!=0 且 stderr 含 S1 / s-unit-row / 「正确形态示例」
 #     CW-07 SU1 拒收未落盘（plan-state.json 不含 SU1，拒收发生在写入前）
 #     CW-08 planctl add s_units id=S1 → rc=0（正向对照）
+#     CW-09 [CR-r1 M-1] set duration=2h（advisory 契约）→ rc=0 且 stderr 含 WARN（提示不阻断）
+#     CW-10 [CR-r1 M-2] set executor=" "（纯空白）→ rc=1（入口 fullmatch 排纯空白）
+#     CW-11 [CR-r1 M-2] add id="S3\n"（尾部换行）→ rc=1（fullmatch 拒尾部换行蒙混）
+#     CW-12 [CR-r1 m-4] set executor="-" → rc=1（set 通道与 add 同口径拒收）
+#     CW-13 [CR-r1 m-4] add findings（无 entry_check 分节）→ rc=0 且 stderr 无「入口校验」（零变化）
 #
 # 依赖就绪性（实现期实测）：S1/S2/S3 均已在本 worktree 交付，三断言组无 SKIP 分支；
 # 任一依赖回归缺失时对应断言 FAIL（不 mock、不 SKIP 假绿）。
+# [CR-r1 n-3] 断言 FAIL 时回放命令与捕获输出（原实现 2>/dev/null 吞掉 stderr 无诊断）。
 # 断言全 PASS exit 0；任一 FAIL exit 1。除 mktemp 临时目录外只读。
 
 set -euo pipefail
@@ -30,12 +36,17 @@ SKILL="$ROOT/SKILL.md"
 total=0; ok=0; bad=0
 check() {
     total=$((total+1))
-    if eval "$1" 2>/dev/null; then
+    # [CR-r1 n-3] 捕获命令输出（含 stderr）供失败诊断回放；原实现 2>/dev/null 丢弃报错难排查。
+    local out rc=0
+    out=$(eval "$1" 2>&1) || rc=$?
+    if [ "$rc" -eq 0 ]; then
         ok=$((ok+1))
         printf 'CW-%02d PASS %s\n' "$total" "$2"
     else
         bad=$((bad+1))
         printf 'CW-%02d FAIL %s\n' "$total" "$2"
+        printf '    cmd: %s\n' "$1"
+        printf '%s\n' "$out" | sed 's/^/    out: /'
     fi
 }
 
@@ -117,6 +128,49 @@ s1_rc=0
 python3 "$PLANCTL" add --plan-dir "$PLAN_DIR" --section s_units --json '{"id":"S1"}' \
     >"$TMPDIR_ST/s1.out" 2>&1 || s1_rc=$?
 check "test $s1_rc -eq 0" "组3: add s_units id=S1 合法入库 rc=0(rc=${s1_rc})"
+
+# ---------------------------------------------------------------------------
+# 组4: [CR-r1] tier 语义 / fullmatch 边界 / set 通道 / 无契约分节零变化
+# ---------------------------------------------------------------------------
+# CW-09 [CR-r1 M-1] advisory 契约（s_units.duration，tier=advisory）不匹配只 WARN 不阻断：
+#   契约自身 requirement 为「提示不阻断」，入口通道不得把它降级成硬门。
+adv_err="$TMPDIR_ST/adv.err"
+adv_rc=0
+python3 "$PLANCTL" set --plan-dir "$PLAN_DIR" --section s_units --id S1 --field duration --value '2h' \
+    >"$TMPDIR_ST/adv.out" 2>"$adv_err" || adv_rc=$?
+check "test $adv_rc -eq 0 && grep -qF 'WARN' \"$adv_err\"" \
+    "组4: set duration=2h（advisory）rc=0 且 stderr 含 WARN 提示(rc=${adv_rc})"
+
+# CW-10 [CR-r1 M-2] 纯空白 executor 被入口拒收（原 pattern 只排纯「-」，空白值过入口后在
+#   check-plan-dispatch 事后门爆「执行体为空」，形成返工环——R2 要消除的形态）。
+ws_rc=0
+python3 "$PLANCTL" set --plan-dir "$PLAN_DIR" --section s_units --id S1 --field executor --value ' ' \
+    >"$TMPDIR_ST/ws.out" 2>"$TMPDIR_ST/ws.err" || ws_rc=$?
+check "test $ws_rc -ne 0" \
+    "组4: set executor=' '（纯空白）被拒收 rc!=0(rc=${ws_rc})"
+
+# CW-11 [CR-r1 M-2] 尾部换行 id 被拒收（原 re.search + `$` 允许尾部换行通过 ^S[0-9]+$）。
+nl_rc=0
+python3 "$PLANCTL" add --plan-dir "$PLAN_DIR" --section s_units --json '{"id":"S3\n"}' \
+    >"$TMPDIR_ST/nl.out" 2>"$TMPDIR_ST/nl.err" || nl_rc=$?
+check "test $nl_rc -ne 0" \
+    "组4: add id='S3\\n'（尾部换行）被拒收 rc!=0(rc=${nl_rc})"
+
+# CW-12 [CR-r1 m-4] set 通道与 add 同口径：executor="-" 走 set 同样拒收（防 set 绕过接线回退）。
+dash_rc=0
+python3 "$PLANCTL" set --plan-dir "$PLAN_DIR" --section s_units --id S1 --field executor --value '-' \
+    >"$TMPDIR_ST/dash.out" 2>"$TMPDIR_ST/dash.err" || dash_rc=$?
+check "test $dash_rc -ne 0" \
+    "组4: set executor='-' 被拒收 rc!=0(rc=${dash_rc})"
+
+# CW-13 [CR-r1 m-4] 无 entry_check 契约的分节零行为变化：findings add rc=0 且无入口校验输出。
+fd_err="$TMPDIR_ST/fd.err"
+fd_rc=0
+python3 "$PLANCTL" add --plan-dir "$PLAN_DIR" --section findings \
+    --json '{"id":"F1","text":"selftest 夹具"}' \
+    >"$TMPDIR_ST/fd.out" 2>"$fd_err" || fd_rc=$?
+check "test $fd_rc -eq 0 && ! grep -qF '入口校验' \"$fd_err\"" \
+    "组4: add findings（无契约分节）rc=0 且 stderr 无入口校验(rc=${fd_rc})"
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$total" "$ok" "$bad"
 if [ "$bad" -gt 0 ]; then

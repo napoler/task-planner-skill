@@ -11,9 +11,9 @@
       "id_format": "S<纯数字>",
       "requirement": "行首必须为 | S<纯数字> |（S 后紧跟纯数字，禁字母前缀/后缀/连字符）",
       "pattern": "^\\|[[:space:]]*S[0-9]+[[:space:]]*\\|",
-      "entry_check": {"section": "s_units", "field": "id", "pattern": "^S[0-9]+$", "message": "s_units.id 须形如 S1（S 后紧跟纯数字），示例: S1，拒绝 SU1、S-1、S1a（契约 s-unit-row）"},
+      "entry_check": {"section": "s_units", "field": "id", "pattern": "^S[0-9]+$", "message": "s_units.id 须形如 S1（S 后紧跟纯数字），示例: S1，拒绝 SU1、S-1、S1a（契约 s-unit-row）", "good": "S1"},
       "pattern_probe": "S[0-9]+",
-      "good": "| S1 | 实施 | code-assistant(haiku-1) | a.py | PASS | 10min | 1f/60l/10min | 9列含粒度三值 | pending |",
+      "good": "| S1 | 实施 | a.py | code-assistant(haiku-1) | PASS | 10min | 1f/60l/10min | 9列含粒度三值 | pending |",
       "bad": [
         "| SU1 |",
         "| S-1 |",
@@ -56,7 +56,7 @@
       "id_format": "非空且非 -",
       "requirement": "执行体列非空且不能写 -（继承或具体类型）",
       "pattern": "awk -F'|' 第4字段 trim 后非空非 -",
-      "entry_check": {"section": "s_units", "field": "executor", "pattern": "^(?!\\s*-\\s*$).+", "message": "s_units.executor 非空且不能写 -（禁 - 或空），示例: code-assistant(haiku-1)（契约 s-unit-executor-column）"},
+      "entry_check": {"section": "s_units", "field": "executor", "pattern": "^(?!\\s*$)(?!\\s*-\\s*$).+", "message": "s_units.executor 非空且不能写 -（禁 - 或空），示例: code-assistant(haiku-1)（契约 s-unit-executor-column）", "good": "code-assistant(haiku-1)"},
       "pattern_probe": "执行体为空",
       "good": "code-assistant(haiku-1)",
       "bad": [
@@ -77,7 +77,7 @@
       "id_format": "Nf/Nl/Nmin",
       "requirement": "JSON 原生计划必填实值 Nf/Nl/Nmin，且 ≤2f/≤100l/≤15min；超限须行内「例外登记」放行",
       "pattern": "^([0-9]+)f/([0-9]+)l/([0-9]+)min$",
-      "entry_check": {"section": "s_units", "field": "granularity", "pattern": "^[0-9]+f/[0-9]+l/[0-9]+min$", "message": "s_units.granularity 须为 Nf/Nl/Nmin 三值且 ≤2f/≤100l/≤15min，示例: 1f/60l/10min（契约 s-unit-granularity-triple）"},
+      "entry_check": {"section": "s_units", "field": "granularity", "pattern": "^[0-9]+f/[0-9]+l/[0-9]+min$", "message": "s_units.granularity 须为 Nf/Nl/Nmin 三值且 ≤2f/≤100l/≤15min，示例: 1f/60l/10min（契约 s-unit-granularity-triple）", "good": "1f/60l/10min"},
       "pattern_probe": "粒度三值",
       "good": "1f/60l/10min",
       "bad": [
@@ -121,7 +121,7 @@
       "id_format": "G<纯数字> 从 G1 连续递增",
       "requirement": "goal-id 匹配 ^G([0-9]+)$ 且从 G1 起连续，禁 GU1/G-1/G1a",
       "pattern": "^G([0-9]+)$",
-      "entry_check": {"section": "goals", "field": "id", "pattern": "^G[0-9]+$", "message": "goals.id 须为 G<纯数字> 从 G1 连续，示例: G1，拒绝 GU1/G-1/跳号（契约 goal-unit-id）"},
+      "entry_check": {"section": "goals", "field": "id", "pattern": "^G[0-9]+$", "message": "goals.id 须为 G<纯数字> 从 G1 连续，示例: G1，拒绝 GU1/G-1/跳号（契约 goal-unit-id）", "good": "G1"},
       "pattern_probe": "G[0-9]+",
       "good": "G1",
       "bad": [
@@ -144,9 +144,9 @@
       "id_format": "命令+判据 / 路径+关键行 / diff 输出形态",
       "requirement": "非空/非 - / 非 <占位符> / 禁含「检查没问题」类无据表述",
       "pattern": "非空且非 < 开头且不含黑名单词",
-      "entry_check": {"section": "goals", "field": "verify", "pattern": "^(?!\\s*$)(?!\\s*<)(?!.*检查没问题).+", "message": "goals.verify 非空、禁 <占位符>、禁「检查没问题」类无据表述，示例: bash scripts/check-x.sh 且 rc=0（契约 goal-verify-column）"},
+      "entry_check": {"section": "goals", "field": "verify", "pattern": "^(?!\\s*$)(?!\\s*<)(?!.*检查没问题).+", "message": "goals.verify 非空、禁 <占位符>、禁「检查没问题」类无据表述，示例: bash scripts/check-x.sh 且 rc=0（契约 goal-verify-column）", "good": "bash scripts/check-x.sh 且 rc=0"},
       "pattern_probe": "检查没问题",
-      "good": "bash scripts/check-spec-contract.sh → rc=0 且输出 4/4",
+      "good": "bash scripts/check-spec-contract.sh → rc=0 且输出 5/5",
       "bad": [
         "（空）",
         "<TBD>",
@@ -167,7 +167,7 @@
       "id_format": "NNmin",
       "requirement": "预估时长写法 NNmin（纯数字+min）；不可解析/超 step_max_minutes 打 SKIPPED 提示不阻断",
       "pattern": "^([0-9]+)min$",
-      "entry_check": {"section": "s_units", "field": "duration", "pattern": "^[0-9]+min$", "message": "s_units.duration 须为 NNmin，示例: 10min（契约 s-unit-duration-format）"},
+      "entry_check": {"section": "s_units", "field": "duration", "pattern": "^[0-9]+min$", "message": "s_units.duration 须为 NNmin，示例: 10min（契约 s-unit-duration-format）", "good": "10min"},
       "pattern_probe": "min$",
       "good": "10min",
       "bad": [
@@ -345,7 +345,7 @@
       "id_format": "- [x| ] VC-N 与其后 **Verify command**: <非空命令>",
       "requirement": "每个 VC-N 条目必须存在成对的 **Verify command**: 行且命令文本非真空（可判定）；缺命令/真空命令为违规",
       "pattern": "VC 条目行 /^ *- *\\[[xX ]\\] *VC-[0-9]+/ + 后续 **Verify command**: 行",
-      "entry_check": {"section": "vcs", "field": "command", "pattern": "^(?!\\s*$).+", "message": "vcs.command 必须非空可执行命令，示例: bash scripts/check-x.sh（契约 vc-verify-command-pair）"},
+      "entry_check": {"section": "vcs", "field": "command", "pattern": "^(?!\\s*$).+", "message": "vcs.command 必须非空可执行命令，示例: bash scripts/check-x.sh（契约 vc-verify-command-pair）", "good": "bash scripts/check-x.sh"},
       "pattern_probe": "Verify command",
       "good": "- [x] VC-1 ...\n  - **Verify command**: `bash scripts/check-x.sh`",
       "bad": [

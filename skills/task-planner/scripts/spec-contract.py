@@ -75,10 +75,15 @@ def load_contracts(root):
     return data
 
 
+def esc(s):
+    """markdown 表格单元格转义：竖线会破坏表格结构（task-inject-slim 全表分支需要；writer 分区分支已弃行级表格）。"""
+    return s.replace("|", "\\|")
+
+
 WRITER_SECTIONS = (
     # (writer, 区块内分区标题前缀) —— 顺序即区块内呈现顺序
     ("data", "- **供值速查（data 型，值级；planctl add/set 入口 entry_check 校验）**："),
-    ("agent-text", "- **agent-text 契约（真手写，正反例保留；消费时机=scope）**："),
+    ("agent-text", "- **agent-text 契约（真手写，正反例保留）**："),
     ("render", "- **render 型契约**"),
 )
 MAX_BLOCK_BYTES = 2000  # R3/VC3 瘦身上限（含 BEGIN/END 锚行）
@@ -134,53 +139,74 @@ def agent_example(c):
     return "字段 %s（如 %s）" % ("/".join(names), lines[0])
 
 
-def render_block(data, tier="hard"):
-    """按 writer 分型渲染内联区块（含 BEGIN/END 锚行，sha 锚=区段正文 sha256 前 6 位）。
+# [2026-12-07 合并统一 task-inject-slim × task-contract-writer-split] 渲染分层：
+# 加载面（SKILL.md/部署位薄壳）嵌 writer 分型分区版（digest=True）——行级教学移除（CR-r1 B-2 裁决：
+# render/data 型由 CLI 产出与入口校验兜底，行级正反例与 planctl 唯一写入口矛盾，原 DIGEST_IDS 三条
+# 行级陈列由分型分区取代）；全表（含全部行级正反例判例）下沉 references/format-contracts-full.md
+# （digest=False，task-inject-slim 3b 既有通道），机器门仍读权威源 JSON，不受影响。
 
-    2026-12-07 task-contract-writer-split：原实现把 19 条契约全量渲染为「契约|格式要求|正例|反例」
-    表格（5.7KB 行级教学，与 planctl 唯一写入口矛盾）。现分流：
-      - render 型：只列契约名 + 一句「格式由 render/门保证，不陈列行级正反例」（CLI 产出禁令聚合）；
-      - data 型：聚合为值级供值速查（entry_check.message 摘要，反例学习下沉到入口报错点）；
-      - agent-text 型：保留正反例（真手写文本无机器产出兜底）+ scope 作消费时机指针。
-    输出顺序固定 data→agent-text→render，体积受 MAX_BLOCK_BYTES 约束（check 校验）。
+
+def render_block(data, tier="hard", digest=False):
+    """渲染内联区块（含 BEGIN/END 锚行，sha 锚=区段正文 sha256 前 6 位）。
+
+    digest=True: writer 分型分区版（禁令/data 值级速查/agent-text 正反例/render+references 指针）——加载面嵌入用。
+    digest=False: 全表版（契约|格式要求|正例|反例）——references/format-contracts-full.md 用。
     """
-    sel = [c for c in data["contracts"] if tier == "all" or c["tier"] == tier]
-    groups = {w: [c for c in sel if c["writer"] == w] for w, _ in WRITER_SECTIONS}
-    lines = [
-        "### 加载期格式契约（P0 — 与机器门同源；格式=CLI 产出，模型零手写）",
-        "- **禁令**：四文件格式全由 planctl render 产出，**禁手写** md；值违规在 planctl add/set 入口即拒收"
-        "（报错内嵌正例），按示例修值重发，禁手改派生视图。",
-    ]
-    for writer, header in WRITER_SECTIONS:
-        items = groups[writer]
-        if not items:
-            continue
-        if writer == "render":
-            lines.append(
-                header + "（" + "、".join(c["id"] for c in items) + "）：格式由 render/门保证，不陈列行级正反例；"
-                "完整契约查 `spec/format-contracts.json` 与 `python3 scripts/spec-contract.py list`。"
-            )
-        else:
-            lines.append(header)
-            for c in items:
-                if writer == "data":
-                    lines.append("  - " + value_hint(c))
-                else:  # agent-text：保留正反例 + 消费时机（scope 主干）
-                    bad = one_line(c["bad"][0]) if c["bad"] else ""
-                    lines.append(
-                        "  - `%s`（%s）：正例 `%s`；反例 `%s`"
-                        % (c["id"], one_line(c["scope"]).split("（")[0].strip(), agent_example(c), bad)
-                    )
-    body = "\n".join(lines) + "\n"
+    if digest:
+        sel = [c for c in data["contracts"] if tier == "all" or c["tier"] == tier]
+        groups = {w: [c for c in sel if c["writer"] == w] for w, _ in WRITER_SECTIONS}
+        lines = [
+            "### 加载期格式契约（P0 — 与机器门同源；格式=CLI 产出，模型零手写）",
+            "- **禁令**：四文件格式全由 planctl render 产出，**禁手写** md；值违规在 planctl add/set 入口即拒收"
+            "（报错内嵌正例），按示例修值重发，禁手改派生视图。",
+        ]
+        for writer, header in WRITER_SECTIONS:
+            items = groups[writer]
+            if not items:
+                continue
+            if writer == "render":
+                lines.append(
+                    header + "（" + "、".join(c["id"] for c in items) + "）：格式由 render/门保证，不陈列行级正反例；"
+                    "完整契约见 `${TASK_PLANNER_ROOT}/references/format-contracts-full.md`。"
+                )
+            else:
+                lines.append(header)
+                for c in items:
+                    if writer == "data":
+                        lines.append("  - " + value_hint(c))
+                    else:  # agent-text：保留正反例 + 消费时机（scope 主干）
+                        bad = one_line(c["bad"][0]) if c["bad"] else ""
+                        lines.append(
+                            "  - `%s`（%s）：正例 `%s`；反例 `%s`"
+                            % (c["id"], one_line(c["scope"]).split("（")[0].strip(), agent_example(c), bad)
+                        )
+        body = "\n".join(lines) + "\n"
+    else:
+        rows = []
+        for c in data["contracts"]:
+            # [CR P2-2 修复 2026-12-05] tier 精确过滤（原条件 advisory 与 all 语义相同）
+            if tier != "all" and c["tier"] != tier:
+                continue
+            bad = " ".join("`%s`" % esc(b) for b in c["bad"][:4])  # bad 同走 esc（裸 | 破坏表格列——2026-12-05 复核判例）
+            rows.append("| %s | %s | `%s` | %s |" % (esc(c["scope"]), esc(c["requirement"]), esc(c["good"]), bad))
+        body = (
+            "### 加载期固定格式契约（P0 — 与机器门同源；写计划前必读）\n\n"
+            "| 契约 | 格式要求 | 正例 | 反例（写出即 attest 拒锁返工） |\n"
+            "|---|---|---|---|\n" + "\n".join(rows) + "\n\n"
+            "反例即门拒锁判例（如 SU1 不被门正则识别→数据行 0→拒锁）；提示级（不阻断）契约用 "
+            "`python3 scripts/spec-contract.py list` 查看。权威源 `spec/format-contracts.json`，"
+            "本区块由其渲染（sync 写入），禁手工编辑本区段。\n"
+        )
     sha = hashlib.sha256(body.encode("utf-8")).hexdigest()[:6]
     head = "%s v=%s sha=%s generated=spec-contract.py -->" % (BEGIN_MARK, data.get("version", 1), sha)
     return head + "\n" + body + END_MARK + "\n"
 
 
 def sync(root, tier):
-    """把 render 产物写入两处嵌入段（SKILL.md / install-stub.sh），幂等。"""
+    """把 render 产物写入三处（SKILL.md digest / install-stub.sh digest / references 全表），幂等。"""
     data = load_contracts(root)
-    block = render_block(data, tier)
+    # [2026-12-07 task-inject-slim-20261207 3b] 加载面写 digest 版（瘦身）；全表另落 references
+    block = render_block(data, tier, digest=True)
     # 1) 源 SKILL.md：已有区段则替换，否则在 P0 禁令锚行后插入
     skill_path = os.path.join(root, "SKILL.md")
     with open(skill_path, "r", encoding="utf-8") as f:
@@ -226,8 +252,31 @@ def sync(root, tier):
         out.append(ln)
     stub = "\n".join(out)
     atomic_write(stub_path, stub)
-    print("[spec-contract] sync 完成: SKILL.md + lib/install-stub.sh（v=%s sha=%s）" % (data.get("version", 1), re.search(r"sha=([0-9a-f]{6})", block).group(1)))
+    # 3) [task-inject-slim-20261207 3b] references 全表（渲染分层另一半；sync 幂等生成）。
+    #    [CR-r1 MINOR-2] 三处写入非整体事务：若中途失败可出现「加载面新/全表旧」半态，
+    #    check 第 5 项会 rc=3 暴露（可检出、重跑 sync 即愈），不静默——接受此弱事务性。
+    full_doc = render_full_doc(data, tier)
+    full_path = os.path.join(root, "references", "format-contracts-full.md")
+    os.makedirs(os.path.dirname(full_path), exist_ok=True)
+    atomic_write(full_path, full_doc)
+    print("[spec-contract] sync 完成: SKILL.md(digest) + lib/install-stub.sh(digest) + references/format-contracts-full.md（v=%s sha=%s）" % (data.get("version", 1), re.search(r"sha=([0-9a-f]{6})", block).group(1)))
     return 0
+
+
+def render_full_doc(data, tier):
+    """构造 references/format-contracts-full.md 完整文档。
+
+    [CR-r1 MAJOR-1] sync 写入与 check 比对必须同源（原 check 侧独立构造导致漂移面分叉）；
+    返回整文档（含谱系头），供精确比对——防「追加/前置伪造行」类子串判定漏检。
+    """
+    full_body = render_block(data, tier, digest=False)
+    full_body = re.sub(re.escape(BEGIN_MARK) + r"[^\n]*\n", "", full_body)
+    full_body = full_body.replace(END_MARK + "\n", "")
+    return (
+        "<!-- 由 scripts/spec-contract.py sync 从 spec/format-contracts.json 渲染（禁手工编辑）；\n"
+        "     加载面 digest 版嵌入 SKILL.md 与 lib/install-stub.sh（渲染分层，2026-12-07 注入瘦身批次） -->\n\n"
+        "# 加载期固定格式契约·全表\n\n" + full_body
+    )
 
 
 def atomic_write(path, text):
@@ -264,8 +313,6 @@ def check_slim(block, data, tier):
         if ln.lstrip().startswith("|"):
             problems.append("瘦身面: 区块出现表格行（行级正反例应聚合）: %s" % ln.strip()[:36])
             break
-    if "| S1 | 实施" in block:
-        problems.append("瘦身面: 仍含 render 型行级正反例「| S1 | 实施」")
     sel = [c for c in data["contracts"] if tier == "all" or c["tier"] == tier]
     for writer, header in WRITER_SECTIONS:
         items = [c for c in sel if c["writer"] == writer]
@@ -288,10 +335,11 @@ def check_slim(block, data, tier):
 
 
 def check(root, tier="hard"):
-    """四项一致性校验；任一失败 exit 3。"""
+    """五项一致性校验；任一失败 exit 3。"""
     problems = []
     data = load_contracts(root)  # 第 1 项: JSON 自洽（load_contracts 内含基础校验，fail 即 exit 3）
-    block = render_block(data, tier)
+    # [task-inject-slim-20261207 3b] 第 2/3 项比对对象改为 digest 版（加载面产物形态）
+    block = render_block(data, tier, digest=True)
     expect_body = block[len(re.search(r"[^\n]*\n", block).group(0)):-len(END_MARK) - 1]
     expect_sha = hashlib.sha256(expect_body.encode("utf-8")).hexdigest()[:6]
     # 第 2 项: 源 SKILL.md 嵌入段
@@ -348,9 +396,18 @@ def check(root, tier="hard"):
                     problems.append("门锚漂移: %s 行内未命中 probe「%s」——门正则变更后未同步 JSON" % (fpath_lno, probe))
             except Exception as e:  # noqa: BLE001 — 统一转 FAIL 项曝光，非静默
                 problems.append("门锚不可解析: %s（%s）" % (ref, e))
-    # 第 5 项: 瘦身面（2026-12-07 task-contract-writer-split R3/VC3）——区块体积上限 +
-    # 无 render/data 型行级正反例 + 三型分区齐备 + agent-text 正反例保留。嵌入段与 render 输出
-    # 已在上两项做正文/ sha 双向比对，故体积按 render 产物度量即等价于 SKILL.md 提取段。
+    # 第 5 项: [task-inject-slim-20261207 3b] references 全表与 render 一致（防全表漂移）。
+    # [CR-r1 MAJOR-1] 精确整文档比对（原子串判定对「追加伪造行/源段落」漏检，CR 实测复现）
+    full_path = os.path.join(root, "references", "format-contracts-full.md")
+    if not os.path.isfile(full_path):
+        problems.append("references/format-contracts-full.md 缺失——请跑 spec-contract.py sync（渲染分层产物）")
+    else:
+        with open(full_path, "r", encoding="utf-8") as f:
+            full_txt = f.read()
+        if full_txt != render_full_doc(data, tier):
+            problems.append("references/format-contracts-full.md 与 render 全表不一致——JSON 已更新未 sync 或文件被改")
+    # 第 5 项附闸: 瘦身面（task-contract-writer-split R3/VC3）——体积上限+无 render 型行级正反例
+    # +三型分区齐备+agent-text 正反例保留；嵌入段与 render 正文已双向比对，按 render 产物度量等价。
     slim_problems, slim_size = check_slim(block, data, tier)
     problems.extend(slim_problems)
     if problems:
@@ -358,9 +415,10 @@ def check(root, tier="hard"):
             err("FAIL " + p)
         err("check: %d 项不一致" % len(problems))
         return 3
-    # 「4/4」为既有消费口（selftest-format-contract.sh FC-01 / check-spec-contract.sh 头注），
-    # 指原四项一致性校验；瘦身面为 2026-12-07 分流渲染新增闸，独立成行输出不并入计数。
-    print("[spec-contract] check: 4/4 一致（JSON 自洽 / SKILL.md 嵌入段 / install-stub.sh SPEC_BLOCK+3 拼装 / enforced_by 门锚在位）")
+    # 「5/5」为既有消费口（selftest-format-contract.sh FC-01 断言字面）——合并统一后五项=
+    # JSON 自洽 / SKILL.md 嵌入段（含瘦身面附闸） / install-stub digest+3 拼装 / enforced_by 门锚 /
+    # references 全表一致；瘦身面细节独立成行输出不并入计数。
+    print("[spec-contract] check: 5/5 一致（JSON 自洽 / SKILL.md 嵌入段（含瘦身面附闸） / install-stub.sh digest+3 拼装 / enforced_by 门锚在位 / references 全表一致）")
     print("[spec-contract] 瘦身面 PASS（区块 %dB ≤ %dB / 无行级正反例 / 三型分区齐备 / agent-text 正反例保留）"
           % (slim_size, MAX_BLOCK_BYTES))
     return 0
@@ -380,9 +438,11 @@ def main():
     ap.add_argument("cmd", choices=["render", "sync", "check", "list"])
     ap.add_argument("--root", default=DEFAULT_ROOT, help="task-planner skill 根目录（默认脚本上级目录）")
     ap.add_argument("--tier", default="hard", choices=["hard", "advisory", "all"], help="render/sync/check 渲染层（默认 hard=拒锁级）")
+    ap.add_argument("--full", action="store_true", help="render 输出全表（默认 digest=与加载面嵌入一致）")
     args = ap.parse_args()
     if args.cmd == "render":
-        sys.stdout.write(render_block(load_contracts(args.root), args.tier))
+        # [CR-r1 MINOR-1] render=预览「将被嵌入的内容」，默认与加载面一致（digest）；--full 预览全表
+        sys.stdout.write(render_block(load_contracts(args.root), args.tier, digest=not args.full))
         return 0
     if args.cmd == "sync":
         return sync(args.root, args.tier)

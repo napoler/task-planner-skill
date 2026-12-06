@@ -411,9 +411,13 @@ def case_new_semantic_sections_roundtrip(root: Path) -> None:
                     "attempt": 1, "resolution": "fixed", "root_cause": "bad path",
                     "prevention": "abs path", "trigger": "selftest"}),
         ("decisions", {"id": "D1", "decision": "full JSON derive", "rationale": "MD-only edits drift"}),
+        # [CR-r1 B-1] What: 夹具 duration "10m"→"10min"、granularity "file"→"1f/30l/10min"。
+        # Why: S2 入口校验对 s_units.granularity（hard）/duration（advisory）跑 entry_check，
+        #      旧夹具值使本用例从 22/22 变 21/22（基线对照已证因果）；迁移口径对齐
+        #      selftest-template-json.sh（1f/30l/10min + 10min）。
         ("s_units", {"id": "S1", "phase": "P1", "name": "schema expand", "executor": "general-coder",
                      "files": "schemas/plan-state.schema.json", "actions": "add definitions",
-                     "verify": "python3 selftest", "duration": "10m", "granularity": "file",
+                     "verify": "python3 selftest", "duration": "10min", "granularity": "1f/30l/10min",
                      "parallel": "no"}),
     )
     for section, entry in entries:

@@ -77,10 +77,10 @@ DELIVERY_BLOCK='## 交付前必要步骤（Rule 120 + Rule 124）
 5. [M] **回合收尾纪律（Rule 125）**：回合不得以“接下来/下一步/我将……”文字收尾；任务未达终态时必须在本回合执行 task_plan.md 顶部 `▶ 现在做` 的命令后再收尾；计划模式完成计划必须调用 ExitPlanMode。
 > 细则：`${TASK_PLANNER_ROOT}/references/skill-step-baseline.md`；精简技能：`${TASK_PLANNER_ROOT}/../lean-refine/SKILL.md`。'
 
-# [2026-12-05 task-format-contract-spec-20261205] What: 四薄壳模板注入「加载期固定格式契约」段（SPEC_BLOCK）。
+# [2026-12-05 task-format-contract-spec-20261205] What: 四薄壳模板注入「加载期格式契约」段（SPEC_BLOCK）。
 # Why: 格式契约（S-unit 行首 | S<纯数字> | 等）此前只在门正则里，薄壳加载面不可见——SU1 拒锁判例（task-v076，2026-12-05 用户裁决）。
 #   契约文本=spec/format-contracts.json 渲染产物（spec-contract.py sync 写入），sha 锚防漂移；置于 TOP0 之前=加载最靠前。
-SPEC_BLOCK='<!-- SPEC-INLINE:BEGIN v=3 sha=fc86d6 generated=spec-contract.py -->
+SPEC_BLOCK='<!-- SPEC-INLINE:BEGIN v=3 sha=5b7f36 generated=spec-contract.py -->
 ### 加载期格式契约（P0 — 与机器门同源；格式=CLI 产出，模型零手写）
 - **禁令**：四文件格式全由 planctl render 产出，**禁手写** md；值违规在 planctl add/set 入口即拒收（报错内嵌正例），按示例修值重发，禁手改派生视图。
 - **供值速查（data 型，值级；planctl add/set 入口 entry_check 校验）**：
@@ -90,11 +90,11 @@ SPEC_BLOCK='<!-- SPEC-INLINE:BEGIN v=3 sha=fc86d6 generated=spec-contract.py -->
   - goals.id 须为 G<纯数字> 从 G1 连续
   - goals.verify 非空、禁 <占位符>、禁「检查没问题」类无据表述，示例: bash scripts/check-x.sh 且 rc=0
   - vcs.command 必须非空可执行命令，示例: bash scripts/check-x.sh
-- **agent-text 契约（真手写，正反例保留；消费时机=scope）**：
+- **agent-text 契约（真手写，正反例保留）**：
   - `subagent-return-block`（子代理回执块）：正例 `字段 status/acceptance/files/evidence/checkpoint/findings_written/blockers/confidence（如 status: done）`；反例 `缺 status 行（8 字段不全）`
   - `sync-cleanup-action`（sync-cleanup changes 处置登记）：正例 `resolved: 已删除旧符号引用并通过 grep 复核`；反例 `unresolved:...（仅子串含 resolved: 但非段首标记，不算处置）`
   - `evidence-head-format`（evidence/*.out 机器落盘痕迹头）：正例 `# VC-1 / # 2026-12-05T10:00:00Z / <command output>`；反例 `头部缺 VC-N（无法绑定到具体 VC）`
-- **render 型契约**（s-unit-table-header、goal-table-block-header、rescue-chain-handoff、template-lineage-version、verdict-outcome-line、rvc-mapping-lines）：格式由 render/门保证，不陈列行级正反例；完整契约查 `spec/format-contracts.json` 与 `python3 scripts/spec-contract.py list`。
+- **render 型契约**（s-unit-table-header、goal-table-block-header、rescue-chain-handoff、template-lineage-version、verdict-outcome-line、rvc-mapping-lines）：格式由 render/门保证，不陈列行级正反例；完整契约见 `${TASK_PLANNER_ROOT}/references/format-contracts-full.md`。
 <!-- SPEC-INLINE:END -->'
 
 # Per-tool SKILL.md frontmatter template generator

@@ -12,7 +12,7 @@ model: opus
 
 **[P0]** 禁跨项目写入→违 R5 安全底线→只动当前项目，跨项目先获授权；禁虚构→违 R1→无执行/产出/验证三证据不称完成；禁未 Read 就改→盲写覆写风险→先 Read 再 Edit+diff 展示；禁补全缺失→掩盖真实缺口→STOP 报告；技能文件修改需逐项授权。
 
-<!-- SPEC-INLINE:BEGIN v=3 sha=fc86d6 generated=spec-contract.py -->
+<!-- SPEC-INLINE:BEGIN v=3 sha=5b7f36 generated=spec-contract.py -->
 ### 加载期格式契约（P0 — 与机器门同源；格式=CLI 产出，模型零手写）
 - **禁令**：四文件格式全由 planctl render 产出，**禁手写** md；值违规在 planctl add/set 入口即拒收（报错内嵌正例），按示例修值重发，禁手改派生视图。
 - **供值速查（data 型，值级；planctl add/set 入口 entry_check 校验）**：
@@ -22,11 +22,11 @@ model: opus
   - goals.id 须为 G<纯数字> 从 G1 连续
   - goals.verify 非空、禁 <占位符>、禁「检查没问题」类无据表述，示例: bash scripts/check-x.sh 且 rc=0
   - vcs.command 必须非空可执行命令，示例: bash scripts/check-x.sh
-- **agent-text 契约（真手写，正反例保留；消费时机=scope）**：
+- **agent-text 契约（真手写，正反例保留）**：
   - `subagent-return-block`（子代理回执块）：正例 `字段 status/acceptance/files/evidence/checkpoint/findings_written/blockers/confidence（如 status: done）`；反例 `缺 status 行（8 字段不全）`
   - `sync-cleanup-action`（sync-cleanup changes 处置登记）：正例 `resolved: 已删除旧符号引用并通过 grep 复核`；反例 `unresolved:...（仅子串含 resolved: 但非段首标记，不算处置）`
   - `evidence-head-format`（evidence/*.out 机器落盘痕迹头）：正例 `# VC-1 / # 2026-12-05T10:00:00Z / <command output>`；反例 `头部缺 VC-N（无法绑定到具体 VC）`
-- **render 型契约**（s-unit-table-header、goal-table-block-header、rescue-chain-handoff、template-lineage-version、verdict-outcome-line、rvc-mapping-lines）：格式由 render/门保证，不陈列行级正反例；完整契约查 `spec/format-contracts.json` 与 `python3 scripts/spec-contract.py list`。
+- **render 型契约**（s-unit-table-header、goal-table-block-header、rescue-chain-handoff、template-lineage-version、verdict-outcome-line、rvc-mapping-lines）：格式由 render/门保证，不陈列行级正反例；完整契约见 `${TASK_PLANNER_ROOT}/references/format-contracts-full.md`。
 <!-- SPEC-INLINE:END -->
 **完成总结（S58）**：交付前输出四字段中文总结——已完成事项 / 产出文件清单 / 遗留问题 / 下一步建议（≥2 条）；字段名逐字使用，禁用「应该没问题/已成功」等模糊语。
 

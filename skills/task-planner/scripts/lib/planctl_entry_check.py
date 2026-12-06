@@ -3,8 +3,9 @@
 """planctl_entry_check.py — data 型格式契约的 planctl 入口校验通道。
 
 What: 从 skills/task-planner/spec/format-contracts.json（格式契约唯一权威源）读出
-      writer=="data" 且声明了 entry_check 的契约，对 planctl add/set 即将写入的值跑入口正则；
-      不匹配时生成一条内嵌 good 示例的单行拒收报错。
+      writer=="data" 且声明了 entry_check 的契约，对 planctl add/set 即将写入的值跑入口正则
+      （[CR-r1 M-2] 整串 fullmatch）；hard 不匹配时生成一条内嵌 good 示例的单行拒收报错，
+      advisory 不匹配时只打一行 stderr WARN 后放行（[CR-r1 M-1] 提示不阻断）。
 Why: [2026-12-07 task-contract-writer-split S2] 用户裁决 R2 —— 格式教学从「加载期整表正反例」
      下沉到「入口拒收报错点」。改前 planctl 入口零格式校验（planctl.py/scripts/lib 全文
      S[0-9] 零命中），坏值（如 SU1）要等到 attest/派生门才爆，形成返工环（task-v076 判例）。
@@ -16,8 +17,10 @@ Why: [2026-12-07 task-contract-writer-split S2] 用户裁决 R2 —— 格式教
      JSON 里声明 section/field/pattern/message 即自动生效。
   3) 只对含 entry_check 的分节生效：findings/decisions 等无 entry_check 契约的分节零行为变化
      （向后兼容）。
-  4) 错误必须可见：契约源缺失 = 未配置入口校验，打一行 stderr 告警后放行（可见而非静默）；
-     源 JSON 损坏/契约声明非法 = 配置错误，抛 ValueError 由调用方按用户错误退出（不吞错）。
+  4) 错误必须可见：契约源缺失 = 部署损坏信号（[CR-r1 m-2] 更正：install-stub 全量 rsync 未排除
+     spec/，正常部署位必带 spec/format-contracts.json；端点缺源属安装损坏而非合法形态），现保留
+     「一行 stderr 告警后放行」仅为兼容存量旧部署，装好即应消失；源 JSON 损坏/契约声明非法 = 配置
+     错误，抛 ValueError 由调用方按用户错误退出（不吞错）。
 stdlib-only（Python 3.8+，与 planctl.py 一致）；本模块不 import planctl_common，保持可独立
 ut 测试（路径全部由 __file__ 推导）。
 """
@@ -41,11 +44,18 @@ _missing_warned = False
 
 # 拒收报错行前缀与尾注：OE-2（plan-state output_examples）定义的唯一文案模板。
 REJECT_PREFIX = "[planctl] 入口校验拒绝写入: "
+# advisory 型契约不匹配时的提示前缀（[CR-r1 M-1]：提示不阻断，契约自身语义；含字面 WARN 便于
+# 脚本/用户 grep 判别——selftest-contract-writer-split CW-09 断言 stderr 含 WARN）。
+WARN_PREFIX = "[planctl] WARN 入口校验提示（不阻断）: "
 REJECT_SUFFIX = "；修值请重发 planctl add/set"
 
 
 def _warn_once_missing(path: Path) -> None:
-    """契约源缺失时打一行可见告警（stderr）；不阻断写入——部署形态可能未带 spec/。"""
+    """契约源缺失时打一行可见告警（stderr）；不阻断写入。
+
+    [CR-r1 m-2] 部署事实更正：薄壳 rsync 未排除 spec/，正常部署位必带格式契约源，缺源=安装损坏；
+        保留「告警后放行」仅为兼容未重装旧部署（装好即不再出现），而非「合法缺源形态」。
+    """
     global _missing_warned
     if not _missing_warned:
         print(
@@ -126,11 +136,11 @@ def _one_line(text: Any) -> str:
 def _field_sample(contract: Mapping[str, Any]) -> str:
     """解析 field 级的 good 示例文本（优先值级，回退整条 good）。
 
-    What: ① entry_check.good（若有，S1 存量 JSON 未声明，留作向后兼容扩展位）；② 从
-          entry_check.message 的「示例: <X>」片段提取值级示例（s-unit-row 的 good 是整行表格，
-          值级示例只在 message 里）；③ 回退契约 good 字段。
-    Why: 报错要教「这个字段该写成什么」，整行 good 对 id 字段是超集噪声；提取与回退都只消费
-         契约自身声明，通道仍然通用（不特判契约 id）。
+    What: ① entry_check.good（[CR-r1 m-1] 7 条 data 契约已全部补结构化值级样例，成为主路径）；
+          ② 从 entry_check.message 的「示例: <X>」片段提取（存量/未来未补 good 的契约兜底）；
+          ③ 回退契约 good 字段。
+    Why: 报错要教「这个字段该写成什么」，整行 good 对 id 字段是超集噪声；结构化字段优先可避免
+         报错质量随 message 文案改写而退化（原文本解析脆弱面，见 CR-r1 m-1）。
     """
     ec = contract.get("entry_check") or {}
     good = ec.get("good")
@@ -147,11 +157,10 @@ def _field_sample(contract: Mapping[str, Any]) -> str:
     return _one_line(contract.get("good", ""))
 
 
-def build_reject_line(contract: Mapping[str, Any], section: str, field: str, value: Any) -> str:
-    """按 OE-2 唯一模板组装单行拒收报错（含契约 id、入口正则与 good 示例）。
+def _mismatch_detail(contract: Mapping[str, Any], section: str, field: str, value: Any) -> str:
+    """组装「分节.字段=值 不匹配契约 … 正确形态示例 …」主体（reject/warn 共用）。
 
-    模板: [planctl] 入口校验拒绝写入: <分节>.<字段>=<值> 不匹配契约 <契约id> 入口正则 <pattern>
-          —— 正确形态示例: <good>（<人读说明>；修值请重发 planctl add/set）
+    Why: [CR-r1 M-1] hard 拒收与 advisory 提示除前缀外文案必须同源，避免两套模板漂移。
     """
     ec = contract.get("entry_check") or {}
     cid = str(contract.get("id", "?"))
@@ -159,8 +168,7 @@ def build_reject_line(contract: Mapping[str, Any], section: str, field: str, val
     # 契约 id 已在句中出现，去掉 message 尾注「（契约 <id>）」避免同句重复。
     note = re.sub(r"（契约\s*%s\s*）$" % re.escape(cid), "", note).strip()
     tail = ("（%s%s）" % (note, REJECT_SUFFIX)) if note else ("（%s）" % REJECT_SUFFIX.lstrip("；"))
-    return "%s%s.%s=%s 不匹配契约 %s 入口正则 %s —— 正确形态示例: %s%s" % (
-        REJECT_PREFIX,
+    return "%s.%s=%s 不匹配契约 %s 入口正则 %s —— 正确形态示例: %s%s" % (
         section,
         field,
         _one_line(_as_text(value)),
@@ -171,6 +179,26 @@ def build_reject_line(contract: Mapping[str, Any], section: str, field: str, val
     )
 
 
+def build_reject_line(contract: Mapping[str, Any], section: str, field: str, value: Any) -> str:
+    """按 OE-2 唯一模板组装单行拒收报错（含契约 id、入口正则与 good 示例）。
+
+    模板: [planctl] 入口校验拒绝写入: <分节>.<字段>=<值> 不匹配契约 <契约id> 入口正则 <pattern>
+          —— 正确形态示例: <good>（<人读说明>；修值请重发 planctl add/set）
+    """
+    return REJECT_PREFIX + _mismatch_detail(contract, section, field, value)
+
+
+def build_warn_line(contract: Mapping[str, Any], section: str, field: str, value: Any) -> str:
+    """组装 advisory 型契约不匹配时的单行 WARN（可见但不阻断写入）。
+
+    Why: [CR-r1 M-1] 契约 tier=advisory 的语义是「提示不阻断」（如 s_units.duration 超限只提示，
+         见 format-contracts.json s-unit-duration-format requirement 与 2026-09-16 用户裁决）；
+         入口通道原先一律 hard 拒收，把提示级降级为硬门（加载期又因 tier 过滤不可见），
+         形成「不可见却硬拦」。现为：advisory 命中不匹配 → stderr WARN 后放行入库。
+    """
+    return WARN_PREFIX + _mismatch_detail(contract, section, field, value)
+
+
 def check_entry(
     section: str,
     entry: Mapping[str, Any],
@@ -178,7 +206,7 @@ def check_entry(
     *,
     path: Optional[Path] = None,
 ) -> Optional[str]:
-    """校验 entry 中被契约覆盖的字段值；返回首条拒收行，全部通过返回 None。
+    """校验 entry 中被契约覆盖的字段值；返回首条 hard 拒收行，全部通过（或仅 advisory 提示）返回 None。
 
     参数:
       section: planctl 分节名（与 entry_check.section 对齐）。
@@ -187,7 +215,7 @@ def check_entry(
                覆盖的所有字段。入口校验只针对模型显式供值，默认补出的空串不参与——
                否则「最小 id add」历史用法会被向后不兼容地拒掉（executor/granularity 等默认空串）。
     Why: 坏值是模型写出来的，不是默认面造出来的；只校供值面既命中 R2 目标（SU1 类坏值），
-         又保持既有 add/set 调用兼容。
+         又保持既有 add/set 调用兼容。tier=advisory 的契约不匹配只 WARN 不拒（CR-r1 M-1）。
     """
     contracts = load_entry_contracts(path)
     if not contracts:
@@ -204,7 +232,14 @@ def check_entry(
         if field not in entry:
             continue
         value = entry[field]
-        if re.search(ec["pattern"], _as_text(value)):
+        # [CR-r1 M-2] What: re.search → re.fullmatch（整串匹配，禁尾部换行/前缀片段蒙混）。
+        # Why: re.search + `$` 允许尾部换行（实测 id="S3\n" 过入口，与 ^S[0-9]+$ 契约不符）；
+        #      入口校验的语义就是「整值形态匹配」，fullmatch 与契约 anchors 语义一致。
+        if re.fullmatch(ec["pattern"], _as_text(value)):
+            continue
+        # [CR-r1 M-1] advisory 型契约不匹配只提示不阻断（契约自身「提示不阻断」语义）。
+        if str(contract.get("tier") or "").strip() == "advisory":
+            print(build_warn_line(contract, section, field, value), file=sys.stderr)
             continue
         return build_reject_line(contract, section, field, value)
     return None
