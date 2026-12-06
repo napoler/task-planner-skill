@@ -2,7 +2,7 @@
 # Findings: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T01:06:16Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T01:12:06Z
 
 ## Requirements
 - 纠正/缺陷修复路径强制方案对比卡：≥2 候选分属不同层面+最小改动面优选+跨层歧义报用户拍板（uslog #1 逐字锚：判例 sess_94d61a7d v5 全稿回炉绕路 vs 初期物资一处修改）
@@ -36,6 +36,7 @@
 | F-EFF | [effectiveness:N/A] 本任务交付=机制层（条款/门/selftest/示例），非运行时消费链生效声明；check-effectiveness.sh NODECL 未命中声明词表属预期（waiver 2026-12-06T00:26:28Z；Rule 133 归属域判定=机制门本体生效证明由 selftest 判例回放+自家计划实判承载） [avail:authority-dir] | Rule 133 NODECL 登记 |  |
 | F-CORRECT-CR2 | [correct:cr-r1-rejected] CR R1 critic REJECTED（17 项,C2/I8/W4）：C-1 门不校验选优结论（判例形态选全稿重写也 PASS）；C-2 [correct:] 无生产者绑定（现实计划 events=0 空转）；b6 重复候选编号/b2 自声明层名绕过跨层锚/b4 卡块吞并后续候选行/黑名单变体；rc=2 接线降级口径与邻居相反；selftest 缺 5 类边界负例 [solution-card:cr-r1-rejected] 纠正 cr-r1-rejected  - 候选1@产物/实现层 ｜ 门 v2：候选编号去重+全字段校验+层族包含匹配跨层判定+verdict 必须点名最小×消除候选（选非最小须 uslog 锚）+rc=2 接线改 fail-closed+selftest T11-T15 回归化 critic 探针 ｜ 改动面=4文件/约80行 ｜ 根因=消除 ｜ 终态=直达 ｜ 授权=否  - 候选2@流程/机制层 ｜ 撤线下线本门等 Rule 133 效能域方案成熟再上 ｜ 改动面=回滚 4 文件 ｜ 根因=压制(缺陷敞口回归) ｜ 终态=偏离 ｜ 授权=否  - verdict: 选候选1；逐条修 C 级与 b 系探针全部转回归断言后重送 CR | subagent-state/cr-critic-report.md |  |
 | F-CR2-CLOSED | [CR R2=APPROVED-WITH-NOTES] R1 两项 CRITICAL（门不校验选优/缺生产者绑定条款）与 b1/b2/b6/b7/rc=2 全部经 critic 18 探针独立复验关闭（报告锚=subagent-state/cr-critic-report-r2.md:1）；T11-T15 断言真实非恒真。遗留下一轮（critic 建议 deferred，非本轮收口要件）：132.4 授权=字段零机器面、b4 全字段变体、黑名单子串误伤缩写、并列最小误判、度量自报信任边界、132.7 族覆盖说明、改动面=0 通过、verdict 提及性误伤、31/98 桥接与模板骨架、表格形态 fail-loud（详见 r2 报告） | subagent-state/cr-critic-report-r2.md |  |
+| F-REPLAY | [effectiveness:replay] 门生效双向回放（Rule 133.2③）：判例形态（全稿回炉型卡 verdict 选非最小无锚）→ bash skills/task-planner/scripts/check-solution-card.sh examples/solution-card/fixtures/cross-missing-uslog 输出 verdict-not-minimal rc=1 FAIL；合规形态（最小改动面卡+裁决锚）→ bash skills/task-planner/scripts/selftest-solution-card.sh 输出 Total 15 PASS=15 FAIL=0 rc=0 PASS；锚=examples/solution-card/review.md:1 双向实测时点=2026-12-06T17:52Z | Rule 133 E1/E2 正证据 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -80,6 +81,7 @@
  - 候选2@流程/机制层 | 撤线下线本门等 Rule 133 效能域方案成熟再上 | 改动面=回滚 4 文件 | 根因=压制(缺陷敞口回归) | 终态=偏离 | 授权=否
  - verdict: 选候选1；逐条修 C 级与 b 系探针全部转回归断言后重送 CR — subagent-state/cr-critic-report.md
 - [CR R2=APPROVED-WITH-NOTES] R1 两项 CRITICAL（门不校验选优/缺生产者绑定条款）与 b1/b2/b6/b7/rc=2 全部经 critic 18 探针独立复验关闭（报告锚=subagent-state/cr-critic-report-r2.md:1）；T11-T15 断言真实非恒真。遗留下一轮（critic 建议 deferred，非本轮收口要件）：132.4 授权=字段零机器面、b4 全字段变体、黑名单子串误伤缩写、并列最小误判、度量自报信任边界、132.7 族覆盖说明、改动面=0 通过、verdict 提及性误伤、31/98 桥接与模板骨架、表格形态 fail-loud（详见 r2 报告） — subagent-state/cr-critic-report-r2.md
+- [effectiveness:replay] 门生效双向回放（Rule 133.2③）：判例形态（全稿回炉型卡 verdict 选非最小无锚）→ bash skills/task-planner/scripts/check-solution-card.sh examples/solution-card/fixtures/cross-missing-uslog 输出 verdict-not-minimal rc=1 FAIL；合规形态（最小改动面卡+裁决锚）→ bash skills/task-planner/scripts/selftest-solution-card.sh 输出 Total 15 PASS=15 FAIL=0 rc=0 PASS；锚=examples/solution-card/review.md:1 双向实测时点=2026-12-06T17:52Z — Rule 133 E1/E2 正证据
 
 ## Technical Decisions
 | Decision | Rationale |

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T22:11:44Z",
-  "updated_at": "2026-12-06T01:06:16Z",
+  "updated_at": "2026-12-06T01:12:06Z",
   "requirements": [
     {
       "id": "R1",
@@ -339,6 +339,12 @@
       "id": "F-CR2-CLOSED",
       "text": "[CR R2=APPROVED-WITH-NOTES] R1 两项 CRITICAL（门不校验选优/缺生产者绑定条款）与 b1/b2/b6/b7/rc=2 全部经 critic 18 探针独立复验关闭（报告锚=subagent-state/cr-critic-report-r2.md:1）；T11-T15 断言真实非恒真。遗留下一轮（critic 建议 deferred，非本轮收口要件）：132.4 授权=字段零机器面、b4 全字段变体、黑名单子串误伤缩写、并列最小误判、度量自报信任边界、132.7 族覆盖说明、改动面=0 通过、verdict 提及性误伤、31/98 桥接与模板骨架、表格形态 fail-loud（详见 r2 报告）",
       "source": "subagent-state/cr-critic-report-r2.md",
+      "tags": []
+    },
+    {
+      "id": "F-REPLAY",
+      "text": "[effectiveness:replay] 门生效双向回放（Rule 133.2③）：判例形态（全稿回炉型卡 verdict 选非最小无锚）→ bash skills/task-planner/scripts/check-solution-card.sh examples/solution-card/fixtures/cross-missing-uslog 输出 verdict-not-minimal rc=1 FAIL；合规形态（最小改动面卡+裁决锚）→ bash skills/task-planner/scripts/selftest-solution-card.sh 输出 Total 15 PASS=15 FAIL=0 rc=0 PASS；锚=examples/solution-card/review.md:1 双向实测时点=2026-12-06T17:52Z",
+      "source": "Rule 133 E1/E2 正证据",
       "tags": []
     }
   ],

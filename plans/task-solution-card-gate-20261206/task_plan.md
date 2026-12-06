@@ -2,7 +2,7 @@
 # Task Plan: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T01:06:16Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T01:12:06Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
