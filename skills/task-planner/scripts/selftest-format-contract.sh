@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # selftest-format-contract.sh — task-format-contract-spec-20261205: 格式契约三方同源自检
 # 守护:
-#   FC-01 spec-contract.py check rc=0 且输出含 "4/4"
+#   FC-01 spec-contract.py check rc=0 且输出含 "5/5"（3b 渲染分层后含 references 全表一致项）
 #   FC-02 负例-1: 临时篡改 SKILL.md 嵌入段 sha 锚（模拟手工编辑/漂移）→ check rc=3 且报 sha 不匹配；finally 恢复原文件
 #   FC-03 负例-2: 含 "| SU1 |" 的临时 task_plan 样例 → check-plan-dispatch.sh rc!=0 且输出含违规词
 #   FC-04 正例对照: 含 "| S1 |" 的临时 task_plan 样例 → 不含「缺 S-unit 表或数据行」
@@ -34,11 +34,11 @@ TMPDIR_ST="$(mktemp -d)"
 cleanup() { rm -rf "$TMPDIR_ST"; }
 trap cleanup EXIT
 
-# FC-01 check rc=0 且输出含 "4/4"
+# FC-01 check rc=0 且输出含 "5/5"（task-inject-slim-20261207 3b 渲染分层：4/4→5/5 新增 references 全表一致项）
 out1="$TMPDIR_ST/check.out"
 rc1=0
 python3 "$SPEC_PY" check --root "$ROOT" >"$out1" 2>&1 || rc1=$?
-check "test $rc1 -eq 0 && grep -q '4/4' \"$out1\"" "spec-contract.py check rc=0 且输出含 4/4"
+check "test $rc1 -eq 0 && grep -q '5/5' \"$out1\"" "spec-contract.py check rc=0 且输出含 5/5"
 
 # FC-02 负例-1: 临时篡改 SKILL.md 嵌入段 sha 锚（模拟手工编辑漂移）→ check rc=3 且报 sha 不匹配；finally 恢复
 # 说明：仅 bump JSON version 不会改变 render body（version 不参与 body sha，见 spec-contract.py render_block），
