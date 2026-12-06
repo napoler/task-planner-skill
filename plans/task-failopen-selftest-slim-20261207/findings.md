@@ -2,7 +2,7 @@
 # Findings: task-failopen-selftest-slim-20261207
 
 - task_id: `task-failopen-selftest-slim-20261207`
-- 时间: created_at=2026-12-06T19:03:52Z / updated_at=2026-12-06T19:40:16Z
+- 时间: created_at=2026-12-06T19:03:52Z / updated_at=2026-12-06T19:41:50Z
 
 ## Requirements
 - FAILOPEN 豁免记账 254 条全部为 delivery-summary.md 缺失成对重复（取证 sess_8904），每跑一次 check-complete 重复记一对=记账噪声+门判定与事实脱节不可见；需同因去重+存量计数升级提示
@@ -24,7 +24,7 @@
 | （本任务暂无知识对齐记录） |  |  |  |
 
 ## Research Findings
--  — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-failopen-selftest-slim-20261207/skills/task-planner/scripts/lib/waiver-log.sh:130-178
+-  — /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/lib/waiver-log.sh:151-175
 - [sp-os-receipt] brainstorming -> plans/task-failopen-selftest-slim-20261207/task_plan.md（承接物=会话内批准的批次3方案+VC1-VC3 判据；CR 两轮 r1/r2 核验）
 - [rootcause-followup:N/A] 批次3 为取证驱动的记账幂等化+入口分层，根因（重复记账模式）已由取证定位且修复由 CR 两轮闭环，无阶段2深挖需求
 - [analysis-delegation:PASS] 委派登记：CR 两轮 critic 子代理+code-assistant 两轮（实施+修复，delegation-block 门路由）
@@ -36,6 +36,8 @@
 | Decision | Rationale |
 |---|---|
 | [CR-r2 W-2 显式裁决] 接受现状：≥3 升级线仅历史存量（旧重复记账）触发——有意设计语义。去重生效后新账本首条照记（首因审计）+后续去重提示，计数封顶即「存量噪声可见化」而非「新噪声计数」；若未来需要新噪声计数，走 waiver 域独立任务 | CR-r2 放行条件登记；W-2=升级线仅历史存量触发属有意语义（新账本首条照记+去重封顶）；锚=plans/task-failopen-selftest-slim-20261207/subagent-state/cr-critic-report-r2.md:1（残留项段） |
+| [tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接） | task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1 |
+| [plan-mode:approved] artifact=用户逐字裁决「继续」（批次3 启动）+本计划 task_plan.md VC1-VC3；承接物=会话内批次3 方案（取证驱动设计）+CR 两轮 r1/r2 | 批次3 设计通道锚定（B6）；锚=plans/task-failopen-selftest-slim-20261207/user-session-log.md:46（「继续」=批次3 启动裁决） |
 
 ## Issues Encountered
 | Issue | Resolution |
@@ -43,9 +45,9 @@
 | （本任务暂无问题记录） |  |
 
 ## Resources
-- /mnt/data/dev/task-planner-skill/tmp/worktrees/task-failopen-selftest-slim-20261207/skills/task-planner/scripts/lib/waiver-log.sh:130-178
-- /mnt/data/dev/task-planner-skill/tmp/worktrees/task-failopen-selftest-slim-20261207/skills/task-planner/scripts/lib/cc-main-gates.sh:1305
-- /mnt/data/dev/task-planner-skill/tmp/worktrees/task-failopen-selftest-slim-20261207/skills/task-planner/scripts/run-selftests.sh:42-50
+- /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/lib/waiver-log.sh:151-175
+- /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/lib/cc-main-gates.sh:1305
+- /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/run-selftests.sh:58-120
 
 ## Visual/Browser Findings
 - （本任务暂无多模态发现——未产生截图/PDF/网页证据）

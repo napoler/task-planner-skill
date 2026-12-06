@@ -2,7 +2,7 @@
 # Verification: task-failopen-selftest-slim-20261207
 
 - task_id: `task-failopen-selftest-slim-20261207`
-- 时间: created_at=2026-12-06T19:03:52Z / updated_at=2026-12-06T19:40:16Z
+- 时间: created_at=2026-12-06T19:03:52Z / updated_at=2026-12-06T19:41:50Z
 
 ## Goal (1 sentence)
 - 豁免记账幂等化+受影响面子集选择交付合并部署
@@ -17,7 +17,7 @@
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 
-**本计划已登记输出示例**：（无 —— 若无格式交付物请写 none-justified 理由）
+**本计划已登记输出示例**：OE1（豁免记账去重 / record 行为变化（bash 重放） → VC1）, OE2（run-selftests --affected 子集 / 命令输出（--status 三态） → VC2, VC3）
 
 ## Phase Gates
 | Goal | Depends on | Done when | Checks | Status |

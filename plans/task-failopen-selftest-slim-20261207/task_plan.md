@@ -2,7 +2,7 @@
 # Task Plan: task-failopen-selftest-slim-20261207
 
 - task_id: `task-failopen-selftest-slim-20261207`
-- 时间: created_at=2026-12-06T19:03:52Z / updated_at=2026-12-06T19:40:16Z
+- 时间: created_at=2026-12-06T19:03:52Z / updated_at=2026-12-06T19:41:50Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 B6「设计通道实际激活（SP/OS/plan-mode）」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[plan-mode:approved] artifact=<已批准计划路径/锚>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-failopen-selftest-slim-20261207
+> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-failopen-selftest-slim-20261207
 
 
 ## 🎯 用户需求原文
@@ -91,7 +91,34 @@ schema_version: 1
 | VC3 | 合并部署后部署位 verify 0 fail 且 run-selftests --status 正常 | TASK_PLANNER_ROOT=部署位 bash lib/verify.sh；bash run-selftests.sh --status |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
-（尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
+| id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
+|---|---|---|---|---|---|
+| OE1 | 豁免记账去重 | record 行为变化（bash 重放） | VC1 | 见下方「完整示例」代码块 | 见下方「可复用模板」代码块 |
+| OE2 | run-selftests --affected 子集 | 命令输出（--status 三态） | VC2, VC3 | 见下方「完整示例」代码块 | 见下方「可复用模板」代码块 |
+
+### 示例 OE1 · 豁免记账去重
+- **格式**：record 行为变化（bash 重放）
+- **对应 VC**：VC1
+
+**完整示例（可直接查看）**：
+
+同因二次 record：log 仍 1 行+stderr 既有同因在案提示；存量≥3 触发升级线提示；不同因不误伤（2 行）；判定语义零变化
+
+**可复用模板（占位符版）**：
+
+waiver-log.sh record 同调用形态
+
+### 示例 OE2 · run-selftests --affected 子集
+- **格式**：命令输出（--status 三态）
+- **对应 VC**：VC2, VC3
+
+**完整示例（可直接查看）**：
+
+waiver 域改动→选中 selftest-waiver-log；cc-main-gates 改动→三件套+waiver-log；空 diff→fast 集；--only/--fresh/--status 原行为不变（CR R2 五件套回归 6/0+9/9+30/0+16/0+3/0）
+
+**可复用模板（占位符版）**：
+
+run-selftests.sh --affected [--base REF]
 
 ## 🔍 调研需求与检索计划
 | unit | 三态(LOCAL-ONLY/NET-RESEARCH/NET-DATA-DEPENDENT) | 检索关键词 | 渠道 | 预期产出形态 |
@@ -133,7 +160,7 @@ schema_version: 1
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 B6「设计通道实际激活（SP/OS/plan-mode）」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[plan-mode:approved] artifact=<已批准计划路径/锚>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-failopen-selftest-slim-20261207
+▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-failopen-selftest-slim-20261207
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -153,6 +180,8 @@ schema_version: 1
 | Decision | Rationale |
 |---|---|
 | [CR-r2 W-2 显式裁决] 接受现状：≥3 升级线仅历史存量（旧重复记账）触发——有意设计语义。去重生效后新账本首条照记（首因审计）+后续去重提示，计数封顶即「存量噪声可见化」而非「新噪声计数」；若未来需要新噪声计数，走 waiver 域独立任务 | CR-r2 放行条件登记；W-2=升级线仅历史存量触发属有意语义（新账本首条照记+去重封顶）；锚=plans/task-failopen-selftest-slim-20261207/subagent-state/cr-critic-report-r2.md:1（残留项段） |
+| [tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接） | task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1 |
+| [plan-mode:approved] artifact=用户逐字裁决「继续」（批次3 启动）+本计划 task_plan.md VC1-VC3；承接物=会话内批次3 方案（取证驱动设计）+CR 两轮 r1/r2 | 批次3 设计通道锚定（B6）；锚=plans/task-failopen-selftest-slim-20261207/user-session-log.md:46（「继续」=批次3 启动裁决） |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>
