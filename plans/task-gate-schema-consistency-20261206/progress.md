@@ -2,13 +2,13 @@
 # Progress: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:35:18Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:38:38Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
-| P2 | in_progress |  |
+| P2 | complete |  |
 | P3 | pending |  |
 
 ## Goals（证据锚）
@@ -37,7 +37,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: 对账门+selftest
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-06T04:29:02Z
 - Actions taken:
   - 开工前回顾：P2（对账门+selftest）——用户原话锚不变（修矛盾+通用机制+存量清账），S2/S4 子代理回执 done 且主进程实跑复验通过（门 39 section/233 键+selftest 6/0），服务 G2
@@ -52,7 +52,7 @@
 - **Status:** pending
 - **Started:** 
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾：P3（存量清账+部署收口）——S5 清点/对账已完成，S6 合并部署已实测（master e13d15ed+部署位 verify 41/0），剩余=VC4 pass+P3 收口+终验，服务 G3
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T04:17:58Z",
-  "updated_at": "2026-12-06T04:35:18Z",
+  "updated_at": "2026-12-06T04:38:38Z",
   "requirements": [
     {
       "id": "R1",
@@ -99,8 +99,8 @@
       "id": "VC4",
       "criterion": "存量清账回执",
       "command": "SPEC-1/SPEC-2 点名；清点脚本对全仓 plans/*/plan-state.json 出回执+decisions FAILOPEN 对账登记+verify.sh N pass/0 fail rc=0",
-      "status": "pending",
-      "evidence": "",
+      "status": "pass",
+      "evidence": "66/66 存量 validate 全过+灵敏度抽查（ghost_field 副本 rc=1 被拦）；246 条 waiver 对账+D3 处置裁决+4 条数量锚 F5；部署后 verify.sh 41 pass/0 fail rc=0（部署位门 PASS+schema note 在位）",
       "tags": []
     }
   ],
@@ -122,7 +122,7 @@
     },
     {
       "id": "P2",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S2",
         "S4"
@@ -465,7 +465,7 @@
       ]
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-schema-consistency-20261206/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206 --id P2",
+  "next_step": "▶ 现在做（未执行不得结束回合）：启动 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-start --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206 --id P3",
   "s_units": [
     {
       "id": "S1",
@@ -1522,6 +1522,12 @@
       "phase": "P2",
       "text": "开工前回顾：P2（对账门+selftest）——用户原话锚不变（修矛盾+通用机制+存量清账），S2/S4 子代理回执 done 且主进程实跑复验通过（门 39 section/233 键+selftest 6/0），服务 G2",
       "at": "2026-12-06T04:33:00Z"
+    },
+    {
+      "id": "ACT3",
+      "phase": "P3",
+      "text": "开工前回顾：P3（存量清账+部署收口）——S5 清点/对账已完成，S6 合并部署已实测（master e13d15ed+部署位 verify 41/0），剩余=VC4 pass+P3 收口+终验，服务 G3",
+      "at": "2026-12-06T04:37:00Z"
     }
   ]
 }

@@ -2,13 +2,13 @@
 # Task Plan: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:35:18Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:38:38Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-schema-consistency-20261206/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206 --id P2
+> ▶ 现在做（未执行不得结束回合）：启动 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-start --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206 --id P3
 
 
 ## 🎯 用户需求原文
@@ -77,7 +77,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete | S1, S3 | VC1, VC3 | schema 三面同步+F7 端到端 |  |  |
-| P2 | in_progress | S2, S4 | VC2 | 对账门+selftest | 2026-12-06T04:29:02Z |  |
+| P2 | complete | S2, S4 | VC2 | 对账门+selftest | 2026-12-06T04:29:02Z |  |
 | P3 | pending | S5, S6 | VC4 | 存量清账+部署收口 |  |  |
 
 ## R→VC 映射
@@ -97,7 +97,7 @@ schema_version: 1
 | VC1 | planctl 正规通道写 research[].note 成功 | SPEC-1/SPEC-2 点名；tmp 夹具 planctl init 后 add --section research 带 note 条目 rc=0 且落库（写前基线 rc=1 已实证） | 2026-12-06 实跑：worktree 版 add 带 note rc=0，落库 note=[wheel-check] decision=build 复验一致；显式空 note/无 note 存量 rc=0 兼容 |
 | VC2 | 对账门正反双锚 | SPEC-1/SPEC-2 点名；bash skills/task-planner/scripts/check-gate-schema-consistency.sh 现仓 PASS rc0+夹具注入 FAIL rc1+selftest 全绿 | 主进程复验实跑：门 PASS 39 section/233 字段键（4 处注册表豁免已复核真实）；selftest PASS=6 FAIL=0（T2/T3 反例夹具 FAIL 定位正确）；worktree planctl 系 selftest 回归仅 chokepoints T04 两断言败=master 基线存量失败（主仓对照同败），非 S1/S2 回归 |
 | VC3 | F7 门端到端 | SPEC-1/SPEC-2 点名；夹具含 wheel-check note 条目（经 planctl 写入）: bash check-research-footing.sh <夹具> --only F7 → PASS F7 | S3 三态实测：网络锚 PASS/无条目 FAIL rc=1 引导语含 note 引导/本地锚+声明 PASS；attest 链真实拦截后 PASS（.plan-attestation SHA 26a49664） |
-| VC4 | 存量清账回执 | SPEC-1/SPEC-2 点名；清点脚本对全仓 plans/*/plan-state.json 出回执+decisions FAILOPEN 对账登记+verify.sh N pass/0 fail rc=0 |  |
+| VC4 | 存量清账回执 | SPEC-1/SPEC-2 点名；清点脚本对全仓 plans/*/plan-state.json 出回执+decisions FAILOPEN 对账登记+verify.sh N pass/0 fail rc=0 | 66/66 存量 validate 全过+灵敏度抽查（ghost_field 副本 rc=1 被拦）；246 条 waiver 对账+D3 处置裁决+4 条数量锚 F5；部署后 verify.sh 41 pass/0 fail rc=0（部署位门 PASS+schema note 在位） |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 | id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
@@ -162,7 +162,7 @@ bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] 
 | S3 | [P1] F7 端到端夹具实测（tmp 夹具计划经 planctl 写 wheel-check note 条目后 F7 --only F7 PASS） | code-assistant(haiku-1) | tmp/ 夹具 | VC3 | 10min | 1f/40l/10min | 无 | - [parallel-group:true] | pending |
 
 ### Phase 2: 对账门+selftest
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-06T04:29:02Z
 - **Executor:** general-coder(sonnet-1)、code-assistant(haiku-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -177,7 +177,7 @@ bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] 
 - **Started:** 
 - **Executor:** general-coder(sonnet-1)、code-assistant(haiku-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-3.1: VC4（Phase 3 验证契约映射）
+- [x] V-3.1: VC4（Phase 3 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S5 | [P3] 存量清点+waiver 对账（全仓 plans/*/plan-state.json 对账 schema 出清点回执, decisions 登记 FAILOPEN waiver 处置裁决） | general-coder(sonnet-1) | plans/ 清点回执→findings | VC4 前半 | 10min | 1f/50l/10min | 无 | - [parallel-group:false] | pending |
@@ -247,11 +247,8 @@ bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] 
 | NA-29 | 本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触 | agents-path | 本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触 |  |  | n/a | S1-S9 | NA |
 | NA-30 | 本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触 | agents-path | 本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触 |  |  | n/a | S1-S9 | NA |
 
-## Current Phase
-Phase 2
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-schema-consistency-20261206/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206 --id P2
+▶ 现在做（未执行不得结束回合）：启动 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-start --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206 --id P3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

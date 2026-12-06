@@ -2,7 +2,7 @@
 # Findings: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:35:18Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T04:38:38Z
 
 ## Requirements
 - planctl 正规通道可写 research[].note：schemas/plan-state.schema.json research_item.properties + planctl_gates.py research 分支 known + planctl.py SECTION_DEFAULTS 三面同步加 note（可选字段，required 不变 id/claim/source），F7 门引导的字段不再被拒
