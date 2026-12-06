@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-05T22:11:44Z",
-  "updated_at": "2026-12-05T22:23:18Z",
+  "updated_at": "2026-12-06T00:05:44Z",
   "requirements": [
     {
       "id": "R1",
@@ -151,7 +151,7 @@
     {
       "id": "P1",
       "name": "计划锁定",
-      "status": "in_progress",
+      "status": "complete",
       "r_anchor": "uslog #1（判例 sess_94d61a7d 最优解=初期物资一处修改，技能缺方案优选机制）",
       "s_units": [],
       "v_checks": [],
@@ -161,12 +161,12 @@
     {
       "id": "P2",
       "name": "worktree 实施（条款+门+selftest+示例）",
-      "status": "pending",
+      "status": "in_progress",
       "r_anchor": "uslog #1 理解镜像④",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-05T22:44:42Z"
     },
     {
       "id": "P3",
@@ -181,12 +181,12 @@
     {
       "id": "P4",
       "name": "合并部署对账",
-      "status": "pending",
+      "status": "in_progress",
       "r_anchor": "uslog #1 理解镜像④",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-06T00:05:31Z"
     }
   ],
   "findings": [
@@ -225,6 +225,72 @@
       "text": "[sp-os-receipt] brainstorming(Rule 126.3 headless 契约经主进程方案对比履行：A/B/C 三案+权衡+推荐+反例) -> plans/task-solution-card-gate-20261206/design-solution-card.md（通道激活登记=D1 [sp-activate:brainstorming] 同 artifact；B13 路由收据=route-receipts.jsonl 头脑风暴行）",
       "source": "attest B12",
       "tags": []
+    },
+    {
+      "id": "F-6",
+      "text": "P2 启动：worktree tmp/worktrees/task-solution-card-gate-20261206 已建（基线 04886ce4 含 P1 簿记）；三路并行派发=drift-checker（Rule 15/61 节律）+S2 条款面（general-coder，OE-1 逐字源指针化）+S3 门面（Code Assistant，设计稿 §3/§4 判据指针化）；派发退化复发 1 次（S2 首发报文膨胀被拒）已按指针化补救；S2 文件面=part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记，S3 文件面=check-solution-card.sh+gate-schedule.tsv+cc-main-gates 接线",
+      "source": "P2 派发留痕",
+      "tags": []
+    },
+    {
+      "id": "F-DRIFT-P2",
+      "text": "[drift-check:ALIGNED] P2 启动偏移检查（Rule 61 drift-checker，HIGH）：uslog #1 四要素 vs 计划 R1-R6/G1-G3/VC-1-5 与 S2/S3 派发方向逐条对照=ALIGNED，无扩范围/无窄化/无单一域特化；检查点=subagent-state/drift-check-20261206T2220.md",
+      "source": "Rule 64.1 留痕",
+      "tags": []
+    },
+    {
+      "id": "F-S2",
+      "text": "[S2 验收] 主进程复验：part05 Rule 132 条款与 OE-1 逐字 MATCH(1371=1371)；索引 critical-rules.md:64；SKILL.md:58 指针；methodology.md:146 T2+指针；AGENTS.md:75/CLAUDE.md:36 对齐注记；reservation worktree=landed（主树仍 reserved 未提交——S7 合并前主树先翻 landed 再提交，两侧同内容自动归并）；S2 回执 7/8 的第 8 失败项=S3 并行产物在 git status（预期，非 S2 缺陷）",
+      "source": "subagent-state/S2-clause.md + 主进程复验",
+      "tags": []
+    },
+    {
+      "id": "F-S3",
+      "text": "[S3 验收] 主进程复验：check-solution-card.sh 逻辑读毕（事件配对/awk 卡块/候选层数/改动面黑名单 exact-match/verdict/跨层 uslog 锚/退出码 0-1-2 与降级口径）；cc-main-gates.sh:73-94 SOLUTION-CARD 段接线（PLAN_DIR_GUESS 同 LEAN-REFINE 通道；缺脚本 fail-open 留痕；rc=1 阻断；rc=2 fail-open）；gate-schedule.tsv 末行 check-solution-card.sh/outcome=COMPLETE/enforce 格式与邻居一致（TAB 分隔 cat -A 实证）；S3 回执 6 fixture 实测 rc 全达预期。误报更正：首轮 grep 大写 SOLUTION-CARD 无命中系标签大小写非缺行",
+      "source": "subagent-state/S3-gate.md + 主进程复验",
+      "tags": []
+    },
+    {
+      "id": "F-S4",
+      "text": "[S4 验收] 主进程复跑 selftest-solution-card.sh：Total 10 PASS=10 FAIL=0 rc=0（含 T1 判例回放跨层+uslog:#8 正例）；run-selftests --only solution-card 发现并复用通过；registry 末行 4 列 TAB 格式 cat -A 实证对齐",
+      "source": "subagent-state/S4-selftest.md + 主进程复跑",
+      "tags": []
+    },
+    {
+      "id": "F-CORRECT-RG",
+      "text": "[correct:registry-gap] S6 回归发现：selftest-format-contract.sh 与 selftest-gitbaseline-ledger.sh（Rule 128/129 各自守护脚本）从未登记进 selftest-registry.tsv——selftest-registry T02 FAIL 未登记（主树基线同样缺，非本任务引入）\n[solution-card:registry-gap] 纠正 registry-gap\n - 候选1@流程/机制层 | 补 2 行登记进 selftest-registry.tsv（登记机制面修复） | 改动面=1文件/2行 | 根因=消除 | 终态=直达 | 授权=否\n - 候选2@产物/实现层 | 改 selftest-registry.sh 守护脚本加豁免（产物面代码改动） | 改动面=1文件/10行 | 根因=压制 | 终态=偏离(弱化守护面) | 授权=否\n - verdict: 选候选1(最小改动面x根因消除)；已执行——selftest-registry 5/5 PASS rows=160=scripts=160",
+      "source": "S6 回归实测（自家 Rule 132 自举合规）",
+      "tags": []
+    },
+    {
+      "id": "F-CORRECT-GATE",
+      "text": "[correct:gate-table-form] 自举实测：check-solution-card.sh 对自家计划 FAIL candidates=0——根因=findings.md 双形态渲染（表格行把多行卡折叠单行且 | 转义全角｜），门 awk 先撞表格行致卡块定位错\n[solution-card:gate-table-form] 纠正 gate-table-form\n - 候选1@产物/实现层 | 门 awk 跳过 ^| 表格行（卡解析只认 bullet 形态） | 改动面=1文件/1行 | 根因=消除 | 终态=直达 | 授权=否\n - 候选2@流程/机制层 | 改 render 管道对表格内 marker 转义 | 改动面=render 链多文件/20行+ | 根因=压制(双形态仍并存) | 终态=偏离 | 授权=否\n - verdict: 选候选1(最小改动面x根因消除)；同层判断：流程/机制层+产物/实现层组合不触发跨层 uslog 锚；修后复验=门对自家计划 rc=0 + selftest T1-T10 全绿 + C1-C8 全绿",
+      "source": "S6 自举实测",
+      "tags": []
+    },
+    {
+      "id": "F-S5",
+      "text": "[S5 验收] 主进程独立复跑 C1-C8：8/8 rc 达预期（positive=0/no-card=1/single-candidate=1/same-layer=1/bad-metric=1/cross-missing-uslog=1/no-verdict=1/zero-correction=0）+ bash -n 4 脚本 + spec-contract 4/4 + gate-schedule/registry/methodology 定向 selftest 绿（registry 揪出 Rule 128/129 两条登记欠账已按 132 落卡修复 rows=160=scripts=160）",
+      "source": "subagent-state/S5-examples.md + 主进程复跑",
+      "tags": []
+    },
+    {
+      "id": "F-DRIFT-2",
+      "text": "[drift-check:ALIGNED] S6 后期二轮偏移检查（Rule 61，HIGH 4/4）：uslog #1 四要素+S2-S5 四族交付+两次自举纠正卡片合规（F-CORRECT-RG/F-CORRECT-GATE）逐条对照=ALIGNED，无蔓延/无窄化；检查点=subagent-state/drift-check-2-20261206T2330.md",
+      "source": "Rule 64.1 留痕",
+      "tags": []
+    },
+    {
+      "id": "F-CORRECT-EPOCH",
+      "text": "[correct:epoch-drift] 全量回归发现三类：①本任务回归=落 Rule 132 未同步 PLAN_EPOCH_MAX（plan-constants.sh 仍 131）与 SKILL.md 纪元字面（R121-12 FAIL）；②历史欠账=R121-10 期望写死 126、LR-11 期望写死 130，127-131 各次落地均未回填（主树基线同 FAIL，注释轨迹自证）；③其余为基线既有失败（待基线对照分类）\n[solution-card:epoch-drift] 纠正 epoch-drift\n - 候选1@产物/实现层 | PLAN_EPOCH_MAX 顺延 132+SKILL.md 字面 1-132+两条陈旧断言改动态同步判（epoch==part05 最大 Rule 号，与 R121-12 同款） | 改动面=4文件/约12行 | 根因=消除（断言不再写死纪元值，漂移类根除） | 终态=直达 | 授权=否\n - 候选2@流程/机制层 | 建独立纪元一致性 selftest 统一守护 | 改动面=1文件/60行+registry 行 | 根因=压制（两条陈旧断言仍在） | 终态=偏离 | 授权=否\n - verdict: 选候选1（最小改动面x根因消除）；同层组合流程/机制层+产物/实现层不触发跨层 uslog 锚；修后复验=两条 selftest 全绿+R121-12 绿",
+      "source": "S6 全量回归 + 基线对照",
+      "tags": []
+    },
+    {
+      "id": "F-REGRESSION",
+      "text": "全量回归分类（基线 04886ce4 主树 28 FAIL vs 本任务线 24 FAIL 对照）：本任务引入回归=0（失败集为基线子集）；净修复 3=registry/lean-refine/rule-121-karpathy（陈旧守卫动态化+登记欠账回填）；worktree 复跑该三条全绿；其余 22 项失败=基线既有欠账（agent-coverage/media-agents/tool-selection 等宽谱守卫，非本任务范围，登记为存量欠账不在本任务修）；另 self-resolution/stop-behavior/effectiveness 3 条仅主树环境失败（worktree 通过，环境依赖型，非代码回归）",
+      "source": "exec_dc27f9 vs exec_e5fa8e 两轮 --fresh 全量对照",
+      "tags": []
     }
   ],
   "audits": [],
@@ -233,28 +299,28 @@
       "id": "DLG-1",
       "agent": "code-assistant",
       "scope": "S2 条款面：Rule 132 落 part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记（OE-1 逐字源，haiku 档）",
-      "status": "pending",
+      "status": "done",
       "tags": []
     },
     {
       "id": "DLG-3",
       "agent": "code-assistant",
       "scope": "S4 selftest 面：selftest-solution-card.sh T1-T10+registry（设计稿 §5，sonnet 档）",
-      "status": "pending",
+      "status": "done",
       "tags": []
     },
     {
       "id": "DLG-4",
       "agent": "code-assistant",
       "scope": "S5 示例面：examples/solution-card/review.md C1-C8（设计稿 §6，haiku 档）",
-      "status": "pending",
+      "status": "done",
       "tags": []
     },
     {
       "id": "DLG-2",
       "agent": "code-assistant",
       "scope": "S3 门面：check-solution-card.sh+gate-schedule.tsv+cc-main-gates 接线（设计稿 §4 判据，sonnet 档）",
-      "status": "pending",
+      "status": "done",
       "tags": []
     }
   ],
@@ -700,7 +766,7 @@
     }
   ],
   "template_type": "rule-clause-cascade",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P1",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section actions --item '{\"id\":\"ACT-REV-P2\",\"phase\":\"P2\",\"text\":\"开工前回顾：本Phase服务专档#N原话「…」\",\"at\":\"<ISO>\"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206",
   "s_units": [
     {
       "id": "S1",
@@ -725,7 +791,7 @@
       "verify": "VC-1 grep 三锚 rc=0",
       "duration": "15min",
       "granularity": "1f/70l/15min",
-      "status": "pending",
+      "status": "done",
       "files": "skills/task-planner/references/critical-rules-part05.md,critical-rules.md,SKILL.md,methodology.md,AGENTS.md,CLAUDE.md,plans/.rule-reservations.jsonl",
       "parallel": "",
       "escort_skills": []
@@ -739,7 +805,7 @@
       "verify": "门自测正负例 rc 判定正确（S4 selftest 复验）",
       "duration": "15min",
       "granularity": "1f/135l/15min 例外登记:门脚本逻辑密度高>100l",
-      "status": "pending",
+      "status": "done",
       "files": "skills/task-planner/scripts/check-solution-card.sh,config/gate-schedule.tsv,scripts/lib/cc-main-gates.sh",
       "parallel": "",
       "escort_skills": []
@@ -753,7 +819,7 @@
       "verify": "run-selftests --only solution-card FAIL=0",
       "duration": "15min",
       "granularity": "1f/170l/15min 例外登记:10组正负控制fixture>100l",
-      "status": "pending",
+      "status": "done",
       "files": "skills/task-planner/scripts/selftest-solution-card.sh,selftest-registry.tsv",
       "parallel": "",
       "escort_skills": []
@@ -767,7 +833,7 @@
       "verify": "VC-4 grep C 行 >=8",
       "duration": "10min",
       "granularity": "1f/80l/10min",
-      "status": "pending",
+      "status": "done",
       "files": "examples/solution-card/review.md",
       "parallel": "",
       "escort_skills": []
@@ -781,7 +847,7 @@
       "verify": "VC-2/VC-3 实测 rc 全达预期",
       "duration": "15min",
       "granularity": "0f/0l/15min",
-      "status": "pending",
+      "status": "done",
       "files": "",
       "parallel": "",
       "escort_skills": []
@@ -920,6 +986,18 @@
       "phase": "P1",
       "text": "[recheck] P1 收尾复查：attest 锁定 rc=0（.plan-attestation 在案）+ OE-1 与设计稿逐字一致实测 MATCH + spec 处置 SRC-1/SRC-2 must + git-baseline checkpoint 001-P1-LOCK",
       "at": "2026-12-06T00:00:00Z"
+    },
+    {
+      "id": "ACT-S6-CORRECT",
+      "phase": "P3",
+      "text": "[recheck] S6 纠错批（自家 Rule 132 三卡全走）：F-CORRECT-RG 补 Rule128/129 selftest 登记 2 行（registry 5/5 绿）；F-CORRECT-GATE 门脚本跳过表格行 1 行修复（自家计划 events=2 paired=2 PASS）；F-CORRECT-EPOCH 纪元同步 132+SKILL 字面 3 处+R121-10/LR-11 动态化（三测全绿）",
+      "at": "2026-12-06T16:12:00Z"
+    },
+    {
+      "id": "ACT-REV-P3",
+      "phase": "P3",
+      "text": "开工前回顾：本 Phase 服务 uslog #1 判例回放验证与回归全绿对应面；回顾=基线对照分类完成（F-REGRESSION），三测复跑全绿",
+      "at": "2026-12-06T16:20:00Z"
     }
   ],
   "output_examples": [
@@ -1400,6 +1478,18 @@
       "cls": "must",
       "disposition": "must",
       "fallback_reason": ""
+    }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "timestamp": "2026-12-06T16:10:00Z",
+      "error": "progress 回填延迟：P2 执行期连续 2 次 plan-compass 提醒未及时回填（Rule 19.7/26.3）",
+      "attempt": 1,
+      "resolution": "补 E1 登记+S6 纠错批 actions 留痕；后续每完成一个 S-unit 即回填",
+      "root_cause": "多路子代理并行期主进程专注验收流，簿记节奏滞后",
+      "prevention": "S-unit 状态翻转与 findings/actions 留痕合并为同一命令批",
+      "trigger": "P2-S6 执行期"
     }
   ]
 }

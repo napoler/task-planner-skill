@@ -2,15 +2,15 @@
 # Progress: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-05T22:23:18Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:05:44Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | in_progress |  |
-| P2 | pending |  |
+| P1 | complete |  |
+| P2 | in_progress |  |
 | P3 | pending |  |
-| P4 | pending |  |
+| P4 | in_progress |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -22,14 +22,14 @@
 ## Delegations（派发登记）
 | id | agent | scope | status | tags |
 |---|---|---|---|---|
-| DLG-1 | code-assistant | S2 条款面：Rule 132 落 part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记（OE-1 逐字源，haiku 档） | pending |  |
-| DLG-3 | code-assistant | S4 selftest 面：selftest-solution-card.sh T1-T10+registry（设计稿 §5，sonnet 档） | pending |  |
-| DLG-4 | code-assistant | S5 示例面：examples/solution-card/review.md C1-C8（设计稿 §6，haiku 档） | pending |  |
-| DLG-2 | code-assistant | S3 门面：check-solution-card.sh+gate-schedule.tsv+cc-main-gates 接线（设计稿 §4 判据，sonnet 档） | pending |  |
+| DLG-1 | code-assistant | S2 条款面：Rule 132 落 part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记（OE-1 逐字源，haiku 档） | done |  |
+| DLG-3 | code-assistant | S4 selftest 面：selftest-solution-card.sh T1-T10+registry（设计稿 §5，sonnet 档） | done |  |
+| DLG-4 | code-assistant | S5 示例面：examples/solution-card/review.md C1-C8（设计稿 §6，haiku 档） | done |  |
+| DLG-2 | code-assistant | S3 门面：check-solution-card.sh+gate-schedule.tsv+cc-main-gates 接线（设计稿 §4 判据，sonnet 档） | done |  |
 
 ## Phase 执行明细
 ### Phase 1: 计划锁定
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T22:19:47Z
 - **R 锚定**：uslog #1（判例 sess_94d61a7d 最优解=初期物资一处修改，技能缺方案优选机制）
 - Actions taken:
@@ -44,8 +44,8 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: worktree 实施（条款+门+selftest+示例）
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T22:44:42Z
 - **R 锚定**：uslog #1 理解镜像④
 - Actions taken:
   - （本任务暂无动作记录）
@@ -61,7 +61,8 @@
 - **Started:** 
 - **R 锚定**：uslog #1 理解镜像④
 - Actions taken:
-  - （本任务暂无动作记录）
+  - [recheck] S6 纠错批（自家 Rule 132 三卡全走）：F-CORRECT-RG 补 Rule128/129 selftest 登记 2 行（registry 5/5 绿）；F-CORRECT-GATE 门脚本跳过表格行 1 行修复（自家计划 events=2 paired=2 PASS）；F-CORRECT-EPOCH 纪元同步 132+SKILL 字面 3 处+R121-10/LR-11 动态化（三测全绿）
+  - 开工前回顾：本 Phase 服务 uslog #1 判例回放验证与回归全绿对应面；回顾=基线对照分类完成（F-REGRESSION），三测复跑全绿
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
@@ -70,8 +71,8 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 4: 合并部署对账
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-06T00:05:31Z
 - **R 锚定**：uslog #1 理解镜像④
 - Actions taken:
   - （本任务暂无动作记录）
@@ -90,7 +91,7 @@
 ## Error Log
 | Timestamp | Error | Attempt | Resolution | Root Cause | Prevention | 触发命令/工具 |
 |---|---|---|---|---|---|---|
-| （本任务暂无错误记录） |  |  |  |  |  |  |
+| 2026-12-06T16:10:00Z | progress 回填延迟：P2 执行期连续 2 次 plan-compass 提醒未及时回填（Rule 19.7/26.3） | 1 | 补 E1 登记+S6 纠错批 actions 留痕；后续每完成一个 S-unit 即回填 | 多路子代理并行期主进程专注验收流，簿记节奏滞后 | S-unit 状态翻转与 findings/actions 留痕合并为同一命令批 | P2-S6 执行期 |
 
 ## 5-Question Reboot Check
 | Question | Answer |

@@ -2,7 +2,7 @@
 # Task Plan: task-solution-card-gate-20261206
 
 - task_id: `task-solution-card-gate-20261206`
-- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-05T22:23:18Z
+- 时间: created_at=2026-12-05T22:11:44Z / updated_at=2026-12-06T00:05:44Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P1
+> ▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P2","phase":"P2","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206
 
 
 ## 🎯 用户需求原文
@@ -84,10 +84,10 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress |  |  | 计划锁定 | 2026-12-05T22:19:47Z |  |
-| P2 | pending |  |  | worktree 实施（条款+门+selftest+示例） |  |  |
+| P1 | complete |  |  | 计划锁定 | 2026-12-05T22:19:47Z |  |
+| P2 | in_progress |  |  | worktree 实施（条款+门+selftest+示例） | 2026-12-05T22:44:42Z |  |
 | P3 | pending |  |  | 判例回放验证与回归 |  |  |
-| P4 | pending |  |  | 合并部署对账 |  |  |
+| P4 | in_progress |  |  | 合并部署对账 | 2026-12-06T00:05:31Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -223,7 +223,7 @@ task_plan
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 计划锁定
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-05T22:19:47Z
 - **Executor:** 主进程（白名单①：计划锁定属主进程单写面）
 - **R 锚定**：uslog #1（判例 sess_94d61a7d 最优解=初期物资一处修改，技能缺方案优选机制）
@@ -233,16 +233,16 @@ task_plan
 | S1 | [P1] 计划数据填充与 attest 锁定（输入=uslog #1+设计稿；填充 plan-state 全 section；spec-scan 处置；git-baseline snapshot；attest 锁定） | 主进程（白名单①：计划锁定属主进程单写面） |  | attest-plan.sh 锁定 rc=0 | 10min | 0f/40l/10min | 无 | - | done |
 
 ### Phase 2: worktree 实施（条款+门+selftest+示例）
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-05T22:44:42Z
 - **Executor:** code-assistant(haiku-1)、code-assistant(sonnet-1)
 - **R 锚定**：uslog #1 理解镜像④
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S2 | [P2] Rule 132 条款面（part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记）（输入=OE-1 逐字源；part05 追加条款；索引+1 行；reservation landed；SKILL.md 方法论引导+1 指针；methodology.md T2 升级为 Rule 132 指针；AGENTS.md/CLAUDE.md 对齐注记） | code-assistant(haiku-1) | skills/task-planner/references/critical-rules-part05.md,critical-rules.md,SKILL.md,methodology.md,AGENTS.md,CLAUDE.md,plans/.rule-reservations.jsonl | VC-1 grep 三锚 rc=0 | 15min | 1f/70l/15min | 无 | - | pending |
-| S3 | [P2] 门面（check-solution-card.sh+gate-schedule.tsv+check-complete 接线）（输入=设计稿 §4 判据；新增门脚本（事件-卡片配对+字段校验+跨层 uslog 锚）；gate-schedule.tsv +1 行；cc-main-gates/check-complete 接线段） | code-assistant(sonnet-1) | skills/task-planner/scripts/check-solution-card.sh,config/gate-schedule.tsv,scripts/lib/cc-main-gates.sh | 门自测正负例 rc 判定正确（S4 selftest 复验） | 15min | 1f/135l/15min 例外登记:门脚本逻辑密度高>100l | 无 | - | pending |
-| S4 | [P2] selftest 面（selftest-solution-card.sh+registry 登记）（输入=设计稿 §5 T1-T10；新增 selftest（mktemp 沙箱 fixture 正负控制+判例回放）；selftest-registry.tsv +1 行） | code-assistant(sonnet-1) | skills/task-planner/scripts/selftest-solution-card.sh,selftest-registry.tsv | run-selftests --only solution-card FAIL=0 | 15min | 1f/170l/15min 例外登记:10组正负控制fixture>100l | 无 | - | pending |
+| S2 | [P2] Rule 132 条款面（part05+索引+reservation landed+SKILL/methodology 指针+AGENTS/CLAUDE 对齐注记）（输入=OE-1 逐字源；part05 追加条款；索引+1 行；reservation landed；SKILL.md 方法论引导+1 指针；methodology.md T2 升级为 Rule 132 指针；AGENTS.md/CLAUDE.md 对齐注记） | code-assistant(haiku-1) | skills/task-planner/references/critical-rules-part05.md,critical-rules.md,SKILL.md,methodology.md,AGENTS.md,CLAUDE.md,plans/.rule-reservations.jsonl | VC-1 grep 三锚 rc=0 | 15min | 1f/70l/15min | 无 | - | done |
+| S3 | [P2] 门面（check-solution-card.sh+gate-schedule.tsv+check-complete 接线）（输入=设计稿 §4 判据；新增门脚本（事件-卡片配对+字段校验+跨层 uslog 锚）；gate-schedule.tsv +1 行；cc-main-gates/check-complete 接线段） | code-assistant(sonnet-1) | skills/task-planner/scripts/check-solution-card.sh,config/gate-schedule.tsv,scripts/lib/cc-main-gates.sh | 门自测正负例 rc 判定正确（S4 selftest 复验） | 15min | 1f/135l/15min 例外登记:门脚本逻辑密度高>100l | 无 | - | done |
+| S4 | [P2] selftest 面（selftest-solution-card.sh+registry 登记）（输入=设计稿 §5 T1-T10；新增 selftest（mktemp 沙箱 fixture 正负控制+判例回放）；selftest-registry.tsv +1 行） | code-assistant(sonnet-1) | skills/task-planner/scripts/selftest-solution-card.sh,selftest-registry.tsv | run-selftests --only solution-card FAIL=0 | 15min | 1f/170l/15min 例外登记:10组正负控制fixture>100l | 无 | - | done |
 
 ### Phase 3: 判例回放验证与回归
 - **Status:** pending
@@ -252,12 +252,12 @@ task_plan
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S5 | [P3] 权威示例（examples/solution-card/review.md）（输入=设计稿 §2/§3/§6；落盘 review.md（实物引用+C1-C8 审查命令表+PASS 标准）） | code-assistant(haiku-1) | examples/solution-card/review.md | VC-4 grep C 行 >=8 | 10min | 1f/80l/10min | 无 | - | pending |
-| S6 | [P3] 判例回放验证+相关 selftest 回归（主进程实跑：门正负例+判例 fixture+run-selftests 相关集（solution-card/spec-baseline/gate-schedule/registry/gate-degraded）+语法检查三件套） | 主进程 |  | VC-2/VC-3 实测 rc 全达预期 | 15min | 0f/0l/15min | 无 | - | pending |
+| S5 | [P3] 权威示例（examples/solution-card/review.md）（输入=设计稿 §2/§3/§6；落盘 review.md（实物引用+C1-C8 审查命令表+PASS 标准）） | code-assistant(haiku-1) | examples/solution-card/review.md | VC-4 grep C 行 >=8 | 10min | 1f/80l/10min | 无 | - | done |
+| S6 | [P3] 判例回放验证+相关 selftest 回归（主进程实跑：门正负例+判例 fixture+run-selftests 相关集（solution-card/spec-baseline/gate-schedule/registry/gate-degraded）+语法检查三件套） | 主进程 |  | VC-2/VC-3 实测 rc 全达预期 | 15min | 0f/0l/15min | 无 | - | done |
 
 ### Phase 4: 合并部署对账
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-06T00:05:31Z
 - **Executor:** 主进程
 - **R 锚定**：uslog #1 理解镜像④
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -307,10 +307,10 @@ task_plan
 | 范围边界 | skills/task-planner/**（references/scripts/config/SKILL.md）, examples/solution-card/**, plans/task-solution-card-gate-20261206/**, plans/.rule-reservations.jsonl, AGENTS.md/CLAUDE.md 对齐注记行, tmp/（填数脚本等会话产物） | 其他卫星 skills/ 实体改动（指针登记除外）, 部署位 ~/.zcode 等直改（只经 install.sh 通道）, ~/.zcode/AGENTS.md 用户级宪法改动, 内容域案例细节写死机制（§2.6 禁单一域特化）, 新增 config.json 键 |
 
 ## Current Phase
-Phase 1
+Phase 2
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206 --id P1
+▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P2","phase":"P2","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-solution-card-gate-20261206
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -335,6 +335,11 @@ Phase 1
 | 机制落核心域（task-planner Rule 132+机器门）而非新卫星 skill——方案 A vs C 选 A | 设计稿 §1 方案对比裁决：A 根因命中最高×充分最小改动面；C 卫星化触发点远离纠正路径且违反禁为派而派；判例跨层歧义已由用户在判例会话 #8 亲自裁决（uslog #1 内嵌），机制侧无待拍板项 |
 | init 档位=standard+rule-clause-cascade（重开本会话误初始化的 mini 脚手架）；planctl 用仓内 canonical 脚本而非部署位脚本 | P0 规则落地先例（authority-inversion-gate）同款档位；部署位滞后 54+ 提交（memory deploy-latest-20261205 已过时），仓内脚本保证 schema 一致 |
 | 产出示例实物先行（AGENTS.md §2.5）：design-solution-card.md §2 Rule 132 条款全文+§3 判例回放卡样例已落盘并随计划呈示 | §2.5 项目级强制：计划创建第一动作=展示可审查产出示例实物；OE-1/OE-2 以设计稿为逐字源 |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| progress 回填延迟：P2 执行期连续 2 次 plan-compass 提醒未及时回填（Rule 19.7/26.3） | 1 | 补 E1 登记+S6 纠错批 actions 留痕；后续每完成一个 S-unit 即回填 | S-unit 状态翻转与 findings/actions 留痕合并为同一命令批 |
 
 ## 必要知识储备
 - `skills/task-planner/SKILL.md`（卫星路由表、纪元/索引计数面）、`skills/task-planner/references/critical-rules.md`（规则正文与路由索引）、`skills/task-planner/scripts/selftest-registry.tsv` 与相关 selftest（锚/计数窗）。
