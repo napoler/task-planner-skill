@@ -288,10 +288,13 @@ PY
         >"$OUT" 2>"$ERR"; then
         bad 08a "add phases 失败"; diag "$(<"$ERR")"; return 1
     fi
+    # [2026-12-07 task-contract-writer-split S2] What: 夹具 id 由 SU-PASS/SU-RUN/SU-DEF 改为
+    #   S1/S2/S3；Why: s-unit-row 契约的 entry_check（planctl add 入口校验）要求 S<纯数字>，
+    #   旧夹具 id 会被入口拒收（rc=1）使本用例假红；本用例只验 render 状态派生，与 id 字面无关。
     for payload in \
-        '{"id":"SU-PASS","phase":"P1","name":"pass unit","status":"pass"}' \
-        '{"id":"SU-RUN","phase":"P1","name":"in_progress unit","status":"in_progress"}' \
-        '{"id":"SU-DEF","phase":"P1","name":"default unit"}'; do
+        '{"id":"S1","phase":"P1","name":"pass unit","status":"pass"}' \
+        '{"id":"S2","phase":"P1","name":"in_progress unit","status":"in_progress"}' \
+        '{"id":"S3","phase":"P1","name":"default unit"}'; do
         if ! python3 "$PLANCTL" add --plan-dir "$PLAN" --section s_units --json "$payload" >"$OUT" 2>"$ERR"; then
             bad 08a "add s_units 失败: $payload"; diag "$(<"$ERR")"; return 1
         fi
@@ -325,9 +328,9 @@ rows = {}
 for line in open(sys.argv[1], encoding="utf-8"):
     if line.startswith("|"):
         cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
-        if cells and cells[0] in ("SU-PASS", "SU-RUN", "SU-DEF"):
+        if cells and cells[0] in ("S1", "S2", "S3"):
             rows[cells[0]] = cells[-1]
-expected = {"SU-PASS": "pass", "SU-RUN": "in_progress", "SU-DEF": "pending"}
+expected = {"S1": "pass", "S2": "in_progress", "S3": "pending"}
 assert rows == expected, f"S-unit 状态列异常: {rows!r}"
 PY
     then ok 08c "S-unit 状态列 status 派生、缺省 pending"
