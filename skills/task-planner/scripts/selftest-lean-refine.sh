@@ -51,10 +51,12 @@ if [ -d "$REPO_ROOT/examples/lean-refine-demo" ]; then
 else
   sk "LR-10" "部署位无 examples 目录（仓库专属，跳过）"
 fi
-# [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
-# [2026-12-03 task-analysis-delegation-20261203] What: LR-11 期望同步为 PLAN_EPOCH_MAX=130；Why: 单一数值源随 Rule 126
-#   顺延，仍以精确锚定匹配常量，其它取值（含回退 125）继续 FAIL，不放宽判据。
-chk "LR-11" "PLAN_EPOCH_MAX=130 且无 1-123 残留" "grep -q '^PLAN_EPOCH_MAX=130' '$PLAN_CONST' && ! grep -q '1-123' '$SKILL_MD'"
+# [2026-12-06 task-solution-card-gate-20261206] What: LR-11 期望值从写死 130 改为动态同步判（PLAN_EPOCH_MAX ==
+#   part05 最大 #### Rule 号）；Why: 同 R121-10——127-131 五次落地未回填致长期误报，动态化后随纪元顺延，
+#   漂移类根除，脱同步仍 FAIL；无 1-123 残留检查保留。
+_epoch_lr="$(grep -E '^PLAN_EPOCH_MAX=' "$PLAN_CONST" | head -1 | cut -d= -f2)"
+_max_rule_lr="$(grep -oE '^#### Rule [0-9]+' "$SKILL_ROOT/references/critical-rules-part05.md" | grep -oE '[0-9]+$' | sort -n | tail -1)"
+chk "LR-11" "PLAN_EPOCH_MAX($_epoch_lr) 与 part05 最大 Rule($_max_rule_lr) 同步 且无 1-123 残留" "[ '$_epoch_lr' = '$_max_rule_lr' ] && ! grep -q '1-123' '$SKILL_MD'"
 chk "LR-12" "路由登记含 lean-refine（mapping+coverage）" "grep -q 'lean-refine' '$SKILL_ROOT/../plan-template-kit/references/template-mapping.md' && grep -q 'lean-refine' '$SKILL_ROOT/../task-dispatch/references/agent-coverage.md'"
 
 # ── 运行期激活面（task-lean-refine-activation-20261202）──────────────────────

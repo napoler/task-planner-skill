@@ -9,3 +9,4 @@ check-gate-degraded.sh	outcome=COMPLETE	enforce	声明完成	存在未留痕的�
 check-verdict.sh	outcome=COMPLETE	enforce	声明完成	BLOCKED 未确认仍声明完成
 check-plan-audit-gate.sh	attest	enforce	上锁	必审计划无独立审计记录
 waiver-log.sh	全程	always	记录豁免/降级/放行	未授权豁免未在收尾列出
+check-solution-card.sh	outcome=COMPLETE	enforce	修复方案执行（纠正事件后改动产物/真源）	纠正事件缺方案对比卡或卡不合格（候选/层面/改动面度量/verdict/uslog锚）

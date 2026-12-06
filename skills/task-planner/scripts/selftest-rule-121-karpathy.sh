@@ -189,13 +189,15 @@ else
 fi
 
 # R121-10
-# [2026-12-03 task-analysis-delegation-20261203] What: 期望值 125→126；Why: Rule 126 落地后常量顺延，
-#   精确匹配保持，其它取值（含回退 125、越界值）仍 FAIL，不放宽判据。
-if grep -qE '^PLAN_EPOCH_MAX=126$' "$PLAN_CONST"; then
-  # [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延
-  ok 10 "plan-constants.sh PLAN_EPOCH_MAX=126"
+# [2026-12-06 task-solution-card-gate-20261206] What: 期望值从写死 126 改为动态同步判（PLAN_EPOCH_MAX ==
+#   part05 最大 #### Rule 号，与 R121-12 同款）；Why: 127-131 五次落地均未回填本断言（欠账轨迹 125→126 后停更）
+#   造成长期误报，动态化后随纪元自动顺延，漂移类根除，越界/脱同步值仍 FAIL。
+_epoch_val="$(grep -E '^PLAN_EPOCH_MAX=' "$PLAN_CONST" | head -1 | cut -d= -f2)"
+_max_rule="$(grep -oE '^#### Rule [0-9]+' "$PART05" | grep -oE '[0-9]+$' | sort -n | tail -1)"
+if [ -n "$_epoch_val" ] && [ -n "$_max_rule" ] && [ "$_epoch_val" = "$_max_rule" ] ; then
+  ok 10 "plan-constants.sh PLAN_EPOCH_MAX($_epoch_val) 与 part05 最大 Rule($_max_rule) 同步"
 else
-  bad 10 "plan-constants.sh PLAN_EPOCH_MAX 非 126"
+  bad 10 "plan-constants.sh PLAN_EPOCH_MAX($_epoch_val) 与 part05 最大 Rule($_max_rule) 脱同步"
 fi
 
 # R121-11

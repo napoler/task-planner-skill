@@ -70,6 +70,29 @@ check_scope_porcelain "$PLAN_FILE" || {
         fi
     fi
 
+    # ── [2026-12-06 Rule 132] SOLUTION-CARD GATE — 纠正/缺陷事件方案对比卡前置门 ──
+    # What: 纠正事件([correct:<id>])存在时，要求同 findings 配对 [solution-card:<id>] 卡片
+    #       （候选≥2/层面≥2/改动面带度量/verdict 在位；跨 约束/真源层×产物/实现层 须带 uslog:#N）。
+    # Why:  防止“流程机械替代方案质量”（判例 sess_94d61a7d：v5 全稿回炉 vs 初期物资一处修改）；
+    #       把解法选择从 advisory 升级为机器可判前置。
+    # 约束: plan-dir 取 PLAN_DIR_GUESS（与 LEAN-REFINE 同通道）；门脚本缺失 fail-open（留痕）；门 FAIL(rc=1)→exit 1 阻断终验。
+    scard_gate="$SKILL_ROOT/scripts/check-solution-card.sh"
+    if [ ! -f "$scard_gate" ]; then
+        [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "SOLUTION-CARD GATE 门脚本缺失" || true
+        printf '[solution-card] SKIPPED: gate script missing (fail-open): %s\n' "$scard_gate" >&2
+    elif ! l0_gate_open "SOLUTION-CARD GATE (Rule 132 方案对比卡——L0 thin 无纠正修复方案面)"; then
+        scard_out="$(bash "$scard_gate" "$PLAN_DIR_GUESS" 2>&1)"; scard_rc=$?
+        [ -n "$scard_out" ] && printf '%s\n' "$scard_out"
+        if [ "$scard_rc" -eq 1 ]; then
+            printf '[plan] SOLUTION-CARD GATE FAILED (Rule 132: 纠正事件缺方案对比卡或卡不合格，见上方 [SOLUTION-CARD] 逐条)\n' >&2
+            exit 1
+        elif [ "$scard_rc" -ne 0 ]; then
+            # rc=2 用法/环境错误（如 findings 缺失）按 fail-open 留痕，不阻断终验（与缺脚本邻居一致的降级口径）
+            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "SOLUTION-CARD GATE rc=$scard_rc" || true
+            printf '[solution-card] SKIPPED: gate rc=%s (fail-open)\n' "$scard_rc" >&2
+        fi
+    fi
+
     # [2026-09-07 task-v055 task-v055/Phase 3] 终验委派率接线(Rule 25.4)
 # 行为:全 Phase complete 判定通过前,调 check-delegation.sh stats 输出 JSON。
 # - verdict==violation  或  全 complete 且 delegation_rate < floor  或  main_direct 含 violations
