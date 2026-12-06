@@ -1,6 +1,6 @@
-plan_sha256=03539f2a3296a5ce86db957448feee9d2df73ea68388f793e20b36dc3933555f
+plan_sha256=f9c0a8828ca982282ff70c3d2589332d15168eb5bbf726dd36a73d51db931682
 plan_file=/mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206/task_plan.md
-attested_at=2026-12-06T13:02:06+08:00
+attested_at=2026-12-06T13:04:40+08:00
 attested_by_sid=sess_d9a76376-69ff-4913-b565-a2959131c711
 state_sha256=46e7c092c657986afba9ab79f97af901fb73b776433710c10b46bf481291b270
 semantic_sha256=d6dac9f4e0b127adc2ad294d0a6898de816c69a81ecb7586886104b73075eb3b
