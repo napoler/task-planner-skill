@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 P3/B11「Git差异分析与处置（unresolved=0）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh diff /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --repo /mnt/data/dev/task-planner-skill
+> ▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --id P3
 
 
 ## 🎯 用户需求原文
@@ -236,7 +236,7 @@ schema_version: 1
 Phase 3
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 P3/B11「Git差异分析与处置（unresolved=0）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh diff /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --repo /mnt/data/dev/task-planner-skill
+▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207 --id P3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
