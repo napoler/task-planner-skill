@@ -2,7 +2,9 @@
 # selftest-effectiveness.sh — Rule 133 起效证明门行为守护（task-effectiveness-gate-20261206 S5）
 # What: 临时夹具覆盖判例形态（指针计数+无 replay 锚）FAIL 且逐行点名 133.3、合规形态（可解析
 #       [effectiveness:replay] 锚 + --fixture 回放命令）PASS、豁免双锚齐/缺一、mini 声明/无声明、
-#       legacy 不追溯、warn/off 档位、--only E1/E2 选择性与 check-complete 接线静态锚。
+#       legacy 不追溯、warn/off 档位、--only E1/E2 选择性与 check-complete 接线静态锚；
+#       [2026-12-06 CR 修 M3] 新增④⑤⑥否决、②③ WARN 点名、自指锚/无双向结果锚、
+#       legacy 自报与 attest 矛盾、rc=2 enforce 阻断等 10 条判别性断言（T18-T27）。
 # Why:  2026-12-06 判例 sess_3f28ea3b 的 VC 全 pass + 30× 未授权 FAILOPEN 掩盖完成时点零消费；
 #       门若被削弱为「指针/文档齐全即 PASS」会重演虚假完成，故以判别性回放（正反夹具）守护。
 # 已知边界（实测，非静默吞错）→ [2026-12-06 S6 修] --only rc 语义已修复：check-effectiveness.sh
@@ -55,6 +57,24 @@ static() { # name file literal
     printf '[FAIL] %s (missing anchor: %s)\n' "$name" "$pat"; bad=$((bad + 1))
   fi
 }
+static_absent() { # name file absent_literal present_literal
+  local name="$1" file="$2" absent="$3" present="$4"
+  total=$((total + 1))
+  if [ -f "$file" ] && ! grep -Fq -- "$absent" "$file" && grep -Fq -- "$present" "$file"; then
+    printf '[PASS] %s\n' "$name"; ok=$((ok + 1))
+  else
+    printf '[FAIL] %s (absent=%s present=%s)\n' "$name" "$absent" "$present"; bad=$((bad + 1))
+  fi
+}
+static_range() { # name file anchor after_lines pattern（接线分支形态守护）
+  local name="$1" file="$2" anchor="$3" after="$4" pat="$5"
+  total=$((total + 1))
+  if [ -f "$file" ] && grep -F -A "$after" -- "$anchor" "$file" | grep -Fq -- "$pat"; then
+    printf '[PASS] %s\n' "$name"; ok=$((ok + 1))
+  else
+    printf '[FAIL] %s (anchor=%s +%s want=%s)\n' "$name" "$anchor" "$after" "$pat"; bad=$((bad + 1))
+  fi
+}
 
 # ── fixture 工厂（最小 plan-state.json；只写 mktemp 沙箱，退出清理）──
 mkfix() { # dir kind
@@ -63,10 +83,19 @@ mkfix() { # dir kind
 import json, pathlib, sys
 p = pathlib.Path(sys.argv[1]); kind = sys.argv[2]
 decl = kind not in ('mini_nodecl',)
-strong = kind in ('wired', 'only_e1')
-replay = kind in ('wired', 'only_e2')
+strong = kind in ('wired', 'only_e1', 'six_classes')
+replay = kind in ('wired', 'only_e2', 'self_anchor', 'no_bidir')
 tier = 'mini' if kind.startswith('mini_') else 'standard'
-created = '2026-11-30T00:00:00Z' if kind == 'legacy' else '2026-12-06T00:00:00Z'
+created = '2020-01-01T00:00:00Z' if kind in ('legacy', 'legacy_forged') else '2026-12-06T00:00:00Z'
+if kind == 'six_classes':
+    # CR B2 判例：④⑤⑥ 字面 + --fixture 字面，夹具路径真实存在也不得冲销否决
+    cmd = 'bash --fixture fixture/replay.sh 回放未授权 FAILOPEN 函数定义无调用点 事后补挂'
+elif kind == 'weak_23':
+    cmd = '回放记录写入 verification.md 且不破坏现有链路 exit 0'
+elif strong:
+    cmd = 'bash --fixture fixture/replay.sh 回放判例形态 FAIL / 合规形态 PASS；消费面调用点 consumer.sh:2 双命中'
+else:
+    cmd = 'rg -l basic-logic-gate AGENTS.md docs/standards 命中清单逐一点名'
 doc = {
   'created_at': created,
   'plan_tier': tier,
@@ -76,14 +105,26 @@ doc = {
   'goals': [{'id': 'G1', 'verify': '门在真实执行链被消费并起效' if decl else '脚本 exit 0'}],
   'vcs': [{'id': 'VC-2',
     'criterion': '挂接链≥15 文件含 basic-logic-gate 指针且路径可达' if decl else '脚本退出码为 0',
-    'command': 'bash --fixture fixture/replay.sh 回放判例形态 FAIL / 合规形态 PASS；消费面调用点 consumer.sh:2 双命中' if strong else 'rg -l basic-logic-gate AGENTS.md docs/standards 命中清单逐一点名',
+    'command': cmd,
     'evidence': ''}],
   'scope_limits': [],
 }
 (p / 'plan-state.json').write_text(json.dumps(doc, ensure_ascii=False))
+if strong:
+    (p / 'fixture').mkdir(exist_ok=True)
+    (p / 'fixture' / 'replay.sh').write_text('#!/bin/bash\n# replay fixture\ntrue\n')
 if replay:
     (p / 'consumer.sh').write_text('#!/bin/bash\n# consumption face\nscan_basic_logic() { :; }\n')
-    (p / 'findings.md').write_text('[effectiveness:replay] consumer.sh:2; 判例形态 FAIL / 合规形态 PASS; bash --fixture fixture/replay.sh\n')
+    if kind == 'self_anchor':
+        anchor = 'plan-state.json:1; 判例形态 FAIL / 合规形态 PASS; 自指锚不构成消费面证据'
+    elif kind == 'no_bidir':
+        anchor = 'consumer.sh:2; 只有 path:line 无双向结果'
+    else:
+        anchor = 'consumer.sh:2; 判例形态 FAIL / 合规形态 PASS; bash --fixture fixture/replay.sh'
+    (p / 'findings.md').write_text('[effectiveness:replay] ' + anchor + '\n')
+if kind == 'legacy_forged':
+    (p / '.plan-attestation').write_text(
+        'plan_sha256=x\nattested_at=2026-12-07T00:00:00+08:00\nattested_by_sid=forged\n')
 if kind == 'exempt_ok':
     (p / 'findings.md').write_text('- [effectiveness:N/A] 本计划纯文档一次性数据交付无执行链消费面故豁免\n')
     (p / '.research-budget-side').mkdir(exist_ok=True)
@@ -98,7 +139,8 @@ FIXEOF
 
 TMPD="$(mktemp -d "${TMPDIR:-/tmp}/effectiveness-selftest.XXXXXX")" || exit 2
 trap 'rm -rf -- "$TMPD"' EXIT
-for k in paper wired only_e1 only_e2 exempt_ok exempt_no_na exempt_no_file mini_nodecl mini_decl legacy; do
+for k in paper wired only_e1 only_e2 exempt_ok exempt_no_na exempt_no_file mini_nodecl mini_decl legacy \
+         six_classes weak_23 self_anchor no_bidir legacy_forged; do
   mkfix "$TMPD/$k" "$k"
 done
 
@@ -135,6 +177,23 @@ run_absent "T15 --only E2 命中 E2 FAIL、不输出 E1 rc=1" 1 'PASS E1:' 'FAIL
 # ═══ T16-T17 check-complete 接线静态锚（S5）═══
 static "T16 check-complete.sh 含 EFFECTIVENESS GATE 段" "$WIRE" 'EFFECTIVENESS GATE'
 static "T17 check-complete.sh 用 SCRIPT_DIR 相对调用门" "$WIRE" '"$SCRIPT_DIR/check-effectiveness.sh"'
+
+# ═══ T18-T24 CR 修复回归（7-cr-review.md §3 B1/B2/M1/M2/M3）═══
+run "T18 ④⑤⑥字面+--fixture→E2 FAIL（强命令不冲销否决）" 1 'FAIL E2' bash "$GATE" "$TMPD/six_classes" --only E2
+run "T19 ②③夹具 WARN ②纸面回放写入文档点名" 1 'WARN 133.3 ②纸面回放写入文档' bash "$GATE" "$TMPD/weak_23" --only E2
+run "T20 ②③夹具 WARN ③不破坏 exit 0 点名" 1 '③不破坏 exit 0: VC-2' bash "$GATE" "$TMPD/weak_23" --only E2
+run "T21 ②③夹具无强命令 FAIL" 1 '强回放命令=0' bash "$GATE" "$TMPD/weak_23" --only E2
+run "T22 自指锚 plan-state.json:1→E1 FAIL" 1 '锚自指' bash "$GATE" "$TMPD/self_anchor" --only E1
+run "T23 合法行号无双向结果→E1 FAIL" 1 '锚缺双向结果' bash "$GATE" "$TMPD/no_bidir" --only E1
+run_absent "T24 legacy 自报日期与 attest 矛盾→FAIL 不 SKIP" 1 'SKIP legacy 计划' \
+  'legacy 自报 created_at 与 .plan-attestation attested_at 矛盾' bash "$GATE" "$TMPD/legacy_forged"
+
+# ═══ T25-T27 接线 rc=2 / B1 文案 / M4 部分采纳词表静态锚 ═══
+static_range "T25 rc=2 enforce 分支 exit 1 阻断终验" "$WIRE" \
+  'FAIL: rc=2 在 enforce 档阻断终验' 2 'exit 1'
+static_absent "T26 E1 PASS 文案不再谎称消费面调用点在位" "$GATE" \
+  '消费面调用点在位' '行号在界+双向结果齐'
+static "T27 EFF_TERMS 含确定性词（裸门/机制/规范/判据未采纳）" "$GATE" '门禁真源|判据文档|挂接'
 
 echo "Total: $total PASS=$ok FAIL=$bad"
 [ "$bad" -eq 0 ] || exit 1
