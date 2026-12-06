@@ -93,7 +93,7 @@ confidence: HIGH` | `缺 status 行（8 字段不全）` `status 与 acceptance 
 
 ## Critical Rules 指针（核心域）
 <!-- 纪元锚 1-133 宽容；Rule 133 落地后纪元字面同步 -->
-Rules 1-133 全集索引：核心 32 条（全文见 `references/critical-rules-partNN.md`；`critical-rules.md` 为索引）；其余 101 条已按域迁至上表 12 卫星（133-32=101（含 Rule 103 双轮索引核查与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a <!-- 2026-12-06 task-solution-card-gate-20261206 对齐实态：纪元 131→132→133（Rule 132 落地+并行 Rule 133 已先落地,合并纪元对账 133,核心 30→32 含 132/133 双落地），卫星 101 不变 --> <!-- 历史：2026-12-05 task-research-budget-gate-20261205 对齐实态：纪元 129→130（Rule 130 调研先行与来源等价落地,task-research-first-20261205）→131（Rule 131 主进程调研隔离与双阈值预算落地,原编号 130 并行冲突消解让位并重编号 130→131,task-research-budget-gate-20261205），其余 99→101（131-30） --> <!-- 历史：2026-12-05 task-gitbaseline-ledger-20261205 纪元 128→129（Rule 129 落地），其余 98→99（129-30） -->
+Rules 1-133 全集索引：核心 32 条（全文见 `references/critical-rules-partNN.md`；`critical-rules.md` 为索引）；其余 101 条已按域迁至上表 12 卫星（133-32=101；含 Rule 103 双轮索引核查与同步完整性域、Rule 108 交叉验证等）——非核心域勿展开（Rule 82）。摘要 → §critical-rules-summary-a <!-- 2026-12-06 task-solution-card-gate-20261206 对齐实态：纪元 131→132→133（Rule 132 落地+并行 Rule 133 已先落地,合并纪元对账 133,核心 30→32 含 132/133 双落地），卫星 101 不变 --> <!-- 历史：2026-12-05 task-research-budget-gate-20261205 对齐实态：纪元 129→130（Rule 130 调研先行与来源等价落地,task-research-first-20261205）→131（Rule 131 主进程调研隔离与双阈值预算落地,原编号 130 并行冲突消解让位并重编号 130→131,task-research-budget-gate-20261205），其余 99→101（131-30） --> <!-- 历史：2026-12-05 task-gitbaseline-ledger-20261205 纪元 128→129（Rule 129 落地），其余 98→99（129-30） -->
 - **Rule 26 质量优先于速度**：6 类降质可观察触发+确定性惩罚（回炉→PARTIAL→BLOCKED），伪造证据无豁免
 - **Rule 51 需求覆盖与完成声称**：逐字锚+R→VC；未测试禁声称完成；51.14 档位自证
 - **Rule 62 四文件罗盘数据流转**：读写契约不可收窄+调研双落盘+kb 门控
@@ -126,7 +126,7 @@ Rules 1-133 全集索引：核心 32 条（全文见 `references/critical-rules-
 
 | 文档 | 触发 |
 |------|------|
-| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-132 全集索引；其余 101 条归 12 卫星） | 触发：查规则时 |
+| `references/critical-rules.md`（Critical Rules 核心域——Rules 1-133 全集索引；其余 101 条归 12 卫星） | 触发：查规则时 |
 <!-- 2026-12-05 task-research-first-20261205 演进段：纪元 129→130（Rule 130 调研先行与来源等价落地） -->
 | `references/plan-workflow-details.md`（分卷索引；机器全文=`scripts/rules-lookup.sh path plan-workflow-details`） | 触发：查工作流 |
 | `completion-gate.md`、`goal-gate.md`、`todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：done/VC/Todo/Spec 时 |
