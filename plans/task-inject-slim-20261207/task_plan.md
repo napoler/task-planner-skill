@@ -2,7 +2,7 @@
 # Task Plan: task-inject-slim-20261207
 
 - task_id: `task-inject-slim-20261207`
-- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T18:40:12Z
+- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T18:42:43Z
 template_type: general
 template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 B6「设计通道实际激活（SP/OS/plan-mode）」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[plan-mode:approved] artifact=<已批准计划路径/锚>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207
+> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207
 
 
 ## 🎯 用户需求原文
@@ -127,7 +127,7 @@ schema_version: 1
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 B6「设计通道实际激活（SP/OS/plan-mode）」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[plan-mode:approved] artifact=<已批准计划路径/锚>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207
+▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -146,9 +146,10 @@ schema_version: 1
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
-| 3c 收窄：只盘点/只处理本仓库 skills/ 25 个技能自身的注入面（description 等）；~/.zcode、~/.agents 下其他项目产物一律不碰不裁 | 用户纠正原话锚=uslog F-CORR1；R2 做 A 不做 A+B + 跨项目隔离；锚=skills/（本仓产品本体目录）AGENTS.md:§1 |
-| 第2次纠正：3a/3c 提案撤回停止推进（真文件未动过）；3b 已 commit 未合并，去留待用户裁决；与本项目直接相关的批次3（FAILOPEN 根治+selftest 分层）才是正题，待用户重新定向 | §四 4.2 第二次纠正=停写入+漂移报告+等决策；锚=uslog F-DRIFT2 |
-| [E类裁决] 3a（宪法瘦身）与 3c（description 收敛）正式取消——非当前项目内容放弃；3b（契约渲染分层，本仓库产品文件）继续完成：CR→合并 master→部署→verify→收尾；staging 留 tmp 不部署 | 用户逐字原话「完成 放弃非当前项目的内容 合并回到主分支」；锚=uslog:末3行 |
+| 3c 收窄：只盘点/只处理本仓库 skills/ 25 个技能自身的注入面（description 等）；~/.zcode、~/.agents 下其他项目产物一律不碰不裁 | 用户纠正原话锚=plans/task-inject-slim-20261207/user-session-log.md:44（「不对其他skill不是当前项目 不涉及」）；项目产品定义锚=/mnt/data/dev/task-planner-skill/AGENTS.md:7（产品=skills/ 目录技能包）；跨项目隔离 §五 |
+| 第2次纠正：3a/3c 提案撤回停止推进（真文件未动过）；3b 已 commit 未合并，去留待用户裁决；与本项目直接相关的批次3（FAILOPEN 根治+selftest 分层）才是正题，待用户重新定向 | 第2次纠正停写入+漂移报告；锚=plans/task-inject-slim-20261207/findings.md:14（F-DRIFT2）+ plans/task-inject-slim-20261207/user-session-log.md:45 |
+| [E类裁决] 3a（宪法瘦身）与 3c（description 收敛）正式取消——非当前项目内容放弃；3b（契约渲染分层，本仓库产品文件）继续完成：CR→合并 master→部署→verify→收尾；staging 留 tmp 不部署 | E 类裁决（3a/3c 取消/3b 完成合并）；锚=plans/task-inject-slim-20261207/user-session-log.md:46（逐字原话「完成 放弃非当前项目的内容 合并回到主分支」）+ git 证据 merged(1abb389) |
+| [plan-mode:approved] artifact=用户逐字裁决「完成 放弃非当前项目的内容 合并回到主分支」+本计划 task_plan.md VC1-VC3（attest 锁定） | 批次2 设计通道锚定（B6）；锚=plans/task-inject-slim-20261207/user-session-log.md:46 |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>

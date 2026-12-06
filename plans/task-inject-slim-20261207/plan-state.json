@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-06T17:51:07Z",
-  "updated_at": "2026-12-06T18:40:12Z",
+  "updated_at": "2026-12-06T18:42:43Z",
   "requirements": [],
   "goals": [
     {
@@ -82,6 +82,24 @@
       "id": "F-SPEC-SCAN",
       "text": "[spec-scan] n=30 must=2 ref=28 at=2026-12-06T18:40:12Z",
       "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F-AF2",
+      "text": "[align-final:PASS] 批次2 对齐核查：源码族(spec-contract.py/SKILL.md/install-stub.sh/references 全表/spec JSON/check-spec-contract.sh/selftest)合并 1abb3895 复验✓；规则族(Rule 128.2/128.3 五项+渲染分层)已同步✓；部署位(薄壳 6077B -40%、digest 三条+全表指针在位、verify 41/0)✓；引用族(render 无机械消费者、stale 4/4 清零 grep 证实)✓",
+      "source": "",
+      "tags": []
+    },
+    {
+      "id": "F-CF2",
+      "text": "[cleanup-final:PASS] worktree tmp/worktrees/task-inject-slim-20261207 已由 smart-merge-back CLEANUP-DONE 移除，分支 wt/task-inject-slim-20261207 已删，isolation.merge_back=merged(1abb389)；主仓 worktree list 无本任务残留",
+      "source": "",
+      "tags": []
+    },
+    {
+      "id": "F-AD2",
+      "text": "[analysis-delegation:PASS] 委派登记：CR 两轮 critic 子代理（R1 REJECTED 2 MAJOR→R2 APPROVED）+code-assistant 子代理（.py 四处修复，delegation-block 门路由）+executor 子代理（收尾命令链，主会话 bash ENOENT 期间）",
+      "source": "",
       "tags": []
     }
   ],
@@ -2082,26 +2100,33 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B6「设计通道实际激活（SP/OS/plan-mode）」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section decisions --item '{\"id\":\"D-ENG\",\"text\":\"[plan-mode:approved] artifact=<已批准计划路径/锚>\"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207",
+  "next_step": "▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207",
   "decisions": [
     {
       "id": "D2",
       "decision": "3c 收窄：只盘点/只处理本仓库 skills/ 25 个技能自身的注入面（description 等）；~/.zcode、~/.agents 下其他项目产物一律不碰不裁",
-      "rationale": "用户纠正原话锚=uslog F-CORR1；R2 做 A 不做 A+B + 跨项目隔离；锚=skills/（本仓产品本体目录）AGENTS.md:§1",
+      "rationale": "用户纠正原话锚=plans/task-inject-slim-20261207/user-session-log.md:44（「不对其他skill不是当前项目 不涉及」）；项目产品定义锚=/mnt/data/dev/task-planner-skill/AGENTS.md:7（产品=skills/ 目录技能包）；跨项目隔离 §五",
       "confirmed": true,
       "blocking": false
     },
     {
       "id": "D3",
       "decision": "第2次纠正：3a/3c 提案撤回停止推进（真文件未动过）；3b 已 commit 未合并，去留待用户裁决；与本项目直接相关的批次3（FAILOPEN 根治+selftest 分层）才是正题，待用户重新定向",
-      "rationale": "§四 4.2 第二次纠正=停写入+漂移报告+等决策；锚=uslog F-DRIFT2",
+      "rationale": "第2次纠正停写入+漂移报告；锚=plans/task-inject-slim-20261207/findings.md:14（F-DRIFT2）+ plans/task-inject-slim-20261207/user-session-log.md:45",
       "confirmed": true,
       "blocking": true
     },
     {
       "id": "D4",
       "decision": "[E类裁决] 3a（宪法瘦身）与 3c（description 收敛）正式取消——非当前项目内容放弃；3b（契约渲染分层，本仓库产品文件）继续完成：CR→合并 master→部署→verify→收尾；staging 留 tmp 不部署",
-      "rationale": "用户逐字原话「完成 放弃非当前项目的内容 合并回到主分支」；锚=uslog:末3行",
+      "rationale": "E 类裁决（3a/3c 取消/3b 完成合并）；锚=plans/task-inject-slim-20261207/user-session-log.md:46（逐字原话「完成 放弃非当前项目的内容 合并回到主分支」）+ git 证据 merged(1abb389)",
+      "confirmed": true,
+      "blocking": false
+    },
+    {
+      "id": "D-ENG2",
+      "decision": "[plan-mode:approved] artifact=用户逐字裁决「完成 放弃非当前项目的内容 合并回到主分支」+本计划 task_plan.md VC1-VC3（attest 锁定）",
+      "rationale": "批次2 设计通道锚定（B6）；锚=plans/task-inject-slim-20261207/user-session-log.md:46",
       "confirmed": true,
       "blocking": false
     }
