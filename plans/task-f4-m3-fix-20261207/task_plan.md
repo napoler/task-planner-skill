@@ -2,13 +2,13 @@
 # Task Plan: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:52:56Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:53:45Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：启动 P1；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P1
+> ▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P2
 
 
 ## 🎯 用户需求原文
@@ -78,7 +78,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | pending | S1, S2 | VC1, VC2 | F4 接线与 update 旁路负例 |  |  |
+| P1 | complete | S1, S2 | VC1, VC2 | F4 接线与 update 旁路负例 |  |  |
 | P2 | pending | S3, S4 | VC3, VC4 | m-3 两条契约 retype 与销账登记 |  |  |
 | P3 | pending | S5 | VC5, VC6 | 终验与合并收口 |  |  |
 
@@ -168,13 +168,13 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: F4 接线与 update 旁路负例
-- **Status:** pending
+- **Status:** complete
 - **Started:** 
 - **Executor:** code-assistant(haiku-1)
 - **R 锚定**：R1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-1.1: VC1（Phase 1 验证契约映射）
-- [ ] V-1.2: VC2（Phase 1 验证契约映射）
+- [x] V-1.1: VC1（Phase 1 验证契约映射）
+- [x] V-1.2: VC2（Phase 1 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S1 | [P1] F4 cmd_update 接线（normalize_entry 后、赋值前调 check_entry；fields=payload 显式供值键（归一别名）） | code-assistant(haiku-1) | skills/task-planner/scripts/planctl.py | bash skills/task-planner/scripts/selftest-contract-writer-split.sh 且 rc=0 | 10min | 1f/60l/10min | 无 | - [parallel-group:no] | pending |
@@ -242,7 +242,7 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 | SPEC-2 | CLAUDE.md | CLAUDE.md:2 | 机判=grep -F "planctl" CLAUDE.md → rc=0；反向面=手写派生视图即 FAIL | 97c282c9cf4b |  |  | S0,S1,S2,S3,S4,S5 | PASS |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：启动 P1；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P1
+▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P2
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

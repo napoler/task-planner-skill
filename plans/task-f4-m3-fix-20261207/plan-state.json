@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T20:33:54Z",
-  "updated_at": "2026-12-06T20:52:56Z",
+  "updated_at": "2026-12-06T20:53:45Z",
   "requirements": [
     {
       "id": "R1",
@@ -74,17 +74,27 @@
       "id": "VC1",
       "criterion": "cmd_update 在落盘前对显式供值字段调用 check_entry",
       "command": "bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "待复验",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-06T20:53:29Z",
+        "sha256": "d7361dbf6133ad5076901e3d7e71b35d601a26d6b10d558dad87e4123ad50752",
+        "rc": 0
+      }
     },
     {
       "id": "VC2",
       "criterion": "update 旁路负例被拒且未落盘，合法 update rc=0 对照通过",
       "command": "bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "待复验",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-06T20:53:45Z",
+        "sha256": "d7361dbf6133ad5076901e3d7e71b35d601a26d6b10d558dad87e4123ad50752",
+        "rc": 0
+      }
     },
     {
       "id": "VC3",
@@ -131,7 +141,7 @@
     {
       "id": "P1",
       "name": "F4 接线与 update 旁路负例",
-      "status": "pending",
+      "status": "complete",
       "s_units": [
         "S1",
         "S2"
@@ -475,7 +485,7 @@
       ]
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：启动 P1；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P1",
+  "next_step": "▶ 现在做（未执行不得结束回合）：启动 P2；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P2",
   "output_examples": [
     {
       "id": "retype 后契约 JSON 片段",
