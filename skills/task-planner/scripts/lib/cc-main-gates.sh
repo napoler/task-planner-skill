@@ -75,7 +75,7 @@ check_scope_porcelain "$PLAN_FILE" || {
     #       （候选≥2/层面≥2/改动面带度量/verdict 在位；跨 约束/真源层×产物/实现层 须带 uslog:#N）。
     # Why:  防止“流程机械替代方案质量”（判例 sess_94d61a7d：v5 全稿回炉 vs 初期物资一处修改）；
     #       把解法选择从 advisory 升级为机器可判前置。
-    # 约束: plan-dir 取 PLAN_DIR_GUESS（与 LEAN-REFINE 同通道）；门脚本缺失 fail-open（留痕）；门 FAIL(rc=1)→exit 1 阻断终验。
+    # 约束: plan-dir 取 PLAN_DIR_GUESS（与 LEAN-REFINE 同通道）；门脚本缺失 fail-open（留痕）；门 FAIL(rc=1)/环境错误(rc=2) fail-closed（与 LEAN-REFINE/STATE-CONSISTENCY 口径对齐）。
     scard_gate="$SKILL_ROOT/scripts/check-solution-card.sh"
     if [ ! -f "$scard_gate" ]; then
         [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "SOLUTION-CARD GATE 门脚本缺失" || true
@@ -87,9 +87,9 @@ check_scope_porcelain "$PLAN_FILE" || {
             printf '[plan] SOLUTION-CARD GATE FAILED (Rule 132: 纠正事件缺方案对比卡或卡不合格，见上方 [SOLUTION-CARD] 逐条)\n' >&2
             exit 1
         elif [ "$scard_rc" -ne 0 ]; then
-            # rc=2 用法/环境错误（如 findings 缺失）按 fail-open 留痕，不阻断终验（与缺脚本邻居一致的降级口径）
-            [ -f "$_CC_WAIVER_LIB" ] && [ -n "${PLAN_DIR_GUESS:-}" ] && bash "$_CC_WAIVER_LIB" record --plan-dir "$PLAN_DIR_GUESS" --gate check-complete.sh --kind FAILOPEN --via "SOLUTION-CARD GATE rc=$scard_rc" || true
-            printf '[solution-card] SKIPPED: gate rc=%s (fail-open)\n' "$scard_rc" >&2
+            # [2026-12-06 R2 W1] rc=2（findings 缺失/参数错误等环境错误）fail-closed，与 LEAN-REFINE/STATE-CONSISTENCY 对齐；仅“门脚本缺失”保留 fail-open 留痕。
+            printf '[plan] SOLUTION-CARD GATE FAILED (Rule 132: 门执行环境错误 rc=%s，见上方 [SOLUTION-CARD] 输出)\n' "$scard_rc" >&2
+            exit 1
         fi
     fi
 
