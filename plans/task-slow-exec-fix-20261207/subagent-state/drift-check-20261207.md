@@ -1,0 +1,11 @@
+# Drift Check — task-slow-exec-fix-20261207
+- 时间: 2026-12-07 / 触发点: 派发型偏移检查（终验收尾期）
+- 判定: ALIGNED
+- 锚①用户原话: user-session-log.md:43-46 四条=诊断慢→给完整方案→「1 a 2 开始」(路线A批次1)→「继续」；当前执行=批次1三项修复已合并 e23746ae + 部署 verify 41/0 + 收尾，方向一致
+- 锚①R条目: task_plan.md:60-62 R1/R2/R3 + Goal G1(:67/72)；matcher 不收窄本就是 R2 需求(:61)+Decision(:121)，偏离 2a 示例已登记且方向更保守，非漂移
+- 锚②progress动作: findings.md:15-16 F-AD1(委派PASS)/F-CF1(清理PASS)；verification.md:14-18 VC1-5 全 pass；task_plan.md:13/107 Next Step=B12 待补=收尾中
+- 锚③scope: git show e23746ae 6 文件=2脚本(check-gate/required,对应R1R2)+selftest×2(VC4明列)+Rule123文档对齐(36191759,规范同步)+台账；均落在修复完整性内，非范围扩大
+- 门链抽查: route-receipts.jsonl(1行 brainstorming/openspec reachable)、lean-refine-report.md(SKIP/E1-E3)、cr-r1(REJECTED MAJOR-1 fail-open)、cr-r2(APPROVED 双锚实测) 均存在且与 F-AD1 声称一致
+- 观察项(非漂移): B12 [sp-os-receipt] 未落(route 仅 reachable 裸探针按 B12 判据不通过)=收尾待办；git status 中另两任务 ledger-worktree.jsonl 被 M=gate 自动台账副产物(CR m-5 已 DEFER 登记)
+- 证据纪律: 只读检查未独立复跑 VC；VC pass 依 verification.md 状态 + CR 实测 + git 证据；无用户纠正/「还是不行」信号，证据足以支撑 ALIGNED
+- 建议: 补齐 B12 后按 Rule 15.2 正常终验；无需纠偏或回滚
