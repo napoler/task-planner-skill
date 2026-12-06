@@ -2,7 +2,7 @@
 # Verification: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T19:44:06Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T20:00:06Z
 
 ## Goal (1 sentence)
 - writer 分型+入口校验下沉+加载区块瘦身+防回归 selftest+部署对账全绿并合并清理
@@ -12,8 +12,8 @@
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
 | VC1 | pass | format-contracts.json 全部契约含 writer 枚举（render/data/agent-text）且 spec-contract.py load_contracts 对缺 writer 或非法枚举 fail（schema 同源扩展）；SPEC-1/SPEC-2 must 处置对齐（applies=S1,S2,S3,S4） | cd <worktree> 后：jq 全量断言 format-contracts.json 每条契约 has(writer) 且 writer 属于 render/data/agent-text 三枚举（jq -e 两个 all 表达式），再加 python3 skills/task-planner/scripts/spec-contract.py check --root skills/task-planner 退出 0 |  |  |
-| VC2 | pass | planctl add s_units 喂 id=SU1 退出非 0 且报错含「S1」good 示例与契约 id；喂 id=S1 合法入库 rc=0（entry_check 通用通道，非 id 特判硬码） | 在 <worktree> 内建临时 plan-dir（planctl init）实喂 SU1 与 S1 两值对照：SU1 退出非 0 且 stderr 含 S1 与 s-unit-row，S1 退出 0 |  |  |
-| VC3 | pending | sync 后源仓 SKILL.md SPEC-INLINE 区块 ≤2000 字节、不含 render 型契约行级正反例（grep -F "｜ S1 ｜ 实施" 零命中，ASCII 竖线）、含禁令行且 lib/install-stub.sh 嵌入段 sha 一致（CR-r1 m-5 修正：全角竖线恒真不可判别，改 ASCII）；合并统一后 check 5/5 含瘦身面附闸 | cd <worktree> 后：awk 提取 SPEC-INLINE 区块 wc -c 断言 ≤2000；grep -cF "｜ S1 ｜ 实施" 结果为 0；grep 禁令词「禁手写」命中；python3 skills/task-planner/scripts/spec-contract.py check --root skills/task-planner 退出 0 |  |  |
+| VC2 | pass | planctl add s_units 喂 id=SU1 退出非 0 且报错含「S1」good 示例与契约 id；喂 id=S1 合法入库 rc=0（entry_check 通用通道，非 id 特判硬码） | python3 skills/task-planner/scripts/planctl.py add --plan-dir <tmp-plan-dir> --section s_units --json（SU1 拒收/S1 放行双对照回放：调用点双命中=planctl.py:917 cmd_add 接线+lib/planctl_entry_check.py:207 匹配出口，python3 实跑 SU1 rc=1 且报错含 s-unit-row+S1 示例、S1 rc=0；批回放=bash skills/task-planner/scripts/selftest-contract-writer-split.sh CW-01~13） | CW-09~13+tmp 实跑双对照+22/22 planctl 回归 |  |
+| VC3 | pass | sync 后源仓 SKILL.md SPEC-INLINE 区块 ≤2000 字节、不含 render 型契约行级正反例（grep -F "｜ S1 ｜ 实施" 零命中，ASCII 竖线）、含禁令行且 lib/install-stub.sh 嵌入段 sha 一致（CR-r1 m-5 修正：全角竖线恒真不可判别，改 ASCII）；合并统一后 check 5/5 含瘦身面附闸 | cd <worktree> 后：awk 提取 SPEC-INLINE 区块 wc -c 断言 ≤2000；grep -cF "｜ S1 ｜ 实施" 结果为 0；grep 禁令词「禁手写」命中；python3 skills/task-planner/scripts/spec-contract.py check --root skills/task-planner 退出 0 |  |  |
 | VC4 | pass | selftest-contract-writer-split.sh 退出 0：三断言（writer 缺失被 load_contracts 拒、SPEC-INLINE 瘦身面、SU1 入口拒收含示例）全 PASS | cd <worktree> 后：bash skills/task-planner/scripts/selftest-contract-writer-split.sh 退出 0 且输出无 FAIL 行 |  |  |
 | VC5 | pass | 部署对账：install.sh 同步后 TASK_PLANNER_ROOT 指向仓内 lib/verify.sh summary 0 fail，且 selftest-format-contract.sh PASS | TASK_PLANNER_ROOT 指向仓内 skills/task-planner 后：bash lib/verify.sh 退出 0 且 bash scripts/selftest-format-contract.sh 退出 0 |  |  |
 

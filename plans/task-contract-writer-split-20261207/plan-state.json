@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T18:01:32Z",
-  "updated_at": "2026-12-06T19:44:06Z",
+  "updated_at": "2026-12-06T20:00:06Z",
   "requirements": [
     {
       "id": "R1",
@@ -66,9 +66,9 @@
         "S4",
         "S5"
       ],
-      "status": "pending",
+      "status": "complete",
       "tags": [],
-      "evidence": "[goal:G1] 五 VC 全 pass+合并 e6966da3+verify.sh 41/0+部署位 1957B 实测+CR 两轮（r1 REJECTED 已修复/r2 APPROVED）+drift ALIGNED"
+      "evidence": "[goal:G1] bash skills/task-planner/lib/verify.sh → 41 pass / 0 fail；bash skills/task-planner/scripts/check-complete.sh → PASS（终验门链 rc=0）；产物=master 合并 e6966da3（9 文件）+部署位 SKILL.md 1957B 形态实测+worktree 已清理"
     }
   ],
   "vcs": [
@@ -83,16 +83,16 @@
     {
       "id": "VC2",
       "criterion": "planctl add s_units 喂 id=SU1 退出非 0 且报错含「S1」good 示例与契约 id；喂 id=S1 合法入库 rc=0（entry_check 通用通道，非 id 特判硬码）",
-      "command": "在 <worktree> 内建临时 plan-dir（planctl init）实喂 SU1 与 S1 两值对照：SU1 退出非 0 且 stderr 含 S1 与 s-unit-row，S1 退出 0",
+      "command": "python3 skills/task-planner/scripts/planctl.py add --plan-dir <tmp-plan-dir> --section s_units --json（SU1 拒收/S1 放行双对照回放：调用点双命中=planctl.py:917 cmd_add 接线+lib/planctl_entry_check.py:207 匹配出口，python3 实跑 SU1 rc=1 且报错含 s-unit-row+S1 示例、S1 rc=0；批回放=bash skills/task-planner/scripts/selftest-contract-writer-split.sh CW-01~13）",
       "status": "pass",
-      "evidence": "",
+      "evidence": "CW-09~13+tmp 实跑双对照+22/22 planctl 回归",
       "tags": []
     },
     {
       "id": "VC3",
       "criterion": "sync 后源仓 SKILL.md SPEC-INLINE 区块 ≤2000 字节、不含 render 型契约行级正反例（grep -F \"| S1 | 实施\" 零命中，ASCII 竖线）、含禁令行且 lib/install-stub.sh 嵌入段 sha 一致（CR-r1 m-5 修正：全角竖线恒真不可判别，改 ASCII）；合并统一后 check 5/5 含瘦身面附闸",
       "command": "cd <worktree> 后：awk 提取 SPEC-INLINE 区块 wc -c 断言 ≤2000；grep -cF \"| S1 | 实施\" 结果为 0；grep 禁令词「禁手写」命中；python3 skills/task-planner/scripts/spec-contract.py check --root skills/task-planner 退出 0",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -125,7 +125,8 @@
         "VC1"
       ],
       "tags": [],
-      "started": "2026-12-06T18:17:17Z"
+      "started": "2026-12-06T18:17:17Z",
+      "r_anchor": "R1（writer 分型落库+load_contracts 扩展=目标条目数据面兑现）"
     },
     {
       "id": "P2",
@@ -140,7 +141,8 @@
         "VC3"
       ],
       "tags": [],
-      "started": "2026-12-06T18:24:18Z"
+      "started": "2026-12-06T18:24:18Z",
+      "r_anchor": "R2,R3（入口校验下沉+分流渲染瘦身，报错点学习替代加载期整表教学）"
     },
     {
       "id": "P3",
@@ -155,7 +157,8 @@
         "VC5"
       ],
       "tags": [],
-      "started": "2026-12-06T18:37:40Z"
+      "started": "2026-12-06T18:37:40Z",
+      "r_anchor": "R4,R5（防回归 selftest 三断言+部署对账全链）"
     }
   ],
   "findings": [
@@ -193,6 +196,30 @@
       "id": "F5",
       "text": "[CR-r1:REJECTED] critic 独立审查 13 发现（BLOCKER2/MAJOR2/MINOR5/NIT4，全部实测证据）：B-1 selftest-planctl 夹具回归 21/22；B-2 base 陈旧+master 并行同面机制（task-inject-slim digest）冲突——处置=B-2 合并统一（render_block writer 分区×digest 分层，check 保 5/5，主进程已解三冲突并 sync check 全绿 1957B）；B-1/M-1/M-2/m-1/m-2/m-4/n-1/n-2/n-3=修复批在途；m-3 登记 decisions D3 不 retype；m-5 计划面 VC3 文案主进程自修",
       "source": "/mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/subagent-state/5-critic.md:1",
+      "tags": []
+    },
+    {
+      "id": "F6",
+      "text": "[effectiveness:replay] 判例形态=合并前 master@6be00ffa 的 planctl 入口零格式校验（全文 grep S[0-9] 零命中），add s_units id=SU1 rc=0 坏值入库致 attest 拒锁返工环——FAIL；合规形态=合并后 add SU1 rc=1 单行报错含 s-unit-row 与 S1 示例（tmp 临时 plan-dir 实跑）、S1 rc=0——PASS；回放命令=bash skills/task-planner/scripts/selftest-contract-writer-split.sh（CW-01~13 双向回放 13/13）；消费面调用点双命中=skills/task-planner/scripts/planctl.py:917（cmd_add 接线）与 skills/task-planner/scripts/lib/planctl_entry_check.py:207（匹配出口）",
+      "source": "/mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py:917",
+      "tags": []
+    },
+    {
+      "id": "F7",
+      "text": "[cleanup-final:PASS] worktree tmp/worktrees/task-contract-writer-split-20261207 已 remove+分支 wt/task-contract-writer-split-20261207 已删（smart-merge-back CLEANUP-DONE，merge_commit=e6966da3）；主仓无 wt/* 遗留分支（git branch --list wt/* 为空）；F4 update 通道未接线披露维持",
+      "source": "/mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py:917",
+      "tags": []
+    },
+    {
+      "id": "F8",
+      "text": "[analysis-delegation:N/A] 执行期委派为实现单元（general-coder/critic/drift-checker），分析/调研已在计划期完成（诊断 jq/grep 证据链+方案对比卡 D1），无执行期分析委派需求——N/A 含理由",
+      "source": "",
+      "tags": []
+    },
+    {
+      "id": "F9",
+      "text": "[align-final:PASS] 对齐终检四族核验：①契约源与两处嵌入段（SKILL.md/install-stub.sh）sha 一致（spec-contract check 5/5）②references 全表逐字节一致 ③部署位形态实测 1957B+禁令+spec/ 在位（install 后 verify.sh 41/0）④引用面=registry 行+OE 实物+OE-2 报错文案同构实测——四族零漂移",
+      "source": "/mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh:1",
       "tags": []
     }
   ],
@@ -2105,7 +2132,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -2193,7 +2220,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207",
   "s_units": [
     {
       "id": "S1",
@@ -2447,6 +2474,12 @@
       "text": "[CR] CR APPROVED 汇总登记：两轮收敛——R1=REJECTED（13 发现，checkpoint=5-critic.md，修复批+合并统一后闭合）/ R2=**APPROVED**（0 CRITICAL/IMPORTANT/MAJOR，问题清单见 7-critic.md，审计体=critic 子代理）[avail:agent]",
       "phase": "P3",
       "at": "2026-12-06T19:39:59Z"
+    },
+    {
+      "id": "A15",
+      "text": "[recall-final] 终验期回读：user-session-log.md #1/#2 原话与 G1/R1-R5 对照一致；历史判例复用=planctl-attest-lock-mechanics 记忆（破锁循环/门序）全数应验；CV=五 VC 逐条复验（VC1 jq/check/负例三通道、VC2 add/set 双通道、VC3 1957B/5-5、VC4 13/13、VC5 verify 41/0+部署位实测）",
+      "phase": "P3",
+      "at": "2026-12-06T19:55:00Z"
     }
   ],
   "fmea": [
@@ -2913,6 +2946,38 @@
       "method": "test -s /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/subagent-state/7-critic.md && echo REACHABLE",
       "anchor": "rc=0;ts=2026-12-06T19:39:59Z;scope=session;out_sha=52d93bf417d1fa06;out_lines=1;hash_algo=sha256",
       "status": "REACHABLE"
+    }
+  ],
+  "errors": [
+    {
+      "id": "E1",
+      "error": "S1 派发 prompt 内联长文出现 5 次生成退化（混乱行），靠作废声明+文件权威（设计卡/计划文件）救回",
+      "trigger": "2026-12-07 S1 派发",
+      "root_cause": "中英混排长文内联生成的已知退化模式复发（记忆判例 research-footing-upgrade-task 在案）",
+      "prevention": "指针化派发（载荷文件+短 prompt）——S2/S3/S4/CR 修复批全程执行零退化；判例已写入会话记忆",
+      "resolution": "resolved",
+      "attempt": 1,
+      "timestamp": "2026-12-06T19:48:51Z"
+    },
+    {
+      "id": "E2",
+      "error": "git-baseline dispose 三态语义盲试被拒 9 次（volatile 白名单/retained 片段/authorized 锚定）",
+      "trigger": "2026-12-07 终验收口",
+      "root_cause": "未先读 git-baseline.sh:505-660 校验源码即按记忆盲试",
+      "prevention": "先读门源码再操作；三态语义实测已沉淀（volatile=spec 快照白名单、fixed=片段须逐字命中当前文件+含删除原文、authorized=anchor-auth 锚定 D 号+原话）",
+      "resolution": "resolved",
+      "attempt": 9,
+      "timestamp": "2026-12-06T19:48:52Z"
+    },
+    {
+      "id": "E3",
+      "error": "临时验证命令用 cmd|tail 后取 $? 两次误读 rc（tail 退出码顶替真实 rc）",
+      "trigger": "2026-12-07 VC1 负例/手工 diff 复验",
+      "root_cause": "未 set -o pipefail 的管道后取 $?",
+      "prevention": "无管道单命令取 rc 或前缀 set -o pipefail；S4 selftest 已按此风格写",
+      "resolution": "resolved",
+      "attempt": 2,
+      "timestamp": "2026-12-06T19:49:02Z"
     }
   ]
 }

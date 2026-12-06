@@ -2,7 +2,7 @@
 # Findings: task-contract-writer-split-20261207
 
 - task_id: `task-contract-writer-split-20261207`
-- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T19:44:06Z
+- 时间: created_at=2026-12-06T18:01:32Z / updated_at=2026-12-06T20:00:06Z
 
 ## Requirements
 - 19 条格式契约按写入主体分型（writer=render/data/agent-text 落 spec/format-contracts.json），render 型格式模型零手写，加载区块不再以 md 行级正反例教学
@@ -20,6 +20,10 @@
 | F3 | [drift-check] 派发登记（Rule 15/61 节拍）：drift-checker 只读三态判定，checkpoint=subagent-state/drift-check-20261207.md（在途）；留痕三件套=本条+progress 行+checkpoint 文件 | /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/task_plan.md:76 |  |
 | F4 | [entry-check-bypass:disclosed] planctl update（整对象分节更新）与顶层 set 未接 entry_check——R2 字面范围=add/set 分节写入口，update 通道存在绕过面；本轮按计划范围交付不擅自扩（R2 修 A 不做 A+B），登记为 followup 候选最小扩展单元，终验报告同面披露 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-contract-writer-split-20261207/skills/task-planner/scripts/planctl.py:910 |  |
 | F5 | [CR-r1:REJECTED] critic 独立审查 13 发现（BLOCKER2/MAJOR2/MINOR5/NIT4，全部实测证据）：B-1 selftest-planctl 夹具回归 21/22；B-2 base 陈旧+master 并行同面机制（task-inject-slim digest）冲突——处置=B-2 合并统一（render_block writer 分区×digest 分层，check 保 5/5，主进程已解三冲突并 sync check 全绿 1957B）；B-1/M-1/M-2/m-1/m-2/m-4/n-1/n-2/n-3=修复批在途；m-3 登记 decisions D3 不 retype；m-5 计划面 VC3 文案主进程自修 | /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/subagent-state/5-critic.md:1 |  |
+| F6 | [effectiveness:replay] 判例形态=合并前 master@6be00ffa 的 planctl 入口零格式校验（全文 grep S[0-9] 零命中），add s_units id=SU1 rc=0 坏值入库致 attest 拒锁返工环——FAIL；合规形态=合并后 add SU1 rc=1 单行报错含 s-unit-row 与 S1 示例（tmp 临时 plan-dir 实跑）、S1 rc=0——PASS；回放命令=bash skills/task-planner/scripts/selftest-contract-writer-split.sh（CW-01~13 双向回放 13/13）；消费面调用点双命中=skills/task-planner/scripts/planctl.py:917（cmd_add 接线）与 skills/task-planner/scripts/lib/planctl_entry_check.py:207（匹配出口） | /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py:917 |  |
+| F7 | [cleanup-final:PASS] worktree tmp/worktrees/task-contract-writer-split-20261207 已 remove+分支 wt/task-contract-writer-split-20261207 已删（smart-merge-back CLEANUP-DONE，merge_commit=e6966da3）；主仓无 wt/* 遗留分支（git branch --list wt/* 为空）；F4 update 通道未接线披露维持 | /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py:917 |  |
+| F8 | [analysis-delegation:N/A] 执行期委派为实现单元（general-coder/critic/drift-checker），分析/调研已在计划期完成（诊断 jq/grep 证据链+方案对比卡 D1），无执行期分析委派需求——N/A 含理由 |  |  |
+| F9 | [align-final:PASS] 对齐终检四族核验：①契约源与两处嵌入段（SKILL.md/install-stub.sh）sha 一致（spec-contract check 5/5）②references 全表逐字节一致 ③部署位形态实测 1957B+禁令+spec/ 在位（install 后 verify.sh 41/0）④引用面=registry 行+OE 实物+OE-2 报错文案同构实测——四族零漂移 | /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh:1 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -35,6 +39,10 @@
 - [drift-check] 派发登记（Rule 15/61 节拍）：drift-checker 只读三态判定，checkpoint=subagent-state/drift-check-20261207.md（在途）；留痕三件套=本条+progress 行+checkpoint 文件 — /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/task_plan.md:76
 - [entry-check-bypass:disclosed] planctl update（整对象分节更新）与顶层 set 未接 entry_check——R2 字面范围=add/set 分节写入口，update 通道存在绕过面；本轮按计划范围交付不擅自扩（R2 修 A 不做 A+B），登记为 followup 候选最小扩展单元，终验报告同面披露 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-contract-writer-split-20261207/skills/task-planner/scripts/planctl.py:910
 - [CR-r1:REJECTED] critic 独立审查 13 发现（BLOCKER2/MAJOR2/MINOR5/NIT4，全部实测证据）：B-1 selftest-planctl 夹具回归 21/22；B-2 base 陈旧+master 并行同面机制（task-inject-slim digest）冲突——处置=B-2 合并统一（render_block writer 分区×digest 分层，check 保 5/5，主进程已解三冲突并 sync check 全绿 1957B）；B-1/M-1/M-2/m-1/m-2/m-4/n-1/n-2/n-3=修复批在途；m-3 登记 decisions D3 不 retype；m-5 计划面 VC3 文案主进程自修 — /mnt/data/dev/task-planner-skill/plans/task-contract-writer-split-20261207/subagent-state/5-critic.md:1
+- [effectiveness:replay] 判例形态=合并前 master@6be00ffa 的 planctl 入口零格式校验（全文 grep S[0-9] 零命中），add s_units id=SU1 rc=0 坏值入库致 attest 拒锁返工环——FAIL；合规形态=合并后 add SU1 rc=1 单行报错含 s-unit-row 与 S1 示例（tmp 临时 plan-dir 实跑）、S1 rc=0——PASS；回放命令=bash skills/task-planner/scripts/selftest-contract-writer-split.sh（CW-01~13 双向回放 13/13）；消费面调用点双命中=skills/task-planner/scripts/planctl.py:917（cmd_add 接线）与 skills/task-planner/scripts/lib/planctl_entry_check.py:207（匹配出口） — /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py:917
+- [cleanup-final:PASS] worktree tmp/worktrees/task-contract-writer-split-20261207 已 remove+分支 wt/task-contract-writer-split-20261207 已删（smart-merge-back CLEANUP-DONE，merge_commit=e6966da3）；主仓无 wt/* 遗留分支（git branch --list wt/* 为空）；F4 update 通道未接线披露维持 — /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py:917
+- [analysis-delegation:N/A] 执行期委派为实现单元（general-coder/critic/drift-checker），分析/调研已在计划期完成（诊断 jq/grep 证据链+方案对比卡 D1），无执行期分析委派需求——N/A 含理由
+- [align-final:PASS] 对齐终检四族核验：①契约源与两处嵌入段（SKILL.md/install-stub.sh）sha 一致（spec-contract check 5/5）②references 全表逐字节一致 ③部署位形态实测 1957B+禁令+spec/ 在位（install 后 verify.sh 41/0）④引用面=registry 行+OE 实物+OE-2 报错文案同构实测——四族零漂移 — /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh:1
 
 ## Technical Decisions
 | Decision | Rationale |
