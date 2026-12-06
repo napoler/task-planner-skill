@@ -74,6 +74,7 @@ from planctl_common import (  # noqa: E402
     read_state,
     state_path,
 )
+from planctl_entry_check import check_entry  # noqa: E402
 from planctl_gates import (  # noqa: E402
     AUDIT_ARTIFACT_REQUIRED,
     AUDIT_CAP_MESSAGE,
@@ -886,6 +887,13 @@ def cmd_set(args: argparse.Namespace) -> int:
     if args.section == "phases" and args.field == "status" and str(value) == "complete" \
             and str(hit[1].get("status", "")) != "complete":
         raise PlanctlError("phases[].status=complete 必须经 phase-done（Rule 122.3 阶段闸），禁 set 直改")
+    # [2026-12-07 task-contract-writer-split S2] What: set 与 add 同口径——写条目字段前对 data 型
+    #   契约值跑入口校验。Why: add 校验后若 set 不校验，换一条写路径（改值）就能绕过入口，
+    #   口径必须一致；拒收发生在 hit[1] 被赋值之前，doc 未被改动，不落半成品。字段无契约即 no-op。
+    _reject = check_entry(args.section, {args.field: value}, {args.field})
+    if _reject:
+        print(_reject, file=sys.stderr)
+        return 1
     hit[1][args.field] = value
     commit_state(plan, doc)
     emit({"section": args.section, "id": args.id, "field": args.field,
@@ -902,6 +910,19 @@ def cmd_add(args: argparse.Namespace) -> int:
         raise PlanctlError(f"--json 非法 JSON: {exc}") from exc
     doc = read_state(plan)
     entry = normalize_entry(args.section, payload)
+    # [2026-12-07 task-contract-writer-split S2] What: data 型格式契约入口校验下沉到 add 写入前。
+    # Why: 用户裁决 R2——坏值（SU1 判例）在入口即拒收并内嵌 good 示例，格式教学从加载期整表
+    #      正反例下沉到报错点（原行为 planctl 入口零格式校验，坏值到 attest 才爆，形成返工环）。
+    #      只校「本次显式供值」的字段（payload 键，含别名归一后的规范名）；默认补出的空串
+    #      不参与，否则最小 id add 的历史用法被向后不兼容地拒掉。拒收时 doc 尚未改动，无副作用。
+    _supplied = set(payload)
+    _supplied |= {right for wrong, right in FIELD_ALIASES.get(args.section, {}).items()
+                  if wrong in _supplied}
+    _reject = check_entry(args.section, entry, _supplied)
+    if _reject:
+        # 直接打印 OE-2 格式单行（不经 PlanctlError，避免 main 再拼 "planctl: " 前缀成双前缀）。
+        print(_reject, file=sys.stderr)
+        return 1
     # [2026-11-22 task-jsonderive-deploy-20261122] What: 可选 section 首次写入时懒初始化为 []。
     # Why: 原行为 7 个数组由 init 模板保证存在；新段缺省于存量 JSON，直接 find/append 会误报
     #       「未知或非法 section」，使通用 add 对存量计划不可用。

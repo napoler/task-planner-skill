@@ -6,10 +6,12 @@
     {
       "id": "s-unit-row",
       "tier": "hard",
+      "writer": "data",
       "scope": "task_plan.md 派发型 Phase S-unit 表数据行",
       "id_format": "S<纯数字>",
       "requirement": "行首必须为 | S<纯数字> |（S 后紧跟纯数字，禁字母前缀/后缀/连字符）",
       "pattern": "^\\|[[:space:]]*S[0-9]+[[:space:]]*\\|",
+      "entry_check": {"section": "s_units", "field": "id", "pattern": "^S[0-9]+$", "message": "s_units.id 须形如 S1（S 后紧跟纯数字），示例: S1，拒绝 SU1、S-1、S1a（契约 s-unit-row）", "good": "S1"},
       "pattern_probe": "S[0-9]+",
       "good": "| S1 | 实施 | a.py | code-assistant(haiku-1) | PASS | 10min | 1f/60l/10min | 9列含粒度三值 | pending |",
       "bad": [
@@ -29,6 +31,7 @@
     {
       "id": "s-unit-table-header",
       "tier": "hard",
+      "writer": "render",
       "scope": "S-unit 表头行",
       "id_format": "| ID | …（整行含「执行体」字样）",
       "requirement": "表头行以 | ID | 开头且整行含「执行体」字样，缺任一不计为有效表头",
@@ -48,10 +51,12 @@
     {
       "id": "s-unit-executor-column",
       "tier": "hard",
+      "writer": "data",
       "scope": "S-unit 数据行执行体列（第 4 列）",
       "id_format": "非空且非 -",
       "requirement": "执行体列非空且不能写 -（继承或具体类型）",
       "pattern": "awk -F'|' 第4字段 trim 后非空非 -",
+      "entry_check": {"section": "s_units", "field": "executor", "pattern": "^(?!\\s*$)(?!\\s*-\\s*$).+", "message": "s_units.executor 非空且不能写 -（禁 - 或空），示例: code-assistant(haiku-1)（契约 s-unit-executor-column）", "good": "code-assistant(haiku-1)"},
       "pattern_probe": "执行体为空",
       "good": "code-assistant(haiku-1)",
       "bad": [
@@ -67,10 +72,12 @@
     {
       "id": "s-unit-granularity-triple",
       "tier": "hard",
+      "writer": "data",
       "scope": "S-unit 数据行粒度三值列（第 8 列）",
       "id_format": "Nf/Nl/Nmin",
       "requirement": "JSON 原生计划必填实值 Nf/Nl/Nmin，且 ≤2f/≤100l/≤15min；超限须行内「例外登记」放行",
       "pattern": "^([0-9]+)f/([0-9]+)l/([0-9]+)min$",
+      "entry_check": {"section": "s_units", "field": "granularity", "pattern": "^[0-9]+f/[0-9]+l/[0-9]+min$", "message": "s_units.granularity 须为 Nf/Nl/Nmin 三值且 ≤2f/≤100l/≤15min，示例: 1f/60l/10min（契约 s-unit-granularity-triple）", "good": "1f/60l/10min"},
       "pattern_probe": "粒度三值",
       "good": "1f/60l/10min",
       "bad": [
@@ -89,6 +96,7 @@
     {
       "id": "goal-table-block-header",
       "tier": "hard",
+      "writer": "render",
       "scope": "task_plan.md 🎯 Goal 单元表区块",
       "id_format": "区块标题「🎯 Goal 单元表」+ 表头含 goal-id 与六列关键词",
       "requirement": "standard/full 档必须有 🎯 Goal 单元表区块；表头行含 goal-id 且六列关键词齐（goal-id/任务名/目标/完整验证方式/对应 S-unit/状态）",
@@ -108,10 +116,12 @@
     {
       "id": "goal-unit-id",
       "tier": "hard",
+      "writer": "data",
       "scope": "Goal 单元表数据行 goal-id 列",
       "id_format": "G<纯数字> 从 G1 连续递增",
       "requirement": "goal-id 匹配 ^G([0-9]+)$ 且从 G1 起连续，禁 GU1/G-1/G1a",
       "pattern": "^G([0-9]+)$",
+      "entry_check": {"section": "goals", "field": "id", "pattern": "^G[0-9]+$", "message": "goals.id 须为 G<纯数字> 从 G1 连续，示例: G1，拒绝 GU1/G-1/跳号（契约 goal-unit-id）", "good": "G1"},
       "pattern_probe": "G[0-9]+",
       "good": "G1",
       "bad": [
@@ -129,10 +139,12 @@
     {
       "id": "goal-verify-column",
       "tier": "hard",
+      "writer": "data",
       "scope": "Goal 单元表「完整验证方式」列（第 5 列）",
       "id_format": "命令+判据 / 路径+关键行 / diff 输出形态",
       "requirement": "非空/非 - / 非 <占位符> / 禁含「检查没问题」类无据表述",
       "pattern": "非空且非 < 开头且不含黑名单词",
+      "entry_check": {"section": "goals", "field": "verify", "pattern": "^(?!\\s*$)(?!\\s*<)(?!.*检查没问题).+", "message": "goals.verify 非空、禁 <占位符>、禁「检查没问题」类无据表述，示例: bash scripts/check-x.sh 且 rc=0（契约 goal-verify-column）", "good": "bash scripts/check-x.sh 且 rc=0"},
       "pattern_probe": "检查没问题",
       "good": "bash scripts/check-spec-contract.sh → rc=0 且输出 5/5",
       "bad": [
@@ -150,10 +162,12 @@
     {
       "id": "s-unit-duration-format",
       "tier": "advisory",
+      "writer": "data",
       "scope": "S-unit 数据行预估时长列（第 7 列）",
       "id_format": "NNmin",
       "requirement": "预估时长写法 NNmin（纯数字+min）；不可解析/超 step_max_minutes 打 SKIPPED 提示不阻断",
       "pattern": "^([0-9]+)min$",
+      "entry_check": {"section": "s_units", "field": "duration", "pattern": "^[0-9]+min$", "message": "s_units.duration 须为 NNmin，示例: 10min（契约 s-unit-duration-format）", "good": "10min"},
       "pattern_probe": "min$",
       "good": "10min",
       "bad": [
@@ -169,6 +183,7 @@
     {
       "id": "s-unit-input-files",
       "tier": "advisory",
+      "writer": "render",
       "scope": "S-unit 数据行输入列（第 5 列）文件 token 数",
       "id_format": "≤ step_max_files(默认 2) 个路径 token",
       "requirement": "输入列后缀类路径 token（.sh/.md/.json/.ts/.js/.py 等）计数 ≤ step_max_files，超限提示不阻断",
@@ -187,6 +202,7 @@
     {
       "id": "s-unit-steps-count",
       "tier": "advisory",
+      "writer": "render",
       "scope": "S-unit 数据行目标列步骤枚举数",
       "id_format": "distinct 步骤序号 ≤ step_max_steps(默认 4)",
       "requirement": "目标列 distinct 步骤枚举序号（StepN/步骤N/第N步/①-⑮）≤ step_max_steps，超限提示不阻断",
@@ -205,6 +221,7 @@
     {
       "id": "mini-tier-conditions",
       "tier": "advisory",
+      "writer": "render",
       "scope": "plan_tier: mini 声明的机器条件",
       "id_format": "Goal 段含 ≤15min 字样 + 执行范围表行数达标",
       "requirement": "声明 mini 时 Goal 段须含 ≤15min 字样且执行范围表数据行数达标，否则 MISMATCH（warn 默认/enforce 档阻断）",
@@ -223,6 +240,7 @@
     {
       "id": "subagent-return-block",
       "tier": "hard",
+      "writer": "agent-text",
       "scope": "子代理回执块（subagent-state 回执）",
       "id_format": "8 字段行（status/acceptance/files/evidence/checkpoint/findings_written/blockers/confidence）每字段各 ≥1 行",
       "requirement": "回执块必须包含 8 字段（status/acceptance/files/evidence/checkpoint/findings_written/blockers/confidence），行首锚定 ^[[:space:]]*<field>:；缺字段/契约外字段/块尾附加/值域越界均违规",
@@ -242,6 +260,7 @@
     {
       "id": "rescue-chain-handoff",
       "tier": "hard",
+      "writer": "render",
       "scope": "Subagent Handoff 登记表 failed/timeout 行（task_plan.md）",
       "id_format": "failed/timeout 行须具备 checkpoint 非空 + rescue 列非空 + 检查点文件存在",
       "requirement": "Handoff 登记表中状态含 failed 或 timeout 的行必须回填 checkpoint 路径且对应检查点文件存在，并填写 rescue 挽救档位留痕；enforce 档违规 exit 1",
@@ -261,6 +280,7 @@
     {
       "id": "sync-cleanup-action",
       "tier": "hard",
+      "writer": "agent-text",
       "scope": "sync-cleanup changes 处置登记（action 字段）",
       "id_format": "resolved:<非空证据> 或 keep:<与命中路径交集的清单>（; 分隔段）",
       "requirement": "命中已声明旧方案关键词后，changes 段必须登记处置：resolved: 后证据剥空格非空，或 keep: 清单与命中路径有前缀/子串交集；enforce 档未处置 exit 1",
@@ -280,6 +300,7 @@
     {
       "id": "template-lineage-version",
       "tier": "hard",
+      "writer": "render",
       "scope": "plan-template-kit 模板谱系头（template-lineage spec_version）",
       "id_format": "spec_version=<N>（整数，位于 template-lineage: 头行）",
       "requirement": "模板文件必须携带 template-lineage: 头且 spec_version=N 与当前 kit spec_version 一致；OUTDATED/MISSING 判为失败（exit 1）",
@@ -299,6 +320,7 @@
     {
       "id": "verdict-outcome-line",
       "tier": "hard",
+      "writer": "render",
       "scope": "verification.md 终验结论行（outcome）",
       "id_format": "outcome: COMPLETE|PARTIAL|BLOCKED（单值，非模板示例行）",
       "requirement": "verification 文本必须包含真实 outcome 行（跳过含 ` / ` 的模板示例行）；取最后一个真实 outcome；BLOCKED 必须紧邻 confirmed:true，否则 rc1",
@@ -318,10 +340,12 @@
     {
       "id": "vc-verify-command-pair",
       "tier": "hard",
+      "writer": "data",
       "scope": "verification.md VC 条目与 Verify command 成对绑定",
       "id_format": "- [x| ] VC-N 与其后 **Verify command**: <非空命令>",
       "requirement": "每个 VC-N 条目必须存在成对的 **Verify command**: 行且命令文本非真空（可判定）；缺命令/真空命令为违规",
       "pattern": "VC 条目行 /^ *- *\\[[xX ]\\] *VC-[0-9]+/ + 后续 **Verify command**: 行",
+      "entry_check": {"section": "vcs", "field": "command", "pattern": "^(?!\\s*$).+", "message": "vcs.command 必须非空可执行命令，示例: bash scripts/check-x.sh（契约 vc-verify-command-pair）", "good": "bash scripts/check-x.sh"},
       "pattern_probe": "Verify command",
       "good": "- [x] VC-1 ...\n  - **Verify command**: `bash scripts/check-x.sh`",
       "bad": [
@@ -338,6 +362,7 @@
     {
       "id": "rvc-mapping-lines",
       "tier": "hard",
+      "writer": "render",
       "scope": "task_plan.md R/VC 映射表与 VC 段解析行格式",
       "id_format": "R 行: - **R<n>**: ...；映射行: | R<n> | <VC 列表> | ...；VC 行: - [ ] VC-N ... 或 | VC-N | ... |",
       "requirement": "R/VC 覆盖核对依赖可解析的 R 行、映射表行、VC 行；行格式须匹配解析正则，否则 R→VC 双向覆盖无法机械判定",
@@ -359,6 +384,7 @@
     {
       "id": "evidence-head-format",
       "tier": "hard",
+      "writer": "agent-text",
       "scope": "evidence/*.out 机器落盘痕迹头（VC 编号 + ISO8601 时间戳）",
       "id_format": "头 3 行内含 VC-N 编号与 ISO8601 时间戳（YYYY-MM-DDTHH:MM:SSZ）",
       "requirement": "evidence/*.out 机器落盘痕迹必须在头 3 行内包含 VC 编号与 ISO8601 时间戳；缺任一则判定不可辨识（degraded）",
