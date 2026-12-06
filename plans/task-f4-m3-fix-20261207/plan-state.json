@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T20:33:54Z",
-  "updated_at": "2026-12-06T20:53:45Z",
+  "updated_at": "2026-12-06T20:57:00Z",
   "requirements": [
     {
       "id": "R1",
@@ -203,6 +203,18 @@
       "id": "F-SPEC-SCAN",
       "text": "[spec-scan] n=30 must=2 ref=28 at=2026-12-06T20:42:30Z",
       "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F-F4-CLOSED",
+      "text": "[entry-check-bypass:closed] F4 销账：cmd_update 在 normalize_entry 后、赋值前对显式供值字段调用 check_entry（含别名归一），坏值 rc=1 且报错含 good 示例、未落盘；selftest 组4b CW-14/15/16 三条断言 PASS（update 拒收+未落盘+合法对照）。范围仅 update 分节通道；顶层 set 因无独立可复核证据不在本轮范围",
+      "source": "/home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py:993",
+      "tags": []
+    },
+    {
+      "id": "F-M3-CLOSED",
+      "text": "[CR-r1:m-3:closed] 两条契约 retype 落地：s-unit-input-files/s-unit-steps-count writer=render→data，散文 pattern 改可编译正则，补 entry_check 挂 s_units.files/actions，tier 保持 advisory（提示不阻断）；selftest 组4c CW-17/18/19 验证 WARN+契约id 与合法无 WARN；mini-tier-conditions 维持 render（D3-EXT 扩展说明：无 planctl 分节字段可挂、顶层 set 通道已排除）；SPEC-INLINE 仍 1957B，无瘦身",
+      "source": "/home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/spec/format-contracts.json:184",
       "tags": []
     }
   ],
@@ -1098,6 +1110,18 @@
       "phase": "P1",
       "text": "[recheck] 复核 S1 接线 diff 与 S2 selftest 16/16 PASS（CW-14/15/16），确认无半成品落盘、区块仍 1957B",
       "at": "2026-12-07T04:56:00Z"
+    },
+    {
+      "id": "A-P2-R1",
+      "phase": "P2",
+      "text": "开工前回顾：重读 G2/D2 方案 A 裁决（两条 retype、tier 不变、mini-tier 维持 render），核对 R2→VC3/VC4 映射后开工 S3",
+      "at": "2026-12-07T05:00:00Z"
+    },
+    {
+      "id": "A-P2-B1",
+      "phase": "P2",
+      "text": "[recheck] 独立复验：retype 正则可编译+正反例判定 OK（tmp/verify-retype.py）；spec-contract check 5/5 PASS；selftest 19/19 PASS（组4c CW-17/18/19 入口面生效）；区块 1957B 不变；销账 F-F4-CLOSED/F-M3-CLOSED 已落盘",
+      "at": "2026-12-07T05:02:00Z"
     }
   ]
 }

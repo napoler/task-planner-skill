@@ -2,7 +2,7 @@
 # Findings: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:53:45Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:57:00Z
 
 ## Requirements
 - F4：cmd_update 在 normalize_entry 后、赋值前对显式供值字段调用 check_entry；坏值 rc=1 且 stderr 含 good 示例；补 update 旁路负例 selftest；findings F4 销账
@@ -16,6 +16,8 @@
 | F-SP-OS | [sp-os-receipt] brainstorming -> 方案卡（目标卡+三件可审查实物+三方案对比），用户 AskUserQuestion 两次批准（范围 F4+m-3 全修 → 方案 A 保守全修）；实物已写入 plan-state.json output_examples（3 条），无独立 specs 文件属项目 task-planner 计划机制承接 | user-session-log.md |  |
 | RF | [rootcause-followup:N/A] 非两段式表修任务：上轮核查已定位根因（F4=cmd_update 未接 check_entry；m-3=三契约 writer 语义错配），本轮按用户裁决直接修复并销账；根因证据锚=planctl.py:981-1006 / format-contracts.json:184,203 / findings.md(F4,m-3) 前轮披露 | user-session-log.md |  |
 | F-SPEC-SCAN | [spec-scan] n=30 must=2 ref=28 at=2026-12-06T20:42:30Z | spec-scan |  |
+| F-F4-CLOSED | [entry-check-bypass:closed] F4 销账：cmd_update 在 normalize_entry 后、赋值前对显式供值字段调用 check_entry（含别名归一），坏值 rc=1 且报错含 good 示例、未落盘；selftest 组4b CW-14/15/16 三条断言 PASS（update 拒收+未落盘+合法对照）。范围仅 update 分节通道；顶层 set 因无独立可复核证据不在本轮范围 | /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py:993 |  |
+| F-M3-CLOSED | [CR-r1:m-3:closed] 两条契约 retype 落地：s-unit-input-files/s-unit-steps-count writer=render→data，散文 pattern 改可编译正则，补 entry_check 挂 s_units.files/actions，tier 保持 advisory（提示不阻断）；selftest 组4c CW-17/18/19 验证 WARN+契约id 与合法无 WARN；mini-tier-conditions 维持 render（D3-EXT 扩展说明：无 planctl 分节字段可挂、顶层 set 通道已排除）；SPEC-INLINE 仍 1957B，无瘦身 | /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/spec/format-contracts.json:184 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -27,6 +29,8 @@
 - [sp-os-receipt] brainstorming -> 方案卡（目标卡+三件可审查实物+三方案对比），用户 AskUserQuestion 两次批准（范围 F4+m-3 全修 → 方案 A 保守全修）；实物已写入 plan-state.json output_examples（3 条），无独立 specs 文件属项目 task-planner 计划机制承接 — user-session-log.md
 - [rootcause-followup:N/A] 非两段式表修任务：上轮核查已定位根因（F4=cmd_update 未接 check_entry；m-3=三契约 writer 语义错配），本轮按用户裁决直接修复并销账；根因证据锚=planctl.py:981-1006 / format-contracts.json:184,203 / findings.md(F4,m-3) 前轮披露 — user-session-log.md
 - [spec-scan] n=30 must=2 ref=28 at=2026-12-06T20:42:30Z — spec-scan
+- [entry-check-bypass:closed] F4 销账：cmd_update 在 normalize_entry 后、赋值前对显式供值字段调用 check_entry（含别名归一），坏值 rc=1 且报错含 good 示例、未落盘；selftest 组4b CW-14/15/16 三条断言 PASS（update 拒收+未落盘+合法对照）。范围仅 update 分节通道；顶层 set 因无独立可复核证据不在本轮范围 — /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py:993
+- [CR-r1:m-3:closed] 两条契约 retype 落地：s-unit-input-files/s-unit-steps-count writer=render→data，散文 pattern 改可编译正则，补 entry_check 挂 s_units.files/actions，tier 保持 advisory（提示不阻断）；selftest 组4c CW-17/18/19 验证 WARN+契约id 与合法无 WARN；mini-tier-conditions 维持 render（D3-EXT 扩展说明：无 planctl 分节字段可挂、顶层 set 通道已排除）；SPEC-INLINE 仍 1957B，无瘦身 — /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/spec/format-contracts.json:184
 
 ## Technical Decisions
 | Decision | Rationale |

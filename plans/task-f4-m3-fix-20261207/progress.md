@@ -2,7 +2,7 @@
 # Progress: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:53:45Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:57:00Z
 
 ## Phase 状态
 | id | status | tags |
@@ -44,7 +44,8 @@
 - **Started:** 
 - **R 锚定**：R2
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾：重读 G2/D2 方案 A 裁决（两条 retype、tier 不变、mini-tier 维持 render），核对 R2→VC3/VC4 映射后开工 S3
+  - [recheck] 独立复验：retype 正则可编译+正反例判定 OK（tmp/verify-retype.py）；spec-contract check 5/5 PASS；selftest 19/19 PASS（组4c CW-17/18/19 入口面生效）；区块 1957B 不变；销账 F-F4-CLOSED/F-M3-CLOSED 已落盘
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
