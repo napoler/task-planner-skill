@@ -3,11 +3,14 @@
 
 - task_id: `task-audit-cap-scope-20261201`
 - 时间: created_at=2026-11-30T21:01:47Z / updated_at=2026-11-30T21:12:39Z
+template_ref: skills/task-planner/templates/json/mini-lite.template.json
 plan_tier: mini
 execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
+> ▶ 现在做（未执行不得结束回合）：补齐 S0「S0」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/plans/task-audit-cap-scope-20261201
+
 
 ## 🎯 用户需求原文
 
@@ -97,6 +100,7 @@ _audit_bodies="${TASK_PLANNER_AUDIT_BODIES:-<审计体正则清单，| 分隔>}"
 - **Status:** in_progress
 - **Started:** 2026-11-30T21:04:55Z
 - **Executor:** executor
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [ ] V-1.1: VC1（Phase 1 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -106,6 +110,7 @@ _audit_bodies="${TASK_PLANNER_AUDIT_BODIES:-<审计体正则清单，| 分隔>}"
 - **Status:** pending
 - **Started:** 
 - **Executor:** -
+- **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [ ] V-2.1: VC2（Phase 2 验证契约映射）
 
 ## scope_limits 明细（兼容旧表）
@@ -116,11 +121,15 @@ _audit_bodies="${TASK_PLANNER_AUDIT_BODIES:-<审计体正则清单，| 分隔>}"
 ## Current Phase
 Phase 1
 
+## Next Step
+▶ 现在做（未执行不得结束回合）：补齐 S0「S0」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/plans/task-audit-cap-scope-20261201
+
 ## 🔀 隔离决策
 | 字段 | 值 |
 |---|---|
 | isolation/worktree_path | tmp/worktrees/task-audit-cap-scope-20261201 |
 | branch | wt/task-audit-cap-scope-20261201 |
+| merge_back | merged(8138ef9) |
 
 ## Decisions Made
 | Decision | Rationale |
