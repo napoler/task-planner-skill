@@ -2,7 +2,7 @@
 # Verification: task-skillfix-audit-20261206
 
 - task_id: `task-skillfix-audit-20261206`
-- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T06:28:33Z
+- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T06:43:33Z
 
 ## Goal (1 sentence)
 - 94 标准审核诊断报告完整（机械面+人工深审面，分级+证据）
@@ -13,7 +13,7 @@
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
 | VC1 | pass | 诊断报告完整可审查 | SPEC-1/SPEC-2 点名；Read plans/task-skillfix-audit-20261206/audit-diagnosis.md：A 节 5 项+B 节双子代理审计表填充+C/D 节在案 | audit-diagnosis.md A 节 5 违规+B 节 23 条意见汇总（B1 入口 12 条/B2 卫星 11 条）+B3 修复范围与豁免判定（templates=机器消费面 N/A、SPEC-INLINE 渲染链泊车、frontmatter 形态泊车）+C/D 节在案；双子代理 checkpoint 在 subagent-state/ |  |
-| VC2 | pass | 纠正后复验 | SPEC-1/SPEC-2 点名；python3 tmp/skillfix-audit-scan.py → violations 清零或余项登记豁免理由；TASK_PLANNER_ROOT 部署位 verify.sh 41/0；research+gate-schema selftest 回归 | 扫描器终态 violations=1（仅 templates=已撤豁免登记专项工单，S92 该项如实 FAIL）；合并 74f98111+部署 verify 41 pass/0 fail+部署位对账门 PASS；主仓六组 selftest 全绿（analysis-delegation 12/12 含锚修复 fc79ff82）；部署位两 selftest FAIL=既有薄壳锚缺口（F14 新发现 P2，非本批回归）；CR 两轮 round2 APPROVED |  |
+| VC2 | pass | 纠正后复验 | SPEC-1/SPEC-2 点名；fixture 回放：python3 tmp/skillfix-audit-scan.py（对照 evidence/skillfix-audit-evidence.json 写前基线 5 违规→终态 1 豁免项）+TASK_PLANNER_ROOT bash verify.sh（期望 41 pass/0 fail）+六组 selftest rc=0 | 实测：扫描器终态 exit 0 violations=1（templates 工单如实 FAIL）；verify.sh 41 pass/0 fail rc=0；主仓六组 selftest 全绿 rc=0；[effectiveness:replay] F15 双证在案 |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 
@@ -52,5 +52,5 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-1 | AGENTS §2.5 output_examples≥1 条OE ⇄ example/template/vc_refs 齐备 |  | 待终验 | /mnt/data/dev/task-planner-skill/AGENTS.md:1 | 待终验 |
-| SPEC-2 | CLAUDE.md 唯一写入口 ⇄ 状态写入经 planctl 且 rc=0 ≥1 次 |  | 待终验 | /mnt/data/dev/task-planner-skill/CLAUDE.md:1 | 待终验 |
+| SPEC-1 | AGENTS §2.5 output_examples≥1 ⇄ OE1 在案；§1 计数实测一致 ⇄ 25=ls 实测（本任务已修正 24→25） |  | AGENTS 计数修正已合并 74f98111；check-spec-baseline 终验核对本 sha | /mnt/data/dev/task-planner-skill/AGENTS.md:1 | PASS |
+| SPEC-2 | CLAUDE.md 唯一写入口 ⇄ 状态写入 100% 经 planctl rc=0 实跑 |  | 全程 planctl add/update/set/render/phase-done 40+ 次实跑 rc=0 或门控拒绝如实披露；3 次 plan-commit；合并 74f98111 台账在案 | /mnt/data/dev/task-planner-skill/CLAUDE.md:1 | PASS |

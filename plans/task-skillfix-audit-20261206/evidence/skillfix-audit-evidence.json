@@ -1,0 +1,200 @@
+{
+ "generated_at": "2026-12-06T06:25:47.712156+00:00",
+ "skill_count_actual": 25,
+ "skills": {
+  "authority-ledger": {
+   "entry_bytes": 4385,
+   "entry_sha12": "adea3a1af341",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "authority-ledger"
+  },
+  "context-corrector": {
+   "entry_bytes": 8808,
+   "entry_sha12": "c9b0b6fccd53",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "context-corrector"
+  },
+  "error-fix-prompt-forge": {
+   "entry_bytes": 6749,
+   "entry_sha12": "5bfdbfafb25e",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "error-fix-prompt-forge"
+  },
+  "iterative-optimizer": {
+   "entry_bytes": 7879,
+   "entry_sha12": "4f95965934d4",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "iterative-optimizer"
+  },
+  "lean-refine": {
+   "entry_bytes": 4964,
+   "entry_sha12": "b66767f075ad",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "lean-refine"
+  },
+  "longform-continuity": {
+   "entry_bytes": 6316,
+   "entry_sha12": "6911f58142d0",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "longform-continuity"
+  },
+  "md-edit-ops": {
+   "entry_bytes": 6049,
+   "entry_sha12": "510ba6c2cecd",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "md-edit-ops"
+  },
+  "media-planner": {
+   "entry_bytes": 2980,
+   "entry_sha12": "f4d59092c048",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "media-planner"
+  },
+  "plan-collab-router": {
+   "entry_bytes": 5354,
+   "entry_sha12": "a4dcae3b909b",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "plan-collab-router"
+  },
+  "plan-cost-guard": {
+   "entry_bytes": 4690,
+   "entry_sha12": "97463247c367",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "plan-cost-guard"
+  },
+  "plan-history-recall": {
+   "entry_bytes": 6143,
+   "entry_sha12": "436d0b673fcc",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "plan-history-recall"
+  },
+  "plan-research-router": {
+   "entry_bytes": 4281,
+   "entry_sha12": "b71a70fb98b7",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "plan-research-router"
+  },
+  "plan-resume": {
+   "entry_bytes": 11952,
+   "entry_sha12": "6e3f0ec09c97",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "plan-resume"
+  },
+  "plan-template-advisor": {
+   "entry_bytes": 10646,
+   "entry_sha12": "db59b8745c96",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "plan-template-advisor"
+  },
+  "plan-template-kit": {
+   "entry_bytes": 11529,
+   "entry_sha12": "c3b5f456d98a",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "plan-template-kit"
+  },
+  "progress-tracker": {
+   "entry_bytes": 10189,
+   "entry_sha12": "4483218310b6",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "progress-tracker"
+  },
+  "research-channels": {
+   "entry_bytes": 10929,
+   "entry_sha12": "cb97364ef910",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "research-channels"
+  },
+  "sync-cleanup": {
+   "entry_bytes": 920,
+   "entry_sha12": "13e09843b145",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "sync-cleanup"
+  },
+  "task-discipline": {
+   "entry_bytes": 14095,
+   "entry_sha12": "b82c7b63283a",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "task-discipline"
+  },
+  "task-dispatch": {
+   "entry_bytes": 7163,
+   "entry_sha12": "2f42a5da1f3f",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "task-dispatch"
+  },
+  "task-drift-guard": {
+   "entry_bytes": 5489,
+   "entry_sha12": "db61b0fa6e7d",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "task-drift-guard"
+  },
+  "task-planner": {
+   "entry_bytes": 19493,
+   "entry_sha12": "1b1c1111ca81",
+   "oversized_subdocs": [
+    {
+     "file": "templates/task_plan.md",
+     "bytes": 55573
+    }
+   ],
+   "orphan_refs": [],
+   "fm_name": "task-planner"
+  },
+  "todo-skill": {
+   "entry_bytes": 5791,
+   "entry_sha12": "92cfcd6e688e",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "todo-skill"
+  },
+  "verification-gate": {
+   "entry_bytes": 15913,
+   "entry_sha12": "65b66c900f36",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "verification-gate"
+  },
+  "workflow-model-tiers": {
+   "entry_bytes": 8419,
+   "entry_sha12": "92f51ed82f35",
+   "oversized_subdocs": [],
+   "orphan_refs": [],
+   "fm_name": "workflow-model-tiers"
+  }
+ },
+ "violations": [
+  {
+   "skill": "task-planner",
+   "std": "S92",
+   "sev": "P0",
+   "detail": "1 个 .md 超 30K",
+   "files": [
+    {
+     "file": "templates/task_plan.md",
+     "bytes": 55573
+    }
+   ]
+  }
+ ]
+}

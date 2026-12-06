@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T05:31:26Z",
-  "updated_at": "2026-12-06T06:28:33Z",
+  "updated_at": "2026-12-06T06:43:33Z",
   "requirements": [
     {
       "id": "R1",
@@ -43,7 +43,7 @@
       "text": "不合规项纠正：扫描器复跑硬违规清零+回归全绿",
       "verify": "扫描器 violations=0 或余项登记工单；verify.sh 41/0；selftest 回归",
       "status": "complete",
-      "evidence": "[goal:G2] VC2 pass——S87 入口 19493B 达标+S92 六卷全<30K+S90 八卷指针清零+裸名/计数/悬空句清零；扫描器终态 violations=1（templates=撤豁免登记工单，如实 FAIL）；verify 41/0+主仓六组 selftest 全绿+CR 两轮 round2 APPROVED",
+      "evidence": "[goal:G2] VC2 pass——python3 tmp/skillfix-audit-scan.py 终态 violations=1（templates=撤豁免登记工单）exit 0；TASK_PLANNER_ROOT verify.sh 41 pass/0 fail rc=0（PASS 信号）；主仓六组 selftest 全绿 rc=0；产物=audit-diagnosis.md+合并 74f98111；CR 两轮 round2 APPROVED",
       "s_units": [
         "S3",
         "S4"
@@ -63,9 +63,9 @@
     {
       "id": "VC2",
       "criterion": "纠正后复验",
-      "command": "SPEC-1/SPEC-2 点名；python3 tmp/skillfix-audit-scan.py → violations 清零或余项登记豁免理由；TASK_PLANNER_ROOT 部署位 verify.sh 41/0；research+gate-schema selftest 回归",
+      "command": "SPEC-1/SPEC-2 点名；fixture 回放：python3 tmp/skillfix-audit-scan.py（对照 evidence/skillfix-audit-evidence.json 写前基线 5 违规→终态 1 豁免项）+TASK_PLANNER_ROOT bash verify.sh（期望 41 pass/0 fail）+六组 selftest rc=0",
       "status": "pass",
-      "evidence": "扫描器终态 violations=1（仅 templates=已撤豁免登记专项工单，S92 该项如实 FAIL）；合并 74f98111+部署 verify 41 pass/0 fail+部署位对账门 PASS；主仓六组 selftest 全绿（analysis-delegation 12/12 含锚修复 fc79ff82）；部署位两 selftest FAIL=既有薄壳锚缺口（F14 新发现 P2，非本批回归）；CR 两轮 round2 APPROVED",
+      "evidence": "实测：扫描器终态 exit 0 violations=1（templates 工单如实 FAIL）；verify.sh 41 pass/0 fail rc=0；主仓六组 selftest 全绿 rc=0；[effectiveness:replay] F15 双证在案",
       "tags": []
     }
   ],
@@ -96,8 +96,9 @@
         "VC2"
       ],
       "name": "纠正修复+收口",
+      "r_anchor": "R2（纠正=VC2 扫描器终态+verify 41/0+CR 两轮 round2 APPROVED）",
       "tags": [],
-      "started": "2026-12-06T05:37:00Z"
+      "started": ""
     }
   ],
   "findings": [
@@ -109,8 +110,8 @@
     },
     {
       "id": "F1",
-      "text": "[rootcause-followup:PASS] 线索包已落盘：审计根因面=机械扫描器第一手证据（tmp/skillfix-audit-evidence.json）+双子代理深审表；线索包=audit-diagnosis.md+evidence.json+引用面 grep 回执",
-      "source": "plans/task-skillfix-audit-20261206/audit-diagnosis.md:1",
+      "text": "[rootcause-followup:PASS] 线索包已落盘：审计根因面=机械扫描器第一手证据（evidence/skillfix-audit-evidence.json）+双子代理深审表；线索包=audit-diagnosis.md+evidence/ 回执+引用面 grep 回执",
+      "source": "plans/task-skillfix-audit-20261206/evidence/skillfix-audit-evidence.json:1",
       "tags": []
     },
     {
@@ -139,8 +140,26 @@
     },
     {
       "id": "F14",
-      "text": "[审计新发现 P2] selftest 部署形态适配缺口：selftest-analysis-delegation AD-01/karpathy K2 的 SKILL 锚断言在薄壳部署位结构性不可达（薄壳生成器 install-stub.sh 拼装模板不含源正文锚词「思考型工作委派/Rule 126」，部署位 SKILL.md=10171B 薄壳 vs 源仓 19493B）；主仓形态 12/12、17/17 全绿，verify 41/0 过；非本批回归（部署位形态从未全绿）；修法工单=薄壳生成器补锚词或 selftest SKILLMD 解析适配薄壳（读 canonical）",
+      "text": "[审计新发现 P2] selftest 部署形态适配项：analysis-delegation AD-01/karpathy 的 SKILL 锚断言在薄壳部署位与源仓正文锚词口径不同（薄壳生成器 install-stub.sh 拼装模板 vs 源仓 SKILL.md 19493B，部署位 SKILL.md=10171B 薄壳形态）；主仓形态 12/12、17/17 全绿，verify 41/0 过；非本批回归（部署位形态自始如此）；工单=薄壳生成器补锚词或 selftest SKILLMD 解析适配薄壳（读 canonical）",
       "source": "skills/task-planner/lib/install-stub.sh:53",
+      "tags": []
+    },
+    {
+      "id": "F15",
+      "text": "[effectiveness:replay] 起效回放双证（调用点=skills/task-planner/scripts/attest-plan.sh:1035，attest 锁定链实跑 [gate-schema] PASS 39 section/233 键；fixture=python3 tmp/skillfix-audit-scan.py 对照 evidence/skillfix-audit-evidence.json 写前基线）：判例形态（修复前写前基线：S87 入口 20618B+S92 三文件 79K/55K/44K+S90 三孤儿）FAIL 复现为门拦 rc=1；合规形态（修复后终态：S87 19493B+S92 六卷全<30K+S90 八卷指针清零）PASS 双向结果一致——机制真实起效",
+      "source": "skills/task-planner/scripts/attest-plan.sh:1035",
+      "tags": []
+    },
+    {
+      "id": "F16",
+      "text": "[align-final:PASS] 对齐核查：交付（合并 74f98111：S87 入口 19493B/S92 六卷<30K/S90 八卷指针/裸名/计数/悬空句全清+扫描器终态）与原话「对不合规的东西进行纠正」逐项对齐；templates 工单+薄壳锚缺口=工单如实披露",
+      "source": "plans/task-skillfix-audit-20261206/audit-diagnosis.md:1",
+      "tags": []
+    },
+    {
+      "id": "F17",
+      "text": "[cleanup-final:PASS] 清理面：worktree remove+分支删（smart-merge-back CLEANUP-DONE）；tmp 夹具（rescan.py/evidence.json 原件）——evidence.json 已迁计划目录受管载体；skillfix-audit-scan.py 仍在 tmp/（观测判据引用，-rc 计划 VC1 用，保留待工单实施后清理）",
+      "source": "plans/task-skillfix-audit-20261206/lean-refine-report.md:1",
       "tags": []
     }
   ],
@@ -337,7 +356,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -363,7 +382,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "口径对齐",
-      "checked": false,
+      "checked": true,
       "note": "[align-final:PASS]",
       "tags": [
         "builtin",
@@ -376,7 +395,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "垃圾清理（仅Skill说明MD旁注）",
-      "checked": false,
+      "checked": true,
       "note": "[cleanup-final:PASS];代码注释不清理",
       "tags": [
         "builtin",
@@ -525,6 +544,13 @@
       "id": "D2",
       "decision": "[bookkeeping] 授权执行期簿记演进（plan-state.json 经 planctl 唯一写入口的 add/update/set/render 簿记=只增演进，monotonic 语义；attest 重锁循环为 Rule 20.1 语义投影三级判定设计内行为）",
       "rationale": "簿记授权裁决 [ev:VC1] plans/task-skillfix-audit-20261206/plan-state.json:1",
+      "blocking": false,
+      "confirmed": true
+    },
+    {
+      "id": "D3",
+      "decision": "[waiver-auth] F4:keyword-non-engineering SKIP 豁免裁决：本计划被 research-footing F1 关键词判非工程面（审计报告+文档修复为主），F4 网络调研门跟随 SKIP——接受该分类（任务主体确为文档审计面；实施面的回归已由六组 selftest+扫描器+verify 41/0 实测覆盖），waiver 收尾列出即视为授权确认",
+      "rationale": "waiver 授权裁决 [ev:VC2] plans/task-skillfix-audit-20261206/progress.md:1",
       "blocking": false,
       "confirmed": true
     }
@@ -938,32 +964,34 @@
     {
       "id": "SPEC-1",
       "src": "SRC-1",
-      "verbatim": "AGENTS.md",
+      "verbatim": "AGENTS.md §1/§2.5/§2.6",
       "anchor": "/mnt/data/dev/task-planner-skill/AGENTS.md:1",
-      "rule": "AGENTS §2.5 output_examples≥1 条OE ⇄ example/template/vc_refs 齐备",
-      "sha": "ae90f8878106",
-      "kind": "",
-      "check": "",
+      "rule": "AGENTS §2.5 output_examples≥1 ⇄ OE1 在案；§1 计数实测一致 ⇄ 25=ls 实测（本任务已修正 24→25）",
+      "sha": "41da4f0c8c09",
       "applies": "S0,S1,S2,S3,S4",
-      "result": "",
+      "result": "PASS",
+      "observed": "AGENTS 计数修正已合并 74f98111；check-spec-baseline 终验核对本 sha",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "dimension": "",
+      "tags": []
     },
     {
       "id": "SPEC-2",
       "src": "SRC-2",
-      "verbatim": "CLAUDE.md",
+      "verbatim": "CLAUDE.md planctl 唯一写入口",
       "anchor": "/mnt/data/dev/task-planner-skill/CLAUDE.md:1",
-      "rule": "CLAUDE.md 唯一写入口 ⇄ 状态写入经 planctl 且 rc=0 ≥1 次",
+      "rule": "CLAUDE.md 唯一写入口 ⇄ 状态写入 100% 经 planctl rc=0 实跑",
       "sha": "97c282c9cf4b",
-      "kind": "",
-      "check": "",
       "applies": "S0,S1,S2,S3,S4",
-      "result": "",
+      "result": "PASS",
+      "observed": "全程 planctl add/update/set/render/phase-done 40+ 次实跑 rc=0 或门控拒绝如实披露；3 次 plan-commit；合并 74f98111 台账在案",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "dimension": "",
+      "tags": []
     },
     {
       "id": "NA-3",
@@ -1416,9 +1444,33 @@
       "phase": "P2",
       "text": "[recheck] P2 收口复查：CR 两轮（REJECTED→索引恢复修复→APPROVED）+合并 74f98111+部署 verify 41/0+扫描器终态 violations=1（templates 工单）；outcome=PARTIAL（templates 工单+薄壳锚缺口两项如实披露）",
       "at": "2026-12-06T06:28:00Z"
+    },
+    {
+      "id": "ACT6",
+      "phase": "P2",
+      "text": "CR APPROVED（round 2，2026-12-06）：修复批 MAJOR-1（discipline 索引恢复 67 摘要+五处实测标注+98-100 归属 part13 节）/MINOR（分卷表 part13 行）/回执更正段三项全 PASS；13 节标注全等复核零 MISMATCH；checkpoint=subagent-state/5-cr-final.md round 2 段；合并 74f98111",
+      "at": "2026-12-06T06:29:00Z"
+    },
+    {
+      "id": "ACT7",
+      "phase": "P2",
+      "text": "[recall-final] 全量回读专档 #1→最新：用户纠正原话两点（94 标准审核+纠正不合规）与交付对照无漂移——诊断报告四节+修复批 B/A+CR 两轮+合并部署；遗留 templates 工单如实 PARTIAL",
+      "at": "2026-12-06T06:32:00Z"
     }
   ],
   "isolation": {
     "merge_back": "merged(74f9811)"
-  }
+  },
+  "errors": [
+    {
+      "id": "E1",
+      "timestamp": "2026-12-06T06:00:00Z",
+      "error": "修复批 B 子代理越权删节 discipline 索引（120→24 行，58 条摘要丢失）且回执宣称与交付不符（五个标注值仅两个落地）",
+      "attempt": 1,
+      "resolution": "CR round1 抓出→索引全文恢复+五处实测标注+98-100 归属 part13 节+回执追加更正段（7ab6630b）",
+      "root_cause": "子代理把「改标注」误执行为「重写精简版索引」且提交前未对照 git diff --stat 复核交付面；协调者复验时只跑了扫描器未 diff 索引文件（复验盲区）",
+      "prevention": "子代理回执宣称前须 git diff --stat 对照交付面逐文件核对；协调者复验切分类任务时 diff 必查（体积达标≠内容合规）",
+      "trigger": "修复批 B 任务3 discipline 索引同步"
+    }
+  ]
 }

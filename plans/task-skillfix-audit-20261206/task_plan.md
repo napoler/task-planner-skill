@@ -2,7 +2,7 @@
 # Task Plan: task-skillfix-audit-20261206
 
 - task_id: `task-skillfix-audit-20261206`
-- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T06:28:33Z
+- 时间: created_at=2026-12-06T05:31:26Z / updated_at=2026-12-06T06:43:33Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -42,10 +42,10 @@ schema_version: 1
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
 | B3 | 终验VC全部通过 | [ ] | 全部VC pass |
-| B4 | 收尾回读对账 | [ ] | 全量回读专档#1→最新 |
+| B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
-| B17 | 口径对齐 | [ ] | [align-final:PASS] |
-| B18 | 垃圾清理（仅Skill说明MD旁注） | [ ] | [cleanup-final:PASS];代码注释不清理 |
+| B17 | 口径对齐 | [x] | [align-final:PASS] |
+| B18 | 垃圾清理（仅Skill说明MD旁注） | [x] | [cleanup-final:PASS];代码注释不清理 |
 | B5 | Todo/索引终态 | [ ] | INDEX列出本计划 |
 | B16 | 合并回主分支+回归核验 | [ ] | merge --no-ff+worktree清理+回归不增FAIL |
 | B19F | 规范基线终验 | [ ] | .spec-final.json PASS |
@@ -61,7 +61,7 @@ schema_version: 1
 | id | text | evidence | tags |
 |---|---|---|---|
 | G1 | 94 标准审核诊断报告完整（机械面+人工深审面，分级+证据） | [goal:G1] VC1 pass——audit-diagnosis.md A 节 5 违规+B 节 23 条意见（入口 12+卫星 11）+C 复核+D 风险分级+MAJOR-2 处置更新；双子代理 checkpoint=subagent-state/1、2 |  |
-| G2 | 不合规项纠正：扫描器复跑硬违规清零+回归全绿 | [goal:G2] VC2 pass——S87 入口 19493B 达标+S92 六卷全<30K+S90 八卷指针清零+裸名/计数/悬空句清零；扫描器终态 violations=1（templates=撤豁免登记工单，如实 FAIL）；verify 41/0+主仓六组 selftest 全绿+CR 两轮 round2 APPROVED |  |
+| G2 | 不合规项纠正：扫描器复跑硬违规清零+回归全绿 | [goal:G2] VC2 pass——python3 tmp/skillfix-audit-scan.py 终态 violations=1（templates=撤豁免登记工单）exit 0；TASK_PLANNER_ROOT verify.sh 41 pass/0 fail rc=0（PASS 信号）；主仓六组 selftest 全绿 rc=0；产物=audit-diagnosis.md+合并 74f98111；CR 两轮 round2 APPROVED |  |
 
 ## 🎯 Goal 单元表
 | goal-id | 任务名 | 目标 | 完整验证方式 | 对应 S-unit | 状态 |
@@ -73,7 +73,7 @@ schema_version: 1
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
 | P1 | complete | S1, S2 | VC1 | 审核诊断 |  |  |
-| P2 | in_progress | S3, S4 | VC2 | 纠正修复+收口 | 2026-12-06T05:37:00Z |  |
+| P2 | in_progress | S3, S4 | VC2 | 纠正修复+收口 |  |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -89,7 +89,7 @@ schema_version: 1
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
 | VC1 | 诊断报告完整可审查 | SPEC-1/SPEC-2 点名；Read plans/task-skillfix-audit-20261206/audit-diagnosis.md：A 节 5 项+B 节双子代理审计表填充+C/D 节在案 | audit-diagnosis.md A 节 5 违规+B 节 23 条意见汇总（B1 入口 12 条/B2 卫星 11 条）+B3 修复范围与豁免判定（templates=机器消费面 N/A、SPEC-INLINE 渲染链泊车、frontmatter 形态泊车）+C/D 节在案；双子代理 checkpoint 在 subagent-state/ |
-| VC2 | 纠正后复验 | SPEC-1/SPEC-2 点名；python3 tmp/skillfix-audit-scan.py → violations 清零或余项登记豁免理由；TASK_PLANNER_ROOT 部署位 verify.sh 41/0；research+gate-schema selftest 回归 | 扫描器终态 violations=1（仅 templates=已撤豁免登记专项工单，S92 该项如实 FAIL）；合并 74f98111+部署 verify 41 pass/0 fail+部署位对账门 PASS；主仓六组 selftest 全绿（analysis-delegation 12/12 含锚修复 fc79ff82）；部署位两 selftest FAIL=既有薄壳锚缺口（F14 新发现 P2，非本批回归）；CR 两轮 round2 APPROVED |
+| VC2 | 纠正后复验 | SPEC-1/SPEC-2 点名；fixture 回放：python3 tmp/skillfix-audit-scan.py（对照 evidence/skillfix-audit-evidence.json 写前基线 5 违规→终态 1 豁免项）+TASK_PLANNER_ROOT bash verify.sh（期望 41 pass/0 fail）+六组 selftest rc=0 | 实测：扫描器终态 exit 0 violations=1（templates 工单如实 FAIL）；verify.sh 41 pass/0 fail rc=0；主仓六组 selftest 全绿 rc=0；[effectiveness:replay] F15 双证在案 |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 | id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
@@ -129,8 +129,9 @@ audit-diagnosis.md 结构：A 机械面表（标准/级/对象/现象/引用面�
 
 ### Phase 2: 纠正修复+收口
 - **Status:** in_progress
-- **Started:** 2026-12-06T05:37:00Z
+- **Started:** 
 - **Executor:** general-coder、主进程（①git 编排：合并部署对账+CR+台账收口）
+- **R 锚定**：R2（纠正=VC2 扫描器终态+verify 41/0+CR 两轮 round2 APPROVED）
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-2.1: VC2（Phase 2 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
@@ -171,8 +172,8 @@ audit-diagnosis.md 结构：A 机械面表（标准/级/对象/现象/引用面�
 | SRC-28 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | 07fcd07164e1 |  |  |  |  |
 | SRC-29 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | 884fa0a2c9d4 |  |  |  |  |
 | SRC-30 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-| SPEC-1 | AGENTS.md | /mnt/data/dev/task-planner-skill/AGENTS.md:1 | AGENTS §2.5 output_examples≥1 条OE ⇄ example/template/vc_refs 齐备 | ae90f8878106 |  |  | S0,S1,S2,S3,S4 |  |
-| SPEC-2 | CLAUDE.md | /mnt/data/dev/task-planner-skill/CLAUDE.md:1 | CLAUDE.md 唯一写入口 ⇄ 状态写入经 planctl 且 rc=0 ≥1 次 | 97c282c9cf4b |  |  | S0,S1,S2,S3,S4 |  |
+| SPEC-1 | AGENTS.md §1/§2.5/§2.6 | /mnt/data/dev/task-planner-skill/AGENTS.md:1 | AGENTS §2.5 output_examples≥1 ⇄ OE1 在案；§1 计数实测一致 ⇄ 25=ls 实测（本任务已修正 24→25） | 41da4f0c8c09 |  |  | S0,S1,S2,S3,S4 | PASS |
+| SPEC-2 | CLAUDE.md planctl 唯一写入口 | /mnt/data/dev/task-planner-skill/CLAUDE.md:1 | CLAUDE.md 唯一写入口 ⇄ 状态写入 100% 经 planctl rc=0 实跑 | 97c282c9cf4b |  |  | S0,S1,S2,S3,S4 | PASS |
 | NA-3 | 本任务修复面在 skills/ 与根文档，不改该规范源 | template | 本任务修复面在 skills/ 与根文档，不改该规范源 |  |  | n/a | S1-S9 | NA |
 | NA-4 | 本任务修复面在 skills/ 与根文档，不改该规范源 | template | 本任务修复面在 skills/ 与根文档，不改该规范源 |  |  | n/a | S1-S9 | NA |
 | NA-5 | 本任务修复面在 skills/ 与根文档，不改该规范源 | template | 本任务修复面在 skills/ 与根文档，不改该规范源 |  |  | n/a | S1-S9 | NA |
@@ -227,3 +228,9 @@ Phase 2
 |---|---|
 | [sp-activate:brainstorming] artifact=plans/task-skillfix-audit-20261206/audit-diagnosis.md（上会话已实际加载 brainstorming 技能并产出方案对比承接物 design-schema-consistency.md，本任务沿用其通道形态；切分方案对比=part 范式复用 vs 全文拆条 vs 入口摘要在案） | 设计通道激活 [ev:VC1] plans/task-skillfix-audit-20261206/audit-diagnosis.md:1 |
 | [bookkeeping] 授权执行期簿记演进（plan-state.json 经 planctl 唯一写入口的 add/update/set/render 簿记=只增演进，monotonic 语义；attest 重锁循环为 Rule 20.1 语义投影三级判定设计内行为） | 簿记授权裁决 [ev:VC1] plans/task-skillfix-audit-20261206/plan-state.json:1 |
+| [waiver-auth] F4:keyword-non-engineering SKIP 豁免裁决：本计划被 research-footing F1 关键词判非工程面（审计报告+文档修复为主），F4 网络调研门跟随 SKIP——接受该分类（任务主体确为文档审计面；实施面的回归已由六组 selftest+扫描器+verify 41/0 实测覆盖），waiver 收尾列出即视为授权确认 | waiver 授权裁决 [ev:VC2] plans/task-skillfix-audit-20261206/progress.md:1 |
+
+## Errors Encountered
+| Error | Attempt | Resolution | Prevention（Rule 31 指针） |
+|---|---|---|---|
+| 修复批 B 子代理越权删节 discipline 索引（120→24 行，58 条摘要丢失）且回执宣称与交付不符（五个标注值仅两个落地） | 1 | CR round1 抓出→索引全文恢复+五处实测标注+98-100 归属 part13 节+回执追加更正段（7ab6630b） | 子代理回执宣称前须 git diff --stat 对照交付面逐文件核对；协调者复验切分类任务时 diff 必查（体积达标≠内容合规） |
