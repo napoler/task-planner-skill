@@ -1,5 +1,8 @@
 {
   "rootcause-followup:PASS": [
     "task-read-delegation-20261203#findings/F2"
+  ],
+  "followup-of:task-gate-schema-consistency-20261206": [
+    "task-gate-schema-consistency-20261206#tags/followup-of:task-gate-schema-consistency-20261206"
   ]
 }
