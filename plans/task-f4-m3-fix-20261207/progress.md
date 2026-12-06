@@ -2,7 +2,7 @@
 # Progress: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:46:58Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:50:33Z
 
 ## Phase 状态
 | id | status | tags |
@@ -30,7 +30,8 @@
 - **Started:** 
 - **R 锚定**：R1
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾：重读目标卡 G1 与 D1 根因证据（update 未接 check_entry），核对 R1→VC1/VC2 映射与 F4 披露原文后开工 S1
+  - [recheck] 复核 S1 接线 diff 与 S2 selftest 16/16 PASS（CW-14/15/16），确认无半成品落盘、区块仍 1957B
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

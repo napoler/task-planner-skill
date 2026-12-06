@@ -2,7 +2,7 @@
 # Verification: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:46:58Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:50:33Z
 
 ## Goal (1 sentence)
 - F4 从披露转为销账：update 与 add/set 同口径入口校验
