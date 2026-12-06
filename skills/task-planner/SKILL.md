@@ -71,7 +71,7 @@ confidence: HIGH` | `缺 status 行（8 字段不全）` `status 与 acceptance 
 - 计划制作：初始化（45min 硬兜底；进度产出基线登记（Rule 111））/隔离/审计门（Rule 109）/确认（VC 可执行 Rule 84.1；Rule 70）/共享内容追踪检查点（Rule 30）/Phase 循环/终验步骤 → §计划制作循环
 - 思维方法论解构（T1-T5；Poka-Yoke §R1/R2；`references/methodology.md`）→ §methodology-t1-t5
 - 新指令收口：①逐字落盘+理解镜像 ②D/A/B/C/E 判定 ③理解迭代（Rule 28.2.2） ④文档同步 ⑤Todo S5 ⑥Rule 103.6 ⑦授权/禁令/裁决→authority-ledger（Rule 80.9-80.13，缺引文不收）（触发：收到新指令读 `references/plan-workflow-part02.md` §inbound-instruction-screen）
-- Phase 锚面：委派（25）/变更（74）/上下文（29）/双轮质检（103/103.6）/DRIFT（61/64）/Code Review/防倒退（111/106.8）/回读（84.14）/精简（124）/思考型委派（126）（触发：读 `references/plan-workflow-part02.md`；委派 `references/analysis-delegation.md`；隔离 `references/worktree-isolation.md`）
+- Phase 锚面：委派（25）/变更（74）/上下文（29）/双轮质检（103/103.6）/DRIFT（61/64）/Code Review/防倒退（111/106.8）/回读（84.14）/精简（124）/思考型工作委派（Rule 126）（触发：读 `references/plan-workflow-part02.md`；委派 `references/analysis-delegation.md`；隔离 `references/worktree-isolation.md`）
 - 终裁 T1-T5→`decision-arbiter`（Rule 69）；实现类默认 worktree → 详见 `references/worktree-isolation.md`；主进程一律 `Agent()` 派发（Rule 25,52,59,68,96；`check-delegation.sh` 拦截白名单外）；触发：隔离决策
 - Rule 123 工作树强制门：判定按**路径类别**（PROTECTED/IMPL/UNKNOWN→REQUIRED，LEDGER/过程文档→EXEMPT），不看体积；Write/Edit 与 Bash 写通道同门（`scripts/check-worktree-gate.sh`）；豁免只认 linked worktree 或用户终端 `scripts/allow-direct.sh` 令牌；终验 `scripts/check-complete.sh` WORKTREE-CLOSE 阻断“未声明隔离”逃逸。触发：改 skills/**、AGENTS.md、agents/*.md、hook 配置或任何 shell 落盘时
 
