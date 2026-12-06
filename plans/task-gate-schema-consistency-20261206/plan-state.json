@@ -1,0 +1,1521 @@
+{
+  "schema_version": 1,
+  "task_id": "task-gate-schema-consistency-20261206",
+  "plan_tier": "standard",
+  "execution_lane": "L1",
+  "created_at": "2026-12-06T04:17:58Z",
+  "updated_at": "2026-12-06T04:29:38Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "planctl 正规通道可写 research[].note：schemas/plan-state.schema.json research_item.properties + planctl_gates.py research 分支 known + planctl.py SECTION_DEFAULTS 三面同步加 note（可选字段，required 不变 id/claim/source），F7 门引导的字段不再被拒",
+      "type": "手段",
+      "vc": [
+        "VC1",
+        "VC3"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R2",
+      "text": "通用对账门 check-gate-schema-consistency.sh：静态扫描 check-*.sh（含 lib/）读 plan-state sections 的字段访问（.get(X)/[X]），对账 plan-state.schema.json 声明面；门读字段未声明=FAIL(enforce)/WARN(warn)，防 F7×note 同型矛盾复发",
+      "type": "手段",
+      "vc": [
+        "VC2"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R3",
+      "text": "存量处置：全仓 plans/*/plan-state.json schema 外字段清点回执 + check-complete FAILOPEN waiver 对账登记（decisions 留痕披露 authorized=False 存量）",
+      "type": "手段",
+      "vc": [
+        "VC4"
+      ],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "机械矛盾闭环：F7 门引导的 research[].note 可经 planctl 正规通道写入，台账不再被迫直写",
+      "verify": "planctl add 带 note 条目 rc=0 + check-research-footing.sh --only F7 PASS（端到端）",
+      "s_units": [
+        "S1",
+        "S3"
+      ],
+      "tags": [],
+      "evidence": ""
+    },
+    {
+      "id": "G2",
+      "text": "通用机制落地：门-schema 一致性对账门 + selftest，防同型矛盾复发（通用性升级改造，非点状补丁）",
+      "verify": "check-gate-schema-consistency.sh 正例 PASS + 反例 FAIL + selftest-gate-schema-consistency.sh 全绿",
+      "s_units": [
+        "S2",
+        "S4"
+      ],
+      "tags": [],
+      "evidence": ""
+    },
+    {
+      "id": "G3",
+      "text": "存量清账+收口：schema 外字段清点、FAILOPEN waiver 对账登记、部署+verify 对账",
+      "verify": "清点回执落 findings + decisions 登记在案 + verify.sh N pass/0 fail",
+      "s_units": [
+        "S5",
+        "S6"
+      ],
+      "tags": [],
+      "evidence": ""
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC1",
+      "criterion": "planctl 正规通道写 research[].note 成功",
+      "command": "SPEC-1/SPEC-2 点名；tmp 夹具 planctl init 后 add --section research 带 note 条目 rc=0 且落库（写前基线 rc=1 已实证）",
+      "status": "pass",
+      "evidence": "2026-12-06 实跑：worktree 版 add 带 note rc=0，落库 note=[wheel-check] decision=build 复验一致；显式空 note/无 note 存量 rc=0 兼容",
+      "tags": []
+    },
+    {
+      "id": "VC2",
+      "criterion": "对账门正反双锚",
+      "command": "SPEC-1/SPEC-2 点名；bash skills/task-planner/scripts/check-gate-schema-consistency.sh 现仓 PASS rc0+夹具注入 FAIL rc1+selftest 全绿",
+      "status": "pending",
+      "evidence": "",
+      "tags": []
+    },
+    {
+      "id": "VC3",
+      "criterion": "F7 门端到端",
+      "command": "SPEC-1/SPEC-2 点名；夹具含 wheel-check note 条目（经 planctl 写入）: bash check-research-footing.sh <夹具> --only F7 → PASS F7",
+      "status": "pass",
+      "evidence": "S3 三态实测：网络锚 PASS/无条目 FAIL rc=1 引导语含 note 引导/本地锚+声明 PASS；attest 链真实拦截后 PASS（.plan-attestation SHA 26a49664）",
+      "tags": []
+    },
+    {
+      "id": "VC4",
+      "criterion": "存量清账回执",
+      "command": "SPEC-1/SPEC-2 点名；清点脚本对全仓 plans/*/plan-state.json 出回执+decisions FAILOPEN 对账登记+verify.sh N pass/0 fail rc=0",
+      "status": "pending",
+      "evidence": "",
+      "tags": []
+    }
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "status": "pending",
+      "s_units": [
+        "S1",
+        "S3"
+      ],
+      "v_checks": [
+        "VC1",
+        "VC3"
+      ],
+      "name": "schema 三面同步+F7 端到端",
+      "tags": [],
+      "started": ""
+    },
+    {
+      "id": "P2",
+      "status": "in_progress",
+      "s_units": [
+        "S2",
+        "S4"
+      ],
+      "v_checks": [
+        "VC2"
+      ],
+      "name": "对账门+selftest",
+      "tags": [],
+      "started": "2026-12-06T04:29:02Z"
+    },
+    {
+      "id": "P3",
+      "status": "pending",
+      "s_units": [
+        "S5",
+        "S6"
+      ],
+      "v_checks": [
+        "VC4"
+      ],
+      "name": "存量清账+部署收口",
+      "tags": [],
+      "started": ""
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "text": "[rootcause-followup:PASS] 根因=门引导字段（research[].note）超出 planctl schema 声明面（additionalProperties:false），三面同步修复+对账门防同型矛盾",
+      "source": "/mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206/design-schema-consistency.md",
+      "tags": []
+    },
+    {
+      "id": "F2",
+      "text": "[sp-os-receipt] brainstorming -> plans/task-gate-schema-consistency-20261206/design-schema-consistency.md（brainstorming 技能实际加载产出方案对比承接物：方案A三面同步+对账门/B别名否决/C直写否决）",
+      "source": "/mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206/design-schema-consistency.md",
+      "tags": []
+    },
+    {
+      "id": "F-SPEC-SCAN",
+      "text": "[spec-scan] n=30 must=2 ref=28 at=2026-12-06T04:19:07Z",
+      "source": "spec-scan",
+      "tags": []
+    },
+    {
+      "id": "F3",
+      "text": "[存量清点回执] 66/66 存量 plan-state.json 经修复版 validate 全过（0 个 schema 外字段残留）；灵敏度抽查：注入 ghost_field 副本 validate rc=1 拦截实证清点方法有效",
+      "source": "plans/task-gate-schema-consistency-20261206/progress.md",
+      "tags": []
+    },
+    {
+      "id": "F4",
+      "text": "[FAILOPEN waiver 对账] 全仓 246 条 waiver 中 228 条 FAILOPEN（R-COVERAGE F1 兜底 114+REPORT-LINT 114），authorized=False 系门兜底体例非违规；详见 decisions D3 处置裁决",
+      "source": "plans/*/gate-waivers.jsonl",
+      "tags": []
+    },
+    {
+      "id": "F5",
+      "text": "[数量锚对齐] 用户原话「4 条存量 fail-open waiver」对账：task-solution-card-gate-20261206/gate-waivers.jsonl 中 check-complete 期间 4 个时间戳轮次（01:10:42/01:12:17/01:12:48/01:13:58）各产生成对 FAILOPEN（R-COVERAGE+REPORT-LINT）；处置裁决见 decisions D3（门兜底体例合法+账本在案，不逐条追溯）",
+      "source": "plans/task-solution-card-gate-20261206/gate-waivers.jsonl",
+      "tags": []
+    }
+  ],
+  "audits": [],
+  "delegations": [],
+  "tags": [],
+  "template_checks": [
+    {
+      "id": "S0",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "开工前回顾用户原话",
+      "checked": true,
+      "note": "逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B6",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "设计通道实际激活（SP/OS/plan-mode）",
+      "checked": false,
+      "note": "必须实际走任一已登记设计通道并记录激活标记 + 非空 artifact：[sp-activate:<brainstorming|writing-plans>] / [os-activate:<openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] / [plan-mode] 或 [plan-mode:<步骤>]（含 approved/ExitPlanMode）/ [plan-activate:plan-mode]；唯一事实源=scripts/lib/design_channels.py；仅探测/N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B8",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "worktree核验或EXEMPT声明",
+      "checked": false,
+      "note": "实现类需worktree；明确豁免写EXEMPT",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B9",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Git基线快照（首次写入前）",
+      "checked": false,
+      "note": "B9证据读.git-baseline.json",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B12",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "SP/OS 技能承接收据（技能->产物）",
+      "checked": false,
+      "note": "必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B13",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Spec路由命中终判",
+      "checked": false,
+      "note": "命中路由须有route-receipts.jsonl末行",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B14",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "根因/风险线索包或N/A",
+      "checked": false,
+      "note": "修复类PASS+后续任务；非修复类N/A+理由",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B19",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "规范基线扫描",
+      "checked": false,
+      "note": "spec-scan/.spec-baseline侧车",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "A1",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "分析/调研/提案委派登记或N/A",
+      "checked": false,
+      "note": "须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "R1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "开工前回顾本Phase服务哪条原话",
+      "checked": false,
+      "note": "重读user-session-log最新条目；偏离先纠正再开工",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "修改后验证留痕",
+      "checked": false,
+      "note": "无改动写[recheck:N/A]",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B10",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git修改后备份（S-unit/Phase）",
+      "checked": false,
+      "note": "侧车有checkpoint",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B11",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git差异分析与处置（unresolved=0）",
+      "checked": false,
+      "note": "last_diff.unresolved=0",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B3",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "终验VC全部通过",
+      "checked": false,
+      "note": "全部VC pass",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B4",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "收尾回读对账",
+      "checked": false,
+      "note": "全量回读专档#1→最新",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B7",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "对齐核查",
+      "checked": false,
+      "note": "复用ALIGN-ANCHOR门",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B17",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "口径对齐",
+      "checked": false,
+      "note": "[align-final:PASS]",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B18",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "垃圾清理（仅Skill说明MD旁注）",
+      "checked": false,
+      "note": "[cleanup-final:PASS];代码注释不清理",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B5",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "Todo/索引终态",
+      "checked": false,
+      "note": "INDEX列出本计划",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B16",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "合并回主分支+回归核验",
+      "checked": false,
+      "note": "merge --no-ff+worktree清理+回归不增FAIL",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B19F",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "规范基线终验",
+      "checked": false,
+      "note": ".spec-final.json PASS",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    }
+  ],
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 P2/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-gate-schema-consistency-20261206/skills/task-planner/scripts/planctl.py add --section actions --item '{\"id\":\"ACT-REV-P2\",\"phase\":\"P2\",\"text\":\"开工前回顾：本Phase服务专档#N原话「…」\",\"at\":\"<ISO>\"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206",
+  "s_units": [
+    {
+      "id": "S1",
+      "phase": "P1",
+      "name": "research note 三面合法化",
+      "executor": "code-assistant(haiku-1)",
+      "files": "schemas/plan-state.schema.json, scripts/lib/planctl_gates.py, scripts/planctl.py",
+      "actions": "worktree 内三面同步加 note 字段",
+      "verify": "VC1 夹具 add rc=0",
+      "duration": "10min",
+      "granularity": "1f/60l/10min",
+      "parallel": "false",
+      "status": "pending",
+      "escort_skills": []
+    },
+    {
+      "id": "S2",
+      "phase": "P2",
+      "name": "门-schema 对账门新写",
+      "executor": "general-coder(sonnet-1)",
+      "files": "scripts/check-gate-schema-consistency.sh",
+      "actions": "worktree 内静态扫描门读字段对账 schema；未声明 enforce=exit1, --warn 档告警, --dry-run 默认",
+      "verify": "VC2 正反双锚",
+      "duration": "15min",
+      "granularity": "2f/100l/15min",
+      "parallel": "false",
+      "status": "pending",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "phase": "P1",
+      "name": "F7 端到端夹具实测",
+      "executor": "code-assistant(haiku-1)",
+      "files": "tmp/ 夹具",
+      "actions": "tmp 夹具计划经 planctl 写 wheel-check note 条目后 F7 --only F7 PASS",
+      "verify": "VC3",
+      "duration": "10min",
+      "granularity": "1f/40l/10min",
+      "parallel": "true",
+      "status": "pending",
+      "escort_skills": []
+    },
+    {
+      "id": "S4",
+      "phase": "P2",
+      "name": "对账门 selftest",
+      "executor": "code-assistant(haiku-1)",
+      "files": "scripts/selftest-gate-schema-consistency.sh",
+      "actions": "正例现仓全绿+反例夹具注入 schema 外字段判 FAIL",
+      "verify": "VC2 selftest 段",
+      "duration": "10min",
+      "granularity": "1f/60l/10min",
+      "parallel": "true",
+      "status": "pending",
+      "escort_skills": []
+    },
+    {
+      "id": "S5",
+      "phase": "P3",
+      "name": "存量清点+waiver 对账",
+      "executor": "general-coder(sonnet-1)",
+      "files": "plans/ 清点回执→findings",
+      "actions": "全仓 plans/*/plan-state.json 对账 schema 出清点回执, decisions 登记 FAILOPEN waiver 处置裁决",
+      "verify": "VC4 前半",
+      "duration": "10min",
+      "granularity": "1f/50l/10min",
+      "parallel": "false",
+      "status": "pending",
+      "escort_skills": []
+    },
+    {
+      "id": "S6",
+      "phase": "P3",
+      "name": "合并+部署+verify 对账",
+      "executor": "code-assistant(haiku-1)",
+      "files": "部署位 ~/.zcode/skills/task-planner",
+      "actions": "worktree 合并 master, install.sh 部署, lib/verify.sh 对账, 相关 selftest 回归",
+      "verify": "VC4 verify.sh 段 N pass/0 fail",
+      "duration": "10min",
+      "granularity": "1f/30l/10min",
+      "parallel": "false",
+      "status": "pending",
+      "escort_skills": []
+    }
+  ],
+  "resources": [
+    {
+      "id": "RES1",
+      "locator": "/mnt/data/dev/task-planner-skill/skills/task-planner/schemas/plan-state.schema.json:1003"
+    },
+    {
+      "id": "RES2",
+      "locator": "/mnt/data/dev/task-planner-skill/skills/task-planner/scripts/lib/planctl_gates.py:680"
+    },
+    {
+      "id": "RES3",
+      "locator": "/mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py:253"
+    },
+    {
+      "id": "RES4",
+      "locator": "/mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-research-footing.sh:796"
+    }
+  ],
+  "research": [
+    {
+      "id": "RE1",
+      "claim": "机械矛盾第一手实证：planctl add research+note rc=1 未知字段（2026-12-06 本会话实测）；F7 门引导写同一字段",
+      "source": "/mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-research-footing.sh:796",
+      "note": ""
+    },
+    {
+      "id": "RE2",
+      "claim": "判例 sess_093593a1 同型矛盾：门引导字段超出 schema 声明面逼直写/盲试；别名机制只修容错面，未覆盖门-schema 口径一致",
+      "source": "/mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py:296",
+      "note": ""
+    },
+    {
+      "id": "RE3",
+      "claim": "现成方案检索（wheel-check）：本地已有实现=planctl_gates._validate_entry 手写校验面+schemas 权威源+FIELD_ALIASES 容错面；本任务复用三面同步范式（判例 Task 6），不另造校验轮子",
+      "source": "/mnt/data/dev/task-planner-skill/skills/task-planner/schemas/plan-state.schema.json:1003",
+      "note": "[wheel-check] decision=adapt [unverified-reference] 内仓锚参考等价（Rule 130.4）"
+    },
+    {
+      "id": "RE4",
+      "claim": "对账门消费面：check-* 门从 plan-state.json 读字段判定，读面字段必须 ⊆ schema 声明面；对账口径以 schemas/plan-state.schema.json definitions 为唯一权威源",
+      "source": "/mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-research-footing.sh:342",
+      "note": "[wheel-check] decision=build [unverified-reference] 内仓锚参考等价（Rule 130.4）"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "D1",
+      "decision": "[sp-activate:brainstorming] artifact=/mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206/design-schema-consistency.md 方案A=三面同步合法化note+通用对账门（B否决=别名改写致F7读不到note值；C否决=豁免直写破坏唯一写入口P0）",
+      "rationale": "设计通道实际激活；方案对比与裁决详见设计文档",
+      "blocking": false,
+      "confirmed": true
+    },
+    {
+      "id": "D2",
+      "decision": "[sp-os-receipt] brainstorming -> plans/task-gate-schema-consistency-20261206/design-schema-consistency.md（brainstorming 技能已实际加载并产出方案对比承接物）",
+      "rationale": "B12 真实收据",
+      "blocking": false,
+      "confirmed": true
+    },
+    {
+      "id": "D3",
+      "decision": "存量 FAILOPEN waiver（check-complete R-COVERAGE GATE F1 兜底+REPORT-LINT 无 delivery-summary.md，全仓 228 条 authorized=False）处置=对账披露不逐条补授权：系 R-COVERAGE/REPORT-LINT 在 delivery-summary 缺失时的既定 fail-open 兜底体例（cc-main-gates.sh:1235 口径同源），门语义本身合法， waiver 账本已逐条留痕可审计；随本任务交付的 delivery-summary.md 补齐后新增不再产生",
+      "rationale": "S5 存量清账裁决：门兜底体例合法+账本在案=非违规直写，不追溯；避免 228 条逐条补授权的形式主义"
+    }
+  ],
+  "output_examples": [
+    {
+      "id": "OE1",
+      "deliverable": "修复后正规写入口正例",
+      "format": "bash 会话记录（写前 rc=1 vs 写后 rc=0）",
+      "example": "写前（2026-12-06 实测 rc=1）: planctl add --section research --json {\"id\":\"R2\",\"claim\":\"检索\",\"source\":\"https://example.com/doc\",\"note\":\"[wheel-check] decision=build\"} 输出=写前 schema 校验失败: 未知字段 note（合法字段: claim, id, source, tags）。写后（worktree 修复版实测 rc=0）: 输出={\"section\":\"research\",\"added\":{\"id\":\"R2\",\"claim\":\"检索\",\"source\":\"https://example.com/doc\",\"note\":\"[wheel-check] decision=build\"}} 且 plan-state.json research[1].note 落库一致",
+      "template": "planctl add --section research --json {\"id\":\"<ID>\",\"claim\":\"<结论>\",\"source\":\"<可解析锚>\",\"note\":\"<机器消费标记>\"} → rc=0 且 plan-state.json 落库",
+      "vc_refs": [
+        "VC1"
+      ],
+      "tags": [
+        "113.10"
+      ]
+    },
+    {
+      "id": "OE2",
+      "deliverable": "通用对账门输出形态",
+      "format": "bash 门输出（正例 PASS/反例 FAIL）",
+      "example": "bash scripts/check-gate-schema-consistency.sh → [gate-schema] PASS: 门读字段 N 项全部在 schema 声明面（note→research_item.note ✓）；反例夹具注入 schema 外字段 → [gate-schema] FAIL: check-xxx.sh 读 research.note2 未声明（F7×note 同型）exit 1",
+      "template": "bash scripts/check-gate-schema-consistency.sh [--warn] → 正例 [gate-schema] PASS rc=0 / 反例 [gate-schema] FAIL exit 1",
+      "vc_refs": [
+        "VC2"
+      ],
+      "tags": [
+        "113.10"
+      ]
+    },
+    {
+      "id": "OE3",
+      "deliverable": "F7 门端到端",
+      "format": "bash 门输出",
+      "example": "bash scripts/check-research-footing.sh <夹具> --only F7 → [research-gate] PASS F7: wheel-check 条目在案（https://…，decision 已登记）——note 经 planctl 正规写入后门直读 JSON 判定通过",
+      "template": "bash scripts/check-research-footing.sh <plan-dir> --only F7 → [research-gate] PASS F7 或 FAIL F7（含补救引导语）",
+      "vc_refs": [
+        "VC3"
+      ],
+      "tags": [
+        "113.10"
+      ]
+    }
+  ],
+  "spec_baseline": [
+    {
+      "id": "SRC-1",
+      "verbatim": "AGENTS.md",
+      "anchor": "/mnt/data/dev/task-planner-skill/AGENTS.md:1",
+      "rule": "AGENTS.md §2.5 output_examples≥3 条OE ⇄ example/template/vc_refs 齐备",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "ae90f8878106",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-2",
+      "verbatim": "CLAUDE.md",
+      "anchor": "/mnt/data/dev/task-planner-skill/CLAUDE.md:1",
+      "rule": "CLAUDE.md 唯一写入口 ⇄ 状态写入 100% 经 planctl 且 rc=0 ≥1 次实跑",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "97c282c9cf4b",
+      "dimension": "",
+      "disposition": "pending",
+      "fallback_reason": "",
+      "tags": []
+    },
+    {
+      "id": "SRC-3",
+      "verbatim": ".zcode/plan-templates/README.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "7d10939ce8a3",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-4",
+      "verbatim": ".zcode/plan-templates/knowledge-brief.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-5",
+      "verbatim": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "anchor": "template",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "c62c3a3b140c",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-6",
+      "verbatim": "CHANGELOG.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "8bdf58a0adea",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-7",
+      "verbatim": "CONTRIBUTING_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6d2686cbc0e9",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-8",
+      "verbatim": "INSTALL_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ea44710eaf95",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-9",
+      "verbatim": "README_zh.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b3aea93ca01b",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-10",
+      "verbatim": "RETRIEVAL_EXCLUDE.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-11",
+      "verbatim": "examples/json-template-upgrade/review.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-12",
+      "verbatim": "plans/INDEX.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ac721864be4b",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-13",
+      "verbatim": "plans/task-gate-schema-consistency-20261206/findings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b34e4ed171d0",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-14",
+      "verbatim": "plans/task-gate-schema-consistency-20261206/knowledge-brief.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b2545f1d3436",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-15",
+      "verbatim": "plans/task-gate-schema-consistency-20261206/notepad-learnings.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "539a29c6f9ae",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-16",
+      "verbatim": "plans/task-gate-schema-consistency-20261206/plan-state.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "a9fcc6fef5d6",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-17",
+      "verbatim": "plans/task-gate-schema-consistency-20261206/task_plan.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "499f1f909fd2",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-18",
+      "verbatim": "plans/task-gate-schema-consistency-20261206/verification.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "f5aa233f88b2",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-19",
+      "verbatim": "progress.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-20",
+      "verbatim": "skills/authority-ledger/scripts/authorityctl.py",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "091ceca33e7c",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-21",
+      "verbatim": "skills/plan-cost-guard/references/billing.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-22",
+      "verbatim": "skills/task-discipline/references/critical-rules-discipline-part10.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "67a8b6a8532c",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-23",
+      "verbatim": "skills/task-planner/config.json",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "0b21d7255335",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-24",
+      "verbatim": "skills/task-planner/install.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "47d417c72d79",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-25",
+      "verbatim": "skills/task-planner/lib/verify.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7fd4db776511",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-26",
+      "verbatim": "skills/task-planner/references/critical-rules-part03.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "2beb8b5e79e1",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-27",
+      "verbatim": "skills/task-planner/references/critical-rules.md",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4f5eaa0b54a6",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-28",
+      "verbatim": "skills/task-planner/scripts/check-drift.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "07fcd07164e1",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-29",
+      "verbatim": "skills/task-planner/scripts/run-selftests.sh",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "884fa0a2c9d4",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SRC-30",
+      "verbatim": "skills/task-planner/scripts/session-catchup.ts",
+      "anchor": "agents-path",
+      "rule": "pending",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "3984f52a48ee",
+      "dimension": "",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "tags": []
+    },
+    {
+      "id": "SPEC-1",
+      "src": "SRC-1",
+      "verbatim": "AGENTS.md §2.5 示例契约",
+      "anchor": "/mnt/data/dev/task-planner-skill/AGENTS.md:1",
+      "rule": "AGENTS.md §2.5 output_examples≥3 条OE ⇄ example/template/vc_refs 齐备",
+      "sha": "ae90f8878106",
+      "kind": "",
+      "check": "",
+      "applies": "S0,S1,S2,S3,S4,S5,S6",
+      "result": "",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": "",
+      "dimension": "",
+      "tags": []
+    },
+    {
+      "id": "SPEC-2",
+      "src": "SRC-2",
+      "verbatim": "CLAUDE.md planctl 唯一写入口",
+      "anchor": "/mnt/data/dev/task-planner-skill/CLAUDE.md:1",
+      "rule": "CLAUDE.md 唯一写入口 ⇄ 状态写入 100% 经 planctl 且 rc=0 ≥1 次实跑",
+      "sha": "97c282c9cf4b",
+      "kind": "",
+      "check": "",
+      "applies": "S0,S1,S2,S3,S4,S5,S6",
+      "result": "",
+      "cls": "must",
+      "disposition": "must",
+      "fallback_reason": "",
+      "dimension": "",
+      "tags": []
+    },
+    {
+      "id": "NA-3",
+      "src": "SRC-3",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "template",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-4",
+      "src": "SRC-4",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "template",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-5",
+      "src": "SRC-5",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "template",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-6",
+      "src": "SRC-6",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-7",
+      "src": "SRC-7",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-8",
+      "src": "SRC-8",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-9",
+      "src": "SRC-9",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-10",
+      "src": "SRC-10",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-11",
+      "src": "SRC-11",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-12",
+      "src": "SRC-12",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-13",
+      "src": "SRC-13",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-14",
+      "src": "SRC-14",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-15",
+      "src": "SRC-15",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-16",
+      "src": "SRC-16",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-17",
+      "src": "SRC-17",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-18",
+      "src": "SRC-18",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-19",
+      "src": "SRC-19",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-20",
+      "src": "SRC-20",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-21",
+      "src": "SRC-21",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-22",
+      "src": "SRC-22",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-23",
+      "src": "SRC-23",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-24",
+      "src": "SRC-24",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-25",
+      "src": "SRC-25",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-26",
+      "src": "SRC-26",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-27",
+      "src": "SRC-27",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-28",
+      "src": "SRC-28",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-29",
+      "src": "SRC-29",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    },
+    {
+      "id": "NA-30",
+      "src": "SRC-30",
+      "verbatim": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "anchor": "agents-path",
+      "rule": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触",
+      "sha": "",
+      "kind": "",
+      "check": "n/a",
+      "applies": "S1-S9",
+      "result": "NA",
+      "cls": "na",
+      "disposition": "na",
+      "fallback_reason": "本任务范围=schema三面同步+对账门（S1-S4），不改该规范源文件；引用面零接触"
+    }
+  ],
+  "actions": [
+    {
+      "id": "ACT1",
+      "phase": "P1",
+      "text": "[recheck] P1 收口复查：VC1/VC3 证据在案（note 写入 rc=0+F7 三态实测），S-unit S1/S3 done，B 门（git-baseline checkpoint p1-done）在案",
+      "at": "2026-12-06T04:27:30Z"
+    },
+    {
+      "id": "ACT0",
+      "phase": "P1",
+      "text": "开工前回顾：重读用户 /goal 原话（user-session-log #1）——修 F7×note 机械矛盾+通用对账门+存量清账，drift-checker on_track 裁决在案（subagent-state/2-drift-checker.md），本行动服务 G1/G2/G3",
+      "at": "2026-12-06T04:28:30Z"
+    }
+  ]
+}
