@@ -106,6 +106,40 @@ else
   bad "T4c 源文件缺失应 rc2/ENV (rc=$RC)"
 fi
 
+# ── T7 默认面子集语义（CR-W1 限定宣称的显式契约化）：默认面单边缺不算漂移 ──────
+python3 - "$PLANCTL" "$T/planctl-no-default-note.py" <<'PY'
+import sys
+src_path, dst_path = sys.argv[1:3]
+with open(src_path, encoding="utf-8") as fh:
+    src = fh.read()
+old = '"research": {"claim": "", "source": "", "note": ""},'
+new = '"research": {"claim": "", "source": ""},'
+if src.count(old) != 1:
+    raise SystemExit("fixture precondition FAILED: ENTRY_DEFAULTS research 锚点不唯一")
+with open(dst_path, "w", encoding="utf-8") as fh:
+    fh.write(src.replace(old, new))
+PY
+if [ "$?" -ne 0 ]; then bad "T7 夹具生成失败"; else
+  run bash "$CHECK" "$SCHEMA" "$GATES" "$T/planctl-no-default-note.py"
+  if [ "$RC" -eq 0 ] && printf '%s\n' "$OUT" | grep -q '\[gate-schema\] PASS'; then
+    ok "T7 默认面单边缺 note → 仍 PASS（ENTRY_DEFAULTS 子集语义=合法，非漂移）"
+  else
+    bad "T7 默认面单边缺应子集语义 PASS (rc=$RC)"
+  fi
+fi
+
+# ── T8 接线断言（CR-I2 去接线即失败）：门位声明+锁定链接线双锚同在 ────────────
+SCHED="$TP_DIR/config/gate-schedule.tsv"
+ATTEST="$SCRIPT_DIR/attest-plan.sh"
+_s1=0; _s2=0
+grep -q '^check-gate-schema-consistency.sh' "$SCHED" 2>/dev/null && _s1=1
+grep -q 'check-gate-schema-consistency.sh' "$ATTEST" 2>/dev/null && _s2=1
+if [ "$_s1" -eq 1 ] && [ "$_s2" -eq 1 ]; then
+  ok "T8 接线双锚在案（gate-schedule.tsv 声明行 + attest-plan.sh 锁定链调用）"
+else
+  bad "T8 接线断言失败：gate-schedule 声明=$_s1 attest 接线=$_s2（去接线即失败锚点被移除）"
+fi
+
 printf '[selftest-gate-schema-consistency] summary: PASS=%d FAIL=%d\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ] || exit 1
 exit 0

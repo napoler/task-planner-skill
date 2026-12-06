@@ -4,12 +4,15 @@
 # [2026-12-06 task-gate-schema-consistency-20261206] What: 对账
 #   (1) schemas/plan-state.schema.json 的 section 条目 properties 键集（$ref 指向 definitions
 #       或 inline items 均支持），(2) scripts/lib/planctl_gates.py 的 _validate_entry 各
-#       section 分支最终 known 键集，(3) scripts/planctl.py 的默认面（ENTRY_DEFAULTS /
-#       SECTION_DEFAULTS）各 section 键集。
+#       section 分支最终 known 键集，(3) scripts/planctl.py 的默认面 ENTRY_DEFAULTS 各
+#       section 键集（变量别名 SECTION_DEFAULTS 兼容）。
+#   口径（CR-W1 限定）：schema ↔ planctl_gates 双向全等；ENTRY_DEFAULTS ⊆ 另两面（子集语义，
+#   合法子集如 decisions.blocking 在 schema/手写面有而默认面刻意无）；默认面单边缺不算漂移。
 # Why: 既有事故中 check-research-footing.sh F7 引导 Agent 写 research[].note，但 schema
 #       additionalProperties:false、手写校验 known 集、planctl 默认面三面都没有 note，正规
 #       写入口一律拒收，Agent 被迫直写 plan-state.json。本门把"门引导字段超出 schema 声明面"
-#       变成机械失败：今后任一面对字段单方面增删改，写前门即 FAIL，不再靠人眼同步。
+#       变成机械失败（接线点=attest-plan.sh 锁定链，见 gate-schedule.tsv 行）：任一面对字段
+#       单方面增删改导致口径漂移时，写前门即 FAIL，不再靠人眼同步。
 #
 # 用法: check-gate-schema-consistency.sh [--warn] [--dry-run]
 #                                       [--schema PATH] [--gates PATH] [--planctl PATH]
@@ -263,7 +266,7 @@ for sec in sorted(set(schema_arrays) | set(gates_sets) | set(defaults)):
     if (sec not in schema_arrays or sec not in gates_sets or sec not in defaults):
         for face, present in (("schema", sec in schema_arrays),
                               ("planctl_gates", sec in gates_sets),
-                              ("SECTION_DEFAULTS", sec in defaults)):
+                              ("ENTRY_DEFAULTS", sec in defaults)):
             if not present:
                 drifts.append("%s: section %s 在其余面有但 %s 缺" % (sec, sec, face))
         continue
@@ -273,8 +276,8 @@ for sec in sorted(set(schema_arrays) | set(gates_sets) | set(defaults)):
     aligned += len(sch & gate & default)
     exc = ALLOWED_ASYMMETRY.get(sec, {})
     compare(sec, gate - sch, "planctl_gates", "schema", exc.get("gates", set()))
-    compare(sec, default - sch, "SECTION_DEFAULTS", "schema", exc.get("defaults", set()))
-    compare(sec, default - gate, "SECTION_DEFAULTS", "planctl_gates", set())
+    compare(sec, default - sch, "ENTRY_DEFAULTS", "schema", exc.get("defaults", set()))
+    compare(sec, default - gate, "ENTRY_DEFAULTS", "planctl_gates", set())
     compare(sec, sch - gate, "schema", "planctl_gates", exc.get("schema", set()))
 
 if drifts:
@@ -285,7 +288,7 @@ if drifts:
           "--warn 档仅告警 rc0" if mode == "warn" else "默认 enforce 档 rc1"), file=sys.stderr)
     sys.exit(0 if mode == "warn" else 1)
 
-print("%s PASS: %d 个 section 三面对账一致（%d 个字段键对齐）" % (
+print("%s PASS: %d 个 section 对账一致（schema↔planctl_gates 双向全等 + ENTRY_DEFAULTS 子集语义；%d 个字段键对齐）" % (
     PREFIX, len(defaults), aligned))
 print("%s INFO: %d 处已登记合法单边字段（vcs.verified / audits.artifact / audits.artifact_sha256 / spec_baseline.target）" % (
     PREFIX, allowed_count))

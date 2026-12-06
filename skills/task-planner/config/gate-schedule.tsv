@@ -12,3 +12,4 @@ waiver-log.sh	全程	always	记录豁免/降级/放行	未授权豁免未在收�
 check-effectiveness.sh--E1E2	outcome=COMPLETE;attest;phase-start(first)	enforce	声明完成;上锁;开工	生效声明命中但缺可解析 replay 锚或 vcs 回放命令全为 133.3 不充分形态或豁免双锚不全
 check-solution-card.sh	outcome=COMPLETE	enforce	修复方案执行（纠正事件后改动产物/真源）	纠正事件缺方案对比卡或卡不合格（候选/层面/改动面度量/verdict/uslog锚）
 
+check-gate-schema-consistency.sh	write-phases;attest;phase-start(first)	enforce	写阶段拆分;上锁;开工	planctl 写前校验三面字段集漂移（schema definitions ↔ planctl_gates known ↔ ENTRY_DEFAULTS 任一单面增删改；判例 F7×note：门引导字段被 schema 拒收逼台账直写）

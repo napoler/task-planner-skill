@@ -1025,6 +1025,33 @@ PYEOF
       esac
     fi
 
+    # [2026-12-06 task-gate-schema-consistency-20261206 CR-I2] 门-schema 三面对账门同点位接线：
+    #   What: 锁定前调 check-gate-schema-consistency.sh，判 planctl 写前校验三面（schema definitions ↔
+    #         planctl_gates known ↔ ENTRY_DEFAULTS）字段集是否漂移——门引导字段若被任一面拒收即在此拦截
+    #         （F7×note 判例：门读 research[].note 而 schema 拒收，逼台账直写）。
+    #   Why:  CR REJECTED I-2（穷尽 grep 无调用点，机制不自动生效）；与 F1/F7 同模式（rc=1 拒锁 /
+    #         rc=2 或脚本缺失 fail-open WARN）；门位声明= config/gate-schedule.tsv 对应行，
+    #         去接线即失败断言= selftest-gate-schema-consistency.sh T8。
+    _gs_script="$SCRIPT_DIR/check-gate-schema-consistency.sh"
+    if [ -f "$_gs_script" ]; then
+      _gs_out="$(bash "$_gs_script" 2>&1)"; _gs_rc=$?
+      case "$_gs_rc" in
+        0)
+          [ -n "$_gs_out" ] && printf '%s\n' "$_gs_out"
+          ;;
+        1)
+          [ -n "$_gs_out" ] && printf '%s\n' "$_gs_out" >&2
+          echo "[attest] ✗ [gate-schema] 三面对账漂移，拒绝锁定（先按门输出补齐缺面字段后重跑 attest）" >&2
+          exit 1
+          ;;
+        *)
+          echo "[attest] WARN: [gate-schema] 三面对账门异常 rc=${_gs_rc}，未运行，放行（fail-open）" >&2
+          ;;
+      esac
+    else
+      echo "[attest] WARN: [gate-schema] check-gate-schema-consistency.sh 缺失，三面对账未运行（fail-open 放行；正常安装应存在）" >&2
+    fi
+
     # [2026-12-05 task-research-budget-gate-20261205 S6] B1 计划侧主进程调研预算门（Rule 131）
     # What: 锁计划前调 check-research-budget.sh plan <plan_file>，判 S-unit 表是否把调研类单元交主进程直做。
     # Why:  与 L0 事中门/收尾对账门成三点闭环；rc≠0 一律拒锁（含 rc=2 输入错误，防坏输入旁路），
