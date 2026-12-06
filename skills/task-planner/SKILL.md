@@ -110,6 +110,8 @@ Rules 1-133 全集索引：核心 32 条（八卷全文见 `references/critical-
 - 机器门 `check vc-nonvacuous|rvc|audit|evidence` → `PLANCTL CHECK`（权威源与派生关系见 §定位）。
 - 命令表/示例/索引/备份 → 详见 `references/plan-workflow-details.md`；触发：查 planctl 细节时
 
+修改完成后强制对齐：核对关联面四族+部署位+引用面，终验强制对齐留痕（对齐核查）。
+
 ## 交付前必要步骤（P0，Rule 120；细则见 `references/skill-step-baseline.md`）
 1. [M] 读输入实物：初始化与 Phase 3 前 Read 现状（Rule 19.1）。
 2. [M] 产出回读：子代理返回后 Read 实际文件（Rule 84.4；3h 双轮质检 103.2）。
