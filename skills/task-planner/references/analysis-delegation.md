@@ -58,7 +58,7 @@
 1. 目标：为「是否把分析委派做成默认派发」给出 2-3 个可行方案并推荐一个；不做实现。
 2. 输入/范围：只读 <plan-dir>/task_plan.md、findings.md；只写 <plan-dir>/subagent-state/02-analysis.md 与 findings.md 的 【sub:02-analysis】 追加段。
 3. 伴飞技能：brainstorming；skill_read_path: /home/terry/.zcode/skills/brainstorming/SKILL.md；首动作：Read 该路径对齐方法论后再执行本任务（160 行，可全文读）。
-4. 证据源：Rule 126（skills/task-planner/references/critical-rules-part05.md）、用户原话锚 <plan-dir>/user-session-log.md；既定项 locked_decisions（如有）逐条禁改。
+4. 证据源：Rule 126（skills/task-planner/references/critical-rules-part06.md）、用户原话锚 <plan-dir>/user-session-log.md；既定项 locked_decisions（如有）逐条禁改。
 5. headless：方法论生效；禁逐问用户、禁逐段等批准、禁写 spec 后等复核、禁调用 writing-plans；回执 ≤10 行含方案/权衡/推荐/反例。
 6. 验收：checkpoint 落 02-analysis.md；返回 8 字段（status/acceptance/files/evidence/checkpoint/findings_written/blockers/confidence）；无回执路径或首动作 Read 证据=FAIL。
 ```

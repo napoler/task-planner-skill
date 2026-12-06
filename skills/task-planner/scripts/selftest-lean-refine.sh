@@ -21,7 +21,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 REPO_ROOT="$(cd "$SKILL_ROOT/../.." && pwd)"
 LEAN="$SKILL_ROOT/../lean-refine"
-RULES_P05="$SKILL_ROOT/references/critical-rules-part05.md"
+# [2026-12-06 skill-fix-audit] What: Rule 124 随 S92 切分迁 part06；Why: 原单卷锚在新分卷下失效。
+RULES_P06="$SKILL_ROOT/references/critical-rules-part06.md"
 RULES_IDX="$SKILL_ROOT/references/critical-rules.md"
 SKILL_MD="$SKILL_ROOT/SKILL.md"
 PLAN_CONST="$SCRIPT_DIR/plan-constants.sh"
@@ -40,7 +41,7 @@ chk "LR-05" "报告模板含 等价证据/保留项/回滚/DEFER" "grep -q '等�
 # [2026-12-03 task-stop-causes-20261203] 纪元随 Rule 125 顺延（索引头同步，否则 LR-06 误 FAIL）
 # [2026-12-03 task-analysis-delegation-20261203] What: LR-06 索引头期望 1-125→1-126；Why: Rule 126 已落地，
 #   旧期望会把合法纪元升级误报 FAIL；仍用 head -1 精确匹配首行，回退 1-125 或其它乱改继续 FAIL。
-chk "LR-06" "Rule 124 在 part05+索引，索引头 1-130" "grep -q '^#### Rule 124 ' '$RULES_P05' && grep -q 'Rule 124' '$RULES_IDX' && head -1 '$RULES_IDX' | grep -q '1-130'"
+chk "LR-06" "Rule 124 在 part06+索引，索引头 1-130" "grep -q '^#### Rule 124 ' '$RULES_P06' && grep -q 'Rule 124' '$RULES_IDX' && head -1 '$RULES_IDX' | grep -q '1-130'"
 chk "LR-07" "SKILL.md 交付前步骤含 Rule 124 + lean-refine" "grep -q 'Rule 124' '$SKILL_MD' && grep -q 'lean-refine' '$SKILL_MD'"
 # [2026-12-04 task-gate-fix-20261203-f R2-9] planctl.py 按功能拆分后收尾清理表渲染在 lib/planctl_render.py，
 # 主入口仅做 import 分发。锚聚合 planctl.py+lib/planctl_*.py，语义不变。
@@ -52,11 +53,11 @@ else
   sk "LR-10" "部署位无 examples 目录（仓库专属，跳过）"
 fi
 # [2026-12-06 task-solution-card-gate-20261206] What: LR-11 期望值从写死 130 改为动态同步判（PLAN_EPOCH_MAX ==
-#   part05 最大 #### Rule 号）；Why: 同 R121-10——127-131 五次落地未回填致长期误报，动态化后随纪元顺延，
+#   四卷分卷集合 part05-08 最大 #### Rule 号）；Why: 同 R121-10——127-131 五次落地未回填致长期误报，动态化后随纪元顺延，
 #   漂移类根除，脱同步仍 FAIL；无 1-123 残留检查保留。
 _epoch_lr="$(grep -E '^PLAN_EPOCH_MAX=' "$PLAN_CONST" | head -1 | cut -d= -f2)"
-_max_rule_lr="$(grep -oE '^#### Rule [0-9]+' "$SKILL_ROOT/references/critical-rules-part05.md" | grep -oE '[0-9]+$' | sort -n | tail -1)"
-chk "LR-11" "PLAN_EPOCH_MAX($_epoch_lr) 与 part05 最大 Rule($_max_rule_lr) 同步 且无 1-123 残留" "[ '$_epoch_lr' = '$_max_rule_lr' ] && ! grep -q '1-123' '$SKILL_MD'"
+_max_rule_lr="$(grep -hoE '^#### Rule [0-9]+' $SKILL_ROOT/references/critical-rules-part0[5-8].md | grep -oE '[0-9]+$' | sort -n | tail -1)"
+chk "LR-11" "PLAN_EPOCH_MAX($_epoch_lr) 与 分卷集合最大 Rule($_max_rule_lr) 同步 且无 1-123 残留" "[ '$_epoch_lr' = '$_max_rule_lr' ] && ! grep -q '1-123' '$SKILL_MD'"
 chk "LR-12" "路由登记含 lean-refine（mapping+coverage）" "grep -q 'lean-refine' '$SKILL_ROOT/../plan-template-kit/references/template-mapping.md' && grep -q 'lean-refine' '$SKILL_ROOT/../task-dispatch/references/agent-coverage.md'"
 
 # ── 运行期激活面（task-lean-refine-activation-20261202）──────────────────────

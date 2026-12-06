@@ -12,7 +12,7 @@
 | E3 | 33 JSON + 31 MD 模板两块 | 执行引导器（规格/工具/skill 三要素） | templates/json/*.template.json + templates/variant/*.md + task_plan.md |
 | E4 | `skills/plan-template-kit/` spec_version=2 | 生成规范（新模板必须两块+三要素） | kit SKILL.md/registry/mapping §7.2 |
 | E5 | `skills/task-planner/scripts/selftest-research-footing-130.sh` | 73 断言行为守护 | 本仓源码 |
-| E6 | `skills/task-planner/references/critical-rules-part05.md` Rule 130 | 条款锚 | 分卷 |
+| E6 | `skills/task-planner/references/critical-rules-part07.md` Rule 130 | 条款锚 | 分卷 |
 | E7 | mini-lite PT-11 行数基线 80→90 | 档位白名单演进登记 | selftest-plan-tier.sh:110 |
 
 ## 2. 产出长什么样（调研两块区块实物，摘自 writing-type.md:35-52）
