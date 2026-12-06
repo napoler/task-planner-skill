@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-05T23:17:01Z",
-  "updated_at": "2026-12-06T00:46:48Z",
+  "updated_at": "2026-12-06T01:05:34Z",
   "requirements": [
     {
       "id": "R1",
@@ -148,7 +148,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-05T23:34:17Z"
+      "started": "2026-12-05T23:34:17Z",
+      "r_anchor": "R1 条款+R2 机器门+R3 接线+R4 selftest（手段链，VC-1..VC-3）"
     },
     {
       "id": "P3",
@@ -157,7 +158,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-05T23:55:08Z"
+      "started": "2026-12-05T23:55:08Z",
+      "r_anchor": "R5 判例回放与部署位实测+VC-4/VC-5"
     },
     {
       "id": "P1",
@@ -166,7 +168,8 @@
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": "2026-12-05T23:24:03Z"
+      "started": "2026-12-05T23:24:03Z",
+      "r_anchor": "R5（目标）+VC-1..VC-5 全集对照用户原话 #1「必须纠正」"
     }
   ],
   "findings": [
@@ -569,7 +572,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -657,7 +660,7 @@
     }
   ],
   "template_type": "rule-clause-cascade",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 A1「分析/调研/提案委派登记或N/A」；命令：在 findings 写 [analysis-delegation:PASS|N/A] <产物/理由>",
+  "next_step": "✅ 终态 COMPLETE；可结束回合",
   "decisions": [
     {
       "id": "D1",
@@ -943,6 +946,18 @@
       "phase": "P3",
       "text": "[CR APPROVED] Rule 42.7 CR 终裁=APPROVED（HEAD 99142c4a 复验）：9 findings（2 BLOCKER+4 MAJOR+3 MINOR）全 FIXED/依 D7 接受；对抗夹具复验 rc 锚齐（自指锚/无双向/④⑤⑥字面/legacy 矛盾/rc=2 enforce 全 FAIL）；selftest 27/27；审查回执=subagent-state/7-cr-review.md §5 终裁行+8-cr-fix.md 修复回执",
       "at": "2026-12-06T00:46:48Z"
+    },
+    {
+      "id": "A11",
+      "phase": "P3",
+      "text": "[align] 合并回前对齐三问（Rule 73.2）：改的是什么=Rule 133 机制全套+CR 修复；是否服务目标卡=是（第 3 项交付物）；有无越界=无（deny 清单未触碰，并行任务/判例项目零写入）；与既有门互认=113/115/132/131/nonvacuous 分工在案（D3/133.5）",
+      "at": "2026-12-06T01:00:24Z"
+    },
+    {
+      "id": "A12",
+      "phase": "P3",
+      "text": "[judge] CR 终裁评判（Rule 73.4）：CHANGES_REQUIRED→修复→APPROVED 的证据链复核一致（对抗夹具 rc 锚 + selftest 27/27 + D7 两处部分采纳理由正当）；判定=接受终裁，机制判别力成立",
+      "at": "2026-12-06T01:00:26Z"
     }
   ],
   "spec_baseline": [
@@ -1413,7 +1428,7 @@
       "verbatim": "skills/task-planner/references/critical-rules-part05.md",
       "anchor": "skills/task-planner/references/critical-rules-part05.md:217",
       "rule": "Rule 133 分条齐备：判定式 grep -cE 133.1 至 133.6 锚命中大于等于 6 且 grep -cE \"^#### Rule 133\" 输出 1",
-      "sha": "3c2133d8c5c6",
+      "sha": "04e495d601d6",
       "kind": "",
       "check": "grep -cE 133.1 至 133.6 锚=6 且 grep -cE 标题 Rule 133=1（合并后主仓实跑）",
       "applies": "VC-1,S3",
@@ -1465,5 +1480,37 @@
     "mode": "subagent-first",
     "blocks": "S3+S4+S5 实现子代理（回执 subagent-state/2/3/5-coder*.md）+analysis-brainstormer 设计+drift-checker",
     "handoffs": "general-coder"
+  },
+  "errors": [
+    {
+      "id": "ERR-1",
+      "timestamp": "2026-12-06T08:05:00+08:00",
+      "error": "vc-pass --run 连续失败（rc=1/2）而手工同命令 rc=0",
+      "attempt": 3,
+      "resolution": "VC command 全部绝对路径化后通过",
+      "root_cause": "vc-pass 以 plan 父目录为 cwd 执行 command，相对路径（plans/../tmp 夹具）解析错位",
+      "prevention": "VC 判据命令一律写绝对路径，禁相对路径依赖 cwd",
+      "trigger": ""
+    },
+    {
+      "id": "ERR-2",
+      "timestamp": "2026-12-06T08:10:00+08:00",
+      "error": "门 rc 误读为 0（FAIL 后仍报通过）",
+      "attempt": 2,
+      "resolution": "改用 PIPESTATUS[0] 独立取被验命令 rc 后复验",
+      "root_cause": "bash $? 取管道末命令（tail/grep）退出码，掩盖真实 rc",
+      "prevention": "验证命令 rc 一律 PIPESTATUS[0] 或脱离管道单跑",
+      "trigger": ""
+    }
+  ],
+  "outcome": {
+    "result": "COMPLETE",
+    "blocked_reason": "",
+    "verified": {
+      "gate": "check-complete.sh",
+      "rc": 0,
+      "at": "2026-12-06T01:04:14Z",
+      "state_sha256": "eb5c82500ca2f46aca3df42b39849d78584213017e4b2a3e723bac08b6888684"
+    }
   }
 }

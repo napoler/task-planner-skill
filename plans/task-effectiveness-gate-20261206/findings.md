@@ -2,7 +2,7 @@
 # Findings: task-effectiveness-gate-20261206
 
 - task_id: `task-effectiveness-gate-20261206`
-- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-06T00:46:48Z
+- 时间: created_at=2026-12-05T23:17:01Z / updated_at=2026-12-06T01:05:34Z
 
 ## Requirements
 - 通用条款 Rule 133 起效证明门落地 skills/task-planner/references/critical-rules-part05.md，体例照 Rule 128-131（建制/分条 P0/判据命令/通用面三问/增补记录）
