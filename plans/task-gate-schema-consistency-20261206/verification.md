@@ -2,7 +2,7 @@
 # Verification: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T05:14:48Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T05:16:13Z
 
 ## Goal (1 sentence)
 - 机械矛盾闭环：F7 门引导的 research[].note 可经 planctl 正规通道写入，台账不再被迫直写

@@ -2,12 +2,12 @@
 # Task Plan: task-gate-schema-consistency-20261206
 
 - task_id: `task-gate-schema-consistency-20261206`
-- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T05:14:48Z
+- 时间: created_at=2026-12-06T04:17:58Z / updated_at=2026-12-06T05:16:13Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
 - 顶层 tags: followup-of:task-gate-schema-consistency-20261206
-- 验收: awaiting
+- 验收: accepted
 > ▶ 现在做（未执行不得结束回合）：补齐终验 B7「对齐核查」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-complete.sh /mnt/data/dev/task-planner-skill/plans/task-gate-schema-consistency-20261206
 
 
