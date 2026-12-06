@@ -95,6 +95,7 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 | `references/critical-rules-discipline-part10.md` | discipline 分卷 10 | 触发：查阅该分卷覆盖规则时；关键词：discipline part10 |
 | `references/critical-rules-discipline-part11.md` | discipline 分卷 11 | 触发：查阅该分卷覆盖规则时；关键词：discipline part11 |
 | `references/critical-rules-discipline-part12.md` | discipline 分卷 12 | 触发：查阅该分卷覆盖规则时；关键词：discipline part12 |
+| `references/critical-rules-discipline-part13.md` | discipline 分卷 13（Rule 98-100） | 触发：查阅该分卷覆盖规则时；关键词：discipline part13 |
 
 **落盘状态（task-v171 批次进度）**：Rule 4,6,7,8,9,10,18,28,29,31,32,33,35,36,41,42,43,44,45 共 19 条已由 S15-S17 迁移落盘（源行区间与迁移注记见 `references/critical-rules-discipline.md` 头部）；Rule 27,48,53,54,55,56,57,60,65,67,69,70,71,72,73,74,76 属 v171 后续批次（S18+，均已落盘）；Rule 85（task-v175 用户输入一致性）、Rule 86（task-v177 可测问题禁问）与 Rule 87（task-v179 精准执行与极简改动）、Rule 88（task-v180 任务射程契约）与 Rule 89（task-v181 前后逻辑一致性禁反言）已后补落盘、Rule 90/92/93（task-v182/v185/v195）与 Rule 94（task-focus-plan-split-20261023 任务专注性与计划隔离）、Rule 95（task-nopause-execfirst-20261023 非必要暂停禁令与执行优先）与 Rule 97（task-lazy-escalation-20261102 惰性上抛禁令与不可用判词证据门）、Rule 98（task-ctxcorrect-20261103 否定矛盾触发与上下文记录整理触发纪律）与 Rule 99（task-crossprojauth-20261104 跨项目/跨目录操作授权纪律）与 Rule 100（task-crossprojauth-20261104-R2 临时目录统一与工作树内放纪律）与 Rule 101（task-crossprojauth-20261104-R3 git 使用加强纪律——起点原始数据固定提交+终点主动合并解冲突）已后补落盘、Rule 102（task-crossprojauth-20261104-R5 新请求计划同步与反思门纪律——五类判定+计划优先门+取消同步+痕迹累积）已后补落盘——本索引现共 54 条已落盘全文可消费（规则表 55 项含 Rule 107 索引预留、全文待落盘，不得按已落盘计；路由简表 54 项）。Rule 107 为序列与长文连续性治理的索引预留项（2026-11-17 增强口径：项目级资产+全局检索+冲突裁决），全仓无 `### 107` 正文，全文待落盘。
 
