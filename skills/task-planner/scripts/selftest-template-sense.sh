@@ -9,7 +9,7 @@
 #   case-6 registry 自检: selftest-registry.tsv 含本脚本登记行（含本 S-unit 写入的 dep_anchors）
 #   case-7 T1 CR-fix 负例: mini 档（tier=mini + 空类型）→ 产物 mini-lite 带标记, 无「🔁 模板感知」区块、无 general 注释（无标记守卫消除 P1-1）
 #   case-8 T1 CR-fix 负例: 重跑（先 bugfix 再空类型重跑）→ 产物类型标记仍 bugfix 且无感知区块（无标记守卫消除 P1-2, 来源守卫保留）
-#   case-9 静态守护: Rule16 35/39 验收句保留；34.1 三层；研究前置/用户明确审核授权在 kit/advisor/critical-rules-template
+#   case-9 静态守护: Rule16 35/46 验收句保留；34.1 三层；研究前置/用户明确审核授权在 kit/advisor/critical-rules-template
 # 9 断言全 PASS exit 0; 任一 FAIL exit 1。行为级用例临时产物均在 mktemp -d 目录, 脚本退出前清理, 不写仓库内任何路径。
 
 set -u
@@ -174,16 +174,17 @@ else
     bad 8 "重跑误追加: bugfix 标记计 $b8, 区块计 $s8, general 注释计 $g8, 二次输出 [template-sense] 计 $n8b"
 fi
 
-# case-9 静态守护: Rule16 35/39 验收句保留 + 34.1 三层 + 研究前置/用户明确审核授权
-r16_anchor='白名单模板标配（38.3 豁免 4 类不计入）,验收'
+# case-9 静态守护: Rule16 35/46 验收句保留 + 34.1 三层 + 研究前置/用户明确审核授权
+# [2026-12-08 task-kit-align-spec2] 原断言 35/39；kit D1 把 MD 分母改为实态 46（含 11 例外），断言随文档口径级联，否则全量回归新增 1 FAIL。
+r16_anchor='白名单模板标配（38.3 豁免类不计入）,验收'
 if grep -qF "$r16_anchor" "$CRIT_T" \
-   && grep -qF '35/39' "$CRIT_T" \
+   && grep -qF '35/46' "$CRIT_T" \
    && grep -qE '项目级.*用户级.*内置|项目级 → 用户级 → 内置' "$CRIT_T" \
    && grep -q '研究前置' "$CRIT_T" && grep -q '研究前置' "$TPL_SKILL" && grep -q '研究前置' "$ADVISOR_SKILL" \
    && grep -q '用户明确审核授权' "$CRIT_T" && grep -q '用户明确审核授权' "$TPL_SKILL" && grep -q '用户明确审核授权' "$ADVISOR_SKILL"; then
-    ok 9 "Rule16 35/39 验收句保留; 34.1 三层; 研究前置/用户明确审核授权覆盖 kit/advisor/critical-rules-template"
+    ok 9 "Rule16 35/46 验收句保留; 34.1 三层; 研究前置/用户明确审核授权覆盖 kit/advisor/critical-rules-template"
 else
-    bad 9 "静态守护缺失: r16=$(grep -cF "$r16_anchor" "$CRIT_T" || true) 35/39=$(grep -cF '35/39' "$CRIT_T" || true) 三层=$(grep -cE '项目级.*用户级.*内置|项目级 → 用户级 → 内置' "$CRIT_T" | wc -l | tr -d ' ')"
+    bad 9 "静态守护缺失: r16=$(grep -cF "$r16_anchor" "$CRIT_T" || true) 35/46=$(grep -cF '35/46' "$CRIT_T" || true) 三层=$(grep -cE '项目级.*用户级.*内置|项目级 → 用户级 → 内置' "$CRIT_T" | wc -l | tr -d ' ')"
 fi
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"

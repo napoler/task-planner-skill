@@ -20,6 +20,12 @@ REGISTRY="$ROOT/skills/plan-template-kit/references/principle-template-registry.
 GUARD="$SKILL_ROOT/scripts/check-template-principles.sh"
 KIT_SKILL="$ROOT/skills/plan-template-kit/SKILL.md"
 
+# [2026-12-08 task-kit-align-spec2-20261208 B3] 读取注册表 `registry-assertions` 机读块的 SPEC_VERSION 权威值。
+# Why: TP-07 旧断言只靠历史串 `spec_version=1` 假通过（注册表正文提及即命中），无法证明口径=2。
+registry_spec_assert() { # file -> SPEC_VERSION 值（缺块/缺键输出空）
+  awk '/^```registry-assertions/{f=1;next} /^```/{if(f)exit} f && /^SPEC_VERSION=/{sub(/^SPEC_VERSION=/,"");gsub(/[[:space:]]/,"");print;exit}' "$1" 2>/dev/null || true
+}
+
 echo "=== selftest-template-principles: 原则注册表 + 覆盖守卫 ==="
 
 # TP-01: 注册表存在
@@ -82,15 +88,55 @@ else
   bad "TP-06: kit SKILL.md 指针或双参照关键词缺失"
 fi
 
-# TP-07: 派生铁律与 spec_version 在注册表显式可 grep
-if [ -f "$REGISTRY" ] && grep -Fq '派生铁律' "$REGISTRY" && grep -Fq 'spec_version=1' "$REGISTRY" && grep -Fq '二级派生' "$REGISTRY"; then
-  ok "TP-07: 注册表含 派生铁律/二级派生/spec_version=1"
+# TP-07: 派生铁律与 spec_version=2 在注册表显式可 grep；断言权威值=2 并以 v1 负控制禁止旧串假通过（B3）
+tp07_ok=1
+[ -f "$REGISTRY" ] || tp07_ok=0
+if [ -f "$REGISTRY" ]; then
+  grep -Fq '派生铁律' "$REGISTRY" || tp07_ok=0
+  grep -Fq '二级派生' "$REGISTRY" || tp07_ok=0
+  grep -Fq 'spec_version=2' "$REGISTRY" || tp07_ok=0
+  [ "$(registry_spec_assert "$REGISTRY")" = "2" ] || tp07_ok=0
+fi
+# 负控制：同解析器读 v1 夹具必须得 1——证明「v1 不会被当 v2 通过」，历史串不再能假通过
+tmp_reg_v1="/tmp/_tp_reg_v1.$$"
+printf '```registry-assertions\nSPEC_VERSION=1\n```\n' > "$tmp_reg_v1"
+tp07_neg="$(registry_spec_assert "$tmp_reg_v1")"
+rm -f "$tmp_reg_v1"
+[ "$tp07_neg" = "1" ] || tp07_ok=0
+# [2026-12-08 task-kit-align-spec2 fix-wave C1] 守护：inject --with-base --dry-run 不得把 kit 声明回写为 v1（自毁路径回归）。
+#   What: 断言 ① dry-run rc=0 且输出 `KIT unchanged`（正向、防脚本崩溃时半开放行）；② 不产出 `KIT replace`；③ kit 声明行保持 spec_version=2。
+#   Why:  ensure_kit 旧实现 want 固定 v1 串，命中即整行替换 kit SKILL.md 的 v2 声明（scan/catalog 的 CURRENT-SPEC 唯一来源被推翻）；
+#         复验审查指出纯否定断言在 inject 报错退出（输出空）时仍 PASS，故补正向断言堵住 fail-open。
+INJECT="$SKILL_ROOT/scripts/inject-template-lineage.sh"
+if [ -f "$INJECT" ]; then
+  inj_out="$(bash "$INJECT" --with-base --dry-run 2>&1)"; inj_rc=$?
+  if [ "$inj_rc" -ne 0 ] || ! printf '%s\n' "$inj_out" | grep -Fq 'KIT unchanged'; then
+    tp07_ok=0
+  fi
+  if printf '%s\n' "$inj_out" | grep -Fq 'KIT replace'; then
+    tp07_ok=0
+  fi
 else
-  bad "TP-07: 注册表派生铁律或 spec_version=1 缺失"
+  tp07_ok=0
+fi
+# kit 声明行首条 spec_version 即权威版本（retrofit SOP step1 唯一权威源）
+kit_decl_spec="$(grep -Eo '^> 模板规范版本: spec_version=[0-9]+' "$KIT_SKILL" 2>/dev/null | head -n1 | grep -Eo '[0-9]+$' || true)"
+[ "$kit_decl_spec" = "2" ] || tp07_ok=0
+# 负控制：v1 声明夹具经同一解析必须得 1——证明上面「kit 保持 v2」断言非恒真（v1 会被检出）
+tmp_kit_v1="/tmp/_tp_kit_v1.$$"
+printf '# Kit fixture\n\n> 模板规范版本: spec_version=1（夹具）\n' > "$tmp_kit_v1"
+kit_neg="$(grep -Eo '^> 模板规范版本: spec_version=[0-9]+' "$tmp_kit_v1" | head -n1 | grep -Eo '[0-9]+$' || true)"
+rm -f "$tmp_kit_v1"
+[ "$kit_neg" = "1" ] || tp07_ok=0
+if [ "$tp07_ok" -eq 1 ]; then
+  ok "TP-07: 注册表含 派生铁律/二级派生/spec_version=2 且权威断言=2（负控制：v1 不通过）；inject dry-run 不回写 v1、kit 声明保持 v2"
+else
+  bad "TP-07: 注册表派生铁律或 spec_version=2/权威断言缺失，或 v1 负控制异常，或 inject 回写 v1/kit 声明≠v2"
 fi
 
 # TP-08: Rule 113.10 强制展示示例实物的文本锚 + 行为负控制（smoke case-3）
-if grep -Fq '113.10 **展示义务与项目级强制' "$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)" \
+# [2026-12-08 B3] rules-lookup.sh 实体在 task-planner/scripts（kit 目录无此文件），复用脚本顶部 CORE_SCRIPTS 解析。
+if grep -Fq '113.10 **展示义务与项目级强制' "$(bash "$CORE_SCRIPTS/rules-lookup.sh" path critical-rules)" \
    && grep -Fq '[example-gate]' "$CORE_SCRIPTS/attest-plan.sh" \
    && grep -Fq 'examples/json-template-upgrade/review.md' "$REGISTRY" \
    && [ -f "$tmp_smoke" ] && grep -q "\[smoke\]\[PASS\] empty-example" "$tmp_smoke"; then

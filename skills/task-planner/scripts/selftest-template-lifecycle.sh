@@ -21,6 +21,8 @@
 #   TL-15 SKILL.md 含「模板选取门控与沉淀」联动段
 #   TL-16 references/template-mapping.md 含 Rule 34 门控提示
 #   TL-17 [task-v074 P9] references/template-guide.md 含 rule-enhancement 且计数含「29 个」（四点同步第 4 落点防腐化；task-v115 videop1 回流 12 类 17→29）
+#     [2026-12-08 task-kit-align-spec2-20261208] 断言 30→31：aaa6d57a 已把 guide 计数修正为实态 31 variant（含 longform-continuity），
+#     本断言仍写 30 造成分支相对 master 新增 FAIL；同步为 31，与 D1「variant=31」口径一致。
 #   TL-18 [task-v085 S8] references/template-mapping.md 含 §九 机制适用性矩阵（Rule 37 权威源, 防腐化）
 #   TL-19 [task-v112] templates/delivery-summary.md 存在且五要素区块标题计数 = 5（grep -cE '^## [1-5]\.' 实测）
 #   TL-20 [task-v112] SKILL.md 含 delivery-summary 指针行 ≥2 处（终验交付段指针 + References 表行）
@@ -110,7 +112,7 @@ if grep -q 'check-template-type' "$TMAP" && grep -q 'Rule 34' "$TMAP"; then ok 1
 # TL-17
 # [task-v095 P3] template-guide 迁至卫星 plan-template-kit，路径与计数断言跟随迁移
 TGUIDE="$SKILL_ROOT/../plan-template-kit/references/template-guide.md"
-if grep -q 'rule-enhancement' "$TGUIDE" && grep -q '30 个' "$TGUIDE"; then ok 17 "template-guide.md 含 rule-enhancement 且计数 30 个"; else bad 17 "template-guide.md 缺 rule-enhancement/计数 30 个（四点同步第 4 落点腐化）"; fi
+if grep -q 'rule-enhancement' "$TGUIDE" && grep -q '31 个' "$TGUIDE"; then ok 17 "template-guide.md 含 rule-enhancement 且计数 31 个"; else bad 17 "template-guide.md 缺 rule-enhancement/计数 31 个（四点同步第 4 落点腐化）"; fi
 # TL-18
 if grep -q '^## 九、' "$TMAP"; then ok 18 "template-mapping.md 含 §九 机制适用性矩阵"; else bad 18 "template-mapping.md 缺 §九 机制适用性矩阵（Rule 37 权威源误删）"; fi
 # TL-19 [task-v112] delivery-summary.md 存在且五要素区块齐备

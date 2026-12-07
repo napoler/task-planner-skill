@@ -54,6 +54,29 @@ def read(p):
     with open(p, encoding="utf-8") as f:
         return f.read()
 
+# [2026-12-08 task-kit-align-spec2-20261208 D5] kit 当前 spec 解析（与 scan-template-spec.sh:37-38 同口径）：
+# 读 skills/plan-template-kit/SKILL.md 首个 spec_version=N，避免派生/缺省 lineage 写死旧版本造成口径漂移。
+# 文件缺失或无匹配时显式告警并回落 1（保持旧行为但绝不静默）。
+KIT_SKILL_PATH = os.path.join(REPO_ROOT, "skills", "plan-template-kit", "SKILL.md")
+_KIT_SPEC_CACHE = None
+
+def current_kit_spec_version():
+    global _KIT_SPEC_CACHE
+    if _KIT_SPEC_CACHE is not None:
+        return _KIT_SPEC_CACHE
+    try:
+        m = re.search(r'spec_version=(\d+)', read(KIT_SKILL_PATH))
+    except OSError as e:
+        print(f"[catalog] WARN: 读取 kit SKILL.md 失败: {KIT_SKILL_PATH} ({e}); spec_version 回落 1", file=sys.stderr)
+        _KIT_SPEC_CACHE = 1
+        return _KIT_SPEC_CACHE
+    if not m:
+        print(f"[catalog] WARN: kit SKILL.md 无 spec_version: {KIT_SKILL_PATH}; 回落 1", file=sys.stderr)
+        _KIT_SPEC_CACHE = 1
+        return _KIT_SPEC_CACHE
+    _KIT_SPEC_CACHE = int(m.group(1))
+    return _KIT_SPEC_CACHE
+
 # ---- [2026-11-25 P5] JSON 模板读取：meta/sections 即权威，缺字段显式报错（不静默回退 MD） ----
 def load_json_template(path):
     """读取 JSON 原生模板；结构不完整直接失败，避免用残缺元数据克隆出漂移模板。"""
@@ -317,7 +340,14 @@ def render_md_from_json(src, meta, new_type, action, prune):
             if k and k not in pruned_keys:
                 pruned.append(seg)
                 pruned_keys.add(k)
-    sv = lineage.get("spec_version", 1)
+    # [2026-12-08 task-kit-align-spec2 fix-wave] 原 `lineage.get("spec_version", 1)` 在 JSON 源缺 lineage.spec_version 时
+    #   静默写死 1，与 kit 当前规范（=2）漂移，派生 MD 头会渲染出过时 spec_version。修法=缺省回退到
+    #   current_kit_spec_version()（解析 kit SKILL.md，失败/缺失时带 WARN 回落，非静默）。
+    #   Why 不用 shell 环境变量：本函数与 current_kit_spec_version 同在单一 Python 程序内（heredoc），
+    #   直接调用即可，无需跨进程导出，避免多一层失效点。
+    sv = lineage.get("spec_version")
+    if not isinstance(sv, int) or sv < 1:
+        sv = current_kit_spec_version()
     reason = ("variant=JSON 模板派生裁剪，裁剪面=" + (",".join(pruned) or "none")
               if action == "derive" else "variant=JSON 模板克隆派生，父模板见 parent 字段")
     mobj = {"type": new_type, "name": new_type, "summary": meta["summary"],
@@ -411,7 +441,9 @@ def cmd_write(args, action):
     if action == "derive" and getattr(args, "prune", None):
         pruned = args.prune
     reason = "variant=克隆派生，父模板见 parent 字段" if action != "derive" else f"variant=领域裁剪派生，裁剪面={pruned or '待填'}"
-    lineage = f'<!-- template-lineage: level=derived parent={parent_type}-type.md base=../task_plan.md spec_version=1 pruned="{pruned or "none"}" pruned_reason="{reason}" -->\n'
+    # [2026-12-08 D5] 旧写死 spec_version=1 与 kit 当前规范（=2）漂移；改解析 kit SKILL.md 当前 spec。
+    sv = current_kit_spec_version()
+    lineage = f'<!-- template-lineage: level=derived parent={parent_type}-type.md base=../task_plan.md spec_version={sv} pruned="{pruned or "none"}" pruned_reason="{reason}" -->\n'
     if LINEAGE_RE.search(text):
         text = LINEAGE_RE.sub(lambda m: lineage.rstrip('\n'), text, count=1)
     else:
@@ -517,18 +549,20 @@ def norm_section(title):
 
 
 def parse_lineage(text):
-    """从 template-lineage 注释逐字段解析；注释缺失时给出诚实缺省（derived/base 指向主模板）。"""
+    """从 template-lineage 注释逐字段解析；注释缺失时给出诚实缺省（derived/base 指向主模板）。
+    [2026-12-08 D5] 缺省/非法 spec_version 不再写死 1，改为解析 kit SKILL.md 当前规范（与 scan-template-spec.sh 同口径）。"""
     m = LINEAGE_RE.search(text)
+    cur_spec = current_kit_spec_version()
     if not m:
         return {"level": "derived", "parent": "../task_plan.md", "base": "../task_plan.md",
-                "spec_version": 1, "pruned": [], "pruned_reason": ""}
+                "spec_version": cur_spec, "pruned": [], "pruned_reason": ""}
     kv = {k: v.strip('"\'') for k, v in LINEAGE_KV_RE.findall(m.group(0))}
     pruned = [x.strip() for x in kv.get("pruned", "").split(",")
               if x.strip() and x.strip().lower() != "none"]
     try:
-        spec_version = int(kv.get("spec_version", "1"))
+        spec_version = int(kv["spec_version"]) if "spec_version" in kv else cur_spec
     except ValueError:
-        spec_version = 1
+        spec_version = cur_spec
     return {
         "level": kv.get("level", "derived"),
         "parent": kv.get("parent", ""),

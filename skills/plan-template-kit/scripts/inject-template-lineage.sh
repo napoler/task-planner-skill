@@ -32,17 +32,64 @@ BASE="$ROOT/skills/task-planner/templates/task_plan.md"
 VARIANT_DIR="$ROOT/skills/task-planner/templates/variant"
 JSON_DIR="$ROOT/skills/task-planner/templates/json"
 KIT_SKILL="$ROOT/skills/plan-template-kit/SKILL.md"
+# [2026-12-08 task-kit-align-spec2 fix-wave C1] 传入注册表，供 Python 在 kit 声明缺失时读取 SPEC_VERSION 兜底。
+REGISTRY="$ROOT/skills/plan-template-kit/references/principle-template-registry.md"
 
 EXEMPT_RE='^(mini-lite-type\.md|l0-lite-type\.md)$'
 PRUNED_REASON='variant=领域裁剪全文，裁剪面以本清单显式登记（Rule 34.5 派生登记）'
 
-python3 - "$ROOT" "$BASE" "$VARIANT_DIR" "$KIT_SKILL" "$DRY_RUN" "$WITH_BASE" "$EXEMPT_RE" "$PRUNED_REASON" "$JSON_DIR" <<'PY'
+python3 - "$ROOT" "$BASE" "$VARIANT_DIR" "$KIT_SKILL" "$DRY_RUN" "$WITH_BASE" "$EXEMPT_RE" "$PRUNED_REASON" "$JSON_DIR" "$REGISTRY" <<'PY'
 import sys, os, re, glob, json
 
-root, base_path, variant_dir, kit_skill, dry_run, with_base, exempt_re, pruned_reason, json_dir = sys.argv[1:10]
+root, base_path, variant_dir, kit_skill, dry_run, with_base, exempt_re, pruned_reason, json_dir, registry = sys.argv[1:11]
 dry_run = dry_run == '1'
 with_base = with_base == '1'
 exempt_re = re.compile(exempt_re)
+
+# [2026-12-08 task-kit-align-spec2 fix-wave C1] kit 当前规范版本解析（唯一权威=kit SKILL 声明行，缺则注册表 SPEC_VERSION）。
+# What: 替代旧实现里散落的 v1 硬编码（MD 回退/ensure_base/ensure_kit 三处）。
+# Why:  spec_version 逐次升级；硬编码 1 会把现役 v2 声明回写成 v1（见 ensure_kit 注释），且 MD 回退会写入退役版本号。
+def parse_spec_from_text(text):
+    for line in text.splitlines():
+        m = re.match(r'>\s*模板规范版本:\s*spec_version=(\d+)', line)
+        if m:
+            return int(m.group(1))
+    return None
+
+def registry_spec_version():
+    if not os.path.isfile(registry):
+        return None
+    with open(registry, encoding='utf-8') as f:
+        txt = f.read()
+    m = re.search(r'```registry-assertions\s*\n(.*?)\n```', txt, re.S)
+    block = m.group(1) if m else txt
+    sm = re.search(r'^SPEC_VERSION=(\d+)', block, re.M)
+    return int(sm.group(1)) if sm else None
+
+def current_kit_spec():
+    sv = None
+    if os.path.isfile(kit_skill):
+        with open(kit_skill, encoding='utf-8') as f:
+            sv = parse_spec_from_text(f.read())
+    if sv is None:
+        sv = registry_spec_version()
+    # 最后兜底：v1（历史最保守值）；正常情况下 kit 声明/注册表必存在，不会走到这里。
+    return sv if sv is not None else 1
+
+KIT_SPEC = current_kit_spec()
+
+def existing_lineage_spec(path):
+    """读已有 lineage 头里的显式 spec_version；缺文件/缺字段返回 None。
+    显式旧值保留：存量模板已被注入过的版本不动（向后兼容），避免误升/误降。"""
+    if not os.path.isfile(path):
+        return None
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            if line.startswith('<!-- template-lineage:'):
+                m = re.search(r'spec_version=(\d+)', line)
+                if m:
+                    return int(m.group(1))
+    return None
 
 def norm_heading(line):
     s = re.sub(r'^##\s*', '', line.rstrip('\n'))
@@ -182,8 +229,10 @@ def inject_variant(vpath):
         pruned = ','.join(pruned_items) if pruned_items else 'none'
         source = 'json'
     else:
-        # 无 JSON 回退旧 MD：按 base/derived 标题差集计算（旧计划/自造模板兼容）
-        sv, pruned, source = 1, compute_pruned(vpath), 'md'
+        # 无 JSON 回退旧 MD：按 base/derived 标题差集计算（旧计划/自造模板兼容）；
+        # [2026-12-08 fix-wave C1] 版本号不再硬编码 1：优先保留已有 lineage 显式值，否则取 kit 当前规范版本。
+        prior = existing_lineage_spec(vpath)
+        sv, pruned, source = (prior if prior is not None else KIT_SPEC), compute_pruned(vpath), 'md'
     header = f'<!-- template-lineage: level=derived parent=../task_plan.md base=../task_plan.md spec_version={sv} pruned="{pruned}" pruned_reason="{pruned_reason}" -->\n'
     action = upsert_lineage(vpath, header, is_base=False)
     return (action, name, pruned, sv, source)
@@ -191,31 +240,29 @@ def inject_variant(vpath):
 def ensure_base():
     jpath = json_for(base_path)
     lin = json_lineage(jpath)
-    sv = lin[0] if lin else 1
+    # [2026-12-08 fix-wave C1] 无 JSON lineage 时不再硬编码 1：优先保留 base 已有 lineage 显式值，否则取 kit 当前规范版本。
+    prior = existing_lineage_spec(base_path)
+    sv = lin[0] if lin else (prior if prior is not None else KIT_SPEC)
     header = f'<!-- template-lineage: level=base spec_version={sv} -->\n'
     return upsert_lineage(base_path, header, is_base=True), sv, ('json' if lin else 'md')
 
 def ensure_kit():
-    want = '> 模板规范版本: spec_version=1（2026-11-20 task-antiregress-tplgov-20261120 建立；模板规范升级时递增并按 retrofit SOP 改造存量，见 S6）\n'
+    # [2026-12-08 task-kit-align-spec2 fix-wave C1] 不再把 kit 声明行回写为硬编码 v1。
+    #   What: 旧实现 want 固定为 spec_version=1 长串，命中即把 kit SKILL.md 的当前声明行（v2+历史注）整行替换为 v1。
+    #   Why:  该文件是 scan-template-spec.sh 与 template-catalog.sh current_kit_spec_version() 的 CURRENT-SPEC 唯一来源，
+    #         回写 v1 会推翻 spec_version=2 单一权威源；而 retrofit-sop.md:10 第 4 步又指示优先复用本脚本，形成自毁路径。
+    #   现行为: 声明行已存在 → 一律不动（版本递增属 retrofit SOP 第 1 步的人工权威动作，禁止脚本自动降/改）；
+    #           声明行缺失 → 按当前权威版本（kit 声明/注册表 SPEC_VERSION）插入。
     with open(kit_skill, encoding='utf-8') as f:
         lines = f.readlines()
-    idx = None
-    for i,l in enumerate(lines):
+    for l in lines:
         if l.startswith('> 模板规范版本: spec_version='):
-            idx = i
-            break
-    if idx is not None:
-        if lines[idx] == want:
             return 'unchanged'
-        if not dry_run:
-            lines[idx] = want
-            with open(kit_skill, 'w', encoding='utf-8') as f:
-                f.writelines(lines)
-        return 'replace'
+    want = f'> 模板规范版本: spec_version={KIT_SPEC}（模板规范升级时递增并按 retrofit SOP 改造存量，见 S6）\n'
     insert_at = 0
-    for i,l in enumerate(lines):
+    for i, l in enumerate(lines):
         if l.startswith('# '):
-            insert_at = i+1
+            insert_at = i + 1
             break
     new_lines = lines[:insert_at] + ['\n', want] + lines[insert_at:]
     if not dry_run:
