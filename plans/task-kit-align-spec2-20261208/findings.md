@@ -2,7 +2,7 @@
 # Findings: task-kit-align-spec2-20261208
 
 - task_id: `task-kit-align-spec2-20261208`
-- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T21:56:04Z
+- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T22:37:22Z
 
 ## Requirements
 - 先确保 plan-template-kit 对齐 task-planner 规范，复验可信后再升级模板；目标 spec_version=2，改完部署 5 宿主位
@@ -24,6 +24,8 @@
 - 整分支审查 REQUEST_CHANGES：Critical=inject-template-lineage.sh:199 仍会把 kit SKILL 回写 v1（根因未闭环）；Important=scan 命中 section id 后不校验 anchor 可假绿；另有 8 项 Minor（注释/help 行/grep 命令/溯源/措辞/弱断言） — tmp/sdd/final-fix-report.md; agent f18ea4e1-fa0b-48e2-af2a-8dcd4a79d9c7 回执
 - 分支全量 selftest 内部 rc=1：119 PASS=91 FAIL=28（多数为与模板无关的既有失败）；需与 fe798840 基线同命令对账后才可判定零新增 FAIL — tmp/sdd/full-selftest-20261208.out:1,25-26
 - 全量 selftest 对账：基线 fe798840 为 119 PASS=93 FAIL=26；分支首轮 119 PASS=91 FAIL=28，新增 template-sense（硬编码 35/39 与旧 Rule16 锚）与 hook-latency（并发时序） — tmp/sdd/full-selftest-baseline.out; tmp/sdd/full-selftest-20261208.out; git log 363e62fe
+- 终验 HEAD 全量：119 PASS=92 FAIL=27，与基线 26 唯一差异为 hook-latency（时序敏感：单独 9/0、前一全量轮 PASS）；template-sense 已修复回落；静默复跑在途 — tmp/sdd/full-selftest-HEAD.out:2-4; tmp/sdd/full-selftest-20261208.out
+- 静默终验全量 119 PASS=93 FAIL=26，失败集合与 fe798840 基线逐项一致（零新增 FAIL）；上一轮 27 FAIL 的唯一差异 hook-latency 为时序敏感，单独 9/0，静默轮回落 — tmp/sdd/full-selftest-HEAD2.out:3-4; tmp/sdd/full-selftest-baseline.out:5-6
 
 ## Technical Decisions
 | Decision | Rationale |

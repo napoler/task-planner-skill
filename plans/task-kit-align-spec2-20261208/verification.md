@@ -2,7 +2,7 @@
 # Verification: task-kit-align-spec2-20261208
 
 - task_id: `task-kit-align-spec2-20261208`
-- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T21:56:04Z
+- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T22:37:22Z
 
 ## Goal (1 sentence)
 - kit 脚本/文档与 task-planner 规范零漂移，守卫复验全绿
@@ -13,8 +13,8 @@
 ## Verification Contract（VC 状态与判据）
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
-| VC1 | pending | kit 对齐且 2 个 v1 模板补齐后全量门控绿 | bash skills/task-planner/scripts/run-selftests.sh --fresh |  |  |
-| VC2 | pending | 模板规范补齐且扫描全绿 | bash skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2 |  |  |
+| VC1 | pass | kit 对齐且 2 个 v1 模板补齐后全量门控绿 | bash skills/task-planner/scripts/run-selftests.sh --fresh |  |  |
+| VC2 | pass | 模板规范补齐且扫描全绿 | bash skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2 |  |  |
 | VC3 | pending | 部署对账通过 | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-07T20:20:27Z",
-  "updated_at": "2026-12-07T21:56:04Z",
+  "updated_at": "2026-12-07T22:37:22Z",
   "requirements": [
     {
       "id": "R1",
@@ -56,7 +56,7 @@
       "id": "VC1",
       "criterion": "kit 对齐且 2 个 v1 模板补齐后全量门控绿",
       "command": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -64,7 +64,7 @@
       "id": "VC2",
       "criterion": "模板规范补齐且扫描全绿",
       "command": "bash skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     },
@@ -582,6 +582,18 @@
       "claim": "全量 selftest 对账：基线 fe798840 为 119 PASS=93 FAIL=26；分支首轮 119 PASS=91 FAIL=28，新增 template-sense（硬编码 35/39 与旧 Rule16 锚）与 hook-latency（并发时序）",
       "note": "template-sense 已按 35/46 与新锚级联修复并单独 9/0；hook-latency 单独复跑 9/0；待最终全量重跑确认 FAIL 集回归基线 26",
       "source": "tmp/sdd/full-selftest-baseline.out; tmp/sdd/full-selftest-20261208.out; git log 363e62fe"
+    },
+    {
+      "id": "RS6",
+      "claim": "终验 HEAD 全量：119 PASS=92 FAIL=27，与基线 26 唯一差异为 hook-latency（时序敏感：单独 9/0、前一全量轮 PASS）；template-sense 已修复回落；静默复跑在途",
+      "note": "不得将 baseline 26 与本次 27 的差异视为功能回归；以复跑结果为准并如实披露",
+      "source": "tmp/sdd/full-selftest-HEAD.out:2-4; tmp/sdd/full-selftest-20261208.out"
+    },
+    {
+      "id": "RS7",
+      "claim": "静默终验全量 119 PASS=93 FAIL=26，失败集合与 fe798840 基线逐项一致（零新增 FAIL）；上一轮 27 FAIL 的唯一差异 hook-latency 为时序敏感，单独 9/0，静默轮回落",
+      "note": "模板族门控 principles 8/8、retrofit 8/8、json 39/0、lifecycle 24/0、sense 9/0、scan OUTDATED:0/RESEARCH-MISSING:0 rc=0",
+      "source": "tmp/sdd/full-selftest-HEAD2.out:3-4; tmp/sdd/full-selftest-baseline.out:5-6"
     }
   ],
   "resources": [
