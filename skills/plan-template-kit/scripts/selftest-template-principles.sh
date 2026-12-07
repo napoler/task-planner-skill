@@ -104,11 +104,15 @@ tp07_neg="$(registry_spec_assert "$tmp_reg_v1")"
 rm -f "$tmp_reg_v1"
 [ "$tp07_neg" = "1" ] || tp07_ok=0
 # [2026-12-08 task-kit-align-spec2 fix-wave C1] 守护：inject --with-base --dry-run 不得把 kit 声明回写为 v1（自毁路径回归）。
-#   What: 断言 ① dry-run 不产出 `KIT replace`；② kit 声明行保持 spec_version=2。
-#   Why:  ensure_kit 旧实现 want 固定 v1 串，命中即整行替换 kit SKILL.md 的 v2 声明（scan/catalog 的 CURRENT-SPEC 唯一来源被推翻）。
+#   What: 断言 ① dry-run rc=0 且输出 `KIT unchanged`（正向、防脚本崩溃时半开放行）；② 不产出 `KIT replace`；③ kit 声明行保持 spec_version=2。
+#   Why:  ensure_kit 旧实现 want 固定 v1 串，命中即整行替换 kit SKILL.md 的 v2 声明（scan/catalog 的 CURRENT-SPEC 唯一来源被推翻）；
+#         复验审查指出纯否定断言在 inject 报错退出（输出空）时仍 PASS，故补正向断言堵住 fail-open。
 INJECT="$SKILL_ROOT/scripts/inject-template-lineage.sh"
 if [ -f "$INJECT" ]; then
-  inj_out="$(bash "$INJECT" --with-base --dry-run 2>&1 || true)"
+  inj_out="$(bash "$INJECT" --with-base --dry-run 2>&1)"; inj_rc=$?
+  if [ "$inj_rc" -ne 0 ] || ! printf '%s\n' "$inj_out" | grep -Fq 'KIT unchanged'; then
+    tp07_ok=0
+  fi
   if printf '%s\n' "$inj_out" | grep -Fq 'KIT replace'; then
     tp07_ok=0
   fi
