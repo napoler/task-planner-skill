@@ -2,13 +2,13 @@
 # Task Plan: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:40:18Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:50:04Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 P3/B10「Git修改后备份（S-unit/Phase）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh checkpoint /mnt/data/dev/task-planner-skill/plans/task-f4-m3-fix-20261207 --label P3 --repo /mnt/data/dev/task-planner-skill
+> ▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-f4-m3-fix-20261207 --id P3
 
 
 ## 🎯 用户需求原文
@@ -245,7 +245,7 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 Phase 3
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 P3/B10「Git修改后备份（S-unit/Phase）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh checkpoint /mnt/data/dev/task-planner-skill/plans/task-f4-m3-fix-20261207 --label P3 --repo /mnt/data/dev/task-planner-skill
+▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-f4-m3-fix-20261207 --id P3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

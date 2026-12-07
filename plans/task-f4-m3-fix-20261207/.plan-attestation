@@ -1,6 +1,6 @@
-plan_sha256=c636f7c27645aee4384661cd325fdb5de78d3369cee3c9cd4ed7447f63734d8d
-plan_file=/home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207/task_plan.md
-attested_at=2026-12-07T08:35:45+08:00
+plan_sha256=bfadd067785cd8eec3ec1f8fa8642c7084a2e9d7f1ad81ce5016ef0068b24fa4
+plan_file=/mnt/data/dev/task-planner-skill/plans/task-f4-m3-fix-20261207/task_plan.md
+attested_at=2026-12-07T08:50:18+08:00
 attested_by_sid=sess_13f42f32-5b09-4469-a6f2-45d1e2d6366b
-state_sha256=a360230d1d6ef47496455cb6b6cb688744476fd4c1447168fd8d480686d3e52e
-semantic_sha256=d48374c981236e23700c69dd5b58e000314bdb2662c8cadb26347f192deab073
+state_sha256=ba8fab35eb1f7f04481b33a283da7ba75b9016679aa650e074033f04cfe183e1
+semantic_sha256=b8241fffcba94cdf1b6ca3dd91102ed1c0620d2c007be1819370198af6c0bc9a

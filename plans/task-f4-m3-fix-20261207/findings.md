@@ -2,7 +2,7 @@
 # Findings: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:40:18Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:50:04Z
 
 ## Requirements
 - F4：cmd_update 在 normalize_entry 后、赋值前对显式供值字段调用 check_entry；坏值 rc=1 且 stderr 含 good 示例；补 update 旁路负例 selftest；findings F4 销账
@@ -53,9 +53,9 @@
 | （本任务暂无问题记录） |  |
 
 ## Resources
-- /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py:981
-- /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/lib/planctl_entry_check.py:202
-- /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/spec/format-contracts.json:184
+- /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py:993
+- /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/lib/planctl_entry_check.py:202
+- /mnt/data/dev/task-planner-skill/skills/task-planner/spec/format-contracts.json:184
 
 ## Visual/Browser Findings
 - （本任务暂无多模态发现——未产生截图/PDF/网页证据）
