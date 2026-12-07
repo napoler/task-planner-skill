@@ -50,6 +50,15 @@ model: opus
 4. [M] **承接物登记**：上述调用产物经 `planctl add` 登记到 actions/findings（或链外专档 user-session-log.md），无承接物=未执行本步；禁手改 render 派生视图。
 > 本段为强制核心步骤，不是「卫星按需激活」路由行；未激活任何卫星也必须执行。细则：`../plan-collab-router/references/skill-collaboration.md`。
 
+## 模板执行链（P0 — 计划初始化必走）
+<!-- 2026-12-08 task-template-core-step：用户原话「模板调用步骤基本没出现、看不到模板使用、搁置风险」；历史锚 task-template-catalog-20261122:27 要求把脚本用法+示例写入 SKILL.md、task-tplsys-upgrade-20261117:12 要求先扫项目/用户模板再匹配执行。Why=源仓模板只有卫星表 2 行+引用表，部署薄壳只有路径行，机械入口从未进加载面。与 thin shell 生成器 TEMPLATE_CORE_BLOCK 三面同改。 -->
+1. [M] **模板清单发现**：动笔前先跑 `bash scripts/template-catalog.sh list --json --scope all --include-installs`（轻量清单可用 `bash scripts/init-session.sh --list`），拿到项目级→用户级→内置模板的名称/简介/适配场景/功能；禁凭记忆或目录直觉选类型。
+2. [M] **选型调用**：`Skill(skill="plan-template-kit")`，按 `../plan-template-kit/references/template-mapping.md` §一决策树匹配 template_type；同名 JSON（source=json、preferred=true）优先于 legacy MD，项目级覆盖内置。
+3. [M] **落计划**：在 `plans/<task-id>/` 内执行 `bash <skill>/scripts/init-session.sh <project> <template_type> <tier>`；有 JSON 权威模板时用 `python3 <skill>/scripts/planctl.py init --plan-dir <plan-dir> --task-id <id> --tier <tier> --template-json <path>` 写 template_ref/template_doc/template_checks（勾选唯一权威源，禁手改派生 MD）。
+4. [M] **门控与承接物**：`bash <skill>/scripts/check-template-type.sh <plan-dir>/task_plan.md` 必须 rc=0；`plan-state.json` 的 template_type/template_ref/template_checks 即承接物，缺失=未执行本步；禁手改 render 派生视图。
+5. [M] **沉淀按需**：仅当清单无适配类型时才 `Skill(skill="plan-template-advisor")` 产出候选，用户审核授权后才落盘；禁 silent 新建造成双源漂移。
+> 本段为强制调用步骤，不是「卫星按需激活」路径表；未激活任何卫星也必须执行。细则：`../plan-template-kit/references/template-guide.md`。
+
 **Goal**：产出结构化 `task_plan.md`（含 Phases/VC/V-N），按 phase 推进，全 phase complete 后逐条复验 VC，交付 COMPLETE/PARTIAL/BLOCKED。
 **每轮锚定**：每次回答前先复述当前任务 Goal 与 Requirements 首条用户原话（≤2 行）；锚不明先读 plan-state.json，禁凭摘要继续。
 **决策前回顾**：修改方向/上抛裁决前先读 `authority/INDEX.md`（+ 用户会话逐字专档）；active 权威与当前方向冲突 → 停止并引条目 ID，禁带着冲突继续。
