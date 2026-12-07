@@ -23,7 +23,7 @@ description: 计划模板选型/定制/沉淀知识库。主路由：task-planne
 - **权威源=JSON 模板** `../task-planner/templates/json/<type>.template.json`（35 个）；`../task-planner/templates/variant/` 的 MD 模板降级为**教学/展示视图**，不再是「把整份 MD 读进 Python」的数据源（仓内相对路径随部署位走；SKILL 内引用遵循 template-guide §七：优先 `${TASK_PLANNER_ROOT}` 绝对路径）
 - **门控实现归本技能，流程编排归 task-planner**：门控断言（类型白名单/原则覆盖/规格扫描/派生登记/步骤占位）由本技能 `scripts/` 实现（见上分层）；但**计划构建与状态落盘编排**仍属 task-planner——模板查找/复制/白名单接入=init-session.sh，类型门控在 attest 锁定前由 task-planner 调本技能实现，JSON 落盘/勾选=`planctl.py init --template-json <path>` 写 `template_ref/template_doc/template_checks`、`set --section template_checks --id <id> --field checked --value true` + `render` 同步派生视图，`check-state-consistency.sh` 读 JSON 做负控制。本技能负责选型/结构知识 + 门控断言实现，不代办计划构建编排。<!-- [2026-12-08 task-kit-align-spec2 D3] What: 原「本技能不执行任何机械动作」改为「门控实现归本技能、流程编排归 task-planner」；Why: 与上分层一致，避免自述与 kit/scripts 实体相反。 -->
 - 模板清单检索/克隆/派生 = task-planner `../task-planner/scripts/template-catalog.sh`（task-template-catalog-20261122）：`list --json --scope all` 拿模板名/简介/场景/功能、`clone`/`derive` 固化沉淀；本技能仅将此脚本作为选型时的只读清单来源，不复制其机械职责
-- 白名单动态派生自 variant/ 目录（task-v115 videop1 回流后 31 类），本技能两份 reference 只描述、不改机械行为
+- 白名单动态派生自 variant/ 目录（task-v115 videop1 回流后 29 类，task-l0lite-exempt +l0-lite 极简豁免档、后续 +longform-continuity 长篇一致性档，收敛至现行 31 类），本技能两份 reference 只描述、不改机械行为
 - 收尾对齐与清理板块由 task_plan 基座模板 + `planctl.py` render 承载；variant 通过 template-lineage 的 `pruned` 声明裁剪该板块；mini-lite/l0-lite 档豁免，不进入正文。该板块的清理范围仅限会被 Agent 读进上下文的 Skill 说明 Markdown；代码文件（.py/.sh/.ts 等）里的注释属保护对象、禁止清理（便于后期理解、不占 Agent 上下文）。
 
 ## 模板执行链归属（P0 — 对接 task-planner 五步）

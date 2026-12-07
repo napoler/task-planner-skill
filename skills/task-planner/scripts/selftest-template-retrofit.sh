@@ -63,7 +63,8 @@ fi
 # [2026-12-08 task-kit-align-spec2 fix-wave] What: 原断言 `rc=0 且 OUTDATED: 0`；Task1 引入 Rule 130.1a 后
 #   rc 同时受压于 RESEARCH-MISSING（存量 2 项缺失 → rc=1），该断言恒假。
 #   Why: 版本维度与 research 维度必须解耦断言——target=1 时任何模板都不应过时（OUTDATED 必为 0，与 research 无关）；
-#   rc 只应等于「OUTDATED>0 或 RESEARCH-MISSING>0」。两条独立取值后再校验 rc 一致性，
+#   rc 只应等于「OUTDATED>0 或 RESEARCH-MISSING>0」。版本维度(OUTDATED 必为 0)与 research 维度分开取值；
+#   rc 由 scan 汇总数反推对齐，仅作内部一致性 sanity（scan 的 rc 本身即由此计数派生，故非独立的 rc 正确性证明），
 #   模板补齐 research 后自动转绿（非恒真、非恒假）。
 if [ -x "$SCAN" ]; then
   set +e
@@ -157,10 +158,16 @@ if [ -x "$SCAN" ]; then
       if [ -n "$_t" ] && [ "$bn0" = "$_t.template.json" ]; then hit_exempt=1; fi
     done
     svj0="$(grep -Eo '"spec_version"[[:space:]]*:[[:space:]]*[0-9]+' "$jf0" | head -n1 | grep -oE '[0-9]+$' || true)"
-    if [ -z "$svj0" ]; then
-      nosv=$((nosv + 1))
-    elif [ "$hit_exempt" -eq 0 ] && [ "$svj0" -lt "$cur0" ]; then
-      older=$((older + 1))
+    # [2026-12-08 task-kit-align-spec2 fix-wave] 豁免档先于缺失判定收口（与 scan 同口径）：
+    #   What: 原 nosv 分支未先判 hit_exempt，缺 spec_version 的豁免模板被误计入期望 OUTDATED。
+    #   Why:  scan 对豁免档输出 SKIPPED-EXEMPT 并 continue（不进入 missing/outdated 分支），
+    #         缺字段豁免模板不计 OUTDATED；隧道不先判会与 scan 实输出不符（断言假红风险）。
+    if [ "$hit_exempt" -eq 0 ]; then
+      if [ -z "$svj0" ]; then
+        nosv=$((nosv + 1))
+      elif [ "$svj0" -lt "$cur0" ]; then
+        older=$((older + 1))
+      fi
     fi
   done
   shopt -u nullglob

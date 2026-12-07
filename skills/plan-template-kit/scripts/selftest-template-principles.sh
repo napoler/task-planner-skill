@@ -103,10 +103,31 @@ printf '```registry-assertions\nSPEC_VERSION=1\n```\n' > "$tmp_reg_v1"
 tp07_neg="$(registry_spec_assert "$tmp_reg_v1")"
 rm -f "$tmp_reg_v1"
 [ "$tp07_neg" = "1" ] || tp07_ok=0
-if [ "$tp07_ok" -eq 1 ]; then
-  ok "TP-07: 注册表含 派生铁律/二级派生/spec_version=2 且权威断言=2（负控制：v1 不通过）"
+# [2026-12-08 task-kit-align-spec2 fix-wave C1] 守护：inject --with-base --dry-run 不得把 kit 声明回写为 v1（自毁路径回归）。
+#   What: 断言 ① dry-run 不产出 `KIT replace`；② kit 声明行保持 spec_version=2。
+#   Why:  ensure_kit 旧实现 want 固定 v1 串，命中即整行替换 kit SKILL.md 的 v2 声明（scan/catalog 的 CURRENT-SPEC 唯一来源被推翻）。
+INJECT="$SKILL_ROOT/scripts/inject-template-lineage.sh"
+if [ -f "$INJECT" ]; then
+  inj_out="$(bash "$INJECT" --with-base --dry-run 2>&1 || true)"
+  if printf '%s\n' "$inj_out" | grep -Fq 'KIT replace'; then
+    tp07_ok=0
+  fi
 else
-  bad "TP-07: 注册表派生铁律或 spec_version=2/权威断言缺失，或 v1 负控制异常"
+  tp07_ok=0
+fi
+# kit 声明行首条 spec_version 即权威版本（retrofit SOP step1 唯一权威源）
+kit_decl_spec="$(grep -Eo '^> 模板规范版本: spec_version=[0-9]+' "$KIT_SKILL" 2>/dev/null | head -n1 | grep -Eo '[0-9]+$' || true)"
+[ "$kit_decl_spec" = "2" ] || tp07_ok=0
+# 负控制：v1 声明夹具经同一解析必须得 1——证明上面「kit 保持 v2」断言非恒真（v1 会被检出）
+tmp_kit_v1="/tmp/_tp_kit_v1.$$"
+printf '# Kit fixture\n\n> 模板规范版本: spec_version=1（夹具）\n' > "$tmp_kit_v1"
+kit_neg="$(grep -Eo '^> 模板规范版本: spec_version=[0-9]+' "$tmp_kit_v1" | head -n1 | grep -Eo '[0-9]+$' || true)"
+rm -f "$tmp_kit_v1"
+[ "$kit_neg" = "1" ] || tp07_ok=0
+if [ "$tp07_ok" -eq 1 ]; then
+  ok "TP-07: 注册表含 派生铁律/二级派生/spec_version=2 且权威断言=2（负控制：v1 不通过）；inject dry-run 不回写 v1、kit 声明保持 v2"
+else
+  bad "TP-07: 注册表派生铁律或 spec_version=2/权威断言缺失，或 v1 负控制异常，或 inject 回写 v1/kit 声明≠v2"
 fi
 
 # TP-08: Rule 113.10 强制展示示例实物的文本锚 + 行为负控制（smoke case-3）

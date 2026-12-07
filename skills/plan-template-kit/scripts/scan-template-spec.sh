@@ -2,9 +2,9 @@
 set -euo pipefail
 
 # scan-template-spec.sh
-# [2026-11-25 task-json-template P5] JSON 原生模板优先：
-#   每个逻辑模板若有 templates/json/<type>.template.json，则从 meta.lineage 读 spec_version/pruned（输出 pruned_len）；
-#   无 JSON 才回退旧 MD 注释。仍按逻辑模板计数（一 MD 对应一 JSON 不重复计），旧 selftest 的 44 项口径不变。
+# [2026-11-25 task-json-template P5 → 2026-12-08 task-kit-align-spec2 B2 口径更新] JSON 模板为遍历权威源：
+#   每个逻辑模板以 templates/json/<type>.template.json 为入口，从 meta.lineage 读 spec_version/pruned（输出 pruned_len）；
+#   MD 降为教学映射，不再作为扫描入口/计数口径（历史「无 JSON 回退旧 MD / 一 MD 对应一 JSON / 44 项」旧口径已退役，见下方 B2 注释）。
 # [2026-12-08 task-kit-align-spec2-20261208] B2 遍历权威源对齐：
 #   以 templates/json/*.template.json 为遍历入口（JSON-only 模板如 rule-clause-cascade 不再漏扫；
 #   decision-point/dirty-worktree 不再因 root-aux 豁免被静默跳过）。MD 降为教学映射，不再作为扫描入口。
@@ -29,7 +29,9 @@ while [[ $# -gt 0 ]]; do
       [[ $# -ge 2 ]] || { echo "error: --target-spec requires a value" >&2; exit 2; }
       TARGET_SPEC="$2"; shift 2 ;;
     -h|--help)
-      sed -n '1,27p' "$0"; exit 0 ;;
+      # [2026-12-08 task-kit-align-spec2 fix-wave] 原 sed -n '1,27p' 把 24-27 行代码（TARGET_SPEC 赋值/while 循环）也打印出；
+      #   收窄为只打印连续注释头（首个 `# ` 行起、遇非注释行止），不输出 shebang/set/代码行。
+      awk '/^# /{f=1} f && /^#/{print; next} f{exit}' "$0"; exit 0 ;;
     *)
       echo "error: unknown arg: $1" >&2; exit 2 ;;
   esac
@@ -133,23 +135,43 @@ json_section_chunk() { # file section-id
     }' "$file" 2>/dev/null || true
 }
 
+# [2026-12-08 fix-wave I1] 提取 section chunk 内的 anchor 字段值（承重字段：planctl_render.py 按 anchor 渲染章节标题）。
+# 只取锚字段本身（不搜整 chunk），避免 blocks/note 内出现的同名文本造成假绿。
+json_anchor_of() { # chunk -> anchor 值（无则空）
+  printf '%s' "$1" | grep -Eo '"anchor"[[:space:]]*:[[:space:]]*"[^"]*"' \
+    | head -n1 | sed -E 's/^"anchor"[[:space:]]*:[[:space:]]*"//; s/"$//' || true
+}
+
 # [2026-12-08 B1] Rule 130.1a 断言：两块在位 + 执行载体三要素字面在位。
 # 输出 OK 或 MISSING(项1 项2 ...)，供逐模板行与汇总计数使用。
 research_status() { # file -> OK | MISSING(...)
-  local f="$1" lchunk nchunk miss=""
+  local f="$1" lchunk nchunk miss="" lanc nanc
   lchunk="$(json_section_chunk "$f" sec-research-local)"
   nchunk="$(json_section_chunk "$f" sec-research-net)"
 
-  if [[ -z "$lchunk" ]] && ! grep -Fq -- '## 🔍 本地调研' "$f"; then
-    miss+=" local-section"
-  elif [[ -z "$lchunk" ]]; then
-    # 等价 anchor 形态（无 section id 但有标题锚）：标注可在锚附近，放宽为整模板检查
-    lchunk="$(cat "$f")"
+  # [2026-12-08 fix-wave I1] section id 命中后仍须校验 anchor：仅凭 id 命中放行会假绿——
+  #   anchor 空/写成「## 随便写的标题」时，planctl_render 渲染标题丢失（本地/网络调研两块在渲染视图消失）。
+  #   缺/错锚计入 MISSING。无 id 时退回全文件标题锚检查（等价 anchor 形态）。
+  if [[ -z "$lchunk" ]]; then
+    if ! grep -Fq -- '## 🔍 本地调研' "$f"; then
+      miss+=" local-section"
+    else
+      # 等价 anchor 形态（无 section id 但有标题锚）：标注可在锚附近，放宽为整模板检查
+      lchunk="$(cat "$f")"
+    fi
+  else
+    lanc="$(json_anchor_of "$lchunk")"
+    [[ "$lanc" == *'## 🔍 本地调研'* ]] || miss+=" local-anchor"
   fi
-  if [[ -z "$nchunk" ]] && ! grep -Fq -- '## 🌐 网络调研' "$f"; then
-    miss+=" net-section"
-  elif [[ -z "$nchunk" ]]; then
-    nchunk="$(cat "$f")"
+  if [[ -z "$nchunk" ]]; then
+    if ! grep -Fq -- '## 🌐 网络调研' "$f"; then
+      miss+=" net-section"
+    else
+      nchunk="$(cat "$f")"
+    fi
+  else
+    nanc="$(json_anchor_of "$nchunk")"
+    [[ "$nanc" == *'## 🌐 网络调研'* ]] || miss+=" net-anchor"
   fi
 
   if [[ -n "$lchunk" ]]; then
