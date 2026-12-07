@@ -26,7 +26,7 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 
 ```
 优先级 1（最高）: {project}/.claude/plan-templates/<type>.template.json / {project}/.zcode/plan-templates/<type>.template.json（项目级 JSON 权威源）
-优先级 2（兜底）: ${TASK_PLANNER_ROOT}/templates/json/<type>.template.json（内置 33 个 JSON 权威源，planctl init --template-json 消费）
+优先级 2（兜底）: ${TASK_PLANNER_ROOT}/templates/json/<type>.template.json（内置 33 个 JSON 权威源，python3 <skill>/scripts/planctl.py init --template-json 消费）
 优先级 3（教学视图）: templates/variant/<type>-type.md（仅供人读/展示，不再作为「整份 MD 读入 Python」的数据源）
 ```
 
@@ -42,7 +42,7 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 - `upgraded/<type>-type.md`：同步后的 MD 教学视图；`original/` 为升级前 MD 骨架。
 - `review.md`：逐字段对照表（meta/lineage/sections/anchors/blocks/checklist id）、原始 MD→JSON 差异、渲染视图片段，以及 8 条审查命令与 PASS/FAIL 判据。
 
-固定审查动作：按 `review.md` §4 跑 C1–C8——JSON 解析、MD/JSON `template_type` 同值、catalog `source=json/preferred=true`、init 消费 JSON、`planctl set checked` + `render` 往返（渲染行出现 `- [x] ...`）、**手改 MD 勾选必须被门 FAIL（C6 负控制）**、`render` 回正 PASS、`check-template-type.sh` exit 0。任一条不符即不得定稿。
+固定审查动作：按 `review.md` §4 跑 C1–C8——JSON 解析、MD/JSON `template_type` 同值、catalog `source=json/preferred=true`、init 消费 JSON、`python3 <skill>/scripts/planctl.py set checked` + `render` 往返（渲染行出现 `- [x] ...`）、**手改 MD 勾选必须被门 FAIL（C6 负控制）**、`render` 回正 PASS、`check-template-type.sh` exit 0。任一条不符即不得定稿。
 
 边界：默认 mini 档会按 Rule 38 改选 `mini-lite.template.json`（勾选为空），审查勾选往返须显式 `TASK_PLAN_TIER=standard`；生产 JSON 保持单行压缩，pretty-print 仅为审查视图。
 

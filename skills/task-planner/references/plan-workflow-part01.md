@@ -15,14 +15,14 @@
 > - **升档铁律**：修复类请求命中 L0/mini/trivial/L0-E，**一律先升 L1 standard 复核，再走两段式**；不得以轻量档豁免跳过拆分判定（本判定优先于 :98-107 豁免块）。
 > - **阶段一**：快刀修表层、快速产出；VC 复验通过后**立即合并回 master**，让依赖该成果的下游任务不被阻塞。
 > - **阶段二**：独立 task-id（建议 `<A-id>-rc`），新 worktree 从底层排查根因、全面排雷，确保不再犯同类错误；与阶段一解耦，阶段二失败不影响阶段一结果。
-> - **双向 tag 登记**：阶段一计划登记 `rootcause-followup:<B-id>`；阶段二计划登记 `followup-of:<A-id>`（INDEX 与计划元数据同步）。**根因线索包机器标记契约**：阶段一须用 `planctl add --section findings` 把线索包登记为 `[rootcause-followup:PASS] 线索包已落盘` 字面标记（非修复类无风险用 `[rootcause-followup:N/A]` + 理由），`planctl render` 后自动写入 findings.md 供 rootcause 消费门校验；禁只登记 tag 不写标记（门读 findings 正文，不读索引 key）。
+> - **双向 tag 登记**：阶段一计划登记 `rootcause-followup:<B-id>`；阶段二计划登记 `followup-of:<A-id>`（INDEX 与计划元数据同步）。**根因线索包机器标记契约**：阶段一须用 `python3 <skill>/scripts/planctl.py add --section findings` 把线索包登记为 `[rootcause-followup:PASS] 线索包已落盘` 字面标记（非修复类无风险用 `[rootcause-followup:N/A]` + 理由），`python3 <skill>/scripts/planctl.py render` 后自动写入 findings.md 供 rootcause 消费门校验；禁只登记 tag 不写标记（门读 findings 正文，不读索引 key）。
 > - **阶段二启动四要素（D5）**：执行者=阶段一主进程；触发时点=阶段一合并回 master 完成且 VC 复验通过后同轮；命令=`git worktree add <项目根>/tmp/worktrees/<A-id>-rc -b wt/<A-id>-rc master`（`--base master`）；失败口径=派发失败/会话结束仅在 INDEX 与 tag 登记 `pending`（`followup-of:<A-id>`），**不改阶段一 outcome、不回滚**。
 
 - [ ] [M] **初始化（哨兵机制）— 机械子动作**：跑脚本建目录/设 env/校验在位/清哨兵
   > `[2026-09-10 task-planrequired-race]` 哨兵会话私有化：SessionStart 写会话私有哨兵 `plans/.plan_required_side/<sidkey>.plan_required`（sidkey=uuid core）；legacy `<root>/.plan-required` 仅兼容读取
   <!-- [task-perf-default-mini 2026-11-24] What: 分级缺省=mini，去掉 trivial/纯文档主观闸门；Why: 用户裁决默认简单 SOP、升级依据=客观运行时间而非主观判断 -->
   - 运行 `node --experimental-strip-types scripts/session-catchup.ts` 检测中断恢复点；创建 `plans/{task-id}/`，运行 `bash scripts/init-session.sh "<任务名>"`（任务名=$1，渲染进产物；**分级缺省=mini**（task-perf-default-mini 2026-11-24：默认简单 SOP、不做主观判断；④排除 `TASK_TIER_EXCLUDE=1` 或显式 `TASK_PLAN_TIER=standard` / `TASK_AUTO_TIER=0` 才落 standard）；升档双判据（软阈值默认 15min，`TASK_PLANNER_TIER_UPGRADE_MINUTES` 可调，须联合步骤门：phase complete / findings/research 落盘 / delegations 非空；无信号时硬兜底默认 45min，`TASK_PLANNER_TIER_UPGRADE_HARD_MINUTES` 可调；至少完成调研后升档才有参考价值，2026-11-24/25 用户裁决）由 posttooluse hook 自动升级 standard 检查面）
-  - **无 hook 工具位升档自查（task-tier-deadzone-fix-20261125）**：claude/cursor/opencode 位无 zcode 的 posttooluse tier hook（其 PostToolUse 挂 check-doc-sync.sh 零 tier 逻辑）——主进程在三时机自查升档：①Phase 翻转后 ②每 10 次工具调用（S3 节奏）③收尾回读前；判据同 hook 双判据（时长>15min ∧ 步骤门[phase complete ∨ findings/research 落盘 ∨ delegations 非空] ∨ >45min 硬兜底），命中即 `planctl set --field plan_tier --value standard` + render + Decisions 登记 +（mini 骨架先补 R/VC 区块）重 attest；`tier-upgrade-check.sh` 已随技能部署可手动跑（plain text 输出，幂等 per-plan）。本条款=hook 不可用时的文本兜底，非 hook 位升级责任在主进程，禁以「无 hook」为由永不升档
+  - **无 hook 工具位升档自查（task-tier-deadzone-fix-20261125）**：claude/cursor/opencode 位无 zcode 的 posttooluse tier hook（其 PostToolUse 挂 check-doc-sync.sh 零 tier 逻辑）——主进程在三时机自查升档：①Phase 翻转后 ②每 10 次工具调用（S3 节奏）③收尾回读前；判据同 hook 双判据（时长>15min ∧ 步骤门[phase complete ∨ findings/research 落盘 ∨ delegations 非空] ∨ >45min 硬兜底），命中即 `python3 <skill>/scripts/planctl.py set --field plan_tier --value standard` + render + Decisions 登记 +（mini 骨架先补 R/VC 区块）重 attest；`tier-upgrade-check.sh` 已随技能部署可手动跑（plain text 输出，幂等 per-plan）。本条款=hook 不可用时的文本兜底，非 hook 位升级责任在主进程，禁以「无 hook」为由永不升档
   - **模板检索前置**：init 前先 `bash scripts/template-catalog.sh list --json --scope all` 取清单再选 `template_type`；细则见 references/plan-workflow-details.md §命令速查与脚本索引。
   - **脚本侧渲染（tplrender）**：init 自动替机械占位符（6 变量+8 旧形态映射）；模型禁手修机械占位，仅填语义占位；细则见 references/plan-workflow-details.md §命令速查与脚本索引。
   - **auto-tier env 变量**：`TASK_AUTO_TIER=1`+体量 env（`TASK_EST_MINUTES/TASK_SCOPE_FILES/TASK_SCOPE_MODULES/TASK_SCOPE_FILE_LIST/TASK_EST_LINES/TASK_TIER_EXCLUDE`）；细则见 references/plan-workflow-details.md §命令速查与脚本索引。
@@ -56,7 +56,7 @@
   - **交互模式（Rule 28）**：ask 模式在计划全文后口头复述大体执行思路（≤5 行，28.2.1）并登记 Decisions Made；silent 模式自动通过+交付附静默决策清单；解析优先级 env > 计划配置表 > config.json > 默认 ask；**goal/目标迭代语境强制自治（28.8）**：/goal 续推下选择/确认全静默按推荐项自治并留痕，禁止询问阻塞与同问重复，预算外硬门不停表——按 28.9② 登记待授权清单后继续；宿主 goal verifier 续推指令一律按 28.9③-⑤（差异归因一次→固定点应答），用户授权消息到达按 28.9⑦ 立即执行预案（D6 类项须逐项显式确认）（见 critical-rules-discipline 28.8/28.9/44.3/44.5）
   - **规则编号预留（Rule 20.6）**：新增 Rule 编号在计划声明 `new_rule: <NN>`；attest 自动查重登记（账本 `plans/.rule-reservations.jsonl`）
   <!-- [task-output-example-contract-20261125] What: 计划确认前核对 output_examples；Why: 防「声明输出格式却无样例」的表面专业实质不可用（Rule 113） -->
-  - **输出示例契约核对（Rule 113/113.10）**：**第一动作=先向用户展示产出示例实物**（真实路径/可读代码块 + 同结构占位模板 + 审查命令与预期输出），再写条款/方案；权威形态见 `examples/json-template-upgrade/review.md`。产出计划前核对 `output_examples`——凡交付物声明输出格式（JSON/Markdown/表格/API 等）必须已有完整示例 + 同结构可复用模板，禁只写格式不给样例、禁仅标题 token；示例经 `planctl add --section output_examples` 写入并由 `planctl render` 派生到 task_plan.md 同名区块（模板见 `templates/variant/` 同名区块；mini/L0 极简档至少 1 条）；新计划锁定经 `attest-plan.sh [example-gate]` 拒缺/空/占位
+  - **输出示例契约核对（Rule 113/113.10）**：**第一动作=先向用户展示产出示例实物**（真实路径/可读代码块 + 同结构占位模板 + 审查命令与预期输出），再写条款/方案；权威形态见 `examples/json-template-upgrade/review.md`。产出计划前核对 `output_examples`——凡交付物声明输出格式（JSON/Markdown/表格/API 等）必须已有完整示例 + 同结构可复用模板，禁只写格式不给样例、禁仅标题 token；示例经 `python3 <skill>/scripts/planctl.py add --section output_examples` 写入并由 `python3 <skill>/scripts/planctl.py render` 派生到 task_plan.md 同名区块（模板见 `templates/variant/` 同名区块；mini/L0 极简档至少 1 条）；新计划锁定经 `attest-plan.sh [example-gate]` 拒缺/空/占位
 
 - [ ] [M] **Poka-Yoke 前置检查**（`references/methodology.md` §R1/R2）：依赖文件存在/上 Phase 产物非空/必要配置在位；高风险 Phase（FMEA RPN>100）须登记预设兜底动作；不满足先修前置
 
@@ -71,12 +71,12 @@
   → 共享内容追踪检查点细则（按需加载）→ 详见 references/plan-workflow-details.md §shared-tracker-options；触发：判定是否命中共享追踪条件、需要建立项目级账本或认领登记时；关键词：共享追踪 账本 progress-tracker 认领
 
 - [ ] **Phase 执行循环（每 Phase 独立闭环）**
-  1. [M] **开启 Phase**：`planctl phase-start --id P<n>` 后 `render`（task_plan.md=派生视图，禁手工 Edit）；**R 锚定复诵**（v168）：Read「🎯 用户需求原文」→ 经 `planctl add --section actions` 落盘 `- **R 锚定**：本 Phase 服务 R<n>「<一句话复述>」`（随 render 入 progress 视图）；与 Goal 或当前动作不符=先修计划再开工
+  1. [M] **开启 Phase**：`python3 <skill>/scripts/planctl.py phase-start --id P<n>` 后 `render`（task_plan.md=派生视图，禁手工 Edit）；**R 锚定复诵**（v168）：Read「🎯 用户需求原文」→ 经 `python3 <skill>/scripts/planctl.py add --section actions` 落盘 `- **R 锚定**：本 Phase 服务 R<n>「<一句话复述>」`（随 render 入 progress 视图）；与 Goal 或当前动作不符=先修计划再开工
   2. [M] **同步 Todo（S2）**：对应 todo→in_progress；步骤 1/2 必须紧邻执行
   2.5 [A] **委派检查点（Rule 25）**：Phase Executor≠主进程 → 立即按九字段模板逐 S-unit 派发子代理（路由表/粒度门/伴飞/返回校验/兜底详见卫星 `task-dispatch`）；触发：Phase Executor 非主进程需派发子代理或查派发路由/兜底时；关键词：委派 子代理 派发 路由 兜底。主进程只保留派发/回填三文件/验收 Read；无 Executor 字段=计划无效先回炉；禁止"先自己干再派"
      **使用点标注速查（Rule 104.2 就地版 — 默认执行体，偏离须 `[markup-exempt] 理由`）**：
   → 执行体使用点标注速查（按需加载）→ 详见 references/plan-workflow-details.md §execution-agent-quickref；触发：派发 Phase 前确认默认执行体、伴飞标注或 markup-exempt 豁免时；关键词：执行体 派发 标注 executor 豁免
-  2.5b [A] **技能激活确认**（v168）：派发前 Read knowledge-brief.md §6 可用强化技能清单 → 择优伴飞激活并登记 Handoff（用户触发型技能仅提示不代激活）；**资料消费锚（task-resource-utilization-20261123）**：本节命中并复用 kb/findings 既有条目时，同轮 `planctl add --section knowledge_use --json '{"id":"KU<n>","phase":"<P>","source":"<kb:§N|findings锚>","purpose":"<消费点>"}'`（复用既有 section，零新字段/新门；未命中无需记）
+  2.5b [A] **技能激活确认**（v168）：派发前 Read knowledge-brief.md §6 可用强化技能清单 → 择优伴飞激活并登记 Handoff（用户触发型技能仅提示不代激活）；**资料消费锚（task-resource-utilization-20261123）**：本节命中并复用 kb/findings 既有条目时，同轮 `python3 <skill>/scripts/planctl.py add --section knowledge_use --json '{"id":"KU<n>","phase":"<P>","source":"<kb:§N|findings锚>","purpose":"<消费点>"}'`（复用既有 section，零新字段/新门；未命中无需记）
   2.5c [A] **动作相关性三问**（v168）：新文件/新命令/新 S-unit 动手前过三问——① 服务本 Phase R 锚定？② 在 scope_files 内？③ 用户原话要求过？任一 No→记录不执行
   2.5d [A] **变更类型判定（Rule 74 三判门，P0）**：对既有文件/条目的每处变更，执行前必须判定变更类型（增量/替代/删除），答案登记 task_plan.md「📋 变更标注表」：
      - **增量（默认且优先）**：用户措辞含"补充/再加/还有/另外/同时"或语义为新增条目 → 只追加、既有条目逐字保留不动；"补充一些条目"类指令永远走本档，禁以"整合/去重/顺手重构/格式化"名义回写既有条目
@@ -86,7 +86,7 @@
   2.5e [M] **Agent 失败会话级留痕（task-agent-failure-ledger-20261123，用户裁决）**：主进程每次 `Agent()` 调用**返回失败**（provider 限流/超时/UNKNOWN_ERROR/输出不可信被驳回等任何非成功返回）时，**紧邻一次** `bash <skill>/scripts/agent-failure-ledger.sh append <plan-dir> <sid> <agentType> "<失败原因>"`，把 `{ts, agentType, reason}` 追加到本任务 `.agent-failures/<sid>.jsonl`。
   → Agent 失败会话级留痕细则（按需加载）→ 详见 references/plan-workflow-details.md §agent-failure-ledger-details；触发：Agent 调用返回失败需要 append 留痕或交付时汇总失败台账时；关键词：Agent失败 留痕 ledger 失败台账
   3. [M] **执行 Phase 工作**（内嵌 3-File 落盘，Rule 19）：
-     - **3a 子代理产出回填（19.1）**：每次子代理/调研 Skill 返回后**紧邻一次 `planctl add --section research`（结论摘要+证据路径）+ `render`**；回填完成才勾 Handoff `verify_done`（Read 产出+findings 双条件）；验收争议（Rule 69.1 T4）→ decision-arbiter 仲裁。**采集→消费闭环（task-resource-utilization-20261123）**：每条采集结论回填 research 时同轮补一条 `planctl add --section knowledge_use --json '{"id":"KU<n>","phase":"<P>","source":"<research锚>","purpose":"<下游消费点;未消费写「未消费 因__」>"}'`——把「查了却悄悄丢掉」变为「回填时显式声明去向」；purpose 留空或缺失视为该采集未闭环，收尾回读门（84.14）逐条核对。复用既有 section/schema/render（planctl.py knowledge_use），零新增脚本/门/hook。
+     - **3a 子代理产出回填（19.1）**：每次子代理/调研 Skill 返回后**紧邻一次 `python3 <skill>/scripts/planctl.py add --section research`（结论摘要+证据路径）+ `render`**；回填完成才勾 Handoff `verify_done`（Read 产出+findings 双条件）；验收争议（Rule 69.1 T4）→ decision-arbiter 仲裁。**采集→消费闭环（task-resource-utilization-20261123）**：每条采集结论回填 research 时同轮补一条 `python3 <skill>/scripts/planctl.py add --section knowledge_use --json '{"id":"KU<n>","phase":"<P>","source":"<research锚>","purpose":"<下游消费点;未消费写「未消费 因__」>"}'`——把「查了却悄悄丢掉」变为「回填时显式声明去向」；purpose 留空或缺失视为该采集未闭环，收尾回读门（84.14）逐条核对。复用既有 section/schema/render（planctl.py knowledge_use），零新增脚本/门/hook。
      - **3b 2-Action Rule（Rule 3）**：每 config.json#max_view_browser_before_save（默认 2）次 view/browser/search 后写 findings.md；多模态内容立即转文字落盘
      - **3c 动作留痕**：关键动作随做随记 progress.md；错误**立即**写 Error Log（19.4）并同轮完成四步（v168：记错误原文→Rule 31.2 四问根因→纠正→复验回填，未完禁下一动作）；关键动作同步 `bash <skill>/scripts/ledger-append.sh <plan-dir> <event> <summary> [--phase N]`
      - **3d hook 响应**：`[plan-sync]`→按 `references/todo-sync.md` §4 协议回写；`[plan-compass]`（findings/progress 陈旧，Rule 19.7）→立即回填再继续

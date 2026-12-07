@@ -1,5 +1,5 @@
 # Verification Contract & Phase Gates
-<!-- 渲染契约(task-tplrender-20261024)：{{VAR}} 由 init-session.sh render_template() 渲染；planctl 派生口径(task-planctl-exec-surface-20261122)：本骨架仅供 init，VC 与 Phase Gates 经 planctl add --section vcs / vc-pass|vc-fail 写入后 render 派生——直接填写会在首次 render 被覆盖；领域段(task-json-template-20261125)：JSON 模板为源；plan-state.json 的 template_doc/template_checks 为权威，task_plan.md 为 render 派生视图；template_body 仅旧计划兼容（deprecated）-->
+<!-- 渲染契约(task-tplrender-20261024)：{{VAR}} 由 init-session.sh render_template() 渲染；planctl 派生口径(task-planctl-exec-surface-20261122)：本骨架仅供 init，VC 与 Phase Gates 经 python3 <skill>/scripts/planctl.py add --section vcs / vc-pass|vc-fail 写入后 render 派生——直接填写会在首次 render 被覆盖；领域段(task-json-template-20261125)：JSON 模板为源；plan-state.json 的 template_doc/template_checks 为权威，task_plan.md 为 render 派生视图；template_body 仅旧计划兼容（deprecated）-->
 
 ## Goal (1 sentence)
 
@@ -33,7 +33,7 @@
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构（JSON/Markdown 表格/YAML/文件树/API payload 等），须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例 + 同结构可复用模板 + `vc_refs` 指向本 VC）；验收时产出形态与示例不一致 = VC 未通过，禁仅凭命令退出码放行。
 
 ## 域适配说明：基线-产物逐条核验表（Rule 84.15）
-<!-- 说明性区块（2026-11-26 task-spec-consumption-chain S14）：表体由 `planctl render` 从 `plan-state.json#spec_baseline` 自动生成（仅存在 SPEC-* 行时生成同名区块），模板侧只写列定义与填写规则，禁预置同名表体，避免 render 覆盖/双表冲突 -->
+<!-- 说明性区块（2026-11-26 task-spec-consumption-chain S14）：表体由 `python3 <skill>/scripts/planctl.py render` 从 `plan-state.json#spec_baseline` 自动生成（仅存在 SPEC-* 行时生成同名区块），模板侧只写列定义与填写规则，禁预置同名表体，避免 render 覆盖/双表冲突 -->
 - 列定义：`spec_id` | `双向判定式`（区间上下界齐全，禁单边） | `校验命令`（可执行纯命令） | `观测`（命令实测输出） | `证据锚(path:line 或回执)` | `结论`（PASS/FAIL）。
 - 填写规则 note：存在 SPEC 行时逐条必填（缺行=终验 FAIL），观测/结论未取到显式写「待终验」；无基线任务经 spec-scan 确认后填 `none`，禁静默留空；终验 `check-spec-baseline.sh <plan-dir> --final`（判定器）经 check-complete.sh SPEC-GATE 消费 未逐条验真不得判 COMPLETE（Rule 51.15/84.15）。
 

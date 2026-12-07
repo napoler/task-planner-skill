@@ -12,6 +12,6 @@
 
 ### 使用说明
 
-1. `planctl init --template-json .../decision-point.template.json` 建计划。
-2. 用 `planctl set --section template_checks --id DP-01 --field checked --value true` 记录进度。
-3. `planctl render` 后在 task_plan.md 查看勾选态。
+1. `python3 <skill>/scripts/planctl.py init --template-json .../decision-point.template.json` 建计划。
+2. 用 `python3 <skill>/scripts/planctl.py set --section template_checks --id DP-01 --field checked --value true` 记录进度。
+3. `python3 <skill>/scripts/planctl.py render` 后在 task_plan.md 查看勾选态。

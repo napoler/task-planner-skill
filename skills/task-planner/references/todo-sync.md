@@ -26,10 +26,10 @@
 | # | 时机 | 动作 |
 |---|------|------|
 | S1 | 计划创建后（init-session.sh 完成、哨兵清除前） | 运行 `sync-todos.sh --json` → 按映射规则建立全部 Phase 的 todo（一条 in_progress + 其余 pending） |
-| S2 | Phase 状态每次变更后（in_progress / complete） | `planctl phase-start/phase-done --id P<n>` + `render`（状态行经派生视图刷新）+ 同步该条 todo 状态，**必须紧邻执行，禁止只做其一** |
+| S2 | Phase 状态每次变更后（in_progress / complete） | `python3 <skill>/scripts/planctl.py phase-start/phase-done --id P<n>` + `render`（状态行经派生视图刷新）+ 同步该条 todo 状态，**必须紧邻执行，禁止只做其一** |
 | S3 | 每 `todo_sync_interval_calls`（默认 10）次工具调用 | 收到 `[plan-sync]` hook 提醒 → 执行第 4 节响应协议 |
 | S4 | 会话结束前（交付 COMPLETE/PARTIAL/BLOCKED 之前） | 终态同步：全部 todo 终结 + `sync-todos.sh --index` 刷新 INDEX.md + 计划文档终态一致（**前置=Rule 84.14 收尾回读梳理迭代已完成+B17/B18 收尾对齐与清理已完成**——收敛出口（连续一轮零新发现）通过后才可终结 Todo 进入终态同步） |
-| S5 | 用户新指令影响计划后（扩展 B / 矛盾 C） | 先 `planctl update/set`（Phase/VC/执行范围，注明来源指令与时间）+ `render`→ 紧邻完成 Todo 重映射（增/改/删对应条目）→ 复述变更后再执行；**禁止口头接受新指令而不落盘**（判定规则见 SKILL.md § 用户新指令处理） |
+| S5 | 用户新指令影响计划后（扩展 B / 矛盾 C） | 先 `python3 <skill>/scripts/planctl.py update/set`（Phase/VC/执行范围，注明来源指令与时间）+ `render`→ 紧邻完成 Todo 重映射（增/改/删对应条目）→ 复述变更后再执行；**禁止口头接受新指令而不落盘**（判定规则见 SKILL.md § 用户新指令处理） |
 
 **S1 两组结构（任务组+基线组，Rule 106.5——task-docmod-recheck-20261112 落地）**
 1. S1 建立两组原生 todo：**任务组**（Phase 映射，既有规则）+**基线组**（固定十八项 B1-B18（B1-B5 逐字保留 + B6 引擎检测/B7 对齐/B8 worktree 核验 + B9 基线快照/B10 检查点/B11 差异处置 + B12 SP/OS 技能到达与产物承接收据检查/B13 Spec 路由命中核查（需求特征终判） + B14 根因/风险线索包已落盘 + 后续任务已登记 + B15 周期性偏移回顾 + B16 合并回主分支+合并后回归核验 + B17 口径对齐 + B18 垃圾清理），B6-B8 不动，措辞以 Rule 106.5 为准）；两组必须同为原生条目（TodoWrite/Task 系统条目，禁止只存计划文档）。B17/B18 为收尾最后两步：执行时机在 outcome 判定前、B16 合并回之前（清理改动须先落盘提交才能合并）。**B17 口径对齐**：交付前拉平本任务触及的过期计数与冲突条款；判据=冲突锚 grep 无本任务新增命中；证据落 progress `[align-final]` 行。**B18 垃圾清理**：**范围仅限会被 Agent 读取进上下文的 Skill 说明文件（SKILL.md/references/templates 等 Markdown）**——删除本任务新增的无价值历史旁注，保留描述字段语义/消费方/脚本锚点的高价值契约注；含守卫盲区事实的判例注归档 forensics 不直删；**代码文件（.py/.sh/.ts 等）里的注释属保护对象、禁止清理**（不进 Agent 上下文、便于后期理解）；证据落 progress `[cleanup-final]` 行。
@@ -52,7 +52,7 @@
       - 判据：`<plan-dir>/route-receipts.jsonl` 末行含 `route` 字段即终判留痕；命中路由却无该留痕 → Phase 禁 complete。init 期的 tier 粗筛收据由 `check-spec-route.sh --tier <tier>` 产出，与 B13 终判分级互补、不互相顶替。
 11. B14 完成判据与可复制命令（2026-11-24 task-two-stage-fix-20261124；证据由 `sync-todos.sh --json` 的 `evidence`/`command` 字段带出，非 todo 勾选）：
     - B14 两段式根因/风险线索包登记：`bash <skill>/scripts/check-evidence-anchor.sh <plan-dir> --source=rootcause-followup`
-      - 机器标记：修复类请求须用 `planctl add --section findings` 写 `[rootcause-followup:PASS] 线索包已落盘` 字面标记（非修复类无风险用 `[rootcause-followup:N/A]` + 理由），render 后自动进 findings.md 供消费门校验；禁只登记 tag 不写标记。
+      - 机器标记：修复类请求须用 `python3 <skill>/scripts/planctl.py add --section findings` 写 `[rootcause-followup:PASS] 线索包已落盘` 字面标记（非修复类无风险用 `[rootcause-followup:N/A]` + 理由），render 后自动进 findings.md 供消费门校验；禁只登记 tag 不写标记。
       - 判据：需线索包落盘（含根因/风险/证据路径）且后续任务已登记（计划/INDEX/todo 有可追踪项）；非修复类=N/A，必须在 findings 写一行证据说明为何 N/A。B14 与 B12/B13 语义零重叠，禁止以技能到达/路由收据顶替线索包证据。
 12. B16 完成判据与可复制命令（2026-11-24 task-session-regression-20261124 续；证据由 `sync-todos.sh --json` 的 `evidence`/`command` 字段带出，非 todo 勾选）：合并回 master 用 `git merge --no-ff` + `git worktree remove <path>` + `git branch -d wt/<task-id>`（见 `worktree-isolation.md`）；合并后回归跑 `bash <skill>/scripts/run-selftests.sh --fresh` 不增 FAIL + `bash <skill>/lib/verify.sh` 0 fail；完成判据=plan-state.json `.isolation.merge_back` 含 `merged(`。
 
@@ -61,7 +61,7 @@
 PostToolUse hook（`zcode-posttooluse.sh`）在检测到**计划文档超龄**（> `plan_update_interval_minutes`，默认 15 分钟）或**工具调用达到阈值**（`todo_sync_interval_calls`，默认 10）时，注入 `[plan-sync]` 提醒。**陈旧提醒触发后进入冷却**（`stale_remind_cooldown_calls`，默认 10 次调用内不再重复催）；已完结计划（outcome 为 COMPLETE/BLOCKED）不再提醒。收到提醒后必须立即执行三步：
 
 ```
-1. planctl phase-done + add --section errors + render → 回写进度（Phase 状态 / Errors 经派生视图刷新）
+1. python3 <skill>/scripts/planctl.py phase-done + add --section errors + render → 回写进度（Phase 状态 / Errors 经派生视图刷新）
 2. TodoWrite / TaskUpdate   → 同步原生 Todo 状态
 3. bash scripts/sync-todos.sh --index   → 刷新 INDEX.md（校验解析一致）
 ```

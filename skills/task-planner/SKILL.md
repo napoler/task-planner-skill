@@ -12,10 +12,10 @@ model: opus
 
 **[P0]** 禁跨项目写入→违安全底线→只动当前项目，跨项目先获授权；禁虚构→无执行/产出/验证三证据不称完成；禁未 Read 就改→盲写覆写风险→先 Read 再 Edit+diff 展示；禁补全缺失→掩盖真实缺口→STOP 报告；技能文件修改需逐项授权。
 
-<!-- SPEC-INLINE:BEGIN v=3 sha=5b7f36 generated=spec-contract.py -->
+<!-- SPEC-INLINE:BEGIN v=3 sha=29b843 generated=spec-contract.py -->
 ### 加载期格式契约（P0 — 与机器门同源；格式=CLI 产出，模型零手写）
-- **禁令**：四文件格式全由 planctl render 产出，**禁手写** md；值违规在 planctl add/set 入口即拒收（报错内嵌正例），按示例修值重发，禁手改派生视图。
-- **供值速查（data 型，值级；planctl add/set 入口 entry_check 校验）**：
+- **禁令**：四文件格式全由 python3 scripts/planctl.py render 产出，**禁手写** md；值违规在同入口 add/set 即拒收（报错内嵌正例），按示例修值重发，禁手改派生视图。
+- **供值速查（data 型值级；同入口 entry_check 校验）**：
   - s_units.id 须形如 S1（S 后紧跟纯数字）
   - s_units.executor 非空且不能写 -（禁 - 或空），例 code-assistant(haiku-1)
   - s_units.granularity 须为 Nf/Nl/Nmin 三值且 ≤2f/≤100l/≤15min，例 1f/60l/10min
@@ -26,7 +26,7 @@ model: opus
   - `subagent-return-block`（子代理回执块）：正例 `字段 status/acceptance/files/evidence/checkpoint/findings_written/blockers/confidence（如 status: done）`；反例 `缺 status 行（8 字段不全）`
   - `sync-cleanup-action`（sync-cleanup changes 处置登记）：正例 `resolved: 已删除旧符号引用并通过 grep 复核`；反例 `unresolved:...（仅子串含 resolved: 但非段首标记，不算处置）`
   - `evidence-head-format`（evidence/*.out 机器落盘痕迹头）：正例 `# VC-1 / # 2026-12-05T10:00:00Z / <command output>`；反例 `头部缺 VC-N（无法绑定到具体 VC）`
-- **render 型契约**（s-unit-table-header、goal-table-block-header、rescue-chain-handoff、template-lineage-version、verdict-outcome-line、rvc-mapping-lines）：格式由 render/门保证，不陈列行级正反例；完整契约见 `${TASK_PLANNER_ROOT}/references/format-contracts-full.md`。
+- **render 型契约**（s-unit-table-header、goal-table-block-header、rescue-chain-handoff、template-lineage-version、verdict-outcome-line、rvc-mapping-lines）：格式由 render/门保证，不陈列行级正反例；完整契约见 `references/format-contracts-full.md`。
 <!-- SPEC-INLINE:END -->
 **完成总结（S58）**：交付前输出四字段中文总结——已完成事项 / 产出文件清单 / 遗留问题 / 下一步建议（≥2 条）；字段名逐字使用，禁用「应该没问题/已成功」等模糊语。
 
@@ -49,7 +49,7 @@ model: opus
 ## 定位：planctl.py 驱动的四文件罗盘（P0）
 > **核心定位**：本技能 = 四文件罗盘的唯一管理域；唯一执行引擎与唯一写入口 = `scripts/planctl.py`（状态/语义变更必须经 `planctl.py <subcommand>` + `render`；`plan-state.json` = 唯一权威源；四视图禁手工 Edit/Write（render 覆盖）；knowledge-brief.md 为链外专档）。四文件 = 主代理↔子代理唯一协议介质。定位演进 → §positioning-details；触发：确认写入口时
 > **非核心域分层**：派发→task-dispatch；纪律→task-discipline；媒体→media-planner；禁回潮禁镜像。
-**分流铁律**：状态→`planctl set/add`；调研→findings；动作/测试→actions/errors；知识→knowledge-brief.md；写入本体=planctl 子命令；外部内容只进 findings.md；结论禁只留会话记忆。**范围边界**：`scope-set` 显式声明范围，越界写入须被拦截；`scope-extend` 须批准+登记。
+**分流铁律**：状态→`python3 <skill>/scripts/planctl.py set/add`；调研→findings；动作/测试→actions/errors；知识→knowledge-brief.md；写入本体=planctl 子命令；外部内容只进 findings.md；结论禁只留会话记忆。**范围边界**：`scope-set` 显式声明范围，越界写入须被拦截；`scope-extend` 须批准+登记。
 - **执行期数据操作默认（JSON+Python）**：结构化数据→JSON 承载+Python 脚本；Markdown 仅叙事；禁 `python3 -c`/heredoc 手拼 JSON。（触发：结构化数据操作/批量 JSON/检查脚本/高频包选型时读 `references/plan-workflow-details.md` §python-json-exec）
 
 ## 工作流（计划制作与终验细则 → 详见 `references/plan-workflow-details.md`；触发：执行计划/Phase/终验任一环节时）
