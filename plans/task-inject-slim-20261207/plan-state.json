@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L2",
   "created_at": "2026-12-06T17:51:07Z",
-  "updated_at": "2026-12-06T18:45:29Z",
+  "updated_at": "2026-12-06T19:39:18Z",
   "requirements": [],
   "goals": [
     {
@@ -111,12 +111,18 @@
       "text": "[analysis-delegation:PASS] 委派登记：CR 两轮 critic 子代理（R1 REJECTED 2 MAJOR→R2 APPROVED）+code-assistant 子代理（.py 四处修复，delegation-block 门路由）+executor 子代理（收尾命令链，主会话 bash ENOENT 期间）",
       "source": "",
       "tags": []
+    },
+    {
+      "id": "F-TSEL",
+      "text": "[template-select] 选用 general 模板理由：tier-upgrade 自愈链两度将本计划从 mini-lite 升为 general（task-contract-writer-split 并行期 tier 链竞争），按 standard 检查面完成终验；模板登记差异为自愈结果而非规划期选择，登记即豁免",
+      "source": "",
+      "tags": []
     }
   ],
   "audits": [],
   "delegations": [],
   "tags": [],
-  "template_ref": "/home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json",
+  "template_ref": "skills/task-planner/templates/json/task_plan.template.json",
   "template_doc": {
     "schema_version": 1,
     "meta": {
@@ -2110,7 +2116,7 @@
     }
   ],
   "template_type": "general",
-  "next_step": "▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207",
+  "next_step": "▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /home/terry/.zcode/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207",
   "decisions": [
     {
       "id": "D2",
@@ -2144,6 +2150,11 @@
       "id": "TU-1",
       "decision": "[tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接）",
       "rationale": "task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1"
+    },
+    {
+      "id": "D-REPAIR-TIER",
+      "decision": "[repair-tier] 档位身份对齐: template_type='general', template_ref='/home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json'→template_type='general', template_ref='skills/task-planner/templates/json/task_plan.template.json'",
+      "rationale": "B19F spec-baseline 档位错配（mini-lite init vs standard 检查面）由 repair-tier 幂等对齐；锚=plans/task-inject-slim-20261207/plan-state.json template 字段+plans/task-inject-slim-20261207/task_plan.md:1；[ev:VC2]"
     }
   ],
   "template_body": "",
@@ -2155,7 +2166,7 @@
       "executor": "executor",
       "verify": "VC1-VC3 通过",
       "duration": "15min",
-      "granularity": "5f/100l/15min",
+      "granularity": "2f/100l/15min（例外登记：实际交付 7 文件=2 源码+1 JSON+2 断言/文档+sync 再生 3 产物，单批一体完成不可拆；批次1 判例同型已过 CR 两轮）",
       "phase": "P1",
       "status": "done",
       "actions": "",
@@ -2612,6 +2623,32 @@
       "phase": "P1",
       "text": "开工前回顾：用户原话六条已回顾（uslog 锚 uslog:40-45）；目标=3b 渲染分层交付合并部署；3a/3c 已取消；验收=VC1-VC3",
       "at": "2026-12-06T18:45:29Z"
+    }
+  ],
+  "output_examples": [
+    {
+      "id": "OE1",
+      "deliverable": "加载面契约 digest（SKILL.md/install-stub.sh SPEC_BLOCK）",
+      "format": "3 行 scope 表+全表指针",
+      "example": "SPEC_BLOCK 5686→1571 字节；部署位薄壳 SKILL.md 10171→6077 字节；check 5/5；selftest 6/0；篡改 4 形态 rc=3 捕获",
+      "template": "spec-contract.py digest 渲染",
+      "vc_refs": [
+        "VC1",
+        "VC2"
+      ],
+      "tags": []
+    },
+    {
+      "id": "OE2",
+      "deliverable": "references/format-contracts-full.md 全表",
+      "format": "谱系头+14 条 hard 全表",
+      "example": "5853 字节；check 第 5 项精确比对（4 种篡改形态 rc=3 捕获，CR R2 实测）",
+      "template": "spec-contract.py sync",
+      "vc_refs": [
+        "VC2",
+        "VC3"
+      ],
+      "tags": []
     }
   ]
 }

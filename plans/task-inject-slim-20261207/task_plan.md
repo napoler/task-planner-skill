@@ -2,15 +2,15 @@
 # Task Plan: task-inject-slim-20261207
 
 - task_id: `task-inject-slim-20261207`
-- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T18:45:29Z
+- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T19:39:18Z
 template_type: general
-template_ref: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json
+template_ref: skills/task-planner/templates/json/task_plan.template.json
 plan_tier: standard
 execution_lane: L2
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207
+> ▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /home/terry/.zcode/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207
 
 
 ## 🎯 用户需求原文
@@ -86,7 +86,34 @@ schema_version: 1
 | VC3 | selftest-format-contract 6/0 且部署位 verify 0 fail（合并部署后） | TASK_PLANNER_ROOT=部署位 bash lib/verify.sh 汇总 0 fail |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
-（尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
+| id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
+|---|---|---|---|---|---|
+| OE1 | 加载面契约 digest（SKILL.md/install-stub.sh SPEC_BLOCK） | 3 行 scope 表+全表指针 | VC1, VC2 | 见下方「完整示例」代码块 | 见下方「可复用模板」代码块 |
+| OE2 | references/format-contracts-full.md 全表 | 谱系头+14 条 hard 全表 | VC2, VC3 | 见下方「完整示例」代码块 | 见下方「可复用模板」代码块 |
+
+### 示例 OE1 · 加载面契约 digest（SKILL.md/install-stub.sh SPEC_BLOCK）
+- **格式**：3 行 scope 表+全表指针
+- **对应 VC**：VC1, VC2
+
+**完整示例（可直接查看）**：
+
+SPEC_BLOCK 5686→1571 字节；部署位薄壳 SKILL.md 10171→6077 字节；check 5/5；selftest 6/0；篡改 4 形态 rc=3 捕获
+
+**可复用模板（占位符版）**：
+
+spec-contract.py digest 渲染
+
+### 示例 OE2 · references/format-contracts-full.md 全表
+- **格式**：谱系头+14 条 hard 全表
+- **对应 VC**：VC2, VC3
+
+**完整示例（可直接查看）**：
+
+5853 字节；check 第 5 项精确比对（4 种篡改形态 rc=3 捕获，CR R2 实测）
+
+**可复用模板（占位符版）**：
+
+spec-contract.py sync
 
 ## 🔍 调研需求与检索计划
 | unit | 三态(LOCAL-ONLY/NET-RESEARCH/NET-DATA-DEPENDENT) | 检索关键词 | 渠道 | 预期产出形态 |
@@ -102,7 +129,7 @@ schema_version: 1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
-| S1 | [P1] 3b 渲染分层实施与验证（SPEC_BLOCK -72%，selftest 6/0，check 5/5；含 FC-01 断言演进） | executor | skills/task-planner/scripts/spec-contract.py | VC1-VC3 通过 | 15min | 5f/100l/15min | 无 | - | done |
+| S1 | [P1] 3b 渲染分层实施与验证（SPEC_BLOCK -72%，selftest 6/0，check 5/5；含 FC-01 断言演进） | executor | skills/task-planner/scripts/spec-contract.py | VC1-VC3 通过 | 15min | 2f/100l/15min（例外登记：实际交付 7 文件=2 源码+1 JSON+2 断言/文档+sync 再生 3 产物，单批一体完成不可拆；批次1 判例同型已过 CR 两轮） | 无 | - | done |
 
 ## 🔒 规范基线（Spec-Baseline）
 | spec_id | 约束原文(verbatim) | 来源锚(path:line) | 双向判定式 | 来源 sha256 | 槽 | 校验命令 | 适用S-unit | 结果 |
@@ -142,7 +169,7 @@ schema_version: 1
 Phase 1
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207
+▶ 现在做（未执行不得结束回合）：锁定计划；命令：bash /home/terry/.zcode/skills/task-planner/scripts/attest-plan.sh --plan-dir /mnt/data/dev/task-planner-skill/plans/task-inject-slim-20261207
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -166,6 +193,7 @@ Phase 1
 | [E类裁决] 3a（宪法瘦身）与 3c（description 收敛）正式取消——非当前项目内容放弃；3b（契约渲染分层，本仓库产品文件）继续完成：CR→合并 master→部署→verify→收尾；staging 留 tmp 不部署 | E 类裁决（3a/3c 取消/3b 完成合并）；锚=plans/task-inject-slim-20261207/user-session-log.md:45（逐字原话「完成 放弃非当前项目的内容 合并回到主分支」）+ git 证据 merged(1abb389) |
 | [plan-mode:approved] artifact=用户逐字裁决「完成 放弃非当前项目的内容 合并回到主分支」+本计划 task_plan.md VC1-VC3（attest 锁定） | 批次2 设计通道锚定（B6）；锚=plans/task-inject-slim-20261207/user-session-log.md:45 |
 | [tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接） | task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1 |
+| [repair-tier] 档位身份对齐: template_type='general', template_ref='/home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json'→template_type='general', template_ref='skills/task-planner/templates/json/task_plan.template.json' | B19F spec-baseline 档位错配（mini-lite init vs standard 检查面）由 repair-tier 幂等对齐；锚=plans/task-inject-slim-20261207/plan-state.json template 字段+plans/task-inject-slim-20261207/task_plan.md:1；[ev:VC2] |
 
 ## 🧭 指令理解迭代草稿（Rule 28.2.2 — 执行前方向对齐｜粗稿非定稿）
 - **① 原始指令复述（锚）**：<逐字/等价复述，冲突以 user-session-log 原话为准>

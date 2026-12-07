@@ -2,7 +2,7 @@
 # Findings: task-inject-slim-20261207
 
 - task_id: `task-inject-slim-20261207`
-- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T18:45:29Z
+- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T19:39:18Z
 
 ## Requirements
 - （本任务暂无需求记录）
@@ -19,6 +19,7 @@
 | F-AF2 | [align-final:PASS] 批次2 对齐核查：源码族(spec-contract.py/SKILL.md/install-stub.sh/references 全表/spec JSON/check-spec-contract.sh/selftest)合并 1abb3895 复验✓；规则族(Rule 128.2/128.3 五项+渲染分层)已同步✓；部署位(薄壳 6077B -40%、digest 三条+全表指针在位、verify 41/0)✓；引用族(render 无机械消费者、stale 4/4 清零 grep 证实)✓ |  |  |
 | F-CF2 | [cleanup-final:PASS] worktree tmp/worktrees/task-inject-slim-20261207 已由 smart-merge-back CLEANUP-DONE 移除，分支 wt/task-inject-slim-20261207 已删，isolation.merge_back=merged(1abb389)；主仓 worktree list 无本任务残留 |  |  |
 | F-AD2 | [analysis-delegation:PASS] 委派登记：CR 两轮 critic 子代理（R1 REJECTED 2 MAJOR→R2 APPROVED）+code-assistant 子代理（.py 四处修复，delegation-block 门路由）+executor 子代理（收尾命令链，主会话 bash ENOENT 期间） |  |  |
+| F-TSEL | [template-select] 选用 general 模板理由：tier-upgrade 自愈链两度将本计划从 mini-lite 升为 general（task-contract-writer-split 并行期 tier 链竞争），按 standard 检查面完成终验；模板登记差异为自愈结果而非规划期选择，登记即豁免 |  |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -36,6 +37,7 @@
 - [align-final:PASS] 批次2 对齐核查：源码族(spec-contract.py/SKILL.md/install-stub.sh/references 全表/spec JSON/check-spec-contract.sh/selftest)合并 1abb3895 复验✓；规则族(Rule 128.2/128.3 五项+渲染分层)已同步✓；部署位(薄壳 6077B -40%、digest 三条+全表指针在位、verify 41/0)✓；引用族(render 无机械消费者、stale 4/4 清零 grep 证实)✓
 - [cleanup-final:PASS] worktree tmp/worktrees/task-inject-slim-20261207 已由 smart-merge-back CLEANUP-DONE 移除，分支 wt/task-inject-slim-20261207 已删，isolation.merge_back=merged(1abb389)；主仓 worktree list 无本任务残留
 - [analysis-delegation:PASS] 委派登记：CR 两轮 critic 子代理（R1 REJECTED 2 MAJOR→R2 APPROVED）+code-assistant 子代理（.py 四处修复，delegation-block 门路由）+executor 子代理（收尾命令链，主会话 bash ENOENT 期间）
+- [template-select] 选用 general 模板理由：tier-upgrade 自愈链两度将本计划从 mini-lite 升为 general（task-contract-writer-split 并行期 tier 链竞争），按 standard 检查面完成终验；模板登记差异为自愈结果而非规划期选择，登记即豁免
 
 ## Technical Decisions
 | Decision | Rationale |
@@ -45,6 +47,7 @@
 | [E类裁决] 3a（宪法瘦身）与 3c（description 收敛）正式取消——非当前项目内容放弃；3b（契约渲染分层，本仓库产品文件）继续完成：CR→合并 master→部署→verify→收尾；staging 留 tmp 不部署 | E 类裁决（3a/3c 取消/3b 完成合并）；锚=plans/task-inject-slim-20261207/user-session-log.md:45（逐字原话「完成 放弃非当前项目的内容 合并回到主分支」）+ git 证据 merged(1abb389) |
 | [plan-mode:approved] artifact=用户逐字裁决「完成 放弃非当前项目的内容 合并回到主分支」+本计划 task_plan.md VC1-VC3（attest 锁定） | 批次2 设计通道锚定（B6）；锚=plans/task-inject-slim-20261207/user-session-log.md:45 |
 | [tier-upgrade] 半升级自愈：补登记 TU-1（上轮升级链中断续接） | task-tier-deadzone-fix-20261125/task-tpi-p0-fixes-20261202: state-first upgrade; anchor=/home/terry/.zcode/skills/task-planner/scripts/lib/tier-upgrade-lib.sh:1 |
+| [repair-tier] 档位身份对齐: template_type='general', template_ref='/home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json'→template_type='general', template_ref='skills/task-planner/templates/json/task_plan.template.json' | B19F spec-baseline 档位错配（mini-lite init vs standard 检查面）由 repair-tier 幂等对齐；锚=plans/task-inject-slim-20261207/plan-state.json template 字段+plans/task-inject-slim-20261207/task_plan.md:1；[ev:VC2] |
 
 ## Issues Encountered
 | Issue | Resolution |

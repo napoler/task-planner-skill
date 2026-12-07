@@ -2,7 +2,7 @@
 # Verification: task-inject-slim-20261207
 
 - task_id: `task-inject-slim-20261207`
-- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T18:45:29Z
+- 时间: created_at=2026-12-06T17:51:07Z / updated_at=2026-12-06T19:39:18Z
 
 ## Goal (1 sentence)
 - 契约渲染分层：加载面 digest 化交付合并部署；3a/3c 已取消（非项目内容）
@@ -17,7 +17,7 @@
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 
-**本计划已登记输出示例**：（无 —— 若无格式交付物请写 none-justified 理由）
+**本计划已登记输出示例**：OE1（加载面契约 digest（SKILL.md/install-stub.sh SPEC_BLOCK） / 3 行 scope 表+全表指针 → VC1, VC2）, OE2（references/format-contracts-full.md 全表 / 谱系头+14 条 hard 全表 → VC2, VC3）
 
 ## Phase Gates
 | Goal | Depends on | Done when | Checks | Status |
