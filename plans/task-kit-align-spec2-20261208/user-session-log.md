@@ -68,3 +68,9 @@
 
 ### #4 理解镜像 | 2026-12-08
 > 部署第 5 位以 smart-merge-back.sh 默认清单为准：~/.zcode、~/.claude、~/.config/opencode、~/.cursor、~/.continue；不写全局保护区 ~/.agents，不显式覆盖 TASK_PLANNER_DEPLOY_SLOTS。修正 #3 理解镜像中「5 宿主位」未列明第 5 位的歧义。
+
+## #5 | 2026-12-08 | 来源：用户裁决（AskUserQuestion 答复逐字）
+> 接受 4/5，第5位记 N/A（Recommended）
+
+### #5 理解镜像 | 2026-12-08
+> ~/.continue 工具未安装、槽位不存在，不创建目录；部署按已存在的 4 位收口，逐位 diff IDENTICAL；verify 的 3 项既有形态失败如实披露，不擅自改 canonical hooks 设计。

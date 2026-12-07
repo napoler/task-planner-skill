@@ -2,7 +2,7 @@
 # Task Plan: task-kit-align-spec2-20261208
 
 - task_id: `task-kit-align-spec2-20261208`
-- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T22:40:20Z
+- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T22:45:33Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 B6「设计通道实际激活（SP/OS/plan-mode）」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[plan-mode:approved] artifact=<已批准计划路径/锚>"}' --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/plans/task-kit-align-spec2-20261208
+> ▶ 现在做（未执行不得结束回合）：补齐 B6「设计通道实际激活（SP/OS/plan-mode）」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[plan-mode:approved] artifact=<已批准计划路径/锚>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-kit-align-spec2-20261208
 
 
 ## 🎯 用户需求原文
@@ -146,7 +146,7 @@ schema_version: 1
 Phase 1
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 B6「设计通道实际激活（SP/OS/plan-mode）」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[plan-mode:approved] artifact=<已批准计划路径/锚>"}' --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/plans/task-kit-align-spec2-20261208
+▶ 现在做（未执行不得结束回合）：补齐 B6「设计通道实际激活（SP/OS/plan-mode）」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section decisions --item '{"id":"D-ENG","text":"[plan-mode:approved] artifact=<已批准计划路径/锚>"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-kit-align-spec2-20261208
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -157,11 +157,17 @@ Phase 1
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
 
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| merge_back | merged(3c3009f) |
+
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
 | 保持 spec_version=2 不递增；B1/B2 修好后 scan 正确暴露 2 个 v1 缺口，模板补齐在门控暴露后进行，门控不作为完成判据 | 用户裁决保持 v2；纠正要求先 kit 后模板；门控用于暴露缺口而非刷绿 |
 | 部署按 smart-merge-back.sh 默认 5 位：~/.zcode、~/.claude、~/.config/opencode、~/.cursor、~/.continue；不写 ~/.agents | 用户 2026-12-08 逐字裁决「按脚本默认 5 位（含 ~/.continue）」；~/.agents 属全局保护区需显式覆盖，本任务未获该覆盖授权 |
+| 部署 4/5：~/.zcode、~/.claude、~/.config/opencode、~/.cursor 成功；~/.continue 因工具未安装记 N/A | 用户 2026-12-08 逐字裁决「接受 4/5，第5位记 N/A」；脚本 fail-closed 且无数据丢失；不创建不存在的工具目录 |
 
 ## 必要知识储备
 - `skills/task-planner/SKILL.md`（卫星路由表、纪元/索引计数面）、`skills/task-planner/references/critical-rules.md`（规则正文与路由索引）、`skills/task-planner/scripts/selftest-registry.tsv` 与相关 selftest（锚/计数窗）。

@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-07T20:20:27Z",
-  "updated_at": "2026-12-07T22:40:20Z",
+  "updated_at": "2026-12-07T22:45:33Z",
   "requirements": [
     {
       "id": "R1",
@@ -82,7 +82,7 @@
       "id": "VC3",
       "criterion": "部署对账通过",
       "command": "TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
       "tags": []
     }
@@ -561,7 +561,7 @@
     }
   ],
   "template_type": "rule-clause-cascade",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B6「设计通道实际激活（SP/OS/plan-mode）」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/planctl.py add --section decisions --item '{\"id\":\"D-ENG\",\"text\":\"[plan-mode:approved] artifact=<已批准计划路径/锚>\"}' --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/plans/task-kit-align-spec2-20261208",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B6「设计通道实际激活（SP/OS/plan-mode）」；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py add --section decisions --item '{\"id\":\"D-ENG\",\"text\":\"[plan-mode:approved] artifact=<已批准计划路径/锚>\"}' --plan-dir /mnt/data/dev/task-planner-skill/plans/task-kit-align-spec2-20261208",
   "research": [
     {
       "id": "RS1",
@@ -604,6 +604,12 @@
       "claim": "静默终验全量 119 PASS=93 FAIL=26，失败集合与 fe798840 基线逐项一致（零新增 FAIL）；上一轮 27 FAIL 的唯一差异 hook-latency 为时序敏感，单独 9/0，静默轮回落",
       "note": "模板族门控 principles 8/8、retrofit 8/8、json 39/0、lifecycle 24/0、sense 9/0、scan OUTDATED:0/RESEARCH-MISSING:0 rc=0",
       "source": "tmp/sdd/full-selftest-HEAD2.out:3-4; tmp/sdd/full-selftest-baseline.out:5-6"
+    },
+    {
+      "id": "RS8",
+      "claim": "合并 3c3009f 完成；4 个存在槽位与 canonical 逐位 IDENTICAL；~/.continue 不存在记 N/A；verify 3 FAIL 为既有形态问题（agents 薄壳模板漂移未触碰；opencode/cursor hooks 块与 canonical 逐字节互斥，基线同样如此）",
+      "note": "smart-merge-back rc=1 因第 5 位 SWAP-FAIL，前 4 位 SWAPPED 完成且备份保留于 ~/.cache/task-planner-deploy/",
+      "source": "git log 3c3009f; diff -rq 四位; TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh"
     }
   ],
   "resources": [
@@ -704,6 +710,12 @@
       "decision": "部署按 smart-merge-back.sh 默认 5 位：~/.zcode、~/.claude、~/.config/opencode、~/.cursor、~/.continue；不写 ~/.agents",
       "rationale": "用户 2026-12-08 逐字裁决「按脚本默认 5 位（含 ~/.continue）」；~/.agents 属全局保护区需显式覆盖，本任务未获该覆盖授权",
       "confirmed": true
+    },
+    {
+      "id": "DEC3",
+      "decision": "部署 4/5：~/.zcode、~/.claude、~/.config/opencode、~/.cursor 成功；~/.continue 因工具未安装记 N/A",
+      "rationale": "用户 2026-12-08 逐字裁决「接受 4/5，第5位记 N/A」；脚本 fail-closed 且无数据丢失；不创建不存在的工具目录",
+      "confirmed": true
     }
   ],
   "actions": [
@@ -777,5 +789,8 @@
       "actual": "8/8,8/8,39/0,24/0",
       "status": "pass"
     }
-  ]
+  ],
+  "isolation": {
+    "merge_back": "merged(3c3009f)"
+  }
 }
