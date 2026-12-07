@@ -15,3 +15,10 @@
 - 来源: plans/task-authority-ledger-20261202/user-session-log.md:64
 - 会话: 2026-12-02T02:51:57+08:00
 
+## AUTH-20261208-001 · explicit · active
+> 核心步骤文本化+架构移交
+
+- 范围: global
+- 来源: plans/task-sp-core-step-20261208/user-session-log.md:7
+- 会话: sess_857d9dde · 2026-12-08T02:33:20+08:00
+

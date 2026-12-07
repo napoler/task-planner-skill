@@ -42,6 +42,23 @@ model: opus
 - **否定召回闸**：任何方案/选项呈报前先回顾既有否定项与用户禁令，生成肯定/否定双锚召回，否锚复发即停；触发：纠正、2+ 方案、上抛裁决。
 - **3-strike**：同一方法失败 2 次即换道/升级，禁死磕；**双轮质检**：交付前两轮独立核对；**DRIFT**：阶段切换/收到纠正/压缩恢复后重读目标卡自查漂移。
 
+## 核心执行链：Superpowers/OpenSpec 入口（P0 — 每任务必走）
+<!-- 2026-12-08 task-sp-core-step：用户裁决「核心步骤文本化+架构移交」；Why=此前唯一路由行在「卫星按需激活」表，部署薄壳三词命中 0，端点加载面不可见；原话=两族作为推进引擎从未被有效激活，须深层修正。与 thin shell 生成器 COLLAB_CORE_BLOCK 三面同改。 -->
+1. [M] **技能入口先行**：收到任务的第一个动作 = `Skill(skill="using-superpowers")`；扫描技能面，命中即经 `Skill()` 实际调用，禁只在文本中提及。
+2. [M] **专业内容移交**：设计/头脑风暴/方案选型 → `Skill(skill="brainstorming")`，承接物=选项/设计文档；需求规格/变更/规格化管理 → 先 CLI 探针再 `Skill(skill="openspec-explore")` / `Skill(skill="openspec-propose")` 等，承接物=change 目录/spec 产物。task-planner 只做忠实记录者与调度者，禁把两族内容复制进本仓。
+3. [M] **协同评估**：计划期经 `Skill(skill="plan-collab-router")` 按复杂度与三族判定矩阵择一或叠加；嵌入与移交互斥，CLI 缺失标「不可接管」并登记。
+4. [M] **承接物登记**：上述调用产物经 `planctl add` 登记到 actions/findings（或链外专档 user-session-log.md），无承接物=未执行本步；禁手改 render 派生视图。
+> 本段为强制核心步骤，不是「卫星按需激活」路由行；未激活任何卫星也必须执行。细则：`../plan-collab-router/references/skill-collaboration.md`。
+
+## 模板执行链（P0 — 计划初始化必走）
+<!-- 2026-12-08 task-template-core-step：用户原话「模板调用步骤基本没出现、看不到模板使用、搁置风险」；历史锚 task-template-catalog-20261122:27 要求把脚本用法+示例写入 SKILL.md、task-tplsys-upgrade-20261117:12 要求先扫项目/用户模板再匹配执行。Why=源仓模板只有卫星表 2 行+引用表，部署薄壳只有路径行，机械入口从未进加载面。与 thin shell 生成器 TEMPLATE_CORE_BLOCK 三面同改。 -->
+1. [M] **模板清单发现**：动笔前先跑 `bash scripts/template-catalog.sh list --json --scope all --include-installs`（轻量清单可用 `bash scripts/init-session.sh --list`），拿到项目级→用户级→内置模板的名称/简介/适配场景/功能；禁凭记忆或目录直觉选类型。
+2. [M] **选型调用**：`Skill(skill="plan-template-kit")`，按 `../plan-template-kit/references/template-mapping.md` §一决策树匹配 template_type；同名 JSON（source=json、preferred=true）优先于 legacy MD，项目级覆盖内置。
+3. [M] **落计划**：在 `plans/<task-id>/` 内执行 `bash <skill>/scripts/init-session.sh <project> <template_type> <tier>`；有 JSON 权威模板时用 `python3 <skill>/scripts/planctl.py init --plan-dir <plan-dir> --task-id <id> --tier <tier> --template-json <path>` 写 template_ref/template_doc/template_checks（勾选唯一权威源，禁手改派生 MD）。
+4. [M] **门控与承接物**：`bash <skill>/scripts/check-template-type.sh <plan-dir>/task_plan.md` 必须 rc=0；`plan-state.json` 的 template_type/template_ref/template_checks 即承接物，缺失=未执行本步；禁手改 render 派生视图。
+5. [M] **沉淀按需**：仅当清单无适配类型时才 `Skill(skill="plan-template-advisor")` 产出候选，用户审核授权后才落盘；禁 silent 新建造成双源漂移。
+> 本段为强制调用步骤，不是「卫星按需激活」路径表；未激活任何卫星也必须执行。细则：`../plan-template-kit/references/template-guide.md`。
+
 **Goal**：产出结构化 `task_plan.md`（含 Phases/VC/V-N），按 phase 推进，全 phase complete 后逐条复验 VC，交付 COMPLETE/PARTIAL/BLOCKED。
 **每轮锚定**：每次回答前先复述当前任务 Goal 与 Requirements 首条用户原话（≤2 行）；锚不明先读 plan-state.json，禁凭摘要继续。
 **决策前回顾**：修改方向/上抛裁决前先读 `authority/INDEX.md`（+ 用户会话逐字专档）；active 权威与当前方向冲突 → 停止并引条目 ID，禁带着冲突继续。
@@ -60,7 +77,7 @@ model: opus
 - 工作树强制门：判定按**路径类别**（保护区/实现类/未知→须隔离，台账/过程文档→豁免），不看体积；Write/Edit 与 Bash 写通道同门；豁免只认 linked worktree 或用户终端显式令牌；终验阻断"未声明隔离"逃逸。触发：改 skills/**、AGENTS.md、agents/*.md、hook 配置或任何 shell 落盘时
 
 ## 新指令收口（收到新指令第一动作）
-①**逐字落盘**：写进 user-session-log.md（append-only，只追加不改写）；②**理解镜像**：复述用户原话+我的理解；③**D/A/B/C/E 判定**：A 无影响 / B 扩展 / C 矛盾 / D 新任务边界 / E 取消撤销；④**理解迭代**：理解有偏即重解方向再动；⑤**文档同步**：task_plan/Phase/VC/范围随判定同步；⑥**Todo 落盘**；⑦**授权入账**：用户授权/禁令/裁决→authority-ledger（缺逐字引文不收）。B/C/D/E 一律先落盘后执行；口头接受不落盘=违规。
+⓪**技能入口先行**：按 §核心执行链调用 `Skill(skill="using-superpowers")` 并扫描技能面，命中即实际调用+承接物，禁只在文本中提及；①**逐字落盘**：写进 user-session-log.md（append-only，只追加不改写）；②**理解镜像**：复述用户原话+我的理解；③**D/A/B/C/E 判定**：A 无影响 / B 扩展 / C 矛盾 / D 新任务边界 / E 取消撤销；④**理解迭代**：理解有偏即重解方向再动；⑤**文档同步**：task_plan/Phase/VC/范围随判定同步；⑥**Todo 落盘**；⑦**授权入账**：用户授权/禁令/裁决→authority-ledger（缺逐字引文不收）。B/C/D/E 一律先落盘后执行；口头接受不落盘=违规。
 
 ## 卫星激活目录（按需激活；触发：定位某项能力归属卫星时）
 
@@ -72,7 +89,7 @@ model: opus
 | plan-template-advisor | 模板适配与沉淀评估 | 需选模板或判断是否沉淀新模板时 |
 | plan-research-router | 调研路由与反推诿 | 需外部调研/事实核查时 |
 | plan-template-kit | 模板选取/沉淀入库/难度分级 | 模板生命周期与难度分级时 |
-| plan-collab-router | comet/OpenSpec/superpowers 协同路由 | 需与外部工作流引擎协同时 |
+| plan-collab-router | comet/OpenSpec/superpowers 协同路由 | 每任务按 §核心执行链强制评估；细则按需查（非仅「需…时」） |
 | plan-cost-guard | 成本控制 | 预算敏感或大规模执行时 |
 | plan-resume | 计划续推 | 恢复中断计划时 |
 | progress-tracker | 共享内容认领追踪 | 多主体共享内容需追踪时 |
@@ -87,7 +104,7 @@ model: opus
 - Goal Gate：VC 表 + 可执行命令（判据可跑、可证伪）。Completion Gate：子代理 "done" 后必须 Read 实际产出验证。
 
 ## I/O 契约与协同路由
-- 输入=任务/CWD/plan；输出=草稿+plan/错误/[x]+验证。`chain_mode` 默认 `single`（技能根 `reference.md` §Chain Handoff Contract）；协同=`../plan-collab-router/references/skill-collaboration.md`
+- 输入=任务/CWD/plan；输出=草稿+plan/错误/[x]+验证。`chain_mode` 默认 `single`（技能根 `reference.md` §Chain Handoff Contract）；协同=`../plan-collab-router/references/skill-collaboration.md`；**强制入口与承接物登记 = §核心执行链（P0）**
 
 ## 结构化状态操作 SOP（JSON 权威源）
 - 机器门 `check vc-nonvacuous|rvc|audit|evidence` → `PLANCTL CHECK`（权威源与派生关系见 §定位）。

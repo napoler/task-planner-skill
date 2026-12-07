@@ -65,6 +65,30 @@ METHOD_BLOCK='## 方法论引导（加载即生效，遇事先过再动手）
 - **TRIZ 矛盾分离**：两难（保内容 vs 达指标、加载链 vs 新文档）先找分离原理，禁取舍式删除。
 - 反演/预演失败、可证伪验证与判例 → `${TASK_PLANNER_ROOT}/references/methodology.md` §加载面引导'
 
+# [2026-12-08 task-sp-core-step-20261208] What: 四类薄壳模板统一注入「核心执行链：Superpowers/OpenSpec 入口」段（COLLAB_CORE_BLOCK），置于 METHOD 之后、ENGINE 之前。
+# Why: 用户 12-08 裁决「核心步骤文本化+架构移交」；此前 plan-collab-router 仅在源仓「卫星按需激活」表出现一次，部署薄壳三词命中=0，
+#   端点加载面不可见，无法确保 Superpowers/OpenSpec 接管。与 canonical SKILL.md 同段三面同改（源仓/生成器/部署位）。
+COLLAB_CORE_BLOCK='## 核心执行链：Superpowers/OpenSpec 入口（P0 — 每任务必走）
+<!-- 2026-12-08 task-sp-core-step：用户裁决「核心步骤文本化+架构移交」；Why=此前唯一路由行在「卫星按需激活」表，部署薄壳三词命中 0，端点加载面不可见；原话=两族作为推进引擎从未被有效激活，须深层修正。与 thin shell 生成器 COLLAB_CORE_BLOCK 三面同改。 -->
+1. [M] **技能入口先行**：收到任务的第一个动作 = `Skill(skill="using-superpowers")`；扫描技能面，命中即经 `Skill()` 实际调用，禁只在文本中提及。
+2. [M] **专业内容移交**：设计/头脑风暴/方案选型 → `Skill(skill="brainstorming")`，承接物=选项/设计文档；需求规格/变更/规格化管理 → 先 CLI 探针再 `Skill(skill="openspec-explore")` / `Skill(skill="openspec-propose")` 等，承接物=change 目录/spec 产物。task-planner 只做忠实记录者与调度者，禁把两族内容复制进本仓。
+3. [M] **协同评估**：计划期经 `Skill(skill="plan-collab-router")` 按复杂度与三族判定矩阵择一或叠加；嵌入与移交互斥，CLI 缺失标「不可接管」并登记。
+4. [M] **承接物登记**：上述调用产物经 `planctl add` 登记到 actions/findings（或链外专档 user-session-log.md），无承接物=未执行本步；禁手改 render 派生视图。
+> 本段为强制核心步骤，不是「卫星按需激活」路由行；未激活任何卫星也必须执行。细则：`../plan-collab-router/references/skill-collaboration.md`。'
+
+# [2026-12-08 task-template-core-step-20261208] What: 四类薄壳模板统一注入「模板执行链」段（TEMPLATE_CORE_BLOCK），紧随 COLLAB_CORE_BLOCK。
+# Why: 用户 12-08 原话「模板调用步骤基本没出现、看不到模板使用、搁置风险」；核查=源仓仅卫星表 2 行+引用表，
+#   部署薄壳仅路径行，init-session/template-catalog/check-template-type 调用=0。历史原话 11-22 要求脚本用法+示例写入 SKILL.md。
+#   与 canonical SKILL.md 同段三面同改；无新 hook/门（沿用用户文本方案裁决）。
+TEMPLATE_CORE_BLOCK='## 模板执行链（P0 — 计划初始化必走）
+<!-- 2026-12-08 task-template-core-step：用户原话「模板调用步骤基本没出现、看不到模板使用、搁置风险」；历史锚 task-template-catalog-20261122:27 + task-tplsys-upgrade-20261117:12。Why=机械入口从未进端点加载面。与 thin shell 生成器 TEMPLATE_CORE_BLOCK 三面同改。 -->
+1. [M] **模板清单发现**：动笔前先跑 `bash ${TASK_PLANNER_ROOT}/scripts/template-catalog.sh list --json --scope all --include-installs`（轻量清单可用 `bash ${TASK_PLANNER_ROOT}/scripts/init-session.sh --list`），拿到项目级→用户级→内置模板的名称/简介/适配场景/功能；禁凭记忆或目录直觉选类型。
+2. [M] **选型调用**：`Skill(skill="plan-template-kit")`，按 `${TASK_PLANNER_ROOT}/../plan-template-kit/references/template-mapping.md` §一决策树匹配 template_type；同名 JSON（source=json、preferred=true）优先于 legacy MD，项目级覆盖内置。
+3. [M] **落计划**：在 `plans/<task-id>/` 内执行 `bash ${TASK_PLANNER_ROOT}/scripts/init-session.sh <project> <template_type> <tier>`；有 JSON 权威模板时用 `python3 ${TASK_PLANNER_ROOT}/scripts/planctl.py init --plan-dir <plan-dir> --task-id <id> --tier <tier> --template-json <path>` 写 template_ref/template_doc/template_checks（勾选唯一权威源，禁手改派生 MD）。
+4. [M] **门控与承接物**：`bash ${TASK_PLANNER_ROOT}/scripts/check-template-type.sh <plan-dir>/task_plan.md` 必须 rc=0；`plan-state.json` 的 template_type/template_ref/template_checks 即承接物，缺失=未执行本步；禁手改 render 派生视图。
+5. [M] **沉淀按需**：仅当清单无适配类型时才 `Skill(skill="plan-template-advisor")` 产出候选，用户审核授权后才落盘；禁 silent 新建造成双源漂移。
+> 本段为强制调用步骤，不是「卫星按需激活」路径表；未激活任何卫星也必须执行。细则：${TASK_PLANNER_ROOT}/../plan-template-kit/references/template-guide.md。'
+
 # [2026-12-02 task-lean-refine-activation-20261202] What: 四薄壳模板统一注入「交付前必要步骤（Rule 120 + Rule 124）」段（DELIVERY_BLOCK）。
 # Why: 端点加载的是薄壳 SKILL.md，原薄壳只含 TOP0/方法论/引擎段，不含交付前步骤——Rule 124 只存在于
 #   references 与源码 SKILL.md，端点不会主动执行（用户判例：规则写了但没激活）。薄壳=激活链第一环。
@@ -129,6 +153,8 @@ user-invocable: true
 ${SPEC_BLOCK}
 ${TOP0_BLOCK}
 ${METHOD_BLOCK}
+${COLLAB_CORE_BLOCK}
+${TEMPLATE_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 
@@ -197,6 +223,8 @@ model: opus
 ${SPEC_BLOCK}
 ${TOP0_BLOCK}
 ${METHOD_BLOCK}
+${COLLAB_CORE_BLOCK}
+${TEMPLATE_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 
@@ -262,6 +290,8 @@ model: opus
 ${SPEC_BLOCK}
 ${TOP0_BLOCK}
 ${METHOD_BLOCK}
+${COLLAB_CORE_BLOCK}
+${TEMPLATE_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 
