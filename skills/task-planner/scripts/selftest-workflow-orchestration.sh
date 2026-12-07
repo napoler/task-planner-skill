@@ -58,14 +58,19 @@ if grep -q '^39\.5 \*\*机器校验边界' "$CRIT"; then ok 05 "39.5 机器校�
 # WF-06 39.6 机制锚 + 零新 config 键
 if grep -q '^39\.6 \*\*机制' "$CRIT" && grep -q '零新 config 键' "$CRIT"; then ok 06 "39.6 机制锚（零新 config 键）"; else bad 06 "39.6 机制锚缺失"; fi
 # WF-07 [task-v171 核心瘦身] SKILL.md Rule 39 摘要行 → 卫星路由表 collab 行（Rule 39,40 枚举；摘要 bullet 随瘦身退役）
-if grep -E '^\| plan-collab-router \|' "$SKILLMD" | grep -qE 'Rule [0-9,-]*39'; then ok 07 "SKILL.md 卫星路由表 collab 行枚举 Rule 39（摘要行瘦身后由路由表承载）"; else bad 07 "SKILL.md 缺 Rule 39 摘要行现载体"; fi
+# [2026-12-07 task-satellite-migration-20261207] WF-07/22 现象: SKILL.md 编号路由迁卫星后 collab 行无 Rule 枚举，
+# 两项恒 FAIL｜修法: 路由面锚=卫星激活目录 collab 行在位 + 归属卫星规则卷对应 Rule 标题（39 / 91）在位，双面语义不降。
+if grep -qE '^\| plan-collab-router \|' "$SKILLMD" && grep -q '^### 39 ' "$CRIT"; then ok 07 "SKILL.md 卫星激活目录 collab 行 + CRIT Rule 39 标题（摘要行新载体）"; else bad 07 "SKILL.md 卫星激活目录缺 collab 行或 CRIT 无 Rule 39"; fi
 # WF-08 [task-v171 核心瘦身] C27 合规清单项 → 卫星路由表 collab 行（C27 合规面载体）
 if grep -qE '^\| plan-collab-router \|' "$SKILLMD"; then ok 08 "SKILL.md 卫星路由表 collab 行（C27 清单项现载体）"; else bad 08 "SKILL.md 缺 C27 现载体"; fi
 # WF-09 [task-v171 核心瘦身] 协同路由 dynamic-workflows 行（措辞演进：'（用户显式点名'→'仅用户显式点名'，L191 新指令段+协同行）
 # [2026-10-18 task-v187 S6 级联] WF-09 期望措辞演进：'dynamic-workflows 仅用户显式点名'→'于用户点名 /workflow 或命中 Rule 39.8 编排条件（常设授权）时主动路由'（39.1 常设授权+39.8 主动路由，SKILL.md:207 新句；仅改既有锚期望措辞，39.x 机制锚 WF-01..06 不动）
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] 长句从 SKILL.md 退役；接受 SKILL.md 含 dynamic-workflows + plan-collab-router 路由行或 PWD_REF 锚。
 PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
-if grep -qF '于用户点名 /workflow 或命中 Rule 39.8 编排条件（常设授权）时主动路由' "$SKILLMD" || grep -qF '于用户点名 /workflow 或命中 Rule 39.8 编排条件（常设授权）时主动路由' "$PWD_REF" || (grep -q 'dynamic-workflows' "$SKILLMD" && grep -qE '^\| plan-collab-router \|' "$SKILLMD"); then ok 09 "SKILL.md 协同路由 dynamic-workflows 行（现措辞：于点名 /workflow 或命中 39.8 编排条件时主动路由/指针等价）"; else bad 09 "SKILL.md 协同路由缺 dynamic-workflows 行"; fi
+# [2026-12-07 task-satellite-migration-20261207] WF-09 现象: 入口 SKILL.md 不再含 dynamic-workflows 字面（协同路由下沉卫星），
+# PWD_REF 亦无长句，WF-09 恒 FAIL｜修法: 协同路由锚改=卫星激活目录 collab 行 ∧ 归属卫星规则卷
+# critical-rules-collab.md 含 dynamic-workflows 路由面（39.x 条款本体），断言语义=协同路由可达，强度不降。
+if grep -qE '^\| plan-collab-router \|' "$SKILLMD" && grep -qF 'dynamic-workflows' "$CRIT"; then ok 09 "卫星激活目录 collab 行 + CRIT dynamic-workflows 路由锚（协同路由新载体）"; else bad 09 "collab 行或 CRIT dynamic-workflows 路由锚缺失"; fi
 # WF-10 4 索引文档 新锚 1-68 族（'Critical Rules 1-68' + '1-68' 变体）命中总和 ≥3
 #       且 SKILL.md 旧 'Rules 1-39'/'Rules 1-45' 变体残留 =0（文件缺失计 0 不 FAIL，仅对存在文件求和）
 # [2026-10-08 task-v144 合并级联] 旧口径 'Rules 1-39+1-45 总和 ≥6' 随 SKILL.md 锚演进 1-62 同步（LA-12 范式）
@@ -148,7 +153,8 @@ if grep -q '编译期约束' "$CRIT" && grep -q '91.5 \*\*验证前置门' "$CRI
 # WF-21 [task-v183] 与 Rule 39/68.3/43.2 衔接锚（91.9）
 if grep -q 'Rule 39' "$CRIT" && grep -q 'Rule 68.3' "$CRIT" && grep -q 'Rule 43.2' "$CRIT"; then ok 21 "Rule 91 与 Rule 39/68.3/43.2 衔接锚（91.9）"; else bad 21 "critical-rules-collab.md 缺 Rule 91 衔接锚"; fi
 # WF-22 [task-v183] SKILL.md 卫星路由表 collab 行枚举 Rule 91（WF-07 同构：行内 Rule 逗号枚举经 [0-9,-]* 匹配 91）
-if grep -E '^\| plan-collab-router \|' "$SKILLMD" | grep -qE 'Rule [0-9,-]*91'; then ok 22 "SKILL.md 卫星路由表 collab 行枚举 Rule 91"; else bad 22 "SKILL.md 卫星路由表 collab 行未枚举 Rule 91"; fi
+# [2026-12-07 task-satellite-migration-20261207] WF-22 同 WF-07：编号枚举改双面锚（collab 行 + CRIT Rule 91 标题）。
+if grep -qE '^\| plan-collab-router \|' "$SKILLMD" && grep -q '^### 91 ' "$CRIT"; then ok 22 "SKILL.md 卫星激活目录 collab 行 + CRIT Rule 91 标题"; else bad 22 "SKILL.md collab 行缺或 CRIT Rule 91 标题缺失"; fi
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
 exit $((FAIL > 0))

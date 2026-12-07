@@ -11,7 +11,7 @@
 
 canonical 仓 `${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/` 是 task-planner 全部内容实现的唯一来源（2026-10-12 task-v171 拆分后实测）：
 - `SKILL.md`（237 行，hooks 字段为空；文末含 12 卫星路由表 + Rules 1-97 全集索引）<!-- 2026-10-19 task-v191 对齐实态：214→237 行、1-84→1-92 --><!-- 2026-11-15 task-tpl-sediment-20261115: 11→12 卫星 -->
-- `references/`（6 篇规则文档：critical-rules/todo-sync/worktree-isolation/goal-gate/completion-gate/methodology；纪律/派发/媒体域规则已迁至各卫星 `references/critical-rules-*.md`）
+- `references/`（方法论/流程文档：todo-sync/worktree-isolation/goal-gate/completion-gate/methodology 等；**核心规则卷 critical-rules*.md 已于 2026-12-07 按域删除**，全部规则全文见各卫星 `references/critical-rules-*.md`）
 - `templates/`（13 个主模板 + 30 个 variant，`find templates -maxdepth 1 -type f -name '*.md' | wc -l` → 13，`templates/variant/*.md` → 30；variant 28/30 含「📚 必要知识储备」章节）
 - `scripts/`（148 条目 = 138 个 .sh（含 93 个 selftest-*.sh）+ .ps1/.cjs/.ts/.tsv + lib//capabilities/ 两个子目录）<!-- 2026-10-19 task-v191 对齐实态：119/110/76 → 146/137/92 --><!-- [2026-11-02 task-lazy-escalation-20261102 实测：新增 selftest-anti-deferral.sh，146/137/92 → 148/138/93] -->
 - `lib/`（6 个 installer 库脚本：detect-tools/backup/install-stub/install-companion/migrate-refs/verify）
@@ -114,7 +114,7 @@ canonical 仓的**内容不绑定**任何特定 agent 工具：
 ## 4. 规则全集索引与纪元演进
 
 **Rules 1-97 全集索引**（2026-11-02 task-lazy-escalation-20261102 更新：1-96→1-97；2026-10-24 task-nopause-execfirst-20261023 并集解更新：1-94→1-95→1-96；2026-10-23 task-focus-plan-split-20261023 更新；2026-10-21 task-v195 更新；2026-10-19 task-v191 对齐）：
-- **核心在位 14 条**（1,2,3,5,19,20,26,51,62,66,80,81,82,83）全文见 `references/critical-rules.md`（203 行，2026-10-23 task-kb-cr-lits L-5 实测；task-v191 快照 193 行；含分层架构说明 + 卫星路由索引）
+- **核心规则卷已按域删除（2026-12-07 task-satellite-migration-20261207）**：原核心 `critical-rules.md`（及分卷 part01-08）全文迁至各卫星 `../../<卫星>/references/critical-rules-<域>.md`；历史原文 V1.0 tag 可查，迁出关系见 `tmp/rule-migration-manifest.tsv`
 - **其余 80 条**按域迁至上表 12 卫星（4 新域 62 条 + 7 收编 17 条 + 验证域 1 条 Rule 84，合计 80；纪律域含 85/86/87/88/89/90/92/93/94/95/97（85-90/92-94 为 v171 后追加 9 条，95 为 2026-10-23 追加 1 条，97 为 2026-11-02 追加 1 条）、dispatch 域含 96（2026-10-24 task-subagent-boost-20261023 追加 1 条）、协同域含 91 为追加 1 条）<!-- [2026-10-23 task-kb-cr-lits-20261023 L-5 扩面：原拆分 50+16+1=67 与外层 74/76 均不自洽（50/16 为 v171 快照、未含后续追加），改为现值 58=dispatch 11+discipline 44+media 3、17=research 3+template 4+collab 3+cost 1+resume 1+progress 1+drift 4，58+17+1=76 与实测 dedup 一致（+Rule 94: 58→59、44→45 → 77；+Rule 95 → 78、discipline 45→46；+Rule 96 → 79、dispatch 11→12）] --><!-- 2026-11-15 task-tpl-sediment-20261115 P2-S5b: 11→12/4新域(62条)+7收编(17条) 计数同步 -->
 - Rule 82（技能专业化分层纪律）为 task-v171 新增：建制/边界/回归防线三款，禁回潮、禁镜像副本
 
@@ -137,10 +137,10 @@ ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/                         
 ├── SKILL.md                                 ← 工具无关主文档（237 行, hooks 字段为空，2026-10-19 task-v191 对齐）
 ├── config.json                              ← 阈值配置
 ├── README.md / examples.md / reference.md
-├── references/                              ← 6 篇规则文档（2026-10-12 实测）
-│   ├── critical-rules.md                    # 核心域 14 条全文 + Rules 1-97 全集索引 + 分层架构说明
-│   ├── todo-sync.md / worktree-isolation.md / goal-gate.md / completion-gate.md / methodology.md
-│   └── [80 条非核心规则 → 各卫星 references/critical-rules-*.md（见 §3 路由表）]
+├── references/                              ← 方法论/流程文档（核心规则卷已于 2026-12-07 按域删除）
+│   ├── plan-workflow-part01..04 / plan-workflow-details / methodology / worktree-isolation 等
+│   ├── todo-sync.md / goal-gate.md / completion-gate.md
+│   └── [全部规则全文 → 各卫星 references/critical-rules-*.md（见 §3 路由表；V1.0 tag 可查历史原文）]
 ├── templates/                               ← 13 主模板 + 29 variant（2026-10-12 实测）
 │   ├── task_plan.md / progress.md / findings.md / verification.md / notepad-learnings.md
 │   ├── knowledge-brief.md / subagent_dispatch.md / delivery-summary.md / shared-tracker.md / user-session-log.md / batch_report.md / session-handoff.md / deprecated.md

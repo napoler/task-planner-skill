@@ -57,6 +57,24 @@ cp "$SCRIPT_DIR/../schemas/plan-state.schema.json" "$FIXTURE/repo/skills/task-pl
 cp "$SCRIPT_DIR/../templates/plan-state.json" "$FIXTURE/repo/skills/task-planner/templates/" || {
   echo "[pchk] rc2: 复制 template 失败" >&2; exit 2;
 }
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 门/规则脚本已迁卫星，核心仅留转发壳；
+#   planctl.py / attest-plan.sh 调用的 check-research-footing/check-spec-baseline 等经 ../.. 解析到卫星实现。
+#   原夹具只建 task-planner 三层，卫星缺失 → 转发壳 exit 2 → 调研门 fail-open 放行，T02/T03/T04 拦截断言全 FAIL
+#   （13F）。修法：按卫星布局镜像各兄弟技能 scripts/references/SKILL.md + 核心 config/references，
+#   使 CORE_ROOT 解析到夹具 task-planner。断言本体零改动。
+cp "$SCRIPT_DIR/../config.json" "$FIXTURE/repo/skills/task-planner/config.json" || {
+  echo "[pchk] rc2: 复制 config 失败" >&2; exit 2;
+}
+cp -r "$SCRIPT_DIR/../references/." "$FIXTURE/repo/skills/task-planner/references/" 2>/dev/null || true
+for _sat_root in "$SCRIPT_DIR"/../../*/; do
+  _sat="$(basename "$_sat_root")"
+  [ "$_sat" = task-planner ] && continue
+  mkdir -p "$FIXTURE/repo/skills/$_sat"
+  for _sub in scripts references; do
+    [ -d "$_sat_root/$_sub" ] && cp -r "$_sat_root/$_sub" "$FIXTURE/repo/skills/$_sat/$_sub"
+  done
+  [ -f "$_sat_root/SKILL.md" ] && cp "$_sat_root/SKILL.md" "$FIXTURE/repo/skills/$_sat/SKILL.md"
+done
 printf 'anchor line one\nanchor line two\n' > "$FIXTURE/repo/anchor.md" || {
   echo "[pchk] rc2: 建锚点夹具文件失败" >&2; exit 2;
 }

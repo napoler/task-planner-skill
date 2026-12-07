@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # selftest-media-dispatch.sh — task-v122 S4: Rule 47 媒体制作任务派发纪律静态守护（自写 Rule 47.4 机器面）
 # 范式对齐 selftest-reliability-institution.sh（SCRIPT_DIR/SKILL_ROOT 定位、ok()/bad() 结构、Total 行、FAIL>0 exit 1 全同构）。
-# 用途：静态断言 Rule 47 四子条（critical-rules.md）+ SKILL.md 路由表媒体行/摘要 bullet + template-mapping.md §九兜底注/§十特化行
+# 用途：静态断言 Rule 47 四子条（卫星媒体卷 critical-rules-media.md）+ SKILL.md 路由表媒体行/摘要 bullet + template-mapping.md §九兜底注/§十特化行
 #      全部在位且既有锚未破坏（Rule 36.5 纯增量守护），并确认零新 config 键（properties=42 [2026-10-08 task-v144 合并级联: v145 新增 2 键(config=42),FF 守护 42 为准,旧定数 40→42]，与 43.4/44.4 同口径）。
 # 输入：task-planner/critical-rules.full.md、task-planner/SKILL.md、task-planner/config.json、
 #      ../plan-template-kit/references/template-mapping-mechanism.md（只读，grep/jq，零写入）。
@@ -46,11 +46,12 @@ else
   bad 02 "critical-rules-media.md Rule 47 标题锚缺失（### 47 未命中）"
 fi
 
-# MD-03 SKILL.md 卫星路由表 media-planner 行 ≥1
-# What：断言 SKILL.md 卫星路由表含 media-planner 行（媒体轴拆分与执行体路由调用条件）。
-# Why：该行是 47 媒体派发在新架构的总入口——S33 后旧「子代理路由表媒体行」由卫星路由表承接，行丢=媒体任务
-#      路由回退到 general-purpose 兜底（防"路由重构时媒体入口被当冗余删除"的漂移）。
-n="$(grep -c '视频/图片/剧集创作媒体轴拆分与执行体路由' "$SKILLMD" || true)"
+# [2026-12-07 task-satellite-migration-20261207 收尾修复] MD-03/MD-05 锚随迁移换载体：
+#   原锚=核心 SKILL.md 长职能句（'视频/图片/剧集创作媒体轴拆分与执行体路由'）与 Rule 编号列（'Rule 47,49,50'）；
+#   迁移后核心 SKILL.md 卫星路由表收窄为「部门职责+触发条件」两列（无编号列），原字面恒 0 命中 → 假 FAIL。
+#   新判据：①核心路由表存在 media-planner 行（`| media-planner |`）②Rule 47 入口锚改查卫星媒体卷（`### 47 ` 标题）。
+#   语义不变：媒体入口在核心路由表在案 + 条款正文在卫星可查（防回退 general-purpose 兜底）。
+n="$(grep -c '| media-planner |' "$SKILLMD" || true)"
 if [ "$n" -ge 1 ]; then ok 03 "SKILL.md 卫星路由表 media-planner 行 $n ≥1"; else bad 03 "SKILL.md 卫星路由表 media-planner 行缺失（命中 $n 应 ≥1）"; fi
 
 # MD-04 media-planner SKILL.md 具名执行体路由段 ≥1
@@ -60,13 +61,10 @@ if [ "$n" -ge 1 ]; then ok 03 "SKILL.md 卫星路由表 media-planner 行 $n ≥
 n="$(grep -c '具名执行体路由' "$MP_SKILL" || true)"
 if [ "$n" -ge 1 ]; then ok 04 "media-planner SKILL.md 具名执行体路由段 $n ≥1"; else bad 04 "media-planner SKILL.md 具名执行体路由段缺失（命中 $n 应 ≥1）"; fi
 
-# MD-05 SKILL.md 卫星路由表 media-planner 域名+Rule 47 列 ≥1
-# What：断言 SKILL.md 卫星路由表 media-planner 行的域名列与规则列（含 Rule 47）在位。
-# Why：旧「Critical Rules 摘要 bullet Rule 47」是 SKILL.md 内 Rule 47 的入口索引——S33 后该职能由卫星路由表
-#      行承接（域名+规则编号列），丢 bullet 不丢入口：行或规则列缺失=摘要与条款脱钩（防级联断链）。
-n="$(grep -c 'media-planner | 媒体制作任务派发' "$SKILLMD" || true)"
-n47="$(grep -c 'Rule 47,49,50' "$SKILLMD" || true)"
-if [ "$n" -ge 1 ] && [ "$n47" -ge 1 ]; then ok 05 "SKILL.md 卫星路由 media-planner 行 $n ≥1 且规则列含 Rule 47 ($n47)"; else bad 05 "SKILL.md 卫星路由 media-planner 行缺失（行=$n 规则列=$n47，应各 ≥1）"; fi
+# MD-05 [2026-12-07 收尾修复] 见上方 MD-03 注释：Rule 47 编号列锚改查卫星媒体卷标题。
+n="$(grep -c '| media-planner |' "$SKILLMD" || true)"
+n47="$(grep -c '^### 47 ' "$CRIT_M" || true)"
+if [ "$n" -ge 1 ] && [ "$n47" -ge 1 ]; then ok 05 "SKILL.md 卫星路由 media-planner 行 $n ≥1 且卫星媒体卷含 Rule 47 标题 ($n47)"; else bad 05 "SKILL.md 卫星路由 media-planner 行缺失（行=$n 卫星卷 Rule 47=$n47，应各 ≥1）"; fi
 
 # MD-06 template-mapping.md §九兜底注锚「Rule 47.2」≥1
 # What：断言画像矩阵 §九兜底注（路由组列项目专属资产缺位时的通用兜底路由注）在位。

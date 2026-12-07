@@ -8,6 +8,10 @@
 <!-- 批量发布(≥5 单元)时必须遵守 Rule 18 批量处理质量门控(${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/references/batch-quality-gate.md) + 填写 Batch Report 区块 -->
 
 <!-- plan_tier: standard -->
+## Skill Activations
+<!-- 模板声明激活的卫星（通用机制，零内容域写死）：格式 `- <skill-id>: <为何激活> | <phase 范围> | <触发条件>`；空模板写 `- (none): 无额外卫星激活`；项目侧可追加。 -->
+- (none): 无额外卫星激活
+
 ## Goal
 [一句话描述发布目标]
 

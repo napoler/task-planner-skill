@@ -27,7 +27,7 @@
 
 - **L0 通道定期边界审查触发**：每 10 个任务或每月，检查「最常见的简单场景」是否被既有通道排除（如代码文件改动被 lane-detect.sh:86 禁滥用条款排除 → 已补 trivial 第四条件）。审查留痕于 findings.md。
 - **L0-E 纯执行档（2026-10-22 用户授权 task-videop1-protectfix-001 新增；Rule 38.7 通道族新增档，本处为 SKILL 侧摘要口径，全文锚=卫星 Rule 38.7「执行通道分级」段（plan-template-kit / task-discipline 逐字双载））**：判定三条件**全满足**=纯执行任务——① 零仓库受管文件变更（不新增/修改任何入库文件）∧ ② 仅调用既有工具（`tools/*.py` 等已存在脚本/API，无新代码、无新语义）∧ ③ 产物全落 gitignore 区（`tmp/` `output/` 等）；命中=**免计划免 attest**（不建 `task_plan.md`、不跑 attest-plan.sh），主进程直做，产物按「生成物展示规则」呈示 + progress 一行登记（`[L0-E] <动作>×<产物路径>×<日期>`）；已有计划目录的批次仅对该 S-unit 豁免委派率统计（P4 口径：权重 0，既不计入分子也不计入分母）。**禁滥用**：任一条件不满足（含功能性代码变更/新增脚本/产物落仓库受管区）即回落 L1 standard 通道；机器面=计划头 `execution_lane: L0-E` 声明（`check-delegation.sh` ④c 直做通道 + stats 权重 0 已接线）。Why（判例=videop1 机械合图停摆投诉 session_a40eae17265b5414c27e8c45d2c27b5c）：机械操作零仓库变更却被 L0/L1 全量仪式拦住——流程开销与变更体量严重失衡（Rule 38.7 比例原则）。
-- **验证锚新位置（Rule 38.7 执行通道分级）**：原核心 `references/critical-rules.md` 锚已失效（task-v171 专业化拆分后 0 命中）。现权威位置=`../plan-template-kit/references/critical-rules-template.md:45` + `../task-discipline/references/critical-rules-discipline.md:195`（逐字双载，域归属=模板域+执行纪律域）。后续 grep 检查 Rule 38.7 应命中这两处，勿再 grep 核心 critical-rules.md。
+- **验证锚新位置（Rule 38.7 执行通道分级）**：原核心规则卷（`critical-rules.md`，已于 2026-12-07 按域删除，V1.0 tag 可查）锚已失效（task-v171 专业化拆分后 0 命中）。现权威位置=`../plan-template-kit/references/critical-rules-template.md:45` + `../task-discipline/references/critical-rules-discipline.md:195`（逐字双载，域归属=模板域+执行纪律域）。后续 grep 检查 Rule 38.7 应命中这两处，勿再 grep 已删核心规则卷。
 
 ## critical-rules-summary-a
 
@@ -218,7 +218,7 @@
 - `scripts/planctl.py` — 权威 JSON + 原子写 + 备份 + 校验 + render/check。
 - `scripts/todoctl.py` — 固定类型 `todo.json` CLI，幂等 add、rc 契约、原子提交。
 - `scripts/render-output-example.py` — 模板+CLI 生成 JSON，`--dry-run`、校验、原子写。
-- `references/critical-rules-part04.md` Rule 113 — `output_examples` 结构化承载与脚本化生成（本节为通用执行期扩展，不改 Rule 113 语义）。
+- `../../plan-template-kit/references/critical-rules-template.md` Rule 113 — `output_examples` 结构化承载与脚本化生成（本节为通用执行期扩展，不改 Rule 113 语义）。
 
 ## references-table
 
@@ -247,14 +247,7 @@
 | `references/plan-workflow-part01.md` | 计划工作流分卷 01 | 触发：查阅该分卷工作流细节时；关键词：plan-workflow part01 |
 | `references/plan-workflow-part02.md` | 计划工作流分卷 02 | 触发：查阅该分卷工作流细节时；关键词：plan-workflow part02 |
 | `references/plan-workflow-part03.md` | 计划工作流分卷 03 | 触发：查阅该分卷工作流细节时；关键词：plan-workflow part03 |
-| `references/critical-rules-part01.md` | Critical Rules 分卷 01（Rule 1-51 区间） | 触发：查阅分卷 01 覆盖规则时；关键词：critical-rules part01 |
-| `references/critical-rules-part02.md` | Critical Rules 分卷 02 | 触发：查阅分卷 02 覆盖规则时；关键词：critical-rules part02 |
-| `references/critical-rules-part03.md` | Critical Rules 分卷 03 | 触发：查阅分卷 03 覆盖规则时；关键词：critical-rules part03 |
-| `references/critical-rules-part04.md` | Critical Rules 分卷 04 | 触发：查阅分卷 04 覆盖规则时；关键词：critical-rules part04 |
-| `references/critical-rules-part05.md` | Critical Rules 分卷 05（Rule 115-120） | 触发：查阅分卷 05 覆盖规则时；关键词：critical-rules part05 |
-| `references/critical-rules-part06.md` | Critical Rules 分卷 06（Rule 121-127） | 触发：查阅分卷 06 覆盖规则时；关键词：critical-rules part06 |
-| `references/critical-rules-part07.md` | Critical Rules 分卷 07（Rule 128-131） | 触发：查阅分卷 07 覆盖规则时；关键词：critical-rules part07 |
-| `references/critical-rules-part08.md` | Critical Rules 分卷 08（Rule 132-133） | 触发：查阅分卷 08 覆盖规则时；关键词：critical-rules part08 |
+| `../../<卫星>/references/critical-rules-<域>.md` | 全部规则全文按域落卫星（原核心 critical-rules.md 与分卷 part01-08 已于 2026-12-07 task-satellite-migration-20261207 按域删除；V1.0 tag 可查历史原文） | 触发：查阅任一编号规则全文时；关键词：critical-rules 卫星规则卷 分卷 part01-08 迁移 |
 | `references/review-report-template.md` | 审查报告最小骨架 | 触发：审查类任务需产出报告或核对格式时；关键词：review report 模板 |
 | `references/review-prohibitions.md` | 审查类高危禁令三联表（Rule 82 共享源） | 触发：审查执行/修改审查技能或判定 APPROVED 时；关键词：审查禁令 假绿 放行 |
 | `references/spec-mode.md` | Spec 模式路由（Superpowers×OpenSpec） | 触发：任务需规格化/变更管理或 Superpowers 路由时；关键词：spec mode openspec |

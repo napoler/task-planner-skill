@@ -105,6 +105,16 @@ make_complete_fixture() {
     local root="$1" pd="$1/plans/t-wl"
     mkdir -p "$root/skills" "$pd" "$root/tmp"
     cp -R "$SKILL_DIR/." "$root/skills/task-planner/"
+    # [2026-12-07 task-satellite-migration-20261207] 现象: 门脚本实现迁卫星后夹具只含 task-planner，check-complete
+    # 经 ../../<satellite>/scripts 解析失败（[gate-moved] 卫星实现缺失 rc=2 fail-open），T05 恒 FAIL｜
+    # 修法: 一并复制各卫星 scripts 兄弟目录，还原文末「三层目录」夹具形态（语义不变：门真实可达）。
+    for _sib in "$SKILL_DIR"/../*/; do
+        _name="$(basename "$_sib")"
+        [ "$_name" = "task-planner" ] && continue
+        [ -d "$_sib/scripts" ] || continue
+        mkdir -p "$root/skills/$_name"
+        cp -R "$_sib/scripts" "$root/skills/$_name/scripts"
+    done
     cat > "$pd/task_plan.md" <<'MD'
 # Task Plan: t-wl
 - **Status:** in_progress

@@ -17,7 +17,7 @@
   → 终验机械子动作细则（按需加载）→ 详见 references/plan-workflow-details.md §final-verification-mechanical；触发：终验交付跑门脚本、合并回、归档或防倒退终检时；关键词：终验 机械门 合并 归档 防倒退
   - **防倒退终检（Rule 111/106.8）**：交付/合并前执行 `🛡 防倒退终检`，对照 `📦 进度产出基线` 逐项判定净效果≥0，禁拆东墙补西墙
   - **检索排除清单（Rule 112）**：检索前先读 `RETRIEVAL_EXCLUDE.md` 按条件排除，避免临时/资料文件淹没会话
-  - **计划归档（Rule 81.1）**：check-complete exit 0 后运行 `bash scripts/archive-plan.sh <task-id>` 将完成任务目录移入 plans/archive/——target 已存在=幂等报 `ALREADY_ARCHIVED` 视为通过；守卫拒绝（active 指针 / .session-owner 活跃 / Status 未全 complete，fail-closed）→ 保持原位并登记拒绝理由，禁止强移。Why：「在途在根、历史在 archive/」是 plans/ 存量唯一健康形态，防无限堆积致索引失真（task-v170；详见 references/critical-rules.md Rule 81）；触发：终验交付后归档完成计划或处理归档守卫拒绝时；关键词：归档 archive Rule81 守卫 plans
+  - **计划归档（Rule 81.1）**：check-complete exit 0 后运行 `bash scripts/archive-plan.sh <task-id>` 将完成任务目录移入 plans/archive/——target 已存在=幂等报 `ALREADY_ARCHIVED` 视为通过；守卫拒绝（active 指针 / .session-owner 活跃 / Status 未全 complete，fail-closed）→ 保持原位并登记拒绝理由，禁止强移。Why：「在途在根、历史在 archive/」是 plans/ 存量唯一健康形态，防无限堆积致索引失真（task-v170；详见 `../../plan-resume/references/critical-rules-resume.md` Rule 81）；触发：终验交付后归档完成计划或处理归档守卫拒绝时；关键词：归档 archive Rule81 守卫 plans
 
 - [ ] [A] **终验交付 — 智能子动作**：VC 复验判定、质量门控与委派率核查、outcome 判定
   - **终验强制对齐**：终验交付判定前必须执行对齐核查，核对本任务全部修改的关联面四族+部署位+引用面同步完整性，零丢弃才可判定 COMPLETE；机器门=check-complete.sh ALIGN-ANCHOR GATE enforce 缺锚阻断

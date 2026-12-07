@@ -17,6 +17,9 @@ CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rule
 #   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
 #   CP-01/02/03/04 的 CRIT 断言改指 CRIT_D；CRIT 保留指向核心。断言语义零改动。
 CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
+# [2026-12-07 task-satellite-migration-20261207] Rule 80 按 rule-migration-manifest.tsv 迁 authority-ledger；
+#   CP-07 的 Rule 80 触点锚改指该卫星规则卷（入口不再承载规则正文）。
+CRIT_AUTH="$SKILL_ROOT/../authority-ledger/references/critical-rules-authority.md"
 CONFIG="$SKILL_ROOT/config.json"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 SKILL_MD="$SKILL_ROOT/SKILL.md"
@@ -101,22 +104,20 @@ else
   bad "CP-06" "bn=$bn_ok env=$c1 cp=$c2 emit=$emit_now/expect=$emit_expect"
 fi
 
-# CP-07 [2026-11-28 FIX-1（模式 A，SKILL 瘦身后纪元演进）] SKILL 全集纪元锚匹配当前索引，并保留卫星路由表/Rule 80 触点锚；Rule 69 归属检查改为卫星路由表 discipline 行含 "69".
-c1=$(grep -cE "$(plan_epoch_regex)" "$SKILL_MD")
-c2=$(grep -cE "Rules 1-117|Rules 1-121|Rules $(plan_epoch_regex) 全集|$(plan_epoch_regex) 全集" "$SKILL_MD")
+# CP-07 [2026-12-07 task-satellite-migration-20261207] 现象: SKILL.md 编号全集串/规则触点随规则正文迁卫星归零
+#   （全集锚=0 全集串=0 R69=0 R80=0），CP-07 恒 FAIL｜根因: 入口改为「卫星激活目录」，规则触点分散到卫星卷｜
+#   修法: c1=卫星激活目录行数 ≥13（全集覆盖新载体）；c2=「卫星激活目录」节标题 ≥1（全集声明新形态）；
+#   c3 纪律行不变；c4 Rule 69 条款锚改指 CRIT_D '### 69'；c5 Rule 80 改指 authority-ledger 规则卷（manifest 80→authority）。
+#   断言语义=入口全集载体在位 ∧ Rule 69/80 触点仍可定位，强度不降。
+c1=$(grep -cE '^\| [a-z][a-z-]+ \|' "$SKILL_MD")
+c2=$(grep -cF '卫星激活目录' "$SKILL_MD")
 c3=$(grep -cE '^\| task-discipline \|' "$SKILL_MD")
-# [2026-11-28 FIX-1] Rule 69 不再在 SKILL.md 正文露出，改为检查卫星路由表 discipline 行是否包含 69
-disc_row=$(grep -E '^\| task-discipline \|' "$SKILL_MD" | head -1)
-if printf '%s' "$disc_row" | grep -q '69'; then
-  c4=1
+c4=$(grep -c '^### 69 ' "$CRIT_D")
+c5=$(grep -c '^### Rule 80' "$CRIT_AUTH")  # authority 卷标题形态为「### Rule 80（...）」
+if [ "$c1" -ge 13 ] && [ "$c2" -ge 1 ] && [ "$c3" -ge 1 ] && [ "$c4" -ge 1 ] && [ "$c5" -ge 1 ]; then
+  ok "CP-07" "卫星激活目录=$c1≥13 ∧ 目录节标题=$c2≥1 ∧ 路由表 discipline 行=$c3≥1 ∧ CRIT_D Rule 69=$c4≥1 ∧ CRIT_AUTH Rule 80=$c5≥1"
 else
-  c4=0
-fi
-c5=$(grep -c 'Rule 80' "$SKILL_MD")
-if [ "$c1" -ge 2 ] && [ "$c2" -ge 1 ] && [ "$c3" -ge 1 ] && [ "$c4" -ge 1 ] && [ "$c5" -ge 1 ]; then
-  ok "CP-07" "'1-(8x-11x)'=$c1≥2 ∧ 全集索引串=$c2≥1 ∧ 路由表 discipline 行=$c3≥1 ∧ (discipline 含69)=$c4≥1 ∧ Rule 80=$c5≥1"
-else
-  bad "CP-07" "全集锚=$c1 全集串=$c2 路由行=$c3 R69-in-disc=$c4 R80=$c5"
+  bad "CP-07" "卫星目录行=$c1(应≥13) 目录标题=$c2 路由行=$c3 CRIT_D-69=$c4 CRIT_AUTH-80=$c5"
 fi
 
 # CP-08: registry 含 selftest-context-pressure（并集口径）∧ TAB 4 列

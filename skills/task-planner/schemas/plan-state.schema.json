@@ -423,9 +423,42 @@
         }
       },
       "description": "证据→版本绑定：产物路径绑定到写入时的 sha256 与版本；旧 hash 只留审计不得推进状态"
+    },
+    "activations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/activation_item"
+      },
+      "description": "模板/计划声明激活的卫星 Skill（通用机制：按需激活，零内容域写死；缺省空列表=无额外激活）"
     }
   },
   "definitions": {
+    "activation_item": {
+      "type": "object",
+      "description": "模板声明激活的卫星 Skill 条目（通用机制）：skill_id=卫星标识（身份键，非空）；reason=为何激活；phases=生效 phase 范围；trigger=触发条件。additionalProperties:false 与本 schema 其余条目一致。",
+      "required": [
+        "skill_id",
+        "reason",
+        "phases",
+        "trigger"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "skill_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string"
+        },
+        "phases": {
+          "type": "string"
+        },
+        "trigger": {
+          "type": "string"
+        }
+      }
+    },
     "output_example_item": {
       "type": "object",
       "description": "Rule 113 输出示例契约条目。example=完整可读的真实形态（fenced code block 或 Markdown 表格文本，禁 TBD/略/同上）；template=同结构占位符版，供执行期复制填写；二者字段集/层级必须一致。vc_refs 至少引用 1 个已存在 VC。mini/L0-lite 不豁免，允许极简版。",

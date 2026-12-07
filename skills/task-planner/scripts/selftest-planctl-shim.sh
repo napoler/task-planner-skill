@@ -157,7 +157,15 @@ fi
 rm -rf "$D"
 
 # ── SHIM-13..15: 配套改动静态锚 ─────────────────────────────────────────────
-if grep -qF 'JSON 化迁移中，本门暂保留正则判定' "$SCRIPT_DIR/check-evidence-anchor.sh"; then
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] check-evidence-anchor.sh 已迁 verification-gate 卫星，
+#   核心仅留转发壳（壳内无迁移注释）。SHIM-13 须在卫星真实现里查迁移注释。
+_EVID="$(sed -n 's/^_target="\$_here\/\(.*\)"$/\1/p' "$SCRIPT_DIR/check-evidence-anchor.sh" 2>/dev/null | head -1)"
+if [ -n "$_EVID" ]; then
+    _EVID="$(cd "$SCRIPT_DIR" && cd "$(dirname "$_EVID")" 2>/dev/null && pwd)/$(basename "$_EVID")"
+else
+    _EVID="$SCRIPT_DIR/check-evidence-anchor.sh"
+fi
+if grep -qF 'JSON 化迁移中，本门暂保留正则判定' "$_EVID"; then
     ok 13 "evidence 门仅加迁移注释（未改判定）"
 else
     bad 13 "evidence 门迁移注释缺失"

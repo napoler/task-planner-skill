@@ -18,8 +18,25 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-GUARD="$SKILL_ROOT/scripts/check-dispatch.sh"
-PGATE="$SKILL_ROOT/scripts/check-plan-dispatch.sh"
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复]
+# 现象：check-dispatch.sh / check-plan-dispatch.sh 已迁 task-dispatch 卫星，核心仅留兼容转发壳
+#   （exec 卫星实现）；壳内无 count_step_markers 函数 → SG-01/02/11 提取为空；SG-07 临时 skillroot
+#   无卫星实现 → exit 2。四项 FAIL。
+# 修法：_resolve_impl 把核心转发壳解析为真实卫星实现路径（非壳原样返回）；函数提取与夹具复制均用
+#   真实现。断言语义（计数口径 / 回退双分支）零改动。
+_resolve_impl() {
+  local f="$1" tgt d
+  if grep -qF '[gate-moved]' "$f" 2>/dev/null; then
+    tgt="$(sed -n 's/^_target="\$_here\/\(.*\)"$/\1/p' "$f" | head -1)"
+    if [ -n "$tgt" ]; then
+      d="$(cd "$(dirname "$f")" && cd "$(dirname "$tgt")" 2>/dev/null && pwd)"
+      [ -n "$d" ] && { printf '%s/%s' "$d" "$(basename "$tgt")"; return; }
+    fi
+  fi
+  printf '%s' "$f"
+}
+GUARD="$(_resolve_impl "$SKILL_ROOT/scripts/check-dispatch.sh")"
+PGATE="$(_resolve_impl "$SKILL_ROOT/scripts/check-plan-dispatch.sh")"
 CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 派发域搬迁 2026-10-12] Rule 21.1b/22.4/22.6（步骤枚举门条款）属 task-dispatch 域，已迁至
 #   skills/task-dispatch/critical-rules-dispatch.full.md；SG-10 的条文侧断言改指 DISP_RULES，CRIT 保留指向核心。
@@ -116,13 +133,24 @@ err="$(TASK_PLANNER_DISPATCH_ENFORCE=enforce TASK_PLANNER_PLAN_DIR="$FP" bash "$
 if [ "$rc" -eq 2 ] && printf '%s' "$err" | grep -q '步骤枚举超限(13>4)'; then ok 06 "任务书 13 步 → exit 2 防绕门"; else bad 06 "rc=$rc err=$err"; fi
 # SG-07 回退双分支: (a) config 剥键 → jq `//` 兜底静默回 4 仍拦 13 步(家族口径,无 SKIPPED 行);
 #                (b) config 文件缺失 → jq 失败 → SKIPPED 行 + 回退 4 仍拦
-TS="$RUN/skillroot"; mkdir -p "$TS/scripts"; cp "$GUARD" "$TS/scripts/"
-jq 'del(.properties.subagent.properties.step_max_steps)' "$CONFIG" > "$TS/config.json" 2>/dev/null
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 卫星实现要求布局 <root>/skills/task-dispatch/scripts/
+#   且 CORE_ROOT(<root>/skills/task-dispatch/scripts/../../task-planner) 下放 config.json；原夹具只放单脚本于
+#   skillroot/scripts 致转发目标缺失 exit 2。改为按卫星布局搭 case root（实现副本 + 核心 config mock）。
+mk_gate_root() { # $1=case root, $2=config 模式: stripped | missing
+  local root="$1"
+  mkdir -p "$root/skills/task-dispatch/scripts" "$root/skills/task-planner"
+  cp "$GUARD" "$root/skills/task-dispatch/scripts/check-dispatch.sh"
+  case "$2" in
+    stripped) jq 'del(.properties.subagent.properties.step_max_steps)' "$CONFIG" > "$root/skills/task-planner/config.json" 2>/dev/null ;;
+    missing)  : ;;  # 不写 config.json → 触发缺 config 分支
+  esac
+}
+TS="$RUN/skillroot"; mk_gate_root "$TS" stripped
 rm -f "$FP/subagent-state/.dispatch-inflight"
-err="$(TASK_PLANNER_DISPATCH_ENFORCE=enforce TASK_PLANNER_PLAN_DIR="$FP" bash "$TS/scripts/check-dispatch.sh" pretool "$P13" "fg$$-d" 2>&1 >/dev/null)"; rc=$?
-TS2="$RUN/skillroot2"; mkdir -p "$TS2/scripts"; cp "$GUARD" "$TS2/scripts/"
+err="$(TASK_PLANNER_DISPATCH_ENFORCE=enforce TASK_PLANNER_PLAN_DIR="$FP" bash "$TS/skills/task-dispatch/scripts/check-dispatch.sh" pretool "$P13" "fg$$-d" 2>&1 >/dev/null)"; rc=$?
+TS2="$RUN/skillroot2"; mk_gate_root "$TS2" missing
 rm -f "$FP/subagent-state/.dispatch-inflight"
-err2="$(TASK_PLANNER_DISPATCH_ENFORCE=enforce TASK_PLANNER_PLAN_DIR="$FP" bash "$TS2/scripts/check-dispatch.sh" pretool "$P13" "fg$$-e" 2>&1 >/dev/null)"; rc2=$?
+err2="$(TASK_PLANNER_DISPATCH_ENFORCE=enforce TASK_PLANNER_PLAN_DIR="$FP" bash "$TS2/skills/task-dispatch/scripts/check-dispatch.sh" pretool "$P13" "fg$$-e" 2>&1 >/dev/null)"; rc2=$?
 if [ "$rc" -eq 2 ] && printf '%s' "$err" | grep -q '步骤枚举超限(13>4)' \
    && [ "$rc2" -eq 2 ] && printf '%s' "$err2" | grep -q 'SKIPPED step_max_steps' && printf '%s' "$err2" | grep -q '步骤枚举超限(13>4)'; then
   ok 07 "回退双分支: 剥键静默拦 / 缺 config SKIPPED+拦"

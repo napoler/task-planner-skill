@@ -121,16 +121,19 @@ if [ -n "$UNTRACKED" ]; then
     FILES="$(printf '%s\n%s\n' "$FILES" "$UNTRACKED" | sort -u)"   # 未追踪面并入文件面（定数/全 .md 判定可见）
     NFILES="$(printf '%s' "$FILES" | grep -c . || true)"
     NEW_HIT="$(printf '%s\n%s\n' "$NEW_HIT" "$UNTRACKED" | sort -u)"
-    # 未追踪 critical-rules.md 整文件探测: 未追踪=新增面, 含编号条目即新 Rule 段（②）; grep -q（-c 零匹配输出 0 会误判）
-    for _f in $UNTRACKED; do case "$_f" in *critical-rules.md) grep -qE '^([0-9]+\.[0-9][[:space:]]*\*\*|##[[:space:]]*Rule)' "$_f" 2>/dev/null && RULE_NEW=1 ;; esac; done
+    # 未追踪 critical-rules*.md 整文件探测: 未追踪=新增面, 含编号条目即新 Rule 段（②）; grep -q（-c 零匹配输出 0 会误判）
+    # [2026-12-07 task-satellite-migration-20261207] 规则文件已按域迁至各卫星 references/critical-rules-*.md，
+    # 核心 critical-rules.md 已删；glob 改 match 全部卫星规则文件，保持「新增 Rule 段→L1」判定语义不变。
+    for _f in $UNTRACKED; do case "$_f" in *critical-rules*.md) grep -qE '^([0-9]+\.[0-9][[:space:]]*\*\*|##[[:space:]]*Rule)' "$_f" 2>/dev/null && RULE_NEW=1 ;; esac; done
 fi
-# ② 探测（提交面）: critical-rules.md 在变更面内且提交面 + 行命中 Rule 段形态（未提交追加已命中①/上方未追踪探测, 无漏判）
-if printf '%s\n' "$FILES" | grep -q 'critical-rules\.md$'; then
+# ② 探测（提交面）: critical-rules*.md 在变更面内且提交面 + 行命中 Rule 段形态（未提交追加已命中①/上方未追踪探测, 无漏判）
+# [2026-12-07 task-satellite-migration-20261207] 规则文件迁至卫星后，matched 面扩为各卫星 critical-rules-*.md（含分卷）
+if printf '%s\n' "$FILES" | grep -qE 'critical-rules(-[a-z0-9-]+)?(-part[0-9]+)?\.md$'; then
     # [I2] --paths 模式同一面：Rule 段探测也限定 scope，避免 scope 外 committed 变更抬升禁滥用计数。
     if [ "${#PSPEC[@]}" -gt 0 ]; then
-        _rule_new_commit="$(git diff "$BASE" HEAD -- '*critical-rules.md' "${PSPEC[@]}" 2>/dev/null | grep -cE '^\+([0-9]+\.[0-9]+[[:space:]]*\*\*|##[[:space:]]*Rule)' || true)"
+        _rule_new_commit="$(git diff "$BASE" HEAD -- '*critical-rules*.md' "${PSPEC[@]}" 2>/dev/null | grep -cE '^\+([0-9]+\.[0-9]+[[:space:]]*\*\*|##[[:space:]]*Rule)' || true)"
     else
-        _rule_new_commit="$(git diff "$BASE" HEAD -- '*critical-rules.md' 2>/dev/null | grep -cE '^\+([0-9]+\.[0-9]+[[:space:]]*\*\*|##[[:space:]]*Rule)' || true)"
+        _rule_new_commit="$(git diff "$BASE" HEAD -- '*critical-rules*.md' 2>/dev/null | grep -cE '^\+([0-9]+\.[0-9]+[[:space:]]*\*\*|##[[:space:]]*Rule)' || true)"
     fi
     [ "${_rule_new_commit:-0}" -ge 1 ] && RULE_NEW=1
 fi

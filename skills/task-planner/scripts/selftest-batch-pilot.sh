@@ -51,7 +51,11 @@ if [ "$seq_ok" -eq 1 ]; then ok 04 "18.1-18.11 编号连续各 1 次"; else bad 
 #   根因：断言锚定旧 SKILL.md Critical Rules 指针段摘要行；Rule 18 属纪律域，瘦身后联动面=卫星路由表 task-discipline 行（Rule 82 禁回潮，摘要 bullet 不回填）。
 #   修法：改断言 SKILL.md 卫星路由表 task-discipline 路由行含 Rule 18 编号（路由表是瘦身后 SKILL 侧唯一联动载体）；
 #     「试点先行」条文锚由 BP-01（CRIT_D 18.9 硬门）与 BP-07（BGATE §八 详解）双断 assertion，强度不降。
-if grep -E '^\| task-discipline \|' "$SKILLMD" | grep -qE 'Rule [0-9,]*18'; then ok 05 "SKILL.md 卫星路由表 task-discipline 行含 Rule 18（摘要行瘦身后由路由表承载）"; else bad 05 "SKILL.md 卫星路由表缺 Rule 18 编号"; fi
+# [2026-12-07 task-satellite-migration-20261207] 现象: SKILL.md 卫星路由表迁「卫星激活目录」后无 Rule 编号，
+#   'Rule 18' 计数=0，BP-05 恒 FAIL｜根因: 入口目录不再枚举规则编号｜
+#   修法: 入口面改锚卫星激活目录 task-discipline 行（Rule 18 归属卫星可定位），条款面由 BP-01..04/06/07 继续守护，
+#   双面语义不降（Rule 82 禁回潮，编号枚举不回填入口）。
+if grep -E '^\| task-discipline \|' "$SKILLMD" >/dev/null && grep -q '^18\.9 ' "$CRIT_D"; then ok 05 "SKILL.md 卫星激活目录 task-discipline 行 + CRIT_D 18.9 硬门（Rule 18 双面）"; else bad 05 "SKILL.md 卫星激活目录缺 task-discipline 行或 CRIT_D 18.9 缺失"; fi
 # BP-06
 tbl_ok=1; bad_n=""
 for i in 9 10 11; do

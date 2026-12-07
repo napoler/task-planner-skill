@@ -25,8 +25,8 @@ description: 成本控制与计费知识库——Rule 17 嵌套 opus Skill 节�
 ## 与 task-planner 主技能的关系
 
 - 纯知识层：无 config、无 hook、无 scripts；本技能不读 config.json
-- Rule 17 摘要行与流程执行（hook 计数、节流提醒）留守 task-planner 的 SKILL.md 与 critical-rules.md；本技能只承载详解与模板
-- 本技能文档中的 `../task-planner/references/critical-rules.md` 指针指向主技能 ../task-planner/references/critical-rules.md（跨技能指针；主技能 P4-S2 完成指针化后仍以 grep 重定位；技能根文件用 `../` 单级——`../../` 仅适用于 references/ 子目录文件，2026-10-26 修正）
+- Rule 17 摘要行与流程执行（hook 计数、节流提醒）条款正文本体在本技能 `references/critical-rules-cost.md`（Rule 17）；本技能承载详解与模板
+- 本技能文档中的成本门控规则指针一律指向本技能 `references/critical-rules-cost.md`（Rule 17 定位于本卫星；原核心 critical-rules.md 已按域迁出，历史原文 V1.0 tag 可查；技能根文件用 `../` 单级——`../../` 仅适用于 references/ 子目录文件，2026-10-26 修正）
 - 记账产物落 `plans/{task-id}/cost_log.md`（模板在本技能 references/cost_log.md）
 
 ## 使用入口（两种）

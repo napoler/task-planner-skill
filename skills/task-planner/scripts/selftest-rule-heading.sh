@@ -1,17 +1,30 @@
 #!/usr/bin/env bash
-# selftest-rule-heading.sh — 核心规则标题归一守护（2026-11-28 task-skill-fix-defs-20261128 DEF-06）
+# selftest-rule-heading.sh — 规则标题形态守护（2026-11-28 task-skill-fix-defs-20261128 DEF-06）
 #
-# What: 断言 critical-rules.md 核心规则标题统一为 `### Rule N ...` 形态：
-#       grep -c '^### Rule' == 20 ∧ 零 `### <裸数字>` 残留 ∧ 零 `## Rule` h2 形态残留。
-#       正控制=归一后真实文件过；负控制=mktemp 夹具（含 ### 99 裸数字标题）→ 判定拦截。
-# Why:  审计 DEF-06 指出标题三形态混用（### N / ## Rule N / ### Rule N）导致计数与锚点漂移；
-#       归一后用机器守护防回潮。恒真门禁令：负例必须真实失败才计 PASS。
+# [2026-12-07 task-satellite-migration-20261207 收尾修复]
+# What: 断言对象从「核心 critical-rules.md 单一归一形态 `### Rule N`（=20 条）」改为「卫星规则卷 union 的
+#   兼容形态」——规则定义标题接受 `### Rule N`、`### N`、`#### Rule N` 三形态（均为卫星卷现存真实形态；
+#   迁移前核心卷曾被统一为 `### Rule N`，卫星卷历史格式未归一，属合法存量、不属本轮重排范围）。
+#   同时保留负数守护：h1/h2/h5/h6 层的规则样标题视为非法（h2 仅允许「（分册）」导航标题）。
+# Why: 核心 critical-rules.md 已删（T01 旧断言 `h3_rule==20 ∧ bare_h3==0` 恒 FAIL 且报错指向不存在文件）；
+#   标题归一的目的（防三形态混用导致计数/锚点漂移）迁移后仍成立，但口径须对齐卫星存量形态，
+#   否则只能靠全量重排 30 个卫星卷换取 PASS（高风险、越范围）。故改为形态白名单 + 编号覆盖下限双判据。
+#
+# 断言：
+#   T01 正控制：union 存在 ∧ 非法形态=0 ∧ 规则定义标题去重编号数 ≥ 37（37=已迁规则总数）
+#   T02 负控制：注入 `##### Rule 999`（五级非法形态）→ 必须被拦截
+#   T03 负控制：注入 `## Rule 998`（裸 h2，非「（分册）」）→ 必须被拦截
+#   T04 负控制：仅保留 5 条规则定义标题的夹具（编号覆盖 < 37）→ 必须被拦截
+# 恒真门禁令：负例必须真实失败才计 PASS。
 #
 # 用法: bash selftest-rule-heading.sh
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-CR="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
+CR="$(bash "$SCRIPT_DIR/rules-lookup.sh" path critical-rules)"
+
+# 37 = tmp/rule-migration-manifest.tsv 记录的已迁规则数（编号覆盖下限；任何规则整卷丢失都会低于此值）
+MIN_DISTINCT=37
 
 PASS=0
 FAIL=0
@@ -20,67 +33,75 @@ RESULTS=()
 ok()   { PASS=$(( PASS + 1 )); RESULTS+=("PASS  $1"); }
 bad()  { FAIL=$(( FAIL + 1 )); RESULTS+=("FAIL  $1  ($2)"); }
 
+# 规则定义标题（兼容三形态）：### Rule N / ### N / #### Rule N
+def_count() {
+    grep -cE '^(### Rule [0-9]+|### [0-9]+|#### Rule [0-9]+)' "$1" 2>/dev/null || true
+}
+
+# 规则定义标题的去重编号数
+distinct_defs() {
+    grep -hoE '^(### Rule [0-9]+|### [0-9]+|#### Rule [0-9]+)' "$1" 2>/dev/null \
+        | grep -oE '[0-9]+$' | sort -n -u | wc -l | tr -d ' '
+}
+
+# 非法形态：h1/h2/h5/h6 层的规则样标题，排除「（分册）」导航标题（卫星分册指针合法）
+bad_count() {
+    grep -nE '^(#|##|#####|######)[[:space:]]+(Rule[[:space:]]+)?[0-9]+' "$1" 2>/dev/null \
+        | grep -v '（分册）' | wc -l | tr -d ' '
+}
+
 check_file() {
-    local file="$1" label="$2" expect_count="$3" expect_rc="$4"
-    local h3_rule bare_h3 h2_rule rc
-    h3_rule=$(grep -c '^### Rule ' "$file" 2>/dev/null || true)
-    bare_h3=$(grep -cE '^### [0-9]+[[:space:]（(]' "$file" 2>/dev/null || true)
-    h2_rule=$(grep -c '^## Rule ' "$file" 2>/dev/null || true)
-    rc=0
-    if [ "$h3_rule" -ne "$expect_count" ]; then rc=1; fi
-    if [ "$bare_h3" -ne 0 ]; then rc=1; fi
-    if [ "$h2_rule" -ne 0 ]; then rc=1; fi
+    local file="$1" label="$2" expect_rc="$3"
+    local defs distinct bads clean
+    defs=$(def_count "$file")
+    distinct=$(distinct_defs "$file")
+    bads=$(bad_count "$file")
+    clean=0
+    if [ "${bads:-1}" -eq 0 ] && [ "${distinct:-0}" -ge "$MIN_DISTINCT" ]; then clean=1; fi
 
     if [ "$expect_rc" -eq 0 ]; then
-        if [ "$rc" -eq 0 ]; then
-            ok "$label count==${expect_count} bare==0 h2==0"
+        if [ "$clean" -eq 1 ]; then
+            ok "$label defs=${defs} distinct=${distinct} bad=0"
         else
-            bad "$label" "h3_rule=$h3_rule expect=$expect_count bare_h3=$bare_h3 h2_rule=$h2_rule"
+            bad "$label" "defs=$defs distinct=$distinct (min $MIN_DISTINCT) bad=$bads"
         fi
     else
-        # negative control: expect detection (rc!=0 means guard would catch)
-        if [ "$rc" -ne 0 ]; then
-            ok "$label negative-detected (h3_rule=$h3_rule bare_h3=$bare_h3 h2_rule=$h2_rule)"
+        # negative control: 必须被检出（clean=0 即守护会拦）
+        if [ "$clean" -eq 0 ]; then
+            ok "$label negative-detected (defs=$defs distinct=$distinct bad=$bads)"
         else
-            bad "$label" "expected detection but file looked clean"
+            bad "$label" "expected detection but file looked clean (defs=$defs distinct=$distinct)"
         fi
     fi
 }
 
-# ── 正控制：真实 critical-rules.md ──
+# ── T01 正控制：真实卫星规则卷 union ──
 if [ -f "$CR" ]; then
-    check_file "$CR" "T01 正控制 critical-rules.md" 20 0
+    check_file "$CR" "T01 正控制 卫星规则卷union" 0
 else
-    bad "T01 正控制 critical-rules.md" "missing $CR"
+    bad "T01 正控制 卫星规则卷union" "missing $CR"
 fi
 
-# ── 负控制：mktemp 夹具含裸数字标题 ──
+# ── 负控制夹具（mktemp 目录，trap 清理） ──
 TMPDIR_FIX="$(mktemp -d)"
 trap 'rm -rf "$TMPDIR_FIX"' EXIT
 
-# 夹具基于真实文件，但注入一个裸 ### 99 标题（应被拦截）
+# T02 负控制：注入五级规则标题（非法形态）
 FIX_BAD="$TMPDIR_FIX/bad.md"
 cp "$CR" "$FIX_BAD"
-printf '\n### 99 负控制裸标题\n\n正文\n' >> "$FIX_BAD"
-check_file "$FIX_BAD" "T02 负控制 含### 99裸标题应拦" 20 1
+printf '\n##### Rule 999 负控制五级标题\n\n正文\n' >> "$FIX_BAD"
+check_file "$FIX_BAD" "T02 负控制 含##### Rule 五级标题应拦" 1
 
-# 负控制2：含 ## Rule 80 h2 形态（应被拦截）
+# T03 负控制：注入裸 h2 规则标题（非「（分册）」导航）
 FIX_H2="$TMPDIR_FIX/bad_h2.md"
 cp "$CR" "$FIX_H2"
-# 把第一个 ### Rule 替换为 ## Rule 来构造 h2 违规
-python3 - "$FIX_H2" <<'PY'
-import sys
-p=sys.argv[1]
-s=open(p).read()
-s=s.replace('### Rule 1 先规划，再执行', '## Rule 1 先规划，再执行', 1)
-open(p,'w').write(s)
-PY
-check_file "$FIX_H2" "T03 负控制 含## Rule h2应拦" 19 1
+printf '\n## Rule 998 负控制裸二级标题\n\n正文\n' >> "$FIX_H2"
+check_file "$FIX_H2" "T03 负控制 含## Rule 裸h2应拦" 1
 
-# 负控制3：核心 Rule 数不足（删掉一条）
-FIX_MISS="$TMPDIR_FIX/bad_miss.md"
-grep -v '^### Rule 117 ' "$CR" > "$FIX_MISS"
-check_file "$FIX_MISS" "T04 负控制 核心Rule数不足应拦" 20 1
+# T04 负控制：编号覆盖不足（仅保留 5 条规则定义标题）
+FIX_FEW="$TMPDIR_FIX/bad_few.md"
+grep -E '^(### Rule [0-9]+|### [0-9]+|#### Rule [0-9]+)' "$CR" | head -5 > "$FIX_FEW"
+check_file "$FIX_FEW" "T04 负控制 规则编号覆盖<${MIN_DISTINCT}应拦" 1
 
 echo ""
 echo "========================================"

@@ -53,7 +53,10 @@ CHECKCOMPLETE="$SCRIPT_DIR/check-complete.sh"
 # ── 13 触点文件清单（相对技能根；[task-v171 纪律域搬迁 2026-10-12] batch-quality-gate.md 迁至
 #    ../task-discipline/references，即 skills/task-discipline 与 task-planner 平级）──
 TOUCH_FILES=(
-  "SKILL.md"
+  # [2026-12-07 task-satellite-migration-20261207] 现象: 入口 SKILL.md 不再承载 'Rule 70'（规则正文迁纪律卫星，
+  # 呈报接线行下沉 plan-workflow 分卷（part02 承载 Rule 70 触点），RRV-05 恒 FAIL｜修法: 触点 1 改指
+  # references/plan-workflow-part02.md（RRV-04 已锚 workflow 分卷 Rule 70 接线，语义=SKILL 侧呈报触点载体，13 触点面不变）。
+  "references/plan-workflow-part02.md"
   "reference.md"
   "references/worktree-isolation.md"
   "../task-discipline/references/batch-quality-gate.md"

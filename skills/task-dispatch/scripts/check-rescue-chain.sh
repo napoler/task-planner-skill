@@ -81,8 +81,12 @@ if [ ! -f "$PLAN_FILE" ] || [ ! -r "$PLAN_FILE" ]; then
 fi
 
 # ── 档位解析 ────────────────────────────────────────────────────────────────
+# [2026-12-07 task-satellite-migration-20261207 收尾修复] What: config.json 归核心 task-planner（卫星无 config.json），
+#   改经 CORE_ROOT 解析；Why: 旧 SKILL_ROOT/config.json 恒缺失 → 每次终验都打印「config.json 缺失 — fail-open 降级
+#   warn 档」，档位覆盖（rescue_chain_enforce）静默失效。
 SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-CONFIG_JSON="$SKILL_ROOT/config.json"
+CORE_ROOT="${CORE_ROOT:-$(cd "$SKILL_ROOT/../task-planner" 2>/dev/null && pwd)}"
+CONFIG_JSON="$CORE_ROOT/config.json"
 
 resolve_tier() {
     local m="${TASK_PLANNER_RESCUE_CHAIN_ENFORCE:-}"

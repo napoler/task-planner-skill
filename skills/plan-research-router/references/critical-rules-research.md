@@ -42,3 +42,59 @@
 
 ## Rule 75（分册）
 见 `references/critical-rules-research-75.md`（触发：网络调研主动激活/外部数据依赖判定时；关键词：Rule75 网络调研 外部工具）。
+
+
+---
+<!-- ===================================================================
+  迁移批次：task-satellite-migration-20261207（2026-12-07）
+  来源：task-planner/references/critical-rules-part01..08.md 核心规则条文
+  说明：以下 Rule 条文逐字搬迁，未改写；每块前注释标注来源分卷。
+  =================================================================== -->
+
+<!-- migrated from task-planner/references/critical-rules-part05.md -->
+#### Rule 115 声明源通用消费与本地调研通道（2026-11-26 task-research-channels-20261126 增）
+
+115.0 **公理（机制通用，目录数据归项目）**：机制通用、目录数据归项目。`.source-registry.tsv` 为项目级源注册表，4 列 `source_path/spec_kind/anchors_keywords/scope_tags`，维度为开放标签（零代码枚举）；bible/outline 等仅是项目声明实例，不是机制硬编码。
+
+115.1 **索引第 0 步（先建索引再调研）**：任何调研动作前先执行 `bash research-channels/scripts/project-inventory.sh --root <root> [--check]`（research-channels 技能）产出项目内外源索引；索引外=未探索区显形，禁止在未索引面上直接下结论。
+
+115.2 **五层通道与失败纪律**：通道顺序=索引 → 声明源扫描（spec-scan 源扫描）→ 历史（plans 历史/history-miner）→ 知识库/corpus → 外部（plan-research-router）。任一层失败→当轮换下一层并留证据（通道+错误+时间），五层穷尽才可声明受限；禁止停留单层宣布受限。
+
+115.3 **消费门（计划期）**：内容类计划须对 scope 命中的声明源产出 `spec_baseline` 条目（must 或 na+理由），否则拒锁（check-spec-baseline ⑩ `[source-gate]`）。
+
+115.4 **动笔前携带**：派发必须携带 spec-brief 回执（must 条目），写作执行体动笔前必见必保清单；缺回执=派发无效。
+
+115.5 **终验对账**：`--final` 逐条观测，must 条目缺失/降级须 `[source-waiver]`（用户原话+源锚+授权锚）双锚齐备；缺锚=FAIL。
+
+115.6 **diff 对账**：git-baseline `diff --final` 产 `.diff-manifest.json`，删除行命中声明源锚词且无 `[diff-disposition]`/`[source-waiver]` 处置行→FAIL。
+
+115.7 **零 commit 治理**：零 commit 且验收 awaiting/缺、无用户原话豁免锚 → WARN+登记待批；禁止把“零 commit”作为无授权的继承约束传递。
+
+115.8 **子代理传播**：派发检索型子代理须携带清单排除面与必保锚词（对齐 22.4f），使子代理在隔离上下文中同等执行约束。
+
+<!-- migrated from task-planner/references/critical-rules-part07.md -->
+
+#### Rule 130 调研先行与来源等价（Research-First & Source Equivalence，P0, 2026-12-05 task-research-first-20261205；治理目标：网络调研从「占比审计」升级为「复用决策驱动」——先查现成方案避免造轮子；网络不可用/不适用时以可锚参考等价，禁因门缺陷误拒纯内仓任务；模板=执行引导器，区块标注规格/工具/skill 三要素使加载即引导）
+
+**建制（为什么有这条）**：ISSUE-F4-INREPO 活体判例——纯内仓机制修复任务被 F4 网络占比≥50% 判据拒收口（0/4<50%），门只有 non-engineering 标注（不实）与离线 probe（网络实际可用）两出口，缺「内仓来源充分」通道；同时 Rule 75.3「现成方案优先」只是行为纪律无机器门（"先查轮子"靠自觉），模板调研区块只有需求登记无执行引导。用户 2026-12-05 裁决「网络上有的没有必要重复造轮子，即便不可用参考也可以」→ 调研的目的=复用，网络是手段不是配额；「模板必须标注该步骤用什么规格、什么工具、什么 skill——模板被加载就可以在固定区块引导执行」。
+
+- **130.1 模板执行引导器（P0）**：所有计划模板（task_plan 基座 + 全部变体 JSON/MD）必须含「🔍 本地调研」「🌐 网络调研」两块区块，区块头 note 标注**执行载体三要素**：规格（管这步的 Rule 锚）/ 工具（可复制的脚本命令）/ skill（承载方法论的技能名）；模板被 init/render 加载后，执行者在固定区块直接看到"这步用什么干"。区块内行允许 `na+理由`（适配 l0-lite/mini-lite 极简档），但区块本身不豁免（用户 2026-12-05 显式指令「所有模板都必须包含两块」）。What=两块区块+三要素标注+na 行例外；Why=调研强调从规则文本落到加载面，执行者不另查路由。判据命令：`bash skills/task-planner/scripts/scan-template-spec.sh` 新增检查项 rc=0 零缺失（130.1a 检查项随本条落地）。
+- **130.1a 守卫检查项（P0）**：`scan-template-spec.sh` 新增「两块在位+三要素标注在位」检查项（JSON 模板查 `sec-research-local`/`sec-research-net` section id 与 note 内 `**规格**`/`**执行体**` 字面；MD 模板查锚行与标注字面）；缺失清单化输出并 rc=1。
+- **130.2 轮子检查结构化（P0）**：工程面任务核心实现点开工前，先检索本地已有实现（path:line）与外部现成方案（URL/库名/issue），候选+决策落 `research[]`（note 前缀 `[wheel-check]` + `decision=reuse|adapt|build` + source 可解析锚）；网络不可用时等价形态=本地锚+参考声明（内仓判例锚或 `[unverified-reference]` 标注）。`check-research-footing.sh` F7（enforce）机器校验；`[wheel-check]` 用 note 文本标记零 planctl schema 变更。What=候选+决策+锚三要素条目；Why=「先查轮子」从提示语提升为机器门。判据命令：`bash skills/task-planner/scripts/check-research-footing.sh <plan-dir> --only F7`。
+- **130.3 F4 内仓来源充分出口（P0）**：decisions 登记结构化声明 `[in-repo-sufficient]` + 非空理由，且 research[] ≥1 条内仓锚可解析 → F4=`PASS(in-repo-sufficient)`，不按网络配比硬判；不满足要件落回 50% 判定，FAIL 文案追加新出口提示。声明与实际不符（research[] 含 http 来源且涉及外部依赖面）→ WARN+waiver 留痕。What=声明+锚双闸；Why=修 ISSUE-F4-INREPO（纯内仓任务误拒），防滥用沿显式声明模式。判据命令：`bash skills/task-planner/scripts/check-research-footing.sh <plan-dir> --only F4`。
+- **130.4 参考等价（P1）**：网络不可用（probe UNREACHABLE 在案）或无权威网络来源时，允许参考通道——内仓判例（plans/*/findings.md:line）/knowledge corpus/模型知识参考须显式标注 `[unverified-reference]`（标注≠造假，R1 兼容：明确声明未验证状态）；F1 权威来源（resources[] 可解析锚）要求不放松。What=参考通道+标注纪律；Why=「即便不可用参考也可以」——调研价值在参考而非配额。判据命令：`grep -n 'unverified-reference' skills/task-planner/scripts/check-research-footing.sh` 命中。
+- **130.5 通用性（P0）**：两块区块与三要素标注零内容类型写死（写作/视频/代码模板同形态适用，模板类型侧只填行）；`[wheel-check]`/`[in-repo-sufficient]`/`[unverified-reference]` 为开放标签（项目侧可扩展，机制零枚举内容域）；换项目成立；部署位形态实测（薄壳/全量三态至少薄壳实测）。
+- **130.6 增补记录**：2026-12-05 task-research-first-20261205（用户裁决三诉求：网络调研有效利用/即便不可用参考也可以/模板=执行引导器标注规格工具skill）；判别性验证=ISSUE-F4-INREPO 活体判例回放（内仓声明→PASS / 无声明→FAIL）+ F7 正负例 + 模板守卫负例（缺两块或缺标注→rc=1）；守护=`scripts/selftest-research-footing-130.sh` + `scan-template-spec.sh` 检查项。
+
+<!-- migrated from task-planner/references/critical-rules-part07.md -->
+#### Rule 131 主进程调研隔离与双阈值预算（P0, 2026-12-05 task-research-budget-gate-20261205；治理目标：根治「主进程（大模型档）直做调研/盘点/扫描——含所谓『简单调研』——造成数倍成本浪费与大输出直灌致上下文爆炸」；判例锚=sess_2dddfbb0（2026-12-05，主进程直做简单调研，101 次 GLM-5.4 请求、6.4MB 上下文））
+
+**建制（为什么有这条）**：用户 2026-12-05 裁决「大量使用主代理执行导大量资源浪费，简单调研都不使用子代理导致上下文爆炸，必须进行封堵」，纠正补充「加强封堵力度——glm5.4 这种大模型消耗是 flash 的几倍，使用子代理可以避免，还容易导致上下文爆炸」。Rule 126 已把调研列为默认派发，但零机器门、N/A 豁免无对账、轻量调研可拆成多个单点查询逃逸。本条把调研执行体档位与双阈值预算制度化为 PreToolUse 事中阻断 + 计划侧门 + 登记对账 + 事后审计四层；判例只作判别载体，机制零写死单一项目/域。
+
+- **131.1 适用与判据（P0）**：调研/盘点/扫描类词命中即适用，开放词表见 `references/analysis-delegation.md` §10（项目侧声明、机制零写死词；S3 增补）；「简单调研」不豁免。主进程=大模型档——当前主进程跑 GLM-5.4 等高档模型，直做调研=数倍 flash 子代理消耗且大输出直灌挤占主上下文（宪法 §一/§二）。What=开放词表判调研 + 主进程档位判成本；Why=避免以「简单」为由绕过派发，把成本/上下文风险绑定到执行体档位而非任务主观难度。判据命令：`grep -nF '§10' skills/task-planner/references/critical-rules-part05.md` 命中（词表实参以 analysis-delegation.md §10 为准）。
+- **131.2 双阈值预算口径（P0）**：scan（Grep/Glob/WebSearch/WebFetch）≤3、非白名单 Read≤10，同任务累计判、禁拆分规避。白名单=`task_plan.md`/`findings.md`/`progress.md`/`verification.md`/`knowledge-brief.md`/`user-session-log.md`/`plan-state.json`/`notepad-learnings.md`，及路径含 `/subagent-state/`、`/plans/`、`/.zcode/`、`/.research-budget-side/` 的文件，白名单读写不计入阈值。计数状态文件=`<plan-dir>/.research-budget-side/<sid>.json`，无活跃计划 fallback `/tmp/task-planner-research-budget-<sid>.json`。What=双阈值 + 白名单 + 累计状态三件套；Why=scan 控调用次数、Read 控灌入体量，两者互补，累计判堵「拆成多次小查询」的规避路径。判据命令：`grep -nF '.research-budget-side' skills/task-planner/references/critical-rules-part05.md` 命中状态文件与 fallback 形态。
+- **131.3 豁免通道（P0）**：主进程直做唯一豁免=单点查询（路径已知、≤3 文件、单轮）；须写豁免标志 `<plan-dir>/.research-budget-side/<sid>.exempt`（含理由 ≥10 字）并在 findings 登记 `[research-budget:N/A]` + 理由，两者缺一即不豁免。禁无登记豁免；禁将大调研拆为多个单点查询规避——同任务累计判。What=标志文件 + findings 登记双锚 + 拆分禁用；Why=「派没派、为何不派」须可机器对账（Rule 126.4 同构），防口述冒领。判据命令：`grep -nF '[research-budget:N/A]' skills/task-planner/references/critical-rules-part05.md` 命中登记格式。
+- **131.4 机制面（P0）**：四层=①PreToolUse `check-research-budget.sh pretool` 超阈 exit 2 阻断（事中硬拦）②计划侧 B1（词命中 + 主进程 + 无豁免→rc1）③receipt B2 预算声明 + B3 `[research-budget:N/A]` 登记对账④`audit-context-bloat.sh` 事后审计恒 warn 不阻断、fail-open。档位 env `TASK_PLANNER_RESEARCH_BUDGET_ENFORCE=enforce|warn|off` 默认 enforce。零新 config 键。What=四层封堵 + env 档位；Why=事后审计只能告警不能止损，必须有事中硬阻断，档位给轻量档 warn 留口但不默认放宽。判据命令：`grep -nF 'TASK_PLANNER_RESEARCH_BUDGET_ENFORCE' skills/task-planner/references/critical-rules-part05.md` 命中档位声明。
+- **131.5 成本纪律（P0）**：调研执行体必须是低档模型子代理（`general-researcher`/`web-search-agent`），主进程只收 ≤10 行摘要 + ≥1 证据锚（Rule 126.1 回收口径）。引用 README_zh.md 项目定位「子代理优先、专业分工——专业的事交给专业的执行体：主上下文只做编排、路由与结论回收，执行与调研下沉到专业化子代理」（README_zh.md:14 / CLAUDE.md:11），与用户 2026-12-05 裁决原话要义「glm5.4 这种大模型消耗是 flash 的几倍，使用子代理可以避免；简单调研都不使用子代理导致上下文爆炸，必须封堵」一致。What=执行体档位 + 回收上限；Why=把成本与上下文压力从高档主进程转移到低档子代理，是本项目定位的直接落地。判据命令：`grep -nF '子代理优先、专业分工' README_zh.md` 命中项目定位行。
+- **131.6 判例锚与通用面三问（P0）**：判例锚 sess_2dddfbb0（2026-12-05 主进程直做简单调研，101 次 GLM-5.4 请求、6.4MB 上下文）——只作判别载体，机制零写死单一项目/内容类型。通用面三问：①换项目/源类型成立（调研词表、白名单、阈值全为开放声明，项目侧只登记清单）②与 Rule 126 及 context-pressure 互认、零双口径（本条管主进程调研预算，context-pressure 管上下文节拍提示，正交分工）③部署位形态实测（薄壳/全量三态至少薄壳实测）。What=判例回归 + 三问自检；Why=防点状补丁把技能改造成只能解决单一问题（项目级铁律 §2.6），并保证与既有消费链互认。判据命令：`grep -c '通用面' skills/task-planner/references/critical-rules-part05.md` ≥1。
+- **131.7 增补记录**：2026-12-05 task-research-budget-gate-20261205（用户裁决 #1 封堵 + #2 加强封堵力度并引入成本维度）；判别性验证=判例 sess_2dddfbb0 形态回放（主进程连续 scan≥4 → hook exit 2 + 计划门 B1 + 审计 WARN 三层命中）+ 白名单/子代理/豁免负例 + 部署位抽跑。

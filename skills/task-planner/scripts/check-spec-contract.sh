@@ -1,15 +1,14 @@
 #!/usr/bin/env bash
-# check-spec-contract.sh — Rule 格式契约三方一致性门（spec/format-contracts.json 权威源）
-# [2026-12-05 task-format-contract-spec-20261205]
-# WHAT: 把 spec-contract.py check 包装成门脚本形态，供人工 / selftest / check-complete 直接调用。
-# WHY: 格式契约（S-unit/Goal 等）唯一权威源=spec/format-contracts.json；本门校验
-#   JSON 自洽 + SKILL.md 嵌入段 + install-stub.sh SPEC_BLOCK+3 拼装 + enforced_by 门锚在位，
-#   防契约/门锚/加载面三方漂移（SU1 拒锁判例，2026-12-05 用户裁决）。
-# Usage:
-#   bash check-spec-contract.sh [--root <skill-root>] [--tier hard|all]
-# Exit: 0=5/5 一致  1=FAIL(不一致)  2=用法/输入错误（python3 缺失等由底层报）
-set -euo pipefail
-
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-
-exec python3 "$SCRIPT_DIR/spec-contract.py" check "$@"
+# [2026-12-07 task-satellite-migration-20261207] 兼容转发壳（核心侧无判定逻辑）。
+# What: check-spec-contract.sh 的实现已迁至 skills/task-discipline/scripts/check-spec-contract.sh；本壳仅供核心内既有调用点
+#       （attest-plan.sh / planctl*.py / lib/cc-*.sh / 钩子等，非本次迁移范围）继续解析。
+# Why: 规则门归卫星技能，核心只留流程/格式校验；新调用方应直接走卫星路径。
+# 迁移完整性: 卫星实现缺失时显式 exit 2 报错，不静默放过。
+set -u
+_here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+_target="$_here/../../task-discipline/scripts/check-spec-contract.sh"
+if [ ! -f "$_target" ]; then
+    printf '[gate-moved] 卫星实现缺失: %s\n' "$_target" >&2
+    exit 2
+fi
+exec bash "$_target" "$@"

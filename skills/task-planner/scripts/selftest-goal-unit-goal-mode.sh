@@ -47,6 +47,20 @@ SKILLMD="$SKILL_ROOT/SKILL.md"
 TPL="$SKILL_ROOT/templates/task_plan.md"
 CONFIG="$SKILL_ROOT/config.json"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] check-plan-dispatch.sh 已迁 task-dispatch 卫星，
+# 核心仅留转发壳；G-05 断言 Goal 单元表/--skip-goal-check 实现锚，须解析卫星真实现。
+_resolve_impl() {
+  local f="$1" tgt d
+  if grep -qF '[gate-moved]' "$f" 2>/dev/null; then
+    tgt="$(sed -n 's/^_target="\$_here\/\(.*\)"$/\1/p' "$f" | head -1)"
+    if [ -n "$tgt" ]; then
+      d="$(cd "$(dirname "$f")" && cd "$(dirname "$tgt")" 2>/dev/null && pwd)"
+      [ -n "$d" ] && { printf '%s/%s' "$d" "$(basename "$tgt")"; return; }
+    fi
+  fi
+  printf '%s' "$f"
+}
+CPD="$(_resolve_impl "$SKILL_ROOT/scripts/check-plan-dispatch.sh")"
 
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); printf 'G-%s PASS %s\n' "$1" "$2"; }
@@ -80,24 +94,20 @@ else
   bad 03 "templates/task_plan.md 区块=$n（应 =1）/ 表头=$header_row（应 =1）/ 插入位语义（裁决=${verdict_line:-N/A} goal=${goal_line:-N/A} 限制=${limit_line:-N/A}）"
 fi
 
-# G-04 [task-v171 核心瘦身] SKILL.md `Rule 66` ≥1（指针 bullet）+ 'Goal 单元表' 契约措辞 ≥1（C45 合规行瘦身后由指针段承载）
-#   现象：SKILL.md 瘦身后 Rule 66 引用 3→1（仅存 Critical Rules 指针段 '**Rule 66 goal 单元固化**' bullet）、
-#     C45 合规行归零，旧断言 ≥2/=1 恒 FAIL。
-#   根因：Rule 66 属核心在位规则仍在 SKILL 正文；但摘要行+References 描述行+C45 合规行三处联动面中后两处
-#     随瘦身移除（合规清单表→G1-G8 核心域表，G 表未单列 goal 单元行）。
-#   修法：x='Rule 66' 阈值 ≥2→≥1（指针 bullet 为唯一 SKILL 侧落点）；y=C45 行='Goal 单元表' 契约措辞 ≥1
-#     （指针 bullet 内含 'Goal 单元表六列契约'，合规消费点语义由该措辞锚承接）。
-n="$(grep -cE 'Rule 66' "$SKILLMD" || true)"
-c45="$(grep -cE 'Goal 单元表' "$SKILLMD" || true)"
-if [ "$n" -ge 1 ] && [ "$c45" -ge 1 ]; then ok 04 "SKILL.md 'Rule 66' 计数=$n（≥1，指针 bullet）+ 'Goal 单元表' 契约措辞=$c45（≥1，C45 合规面瘦身后由指针段承载）"; else bad 04 "SKILL.md 'Rule 66' 计数=$n（应 ≥1）/ 'Goal 单元表' 契约措辞=$c45（应 ≥1）"; fi
+# G-04 [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 核心 SKILL.md 改为卫星激活目录（无编号规则），
+#   'Rule 66' / 'Goal 单元表' 字面随 Rule 66 迁 satellite 而退役；SKILL 侧执行期入口锚改为 Goal Gate 段
+#   （消费入口，方法论面），规则文本由 CR（卫星 union）Rule 66 承载。断言强度不降（SKILL 入口 + 条款本体双面）。
+n="$(grep -cE 'Goal Gate' "$SKILLMD" || true)"
+cr66="$(grep -cE 'Rule 66' "$CRIT" || true)"
+if [ "$n" -ge 1 ] && [ "$cr66" -ge 1 ]; then ok 04 "SKILL.md 'Goal Gate' 执行期入口锚=$n（≥1）+ 条款本体 Rule 66(CR)=$cr66（≥1）"; else bad 04 "SKILL.md 'Goal Gate'=$n（应 ≥1）/ Rule 66(CR)=$cr66（应 ≥1）"; fi
 
 # G-05 check-plan-dispatch.sh `Goal 单元表` 锚 ≥1 + `--skip-goal-check` 锚 ≥1
 # What：断言 check-plan-dispatch.sh 中 Goal 单元表校验逻辑与 --skip-goal-check 逃生口均在位。
 # Why：66.5 声明的计划期硬门=check-plan-dispatch.sh attest 期区块存在性+六列+验证方式列非空机械校验；
 #      --skip-goal-check 逃生口对齐 --skip-dispatch-check 惯例。
-n="$(grep -cE 'Goal 单元表' "$SKILL_ROOT/scripts/check-plan-dispatch.sh" || true)"
-skip="$(grep -cE '\-\-skip-goal-check' "$SKILL_ROOT/scripts/check-plan-dispatch.sh" || true)"
-if [ "$n" -ge 1 ] && [ "$skip" -ge 1 ]; then ok 05 "check-plan-dispatch.sh 'Goal 单元表' 锚=$n（≥1）+ '--skip-goal-check' 锚=$skip（≥1）"; else bad 05 "check-plan-dispatch.sh 'Goal 单元表' 锚=$n（应 ≥1）/ '--skip-goal-check' 锚=$skip（应 ≥1）"; fi
+n="$(grep -cE 'Goal 单元表' "$CPD" || true)"
+skip="$(grep -cE '\-\-skip-goal-check' "$CPD" || true)"
+if [ "$n" -ge 1 ] && [ "$skip" -ge 1 ]; then ok 05 "check-plan-dispatch.sh(卫星实现) 'Goal 单元表' 锚=$n（≥1）+ '--skip-goal-check' 锚=$skip（≥1）"; else bad 05 "check-plan-dispatch.sh 'Goal 单元表' 锚=$n（应 ≥1）/ '--skip-goal-check' 锚=$skip（应 ≥1）"; fi
 
 # G-06 check-complete.sh `goal-gate` 输出前缀锚 ≥1 + `[goal:G` grep 逻辑锚 ≥1
 # What：断言 check-complete.sh 中 goal-gate 输出前缀与 [goal:Gn] 证据行 grep 逻辑均在位。

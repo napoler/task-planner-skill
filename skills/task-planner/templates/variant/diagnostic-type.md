@@ -8,6 +8,10 @@
 
 <!-- plan_tier: standard -->
 <!-- execution_lane: L1 -->
+## Skill Activations
+<!-- 模板声明激活的卫星（通用机制，零内容域写死）：格式 `- <skill-id>: <为何激活> | <phase 范围> | <触发条件>`；空模板写 `- (none): 无额外卫星激活`；项目侧可追加。 -->
+- (none): 无额外卫星激活
+
 ## Goal
 [一句话描述诊断目标]
 

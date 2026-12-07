@@ -49,7 +49,9 @@ CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-ru
 TPL_SKILL="$SKILL_ROOT/../plan-template-kit/SKILL.md"
 DISC_SKILL="$SKILL_ROOT/../task-discipline/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"
-CTT="$SKILL_ROOT/scripts/check-template-type.sh"
+# [2026-12-07 task-satellite-migration-20261207] check-template-type.sh 实现迁 plan-template-kit，核心仅剩转发壳；
+# TL-09/TL-12/13 改指卫星实现（语义零改动：动态派生白名单 + 行为级 bugfix/nonexistent 判定）。
+CTT="$SKILL_ROOT/../plan-template-kit/scripts/check-template-type.sh"
 ATTEST="$SKILL_ROOT/scripts/attest-plan.sh"
 INIT="$SKILL_ROOT/scripts/init-session.sh"
 SKILL="$SKILL_ROOT/SKILL.md"

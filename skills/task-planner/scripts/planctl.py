@@ -294,6 +294,10 @@ ENTRY_DEFAULTS: dict[str, dict[str, Any]] = {
     # [2026-11-25 task-output-example-contract] Rule 113 条目默认面：身份 id 强制，其余按 schema required 补齐。
     # Why: 默认面让字段名齐全；vc_refs 仍须显式给 ≥1 个 VC（Rule 113.4），空引用由 _validate_entry 拒绝。
     "output_examples": {"deliverable": "", "format": "", "example": "", "template": "", "vc_refs": [], "tags": []},
+    # [2026-12-07 task-satellite-migration-20261207] What: activations（模板声明激活卫星）默认面。
+    # Why: 身份键=skill_id（schema 无 id，与 evidence_binding 同款无 id 段）；四字段覆盖 schema required，
+    #      缺省空串保证 normalize 后可直接过 schema；存量计划无 activations 段=合法空态（向后兼容）。
+    "activations": {"skill_id": "", "reason": "", "phases": "", "trigger": ""},
 }
 
 # [2026-11-23 task-planner-lean 修1] 字段别名归一表：section -> {常见误写字段: 合法字段}。
@@ -378,6 +382,9 @@ def _entry_matches(entry: dict[str, Any], section: str, ident: str) -> bool:
     # add 侧去重已改为 (path, version) 复合键以支持「单当前 + 审计追加」，当前版本由门控按时间戳选出。
     if section == "evidence_binding":
         return str(entry.get("path", "")) == str(ident)
+    # [2026-12-07 task-satellite-migration-20261207] activations 无 id，skill_id 作定位键（通用 find/update/delete 的 --id 接口兼容）。
+    if section == "activations":
+        return str(entry.get("skill_id", "")) == str(ident)
     return str(entry.get("id", "")) == str(ident)
 
 
@@ -425,6 +432,14 @@ def normalize_entry(section: str, payload: Any, ident: str | None = None) -> dic
         # Why: schema 无 id 且禁额外字段；沿用通用 id 分支会让 add/update 在未写库前必然失败。
         if not isinstance(entry.get("path"), str) or not entry["path"]:
             raise PlanctlError("evidence_binding: --json 需含非空 path（本段无 id，以 path 定位）")
+    elif section == "activations":
+        # [2026-12-07 task-satellite-migration-20261207] What: 无 id 段以 skill_id 为身份键。
+        # Why: schema additionalProperties:false 且无 id；缺 skill_id 显式报错（不注入 id），
+        #      update 时 --id 须与 skill_id 一致，避免错位覆盖。
+        if not isinstance(entry.get("skill_id"), str) or not entry["skill_id"]:
+            raise PlanctlError("activations: --json 需含非空 skill_id（本段无 id，以 skill_id 定位）")
+        if ident and str(entry["skill_id"]) != str(ident):
+            raise PlanctlError(f"activations: --json 的 skill_id={entry['skill_id']!r} 与 --id={ident!r} 不一致")
     else:
         if not entry.get("id") and ident:
             entry["id"] = ident
@@ -948,12 +963,16 @@ def cmd_add(args: argparse.Namespace) -> int:
     elif args.section == "audits":
         ident = str(entry.get("round"))
         hit = find_entry(doc, args.section, ident)
+    elif args.section == "activations":
+        # [2026-12-07 task-satellite-migration-20261207] activations 无 id，skill_id 作去重身份键。
+        ident = str(entry.get("skill_id", ""))
+        hit = find_entry(doc, args.section, ident)
     else:
         ident = str(entry["id"])
         hit = find_entry(doc, args.section, ident)
     if hit is not None:
         # [2026-11-28 task-skill-fix-defs-20261128] What: args.id -> getattr(args,"id",None)/entry.get("id")；Why: add 子命令无 --id 属性，f-string 访问 args.id 在重复 id 报错路径触发 AttributeError（审计 DEF）；原行为=重复 id 本应报 PlanctlError「已存在」，实为 AttributeError。
-        dup_id = getattr(args, "id", None) or entry.get("id") or entry.get("path")
+        dup_id = getattr(args, "id", None) or entry.get("id") or entry.get("path") or entry.get("skill_id")
         raise PlanctlError(f"{args.section} 条目已存在: {dup_id}")
     doc[args.section].append(entry)
     if args.section == "phases":

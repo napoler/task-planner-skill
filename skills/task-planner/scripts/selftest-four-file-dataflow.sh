@@ -18,8 +18,10 @@
 #         FF-10 `knowledge-brief: {plan_dir}`≥1（四文件契约第 4 文件行）且 `可写=仅追加`≥1（findings 可写契约行
 #               仍在位——模板自身被收窄=守卫自盲，FF-10 双条件锁死）
 #     · SKILL.md（消费侧联动，FF-11..FF-14）:
-#         FF-11 `^\| C42 ` 合规行=1（C41 归 v143 Rule 58，C42=本任务顺延）；FF-12 `Rule 62（四文件罗盘` 摘要行=1
-#         FF-13 映射表蒸馏行「主进程单写者蒸馏，Rule 62.3 双落盘」=1；FF-14 `Rule 62` 全文 ≥3（C41/摘要/映射三落点联动）
+#         FF-11 `^\| C42 ` 合规行=1（C41 归 v143 Rule 58，C42=本任务顺延）；FF-12 `四文件罗盘` 消费锚≥1
+#         FF-13 映射表蒸馏行「主进程单写者蒸馏，Rule 62.3 双落盘」=1；FF-14 三落点联动（规则文本 CR + SKILL 四文件罗盘 + 映射蒸馏 各≥1）
+#         [2026-12-07 迁移回归修复] 核心 SKILL.md 改为卫星激活目录（无编号规则），Rule 62 摘要 bullet 退役；
+#           FF-12/FF-14 的 SKILL 侧落点改指四文件罗盘定位章（方法论面），规则文本仍在卫星规则卷。
 #     · config.json（零新键声明，FF-15）:
 #         FF-15 `four_file`/`kb_distill`/`contract_narrow`/`require_kb` 键字面=0 且 .properties 键数=42
 #         （44=task-perf-opt 时点基线，v145 42 基线 + task-perf-opt 合法新增 smart_inject_type_gate+selftest_parallel_mode 2 键；本任务零新 config 键的机器佐证）
@@ -48,9 +50,24 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 . "$SCRIPT_DIR/plan-constants.sh"  # [2026-11-29 task-skill-step-followup-20261129] 纪元/键数单一数值源
 CR="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
+PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 SKILL="$SCRIPT_DIR/../SKILL.md"
 TPL="$SCRIPT_DIR/../templates/subagent_dispatch.md"
 CD_="$SCRIPT_DIR/check-dispatch.sh"
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] check-dispatch.sh 已迁 task-dispatch 卫星，
+# 核心仅留转发壳；FF-07 的 scan_contract_narrowing/[dispatch-contract] 实现在卫星，需解析真实现路径。
+_resolve_impl() {
+  local f="$1" tgt d
+  if grep -qF '[gate-moved]' "$f" 2>/dev/null; then
+    tgt="$(sed -n 's/^_target="\$_here\/\(.*\)"$/\1/p' "$f" | head -1)"
+    if [ -n "$tgt" ]; then
+      d="$(cd "$(dirname "$f")" && cd "$(dirname "$tgt")" 2>/dev/null && pwd)"
+      [ -n "$d" ] && { printf '%s/%s' "$d" "$(basename "$tgt")"; return; }
+    fi
+  fi
+  printf '%s' "$f"
+}
+CD_="$(_resolve_impl "$CD_")"
 GATE="$SCRIPT_DIR/check-3file-gate.sh"
 LEDGER="$SCRIPT_DIR/ledger-append.sh"
 CONFIG="$SCRIPT_DIR/../config.json"
@@ -96,9 +113,18 @@ pair "FF-10 dispatch 模板 kb 行+findings 可写行双在位"      "$(cnt 'kno
 # [2026-11-28 FIX-1（模式 C：SKILL 瘦身迁移）] What: FF-11 与 FF-13 的文本锚点已迁入 plan-workflow-details.full.md（G5/G6 与蒸馏映射行）。
 # Why: 仅重指向新位置，禁把大段内容迁回 SKILL.md；FF-12/FF-14 仍以 SKILL.md 为锚点。
 eq   "FF-11 plan-workflow-details.full.md G 表四文件合规行=2(G5+G6)" "$(cnt '^| G[56] ' "$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)")" 2
-eq   "FF-12 SKILL.md Rule 62 指针 bullet=1"                      "$(cnt 'Rule 62 四文件罗盘数据流转' "$SKILL")" 1
-eq   "FF-13 plan-workflow-details.full.md 映射表蒸馏行=1" "$(cnt '主进程单写者蒸馏，Rule 62.3 双落盘' "$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)")" 1
-ge   "FF-14 SKILL.md Rule 62 全文≥3(三落点联动)"              "$(cnt 'Rule 62' "$SKILL")" 3
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] Rule 62 摘要 bullet 已随核心 SKILL.md 重写为
+#   「卫星激活目录」（无编号规则）退役；SKILL 侧消费锚改为四文件罗盘定位章（方法论面，Rule 62 的
+#   消费入口），规则文本锚在卫星规则卷 CR。FF-14「三落点联动」同步改为 CR 规则文本 + SKILL 四文件罗盘
+#   + plan-workflow-details 蒸馏映射行 三面各 ≥1（断言强度不降，仅落点随迁移重定向）。
+ge   "FF-12 SKILL.md 四文件罗盘消费锚(定位章)"                    "$(cnt '四文件罗盘' "$SKILL")" 1
+eq   "FF-13 plan-workflow-details.full.md 映射表蒸馏行=1" "$(cnt '主进程单写者蒸馏，Rule 62.3 双落盘' "$PWD_REF")" 1
+FF14_A="$(cnt 'Rule 62' "$CR")"; FF14_B="$(cnt '四文件罗盘' "$SKILL")"; FF14_C="$(cnt 'Rule 62.3 双落盘' "$PWD_REF")"
+if [ "$FF14_A" -ge 1 ] && [ "$FF14_B" -ge 1 ] && [ "$FF14_C" -ge 1 ]; then
+  ok "FF-14 三落点联动(规则文本 CR=$FF14_A / SKILL 四文件罗盘=$FF14_B / 映射蒸馏=$FF14_C 各 ≥1)"
+else
+  bad "FF-14 三落点联动" "got=($FF14_A,$FF14_B,$FF14_C) expect=(>=1,>=1,>=1)"
+fi
 
 # ── config.json 零新键（复合双条件，单列断言）──
 # [task-skill-step-baseline-20261129] 纪元/键数级联：54→55（合法新增 step_baseline_enforce 1 键）

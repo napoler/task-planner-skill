@@ -62,17 +62,18 @@ else
     bad "IC-02" "Rule 85 四子条锚(got subs=$IC02_SUBS expect>=4)"
 fi
 
-# ── IC-03: SKILL 接线锚（task-discipline 卫星行规则列表包含 85）──
-# 锚 `85` 限定在 task-discipline 行内（卫星技能摘要行 + 卫星路由表行两处 task-discipline
-# 规则列表，阈值≥1）。注：行内全角/半角混合括号无法做字符类边界（grep -E 报 Invalid
-# range end），改用裸字面 85 弱锚防误扩（纪元演进时 85 被并入区间如 69-85 则恒 PASS，
-# 语义=「task-discipline 行含 85 规则」不漂移）。
-IC03_85=$(grep -E 'task-discipline' "$SKILL" 2>/dev/null | grep -c '85' || true)
-IC03_85=${IC03_85:-0}
-if [ "$IC03_85" -ge 1 ]; then
-    ok "IC-03" "SKILL task-discipline 规则列表含 85(got lines=$IC03_85 expect>=1)"
+# ── IC-03: SKILL 接线锚（task-discipline 卫星行 + 规则文本双面）──
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 核心 SKILL.md 改为卫星激活目录（无编号规则），
+#   task-discipline 行不再枚举规则编号（旧 '85' 字面锚=0）。Rule 85 编号条款重定向到迁入的卫星规则卷：
+#   ① SKILL 侧=卫星激活目录 task-discipline 行在位（消费入口）；② 规则文本 CRIT_D 含 Rule 85 子条锚。
+#   断言强度保持（SKILL 入口 + 条款本体双面配对）。
+IC03_ROW=$(grep -cE '^\| task-discipline \|' "$SKILL" 2>/dev/null || true)
+IC03_85=$(cnt '### 85 用户输入一致性纪律' "$CRIT_D")
+IC03_ROW=${IC03_ROW:-0}; IC03_85=${IC03_85:-0}
+if [ "$IC03_ROW" -ge 1 ] && [ "$IC03_85" -ge 1 ]; then
+    ok "IC-03" "SKILL 卫星激活目录 task-discipline 行=$IC03_ROW（≥1）+ CRIT_D Rule 85 条款=$IC03_85（≥1）"
 else
-    bad "IC-03" "SKILL task-discipline 规则列表含 85(got lines=$IC03_85 expect>=1)"
+    bad "IC-03" "task-discipline 行=$IC03_ROW（应 ≥1）/ Rule 85 条款=$IC03_85（应 ≥1）"
 fi
 
 # ── IC-04: subagent_dispatch.md §2 输入段一致性约束模板行 ──

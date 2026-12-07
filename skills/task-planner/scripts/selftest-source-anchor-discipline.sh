@@ -50,7 +50,9 @@ chk "SA-06" "71.7 行含「零新 config 键」与「机器边界如实披露」
 # [2026-10-10 task-v163/v162/v166 级联演进史] 保留如上；本轮为 v171 分层口径切换。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集计数锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（≥2 不变）
 # [task-skill-step-baseline-20261129] 纪元/键数级联：规则纪元 1-117→1-121，上界扩 12[0-9]
-chk "SA-07" "SKILL.md 卫星路由表 task-discipline 行 + CRIT_D 71.1 条款本体 + '1-(8x|9x|10x|12x)' 全集计数 ≥2（1-80..120 宽窗）" "grep -qE '^\| task-discipline \|' \"\$SKILL\" && grep -qE '^71\.1 ' \"\$CRIT_D\" && test \$(grep -cE '$(plan_epoch_regex)' \"\$SKILL\") -ge 2"
+# [2026-12-07 task-satellite-migration-20261207] 现象: SKILL.md 纪元计数锚随规则迁卫星归零，SA-07 恒 FAIL｜
+# 修法: ③ 全集计数锚改卫星激活目录行数 ≥13（全集覆盖新载体）；① discipline 行 ∧ ② CRIT_D 71.1 条款本体不动。
+chk "SA-07" "SKILL.md 卫星激活目录 task-discipline 行 + CRIT_D 71.1 条款本体 + 卫星激活目录 ≥13 行（全集新载体）" "grep -qE '^\| task-discipline \|' \"\$SKILL\" && grep -qE '^71\.1 ' \"\$CRIT_D\" && test \$(grep -cE '^\| [a-z][a-z-]+ \|' \"\$SKILL\") -ge 13"
 # [2026-10-10 task-v163 级联: SKILL 计数演进 1-72→1-75（Rule 75 落地）, 计数锚 1-7[12]→1-7[125]（容忍 71/72/75 纪元），判据 ≥2 不减]
 # [2026-10-10 task-v162 合并并集演进] 钉值锚形态 grep -cF '1-74'（Rule 74 落地）保留为历史记录字面（AD-12 _pin_lit 兼容），主断言由 v163 级联扩为 1-7[125] 宽容族]
 # SA-08 dispatch 模板防幻觉契约段 + 五问回溯行

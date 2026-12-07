@@ -58,23 +58,22 @@ t "SL-03 task_plan.md 指针区块('🗣️ 用户会话逐字记录'≥1 ∧ 'u
     [ \"\$(grep -c '🗣️ 用户会话逐字记录' '$TPL')\" -ge 1 ] &&
     [ \"\$(grep -c 'user-session-log' '$TPL')\" -ge 2 ]"
 
-# SL-04: critical-rules.md Rule 80 六子条（80.1-80.6 行首字面, 精确 =6 防多/缺）
-t "SL-04 critical-rules.md '^80.[1-6] ' = 6" bash -c "
+# SL-04: 卫星规则卷 Rule 80 六子条（80.1-80.6 行首字面, 精确 =6 防多/缺）
+t "SL-04 卫星规则卷 '^80.[1-6] ' = 6" bash -c "
     [ \"\$(grep -cE '^80\.[1-6] ' '$CRULES')\" -eq 6 ]"
 
-# SL-05: SKILL.md Rule 80/81 索引接线纪元断言（行计数口径，任务书 §2 表）
-# [2026-10-11 task-v169 原钉: '1-80' = 3]
-# [2026-10-11 task-v170 Rule 45 纪元扩围: Why=task-v170 落地 Rule 81（计划完成后归档纪律），
-#  SKILL.md 字面 '1-80' 演进为 '1-81'（L9/L315/L407），epoch 上界 80→81；
-#  扩围正则 1-8[0134]([^0-9]|$)（尾边界写法参照 selftest-veto.sh VT-10 task-v070 S10o 范式）:
-#  覆盖现值 '1-81'（grep -c ≥3）且兼容 '1-80' 历史态；负样本 '1-82'/'1-89' 不得命中——禁越界放开]
-# [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 主锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9]) 尾边界同步 ([^0-9]|$)；负样本探针随窗更新为 1-79（下界外）/1-110（上界外）不得命中 [R8: 11x 窗上界外探针 1-110→1-121]
-# [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-121，负样本上界外 1-121→1-130
-_EPOCH_RE="$(plan_epoch_regex)([^0-9]|\$)"
-t "SL-05 SKILL.md 纪元锚 '1-(8x|9x|10x|12x)' ≥3（覆盖 1-80..120 宽窗, 尾边界 79/130 负样本不命中）" bash -c "
-    [ \"\$(grep -cE '$_EPOCH_RE' '$SKILL')\" -ge 3 ] &&
-    [ \"\$(echo '1-79' | grep -cE '$_EPOCH_RE')\" -eq 0 ] &&
-    [ \"\$(echo '1-130' | grep -cE '$_EPOCH_RE')\" -eq 0 ]"
+# SL-05: Rule 80/81 接线（迁移态口径）
+# [2026-10-11 task-v169 原钉: '1-80' = 3] → [2026-10-11 task-v170: '1-81'] → [2026-11-04 R2/R3 宽窗]
+#   → [task-skill-step-baseline-20261129 12x 窗口]：历史上本断言=SKILL.md 纪元字面（Rule 80/81 编号索引接线）。
+# [2026-12-07 task-satellite-migration-20261207 收尾修复] What: 改为双锚——①核心 SKILL.md 保留的
+#   user-session-log 方法论锚（逐字落盘/append-only/决策前必读）≥3；②卫星 authority 规则卷 Rule 80 定义锚在案。
+#   Why: 核心 SKILL.md 已无编号规则（Rules 1-133 索引随规则卷迁至卫星），纪元字面断言的对象已消失（恒 FAIL）；
+#   保留的语义=「Rule 80 方法论在核心落地 + 规则正文在卫星可查」，改锚不改意图。
+AUTH_CR="$ROOT/../authority-ledger/references/critical-rules-authority.md"
+t "SL-05 SKILL.md 'user-session-log' 方法论锚≥3 ∧ 卫星 authority 卷含 Rule 80 定义锚" bash -c "
+    [ \"\$(grep -c 'user-session-log' '$SKILL')\" -ge 3 ] &&
+    [ -f '$AUTH_CR' ] &&
+    grep -qF '80.8 **决策前读取纪律' '$AUTH_CR'"
 
 # SL-06: check-complete.sh SESSION-LOG GATE 三件套（[session-log-gate] 前缀 + env 开关名 + 零新 config 键/env-only 注释）
 # [2026-12-04 task-gate-fix-20261203-f R1-1] P5 合并后 session-log gate 实现在 lib/cc-main-gates.sh，
@@ -232,11 +231,11 @@ td() { # td <name> <bash-expr-string> [diag-msg]
     fi
 }
 
-# SL-13 (item 1,2): critical-rules.md 80.8 决策前读取纪律 + 51.3 双锚升级
-td "SL-13a critical-rules.md 含 '80.8 **决策前读取纪律' (80.8 header)" \
+# SL-13 (item 1,2): 卫星规则卷 80.8 决策前读取纪律 + 51.3 双锚升级
+td "SL-13a 卫星规则卷 含 '80.8 **决策前读取纪律' (80.8 header)" \
    "[ -f '$CRULES' ] && grep -qF '80.8 **决策前读取纪律' '$CRULES'" \
    "missing file=$CRULES OR anchor='80.8 **决策前读取纪律'"
-td "SL-13b critical-rules.md 含 51.3 双锚升级字面 (task-userlog-recall-20261105, Rule 80.8③)" \
+td "SL-13b 卫星规则卷 含 51.3 双锚升级字面 (task-userlog-recall-20261105, Rule 80.8③)" \
    "[ -f '$CRULES' ] && grep -qF '双锚升级（task-userlog-recall-20261105，Rule 80.8③）' '$CRULES'" \
    "missing file=$CRULES OR anchor='双锚升级（task-userlog-recall-20261105，Rule 80.8③）'"
 
@@ -253,13 +252,16 @@ td "SL-14c task-discipline 含 '前置读档门' (Rule 80.8① 86.1 前置)" \
 
 # SL-15 (item 6): SKILL.md G9/Rule80 索引读取纪律双锚
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] G9 行随 SKILL 瘦身迁至 plan-workflow-details.md。
+# [2026-12-07 task-satellite-migration-20261207 收尾修复] SL-15b 由 SKILL.md 锚 `决策前读取纪律（80.8`
+#   改指卫星 authority 规则卷（Rule 80.8 正文唯一权威落点，核心 SKILL.md 已无编号规则正文）；断言语义
+#   =「决策前读取纪律在权威载体可查」不变，只换载体路径（原文锚 80.8 + 纪律短语双锚）。
 PWD_REF="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path plan-workflow-details)"
 td "SL-15a plan-workflow-details.md 含 '决策前读取已过' (G9 自查项)" \
    "[ -f '$PWD_REF' ] && grep -qF '决策前读取已过' '$PWD_REF'" \
    "missing file=$PWD_REF OR anchor='决策前读取已过'"
-td "SL-15b SKILL.md 含 '决策前读取纪律（80.8' (Rule 80 索引接线)" \
-   "[ -f '$SKILL' ] && grep -qF '决策前读取纪律（80.8' '$SKILL'" \
-   "missing file=$SKILL OR anchor='决策前读取纪律（80.8'"
+td "SL-15b 卫星 authority 规则卷含 '决策前读取纪律' ∧ '80.8' (Rule 80 正文接线)" \
+   "[ -f '$AUTH_CR' ] && grep -qF '决策前读取纪律' '$AUTH_CR' && grep -qF '80.8' '$AUTH_CR'" \
+   "missing file=$AUTH_CR OR anchor='决策前读取纪律' / '80.8'"
 
 # SL-16 (item 7,8,9): 模板消费点/双锚列/派发双锚
 td "SL-16a user-session-log.md 模板含消费点区块 (Rule 80.8 五决策点)" \
@@ -279,14 +281,14 @@ td "SL-17 zcode-userpromptsubmit.sh 含 '冲突以逐字原话为准（Rule 80.8
    "[ -f '$UPSUBMIT' ] && [ \$(grep -cF '冲突以逐字原话为准（Rule 80.8②）' '$UPSUBMIT') -ge 3 ]" \
    "missing file=$UPSUBMIT OR anchor count<3 (expected 3 note branches)"
 
-# SL-18 (item 11): 完整性负断言 — critical-rules.md '^80.[1-8] ' 计数 = 8（80.1-80.8 全在）
+# SL-18 (item 11): 完整性负断言 — 卫星规则卷 '^80.[1-8] ' 计数 = 8（80.1-80.8 全在）
 # 与 SL-04（80.1-80.6=6）并存不冲突：SL-04 守护既有写入面未被破坏，SL-18 守护 80.7+80.8 扩展完整性。
 # 断言失败时输出实际计数，便于定位缺失子条。
 _sl18_n="$(grep -cE '^80\.[1-8] ' "$CRULES" 2>/dev/null || echo 0)"
 if [ "$_sl18_n" -eq 8 ]; then
-    PASS=$((PASS+1)); echo "[PASS] SL-18 critical-rules.md '^80.[1-8] ' = 8 (80.1-80.8 完整性, 写入面未被破坏)"
+    PASS=$((PASS+1)); echo "[PASS] SL-18 卫星规则卷 '^80.[1-8] ' = 8 (80.1-80.8 完整性, 写入面未被破坏)"
 else
-    FAIL=$((FAIL+1)); echo "[FAIL] SL-18 critical-rules.md '^80.[1-8] ' = 8 (got=$_sl18_n)"
+    FAIL=$((FAIL+1)); echo "[FAIL] SL-18 卫星规则卷 '^80.[1-8] ' = 8 (got=$_sl18_n)"
     echo "  [diag] expected 8 lines matching '^80.[1-8] ' in $CRULES; got=$_sl18_n"
     grep -nE '^80\.[1-8] ' "$CRULES" 2>/dev/null | sed 's/^/  [diag] present: /' || true
 fi
@@ -308,9 +310,12 @@ td "SL-19a verification-gate 含 '84.14 **收尾回读梳理与迭代' 且含 '�
    "missing file=$VG_CRULES OR anchor='84.14 **收尾回读梳理与迭代' / '收敛出口'"
 
 # SL-19b: task-planner SKILL.md 收尾回读梳理接线
-td "SL-19b SKILL.md 含 '全文档收尾回读梳理（Rule 84.14' (收尾回读流程接线)" \
-   "[ -f '$SKILL' ] && grep -qF '全文档收尾回读梳理（Rule 84.14' '$SKILL'" \
-   "missing file=$SKILL OR anchor='全文档收尾回读梳理（Rule 84.14'"
+# [2026-12-07 task-satellite-migration-20261207 收尾修复] 原锚=SKILL.md `全文档收尾回读梳理（Rule 84.14`；
+#   核心 SKILL.md 已无编号规则正文 → 改指卫星 verification-gate 规则卷（84.14 正文唯一权威落点），
+#   保留「全文档收尾回读梳理」语义锚（断言语义不变，只换载体）。
+td "SL-19b 卫星 verification-gate 卷含 '全文档收尾回读梳理' (84.14 收尾回读流程接线)" \
+   "[ -f '$VG_CRULES' ] && grep -qF '全文档收尾回读梳理' '$VG_CRULES'" \
+   "missing file=$VG_CRULES OR anchor='全文档收尾回读梳理'"
 
 # SL-19c: task_plan.md 模板含「收尾回读梳理记录」≥2（checkbox+区块标题）
 _sl19c_n="$(grep -c '收尾回读梳理记录' "$TPL" 2>/dev/null || echo 0)"

@@ -182,6 +182,18 @@ cp -r "$SKILL_ROOT/config" "$DEPLOYED/config"
 cp -r "$SKILL_ROOT/templates" "$DEPLOYED/templates"
 cp -r "$SKILL_ROOT/references" "$DEPLOYED/references"
 
+# [2026-12-07 task-satellite-migration-20261207] 现象: 门脚本实现迁卫星后部署夹具缺兄弟目录，
+#   转发壳按 ../../<satellite>/scripts 解析失败（[gate-moved] 卫星实现缺失 rc=2 fail-open），T-rt 恒 FAIL｜
+#   修法: 部署夹具补齐各卫星 scripts 兄弟目录（还原文部署形态：<deploy>/skills/<satellite>/scripts），
+#   门真实可达，T-rt 断言语义（双门 PASSED）不变。
+for _sib in "$SKILL_ROOT"/../*/; do
+  _name="$(basename "$_sib")"
+  [ "$_name" = "task-planner" ] && continue
+  [ -d "$_sib/scripts" ] || continue
+  mkdir -p "$TMP/deploy/skills/$_name"
+  cp -r "$_sib/scripts" "$TMP/deploy/skills/$_name/scripts"
+done
+
 # 最小夹具：一个 complete Phase 使 python_rc=0（STEP-BASELINE 在 python_rc==0 分支内），
 # plan-state.json 与 task_plan.md 同目录；findings/progress  substantive 行≥3 过 3-File Gate。
 FIXTURE="$TMP/rt-fixture"

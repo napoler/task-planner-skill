@@ -35,15 +35,24 @@ while IFS=$'\t' read -r gate cp mode prot fail || [ -n "${gate:-}" ]; do
   ROWS=$((ROWS+1)); GMAP["$gate"]="$cp"
   printf '[SCHED] %s | %s | %s\n' "$gate" "$cp" "$mode"
 done < "$SCHED"
-for k in 'check-research-footing.sh--F1' 'check-complete.sh' 'check-gate-degraded.sh' \
-         'check-verdict.sh' 'check-plan-audit-gate.sh' 'waiver-log.sh'; do
+# [2026-12-07 task-satellite-migration-20261207] 规则门行随脚本迁至卫星排期；核心只断言留驻门行。
+for k in 'check-complete.sh' 'check-gate-degraded.sh' \
+         'check-verdict.sh' 'waiver-log.sh'; do
   if [ -n "${GMAP[$k]:-}" ]; then ok "SCHED 行存在: $k"; else bad "SCHED 缺行: $k"; fi
 done
 printf '[SCHED] 消费数据行=%s\n' "$ROWS"
 
 # 三层夹具 <root>/skills/task-planner/scripts（planctl / check-complete 均按 BASH_SOURCE 定位）。
 make_root() { mkdir -p "$1/skills/task-planner" "$1/tmp" || die "建目录 $1";
-  cp -R "$SKILL/." "$1/skills/task-planner/" || die "复制技能到 $1"; }
+  cp -R "$SKILL/." "$1/skills/task-planner/" || die "复制技能到 $1"
+  # [2026-12-07 task-satellite-migration-20261207] 规则门实现已迁卫星技能：核心转发壳需同级卫星可达，
+  # 否则夹具内转发目标缺失 rc=2 会污染接线判定（非被测核心逻辑）。
+  for _sat in "$SKILL/../plan-research-router" "$SKILL/../verification-gate" "$SKILL/../task-discipline" \
+              "$SKILL/../task-drift-guard" "$SKILL/../task-dispatch" "$SKILL/../authority-ledger" \
+              "$SKILL/../plan-history-recall" "$SKILL/../plan-template-kit" "$SKILL/../workflow-model-tiers" \
+              "$SKILL/../lean-refine" "$SKILL/../context-corrector"; do
+    [ -d "$_sat" ] && cp -R "$_sat" "$1/skills/" 2>/dev/null || true
+  done; }
 A="$WORK/wired"; make_root "$A"; AS="$A/skills/task-planner/scripts"; P="$A/plans/gs"
 mkdir -p "$P" || die "建计划目录 $P"
 python3 "$AS/planctl.py" init --plan-dir "$P" --task-id GS-VC7 --tier standard --lane L1 \

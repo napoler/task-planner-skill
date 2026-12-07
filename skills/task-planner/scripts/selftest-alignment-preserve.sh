@@ -83,11 +83,14 @@ fi
 
 # [2026-11-25 defect-fix P1] AP-07: 入口 SKILL.md 的卫星路由表也须含 114（原 AP-05 只守 critical-rules.md，
 # SKILL.md:224 路由表缺 114 导致从入口读规则看不到内容保真铁律——正是 Rule 114 判例要防的事故）。
-# 断言 SKILL.md 的 task-discipline 路由行（含 critical-rules-discipline.md 路径）同时含 114。
-if grep -q 'critical-rules-discipline.md' "$SKILL_ROOT/SKILL.md" && grep -q '105,106,107,114' "$SKILL_ROOT/SKILL.md"; then
-  ok "AP-07: SKILL.md 卫星路由表 task-discipline 行含 114"
+# [2026-12-07 task-satellite-migration-20261207] 现象: SKILL.md 编号路由表整表迁卫星后 'critical-rules-discipline.md'
+#   与 '105,106,107,114' 字面归零，AP-07 恒 FAIL｜根因: 入口改为「卫星激活目录」（无 Rule 编号）｜
+#   修法: 入口面改锚卫星激活目录 task-discipline 行（入口仍能定位纪律域=Rule 114 归属卫星），
+#   条款面仍由 CRIT_D Rule 114 标题唯一性（AP-01..04）守护，双面语义不降。
+if grep -E '^\| task-discipline \|' "$SKILL_ROOT/SKILL.md" >/dev/null && grep -q '^114\. ' "$CRIT_D"; then
+  ok "AP-07: SKILL.md 卫星激活目录 task-discipline 行 + CRIT_D Rule 114 条款在位"
 else
-  bad "AP-07: SKILL.md 卫星路由表缺 114 接线"
+  bad "AP-07: SKILL.md 卫星激活目录缺 task-discipline 行或 CRIT_D 无 Rule 114"
 fi
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS + FAIL))" "$PASS" "$FAIL"

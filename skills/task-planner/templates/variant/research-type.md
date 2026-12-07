@@ -6,6 +6,10 @@
 <!-- template_meta: {"type": "research", "name": "调研分析", "summary": "调研型模板，适用于关键词调研、SERP 分析与竞品研究。", "scenarios": ["关键词调研", "SERP 分析", "竞品研究", "资料检索调研"], "features": ["Code Review 配置", "Verification Contract", "工具选择与编排", "Phases", "Drift Log"]} -->
 <!-- 调研型模板 — 适用于关键词调研/SERP分析/竞品研究 -->
 <!-- plan_tier: standard -->
+## Skill Activations
+<!-- 模板声明激活的卫星（通用机制，零内容域写死）：格式 `- <skill-id>: <为何激活> | <phase 范围> | <触发条件>`；空模板写 `- (none): 无额外卫星激活`；项目侧可追加。 -->
+- (none): 无额外卫星激活
+
 ## Goal
 [一句话描述调研目标]
 ## 🔍 Code Review 配置

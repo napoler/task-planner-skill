@@ -44,8 +44,11 @@ if grep -q '^30\.3 ' "$CRIT" && grep '30\.3' "$CRIT" | grep -q '悬挂'; then ok
 if grep -q '^30\.4 ' "$CRIT" && grep '30\.4' "$CRIT" | grep -q '重复认领'; then ok 04 "30.4 防冲突（重复认领 D4）"; else bad 04 "30.4 防冲突缺失"; fi
 # ST-05
 if grep -q '^30\.5 ' "$CRIT" && grep '30\.5' "$CRIT" | grep -q 'shared_tracker_enforce'; then ok 05 "30.5 机制（开关键）"; else bad 05 "30.5 机制缺失"; fi
-# ST-06
-if grep -q 'Rule 30' "$SKILLMD" && grep 'Rule 30' "$SKILLMD" | grep -q '共享内容认领追踪'; then ok 06 "SKILL.md 摘要行 Rule 30"; else bad 06 "SKILL.md 摘要行缺 Rule 30"; fi
+# ST-06 [2026-12-07 task-satellite-migration-20261207] 现象: SKILL.md 编号摘要行随规则正文迁卫星退役，
+#   'Rule 30' 计数=0，ST-06 恒 FAIL｜根因: 摘要行锚定旧「Critical Rules 摘要」段，Rule 30 现由 progress-tracker
+#   卫星承载｜修法: 改锚「卫星激活目录」progress-tracker 行（该行一句话职责仍写「共享内容认领追踪」），
+#   断言语义=入口仍能定位共享内容追踪能力归属，强度不降（Rule 30 条款本体由 ST-01..05 继续守护）。
+if grep -E '^\| progress-tracker \|' "$SKILLMD" | grep -q '共享内容认领追踪'; then ok 06 "SKILL.md 卫星激活目录 progress-tracker 行（Rule 30 新载体）"; else bad 06 "SKILL.md 卫星激活目录缺 progress-tracker/共享内容认领追踪"; fi
 # ST-07
 if grep -q '共享内容追踪检查点' "$SKILLMD"; then ok 07 "SKILL.md 设计期检查点"; else bad 07 "SKILL.md 设计期检查点缺失"; fi
 # ST-08
