@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-07T20:20:27Z",
-  "updated_at": "2026-12-07T23:28:33Z",
+  "updated_at": "2026-12-07T23:28:47Z",
   "requirements": [
     {
       "id": "R1",
@@ -81,10 +81,15 @@
     {
       "id": "VC3",
       "criterion": "部署对账通过",
-      "command": "bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh",
+      "command": "TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh",
       "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-07T23:28:47Z",
+        "sha256": "9d400c8cd2a58ce7c17ecbb685106d5c2f7360a061d6765d8697b9925ce8db28",
+        "rc": 0
+      }
     }
   ],
   "phases": [

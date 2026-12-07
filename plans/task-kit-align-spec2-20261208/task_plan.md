@@ -2,7 +2,7 @@
 # Task Plan: task-kit-align-spec2-20261208
 
 - task_id: `task-kit-align-spec2-20261208`
-- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T23:28:33Z
+- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T23:28:47Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -101,7 +101,7 @@ schema_version: 1
 |---|---|---|---|
 | VC1 | kit 对齐且 2 个 v1 模板补齐后全量门控绿 | bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2 && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/plan-template-kit/scripts/selftest-template-principles.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-retrofit.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-json.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-lifecycle.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-sense.sh |  |
 | VC2 | 模板规范补齐且扫描全绿 | bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2 |  |
-| VC3 | 部署对账通过 | bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh |  |
+| VC3 | 部署对账通过 | TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/skills/task-planner bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 （尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
