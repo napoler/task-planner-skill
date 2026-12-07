@@ -95,7 +95,12 @@ fi
 # 全集覆盖语义由 1-80 全集索引承载（核心 12 条全文+66 条卫星归属路由表）。守护语义不变（frontmatter 全集索引存在且覆盖核心域在位）。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] frontmatter 全集锚 Rules 1-[89][0-9]→Rules 1-([89][0-9]|10[0-9]|11[0-9])
 # [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-121
-if grep -qE 'Critical Rules 核心域.*Rules 1-([89][0-9]|1[0123][0-9])' "$SKILLMD"; then ok 08 "SKILL.md frontmatter「Critical Rules 核心域 Rules 1-(8x|9x|10x|12x) 全集索引」（原 1-4x 纪元锚后继面，1-80..120 宽窗）"; else bad 08 "SKILL.md frontmatter 缺「Critical Rules 核心域 Rules 1-101」全集索引"; fi
+# [2026-12-07 task-satellite-migration-20261207] 现象: 核心规则迁卫星后 SKILL.md frontmatter「Critical Rules 核心域
+#   Rules 1-12x 全集索引」行随规则正文一起退役，PT-08 恒 FAIL｜根因: 全集索引载体改为「卫星激活目录」｜
+#   修法: 改锚卫星激活目录行数 ≥13（全集覆盖新载体；每条 satellite 一行=全集声明等价物），
+#   并保留 plan-template-kit 行在位（Rule 38 难度分级归属卫星，PT-09/10 消费面），语义不降。
+_pt_catalog="$(grep -cE '^\| [a-z][a-z-]+ \|' "$SKILLMD" || true)"
+if [ "$_pt_catalog" -ge 13 ] && grep -qE '^\| plan-template-kit \|' "$SKILLMD"; then ok 08 "SKILL.md 卫星激活目录 $_pt_catalog 行 ≥13 ∧ plan-template-kit 行在位（全集索引新载体）"; else bad 08 "SKILL.md 卫星激活目录行=$_pt_catalog（应 ≥13）或缺 plan-template-kit 行"; fi
 # PT-09
 # [task-v171 2026-10-12 锚修复] 原行为=核心 SKILL.md grep「| C26 |」合规检查行含 Rule 38；C 清单随 S33 瘦身删除，
 # 后继权威面=plan-template-kit SKILL.md 调用条件段「轻量档 mini 判定与门控豁免（Rule 38）」。语义不变（SKILL 层 Rule 38 消费提示在位）。

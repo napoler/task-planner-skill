@@ -102,13 +102,14 @@ fi
 #     z=全集锚改 '1-8[0134]' ≥1（v138/v144/v162/v166/v169 宽容锚演进链的 v171 分层口径切换，演进史保留如上）。
 x="$(grep -cE '^\| task-discipline \|' "$SKILLMD" || true)"
 y="$(grep -cE '^### 54 ' "$CRIT_D" || true)"
-# [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])
-# [task-skill-step-baseline-20261129] 纪元/键数级联：扩 12[0-9] 窗口覆盖 1-121，保留旧窗口只扩上界
-z="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
-if [ "$x" -eq 1 ] && [ "$y" -eq 1 ] && [ "$z" -ge 1 ]; then
-  ok 09 "SKILL.md 卫星路由表 discipline 行=1 ∧ CRIT_D Rule 54 标题=1 ∧ 全集 '1-(8x|9x|10x|12x)'=$z≥1（1-80..120 宽窗；C38/Rule54 摘要面瘦身后由路由表+标题锚承载）"
+# [2026-12-07 task-satellite-migration-20261207] 现象: 核心规则迁卫星后 SKILL.md 纪元锚 '1-12x' 归零，EH-09 恒 FAIL｜
+# 根因: 全集声明载体改为「卫星激活目录」｜修法: z 改卫星激活目录行数 ≥13（全集覆盖新载体），
+# x/y（纪律行 + Rule 54 条款标题）双面不变，语义不降。
+z="$(grep -cE '^\| [a-z][a-z-]+ \|' "$SKILLMD" || true)"
+if [ "$x" -eq 1 ] && [ "$y" -eq 1 ] && [ "$z" -ge 13 ]; then
+  ok 09 "SKILL.md 卫星激活目录 discipline 行=1 ∧ CRIT_D Rule 54 标题=1 ∧ 卫星激活目录行=$z≥13（全集新载体；C38/Rule54 摘要面由目录+标题锚承载）"
 else
-  bad 09 "SKILL.md 路由表 discipline 行=$x（应 =1）或 CRIT_D 54 标题=$y（应 =1）或 '1-121'全集锚=$z（应 ≥1，级联漏改）"
+  bad 09 "SKILL.md 卫星激活目录 discipline 行=$x（应 =1）或 CRIT_D 54 标题=$y（应 =1）或 卫星激活目录行=$z（应 ≥13）"
 fi
 
 # EH-10 模板面：delivery-summary.md「54.1」≥1 且「54.4」≥1（真实进展对照行双锚）

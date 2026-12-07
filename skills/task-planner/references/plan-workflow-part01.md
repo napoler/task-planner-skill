@@ -32,7 +32,7 @@
   - **验证**：7 文件在位（task_plan/findings/progress/notepad-learnings/verification/knowledge-brief/user-session-log，Rule 80）
   - **S1 同步**：`bash scripts/sync-todos.sh --json` → 每 Phase 一条原生 Todo；**禁止只建计划不建 Todo**
   - **进度产出基线登记（Rule 111）**：计划期登记 `📦 进度产出基线`，禁倒退清单随计划 attest 锁定（交付/合并/返工均不得就地删降替）
-  - **检索排除清单纪律（Rule 112）**：任何检索前先读项目根 `RETRIEVAL_EXCLUDE.md` 并按「可排除/必须纳入」条件排除（跨调研/执行/回找多域，L0-T 文本锚；详见 references/critical-rules.md Rule 112）；触发：执行检索前需确认排除清单或判定可排除/必须纳入边界时；关键词：检索排除 RETRIEVAL_EXCLUDE Rule112
+  - **检索排除清单纪律（Rule 112）**：任何检索前先读项目根 `RETRIEVAL_EXCLUDE.md` 并按「可排除/必须纳入」条件排除（跨调研/执行/回找多域，L0-T 文本锚；详见 `../../task-discipline/references/critical-rules-discipline-part13.md` Rule 112）；触发：执行检索前需确认排除清单或判定可排除/必须纳入边界时；关键词：检索排除 RETRIEVAL_EXCLUDE Rule112
   - **清除哨兵**：`node scripts/plan-created.cjs`（双清除 side+legacy）；哨兵存在期间 PreToolUse hook 拦截非 plans/ 路径 Write/Edit（exit 2）
 
   → 初始化委派细则（按需加载）→ 详见 references/plan-workflow-details.md §init-delegation；触发：计划初始化需委派 plan-writer、收窄主代理职责或处理计划期单写者边界时；关键词：初始化 委派 plan-writer 收据 单写者

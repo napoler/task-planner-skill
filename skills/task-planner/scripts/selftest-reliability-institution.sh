@@ -96,9 +96,12 @@ if [ "$a" -eq 1 ] && [ "$b" -eq 1 ]; then ok 08 "SKILL.md 卫星路由表 discip
 # [2026-10-12 task-v171 分层口径切换: SKILL.md 瘦身后全集括注「含 Rule 40-80 全集」演进为「Rules 1-80 全集索引」（核心 12 条+10 卫星路由表），旧宽容锚 40-[4-8][0-9] 失配=0，随动演进为 '1-80' 全集口径锚（宽容正则优先范式延续，1-40 负断言不变）]
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚旧字面→plan_epoch_regex() 窗口（1-40 负断言不动）
 # [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-121；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
-a="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
+# [2026-12-07 task-satellite-migration-20261207] 现象: 核心规则迁卫星后 SKILL.md 纪元全集锚归零，R-09 恒 FAIL｜
+# 根因: 全集声明载体改为「卫星激活目录」｜修法: a 改卫星激活目录行数 ≥13（全集覆盖新载体）；
+# b 越界负断言（旧 '1-40' 字面=0）保留，配对语义不变。
+a="$(grep -cE '^\| [a-z][a-z-]+ \|' "$SKILLMD" || true)"
 b="$(grep -c '1-40' "$SKILLMD" || true)"
-if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 09 "SKILL.md 全集口径锚 '$(plan_epoch_regex)' $a ≥1（纪元窗由 plan_epoch_regex() 派生）且越界 1-40 =0（v171 分层口径）"; else bad 09 "SKILL.md 全集锚漂移（纪元锚=$a 应 ≥1 / 1-40=$b 应 0）"; fi
+if [ "$a" -ge 13 ] && [ "$b" -eq 0 ]; then ok 09 "SKILL.md 卫星激活目录 $a 行 ≥13（全集覆盖新载体）且越界 1-40 =0"; else bad 09 "SKILL.md 卫星激活目录行漂移（行=$a 应 ≥13 / 1-40=$b 应 0）"; fi
 # R-10 模板配置表「质量审查工具」行 + plan-writer 义务行（检测登记）
 a="$(grep -c '质量审查工具' "$TPL" || true)"
 b="$(grep -c '质量审查工具检测登记' "$PLANWRITER" || true)"

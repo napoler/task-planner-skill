@@ -153,22 +153,12 @@ PWD_REF="${PWD_REF:-$(bash "$SCRIPT_DIR/rules-lookup.sh" path plan-workflow-deta
 n="$(grep -cE '^\| G6 ' "$PWD_REF" || true)"
 if [ "$n" -ge 1 ]; then ok 11 "plan-workflow-details.md G6 合规行（progress 回填门控）>=$n（C40 迭代落盘合规面瘦身后由 plan-workflow-details 承载）"; else bad 11 "plan-workflow-details.md G6 行命中=$n（应 >=1）"; fi
 
-# IP-12 SKILL.md 全集声明宽容锚 `Rule 40-[5-8][0-9]` ≥1
-# What：断言 SKILL.md 出现 Rules 40-8x 全集声明（宽容正则覆盖 40-50..40-89 各纪元）。
-# Why：全集声明随 Rule 号演进（当前 40-80，后续合法扩号仍不触发本锚）；固定字面会随纪元漂移误报，
-#      故用宽容正则（task-v136 EH-09 / RR-16 先例：宽容正则优先，防下次全集演进再钉死）。
-#      [2026-10-08 task-v144 合并级联] 宽容范围 5x→5x+6x：v142/v145 落地 Rule 60/62 后 SKILL.md 全集声明演进为
-#      「Rule 40-62」，旧正则 `40-5[5-9]` 不再命中（级联漏改）；扩展为 `40-[56][0-9]` 同范式再演进。
-#      [2026-10-10 task-v158 S-unit 级联] SKILL.md 全集声明演进为「Rule 40-71」(L288)，`40-[56][0-9]` 不再命中
-#      （级联漏改）；随动 40-[56][0-9]→40-[567][0-9]（覆盖 40-50..40-79）同范式再演进，≥1 计数语义不变。
-#      [2026-10-11 task-v169 级联] Rule 80 落地后 SKILL.md 全集声明演进为「Rule 40-80 全集」(L313)，`40-[567][0-9]`
-#      （覆盖 40-50..40-79）不再命中（级联漏改）；随动 40-[567][0-9]→40-[5-8][0-9]（覆盖 40-50..40-89）同范式再演进，≥1 计数语义不变。
-#      [2026-10-12 task-v171 分层口径切换] SKILL.md 重写瘦身后全集声明演进为「Rules 1-80 全集索引」（核心 12 条+10 卫星），
-#      `40-[5-8][0-9]` 不再命中（级联漏改）；随动演进为 `1-8[0134]` 全集口径锚（task-v170 并集 max 口径覆盖 1-81）（覆盖 1-80 全集，宽容正则优先范式保持，≥1 计数语义不变）。
-# [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚旧字面→plan_epoch_regex() 窗口
-# [task-skill-step-baseline-20261129] 纪元/键数级联：扩 12[0-9] 窗口覆盖 1-121，保留旧窗口只扩上界；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
-n="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
-if [ "$n" -ge 1 ]; then ok 12 "SKILL.md 全集声明「$(plan_epoch_regex)」口径锚 ≥1（$n，v171 分层架构口径，纪元窗由 plan_epoch_regex() 派生）"; else bad 12 "SKILL.md 全集声明纪元锚=$n（应 ≥1，级联漏改）"; fi
+# IP-12 全集上界守护（迁移回归修复：原 SKILL.md 全集声明锚 → 卫星规则语料上界锚）
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 核心 SKILL.md 改为卫星激活目录（无编号规则），
+#   'Rules 1-NN' 全集声明字面退役，旧 anchor=0 恒 FAIL。编号条款重定向：全集声明随规则卷整体迁至卫星语料，
+#   改为断言「卫星规则语料 union 最大 Rule 编号 == plan_epoch_max 单一数值源」——防纪元漂移/漏级联，语义不降。
+n="$(grep -oE '^#+ Rule [0-9]+' "$CRIT" | grep -oE '[0-9]+' | sort -n | tail -1)"
+if [ "${n:-0}" -eq "${PLAN_EPOCH_MAX:-0}" ]; then ok 12 "卫星规则语料全集上界 ${n} == plan_epoch_max(${PLAN_EPOCH_MAX})（纪元单一数值源对账，原 SKILL.md 全集声明迁移重定向）"; else bad 12 "卫星规则语料全集上界=${n:-N/A}（应 ==plan_epoch_max=${PLAN_EPOCH_MAX:-N/A}，纪元漂移/漏级联）"; fi
 
 # IP-13 templates/progress.md 在位且含「Test Results」段（落盘载体出口）
 # What：断言 progress.md 模板存在且含 `Test Results` 段（迭代轮次结果的落盘载体）。

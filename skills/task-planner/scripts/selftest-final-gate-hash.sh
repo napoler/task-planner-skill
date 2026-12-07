@@ -22,6 +22,21 @@
 SKILL_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 CC="$SKILL_ROOT/scripts/check-complete.sh"
 CPD="$SKILL_ROOT/scripts/check-plan-dispatch.sh"
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] check-plan-dispatch.sh 已迁 task-dispatch 卫星，
+# 核心仅留转发壳（无 .properties.* 消费 token）；前置-键④完整性断言须在卫星真实现里 grep 消费键集合，
+# 否则 actual 仅剩 FMEA 段两键 → 六键枚举漂移误报。运行期键②仍哈希壳文件（cc-main-gates 用 SKILL_ROOT 路径）。
+_resolve_impl_for_key4() {
+  local f="$1" tgt d
+  if grep -qF '[gate-moved]' "$f" 2>/dev/null; then
+    tgt="$(sed -n 's/^_target="\$_here\/\(.*\)"$/\1/p' "$f" | head -1)"
+    if [ -n "$tgt" ]; then
+      d="$(cd "$(dirname "$f")" && cd "$(dirname "$tgt")" 2>/dev/null && pwd)"
+      [ -n "$d" ] && { printf '%s/%s' "$d" "$(basename "$tgt")"; return; }
+    fi
+  fi
+  printf '%s' "$f"
+}
+CPD="$(_resolve_impl_for_key4 "$CPD")"
 # [2026-11-26 task-spec-consumption-chain 回归修复 C 段] 夹具补 plan-state.json 后，check-complete 的
 #   git-baseline 门会要求 /tmp 夹具提供 B9 基线证据（与本用例的四元键 SKIP 目标无关）。沿用
 #   selftest-git-baseline.sh / S23/S24 既有先例：off 档仅作用于本 selftest 进程，门脚本与断言零改动。
@@ -111,6 +126,20 @@ GB
 # ── 沙箱建立: 复制 skill 树 + 夹具计划三件套 + attest 锁定 ────────────────────
 setup_sandbox() {
     cp -r "$SKILL_ROOT" "$SKL" || return 1
+    # [2026-12-07 task-satellite-migration-20261207 迁移回归修复] check-complete/attest 调用的门脚本已迁卫星，
+    #   核心仅留转发壳（exec ../.. 卫星实现）。原沙箱只复制核心 skill 树，卫星缺失 → 转发壳 exit 2 →
+    #   attest 期间 research-budget 等门 fail-closed 拒锁 → 沙箱建立失败 rc=2。修法：按卫星布局镜像各兄弟
+    #   技能的 scripts/references/SKILL.md 到 $SB/<sat>，并建 $SB/task-planner → $SKL 别名，使卫星
+    #   CORE_ROOT(<sat>/scripts/../../task-planner) 解析到沙箱核心。六夹具断言本体零改动。
+    for _sat_root in "$SKILL_ROOT"/../*/; do
+        _sat="$(basename "$_sat_root")"; [ "$_sat" = task-planner ] && continue
+        mkdir -p "$SB/$_sat" || return 1
+        for _sub in scripts references; do
+            [ -d "$_sat_root/$_sub" ] && cp -r "$_sat_root/$_sub" "$SB/$_sat/$_sub"
+        done
+        [ -f "$_sat_root/SKILL.md" ] && cp "$_sat_root/SKILL.md" "$SB/$_sat/SKILL.md"
+    done
+    ln -sfn skill "$SB/task-planner"
     cp "$SKL/scripts/check-complete.sh" "$SB/cc.orig"
     cp "$SKL/scripts/check-plan-dispatch.sh" "$SB/cpd.orig"
     cp "$SKL/config.json" "$SB/config.orig"

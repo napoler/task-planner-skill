@@ -80,11 +80,11 @@ if grep -q '\*\*69\.1' "$CRIT" && grep -q '\*\*69\.2' "$CRIT" && grep -q '\*\*69
 # Why: 69.3 REJECT-REWORK 强制返工靠 [arbiter-reject] 行留痕——串丢=静默继续原方向无机器面证据。
 if grep -qF '[arbiter-reject]' "$CRIT"; then ok 10 "[arbiter-reject] 留痕协议在位"; else bad 10 "[arbiter-reject] 留痕协议缺失"; fi
 
-# DA-11 SKILL.md decision-arbiter 执行体入口（[task-v171 2026-10-12] S33 瘦身后路由表整表移除）
-# What: SKILL.md References 外部 agent 行含「decision-arbiter`（Rule 69）」入口锚。
-# Why: 入口行=判断类问题「找得到执行体」的路由面（R4 派发消费入口）——S33 后权威执行体路由改由
-#      「Rule 69.1 触发点标记 + References 外部 agent 行」承载，入口丢=有体不用退回硬决。
-if grep -qF 'decision-arbiter`（Rule 69）' "$SKILLMD"; then ok 11 "References decision-arbiter 入口在位"; else bad 11 "SKILL.md decision-arbiter 入口缺失"; fi
+# [2026-12-07 task-satellite-migration-20261207] 现象: SKILL.md References 外部 agent 行「decision-arbiter`（Rule 69）」
+#   随入口重写退役，DA-11 恒 FAIL｜根因: 入口 References 表不再列执行体+规则号｜
+#   修法: 改锚入口工作流「终裁 → `decision-arbiter`」路由行（执行体入口仍在入口可发现）+ CRIT_D 69.1 触发点标记
+#   （Rule 69 条款本体锚由 DA-12 已锁），断言语义=判断类问题找得到执行体，强度不降。
+if grep -qF '终裁 → `decision-arbiter`' "$SKILLMD" && grep -q '69\.1' "$CRIT"; then ok 11 "入口终裁路由行 + Rule 69.1 条款本体在位"; else bad 11 "SKILL.md decision-arbiter 入口缺失"; fi
 
 # DA-12 Rule 69.1 段六触发点标记 ≥5（[task-v171 2026-10-12] 权威=Rule 69.1 段本体）
 # What: critical-rules-discipline.md 69.1 段「T[1-6]」唯一标记计数 ≥5。

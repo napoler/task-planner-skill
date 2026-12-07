@@ -4,7 +4,7 @@
 
 > 每次 opus 档 Skill 调用 / 主进程 opus 计算 / 嵌套 opus 都记一行。
 > 主进程在 PostToolUse hook 检测到 opus 类调用时自动追加;用户也可手工补充。
-> 详见 `references/cost-control.md` §四（成本控制策略与节流规则）+ `../../task-planner/references/critical-rules.md` Rule 17.5（opus 调用门控）；触发：记录/复盘 opus 调用成本、检查节流或门控时；关键词：cost_log, opus成本, 节流, Rule17.5。
+> 详见 `references/cost-control.md` §四（成本控制策略与节流规则）+ `references/critical-rules-cost.md` Rule 17.5（opus 调用门控；原核心 critical-rules.md 已按域迁出，历史原文 V1.0 tag 可查）；触发：记录/复盘 opus 调用成本、检查节流或门控时；关键词：cost_log, opus成本, 节流, Rule17.5。
 
 ---
 
@@ -66,7 +66,7 @@
 | 文档 | 用途 |
 |------|------|
 | `references/cost-control.md` | 完整成本控制策略 + 模型档位映射 |
-| `../../task-planner/references/critical-rules.md` | Rule 17 八条款（核心载体） |
+| `references/critical-rules-cost.md` | Rule 17 八条款（本卫星权威载体；原核心 critical-rules.md 已按域迁出，历史原文 V1.0 tag 可查） |
 | `references/billing.md` | 子代理成本估算表 |
 | `agents/plan-writer.md` | `cost_estimate` 字段定义 |
 

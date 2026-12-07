@@ -20,7 +20,9 @@ RC_SKILL="$REPO_ROOT/skills/research-channels/SKILL.md"
 RC_REF="$REPO_ROOT/skills/research-channels/references/research-channels.md"
 RC_INV="$REPO_ROOT/skills/research-channels/scripts/project-inventory.sh"
 PLANCTL="$SCRIPT_DIR/planctl.py"
-CHECK_SPEC="$SCRIPT_DIR/check-spec-baseline.sh"
+# [2026-12-07 task-satellite-migration-20261207] check-spec-baseline.sh 实现迁 task-discipline，核心仅剩转发壳；
+# RC-15 静态锚改指卫星实现（断言语义零改动：source-gate 四态 + sources_covered）。
+CHECK_SPEC="$SCRIPT_DIR/../../task-discipline/scripts/check-spec-baseline.sh"
 CHECK_COMPLETE="$SCRIPT_DIR/check-complete.sh"
 GIT_BASELINE="$SCRIPT_DIR/git-baseline.sh"
 TP_SKILL="$SCRIPT_DIR/../SKILL.md"

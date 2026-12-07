@@ -156,27 +156,10 @@ if [ -n "$PLAN_DIR_GUESS" ] && [ -d "$PLAN_DIR_GUESS/.." ]; then
     fi
 fi
 
-# [2026-12-05 task-research-budget-gate-20261205 S6] RESEARCH-BUDGET RECEIPT GATE（B2/B3 收尾对账）
-# What: 计划目录存在 .research-budget-side/ 或 analysis-delegation.json 时跑 check-research-budget.sh receipt；
-#       rc=1 → [research-budget] FAIL 行 + exit 1（enforce 对账），rc=0 / SKIPPED 继续。
-# Why:  收尾是 B2 回执真实性 + B3 超预算豁免的最后对账点；无产物/门脚本缺失按 SKIPPED fail-open，
-#       不改既有门控语义（体例照上方 ARCHIVE-GATE，插入点=全部既有门控段之后、尾部 exit 汇合点前）。
+# [2026-12-07 task-satellite-migration-20261207] RESEARCH-BUDGET RECEIPT GATE 已迁至
+# skills/plan-research-router/scripts/check-research-budget.sh（规则门不属核心流程校验）；
+# 核心终验不再内联调用该规则门，避免双源。_rb_hook_dir 仍供下方 CTX-AUDIT（核心审计脚本）使用。
 _rb_hook_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-if [ -n "${PLAN_DIR_GUESS:-}" ] && [ -d "$PLAN_DIR_GUESS" ]; then
-    _rb_gate="$_rb_hook_dir/check-research-budget.sh"
-    if [ -f "$_rb_gate" ] && { [ -d "$PLAN_DIR_GUESS/.research-budget-side" ] || [ -f "$PLAN_DIR_GUESS/analysis-delegation.json" ]; }; then
-        _rb_out="$(bash "$_rb_gate" receipt "$PLAN_DIR_GUESS" 2>&1)"; _rb_rc=$?
-        case "$_rb_rc" in
-          0) [ -n "$_rb_out" ] && printf '%s\n' "$_rb_out" ;;
-          1) printf '%s\n' "$_rb_out" >&2
-             printf '[research-budget] FAIL: B2/B3 对账未通过（research 回执无真实产物或超预算未豁免），终验拒绝 complete\n' >&2
-             exit 1 ;;
-          *) printf '[research-budget] SKIPPED: receipt 判定器 rc=%s（fail-open，不改终验退出码）\n' "$_rb_rc" >&2 ;;
-        esac
-    else
-        printf '[research-budget] SKIPPED: 无 .research-budget-side/ 或 analysis-delegation.json（或门脚本缺失）\n' >&2
-    fi
-fi
 
 # [2026-12-05 task-research-budget-gate-20261205 S6] CTX-AUDIT WARN（事后调研上下文膨胀审计）
 # What: 从 <plan-dir>/.session-owner 读 sid，跑同目录 audit-context-bloat.sh <sid>；缺文件/空 sid → SKIPPED 一行。
@@ -194,66 +177,9 @@ else
     printf '[ctx-audit] SKIPPED: .session-owner 不存在\n' >&2
 fi
 
-# [2026-12-06 task-effectiveness-gate-20261206 S5] EFFECTIVENESS GATE（Rule 133）
-# What: 活跃计划目录存在时调用同目录 check-effectiveness.sh；门 rc=1（生效声明已命中但缺
-#       [effectiveness:replay] 可解析锚 / vcs[].command 全为指针计数·纸面回放·不破坏 exit 0
-#       等 133.3 不充分形态 / 豁免双锚不全）→ 终验 exit 1，拒绝对该计划声称 complete。
-# Why:  判例 sess_3f28ea3b 的 VC-1~6 全 pass、27 处 md 指针与 30× 未授权 FAILOPEN 托底，
-#       完成时点 chain_integrity_check.py:628 调用点不存在（:547 仅定义，c4d00fb 二次令后补挂）；
-#       既有门只拦真空/调研权重，拦不住「真命令但判错对象」，故完成时点补消费性终验门。
-# 体例: 插入点=全部既有门控段之后、cc-final-gates.sh 汇合点之前；门脚本缺失 SKIPPED WARN 放行
-#       （fail-open 体例），不改动任何既有门段语义；门输出原样透传，warn/off 档由门自身 rc=0 放行不阻断。
-#       [2026-12-06 CR 修 M2] 判定器 rc=2（输入/环境错误）不再一律 fail-open：enforce 档（env 默认）
-#       WARN 后 exit 1 阻断终验，warn/off 档仍 WARN 放行；「照 research-budget 类推放行」无本条授权。
-# 相对引用: SCRIPT_DIR 从 BASH_SOURCE 现算，禁绝对路径硬编码，保证部署位薄壳形态可用。
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd)"
-if [ -z "${PLAN_DIR_GUESS:-}" ] || [ ! -d "$PLAN_DIR_GUESS" ]; then
-    printf '[effectiveness-gate] SKIP: 无活跃计划目录（PLAN_DIR_GUESS 为空或不存在）\n' >&2
-elif [ ! -f "$SCRIPT_DIR/check-effectiveness.sh" ]; then
-    printf '[effectiveness-gate] SKIPPED: check-effectiveness.sh 缺失（fail-open，不改终验退出码）\n' >&2
-else
-    _eff_out="$(bash "$SCRIPT_DIR/check-effectiveness.sh" "$PLAN_DIR_GUESS" 2>&1)"; _eff_rc=$?
-    case "$_eff_rc" in
-      0) [ -n "$_eff_out" ] && printf '%s\n' "$_eff_out" ;;
-      1) printf '%s\n' "$_eff_out" >&2
-         printf '[effectiveness-gate] FAIL: Rule 133 起效证明未通过（缺 replay 可解析锚／vcs 回放命令不充分／豁免双锚不全），终验拒绝 complete\n' >&2
-         exit 1 ;;
-      2) printf '%s\n' "$_eff_out" >&2
-         printf '[effectiveness-gate] WARN: 判定器 rc=2（输入/环境错误，不放行生效计划的终验判定）\n' >&2
-         case "${TASK_PLANNER_EFFECTIVENESS_ENFORCE:-enforce}" in
-           enforce) printf '[effectiveness-gate] FAIL: rc=2 在 enforce 档阻断终验（输入/环境异常不放行，warn/off 除外）\n' >&2
-                    exit 1 ;;
-           *) printf '[effectiveness-gate] WARN: rc=2 在 warn/off 档仅告警放行\n' >&2 ;;
-         esac ;;
-      *) printf '[effectiveness-gate] SKIPPED: 判定器 rc=%s（未知 rc，fail-open，不改终验退出码）\n' "$_eff_rc" >&2 ;;
-    esac
-fi
-
-# [2026-12-07 task-decision-recall-gate-20261207] DECISION-RECALL GATE（Rule 32.2 / 122.2）
-# What: 活跃计划目录存在时调用 check-decision-recall.sh；rc=1（缺召回卡/漏跨计划扫描/否定锚缺失/
-#       否锚复发/无改动面度量/forbidden 未检）→ exit 1；rc=2 在 enforce 档同样 exit 1。
-# Why:  Rule 32 否决登记只有静态 selftest、Rule 122 原四禁只管肯定既定项（现扩五禁含否锚），导致已否方案被当作
-#       正确选项呈给用户（判例=prose-rederive uslog #4 否定面未被召回）；终验补消费性硬门。
-# 体例: 门脚本缺失 SKIPPED WARN 放行（与既有门段一致）；env TASK_PLANNER_DECISION_RECALL_ENFORCE 默认 enforce。
-if [ -z "${PLAN_DIR_GUESS:-}" ] || [ ! -d "$PLAN_DIR_GUESS" ]; then
-    printf '[decision-recall-gate] SKIP: 无活跃计划目录\n' >&2
-elif [ ! -f "$SCRIPT_DIR/check-decision-recall.sh" ]; then
-    printf '[decision-recall-gate] SKIPPED: 门脚本缺失（fail-open，不改终验退出码）\n' >&2
-else
-    _dr_out="$(bash "$SCRIPT_DIR/check-decision-recall.sh" "$PLAN_DIR_GUESS" 2>&1)"; _dr_rc=$?
-    case "$_dr_rc" in
-      0) [ -n "$_dr_out" ] && printf '%s\n' "$_dr_out" ;;
-      1) printf '%s\n' "$_dr_out" >&2
-         printf '[decision-recall-gate] FAIL: 历史裁决召回/否定锚门未通过，终验拒绝 complete\n' >&2
-         exit 1 ;;
-      2) printf '%s\n' "$_dr_out" >&2
-         case "${TASK_PLANNER_DECISION_RECALL_ENFORCE:-enforce}" in
-           enforce) printf '[decision-recall-gate] FAIL: rc=2 输入/环境错误在 enforce 档阻断\n' >&2
-                    exit 1 ;;
-           *) printf '[decision-recall-gate] WARN: rc=2 在 warn/off 档仅告警放行\n' >&2 ;;
-         esac ;;
-      *) printf '[decision-recall-gate] SKIPPED: 未知 rc=%s（fail-open，不改终验退出码）\n' "$_dr_rc" >&2 ;;
-    esac
-fi
+# [2026-12-07 task-satellite-migration-20261207] EFFECTIVENESS / DECISION-RECALL 规则门已迁至卫星：
+#   check-effectiveness.sh → skills/verification-gate/scripts/
+#   check-decision-recall.sh → skills/plan-history-recall/scripts/
+# 核心 check-complete 仅保留 phase/status 完成度与流程汇合（cc-final-gates），不再内联规则门判定。
 
 . "$CC_LIB/cc-final-gates.sh"

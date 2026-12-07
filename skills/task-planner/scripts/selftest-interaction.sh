@@ -173,6 +173,9 @@ fi
 # 目的:防条款/接线回退导致“无迭代理解暴露方向+无歧义门控仍无价值确认”。行为面不可脚本测,守护锚点与关键语义词。
 # [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] SKILL.md 瘦身后“歧义/多候选”字面迁至 plan-workflow-details.md，
 #   28.2.2 仍在 SKILL.md；歧义/多候选锚改指 PWD_REF。
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 核心 SKILL.md 改为卫星激活目录（无编号规则），
+#   '28.2.2' 字面退役；SKILL 侧方法论消费入口=「新指令收口 ④理解迭代」行（理解有偏即重解方向再动），
+#   条款文本仍在 CRIT_D/CRIT_CORE。断言强度保持（条款 + SKILL 入口 + 歧义门控 + config 接线）。
 CRIT_CORE="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 CFG="$SCRIPT_DIR/../config.json"
 PWD_REF="${PWD_REF:-$(bash "$SCRIPT_DIR/rules-lookup.sh" path plan-workflow-details)}"
@@ -180,7 +183,7 @@ ok14=1
 grep -q '^28\.2\.2 ' "$CRIT_D" || ok14=0
 grep -q '歧义门控' "$CRIT_D" || ok14=0
 grep -q '3-4 轮' "$CRIT_D" || ok14=0
-grep -q '28\.2\.2' "$SCRIPT_DIR/../SKILL.md" || ok14=0
+grep -q '理解迭代' "$SCRIPT_DIR/../SKILL.md" || ok14=0
 grep -q '歧义/多候选' "$PWD_REF" || ok14=0
 grep -q '28\.2\.2' "$CRIT_CORE" || ok14=0
 grep -q '28\.2\.2' "$CFG" || ok14=0

@@ -9,6 +9,10 @@
 <!-- 交互：默认 interaction_mode: silent——QC 与重抽修正环静默；唯一合法打断=全量级缺陷（须用户显式批准 full-regen）与预算冻结 STOP、Rule 28 D6 -->
 
 <!-- plan_tier: standard -->
+## Skill Activations
+<!-- 模板声明激活的卫星（通用机制，零内容域写死）：格式 `- <skill-id>: <为何激活> | <phase 范围> | <触发条件>`；空模板写 `- (none): 无额外卫星激活`；项目侧可追加。 -->
+- (none): 无额外卫星激活
+
 ## Goal
 [一句话：对哪批产出件（图/片）质检并出处置清单，达成标准（逐件质检卡齐+FAIL 全路由+判例固化）]
 

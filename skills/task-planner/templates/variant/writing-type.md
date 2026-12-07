@@ -7,6 +7,10 @@
 <!-- 写作型模板 — 适用于单篇/SEO 文章管线 Phase 0→6；若为长篇/连载/长论文长报告/跨章节一致性长文（含续写改写），优先改用 longform-continuity-type.md，并须加载 skills/longform-continuity/SKILL.md（Rule 107/长文连续性治理） -->
 
 <!-- plan_tier: standard -->
+## Skill Activations
+<!-- 模板声明激活的卫星（通用机制，零内容域写死）：格式 `- <skill-id>: <为何激活> | <phase 范围> | <触发条件>`；空模板写 `- (none): 无额外卫星激活`；项目侧可追加。 -->
+- (none): 无额外卫星激活
+
 ## Goal
 [一句话描述文章目标，如：为 soundgearx 站点创作关于 XXX 的长尾关键词文章]
 

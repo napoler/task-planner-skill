@@ -955,6 +955,34 @@ if [ -f "$SCRIPT_DIR/planctl.py" ] && [ ! -f "plan-state.json" ]; then
         if [ "$_json_init_tier" = "standard" ]; then
             echo "[init]   standard 档须: python3 \"$SCRIPT_DIR/planctl.py\" add --plan-dir \"$PWD\" --section fmea --json '<FMEA 条目>'（否则 FMEA 门拒锁）"
         fi
+        # [2026-12-07 task-satellite-migration-20261207] 模板声明激活卫星（通用激活机制）。
+        # What: 按 template_type 派生默认 activations 并逐条 planctl add 落库；空=无额外激活（段缺省合法）。
+        # Why: 核心 SKILL.md 去规则编号后卫星按需激活；init 落默认激活面，hook 只注入已激活卫星，
+        #      未激活卫星零注入。映射表=数据（按任务形态分类），机制不写死业务内容域；项目侧可追加/覆盖。
+        # fail-open: 单条登记失败仅 WARN，不阻断 init。
+        _act_json_lines=""
+        case "${TEMPLATE_TYPE:-}" in
+          code-edit|bugfix|refactor|script-dev|deployment|migration|schema-migration|performance-tuning|test-writing)
+            _act_json_lines='{"skill_id":"task-dispatch","reason":"实现类改动需拆分与隔离派发","phases":"all","trigger":"任务跨 3+ 文件或需并行派发"}
+{"skill_id":"verification-gate","reason":"实现类交付需全链路验证","phases":"final","trigger":"声明完成或 VC 终验时"}' ;;
+          research|diagnostic|qc-defect|multiview-ref)
+            _act_json_lines='{"skill_id":"plan-research-router","reason":"存在未知事实需调研路由","phases":"P1","trigger":"遇到未知报错/外部事实依赖"}
+{"skill_id":"verification-gate","reason":"结论需证据链终验","phases":"final","trigger":"声明完成或 VC 终验时"}' ;;
+          *)
+            _act_json_lines="" ;;
+        esac
+        if [ -n "$_act_json_lines" ]; then
+          while IFS= read -r _act_json; do
+            [ -z "$_act_json" ] && continue
+            if python3 "$SCRIPT_DIR/planctl.py" add --plan-dir "$PWD" --section activations --json "$_act_json" >/dev/null 2>&1; then
+              echo "[init]   激活卫星: $(printf '%s' "$_act_json" | sed -E 's/.*"skill_id":"([^"]+)".*/\1/')"
+            else
+              echo "[init] WARN: 激活卫星登记失败（template_type=${TEMPLATE_TYPE:-general}）: $_act_json" >&2
+            fi
+          done <<EOF
+$_act_json_lines
+EOF
+        fi
     else
         echo "[init] WARN: plan-state.json init 失败（rc=$_json_init_rc; JSON mode fail-open, 存量 MD 流程继续）" >&2
     fi

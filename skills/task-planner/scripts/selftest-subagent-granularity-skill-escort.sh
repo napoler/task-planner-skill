@@ -4,7 +4,7 @@
 # What（守护对象 + 运行方式）:
 #   静态断言 task-v144 全链落点在位（对齐 selftest-iteration-persistence.sh / selftest-capability-persistence.sh 范式），
 #   共 23 条编号断言 SG-01..SG-23：
-#     · critical-rules.md（Rule 59 条款本体，SG-01..SG-11）:
+#     · critical-rules.md（历史载体名，迁移后实际读取=卫星规则卷 critical-rules-dispatch，见 CRIT 定义；SG-01..SG-11）:
 #         SG-01 `^### 59 ` 标题=1；SG-02 `^59\.[1-8] ` 八子条=8（[2026-10-08 task-v144 S18 级联: 59.8 关系澄清子条
 #         对齐 Rule 58.8/60.7 惯例, 七子条→八子条, 本断言入守护）；SG-03 块首说明含 task-v144（来源任务锚）
 #         SG-04..SG-10 八子条前七条字面锚各 =1（59.1 粒度三值硬门 / 59.2 技能伴飞 / 59.3 执行前技能扫描 / 59.4 能力预防判据 / 59.5 分段执行锚 / 59.6 机制守护 / 59.7 零新 config 键；59.8 关系澄清由 SG-02 行首计数锚覆盖, 与 58.8 同范式不加独立字面断言）
@@ -54,7 +54,10 @@ CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rule
 TPLAN="$SKILL_ROOT/templates/task_plan.md"
 KBRIEF="$SKILL_ROOT/templates/knowledge-brief.md"
 DISP="$SKILL_ROOT/templates/subagent_dispatch.md"
-CHK="$SCRIPT_DIR/check-dispatch.sh"
+# [2026-12-07 task-satellite-migration-20261207 收尾修复] What: CHK 改指卫星实现 skills/task-dispatch/scripts/check-dispatch.sh；
+#   Why: 门实现已按域迁至 task-dispatch，核心 scripts/check-dispatch.sh 仅为 exec 转发壳（不含 59.1/59.2 提示串），
+#   直指壳会使 SG-18/19 恒 FAIL（断言对象实际存在，只是换了落点）。断言语义/锚串零改动（只换被检文件路径）。
+CHK="$SCRIPT_DIR/../../task-dispatch/scripts/check-dispatch.sh"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] 现象: SG-20 FAIL(scripts/analyze-splits.sh 缺失或不可执行)｜
 # 根因: analyze-splits.sh 随派发域迁至 skills/task-dispatch/scripts, 旧写法 $SCRIPT_DIR/../task-dispatch
 #   少一级, 解析到 skills/task-planner/task-dispatch(不存在)｜修法: 改锚 $SKILL_ROOT/../task-dispatch/scripts
@@ -70,17 +73,17 @@ bad() { FAIL=$((FAIL+1)); printf 'SG-%s FAIL %s\n' "$1" "$2"; }
 # 提取某子条行（行首 `59.N ` 去前缀后的单行文本），供语义锚 grep
 line59() { sed -n "s/^59\.$1 //p" "$CRIT" | head -1; }
 
-# SG-01 critical-rules.md `^### 59 ` 标题行计数=1
+# SG-01 卫星规则卷 `^### 59 ` 标题行计数=1
 # What：断言 Rule 59 章节标题唯一。
 # Why：标题行是章节识别锚；=1 保证未被重复插入（尾脏写）也未被误删（条款失主）。
 n="$(grep -cE '^### 59 ' "$CRIT" || true)"
-if [ "$n" -eq 1 ]; then ok 01 "critical-rules.md '### 59 ' 标题锚 =1"; else bad 01 "critical-rules.md '### 59 ' 计数=$n（应 =1）"; fi
+if [ "$n" -eq 1 ]; then ok 01 "卫星规则卷 '### 59 ' 标题锚 =1"; else bad 01 "卫星规则卷 '### 59 ' 计数=$n（应 =1）"; fi
 
-# SG-02 critical-rules.md `^59\.[1-8] ` 八子条计数=8（[2026-10-08 task-v144 S18 级联: 原 `^59\.[1-7] ` 七子条=7, 59.8 关系澄清子条对齐 58.8/60.7 惯例后入守护）
+# SG-02 卫星规则卷 `^59\.[1-8] ` 八子条计数=8（[2026-10-08 task-v144 S18 级联: 原 `^59\.[1-7] ` 七子条=7, 59.8 关系澄清子条对齐 58.8/60.7 惯例后入守护）
 # What：断言 59.1-59.8 八条子条主体行（行首 `59.N `）全在位。
 # Why：八子条是 59 全部语义（硬门/伴飞/扫描/预防/分段/机制/零新键/关系澄清）的唯一文本落点；缺任一条 = 条款本体被裁剪。
 n="$(grep -cE '^59\.[1-8] ' "$CRIT" || true)"
-if [ "$n" -eq 8 ]; then ok 02 "critical-rules.md '59.x ' 八子条锚 =8"; else bad 02 "critical-rules.md '59.x ' 计数=$n（应 =8）"; fi
+if [ "$n" -eq 8 ]; then ok 02 "卫星规则卷 '59.x ' 八子条锚 =8"; else bad 02 "卫星规则卷 '59.x ' 计数=$n（应 =8）"; fi
 
 # SG-03 Rule 59 块首说明行含 task-v144（来源任务锚）
 # What：断言 `### 59 ` 标题行正文含来源任务代号 `task-v144`。
@@ -95,32 +98,32 @@ fi
 # What：断言 `59.1 **粒度三值硬门` 字面锚恰 1 处。
 # Why：59.1 是用户 R1/R3/R6「拆分细致」的计划期机器落地载体——锚丢=三值硬门无条款依据。
 n="$(grep -cF '59.1 **粒度三值硬门' "$CRIT" || true)"
-if [ "$n" -eq 1 ]; then ok 04 "critical-rules.md 59.1「粒度三值硬门」=1"; else bad 04 "critical-rules.md 59.1 锚命中=$n（应 =1）"; fi
+if [ "$n" -eq 1 ]; then ok 04 "卫星规则卷 59.1「粒度三值硬门」=1"; else bad 04 "卫星规则卷 59.1 锚命中=$n（应 =1）"; fi
 
 # SG-05 59.1 行含 `enforce` ≥1（硬门档位语义锚）
 # What：断言 59.1 行内出现 `enforce` 档位词。
 # Why：59.1 核心=SKIPPED 提示升级为 enforce 硬阻断；行内 lose enforce 字样 = 档位升级语义被裁（提示档回退风险）。
 n="$(line59 1 | grep -cF 'enforce' || true)"
-if [ "$n" -ge 1 ]; then ok 05 "critical-rules.md 59.1 行含 'enforce'（$n）"; else bad 05 "critical-rules.md 59.1 行缺 'enforce'（档位升级语义被裁）"; fi
+if [ "$n" -ge 1 ]; then ok 05 "卫星规则卷 59.1 行含 'enforce'（$n）"; else bad 05 "卫星规则卷 59.1 行缺 'enforce'（档位升级语义被裁）"; fi
 
 # SG-06 59.2 子条锚 =1（技能伴飞）
 # What：断言 `59.2 **技能伴飞` 字面锚恰 1 处。
 # Why：59.2 是用户 R2「单个子代理不具备skill」的注入机制载体——锚丢=伴飞纪律无条款依据。
 n="$(grep -cF '59.2 **技能伴飞' "$CRIT" || true)"
-if [ "$n" -eq 1 ]; then ok 06 "critical-rules.md 59.2「技能伴飞」=1"; else bad 06 "critical-rules.md 59.2 锚命中=$n（应 =1）"; fi
+if [ "$n" -eq 1 ]; then ok 06 "卫星规则卷 59.2「技能伴飞」=1"; else bad 06 "卫星规则卷 59.2 锚命中=$n（应 =1）"; fi
 
 # SG-07 59.2 行含 `首动作 Read` ≥1（注入形态语义锚）
 # What：断言 59.2 行内出现 `首动作 Read`。
 # Why：59.2 规定伴飞注入形态=「路径+首动作 Read」（工具面事实：仅 3 agent 有 Skill 工具，Read 全量具备）；
 #      该字样丢失 = 注入路径机制被改写（如误改为依赖 Skill 工具），与工具面事实脱钩。
 n="$(line59 2 | grep -cF '首动作 Read' || true)"
-if [ "$n" -ge 1 ]; then ok 07 "critical-rules.md 59.2 行含 '首动作 Read'（$n）"; else bad 07 "critical-rules.md 59.2 行缺 '首动作 Read'（注入形态语义被裁）"; fi
+if [ "$n" -ge 1 ]; then ok 07 "卫星规则卷 59.2 行含 '首动作 Read'（$n）"; else bad 07 "卫星规则卷 59.2 行缺 '首动作 Read'（注入形态语义被裁）"; fi
 
 # SG-08 59.3 子条锚 =1（执行前技能扫描）
 # What：断言 `59.3 **执行前技能扫描` 字面锚恰 1 处。
 # Why：59.3 是用户 R5「技能库 200+ 从未被扫描激活」的治理载体——锚丢=计划期技能选型无落点。
 n="$(grep -cF '59.3 **执行前技能扫描' "$CRIT" || true)"
-if [ "$n" -eq 1 ]; then ok 08 "critical-rules.md 59.3「执行前技能扫描」=1"; else bad 08 "critical-rules.md 59.3 锚命中=$n（应 =1）"; fi
+if [ "$n" -eq 1 ]; then ok 08 "卫星规则卷 59.3「执行前技能扫描」=1"; else bad 08 "卫星规则卷 59.3 锚命中=$n（应 =1）"; fi
 
 # SG-09 59.4 子条锚 =1 且行含 `先拆细再派`（能力预防判据）
 # What：断言 `59.4 **能力预防判据` 字面锚 =1，且 59.4 行含 `先拆细再派`。
@@ -128,14 +131,14 @@ if [ "$n" -eq 1 ]; then ok 08 "critical-rules.md 59.3「执行前技能扫描」
 #      缺「先拆细再派」= 预防语义回退为执行后兜底（22.3 原态）。
 a="$(grep -cF '59.4 **能力预防判据' "$CRIT" || true)"
 b="$(line59 4 | grep -cF '先拆细再派' || true)"
-if [ "$a" -eq 1 ] && [ "$b" -ge 1 ]; then ok 09 "critical-rules.md 59.4「能力预防判据」=1 且行含 '先拆细再派'"; else bad 09 "critical-rules.md 59.4 锚=$a（应=1）/ '先拆细再派'=$b（应≥1）"; fi
+if [ "$a" -eq 1 ] && [ "$b" -ge 1 ]; then ok 09 "卫星规则卷 59.4「能力预防判据」=1 且行含 '先拆细再派'"; else bad 09 "卫星规则卷 59.4 锚=$a（应=1）/ '先拆细再派'=$b（应≥1）"; fi
 
 # SG-10 59.5 子条锚 =1 且行含 `分段`（分段执行锚）
 # What：断言 `59.5 **分段执行锚` 字面锚 =1，且 59.5 行含 `分段`。
 # Why：59.5 是需求锚 R6「任务分段执行」的直接载体——标题锚已锁、正文「分段」语义再锁一次（防正文裁空壳）。
 a="$(grep -cF '59.5 **分段执行锚' "$CRIT" || true)"
 b="$(line59 5 | grep -cF '分段' || true)"
-if [ "$a" -eq 1 ] && [ "$b" -ge 1 ]; then ok 10 "critical-rules.md 59.5「分段执行锚」=1 且行含 '分段'（$b）"; else bad 10 "critical-rules.md 59.5 锚=$a（应=1）/ '分段'=$b（应≥1）"; fi
+if [ "$a" -eq 1 ] && [ "$b" -ge 1 ]; then ok 10 "卫星规则卷 59.5「分段执行锚」=1 且行含 '分段'（$b）"; else bad 10 "卫星规则卷 59.5 锚=$a（应=1）/ '分段'=$b（应≥1）"; fi
 
 # SG-11 59.3 行双语义锚：`可用强化技能` ∧ `仅提示用户可手动激活` 各 ≥1
 # What：断言 59.3 行内两个关键短语均在位。
@@ -143,7 +146,7 @@ if [ "$a" -eq 1 ] && [ "$b" -ge 1 ]; then ok 10 "critical-rules.md 59.5「分段
 #      （disable-model-invocation）设计语义的显式禁令（59.3 尾句），缺 = 主进程越权代激活禁令无落点。
 a="$(line59 3 | grep -cF '可用强化技能' || true)"
 b="$(line59 3 | grep -cF '仅提示用户可手动激活' || true)"
-if [ "$a" -ge 1 ] && [ "$b" -ge 1 ]; then ok 11 "critical-rules.md 59.3 行含 '可用强化技能'($a) ∧ '仅提示用户可手动激活'($b)"; else bad 11 "critical-rules.md 59.3 行 可用强化技能=$a / 仅提示用户可手动激活=$b（各应 ≥1）"; fi
+if [ "$a" -ge 1 ] && [ "$b" -ge 1 ]; then ok 11 "卫星规则卷 59.3 行含 '可用强化技能'($a) ∧ '仅提示用户可手动激活'($b)"; else bad 11 "卫星规则卷 59.3 行 可用强化技能=$a / 仅提示用户可手动激活=$b（各应 ≥1）"; fi
 
 # SG-12 templates/task_plan.md S-unit 表表头行「粒度(三值)」≥1（59.1 计划侧机器载体；task-tpl-verify-fix-20261113）
 # What：断言 task_plan.md S-unit 表表头行（行首 `| ID `）含 `粒度(三值)` ≥1 处（行锚定，防契约注释行同字面误计数；主表+派发 Phase 示例表合法，task-tpl-verify-fix-20261113）。

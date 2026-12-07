@@ -8,6 +8,10 @@
 <!-- 强制：加载并遵循 skills/longform-continuity/SKILL.md 与 skills/task-planner/references/longform-continuity-methodology.md；对齐 Rule 107（项目级资产先行+全局检索+冲突禁静默覆盖）与 task-dispatch 22.4d 派发契约 -->
 
 <!-- plan_tier: standard -->
+## Skill Activations
+<!-- 模板声明激活的卫星（通用机制，零内容域写死）：格式 `- <skill-id>: <为何激活> | <phase 范围> | <触发条件>`；空模板写 `- (none): 无额外卫星激活`；项目侧可追加。 -->
+- (none): 无额外卫星激活
+
 ## Goal
 [一句话：产出什么长文/连续内容（项目/系列名、范围与目标单元），并保证与既有大纲/设定/前文一致]
 

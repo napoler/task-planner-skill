@@ -80,9 +80,11 @@ fi
 #   现象：SKILL.md 瘦身后 'Rule 41' 计数 3→0（摘要 bullet/合规 C29 行/正文引措全随瘦身移除），SR-06 恒 FAIL。
 #   根因：Rule 41 属纪律域；SKILL 侧入口=卫星路由表 discipline 行（41 以区间 41-45 形态覆盖，无整串）。
 #   修法：n=路由表 discipline 行枚举 41（≥1）；c=CRIT_D '^### 41 ' 标题=1（C29 合规面对应条款本体在位）。
-n="$(grep -E '^\| task-discipline \|' "$SKILLMD" | grep -cE 'Rule [0-9,-]*41' || true)"
+# [2026-12-07 task-satellite-migration-20261207] 现象: SKILL.md 路由行 Rule 编号随编号路由退役归零，SR-06 恒 FAIL｜
+# 修法: n 改卫星激活目录 task-discipline 行在位（Rule 41 归属卫星入口可定位）；c（CRIT_D 41 标题）不变。
+n="$(grep -cE '^\| task-discipline \|' "$SKILLMD" || true)"
 c="$(grep -cE '^### 41 ' "$CRIT_D" || true)"
-if [ "$n" -ge 1 ] && [ "$c" -eq 1 ]; then ok 06 "SKILL.md 路由表 discipline 行枚举 41=$n ≥1 ∧ CRIT_D Rule 41 标题=1"; else bad 06 "SKILL.md 路由表 41 枚举 $n（应 ≥1）或 CRIT_D 41 标题 $c（应 1）"; fi
+if [ "$n" -ge 1 ] && [ "$c" -eq 1 ]; then ok 06 "SKILL.md 卫星激活目录 task-discipline 行=1 ∧ CRIT_D Rule 41 标题=1"; else bad 06 "SKILL.md 卫星激活目录 discipline 行 $n（应 ≥1）或 CRIT_D 41 标题 $c（应 1）"; fi
 # SR-07 字面锚：「Critical Rules 1-65」≥1 且「1-39」= 0（关键负断言）[2026-10-08 task-v144 合并级联: References 表行 label 演进,旧 'Rules 1-39'=2 改为 '1-39'=0 负断言]
 # [2026-10-08 task-v147 合并级联] '1-62'→'1-63'：Rule 63 已由 task-v147 合法落地（63.1-63.6 实测六子条），锚同步演进
 # [2026-10-08 task-v147 第二代级联] '1-63'→'1-64'：Rule 64 已由 task-v148 落地（64.1-64.6），锚同步演进
@@ -98,9 +100,11 @@ if [ "$n" -ge 1 ] && [ "$c" -eq 1 ]; then ok 06 "SKILL.md 路由表 discipline �
 #   'Critical Rules 1-[7-8][0-9]'（区间字面）零命中；随动演进为 '1-80' 全集口径锚（SR-07/TS-05/LA-12/RC-11 同批切换），1-39=0 负断言不动。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 全集锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（1-39 负断言不动）
 # [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-121
-a="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
+# [2026-12-07 task-satellite-migration-20261207] 现象: SKILL.md 纪元全集锚随规则迁卫星归零，SR-07 恒 FAIL｜
+# 修法: a 改卫星激活目录行数 ≥13（全集覆盖新载体）；b（1-39=0 负断言）保留。
+a="$(grep -cE '^\| [a-z][a-z-]+ \|' "$SKILLMD" || true)"
 b="$(grep -c '1-39' "$SKILLMD" || true)"
-if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 07 "SKILL.md 字面锚 '1-(8x|9x|10x|12x)' 全集口径≥1（1-80..120 宽窗）且 1-39=0"; else bad 07 "SKILL.md 字面锚漂移（'1-121'全集锚=$a 应 ≥1 / 1-39=$b 应 0）"; fi
+if [ "$a" -ge 13 ] && [ "$b" -eq 0 ]; then ok 07 "SKILL.md 卫星激活目录 $a 行 ≥13（全集覆盖新载体）且 1-39=0"; else bad 07 "SKILL.md 字面锚漂移（卫星目录行=$a 应 ≥13 / 1-39=$b 应 0）"; fi
 # [2026-10-10 task-v160 合并并集: 取 v160 宽容锚，Rule 72 落地 1-72 纪元]
 # [2026-10-10 task-v163 级联: SKILL 计数演进 1-72→1-75（Rule 75 网络调研主动激活落地）, 主锚宽容正则扩 7[0-5] 纪元，判据 ≥1 不减]
 # [2026-10-10 task-v162 合并并集演进] '1-71'→'1-74'：task-v162 Rule 74（变更吸收三判）合流落地，字面锚同步（A 类机械替换）——v163 主断言演进为宽容正则后保留本注释（AD-12 _pin_lit 'Critical Rules 1-74' 历史字面在位）
@@ -117,10 +121,12 @@ if [ "$a" -ge 1 ] && [ "$b" -eq 0 ]; then ok 07 "SKILL.md 字面锚 '1-(8x|9x|10
 #   ^40\. 六子条本体随 Rule 40 迁 plan-collab-router（CRIT→CRIT_C）。宽容锚演进史（v131..v169）保留如上。
 # [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] SR-08 全集锚 1-[89][0-9]→1-(8[0-9]|9[0-9]|10[0-9]|11[0-9])（^40\. 六子条=6 断言不动）
 # [task-skill-step-baseline-20261129] 纪元/键数级联：追加 12x 窗口覆盖 Rules 1-121
-if [ "$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)" -ge 1 ] && [ "$(grep -c '^40\.' "$CRIT_C" || true)" -eq 6 ]; then
-  ok 08 "SKILL.md '1-(8x|9x|10x|12x)' 全集口径锚（1-80..120 宽窗）+ CRIT_C Rule 40 六子条 = 6（共存零损伤）"
+# [2026-12-07 task-satellite-migration-20261207] SR-08 全集锚同 SR-07 改卫星激活目录 ≥13（新载体），
+# CRIT_C Rule 40 六子条（条款本体共存零损伤）不动。
+if [ "$(grep -cE '^\| [a-z][a-z-]+ \|' "$SKILLMD" || true)" -ge 13 ] && [ "$(grep -c '^40\.' "$CRIT_C" || true)" -eq 6 ]; then
+  ok 08 "SKILL.md 卫星激活目录 ≥13（全集覆盖新载体）+ CRIT_C Rule 40 六子条 = 6（共存零损伤）"
 else
-  bad 08 "Rule 40/41 共存锚损伤（'1-121'全集宽窗缺失或 CRIT_C ^40\. 子条数 ≠6）"
+  bad 08 "Rule 40/41 共存锚损伤（卫星激活目录 <13 或 CRIT_C ^40\. 子条数 ≠6）"
 fi
 # SR-09 零新 config 键——properties 键数 = 42（同 WF-12 口径；jq 缺失打 SKIPPED 不 FAIL）[2026-10-08 task-v144 合并级联: v145 已合法加 2 键,FF 守护断言 42 为准]
 # [task-skill-step-baseline-20261129] 纪元/键数级联：合法新增 step_baseline_enforce 1 键 54→55

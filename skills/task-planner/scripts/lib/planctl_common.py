@@ -47,6 +47,9 @@ OPTIONAL_TOP_LEVEL_KEYS = (
     "anti_regress", "fmea", "todo_sync", "key_questions",
     "phase_gates", "knowledge_compliance", "cross_checks", "output_examples",
     "evidence_binding",
+    # [2026-12-07 task-satellite-migration-20261207] What: 模板声明激活卫星段（通用激活机制）。
+    # Why: 核心 SKILL.md 去规则编号后，卫星按需激活；activations 缺省空表=向后兼容存量计划。
+    "activations",
     # 新增对象/标量段（progress / findings / task_plan / verification 的非数组语义）
     "resume_report", "understanding", "config", "dual_qc", "goal_verdict", "core_question",
     "isolation", "batch", "delegation_stats", "chain", "quality_gates", "outcome",
@@ -77,6 +80,9 @@ ARRAY_SECTIONS = (
     # Why: 原计划只有 criterion/command/evidence 的「可验证」契约，缺「可模仿」的产出形态；
     #      用户投诉「说输出 JSON 却不给 JSON 实例」即由此漏检。
     "output_examples",
+    # [2026-12-07 task-satellite-migration-20261207] What: 模板声明激活卫星段纳入通用数组段。
+    # Why: add/get/update/delete 与 schema 校验复用现有 CRUD 引擎；身份键=skill_id（无 id 字段）。
+    "activations",
 )
 
 

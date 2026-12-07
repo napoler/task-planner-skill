@@ -45,6 +45,7 @@
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+. "$SCRIPT_DIR/plan-constants.sh"  # [2026-12-07 迁移回归修复] 取 PLAN_EPOCH_MAX 作为全集上界单一数值源
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] Rule 68（计划期依赖分析/并行分组/组域写隔离）与 Rule 21.4
@@ -58,6 +59,20 @@ TPL="$SKILL_ROOT/templates/task_plan.md"
 CONFIG="$SKILL_ROOT/config.json"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 DISPATCH="$SCRIPT_DIR/check-plan-dispatch.sh"
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] check-plan-dispatch.sh 已迁 task-dispatch 卫星，
+# 核心仅留转发壳；P-04 的 68 守卫段硬锚须在卫星真实现里查（壳内无守卫代码）。
+_resolve_impl() {
+  local f="$1" tgt d
+  if grep -qF '[gate-moved]' "$f" 2>/dev/null; then
+    tgt="$(sed -n 's/^_target="\$_here\/\(.*\)"$/\1/p' "$f" | head -1)"
+    if [ -n "$tgt" ]; then
+      d="$(cd "$(dirname "$f")" && cd "$(dirname "$tgt")" 2>/dev/null && pwd)"
+      [ -n "$d" ] && { printf '%s/%s' "$d" "$(basename "$tgt")"; return; }
+    fi
+  fi
+  printf '%s' "$f"
+}
+DISPATCH="$(_resolve_impl "$DISPATCH")"
 # [task-v171 回归修复 2026-10-12 派发域搬迁] 现象: P-09 FAIL(split-pattern-library.md P12 锚=0)｜
 # 根因: 库文件随派发域迁至 skills/task-dispatch/references, 旧路径 $SKILL_ROOT/references 为空｜
 # 修法: 改锚 $SKILL_ROOT/../task-dispatch/references/split-pattern-library.md
@@ -105,28 +120,19 @@ else
   bad 04 "check-plan-dispatch.sh 68 守卫段锚缺失：段锚=$seg / hard 串=$hardc / advisory 串=$advc（各应 ≥1；2026-10-09 已收敛硬断言）"
 fi
 
-# P-05 [task-v171 核心瘦身] C46 行 → 卫星路由表 task-dispatch 行；'Rule 68' 引用 → 路由行枚举；上界对照改分层口径
-#   现象：SKILL.md 瘦身后 C46 合规行与 'Rule 68' 整串引用归零、'Critical Rules 1-NN' 主 label 演进为
-#     「Rules 1-80 全集索引」（skill_max 提取式失配=空），P-05 恒 FAIL。
-#   根因：Rule 68 属派发域；合规清单表→G1-G8 + 卫星路由表承载消费面；全集口径切换为核心 12 条+10 卫星。
-#   修法：① c46=卫星路由表 task-dispatch 行 =1（68 消费面瘦身后载体）；② r68=路由行枚举 Rule 68 ≥1；
-#     ③ 上界动态对照改分层口径：SKILL 声明 'Rules 1-81'（skill_max=81）+ 核心 CRIT_CORE 含 Rule 82
-#     （crit_max=1，分层纪律为全集上界延伸）——声明面与条款面上界不漂移的判据强度保持（v152/v153 动态求值范式延续）。
+# P-05 [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 核心 SKILL.md 改为卫星激活目录（无编号规则），
+#   C46 合规行/'Rule 68' 路由行枚举/'Rules 1-NN' 全集声明字面均随重写退役，旧 P-05 恒 FAIL。
+#   修法（断言强度保持，落点随迁移重定向 = Rule 68 编号条款重定向规则）：
+#     ① c46=卫星激活目录 task-dispatch 行 =1（Rule 68 消费入口）；
+#     ② r68=派发域规则卷（CRIT）68.1-68.7 子条 ≥1（条款文本落点）；
+#     ③ 全集上界=卫星规则语料 union 最大 Rule 编号 == plan_epoch_max（单一数值源，禁硬编码；防纪元漂移）。
 c46="$(grep -cE '^\| task-dispatch \|' "$SKILLMD" || true)"
-r68="$(grep -E '^\| task-dispatch \|' "$SKILLMD" | grep -cE 'Rule [0-9,]*68' || true)"
-# [2026-10-10 task-v160/task-v163 上界动态对照演进史] 保留如上（旧口径=SKILL 'Critical Rules 1-NN' vs 核心 CR 最大编号）；
-#   v171 分层后口径=SKILL 'Rules 1-80' 声明 + 核心 CRIT Rule 82（全集上界 82=80+82）。
-#   [2026-10-14 task-v172 对齐 1-83] SKILL 全集声明演进为 'Rules 1-83'，skill_max=83（Rule 83 落地）。
-#   [2026-10-14 task-v173 对齐 1-84] Rule 84（验证技能独立化）落地，skill_max=84。
-# [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] skill_max 提取式 1-[89][0-9]→1-([89][0-9]|10[0-9]|11[0-9])（阈值 ≥84 不动）
-# [2026-11-28 FIX-2 R1 重指向（SKILL 瘦身迁移）] core critical-rules.md 标题归一为 `### Rule 82 ...`（DEF-06），
-#   crit_max 探针改为匹配 `^### Rule 82 `；skill_max 上界接受 1-121。
-skill_max="$(grep -oE 'Rules 1-([89][0-9]|10[0-9]|11[0-9]|12[0-9])' "$SKILLMD" | head -1 | grep -oE '[0-9]+' | tail -1 || true)"
-crit_max="$(grep -cE '^### Rule 82 ' "$CRIT_CORE" || true)"
-if [ "$c46" -eq 1 ] && [ "$r68" -ge 1 ] && [ "${skill_max:-0}" -ge 84 ] && [ "${crit_max:-0}" -eq 1 ]; then
-  ok 05 "SKILL.md 路由表 task-dispatch 行=$c46（=1）+ 枚举 Rule 68=$r68（≥1）+ 全集声明 1-${skill_max} ∧ 核心 CRIT Rule 82=$crit_max（分层口径上界一致）"
+r68="$(grep -cE '^68\.[1-7] ' "$CRIT" || true)"
+union_max="$(grep -oE '^#+ Rule [0-9]+' "$CRIT_CORE" | grep -oE '[0-9]+' | sort -n | tail -1)"
+if [ "$c46" -eq 1 ] && [ "$r68" -ge 1 ] && [ "${union_max:-0}" -eq "${PLAN_EPOCH_MAX:-0}" ]; then
+  ok 05 "SKILL.md 路由表 task-dispatch 行=$c46（=1）+ 派发域 68.x 子条=$r68（≥1）+ 全集上界 ${union_max}==plan_epoch_max(${PLAN_EPOCH_MAX})"
 else
-  bad 05 "SKILL.md 路由行=$c46（应 =1）/ Rule 68 枚举=$r68（应 ≥1）/ 全集 skill=${skill_max:-N/A}（应 ≥84）vs 核心 Rule 82=$crit_max（应 1）"
+  bad 05 "SKILL.md 路由行=$c46（应 =1）/ 68.x 子条=$r68（应 ≥1）/ 全集上界=${union_max:-N/A}（应 ==plan_epoch_max=${PLAN_EPOCH_MAX:-N/A})"
 fi
 
 # P-06 selftest-registry.tsv 含本脚本登记行 ≥1（施工图 T6）

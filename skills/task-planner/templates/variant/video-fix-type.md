@@ -10,6 +10,10 @@
 <!-- 配套：处置 SOP=/mnt/data/dev/videop1/.zcode/skills/videop1-video-fix/SKILL.md；八类 QC=/mnt/data/dev/videop1/tools/specs/qc-items-video-8cat.json；常识子句=/mnt/data/dev/videop1/prompts/common-sense-clauses.md；机械门=tools/gen.py video_ref_gate（refs 1-5+宽高比 0.4-2.5）+ spec kind=fix|regen 必填 disposition_ref -->
 <!-- 人工门：替换件/回拼件/试水件未过 AGENTS.md 关键约束 14 用户定稿任何 video 调用 STOP；[full-regen] 仅 d 级且用户显式批准（约束 17④） -->
 <!-- plan_tier: standard -->
+## Skill Activations
+<!-- 模板声明激活的卫星（通用机制，零内容域写死）：格式 `- <skill-id>: <为何激活> | <phase 范围> | <触发条件>`；空模板写 `- (none): 无额外卫星激活`；项目侧可追加。 -->
+- (none): 无额外卫星激活
+
 ## Goal
 [一句话：对问题件/段按四级阶梯取最小范围修正到八类 QC 全过 + 收口三登记（台账/NAS VERSIONS/归档）齐全；禁未定位重发、禁默认全量]
 ## 🔍 Code Review 配置

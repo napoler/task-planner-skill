@@ -267,6 +267,27 @@ def _render_builtin_steps(doc: dict[str, Any]) -> list[str]:
              _md_table(["步骤","内容","状态","证据/说明"], row(final))]
     return lines
 
+def _render_activations(doc: dict[str, Any]) -> list[str]:
+    """渲染 Skill Activations 节：已激活卫星一行一条，无激活时输出 (none) 占位。
+
+    What: 从 plan-state.json activations 段派生 `- <skill_id>: <reason> | <phases> | <trigger>`。
+    Why: 核心 SKILL.md 去规则编号后靠模板/计划声明激活卫星；render 为唯一输出面，空态必须显式
+         占位（避免下游把「段缺失」误判为「未声明」）；机制零内容域写死，条目内容完全由数据驱动。
+    """
+    items = _arr(doc, "activations")
+    lines: list[str] = []
+    for x in items:
+        if not isinstance(x, dict):
+            continue
+        skill_id = _cell(x.get("skill_id", "")).strip()
+        if not skill_id:
+            continue
+        reason = _cell(x.get("reason", "")).strip()
+        phases = _cell(x.get("phases", "")).strip()
+        trigger = _cell(x.get("trigger", "")).strip()
+        lines.append(f"- {skill_id}: {reason} | {phases} | {trigger}")
+    return lines or ["- (none): 无额外卫星激活"]
+
 def _render_task_plan(doc: dict[str, Any], tid: str, stamp: str, meta: str,
                       top_tags: str, idx: dict[str, list[str]]) -> str:
     """重建 task_plan.md：恒输出 Requirements/Goals/Phases/R→VC/VC，其余段按数据在位追加。
@@ -309,6 +330,11 @@ def _render_task_plan(doc: dict[str, Any], tid: str, stamp: str, meta: str,
         *[f"- **{r.get('id', '')}（{r.get('type', '')}）** {r.get('text', '')}"
           for r in _arr(doc, "requirements")],
         *_render_builtin_steps(doc),
+        "",
+        # [2026-12-07 task-satellite-migration-20261207] What: 输出模板声明激活的卫星列表。
+        # Why: 核心 SKILL.md 去规则编号后，卫星按需激活；该节是激活机制的唯一可读输出面。
+        "## Skill Activations",
+        *_render_activations(doc),
         "",
         "## Requirements（用户需求）",
         _md_table(["id", "type", "text", "vc", "tags"],

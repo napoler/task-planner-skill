@@ -48,7 +48,9 @@ assert_file_contains_any 'NEXT_STEP_ASK_PREFIX = "❓ 等待用户决策' "C1 NE
 
 # C2 四个门脚本的失败出口 [next] 锚（相位别名随脚本命名不同）
 assert_file_contains "$SCRIPT_DIR/attest-plan.sh" '_tp_attest_next' "C2 attest-plan [next] 锚"
-assert_file_contains "$SCRIPT_DIR/check-tier-consistency.sh" '_tp_tier_next' "C2 check-tier-consistency [next] 锚"
+# [2026-12-07 task-satellite-migration-20261207] check-tier-consistency.sh 随分档域迁 workflow-model-tiers，
+# C2 锚改指卫星实现（断言语义零改动）。
+assert_file_contains "$SCRIPT_DIR/../../workflow-model-tiers/scripts/check-tier-consistency.sh" '_tp_tier_next' "C2 check-tier-consistency [next] 锚"
 assert_file_contains "$SCRIPT_DIR/sync-todos.sh" '_st_next' "C2 sync-todos [next] 锚"
 # [2026-12-03 S38/mech-split] _rsp_next 随 cc-hook-gates.sh 抽离到 lib/；锚点改查 lib（主文件 source 该 lib）
 assert_file_contains "$SCRIPT_DIR/lib/cc-hook-gates.sh" '_rsp_next' "C2 check-complete [next] 锚"

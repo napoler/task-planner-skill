@@ -55,6 +55,21 @@ mkdir -p "$FIX/companion/agents"
 cp "$REAL_ROOT/companion/agents/plan-writer.md" "$FIX/companion/agents/plan-writer.md"
 # task-v075 P4 B1: M-08..M-11 端到端跑真实 attest-plan.sh (fixture 镜像内), 需镜像 scripts/
 cp -r "$REAL_ROOT/scripts" "$FIX/scripts"
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 门/规则脚本已迁卫星，核心仅留转发壳；
+#   attest-plan.sh 调用的 check-plan-dispatch/check-spec-baseline/check-research-budget 等经 ../.. 解析到
+#   卫星实现。原夹具只镜像 task-planner，卫星缺失 → 转发壳 exit 2 → research-budget 门 fail-closed 拒锁，
+#   M-08/M-10/M-11（attest 三档）全 FAIL。修法：按卫星布局镜像各兄弟技能的 scripts/references/SKILL.md
+#   （仅脚本与规则资源，不镜像计划/状态），使 CORE_ROOT 解析到夹具 task-planner。断言语义零改动。
+for _sat_root in "$REAL_ROOT"/../*/; do
+  _sat="$(basename "$_sat_root")"
+  [ "$_sat" = task-planner ] && continue
+  mkdir -p "$TMP/skills/$_sat"
+  for _sub in scripts references; do
+    [ -d "$_sat_root/$_sub" ] && cp -r "$_sat_root/$_sub" "$TMP/skills/$_sat/$_sub"
+  done
+  [ -f "$_sat_root/SKILL.md" ] && cp "$_sat_root/SKILL.md" "$TMP/skills/$_sat/SKILL.md"
+done
+cp -r "$REAL_ROOT/references/." "$FIX/references/" 2>/dev/null || true
 CFG="$FIX/config.json"
 
 # M-01: config.json 两键存在
@@ -233,9 +248,11 @@ assert 14 "机械联动 14 条≥1 且 9 条=0 (实测 ${N_14:-0}/${N_9:-0})" "$
 #     双双零命中（新措辞=「**思维方法论解构**（`references/methodology.md` T1-T5，指针）」+「**Poka-Yoke 前置检查**
 #     （`references/methodology.md` §R1/R2）」），M-15 恒 FAIL。
 #   根因：断言钉旧 bullet 标题字面；瘦身后方法论仍是计划期指针 bullet（在位），仅措辞简化。
-#   修法：N_B 锚改「思维方法论解构」=1；N_P 锚改「§R1/R2」=1（Poka-Yoke 行内指针），语义（两指针在位）不变。
+#   修法：N_B 锚改「思维方法论解构」=1；N_P 锚改「Poka-Yoke」=1（Poka-Yoke 行内指针字面，语义=两指针在位不变）。
+# [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 迁移后 SKILL.md 方法论引导行内 Poka-Yoke 指针
+#   字面为「Poka-Yoke 防错」（§R1/R2 组合串退役），N_P 锚随动为「Poka-Yoke」，断言强度不变（解构+Poka-Yoke 两指针）。
 N_B="$(grep -c "思维方法论解构" "$FIX/SKILL.md" 2>/dev/null)"
-N_P="$(grep -c "§R1/R2" "$FIX/SKILL.md" 2>/dev/null)"
+N_P="$(grep -c "Poka-Yoke" "$FIX/SKILL.md" 2>/dev/null)"
 [ "${N_B:-0}" -ge 1 ] && [ "${N_P:-0}" -ge 1 ]
 M15_RC=$?
 assert 15 "SKILL.md 解构 bullet≥1 且 Poka-Yoke 指针≥1 (实测 ${N_B:-0}/${N_P:-0})" "$M15_RC"

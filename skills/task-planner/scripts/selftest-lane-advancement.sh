@@ -88,14 +88,17 @@ else
   bad 07 "critical-rules.md「Phase complete 翻转语义不变」缺失（门控不弱化承诺失守）"
 fi
 
-# LA-08 [task-v171 核心瘦身] 摘要 bullet → frontmatter 卫星技能 media-planner 行 Rule 47,49,50 枚举
-#   现象：SKILL.md 瘦身后 Critical Rules 摘要 bullet（'Rule 49（单元线多路并行推进'）与 References 表追加名均移除，命中=0，LA-08/11 恒 FAIL。
-#   根因：Rule 49 属媒体域；SKILL 侧入口索引=frontmatter 卫星技能行 +「卫星路由表」media-planner 行（Rule 82 禁回潮）。
-#   修法：LA-08 改断言 frontmatter 'Rule 47,49,50' 枚举 =1（摘要面瘦身后由 frontmatter 卫星行承载）。
-if grep -qF 'Rule 47,49,50' "$SKILLMD"; then
-  ok 08 "SKILL.md frontmatter media-planner 行 Rule 47,49,50 枚举在位（摘要 bullet 瘦身后由 frontmatter 卫星行承载）"
+# LA-08 [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 核心 SKILL.md 改为卫星激活目录（无编号规则），
+#   frontmatter 'Rule 47,49,50' 枚举退役（旧锚=0）。编号条款重定向到迁入的媒体规则卷：断言
+#   47/49/50 三条款在 critical-rules-media.md 各以 `### N ` 标题在位（三条款本体齐备，强度保持）。
+_l08_miss=""
+for _r in 47 49 50; do
+  grep -qE "^### ${_r} " "$CRIT" || _l08_miss="$_l08_miss $_r"
+done
+if [ -z "$_l08_miss" ]; then
+  ok 08 "媒体规则卷 47/49/50 三条款标题在位（SKILL 摘要/frontmatter 枚举退役后由规则卷承载）"
 else
-  bad 08 "SKILL.md frontmatter Rule 47,49,50 枚举缺失（Critical Rules 列表未联动）"
+  bad 08 "媒体规则卷缺条款:$_l08_miss（47/49/50 应各在位）"
 fi
 
 # LA-09 [task-v171 核心瘦身] 合规清单 C34 行 → 卫星路由表 media-planner 行（C34 消费点瘦身后由路由表承载）
@@ -115,23 +118,23 @@ else
   bad 10 "SKILL.md「媒体轴拆分」路由缺失（执行循环入口失守）"
 fi
 
-# LA-11 [task-v171 核心瘦身] References 表 Rule 49 名 → 卫星路由表 media-planner 行含规则全文路径
-if grep -E '^\| media-planner \|' "$SKILLMD" | grep -q 'critical-rules-media.md'; then
-  ok 11 "SKILL.md 卫星路由表 media-planner 行含 critical-rules-media.md 路径（References 表瘦身后由路由表承载）"
+# LA-11 [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 核心 SKILL.md 路由行不再带规则全文路径
+#   （激活目录一行职责+触发条件）。编号条款重定向：断言 media-planner 卫星 SKILL.md 自身引用其规则全文
+#   critical-rules-media.md（文档表联动落到卫星入口），且核心激活目录 media-planner 行仍在（LA-09 已锁）。
+_MEDIA_SKILL="$(cd "$SKILL_ROOT/../media-planner" 2>/dev/null && pwd)/SKILL.md"
+if grep -q 'critical-rules-media.md' "$_MEDIA_SKILL" 2>/dev/null; then
+  ok 11 "media-planner/SKILL.md 引用 critical-rules-media.md 规则全文路径（核心激活目录瘦身后文档表路由落卫星入口）"
 else
-  bad 11 "SKILL.md 卫星路由表 media-planner 行缺规则全文路径（文档表未联动）"
+  bad 11 "media-planner/SKILL.md 缺 critical-rules-media.md 路径（文档表未联动）"
 fi
 
-# LA-12 [task-v171 核心瘦身] 主锚守护 'Critical Rules 1-[7-8][0-9]' → '1-80' 全集口径（v171 分层架构演进）
-#   现象：SKILL.md 瘦身后全集声明演进为「Rules 1-80 全集索引」，旧主锚 'Critical Rules 1-[7-8][0-9]'（1-70..1-89 区间字面）零命中，LA-12 恒 FAIL。
-#   根因：主 label 口径随分层架构切换（核心 12 条+10 卫星）；纪元演进链 v144→v166→v169→v171 的第四次切换。
-#   修法：主锚改 '1-8[0134]'（≥1；task-v170 并集 max 口径）；'1-39'/'1-40' 负断言保持不动（旧主 label 变体仍须零残留）。
-# [2026-10-10 task-v160-v169 纪元演进史] 保留如上（1-65→1-72→宽容 7[4-9]→1-80 各阶段）；本轮为主 label 口径切换。
-# [2026-11-04 task-crossprojauth-20261104 R2/R3: 纪元 1-101 四位顶字面, 顶锚放宽 10[0-9] 窗口 [2026-11-04 task-crossprojauth-20261104-R8: 11x 预放宽] 主锚旧字面→plan_epoch_regex() 窗口（负断言 1-39/1-40 不动）
-# [2026-11-29 task-skill-step-baseline-20261129] 纪元 1-121（Rule 120 落地），主锚窗口追加 12[0-9]；负断言 1-39 不动；[task-skill-step-followup-20261129] 改读 plan_epoch_regex() 单一数值源
-n="$(grep -cE "$(plan_epoch_regex)" "$SKILLMD" || true)"
+# LA-12 [2026-12-07 task-satellite-migration-20261207 迁移回归修复] 核心 SKILL.md 全集声明字面退役，
+#   改为断言「卫星规则语料 union 最大 Rule 编号 == plan_epoch_max」（单一数值源，防纪元漂移）；
+#   '1-39' 负断言保持不动（旧主 label 变体仍须零残留于核心 SKILL）。
+_ALL_RULES="$(bash "$SCRIPT_DIR/rules-lookup.sh" path critical-rules)"
+n="$(grep -oE '^#+ Rule [0-9]+' "$_ALL_RULES" | grep -oE '[0-9]+' | sort -n | tail -1)"
 m="$(grep -c '1-39' "$SKILLMD" || true)"
-if [ "$n" -ge 1 ] && [ "$m" -eq 0 ]; then ok 12 "SKILL.md 主锚 '$(plan_epoch_regex)' 全集口径 ≥1（纪元窗由 plan_epoch_regex() 派生）且 '1-39' 变体 0（SR-07 同步演进）"; else bad 12 "SKILL.md 主锚漂移（纪元锚=$n 应 ≥1 / 1-39=$m 应 0）"; fi
+if [ "${n:-0}" -eq "${PLAN_EPOCH_MAX:-0}" ] && [ "$m" -eq 0 ]; then ok 12 "卫星规则语料全集上界 ${n} == plan_epoch_max(${PLAN_EPOCH_MAX}) 且核心 SKILL '1-39' 变体 0（纪元单一数值源对账）"; else bad 12 "纪元/主锚漂移（语料上界=${n:-N/A} 应 ==${PLAN_EPOCH_MAX:-N/A} / 1-39=$m 应 0）"; fi
 # [2026-10-10 task-v160 合并并集: 取 v160 宽容锚，Rule 72 落地 1-72 纪元]
 # [2026-10-10 task-v163 级联: SKILL 计数演进 1-72→1-75（Rule 75 落地）, 主锚宽容正则扩 7[0-5] 纪元，判据 ≥1 不减]
 # [2026-10-10 task-v162 合并并集演进] '1-71'→'1-74'：task-v162 Rule 74（变更吸收三判）合流落地，SKILL 章节引言行最终态 1-74，字面锚同步（A 类机械替换）——v163 主断言演进为宽容正则后保留本注释（AD-12 _pin_lit 'Critical Rules 1-74' 历史字面在位）

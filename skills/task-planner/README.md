@@ -80,7 +80,7 @@
 
 ## Critical Rules 指针
 
-Rules 1-97 全集索引：**核心在位 14 条**（1,2,3,5,19,20,26,51,62,66,80,81,82,83）全文见 `references/critical-rules.md`（203 行，2026-10-23 task-kb-cr-lits L-5 实测；task-v191 快照 193 行；含分层架构说明+卫星路由索引）；其余 80 条已按域迁至上表 12 卫星（2026-10-21 task-v195：Rule 93 规范再召回入纪律域；2026-11-02 task-lazy-escalation-20261102：Rule 97 惰性上抛禁令入纪律域）<!-- [2026-10-23 task-kb-cr-lits-20261023 L-5 实测：卫星侧实体规则编号 dedup=76（+Rule 94 → 77，+Rule 95 → 78，+Rule 96 → 79，+Rule 97 → 80）] --><!-- 2026-11-15 task-tpl-sediment-20261115: 11→12 卫星 -->——**非核心域规则勿在本技能展开**（Rule 82 回归防线）。
+Rules 全集索引：核心 `references/critical-rules*.md`（及分卷 part01-08）已按域**全部迁至各卫星技能**——各域权威原文见 `skills/*/references/critical-rules-<域>.md`（分卷见 `-partNN.md`），域索引头部登记各卷规则号映射；核心不再保留任何规则全文（原核心 `critical-rules.md` 已于 2026-12-07 按域删除，历史原文 V1.0 tag 可查），迁出关系见 `tmp/rule-migration-manifest.tsv` 判例——**非本技能域规则勿在本技能展开**（Rule 82 回归防线）。
 
 ---
 
@@ -121,12 +121,12 @@ ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/                         
 ├── SKILL.md                                 ← 工具无关主文档（237 行; hooks 字段为空, 文末含 12 卫星路由表）<!-- 2026-11-15 task-tpl-sediment-20261115: 11→12 卫星 -->
 ├── config.json                              ← 阈值配置
 ├── README.md / examples.md / reference.md
-├── references/                              ← 6 篇规则文档（2026-10-12 task-v171 拆分后实测; 纪律/派发/媒体域规则已迁至卫星）
-│   ├── critical-rules.md                    # 核心域 14 条规则全文+Rules 1-97 全集索引+分层架构说明
+├── references/                              ← 方法论/流程文档（核心规则卷已于 2026-12-07 按域删除，全部规则见各卫星）
+│   ├── plan-workflow-part01..04 / plan-workflow-details / methodology   # 流程与方法论（非规则卷）
 │   ├── todo-sync.md                         # S1-S5 同步契约
 │   ├── worktree-isolation.md                # 隔离合约
 │   ├── goal-gate.md / completion-gate.md / methodology.md
-│   └── [critical-rules-discipline 等 80 条非核心规则 → 各卫星 references/critical-rules-*.md]
+│   └── [全部规则全文 → 各卫星 references/critical-rules-<域>.md（V1.0 tag 可查历史原文）]
 ├── templates/                               ← 13 主模板 + 29 个 variant（2026-10-12 实测）
 │   ├── task_plan.md / progress.md / findings.md / verification.md / notepad-learnings.md
 │   ├── knowledge-brief.md / subagent_dispatch.md / delivery-summary.md / shared-tracker.md / user-session-log.md / batch_report.md / session-handoff.md / deprecated.md
@@ -181,7 +181,7 @@ ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/                         
 | `plan_update_interval_minutes` | 15 | task_plan.md 最长存活时间；超时强制回写提醒 | check-doc-sync.sh 默认 |
 | `stale_remind_cooldown_calls` | 10 | `[plan-compass]` 陈旧提醒触发后的冷却调用数（防未修复时重复轰炸） | zcode-posttooluse.sh |
 | `prompt_note_interval` | 10 | `[plan-note]` 新指令判定提示的注入间隔（第 1 条 + 每 N 条一次） | zcode-userpromptsubmit.sh |
-| `plan_dir_pattern` | `plans/{task-id}/` | 计划目录命名模式（任务隔离目录模板） | references/critical-rules.md |
+| `plan_dir_pattern` | `plans/{task-id}/` | 计划目录命名模式（任务隔离目录模板） | references/plan-workflow-part01.md |
 | `autonomous_resume` | true | plan-resume 恢复触发点自主续推开关；true 时自动推下一个 pending Phase，省去显式确认 | Rule 24.5 |
 | `findings_stale_minutes` | 20 | findings.md 最长存活时间；超时触发 `[plan-compass]` 陈旧提醒 | `[plan-compass]` 链路 |
 | `compass_escalate_after` | 2 | 连续陈旧提醒未响应次数；达到后升级 `[plan-compass]` 警告 | Rule 19.7 |

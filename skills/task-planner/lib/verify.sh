@@ -208,9 +208,13 @@ verify_installation() {
   fi
 
   # 6. check-doc-sync.sh runs OK (no plan = exit 2 acceptable)
+  # [2026-12-07 task-satellite-migration-20261207 迁移回归修复] verify 是手动/校验上下文，非 Stop/PostToolUse hook；
+  #   但本进程可能继承 CLAUDE_SESSION_ID/ZCODE_SESSION_ID，使 check-doc-sync 进入 hook 上下文自动解析计划，
+  #   命中仓内陈旧 plans/*/task_plan.md → STALE exit=1（假失败）。按脚本既有契约「verify.sh/手动调用两变量皆空
+  #   → 恢复旧行为」，此处显式 unset 二者，语义回到「无 plan → exit 2 可接受」。
   if [ -x "$TASK_PLANNER_ROOT/scripts/check-doc-sync.sh" ]; then
     local rc=0
-    bash "$TASK_PLANNER_ROOT/scripts/check-doc-sync.sh" >/dev/null 2>&1 || rc=$?
+    env -u CLAUDE_SESSION_ID -u ZCODE_SESSION_ID bash "$TASK_PLANNER_ROOT/scripts/check-doc-sync.sh" >/dev/null 2>&1 || rc=$?
     if [ "$rc" -eq 0 ] || [ "$rc" -eq 2 ]; then
       pass "check-doc-sync.sh runs OK (exit=$rc)"
     else
@@ -422,11 +426,19 @@ PY
   # + 自测 是执行期机制化三件套,任一缺失 = 白名单/拦截/自测三能力之一失效
   # task-v075 P5 (v063 遗留①): 追加 selftest-methodology.sh(v063 引入的 methodology
   # 门控面守护脚本)——同目录存在性+可执行性检查,语义不变
+  # [2026-12-07 task-satellite-migration-20261207 迁移回归修复] check-delegation/selftest-delegation 已迁
+  #   task-dispatch 卫星；core 缺失时按 ../<sat>/scripts/<name> 解析，存在性语义不变（禁因路径迁移误报 fail）。
   for _script in check-delegation.sh allow-direct.sh selftest-delegation.sh selftest-methodology.sh; do
-    if [ -x "$TASK_PLANNER_ROOT/scripts/$_script" ]; then
+    _sp="$TASK_PLANNER_ROOT/scripts/$_script"
+    if [ ! -x "$_sp" ]; then
+      for _cand in "$TASK_PLANNER_ROOT"/../*/scripts/"$_script"; do
+        [ -x "$_cand" ] && { _sp="$_cand"; break; }
+      done
+    fi
+    if [ -x "$_sp" ]; then
       pass "$_script exists and is executable"
     else
-      fail "$_script missing or not executable at $TASK_PLANNER_ROOT/scripts/"
+      fail "$_script missing or not executable (core 或卫星 scripts/)"
     fi
   done
 

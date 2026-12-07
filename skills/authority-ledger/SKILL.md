@@ -69,4 +69,5 @@ authority/
 | 文档 | 触发 |
 |---|---|
 | `references/protocol.md`（条目 schema/授权语义/滚动/消费/故障处置） | 收录、纠偏、排障时 |
+| `references/critical-rules-authority.md`（Rule 80 用户会话逐字记录/只写不改、Rule 122 用户权威母目录，原核心 critical-rules 按域迁入本卫星） | 触发：命中 Rule 80/122 时按需读取 |
 | `examples/demo/`（可审查实物：INDEX/条目/CLI 回执） | 首次使用/评审时 |

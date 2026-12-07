@@ -81,15 +81,22 @@ if [ "${ad07a:-0}" -ge 1 ] && [ "${ad07b:-0}" -ge 1 ] && [ "${ad07c:-0}" -ge 1 ]
 else
   bad 07 "97.6 仲裁锚缺失（41.4 优先于 D3=${ad07a:-0}/83 是 60 的特例=${ad07b:-0}/资料先行档替代路径=${ad07c:-0}，均须 ≥1）"
 fi
-# AD-08 SKILL.md task-discipline 路由枚举扩员
-ad08="$(cnt '94,95,97' "$SKILLMD")"
-if [ "${ad08:-0}" -ge 1 ]; then ok 08 "SKILL.md task-discipline 路由枚举 94,95,97=${ad08:-0} 处（≥1）"; else bad 08 "SKILL.md 缺 94,95,97 路由枚举（=0，需 ≥1: frontmatter 卫星行+正文路由表）"; fi
-# AD-09 SKILL.md 纪元窗 1-(8x|9x|10x) ≥3
-ad09="$(cntE "$(plan_epoch_regex)([^0-9]|\$)" "$SKILLMD")"  # [task-skill-step-baseline-20261129] 纪元 1-121：追加 12x 窗口
-if [ "${ad09:-0}" -ge 3 ]; then ok 09 "SKILL.md 纪元窗 1-(8x|9x|10x)=${ad09:-0} 处（≥3）"; else bad 09 "SKILL.md 纪元窗 1-(8x|9x|10x) 仅 ${ad09:-0} 处（需 ≥3: 指针行/全集索引/References 表）"; fi
-# AD-10 SKILL.md 其余 8x 条 ≥2
-ad10="$(cntE '其余 ([89][0-9]|1[0-3][0-9]) 条' "$SKILLMD")"
-if [ "${ad10:-0}" -ge 2 ]; then ok 10 "SKILL.md 计数级联 其余 8x 条=${ad10:-0} 处（≥2）"; else bad 10 "SKILL.md 计数级联缺失（其余 8x 条=${ad10:-0}，需 ≥2）"; fi
+# [2026-12-07 task-satellite-migration-20261207] AD-08/09/10 现象: SKILL.md 编号路由枚举/纪元窗/计数级联随规则正文
+# 迁卫星归零，三项恒 FAIL｜根因: 入口改为「卫星激活目录」（无 Rule 编号与纪元串）｜
+# 修法（语义不降，双面）: AD-08 改卫星激活目录 task-discipline 行 + CRIT_D Rule 97 三规则标题在位；
+# AD-09 改入口三载体齐备（卫星激活目录节标题 / activations 激活机制 / References 表）；
+# AD-10 改卫星激活目录行数 ≥13（全集覆盖新载体）。
+# AD-08
+ad08a="$(grep -cE '^\| task-discipline \|' "$SKILLMD" || true)"
+ad08b=0
+for r in 94 95 97; do grep -q "^### $r " "$RULE" && ad08b=$((ad08b+1)); done
+if [ "${ad08a:-0}" -ge 1 ] && [ "$ad08b" -eq 3 ]; then ok 08 "卫星激活目录 discipline 行 + CRIT_D Rule 94/95/97 三标题在位"; else bad 08 "路由面锚缺失（discipline 行=${ad08a:-0}，CRIT_D 94/95/97 命中=$ad08b/3）"; fi
+# AD-09
+ad09a="$(cnt '卫星激活目录' "$SKILLMD")"; ad09b="$(cnt 'activations' "$SKILLMD")"; ad09c="$(cnt '## References' "$SKILLMD")"
+if [ "${ad09a:-0}" -ge 1 ] && [ "${ad09b:-0}" -ge 1 ] && [ "${ad09c:-0}" -ge 1 ]; then ok 09 "入口三载体齐备（卫星激活目录节=$ad09a ∧ activations=$ad09b ∧ References 表=$ad09c）"; else bad 09 "入口载体缺失（卫星激活目录=$ad09a activations=$ad09b References=$ad09c，各须 ≥1）"; fi
+# AD-10
+ad10="$(grep -cE '^\| [a-z][a-z-]+ \|' "$SKILLMD" || true)"
+if [ "${ad10:-0}" -ge 13 ]; then ok 10 "卫星激活目录行=$ad10 ≥13（全集覆盖新载体）"; else bad 10 "卫星激活目录行=${ad10:-0}（需 ≥13）"; fi
 # AD-11 [负] config.json properties 键数=53（LA-14 同口径；jq 缺失 SKIPPED 不 FAIL）
 if command -v jq >/dev/null 2>&1; then
   keys="$(jq '.properties | length' "$CONFIG" 2>/dev/null || true)"
@@ -131,7 +138,9 @@ else
   bad 14 "97.8.8 锚缺失 ${ad14} 项（class=history/[hist:/git-history-probe.sh）"
 fi
 # AD-15 [正] A9 判据实现锚在位（check-availability-claims.sh）
-AVAIL="$SCRIPT_DIR/check-availability-claims.sh"
+# [2026-12-07 task-satellite-migration-20261207] AD-15 现象: check-availability-claims.sh 随验证域迁 verification-gate，
+# 核心路径缺失致 A9 判据实现锚三项全丢｜修法: AVAIL 改指 verification-gate/scripts 卫星实现，断言语义零改动。
+AVAIL="$SKILL_ROOT/../verification-gate/scripts/check-availability-claims.sh"
 if [ -f "$AVAIL" ] && grep -qF 'A9_ABORT_WORDS' "$AVAIL" && grep -qF 'A9 路径缺失推诿' "$AVAIL" && grep -qF 'HIST_ANCHOR_RE' "$AVAIL"; then
   ok 15 "A9 判据实现锚在位（词族/报错行/锚正则）"
 else

@@ -803,6 +803,18 @@ def _validate_entry(section: str, entry: Any, where: str, errs: list[str]) -> No
                       "vc_refs": lambda v: isinstance(v, list) and len(v) >= 1
                                  and all(isinstance(x, str) for x in v)})
         required = {"id", "deliverable", "format", "example", "template", "vc_refs"}
+    elif section == "activations":
+        # [2026-12-07 task-satellite-migration-20261207] What: 手写校验与 schema activation_item 等价：
+        #   required=skill_id/reason/phases/trigger，skill_id 非空；known 全量替换以对齐
+        #   additionalProperties:false。
+        # Why: 本段无 id，落入默认分支会被误报「缺 id + 未知字段」而拒写，激活机制不可用。
+        known = {
+            "skill_id": lambda v: isinstance(v, str) and v != "",
+            "reason": STR_FIELD,
+            "phases": STR_FIELD,
+            "trigger": STR_FIELD,
+        }
+        required = {"skill_id", "reason", "phases", "trigger"}
 
     for key in required:
         if key not in entry:

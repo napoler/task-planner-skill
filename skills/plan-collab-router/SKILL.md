@@ -22,7 +22,7 @@ description: 专业技能协同路由知识库——comet（跨会话 5 阶段�
 
 ## 22.3.3 档位说明
 
-22.3.3「协同技能接管评估」位于 22.3 兜底全序 ④主进程接管 与 ⑤AskUserQuestion/STOP 之间：④ 不可行或接管后仍失败时，先评估「是否存在更适配的专业技能族可接管」（comet / openspec-propose / superpowers，CLI 探针前置，缺失标「不可接管」），接管失败才落 ⑤。条款正文本体留守 task-planner references/critical-rules.md（Rule 22.3.3），本技能承载评估 SOP、判定矩阵与合约全文。
+22.3.3「协同技能接管评估」位于 22.3 兜底全序 ④主进程接管 与 ⑤AskUserQuestion/STOP 之间：④ 不可行或接管后仍失败时，先评估「是否存在更适配的专业技能族可接管」（comet / openspec-propose / superpowers，CLI 探针前置，缺失标「不可接管」），接管失败才落 ⑤。条款正文本体在 task-dispatch 卫星 `../task-dispatch/references/critical-rules-dispatch-part02.md`（Rule 22.3.3），本技能承载评估 SOP、判定矩阵与合约全文。
 
 ## 与 task-planner 的关系
 
