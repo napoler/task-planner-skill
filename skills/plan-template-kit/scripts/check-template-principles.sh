@@ -1,5 +1,5 @@
 #!/bin/bash
-# check-template-principles.sh — 原则→模板区块覆盖守卫（spec_version=1）
+# check-template-principles.sh — 原则→模板区块覆盖守卫（spec_version=2）
 # [2026-11-25 task-json-template P5] JSON 模板优先：白名单/段锚/lineage 从 templates/json/*.template.json 的
 #   meta.lineage + sections[].anchor 读；无对应 JSON 才回退旧 MD 注释（旧计划/自造模板兼容）。
 # WHY: JSON 已成为模板权威源；若只读 MD，JSON-only 模板会被误判缺 lineage/区块，pruned 段会被误判缺失。
@@ -157,7 +157,7 @@ is_exempt_variant_name() { # basename
 run_checks() {
   local root="$1" registry="$2"
   reset_counts
-  # defaults aligned to spec_version=1 registry
+  # defaults aligned to spec_version=2 registry
   BASE_REL="skills/task-planner/templates/task_plan.md"
   VARIANT_REL="skills/task-planner/templates/variant"
   # [2026-11-25 P5] JSON 权威模板目录（run_checks 的 root 可为 selftest 临时仓，故从 root 派生）
@@ -283,7 +283,7 @@ run_selftest_smoke() {
   cat > "$tmp/skills/plan-template-kit/references/principle-template-registry.md" <<'REG'
 # registry (smoke)
 ```registry-assertions
-SPEC_VERSION=1
+SPEC_VERSION=2
 BASE_TEMPLATE=skills/task-planner/templates/task_plan.md
 VARIANT_DIR=skills/task-planner/templates/variant
 EXEMPT_VARIANTS=mini-lite-type.md,l0-lite-type.md
@@ -293,7 +293,7 @@ REG
   # OK base fixture
   cat > "$tmp/skills/task-planner/templates/task_plan.md" <<'EOF'
 # Task Plan
-<!-- template-lineage: level=base spec_version=1 -->
+<!-- template-lineage: level=base spec_version=2 -->
 ## 📦 进度产出基线
 ## 🔒 规范基线
 ## 🎯 用户需求原文
@@ -318,7 +318,7 @@ EOF
   # OK derived fixture
   cat > "$tmp/skills/task-planner/templates/variant/ok-type.md" <<'EOF'
 # ok
-<!-- template-lineage: level=derived parent=../task_plan.md base=../task_plan.md spec_version=1 -->
+<!-- template-lineage: level=derived parent=../task_plan.md base=../task_plan.md spec_version=2 -->
 ## 🔍 本地调研
 > **规格**：smoke
 > **执行体**：smoke
@@ -379,7 +379,7 @@ EOF
   # create broken base missing 终检
   cat > "$tmp/skills/task-planner/templates/task_plan.md" <<'EOF'
 # Task Plan
-<!-- template-lineage: level=base spec_version=1 -->
+<!-- template-lineage: level=base spec_version=2 -->
 ## 📦 进度产出基线
 ## 🔒 规范基线
 ## 🎯 用户需求原文
@@ -406,7 +406,7 @@ EOF
   echo "[smoke] case-3: empty-example fixture expects FAIL"
   cat > "$tmp/skills/task-planner/templates/task_plan.md" <<'EOF'
 # Task Plan
-<!-- template-lineage: level=base spec_version=1 -->
+<!-- template-lineage: level=base spec_version=2 -->
 ## 📦 进度产出基线
 ## 🔒 规范基线
 ## 🎯 用户需求原文
