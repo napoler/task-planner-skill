@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-07T20:20:27Z",
-  "updated_at": "2026-12-07T22:37:35Z",
+  "updated_at": "2026-12-07T22:40:20Z",
   "requirements": [
     {
       "id": "R1",
@@ -55,18 +55,28 @@
     {
       "id": "VC1",
       "criterion": "kit 对齐且 2 个 v1 模板补齐后全量门控绿",
-      "command": "bash skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2 && bash skills/plan-template-kit/scripts/selftest-template-principles.sh && bash skills/task-planner/scripts/selftest-template-retrofit.sh && bash skills/task-planner/scripts/selftest-template-json.sh && bash skills/task-planner/scripts/selftest-template-lifecycle.sh && bash skills/task-planner/scripts/selftest-template-sense.sh",
+      "command": "bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2 && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/plan-template-kit/scripts/selftest-template-principles.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-retrofit.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-json.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-lifecycle.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-sense.sh",
       "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-07T22:40:12Z",
+        "sha256": "490bd60787c1e8955399114e6d8d1ce5a90247a81dea1dbcc014acc017794830",
+        "rc": 0
+      }
     },
     {
       "id": "VC2",
       "criterion": "模板规范补齐且扫描全绿",
-      "command": "bash skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2",
+      "command": "bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2",
       "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-07T22:40:20Z",
+        "sha256": "c9948c48e206dbde9f9e7bcd619e1937db186a19a0e4fa3a440955992b556a03",
+        "rc": 0
+      }
     },
     {
       "id": "VC3",

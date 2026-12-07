@@ -2,7 +2,7 @@
 # Findings: task-kit-align-spec2-20261208
 
 - task_id: `task-kit-align-spec2-20261208`
-- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T22:37:35Z
+- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T22:40:20Z
 
 ## Requirements
 - 先确保 plan-template-kit 对齐 task-planner 规范，复验可信后再升级模板；目标 spec_version=2，改完部署 5 宿主位
