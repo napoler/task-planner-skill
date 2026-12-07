@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T20:33:54Z",
-  "updated_at": "2026-12-06T20:57:42Z",
+  "updated_at": "2026-12-07T00:34:05Z",
   "requirements": [
     {
       "id": "R1",
@@ -126,9 +126,14 @@
       "id": "VC5",
       "criterion": "SPEC-INLINE 区块 ≤2000B 且三方 sha 一致",
       "command": "bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "待复验",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-06T21:02:56Z",
+        "sha256": "9edb6a333662335353fa54ab8c200f031594ceb8e3a7f23e1f804a58fb80a082",
+        "rc": 0
+      }
     },
     {
       "id": "VC6",
@@ -141,10 +146,15 @@
     {
       "id": "VC-B19",
       "criterion": "R4 不做清单对齐：SPEC-1/SPEC-2 must 处置（applies=S0..S5）；check-spec-baseline rc=0",
-      "command": "bash skills/task-planner/scripts/check-spec-baseline.sh plans/task-f4-m3-fix-20261207",
-      "status": "pending",
+      "command": "bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/check-spec-baseline.sh /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --final",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-07T00:34:05Z",
+        "sha256": "6a3db4613152f588282883928f96f2afdfc7b6d47bfc363d5687e05bafd98008",
+        "rc": 0
+      }
     }
   ],
   "phases": [
@@ -183,7 +193,7 @@
     {
       "id": "P3",
       "name": "终验与合并收口",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [
         "S5"
       ],
@@ -193,7 +203,7 @@
       ],
       "tags": [],
       "r_anchor": "R3",
-      "started": ""
+      "started": "2026-12-06T21:01:15Z"
     }
   ],
   "findings": [
@@ -225,6 +235,24 @@
       "id": "F-M3-CLOSED",
       "text": "[CR-r1:m-3:closed] 两条契约 retype 落地：s-unit-input-files/s-unit-steps-count writer=render→data，散文 pattern 改可编译正则，补 entry_check 挂 s_units.files/actions，tier 保持 advisory（提示不阻断）；selftest 组4c CW-17/18/19 验证 WARN+契约id 与合法无 WARN；mini-tier-conditions 维持 render（D3-EXT 扩展说明：无 planctl 分节字段可挂、顶层 set 通道已排除）；SPEC-INLINE 仍 1957B，无瘦身",
       "source": "/home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/spec/format-contracts.json:184",
+      "tags": []
+    },
+    {
+      "id": "F-ALIGN",
+      "text": "[align-final:PASS] 完成前对齐四族：①源码 3 文件（planctl.py/selftest/format-contracts.json）与目标卡逐项一致 ②部署位区块逐字节同（1957B） ③references 未改 ④引用面销账 F-F4-CLOSED/F-M3-CLOSED 锚在位",
+      "source": "plans/task-f4-m3-fix-20261207/findings.md",
+      "tags": []
+    },
+    {
+      "id": "F-CLEAN",
+      "text": "[cleanup-final:PASS] 无临时产物散落：tmp/seed-plan.py 与 tmp/verify-retype.py 均在 worktree tmp/（gitignore）；Skill 说明 Markdown 本任务新增痕迹为 0（代码注释不计入）",
+      "source": "plans/task-f4-m3-fix-20261207/findings.md",
+      "tags": []
+    },
+    {
+      "id": "F-ANALYSIS",
+      "text": "[analysis-delegation:N/A] 分析/调研已在计划期完成（两路只读调研：接线事实+立项 SOP），执行期仅实现单元；方案选型经 brainstorming 方案卡并获用户批准",
+      "source": "plans/task-f4-m3-fix-20261207/user-session-log.md",
       "tags": []
     }
   ],
@@ -420,7 +448,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -507,7 +535,7 @@
       ]
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：启动 P3；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P3",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-done --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P3",
   "output_examples": [
     {
       "id": "retype 后契约 JSON 片段",
@@ -614,31 +642,31 @@
     {
       "id": "D1",
       "decision": "用户 2026-12-07 裁决范围=F4+m-3 全修；43B 余量不主动消耗，顶层 set 披露无独立证据不纳入",
-      "rationale": "用户 AskUserQuestion 明确选择 F4 + m-3 全修；43B 与顶层 set 已在前轮核查判定非缺陷/无证据",
+      "rationale": "用户 AskUserQuestion 选择 F4+m-3 全修；锚=plans/task-f4-m3-fix-20261207/user-session-log.md:46（#2 逐字原话）",
       "confirmed": true
     },
     {
       "id": "D2",
       "decision": "方案 A（保守全修）获批：两条 advisory retype data+entry_check、tier 不变；mini-tier 维持 render 登记扩展；无瘦身",
-      "rationale": "用户 AskUserQuestion 选择方案 A（Recommended），尊重 R2 范围纪律与只校形态不校上限边界",
+      "rationale": "用户选择方案 A；锚=plans/task-f4-m3-fix-20261207/user-session-log.md:54（#3 逐字原话）+ skills/task-planner/scripts/selftest-contract-writer-split.sh:22（组4c 断言清单）",
       "confirmed": true
     },
     {
       "id": "D3-EXT",
       "decision": "mini-tier-conditions 维持 render 扩展说明：无 planctl 分节字段可挂，顶层 set 提前 return（planctl.py:842-874）且用户已排除该通道",
-      "rationale": "方案 A 批准 + 子代理接线事实：依赖顶层 plan_tier+goals[].text+scope_limits，check_entry 单字段分节匹配无法覆盖",
+      "rationale": "check_entry 单字段分节匹配无法覆盖 mini-tier；锚=skills/task-planner/scripts/planctl.py:842（顶层 set 提前 return）+ format-contracts.json:224（mini-tier 维持 render）",
       "confirmed": true
     },
     {
       "id": "D-ENG",
       "decision": "[plan-mode:approved] artifact=方案A保守全修（用户 AskUserQuestion 两次批准：范围 F4+m-3 全修 → 方案 A）",
-      "rationale": "brainstorming HARD-GATE 已过：展示实物+方案卡并获用户批准；artifact 为本会话方案卡（目标卡+三件实物+三方案对比）",
+      "rationale": "brainstorming 实物+方案卡已获批准；锚=plans/task-f4-m3-fix-20261207/plan-state.json:400（output_examples 三条实物）+ plans/task-f4-m3-fix-20261207/user-session-log.md:54（#3 批准）",
       "confirmed": true
     },
     {
       "id": "D-TPL",
       "decision": "[template-select] general 兜底：skill 内聚机制改造（契约分型/入口校验接线），非内容管线变体族，无适配的项目级 plan-template 场景",
-      "rationale": "项目判例链：skill 机制类任务均 general 兜底；template_type=general 属正确选型",
+      "rationale": "skill 机制类任务 general 兜底判例链；锚=skills/task-planner/scripts/check-tier-consistency.sh:167（template-select 门）+ AGENTS.md:1",
       "confirmed": true
     }
   ],
@@ -1068,7 +1096,8 @@
       "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "grep -F writer AGENTS.md rc=0；本任务未直改部署位（源码在 worktree 隔离）"
     },
     {
       "id": "SPEC-2",
@@ -1083,7 +1112,8 @@
       "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "grep -F planctl CLAUDE.md rc=0；四 MD 视图均由 planctl render 产出、零手写"
     }
   ],
   "resources": [
@@ -1132,6 +1162,18 @@
       "phase": "P2",
       "text": "[recheck] 独立复验：retype 正则可编译+正反例判定 OK（tmp/verify-retype.py）；spec-contract check 5/5 PASS；selftest 19/19 PASS（组4c CW-17/18/19 入口面生效）；区块 1957B 不变；销账 F-F4-CLOSED/F-M3-CLOSED 已落盘",
       "at": "2026-12-07T05:02:00Z"
+    },
+    {
+      "id": "ACT-REV-P3",
+      "phase": "P3",
+      "text": "开工前回顾：本Phase服务用户原话「开始修复以上发现的问题」（专档#1）与裁决#2/#3，完成终验与合并收口",
+      "at": "2026-12-07T05:05:00Z"
+    },
+    {
+      "id": "ACT-RECALL-P3",
+      "phase": "P3",
+      "text": "[recall-final] 终验前全量回读用户原话专档 #1-#3：F4+m-3 全修/方案 A 保守/43B 不动/顶层 set 不纳入，与 task_plan R1-R4 双锚核对一致",
+      "at": "2026-12-07T05:06:00Z"
     }
   ]
 }

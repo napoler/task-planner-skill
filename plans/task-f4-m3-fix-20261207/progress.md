@@ -2,14 +2,14 @@
 # Progress: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:57:42Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:34:05Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
 | P2 | complete |  |
-| P3 | pending |  |
+| P3 | in_progress |  |
 
 ## Goals（证据锚）
 - [goal:G1] VC1+VC2 复验行
@@ -54,11 +54,12 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: 终验与合并收口
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-06T21:01:15Z
 - **R 锚定**：R3
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾：本Phase服务用户原话「开始修复以上发现的问题」（专档#1）与裁决#2/#3，完成终验与合并收口
+  - [recall-final] 终验前全量回读用户原话专档 #1-#3：F4+m-3 全修/方案 A 保守/43B 不动/顶层 set 不纳入，与 task_plan R1-R4 双锚核对一致
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

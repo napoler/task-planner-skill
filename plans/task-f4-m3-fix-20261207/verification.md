@@ -2,7 +2,7 @@
 # Verification: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:57:42Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:34:05Z
 
 ## Goal (1 sentence)
 - F4 从披露转为销账：update 与 add/set 同口径入口校验
@@ -17,9 +17,9 @@
 | VC2 | pass | update 旁路负例被拒且未落盘，合法 update rc=0 对照通过 | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |  |
 | VC3 | pass | 两条契约 writer=data 且 entry_check 可编译、advisory tier 不变 | python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/spec-contract.py check | 待复验 |  |
 | VC4 | pass | mini-tier 维持 render，D3 扩展登记在 findings | grep -n 'mini-tier-conditions' /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/spec/format-contracts.json | 待复验 |  |
-| VC5 | pending | SPEC-INLINE 区块 ≤2000B 且三方 sha 一致 | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |  |
+| VC5 | pass | SPEC-INLINE 区块 ≤2000B 且三方 sha 一致 | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |  |
 | VC6 | pending | worktree 干净、合并 master 并清理，主仓无范围重叠未提交变更 | git status --short | 待复验 |  |
-| VC-B19 | pending | R4 不做清单对齐：SPEC-1/SPEC-2 must 处置（applies=S0..S5）；check-spec-baseline rc=0 | bash skills/task-planner/scripts/check-spec-baseline.sh plans/task-f4-m3-fix-20261207 |  |  |
+| VC-B19 | pass | R4 不做清单对齐：SPEC-1/SPEC-2 must 处置（applies=S0..S5）；check-spec-baseline rc=0 | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/check-spec-baseline.sh /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --final |  |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 
@@ -58,5 +58,5 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-1 | 机判=grep -F "writer" AGENTS.md → rc=0；反向面=直改部署位即 FAIL |  | 待终验 | AGENTS.md:2 | PASS |
-| SPEC-2 | 机判=grep -F "planctl" CLAUDE.md → rc=0；反向面=手写派生视图即 FAIL |  | 待终验 | CLAUDE.md:2 | PASS |
+| SPEC-1 | 机判=grep -F "writer" AGENTS.md → rc=0；反向面=直改部署位即 FAIL |  | grep -F writer AGENTS.md rc=0；本任务未直改部署位（源码在 worktree 隔离） | AGENTS.md:2 | PASS |
+| SPEC-2 | 机判=grep -F "planctl" CLAUDE.md → rc=0；反向面=手写派生视图即 FAIL |  | grep -F planctl CLAUDE.md rc=0；四 MD 视图均由 planctl render 产出、零手写 | CLAUDE.md:2 | PASS |

@@ -2,13 +2,13 @@
 # Task Plan: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-06T20:57:42Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:34:05Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：启动 P3；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P3
+> ▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-done --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P3
 
 
 ## 🎯 用户需求原文
@@ -44,7 +44,7 @@ schema_version: 1
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
 | B3 | 终验VC全部通过 | [ ] | 全部VC pass |
-| B4 | 收尾回读对账 | [ ] | 全量回读专档#1→最新 |
+| B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
 | B17 | 口径对齐 | [ ] | [align-final:PASS] |
 | B18 | 垃圾清理（仅Skill说明MD旁注） | [ ] | [cleanup-final:PASS];代码注释不清理 |
@@ -80,7 +80,7 @@ schema_version: 1
 |---|---|---|---|---|---|---|
 | P1 | complete | S1, S2 | VC1, VC2 | F4 接线与 update 旁路负例 |  |  |
 | P2 | complete | S3, S4 | VC3, VC4 | m-3 两条契约 retype 与销账登记 |  |  |
-| P3 | pending | S5 | VC5, VC6 | 终验与合并收口 |  |  |
+| P3 | in_progress | S5 | VC5, VC6 | 终验与合并收口 | 2026-12-06T21:01:15Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -103,7 +103,7 @@ schema_version: 1
 | VC4 | mini-tier 维持 render，D3 扩展登记在 findings | grep -n 'mini-tier-conditions' /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/spec/format-contracts.json | 待复验 |
 | VC5 | SPEC-INLINE 区块 ≤2000B 且三方 sha 一致 | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/selftest-contract-writer-split.sh | 待复验 |
 | VC6 | worktree 干净、合并 master 并清理，主仓无范围重叠未提交变更 | git status --short | 待复验 |
-| VC-B19 | R4 不做清单对齐：SPEC-1/SPEC-2 must 处置（applies=S0..S5）；check-spec-baseline rc=0 | bash skills/task-planner/scripts/check-spec-baseline.sh plans/task-f4-m3-fix-20261207 |  |
+| VC-B19 | R4 不做清单对齐：SPEC-1/SPEC-2 must 处置（applies=S0..S5）；check-spec-baseline rc=0 | bash /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/check-spec-baseline.sh /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --final |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 | id | 交付物 | 格式 | 对应 VC | 完整示例 | 可复用模板 |
@@ -194,12 +194,12 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 | S4 | [P2] D3 扩展与 F4 销账登记（planctl add findings/decisions 登记 mini-tier 维持 render 理由与 F4 接线完成） | code-assistant(haiku-1) | plans/task-f4-m3-fix-20261207/findings.md | grep -n 'D3' plans/task-f4-m3-fix-20261207/findings.md | 10min | 1f/60l/10min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 3: 终验与合并收口
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-06T21:01:15Z
 - **Executor:** code-assistant(haiku-1)
 - **R 锚定**：R3
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-3.1: VC5（Phase 3 验证契约映射）
+- [x] V-3.1: VC5（Phase 3 验证契约映射）
 - [ ] V-3.2: VC6（Phase 3 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -241,8 +241,11 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 | SPEC-1 | AGENTS.md | AGENTS.md:2 | 机判=grep -F "writer" AGENTS.md → rc=0；反向面=直改部署位即 FAIL | 41da4f0c8c09 |  |  | S0,S1,S2,S3,S4,S5 | PASS |
 | SPEC-2 | CLAUDE.md | CLAUDE.md:2 | 机判=grep -F "planctl" CLAUDE.md → rc=0；反向面=手写派生视图即 FAIL | 97c282c9cf4b |  |  | S0,S1,S2,S3,S4,S5 | PASS |
 
+## Current Phase
+Phase 3
+
 ## Next Step
-▶ 现在做（未执行不得结束回合）：启动 P3；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-start --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P3
+▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-done --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P3
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -262,11 +265,11 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
-| 用户 2026-12-07 裁决范围=F4+m-3 全修；43B 余量不主动消耗，顶层 set 披露无独立证据不纳入 | 用户 AskUserQuestion 明确选择 F4 + m-3 全修；43B 与顶层 set 已在前轮核查判定非缺陷/无证据 |
-| 方案 A（保守全修）获批：两条 advisory retype data+entry_check、tier 不变；mini-tier 维持 render 登记扩展；无瘦身 | 用户 AskUserQuestion 选择方案 A（Recommended），尊重 R2 范围纪律与只校形态不校上限边界 |
-| mini-tier-conditions 维持 render 扩展说明：无 planctl 分节字段可挂，顶层 set 提前 return（planctl.py:842-874）且用户已排除该通道 | 方案 A 批准 + 子代理接线事实：依赖顶层 plan_tier+goals[].text+scope_limits，check_entry 单字段分节匹配无法覆盖 |
-| [plan-mode:approved] artifact=方案A保守全修（用户 AskUserQuestion 两次批准：范围 F4+m-3 全修 → 方案 A） | brainstorming HARD-GATE 已过：展示实物+方案卡并获用户批准；artifact 为本会话方案卡（目标卡+三件实物+三方案对比） |
-| [template-select] general 兜底：skill 内聚机制改造（契约分型/入口校验接线），非内容管线变体族，无适配的项目级 plan-template 场景 | 项目判例链：skill 机制类任务均 general 兜底；template_type=general 属正确选型 |
+| 用户 2026-12-07 裁决范围=F4+m-3 全修；43B 余量不主动消耗，顶层 set 披露无独立证据不纳入 | 用户 AskUserQuestion 选择 F4+m-3 全修；锚=plans/task-f4-m3-fix-20261207/user-session-log.md:46（#2 逐字原话） |
+| 方案 A（保守全修）获批：两条 advisory retype data+entry_check、tier 不变；mini-tier 维持 render 登记扩展；无瘦身 | 用户选择方案 A；锚=plans/task-f4-m3-fix-20261207/user-session-log.md:54（#3 逐字原话）+ skills/task-planner/scripts/selftest-contract-writer-split.sh:22（组4c 断言清单） |
+| mini-tier-conditions 维持 render 扩展说明：无 planctl 分节字段可挂，顶层 set 提前 return（planctl.py:842-874）且用户已排除该通道 | check_entry 单字段分节匹配无法覆盖 mini-tier；锚=skills/task-planner/scripts/planctl.py:842（顶层 set 提前 return）+ format-contracts.json:224（mini-tier 维持 render） |
+| [plan-mode:approved] artifact=方案A保守全修（用户 AskUserQuestion 两次批准：范围 F4+m-3 全修 → 方案 A） | brainstorming 实物+方案卡已获批准；锚=plans/task-f4-m3-fix-20261207/plan-state.json:400（output_examples 三条实物）+ plans/task-f4-m3-fix-20261207/user-session-log.md:54（#3 批准） |
+| [template-select] general 兜底：skill 内聚机制改造（契约分型/入口校验接线），非内容管线变体族，无适配的项目级 plan-template 场景 | skill 机制类任务 general 兜底判例链；锚=skills/task-planner/scripts/check-tier-consistency.sh:167（template-select 门）+ AGENTS.md:1 |
 
 ## 📎 领域模板原文附录（仅供参考；权威判据以 JSON 结构化段+机器门为准）
 > # Task Plan: task-f4-m3-fix-20261207
