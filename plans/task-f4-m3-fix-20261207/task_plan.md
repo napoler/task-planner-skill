@@ -2,13 +2,13 @@
 # Task Plan: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:35:34Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:40:18Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-done --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P3
+> ▶ 现在做（未执行不得结束回合）：补齐 P3/B10「Git修改后备份（S-unit/Phase）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh checkpoint /mnt/data/dev/task-planner-skill/plans/task-f4-m3-fix-20261207 --label P3 --repo /mnt/data/dev/task-planner-skill
 
 
 ## 🎯 用户需求原文
@@ -43,7 +43,7 @@ schema_version: 1
 ### 收尾期（outcome 前）
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
-| B3 | 终验VC全部通过 | [ ] | 全部VC pass |
+| B3 | 终验VC全部通过 | [x] | 全部VC pass |
 | B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
 | B17 | 口径对齐 | [ ] | [align-final:PASS] |
@@ -200,7 +200,7 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 - **R 锚定**：R3
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 - [x] V-3.1: VC5（Phase 3 验证契约映射）
-- [ ] V-3.2: VC6（Phase 3 验证契约映射）
+- [x] V-3.2: VC6（Phase 3 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S5 | [P3] 终验与合并收口（全量 selftest + check-complete + lean-refine + 合并 master + 清理 worktree） | code-assistant(haiku-1) | plans/task-f4-m3-fix-20261207/ | bash skills/task-planner/scripts/check-complete.sh plans/task-f4-m3-fix-20261207/task_plan.md 且 rc=0 | 10min | 1f/60l/10min | 无 | - [parallel-group:no] | pending |
@@ -245,7 +245,7 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 Phase 3
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/skills/task-planner/scripts/planctl.py phase-done --plan-dir /home/terry/.zcode/worktrees/d239/task-planner-skill/tmp/worktrees/task-f4-m3-fix-20261207/plans/task-f4-m3-fix-20261207 --id P3
+▶ 现在做（未执行不得结束回合）：补齐 P3/B10「Git修改后备份（S-unit/Phase）」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/git-baseline.sh checkpoint /mnt/data/dev/task-planner-skill/plans/task-f4-m3-fix-20261207 --label P3 --repo /mnt/data/dev/task-planner-skill
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -255,6 +255,11 @@ Phase 3
 | 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| merge_back | merged(c323aaf) |
 
 ## 📊 FMEA 预演
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |
