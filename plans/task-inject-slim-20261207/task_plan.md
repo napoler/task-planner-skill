@@ -51,6 +51,9 @@ schema_version: 1
 | B19F | 规范基线终验 | [ ] | .spec-final.json PASS |
 | A1 | 分析/调研/提案委派登记或N/A | [ ] | 须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算 |
 
+## Skill Activations
+- (none): 无额外卫星激活
+
 ## Requirements（用户需求）
 | id | type | text | vc | tags |
 |---|---|---|---|---|
