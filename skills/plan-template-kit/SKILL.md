@@ -10,7 +10,7 @@ description: 计划模板选型/定制/沉淀知识库。主路由：task-planne
 > 派生铁律：二级派生须 base+parent 双参照，裁剪=父级∪新增并逐级对齐 base，核心区块未经豁免不得静默丢失。
 > Retrofit SOP（spec_version 存量改造）：`references/retrofit-sop.md`（scan-template-spec.sh 清单→改造→守卫复验→版本历史登记）；触发：执行模板规范版本升级、改造存量或复验守卫时；关键词：retrofit-sop 版本升级 改造守卫。
 
-卫星技能：纯知识层——沉淀 task-planner 模板体系的选型决策树、定制契约与路径规范；机械层（variant 库、init-session.sh、check-template-type.sh、attest 门控）全部留守 task-planner।
+分层归属（2026-12-08 task-kit-align-spec2 对实态）：**知识权威层**=本技能（沉淀 task-planner 模板体系的选型决策树、定制契约、路径规范与 JSON 原生结构知识）；**门控实现层**=本技能 `scripts/` 实体（`scan-template-spec.sh` 规格扫描 / `check-template-principles.sh` 原则覆盖 / `check-template-type.sh` 类型白名单 / `inject-template-lineage.sh` 派生登记 / `check-step-placeholders.sh` 步骤占位）；**流程编排层**=task-planner（`init-session.sh` 建计划、`planctl.py` 落 JSON/勾选、`attest` 门控编排）。其中 check-template-type / check-template-principles / check-step-placeholders 三者在 task-planner 侧仅留 14 行兼容转发壳（实现已迁本技能），scan-template-spec / inject-template-lineage 仅本技能存在。<!-- [2026-12-08 task-kit-align-spec2 D3+D6] What: 把「纯知识层、机械层全部留守 task-planner」改写为知识权威层+门控实现层归属；Why: kit/scripts 实体已有 5 个门控脚本、task-planner 侧 3 个为 14 行转发壳，旧自述与实态相反。 -->
 
 ## 何时读哪份 reference
 
@@ -20,11 +20,21 @@ description: 计划模板选型/定制/沉淀知识库。主路由：task-planne
 
 ## 与机械层（task-planner）的关系
 
-- **权威源=JSON 模板** `../task-planner/templates/json/<type>.template.json`（33 个）；`../task-planner/templates/variant/` 的 MD 模板降级为**教学/展示视图**，不再是「把整份 MD 读进 Python」的数据源（仓内相对路径随部署位走；SKILL 内引用遵循 template-guide §七：优先 `${TASK_PLANNER_ROOT}` 绝对路径）
-- 本技能**不执行**任何机械动作：模板查找/复制/白名单=init-session.sh，类型门控=check-template-type.sh + attest，均为 task-planner 脚本职责；JSON 模板落盘/勾选编辑同样属机械层——`planctl.py init --template-json <path>` 写 `template_ref/template_doc/template_checks`、`set --section template_checks --id <id> --field checked --value true` + `render` 同步派生视图，门控 `check-state-consistency.sh` 读 JSON 做负控制；本技能只提供选型与结构知识，不代执行
+- **权威源=JSON 模板** `../task-planner/templates/json/<type>.template.json`（35 个）；`../task-planner/templates/variant/` 的 MD 模板降级为**教学/展示视图**，不再是「把整份 MD 读进 Python」的数据源（仓内相对路径随部署位走；SKILL 内引用遵循 template-guide §七：优先 `${TASK_PLANNER_ROOT}` 绝对路径）
+- **门控实现归本技能，流程编排归 task-planner**：门控断言（类型白名单/原则覆盖/规格扫描/派生登记/步骤占位）由本技能 `scripts/` 实现（见上分层）；但**计划构建与状态落盘编排**仍属 task-planner——模板查找/复制/白名单接入=init-session.sh，类型门控在 attest 锁定前由 task-planner 调本技能实现，JSON 落盘/勾选=`planctl.py init --template-json <path>` 写 `template_ref/template_doc/template_checks`、`set --section template_checks --id <id> --field checked --value true` + `render` 同步派生视图，`check-state-consistency.sh` 读 JSON 做负控制。本技能负责选型/结构知识 + 门控断言实现，不代办计划构建编排。<!-- [2026-12-08 task-kit-align-spec2 D3] What: 原「本技能不执行任何机械动作」改为「门控实现归本技能、流程编排归 task-planner」；Why: 与上分层一致，避免自述与 kit/scripts 实体相反。 -->
 - 模板清单检索/克隆/派生 = task-planner `../task-planner/scripts/template-catalog.sh`（task-template-catalog-20261122）：`list --json --scope all` 拿模板名/简介/场景/功能、`clone`/`derive` 固化沉淀；本技能仅将此脚本作为选型时的只读清单来源，不复制其机械职责
-- 白名单动态派生自 variant/ 目录（task-v115 videop1 回流后 29 类），本技能两份 reference 只描述、不改机械行为
+- 白名单动态派生自 variant/ 目录（task-v115 videop1 回流后 31 类），本技能两份 reference 只描述、不改机械行为
 - 收尾对齐与清理板块由 task_plan 基座模板 + `planctl.py` render 承载；variant 通过 template-lineage 的 `pruned` 声明裁剪该板块；mini-lite/l0-lite 档豁免，不进入正文。该板块的清理范围仅限会被 Agent 读进上下文的 Skill 说明 Markdown；代码文件（.py/.sh/.ts 等）里的注释属保护对象、禁止清理（便于后期理解、不占 Agent 上下文）。
+
+## 模板执行链归属（P0 — 对接 task-planner 五步）
+
+> 对接 `../task-planner/SKILL.md`「模板执行链（P0 — 计划初始化必走）」五步（源仓 :53-60）。五步为**强制调用步骤**（不是「卫星按需激活」路径表，未激活任何卫星也必须走）；本技能承担其中**第 2 步选型/规范**，机械步骤归 task-planner。<!-- [2026-12-08 task-kit-align-spec2 D6] What: 新增本节把 task-planner 模板执行链五步逐条映射到 kit/机械层；Why: kit 此前未承接该 P0 链，执行期「模板调用看不到」，须显式归属。 -->
+
+1. [M] **模板清单发现**（机械，task-planner）：动笔前跑 `bash scripts/template-catalog.sh list --json --scope all --include-installs`，拿项目级→用户级→内置（含已安装位）模板的名称/简介/适配场景/功能；**口径=`--scope all --include-installs`**（`source=json` 权威首选、优先于 `source=legacy` 旧 MD），禁凭记忆或目录直觉选类型。
+2. [M] **选型/规范**（**本技能承担**）：`Skill(skill="plan-template-kit")` 后按 `references/template-mapping.md` §一决策树匹配 template_type，按 §九机制矩阵套用画像，按 `references/template-guide.md` §2 清单与 §四契约定制；同名 JSON（source=json、preferred=true）优先于 legacy MD，项目级覆盖内置。
+3. [M] **落计划**（机械，task-planner）：`bash <skill>/scripts/init-session.sh <project> <template_type> <tier>`；有 JSON 权威模板时 `python3 <skill>/scripts/planctl.py init --plan-dir <plan-dir> --task-id <id> --tier <tier> --template-json <path>` 写 `template_ref/template_doc/template_checks`（勾选唯一权威，禁手改派生 MD）。
+4. [M] **门控与承接物**（编排 task-planner + 实现本技能）：`bash <skill>/scripts/check-template-type.sh <plan-dir>/task_plan.md` 必须 rc=0（实现驻本技能，task-planner 侧为 14 行兼容转发壳）；承接物=`plan-state.json` 的 template_type/template_ref/template_checks，缺失=未执行本步。
+5. [M] **沉淀按需**（plan-template-advisor + 本技能知识）：仅当清单无适配类型才 `Skill(skill="plan-template-advisor")` 产出候选，用户审核授权后才落盘（Rule 34.4/34.7）；禁 silent 新建造成双源漂移。
 
 ## JSON 模板结构与勾选约定（权威源 — task-json-template-20261125）
 

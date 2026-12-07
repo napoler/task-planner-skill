@@ -1,16 +1,16 @@
 # Critical Rules — plan-template-kit（模板生命周期与难度分级）
 
 > 域=模板生命周期与难度分级。
-> 本文件为 plan-template-kit 卫星技能规则全文，从核心 task-planner `skills/task-planner/references/critical-rules.md` 逐字迁移（标题统一为 `### N 标题`，正文一字未改）；源行区间以 `plans/task-v171-skill-specialization/design-architecture.md` §1 plan-template-kit 表为准。
+> 本文件为 plan-template-kit 卫星技能规则全文，从核心 task-planner 规则语料逐字迁移（标题统一为 `### N 标题`，正文一字未改）；规则语料的可解析锚=`bash ../../task-planner/scripts/rules-lookup.sh path critical-rules`（输出各卫星 references/critical-rules-*.md 分卷按序拼接后的全文缓存路径，rc=0 可解析；原核心单卷与分卷原文已于 2026-12-07 task-satellite-migration 按域迁出/删除，不再存在）；源行区间以 `plans/task-v171-skill-specialization/design-architecture.md` §1 plan-template-kit 表为准。
 > 本批次（task-v171 S25）落盘 4 条：Rule 16（源行区间 76-79）、Rule 34（源行区间 351-362）、Rule 37（源行区间 386-397）、Rule 38（源行区间 398-410）。
-> 源文件核心 critical-rules.md 原文在本批次不删（删除由后续「核心瘦身」阶段统一执行）。
+> 迁移出的分卷原文可经合成源解析：`bash ../../task-planner/scripts/rules-lookup.sh path critical-rules` 输出全文缓存路径（由现存分卷自动重建，源变更自动刷新）。
 ### 16 任务开启期选模板（P0）
-禁止用通用 `task_plan.md` 套用所有任务。任务开启期**先分析任务再选模板**：明确任务目标/领域/约束后，按当前 Agent 对应目录扫描匹配（ZCode：项目 `.zcode/plan-templates/` → 用户 `~/.zcode/plan-templates/` → 内置 `variant/`，同名项目优先；`.claude` 仅兼容不作 ZCode 默认），将选定类型写入 task_plan.md frontmatter `template_type`。模板类型覆盖内置 variant 与项目/用户自定义 `*-type.md`（门控白名单与 init 发现一致，Rule 34.1）；`plan-writer`/主进程按决策树选型，决策树见 `template-mapping.md`（模板分流单一权威源）。选模板时同步填写「📚 必要知识储备」章节（白名单模板标配（38.3 豁免 4 类不计入）,验收:`grep -rl "## 📚 必要知识储备" ../../task-planner/templates/ | wc -l` = 35/39 且 scope 区块提取非空,39=../../task-planner/templates/ 现行全量模板数（主模板+variant）,35/39=含知识储备区块的白名单模板数,豁免 4 类（delivery-summary/knowledge-brief/shared-tracker/variant/mini-lite-type,38.3 白名单或共享载体,不计入标配口径）,见 template-mapping.md §八）：必读知识源开工前确认可获取,缺失 → STOP。**涉及新建/派生模板时**须先执行 Rule 34.4 研究前置（任务分析→相似模板扫描→网络调研记录依据→候选）并获用户明确审核授权后方可落盘持久库（禁拍脑袋、禁无调研依据生成、禁 silent 自动落盘）。【示例优先（2026-11-25）】凡「升级/转换/新增/适配模板」请求，先打开可审查实物 `../../../examples/json-template-upgrade/review.md`（产出模板长什么样 + 8 条审查命令），再按 34.10 归纳条款；禁无实物直接给方案。
+禁止用通用 `task_plan.md` 套用所有任务。任务开启期**先分析任务再选模板**：明确任务目标/领域/约束后，按当前 Agent 对应目录扫描匹配（ZCode：项目 `.zcode/plan-templates/` → 用户 `~/.zcode/plan-templates/` → 内置 `variant/`，同名项目优先；`.claude` 仅兼容不作 ZCode 默认），将选定类型写入 task_plan.md frontmatter `template_type`。模板类型覆盖内置 variant 与项目/用户自定义 `*-type.md`（门控白名单与 init 发现一致，Rule 34.1）；`plan-writer`/主进程按决策树选型，决策树见 `template-mapping.md`（模板分流单一权威源）。选模板时同步填写「📚 必要知识储备」章节（白名单模板标配（38.3 豁免类不计入）,验收:`grep -rl "## 📚 必要知识储备" ../../task-planner/templates/ | wc -l` = 35/46 且 scope 区块提取非空,46=../../task-planner/templates/ 现行全量 .md 模板数,35/46=含知识储备区块的模板数,例外 11 类（variant/mini-lite-type/variant/l0-lite-type/variant/longform-continuity-type/knowledge-brief/shared-tracker/delivery-summary/deprecated/session-handoff/user-session-log/decision-point/dirty-worktree,38.3 白名单或共享载体,不计入标配口径）,见 template-guide.md §2.4）：必读知识源开工前确认可获取,缺失 → STOP。**涉及新建/派生模板时**须先执行 Rule 34.4 研究前置（任务分析→相似模板扫描→网络调研记录依据→候选）并获用户明确审核授权后方可落盘持久库（禁拍脑袋、禁无调研依据生成、禁 silent 自动落盘）。【示例优先（2026-11-25）】凡「升级/转换/新增/适配模板」请求，先打开可审查实物 `../../../examples/json-template-upgrade/review.md`（产出模板长什么样 + 8 条审查命令），再按 34.10 归纳条款；禁无实物直接给方案。
 > [2026-10-05 task-v131] 修改原因：「全部模板标配」措辞与实况不符——../../task-planner/templates/ 现行 39 文件中仅 35 含「📚 必要知识储备」区块（豁免 4 类：delivery-summary.md/knowledge-brief.md/shared-tracker.md/variant/mini-lite-type.md,38.3 白名单或共享载体）；时间：2026-10-05；原行为：写「全部模板标配...= 35」隐含 35/35 全标配口径,与 39 全量分母矛盾（findings L-2）；修法：措辞改「白名单模板标配（38.3 豁免 4 类不计入）」,验收口径补 35/39 如实分母。
 
 ### 34 模板生命周期：选取门控 + 沉淀入库（task-v074，目标：模板矩阵选取有机器门控、代表性任务可沉淀新类型模板复用）
 
-模板矩阵已有 variant（v074 时点 13, 现行 29）但选取纯靠自觉（Rule 16 无机器校验），代表性任务的做法沉淀无入库通道。本条把「选取→校验→沉淀→复用」闭环机制化。
+模板矩阵已有 variant（v074 时点 13, 现行 31）但选取纯靠自觉（Rule 16 无机器校验），代表性任务的做法沉淀无入库通道。本条把「选取→校验→沉淀→复用」闭环机制化。
 
 34.1 **选取门控与扫描优先级（task-tplsys-upgrade 2026-11-17）**：执行/选型前先分析任务，再按**当前 Agent 对应目录**扫描匹配模板，发现顺序与同名覆盖优先级统一为 **项目级 → 用户级 → 内置**。当前环境 ZCode：项目级=`<项目>/.zcode/plan-templates/`（优先，`.claude/plan-templates/`仅作兼容探测，不作为 ZCode 默认错配路径），用户级=`~/.zcode/plan-templates/`，内置=`skills/task-planner/templates/variant/`。`task_plan.md` 的 `template_type` 必填且 ∈ 白名单；白名单由 `init-session.sh` 与 `check-template-type.sh` 动态合并：`general` + 内置 `variant/*-type.md` + 项目级 `*-type.md` + 用户级 `*-type.md`（禁第三处硬编码副本，门控与选型/发现一致）。`check-template-type.sh <task_plan.md>` 在 attest-plan.sh 锁定前校验，缺失/非法按 34.6 档位处置（enforce=拒绝锁定，warn=告警放行）；`--skip-template-check` 逃生（对齐 --skip-dispatch-check 先例，逃生须在交付报告披露）。
 34.2 **同步纪律**：新增/沉淀模板类型时四点同步——template-mapping.md 决策树与清单、companion/agents/plan-writer.md 映射表、SKILL.md 模板节、template-guide.md 变体表与计数；init-session.sh/check-template-type.sh 白名单已动态派生免同步（但扫描层与优先级规则变更须同步两脚本与文档）；`../../task-planner/scripts/selftest-template-lifecycle.sh` 守护一致性。
@@ -27,7 +27,7 @@
 
 机制配置（Code Review Gate、执行体路由、修改后验证等）长期按「代码任务默认」写死在 SKILL 路由表与计划模板中，内容类任务（writing/research/publish）被迫套用不相关的代码组机制，计划内容失真、门控空转。本条建立机制画像：按 template_type 裁剪**类型组机制**的适用性，通用守卫不变。
 
-37.1 **画像表权威源**：机制适用性的单一权威源 = `template-mapping.md` §九「机制适用性矩阵」（30 行：29 variant + general × 列=类型/默认适用机制/不适用机制/执行体路由组）。本条只放判定规则与指针，**禁止在 critical-rules.md 复制矩阵内容**（防双源漂移）；新增任务类型时只改矩阵，本条不改。
+37.1 **画像表权威源**：机制适用性的单一权威源 = `template-mapping.md` §九「机制适用性矩阵」（32 行：31 variant + general × 列=类型/默认适用机制/不适用机制/执行体路由组）。本条只放判定规则与指针，**禁止在本卫星规则文件复制矩阵内容**（防双源漂移）；新增任务类型时只改矩阵，本条不改。
 37.2 **判定时点**：计划创建期按 template-mapping.md §一决策树选定 template_type 后，**立即**按 §九 对应行套用机制画像：计划内容（Code Review 配置节取值、各 Phase Executor 字段建议）须与画像一致；通用兜底模板（general）的 Code Review 配置默认按画像自动判定，不再留空要求人工补。
 37.3 **三类机制组**（示例性分组，矩阵为准）：① **代码组**（code-edit/refactor/bugfix/migration/schema-migration/test-writing/deployment/performance-tuning/rule-enhancement/diagnostic）= Code Review Gate + code-assistant/debugger/code-reviewer 路由 + 修改后验证流程；② **内容组**（writing/research/publish）= content_quality 门控 + article-writer 等内容类执行体路由，**不适用 Code Review Gate 与 code-assistant/debugger/code-reviewer 路由**；③ **通用组**（general 及全类型兜底）= 画像未覆盖的机制按通用守卫执行。
 37.4 **消费侧**：① Phase 执行循环步骤 2.5 委派检查点**先查画像再定执行体**——Executor 字段须与画像路由组一致，例外须在计划登记理由；② Code Review Gate 仅当 template_type ∈ 代码组 **或** 计划显式 `code_review: required` 时触发；③ 内容组任务终验走 content_quality 门控（既有 v063 条款），不走 Code Review Gate。
@@ -40,7 +40,7 @@
 计划与门控长期按"统一全量模板 + 全量仪式区块"执行，≤2 文件的轻量任务也被迫走 418 行模板、VC≥5、FMEA 段、知识储备表、委派统计全量门控，慢源主要在仪式而非内容。本条建立难度分级：**档位判定=计划 frontmatter 声明 `plan_tier: mini`**；未声明=standard 全量，非 mini 路径逐字节零改动（Rule 36.5 纯增量）。
 
 38.1 **判定（三条件机器可测 + MISMATCH 提示）**：mini 档成立 ⇔ ① 计划 frontmatter 声明 `plan_tier: mini` ∧ ② 执行范围表 scope_files 文件数 ≤2 ∧ ③ 预估时长 ≤15min（写 Goal 行）∧ ④ 单模块（无跨模块改动）。三处脚本统一 `grep -m1 'plan_tier: mini' task_plan.md` 消费 frontmatter 标记而非模板文件名（防手搓计划绕过）。声明 `plan_tier: mini` 但任一机器条件不满足 → check-plan-dispatch 打 `[plan-tier] MISMATCH` 提示（默认 warn 不阻断，提示用户改回 standard；档位语义见 38.5）。未声明 plan_tier 的既有计划 → 全部按 standard 执行，零影响。
-38.2 **档位矩阵（mini / standard / full 三档）**：① **mini（新增）**=模板 `../../task-planner/templates/variant/mini-lite-type.md`（frontmatter `plan_tier: mini`），≤80 行，VC≥2 条无 V-N 映射表，2 个 Phase（实施+验收），跳 FMEA/知识储备表/委派统计/Batch 区块，中/重任务禁用 mini 模板；② **standard（中档，现有）**=现有 29 个 variant（task-v115 videop1 回流 17→29），VC≥5 全量仪式，缺省即 standard（未声明零改动）；③ **full（重档，现有）**=general 全量模板不变。中/重任务误用 mini 模板 = 范畴违规（34.1 白名单校验仍生效；非机器阻断，指导层——误配 MISMATCH 条件时由 38.1 MISMATCH 提示兜底）。
+38.2 **档位矩阵（mini / standard / full 三档）**：① **mini（新增）**=模板 `../../task-planner/templates/variant/mini-lite-type.md`（frontmatter `plan_tier: mini`），≤80 行，VC≥2 条无 V-N 映射表，2 个 Phase（实施+验收），跳 FMEA/知识储备表/委派统计/Batch 区块，中/重任务禁用 mini 模板；② **standard（中档，现有）**=现有 31 个 variant（历史 task-v115 videop1 回流 17→29，后续 +l0-lite/+longform-continuity 递增至 31），VC≥5 全量仪式，缺省即 standard（未声明零改动）；③ **full（重档，现有）**=general 全量模板不变。中/重任务误用 mini 模板 = 范畴违规（34.1 白名单校验仍生效；非机器阻断，指导层——误配 MISMATCH 条件时由 38.1 MISMATCH 提示兜底）。
 38.3 **轻量模板契约（mini-lite-type 区块白名单）**：mini-lite-type.md 仅允许以下区块，禁增其他仪式区块：① Goal（含预估时长 ≤15min 一行）② Verification Contract（VC≥2 条，无 V-N 映射表）③ 2 个 Phase（实施+验收，每 Phase 仪式降为 Phase 级一次 3-File 回填）④ 执行范围限制表（scope_files ≤2 行）⑤ Subagent Handoff 登记表。超出白名单区块 = 模板违约，selftest-plan-tier.sh 断言。；**单 Phase 化（[task-v094 T-B2]）**：mini-lite 模板 2 Phase→固定 1 Phase（实施+验收合一），3-File 双条件在唯一 Phase 照常一次；【2026-11-26 task-spec-consumption-chain】mini-lite 白名单增补：🔒 规范基线（sec-spec-baseline）区块为白名单内合法区块（全档位必填铁律的模板承载，l0-lite 除外）；Rule 51.15 全档位必填优先于本条白名单排除语义
 38.4 **门控豁免清单（锚表 5 点，非 mini 路径零影响铁律）**：mini 计划（`grep -q 'plan_tier: mini'` 命中）豁免/降档五处——① attest-plan.sh FMEA 段：FMEA 段缺失直接 OK + 打一行 `[fmea-gate] MINI-TIER SKIP`；② check-complete.sh VC-GATE：VC 最低要求 5→2、无实质 V-N 映射行的 Phase 不阻断（mini 等效阈值 0）；有映射行时仍须全部映射到已定义 VC 编号；③ check-complete.sh 委派统计段：floor 0.7→0.0 且 main_direct 全部理由视白名单（WHITELIST-EXEMPT 直通），仅 violations 仍计（口径注释 [2026-09-27 task-v091 S24 A-2，纯增注释零语义变更]：本锚仅免委派率统计的格式要求——脚本实现即 floor→0.0 使 rate 恒 ≥floor，25.4a 白名单比对分支（rate<floor 才进入）在 mini 下不可达，「视白名单直通」为效果等价表述而非独立机制，白名单放行本体在 25.4a；无 Executor 行的 Phase 按派发型从严（check-plan-dispatch 头注），其 mini 豁免落点是 ④ 的 MINI_EXEMPT 活分支——settle_phase 首分支须「有 Executor 行且=主进程」才免表，无 Executor 行 Phase 非 mini 将计违规，故 ③④ 作用对象不同、并存非冗余，禁以「死代码」定性误删）；④ check-plan-dispatch.sh S-unit 表：Executor 字段全为「主进程」的 Phase 视为非派发型豁免 S-unit 表要求，仍声明子代理 Executor 的 Phase 不豁免；⑤ knowledge-brief：brief 降为可选单段「速览」（流程层，SKILL 指针行注明降档）。**非 mini 零影响铁律**：每处豁免均 if 前置 plan_tier 命中才走降档分支，未命中路径行为与 task-v086 前逐字节一致。
 38.5 **机制**：开关键 `../../task-planner/config.json#plan_tier_enforce`（enum [enforce, warn, off]，默认 warn；档位解析 env `TASK_PLANNER_PLAN_TIER_ENFORCE` > config > warn）——off=mini 声明也走全量门控（豁免全关闭）；warn=豁免生效 + MISMATCH 提示不阻断（默认）；enforce=豁免生效 + MISMATCH 阻断锁定。消费侧挂 38.4 锚表 5 点脚本 + init-session.sh tier 分流；守护 `../../task-planner/scripts/selftest-plan-tier.sh`（静态断言：38.x 条款锚 + config 键 json 校验 + SKILL 联动索引行/C26/摘要行 + mini 判定机器可测）；SKILL 联动 = 索引行 Rules 1-38 + 合规清单 C26 + Critical Rules 摘要行（净增 ≤10 行）。
@@ -60,11 +60,11 @@
 ---
 <!-- ===================================================================
   迁移批次：task-satellite-migration-20261207（2026-12-07）
-  来源：task-planner/references/critical-rules-part01..08.md 核心规则条文
+  来源：task-planner 规则语料（可解析锚 `bash ../../task-planner/scripts/rules-lookup.sh path critical-rules`；原核心规则分卷已按域迁出/删除）核心规则条文
   说明：以下 Rule 条文逐字搬迁，未改写；每块前注释标注来源分卷。
   =================================================================== -->
 
-<!-- migrated from task-planner/references/critical-rules-part04.md -->
+<!-- migrated from task-planner 规则语料（rules-lookup.sh path critical-rules）part04 卷 -->
 
 ### Rule 113 输出示例契约（Output Example Contract，P0，2026-11-25 task-output-example-contract-20261125；目标：根治「计划表面专业但执行产出完全相背」——格式已声明却无示例，执行体只能脑补）
 > 适用：一切由 task-planner 产出的计划任务（含 standard / mini / L0-lite 全档，含主模板与 31 个 variant）。机制=规则文本 + 模板必选区块 + `plan-state.json.output_examples` 结构化承载 + `python3 <skill>/scripts/planctl.py render` 派生视图 + 既有守卫。Why：用户 2026-11-25 原话「表面看着很繁荣、很专业，但实际上是一塌糊涂……说输出 JSON 格式，JSON 的格式实例完全不提供……没有一个可以让用户直接看到的结果、示例」；根因=既有 VC 契约只覆盖「可验证」（criterion/command/evidence），不覆盖「可模仿」（预期产出形态），格式声明与示例缺失不违规。
@@ -89,7 +89,7 @@
 
 113.10 **展示义务与项目级强制（2026-11-25 晚用户裁决；先实物后条款）**：本条把「必须展示示例」从「计划内有条目」升级为**项目级强制、所有计划的必选项**。①**顺序铁律**：计划创建/审核第一动作=向用户展示至少一个完整、可直接查看的**产出示例实物**（真实文件路径或 fenced 代码块/表格 + 同结构占位模板 + 审查命令与预期输出），再写条款/方案；禁止脑补、禁止只写「见 output_examples」或仅放标题 token。②**实物形态**：交付物为模板/配置/结构化数据时，`example` 必须是可读的 pretty-print 源 + MD 教学视图 + 逐字段对照 + 审查命令真实输出；权威示例=`examples/json-template-upgrade/review.md`（C1–C8，其中 C6 手改 MD 勾选必须 FAIL）。③**FAIL 判定**：`output_examples` 缺失/空、示例为空或含「略/TBD/...」占位、只有标题 token 无真实内容、未向用户展示实物——任一命中即不合格。④**机器门落点（复用既有、零新脚本）**：新计划在 `attest-plan.sh` 锁定时经 `[example-gate]` 校验（缺/空/占位拒锁）；模板侧由 `check-template-principles.sh` 校验示例段**内容**（极简档允许行内 code 真实实例，不误伤 mini/L0-lite）。⑤**存量兼容**：`planctl.py validate_state` 被 `commit_state` 在每次写入时调用，仓库 22/22 存量 plan-state 无本字段，故**不在此处加无条件 FAIL**（会瘫痪存量读写）；强制仅在「新计划锁定」时点生效，既有计划零改动。⑥与 113.8 关系：本次为用户显式要求的强制升级，复用既有门与既有 selftest，不新增脚本/hook/config 键。
 
-<!-- migrated from task-planner/references/critical-rules-part05.md -->
+<!-- migrated from task-planner 规则语料（rules-lookup.sh path critical-rules）part05 卷 -->
 
 ### Rule 116 惰性文件引入规范（Lazy Reference Loading Contract，P0，2026-11-26 task-lazyref-trigger-20261126；治理目标：根治「惰性文件该加载时没加载」——D1 有指针无触发/D2 常载面零指针不可达）
 
@@ -111,7 +111,7 @@
 
 116.8 **通用面三问自查**：换技能成立（条款对任意技能文档面成立）／与既有门互认（独立 fail-closed 门，接统一收口序列）／部署位实测（VC5 部署位跑门）。each executor self-check.
 
-<!-- migrated from task-planner/references/critical-rules-part07.md -->
+<!-- migrated from task-planner 规则语料（rules-lookup.sh path critical-rules）part07 卷 -->
 #### Rule 128 格式契约权威源与加载面内联（Format Contract Spec，P0, 2026-12-05 task-format-contract-spec-20261205；治理目标：根治「机器门强制格式契约只存在于门脚本正则与维护注记，模型加载技能时不可见→凭直觉写出变体（如 SU1）→被门拒锁返工一轮」）
 
 **建制（为什么有这条）**：用户 2026-12-05 判例（S-unit 行写 SU1 被门拒，改 S1 才过）指出三缺陷——①最基本的 ID 契约混乱不可见（只在 bash/awk 正则与 selftest 注记里）②契约数据未按 py+json 承载 ③核心规范未在 skill 加载初期引入（references 全惰性加载且此类内容无触发时机）。本条把「门强制的格式契约」制度化为：JSON 唯一权威源 + 加载面内联渲染 + 三方 sha 锚同源门 + selftest 四点同步。

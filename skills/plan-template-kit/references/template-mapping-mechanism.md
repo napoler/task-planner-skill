@@ -5,7 +5,7 @@
 
 ## 九、机制适用性矩阵（Rule 37 权威源 — 按 template_type 裁剪机制）
 
-本矩阵是 `critical-rules.md` Rule 37 引用的机制画像表单一权威源。表中「不适用」仅指该类型组的机制不触发；3-File 限制、委派率、漂移检测等通用守卫对所有类型不变。内容组「不适用」项集中出现于 writing / research / publish 三行（Code Review Gate 与代码类执行体路由不触发）。
+本矩阵是 Rule 37（本技能 `references/critical-rules-template.md`）引用的机制画像表单一权威源。表中「不适用」仅指该类型组的机制不触发；3-File 限制、委派率、漂移检测等通用守卫对所有类型不变。内容组「不适用」项集中出现于 writing / research / publish 三行（Code Review Gate 与代码类执行体路由不触发）。
 
 | 类型 | 组别 | 默认适用机制 | 不适用机制 | 执行体路由组 |
 |------|------|-------------|-----------|-------------|
@@ -22,6 +22,7 @@
 | schema-migration | 代码组 | Code Review Gate+修改后验证流程 | content_quality 门控 | code-assistant/database-optimizer |
 | test-writing | 代码组 | Code Review Gate+修改后验证流程 | content_quality 门控 | code-assistant/test-engineer |
 | writing | 内容组 | content_quality 门控（Q3/Q4） | Code Review Gate；code-assistant/debugger/code-reviewer 路由 | article-writer/article-writing-phase-agent |
+| longform-continuity | 内容组 | content_quality 门控（Q3/Q4）+长篇跨章节一致性 | Code Review Gate；code-assistant/debugger/code-reviewer 路由 | article-writer/长篇一致性链（加载 longform-continuity 技能） |
 | video | 内容组-视频 | content_quality 门控（Q3/Q4）+人工门 32.2 | Code Review Gate；code-assistant/debugger/code-reviewer 路由 | Agnes 视频链路（母图/分镜/镜头/成片 QC 8 类） |
 | video-fix | 内容组-视频 | content_quality 门控（Q3/Q4）+disposition_ref 必填 | Code Review Gate；code-assistant/debugger/code-reviewer 路由 | videop1-video-fix SOP（full-regen 仅 d 级显式批准） |
 | mini-lite | 轻量档豁免 | 轻量档豁免（Rule 38.3 区块白名单：跳 FMEA/知识储备表/委派统计/Batch 区块） | standard 全量仪式（VC≥5 五条） | code-assistant 或主进程白名单 |
@@ -40,13 +41,15 @@
 | audio-voice | 内容组 | 语言锁三层+音色逐字核对（零生成） | Code Review Gate；content_quality；代码类路由 | 核对子代理 |
 | final-assembly | 内容组 | seam 5 边界+成片判定层+NAS 对账+用户终审 | Code Review Gate；content_quality；代码类路由 | 剪辑/QC/备份子代理 |
 | general | 通用组 | 未命中类型时按通用守卫全量执行（画像不裁剪，计划可显式声明个别机制 n/a 并登记理由） | （无预置不适用项） | 按 Phase Executor 字段逐案路由 |
-| decision-arbiter | 判断/裁决组 | 裁决执行体路由（Rule 69 触发点 T1-T6：方案终裁/失败定级/验收争议/DRIFT 处置/CR 分歧） | 高频轻量判定（drift-checker 管辖）、产物挑刺（critic 管辖）、机械判断（41.3 直做） | decision-arbiter(GLM-5.4) |
 
 新增任务类型时只需在本矩阵加行并在 `variant/` 落模板（Rule 34.4）；「不适用」的例外=计划显式 `code_review: required`（Rule 37.4②）。
-> 内容组「不适用」项（15 行，Code Review Gate 与代码类执行体路由不触发）：
+
+> **行数与 decision-arbiter 说明（2026-12-08 task-kit-align-spec2 D2）**：本矩阵按 `template_type` 列行，与 `templates/variant/*-type.md`（实态 31 个）1:1 对应 + `general` = 32 行。原表误列 `decision-arbiter` 行已移出——证据：`ls skills/task-planner/templates/variant/*-type.md` 无 decision-arbiter 变体、`check-template-type.sh` 白名单（variant 目录动态派生 + general）不含该名、`decision-arbiter` 实为 Rule 69 执行体 agent（见 §十「判断/裁决」行），非 `template_type`；同时补入此前缺行的 `longform-continuity`，据以使矩阵与变体目录逐项对齐。
+> 内容组「不适用」项（16 行，Code Review Gate 与代码类执行体路由不触发；含新增 longform-continuity）：
 > - writing（不适用：Code Review Gate；code-assistant/debugger/code-reviewer 路由）
 > - research（不适用：Code Review Gate；code-assistant/debugger/code-reviewer 路由）
 > - publish（不适用：Code Review Gate；code-assistant/debugger/code-reviewer 路由）
+> - longform-continuity（不适用：Code Review Gate；code-assistant/debugger/code-reviewer 路由；长篇跨章节一致性走 content_quality）
 > - image（不适用：Code Review Gate；code-assistant/debugger/code-reviewer 路由；content_quality Q3/Q4——图像域按成图三检 QC 门控）
 > - videotpl 工序 11 类（script-dev/character-design/multiview-ref/storyboard/prompt-struct/video-prompt/motion-camera/physics-compliance/qc-defect/audio-voice/final-assembly——不适用同 image 行，另按各自域 QC/判定层门控）
 > 媒体族专用执行体 `image-generation-executor`/`video-generation-executor` 在位时优先（task-v124）；缺位时兜底路由 = 路由组列引用的项目专属资产（tools/gen.py·qc.py / script-writer / videop1 SOP 等）在当前环境缺位时，通用兜底路由 = executor(sonnet-1) + 对应工序 variant 模板 SOP + 生成技能（如 agnes-ai-generation-skill，派发 prompt 点名）；质检工序 = QC/审查类子代理；禁止 general-purpose 无登记默认兜底。
