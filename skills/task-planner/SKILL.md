@@ -39,6 +39,7 @@ model: opus
 - **TRIZ 矛盾分离**：两难（保内容 vs 达指标、加载链 vs 新文档）先找分离原理，禁取舍式删除。
 - 反演/预演失败、可证伪验证与判例 → `references/methodology.md` §加载面引导（触发：需展开某方法时）
 - **第一性原理落地闸（Rule 132）**：动手前登记方案对比卡（门=`scripts/check-solution-card.sh`，Rule 132）；细则见 `references/critical-rules-part08.md`（触发：修复方案动手前）。
+- **否定召回闸（Rule 32.2 / 122.2）**：任何方案/选项呈报前先跑 `scripts/decision-recall.py --plan-dir <dir>` 生成肯定/否定双锚召回卡，门=`scripts/check-decision-recall.sh`（跨任务 uslog + authority forbidden 全覆盖，否锚复发即 FAIL）；细则见 `../task-discipline/references/critical-rules-discipline-part03.md` Rule 32.2（触发：纠正、2+ 方案、上抛裁决）。
 
 **Goal**：产出结构化 `task_plan.md`（含 Phases/VC/V-N），按 phase 推进，全 phase complete 后逐条复验 VC，交付 COMPLETE/PARTIAL/BLOCKED。**每轮锚定**：每次回答前先复述当前任务 Goal 与 Requirements 首条用户原话（≤2 行）；锚不明先读 plan-state.json，禁凭摘要继续。恢复/纠偏/接手前先读 `authority/INDEX.md` + `authorityctl brief`；active 权威与当前方向冲突 → 按 Rule 80.12 停止并引条目 ID。
 

@@ -1,0 +1,8 @@
+- [correct:c1] 方案把明确指认降级为机械标记
+- [decision-recall:c1] 历史裁决召回卡
+  - scan_manifest: uslogs=3 authority=checked
+  - anchor@POSITIVE: source=plans/P2/user-session-log.md#1 | quote=必须逐句指认角色。
+  - anchor@NEGATIVE: source=case/user-session-log.md#1 | quote=不要使用无信息量机械标记，必须明确指认角色。 | terms=机械标记,不要
+  - candidate:名字紧贴 | compatibility=满足POS | 改动面=1文件/2行 | verdict=LEGAL
+  - candidate:机械标记 | compatibility=命中NEG | 改动面=1文件/2行 | verdict=ILLEGAL
+  - verdict: 选候选2(机械标记)

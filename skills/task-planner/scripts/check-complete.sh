@@ -229,4 +229,31 @@ else
     esac
 fi
 
+# [2026-12-07 task-decision-recall-gate-20261207] DECISION-RECALL GATE（Rule 32.2 / 122.2）
+# What: 活跃计划目录存在时调用 check-decision-recall.sh；rc=1（缺召回卡/漏跨计划扫描/否定锚缺失/
+#       否锚复发/无改动面度量/forbidden 未检）→ exit 1；rc=2 在 enforce 档同样 exit 1。
+# Why:  Rule 32 否决登记只有静态 selftest、Rule 122 原四禁只管肯定既定项（现扩五禁含否锚），导致已否方案被当作
+#       正确选项呈给用户（判例=prose-rederive uslog #4 否定面未被召回）；终验补消费性硬门。
+# 体例: 门脚本缺失 SKIPPED WARN 放行（与既有门段一致）；env TASK_PLANNER_DECISION_RECALL_ENFORCE 默认 enforce。
+if [ -z "${PLAN_DIR_GUESS:-}" ] || [ ! -d "$PLAN_DIR_GUESS" ]; then
+    printf '[decision-recall-gate] SKIP: 无活跃计划目录\n' >&2
+elif [ ! -f "$SCRIPT_DIR/check-decision-recall.sh" ]; then
+    printf '[decision-recall-gate] SKIPPED: 门脚本缺失（fail-open，不改终验退出码）\n' >&2
+else
+    _dr_out="$(bash "$SCRIPT_DIR/check-decision-recall.sh" "$PLAN_DIR_GUESS" 2>&1)"; _dr_rc=$?
+    case "$_dr_rc" in
+      0) [ -n "$_dr_out" ] && printf '%s\n' "$_dr_out" ;;
+      1) printf '%s\n' "$_dr_out" >&2
+         printf '[decision-recall-gate] FAIL: 历史裁决召回/否定锚门未通过，终验拒绝 complete\n' >&2
+         exit 1 ;;
+      2) printf '%s\n' "$_dr_out" >&2
+         case "${TASK_PLANNER_DECISION_RECALL_ENFORCE:-enforce}" in
+           enforce) printf '[decision-recall-gate] FAIL: rc=2 输入/环境错误在 enforce 档阻断\n' >&2
+                    exit 1 ;;
+           *) printf '[decision-recall-gate] WARN: rc=2 在 warn/off 档仅告警放行\n' >&2 ;;
+         esac ;;
+      *) printf '[decision-recall-gate] SKIPPED: 未知 rc=%s（fail-open，不改终验退出码）\n' "$_dr_rc" >&2 ;;
+    esac
+fi
+
 . "$CC_LIB/cc-final-gates.sh"
