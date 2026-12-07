@@ -86,3 +86,9 @@
 
 ### #7 理解镜像 | 2026-12-08
 > 用户明确否认 ~/.continue 是已安装工具，禁止为其创建槽位；部署对象仅为实际存在的宿主位（zcode/claude/opencode/cursor 4 位），继续位永久 N/A，不再列为待补齐项。
+
+## #8 | 2026-12-08 | 来源：用户裁决（AskUserQuestion 答复逐字）
+> 追认保留（Recommended）
+
+### #8 理解镜像 | 2026-12-08
+> 追认 install.sh 对 ~/.agents 的同步写入（task-planner + 7 卫星技能，备份在 ~/.task-planner-backups/task-planner/agents-stub-20261208-072638）；部署最终覆盖 5 个实际安装槽位，~/.continue 不存在且非用户软件，永久 N/A；verify 41 pass / 0 fail。

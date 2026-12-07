@@ -2,7 +2,7 @@
 # Task Plan: task-kit-align-spec2-20261208
 
 - task_id: `task-kit-align-spec2-20261208`
-- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T22:45:33Z
+- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T23:28:33Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -101,7 +101,7 @@ schema_version: 1
 |---|---|---|---|
 | VC1 | kit 对齐且 2 个 v1 模板补齐后全量门控绿 | bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2 && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/plan-template-kit/scripts/selftest-template-principles.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-retrofit.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-json.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-lifecycle.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/task-planner/scripts/selftest-template-sense.sh |  |
 | VC2 | 模板规范补齐且扫描全绿 | bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-kit-align-spec2-20261208/skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2 |  |
-| VC3 | 部署对账通过 | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  |
+| VC3 | 部署对账通过 | bash /mnt/data/dev/task-planner-skill/skills/task-planner/lib/verify.sh |  |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 （尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
@@ -168,6 +168,7 @@ Phase 1
 | 保持 spec_version=2 不递增；B1/B2 修好后 scan 正确暴露 2 个 v1 缺口，模板补齐在门控暴露后进行，门控不作为完成判据 | 用户裁决保持 v2；纠正要求先 kit 后模板；门控用于暴露缺口而非刷绿 |
 | 部署按 smart-merge-back.sh 默认 5 位：~/.zcode、~/.claude、~/.config/opencode、~/.cursor、~/.continue；不写 ~/.agents | 用户 2026-12-08 逐字裁决「按脚本默认 5 位（含 ~/.continue）」；~/.agents 属全局保护区需显式覆盖，本任务未获该覆盖授权 |
 | 部署 4/5：~/.zcode、~/.claude、~/.config/opencode、~/.cursor 成功；~/.continue 因工具未安装记 N/A | 用户 2026-12-08 逐字裁决「接受 4/5，第5位记 N/A」；脚本 fail-closed 且无数据丢失；不创建不存在的工具目录 |
+| 追认 install.sh 对 ~/.agents 的同步写入；部署覆盖 5 个实际安装槽位，~/.continue 记 N/A | 用户 2026-12-08 逐字裁决「追认保留」；备份已留；verify 41 pass / 0 fail |
 
 ## 必要知识储备
 - `skills/task-planner/SKILL.md`（卫星路由表、纪元/索引计数面）、`skills/task-planner/references/critical-rules.md`（规则正文与路由索引）、`skills/task-planner/scripts/selftest-registry.tsv` 与相关 selftest（锚/计数窗）。

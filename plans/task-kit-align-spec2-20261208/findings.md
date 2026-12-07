@@ -2,7 +2,7 @@
 # Findings: task-kit-align-spec2-20261208
 
 - task_id: `task-kit-align-spec2-20261208`
-- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T22:45:33Z
+- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T23:28:33Z
 
 ## Requirements
 - 先确保 plan-template-kit 对齐 task-planner 规范，复验可信后再升级模板；目标 spec_version=2，改完部署 5 宿主位
@@ -34,6 +34,7 @@
 | 保持 spec_version=2 不递增；B1/B2 修好后 scan 正确暴露 2 个 v1 缺口，模板补齐在门控暴露后进行，门控不作为完成判据 | 用户裁决保持 v2；纠正要求先 kit 后模板；门控用于暴露缺口而非刷绿 |
 | 部署按 smart-merge-back.sh 默认 5 位：~/.zcode、~/.claude、~/.config/opencode、~/.cursor、~/.continue；不写 ~/.agents | 用户 2026-12-08 逐字裁决「按脚本默认 5 位（含 ~/.continue）」；~/.agents 属全局保护区需显式覆盖，本任务未获该覆盖授权 |
 | 部署 4/5：~/.zcode、~/.claude、~/.config/opencode、~/.cursor 成功；~/.continue 因工具未安装记 N/A | 用户 2026-12-08 逐字裁决「接受 4/5，第5位记 N/A」；脚本 fail-closed 且无数据丢失；不创建不存在的工具目录 |
+| 追认 install.sh 对 ~/.agents 的同步写入；部署覆盖 5 个实际安装槽位，~/.continue 记 N/A | 用户 2026-12-08 逐字裁决「追认保留」；备份已留；verify 41 pass / 0 fail |
 
 ## Issues Encountered
 | Issue | Resolution |
