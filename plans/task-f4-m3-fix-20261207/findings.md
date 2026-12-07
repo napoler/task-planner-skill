@@ -2,7 +2,7 @@
 # Findings: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:34:05Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:35:34Z
 
 ## Requirements
 - F4：cmd_update 在 normalize_entry 后、赋值前对显式供值字段调用 check_entry；坏值 rc=1 且 stderr 含 good 示例；补 update 旁路负例 selftest；findings F4 销账
