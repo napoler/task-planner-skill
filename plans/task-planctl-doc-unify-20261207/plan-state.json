@@ -1,0 +1,548 @@
+{
+  "schema_version": 1,
+  "task_id": "task-planctl-doc-unify-20261207",
+  "plan_tier": "mini",
+  "execution_lane": "L1",
+  "created_at": "2026-12-07T15:50:15Z",
+  "updated_at": "2026-12-07T15:50:32Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "用户原话：当前skill混乱无比 planctl和planctl.py混乱使用 存在重大使用混乱风险；用户裁决=统一文档为 planctl.py",
+      "type": "手段",
+      "vc": [],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "text": "文档中的命令形态裸 planctl 全部改为 python3 <skill>/scripts/planctl.py",
+      "verify": "bash scripts/check-planctl-doc-unify.sh 且 rc=0",
+      "tags": [],
+      "evidence": ""
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC-1",
+      "criterion": "命令形态裸 planctl 在 .md/.json 文档中为 0",
+      "command": "python3 tmp/planctl-inventory/check_unify.py",
+      "evidence": "stdout 计数 0",
+      "status": "pending",
+      "tags": []
+    }
+  ],
+  "phases": [],
+  "findings": [],
+  "audits": [],
+  "delegations": [],
+  "tags": [],
+  "template_ref": "skills/task-planner/templates/json/mini-lite.template.json",
+  "template_doc": {
+    "schema_version": 1,
+    "meta": {
+      "template_type": "mini-lite",
+      "name": "轻量任务",
+      "summary": "轻量任务（≤5 文件（缺省 mini 缺省档；task-perf-default-mini 2026-11-24）且≤15min 且单模块），跳过中/重仪式区块，单 Phase 实施加验收合一。",
+      "scenarios": [
+        "轻量任务",
+        "单文件小改",
+        "快修/微调",
+        "15 分钟内小任务",
+        "白名单内免派发任务"
+      ],
+      "features": [
+        "Goal",
+        "Verification Contract",
+        "执行范围限制",
+        "单 Phase 实施加验收合一",
+        "Subagent Handoff 表"
+      ],
+      "lineage": {
+        "level": "derived",
+        "parent": "../task_plan.md",
+        "base": "../task_plan.md",
+        "spec_version": 2,
+        "pruned": [],
+        "pruned_reason": ""
+      }
+    },
+    "sections": [
+      {
+        "id": "sec-goal",
+        "anchor": "## Goal",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "goals",
+          "renderer": "goal_statement"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-spec-baseline",
+        "anchor": "## 🔒 规范基线（Rule 51.15 — 全档位必填）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "spec_id",
+              "约束原文(verbatim)",
+              "来源锚(path:line)",
+              "双向判定式",
+              "来源 sha256"
+            ],
+            "rows": [
+              [
+                "<SPEC-ID>",
+                "<约束原文>",
+                "<来源锚 path:line>",
+                "<上下界齐全的判定式，如 4s≤单镜≤12s>",
+                "<sha256 或 n/a(文本片段)>"
+              ]
+            ]
+          },
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "填写规则（全档位必填）：无候选写 `none-justified（理由）`，禁留空；区间型硬约束的双向判定式必须同时写上下界（如 `4s≤单镜≤12s`），禁单边；登记后任何放宽/删除须按 Rule 51.15 STOP→用户授权→Decisions Made 登记→重锁 attest。"
+          }
+        ]
+      },
+      {
+        "id": "sec-vc",
+        "anchor": "## ✅ Verification Contract",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "vcs",
+          "renderer": "vc_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-scope-limits",
+        "anchor": "## ⚠️ 执行范围限制",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "scope_limits",
+          "renderer": "scope_limits_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-phases",
+        "anchor": "## Phases（固定 1：实施+验收合一，[task-v094 T-B2]；3-File 双条件在本 Phase 照常一次，Rule 19.2 降档）",
+        "level": 2,
+        "kind": "ref",
+        "ref": {
+          "path": "phases",
+          "renderer": "phases_table"
+        },
+        "required": true
+      },
+      {
+        "id": "sec-handoff",
+        "anchor": "## 🔗 Subagent Handoff 登记表（Rule 22.5）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "#",
+              "subagent_type",
+              "任务目标(≤1 句)",
+              "状态",
+              "结论摘要",
+              "checkpoint 路径"
+            ],
+            "rows": [
+              [
+                "1",
+                "（派发时填写；全程主进程填「无」）",
+                "",
+                "pending",
+                "",
+                ""
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sec-s06",
+        "anchor": "## 🧩 输出示例与格式契约（Rule 113 · 极简档）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> 本档至少 1 条：完整示例 + 同结构模板（字段可最小化，但结构必须真实可模仿）。\n- 交付物 / 格式：article.json / JSON\n- 完整示例：`{\"title\":\"示例标题\",\"count\":3}`\n- 可复用模板：`{\"title\":\"<TITLE>\",\"count\":<INT>}`\n- 对应 VC：VC-1"
+          }
+        ]
+      },
+      {
+        "id": "sec-research-local",
+        "anchor": "## 🔍 本地调研（先查本地 — 已有实现/判例/声明源）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> **规格**：Rule 115（五层通道，失败当轮换层）· Rule 112（检索前读 RETRIEVAL_EXCLUDE.md）· Rule 63（知识缺口先检索）\n> **执行体**：Skill(\"research-channels\")；第 0 步 `bash {{TASK_PLANNER_ROOT}}/scripts/project-inventory.sh --check`；一键四层 `bash {{TASK_PLANNER_ROOT}}/scripts/research-sweep.sh --layers local,history,corpus`（留 META 证据）\n> **产出落点**：findings.md（Rule 19.1）+ research[]（锚 local:/history:/corpus:/path:line）"
+          },
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "调研点",
+              "通道层(0索引/1声明源/2历史/3corpus)",
+              "本地锚(path:line/corpus:/history:)",
+              "结论"
+            ],
+            "rows": [
+              [
+                "<na+理由 或 按通道层填写>",
+                "",
+                "",
+                ""
+              ]
+            ]
+          },
+          {
+            "id": "note-2",
+            "kind": "markdown",
+            "text": "> 档位适配：区块必须存在；行可填 na+理由（l0-lite/mini-lite 极简档）"
+          }
+        ]
+      },
+      {
+        "id": "sec-research-net",
+        "anchor": "## 🌐 网络调研（先查网上现成方案 — 避免造轮子；不可用时参考等价）",
+        "level": 2,
+        "kind": "blocks",
+        "required": true,
+        "blocks": [
+          {
+            "id": "note",
+            "kind": "markdown",
+            "text": "> **规格**：Rule 75.3（现成方案优先）· 75.4（GitHub 优先）· 75.10（降级链）· Rule 130（调研先行与来源等价）\n> **执行体**：Skill(\"plan-research-router\")（Web/GitHub 路由）（降级链以 SOP 为准，禁双源复制）\n> **轮子检查**：候选落 research[]：note 含 [wheel-check] + decision=reuse|adapt|build + source 可解析锚（F7 门校验 enforce）\n> **不可用兜底**：`probe-channel.sh --channel network` 留 UNREACHABLE → 允许参考等价（内仓判例锚 / [unverified-reference] 标注），禁凭无锚记忆断言\n> 档位适配：区块必须存在；行可填 na+理由（l0-lite/mini-lite 极简档）"
+          },
+          {
+            "id": "table",
+            "kind": "table",
+            "header": [
+              "调研点(现成方案候选)",
+              "外部锚(URL/库名/issue) 或 参考声明",
+              "决策(reuse/adapt/build)",
+              "理由"
+            ],
+            "rows": [
+              [
+                "<na+理由 或 填写>",
+                "",
+                "",
+                ""
+              ]
+            ]
+          },
+          {
+            "id": "note-2",
+            "kind": "markdown",
+            "text": "> 档位适配：区块必须存在；行可填 na+理由（l0-lite/mini-lite 极简档）"
+          }
+        ]
+      }
+    ]
+  },
+  "template_checks": [
+    {
+      "id": "S0",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "开工前回顾用户原话",
+      "checked": false,
+      "note": "逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B6",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "设计通道实际激活（SP/OS/plan-mode）",
+      "checked": false,
+      "note": "必须实际走任一已登记设计通道并记录激活标记 + 非空 artifact：[sp-activate:<brainstorming|writing-plans>] / [os-activate:<openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] / [plan-mode] 或 [plan-mode:<步骤>]（含 approved/ExitPlanMode）/ [plan-activate:plan-mode]；唯一事实源=scripts/lib/design_channels.py；仅探测/N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B8",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "worktree核验或EXEMPT声明",
+      "checked": false,
+      "note": "实现类需worktree；明确豁免写EXEMPT",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B9",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Git基线快照（首次写入前）",
+      "checked": false,
+      "note": "B9证据读.git-baseline.json",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B12",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "SP/OS 技能承接收据（技能->产物）",
+      "checked": false,
+      "note": "必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B13",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Spec路由命中终判",
+      "checked": false,
+      "note": "命中路由须有route-receipts.jsonl末行",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B14",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "根因/风险线索包或N/A",
+      "checked": false,
+      "note": "修复类PASS+后续任务；非修复类N/A+理由",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B19",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "规范基线扫描",
+      "checked": false,
+      "note": "spec-scan/.spec-baseline侧车",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "A1",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "分析/调研/提案委派登记或N/A",
+      "checked": false,
+      "note": "须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "R1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "开工前回顾本Phase服务哪条原话",
+      "checked": false,
+      "note": "重读user-session-log最新条目；偏离先纠正再开工",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "修改后验证留痕",
+      "checked": false,
+      "note": "无改动写[recheck:N/A]",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B10",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git修改后备份（S-unit/Phase）",
+      "checked": false,
+      "note": "侧车有checkpoint",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B11",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git差异分析与处置（unresolved=0）",
+      "checked": false,
+      "note": "last_diff.unresolved=0",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B3",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "终验VC全部通过",
+      "checked": false,
+      "note": "全部VC pass",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B4",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "收尾回读对账",
+      "checked": false,
+      "note": "全量回读专档#1→最新",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B7",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "对齐核查",
+      "checked": false,
+      "note": "复用ALIGN-ANCHOR门",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B17",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "口径对齐",
+      "checked": false,
+      "note": "[align-final:PASS]",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B18",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "垃圾清理（仅Skill说明MD旁注）",
+      "checked": false,
+      "note": "[cleanup-final:PASS];代码注释不清理",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B5",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "Todo/索引终态",
+      "checked": false,
+      "note": "INDEX列出本计划",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B16",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "合并回主分支+回归核验",
+      "checked": false,
+      "note": "merge --no-ff+worktree清理+回归不增FAIL",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B19F",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "规范基线终验",
+      "checked": false,
+      "note": ".spec-final.json PASS",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    }
+  ],
+  "template_type": "mini-lite",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /home/terry/.zcode/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-planctl-doc-unify-20261207/plans/task-planctl-doc-unify-20261207"
+}

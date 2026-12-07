@@ -12,8 +12,8 @@
 > **核心定位**：本技能 = **四文件罗盘的唯一管理域**，而罗盘的**唯一执行引擎与唯一写入口 = `scripts/planctl.py`**（P0：一切计划状态/语义变更必须经 `python3 <skill>/scripts/planctl.py <subcommand>` + `render`，`<plan-dir>/plan-state.json` = 唯一权威源；task_plan/findings/progress/verification 四个 MD 派生视图禁手工 Edit/Write（render 全量覆盖），罗盘四文件中的 knowledge-brief.md 为 render 链外专档（Rule 62 增量维护）——详见文末「结构化状态操作 SOP」；触发：需要确认 planctl 唯一写入口或四文件派生视图纪律时；关键词：planctl 权威源 派生视图 写入口）——`task_plan.md`（目标维：状态与指针）/ `findings.md`（决策维：调研结论与证据）/ `progress.md`（进度维：动作与测试）/ `knowledge-brief.md`（知识维：可复用知识底座）四文件 = 主代理↔子代理数据流转**唯一协议介质**（Rule 62.1）；`verification.md`（终验维）与 `user-session-log.md`（用户原话维，append-only 只写不改，Rule 80）同属记录文档域。子代理上下文=RAM，四文件=Disk。
 > **非核心域已分层至卫星**：派发/拆分/调度→`task-dispatch`；执行纪律/错误闭环→`task-discipline`；媒体制作→`media-planner`；其余见文末「卫星路由表」。分层纪律=Rule 82（建制/边界/回归防线：禁回潮、禁镜像副本）。
 
-**四文件写入分流铁律（写入动作本体 = planctl 子命令）**：状态与指针→`planctl set/add --section …`（→task_plan.md 派生视图；控制面板：只放目标/Phase 状态/VC/范围/一行摘要，Rule 19.6）；调研与结论→`planctl add --section findings`（→findings.md 派生视图）；动作与测试→`planctl add --section actions/errors`（→progress.md 派生视图）；可复用知识→knowledge-brief.md（render 链外专档，Rule 62 增量门控维护）。**「写到哪个文件」只决定选哪类子命令；写入动作本体永远是 planctl 子命令——task_plan/findings/progress/verification 四视图手工 Edit/Write=流程无效（render 全量覆盖）**。外部内容只进 findings.md（Rule 20.2）；结论禁只留会话记忆（Rule 19.1）。
-**范围边界指针（2026-11-27 Rule 118）**：计划锁定时用 `planctl scope-set` 声明 `scope_boundary`（include/exclude/enabled）；执行期越界写由 `check-scope.sh` [scope-boundary] 拦截；扩张用 `planctl scope-extend --path ... --reason ...` 且须用户批准+Decisions 登记。
+**四文件写入分流铁律（写入动作本体 = planctl 子命令）**：状态与指针→`python3 <skill>/scripts/planctl.py set/add --section …`（→task_plan.md 派生视图；控制面板：只放目标/Phase 状态/VC/范围/一行摘要，Rule 19.6）；调研与结论→`python3 <skill>/scripts/planctl.py add --section findings`（→findings.md 派生视图）；动作与测试→`python3 <skill>/scripts/planctl.py add --section actions/errors`（→progress.md 派生视图）；可复用知识→knowledge-brief.md（render 链外专档，Rule 62 增量门控维护）。**「写到哪个文件」只决定选哪类子命令；写入动作本体永远是 planctl 子命令——task_plan/findings/progress/verification 四视图手工 Edit/Write=流程无效（render 全量覆盖）**。外部内容只进 findings.md（Rule 20.2）；结论禁只留会话记忆（Rule 19.1）。
+**范围边界指针（2026-11-27 Rule 118）**：计划锁定时用 `python3 <skill>/scripts/planctl.py scope-set` 声明 `scope_boundary`（include/exclude/enabled）；执行期越界写由 `check-scope.sh` [scope-boundary] 拦截；扩张用 `python3 <skill>/scripts/planctl.py scope-extend --path ... --reason ...` 且须用户批准+Decisions 登记。
 
 ## complaint-protocol-a
 
@@ -115,7 +115,7 @@
     - ③ 症状：`check` 传不存在的选项名报 unrecognized arguments → 规避：检查项 `vc-nonvacuous`/`rvc`/`audit`/`evidence` 是位置参数，直接跟在 `--plan-dir` 之后。
     - ④ 症状：`init` 遇到已存在 state 报拒绝覆盖 → 规避：确认要重建才加 `--force`（会覆盖旧权威源），否则改用 `set`/`add` 做增量更新。
     - ⑤ 症状：`phase-start --id P1` 报 `phases 中未找到 id='P1'`（实测 init 不预置 phases）→ 规避：先 `add --section phases --json '{"id":"P1","status":"pending","s_units":[],"v_checks":[]}'` 建条目，再推进 Phase。
-    - ⑥ 症状：为查 s_units/vcs/phases 字段手写 `python3 -c`/heredoc 解析 `plan-state.json`，慢且易错 → 规避：用 `planctl get --section <段> --fields id,... --format lines|tsv|json`；缺字段先 `planctl schema --section <段>` 查合法字段，不猜。
+    - ⑥ 症状：为查 s_units/vcs/phases 字段手写 `python3 -c`/heredoc 解析 `plan-state.json`，慢且易错 → 规避：用 `python3 <skill>/scripts/planctl.py get --section <段> --fields id,... --format lines|tsv|json`；缺字段先 `python3 <skill>/scripts/planctl.py schema --section <段>` 查合法字段，不猜。
 
 ## script-index
 

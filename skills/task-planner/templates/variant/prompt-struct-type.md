@@ -1,7 +1,7 @@
 # Task Plan: [图像生成提示词结构化任务]
 <!-- template-lineage: level=derived parent=../task_plan.md base=../task_plan.md spec_version=2 pruned="用户需求原文,根源覆盖表,不变量声明区,规范基线,进度产出基线,CodeReview配置,双轮质检与同步完整性声明,核心目标达成裁决,执行范围限制,变更标注表,核心问题定义,调研需求与检索计划,证据面清单,CurrentPhase,NextStep,工具选择与编排,防倒退终检,收尾回读梳理记录,收尾对齐与清理,隔离决策,FMEA预演,原生Todo同步,KeyQuestions,DecisionsMade,ErrorsEncountered,Notes,Chain区块交接配置" pruned_reason="variant=领域裁剪全文，裁剪面以本清单显式登记（Rule 34.5 派生登记）" -->
-<!-- JSON 模板源(task-json-template-20261125)：skills/task-planner/templates/json/prompt-struct.template.json — 本 MD 为教学/临时视图；权威源=plan-state.json 的 template_doc/template_checks；勾选请用 planctl set --section template_checks ... -->
-<!-- planctl 派生口径(task-planctl-exec-surface-20261122)：本骨架数据经 planctl add/set 写入 plan-state.json 后 render 派生 task_plan.md 视图；直接填写会在首次 render 被覆盖 -->
+<!-- JSON 模板源(task-json-template-20261125)：skills/task-planner/templates/json/prompt-struct.template.json — 本 MD 为教学/临时视图；权威源=plan-state.json 的 template_doc/template_checks；勾选请用 python3 <skill>/scripts/planctl.py set --section template_checks ... -->
+<!-- planctl 派生口径(task-planctl-exec-surface-20261122)：本骨架数据经 python3 <skill>/scripts/planctl.py add/set 写入 plan-state.json 后 render 派生 task_plan.md 视图；直接填写会在首次 render 被覆盖 -->
 <!-- template_type: prompt-struct -->
 <!-- template_meta: {"type": "prompt-struct", "name": "提示词结构化", "summary": "写词层工序：铆钉取材→四段式组装→子句族选配→自检加判定层→存档登记，纯文本零生成。", "scenarios": ["写提示词", "提示词结构化", "组装镜头词", "写词", "图像提示词组装"], "features": ["铆钉取材", "四段式组装", "子句族选配", "判定层逐字快审", "存档登记"]} -->
 <!-- 写词层工序专用：铆钉取材→四段式组装→子句族选配→自检+判定层→存档登记。边界：纯文本层零生成调用；视频提示词转换入 video-prompt-type；成图后 QC 入 qc-defect-type。触发词：写提示词/提示词结构化/组装镜头词/写词 -->
@@ -161,7 +161,7 @@
 
 ## 🧩 输出示例与格式契约（Rule 113）
 > **展示义务（Rule 113.10 · 项目级强制）**：先向用户展示至少一个完整产出示例实物（真实路径/可读代码块 + 同结构占位模板 + 审查命令与预期输出），再写条款；权威形态=`examples/json-template-upgrade/review.md`；禁仅标题 token。
-> 必填：本类型计划中凡声明输出格式/结构的交付物，均须在 `plan-state.json.output_examples` 登记至少 1 条完整示例 + 1 个同结构可复用模板（经 `planctl add --section output_examples` 写入），由 `planctl render` 派生到 task_plan.md 同名区块。禁止只写「输出为 JSON」等无样例声明；禁「略/同上/TBD」。
+> 必填：本类型计划中凡声明输出格式/结构的交付物，均须在 `plan-state.json.output_examples` 登记至少 1 条完整示例 + 1 个同结构可复用模板（经 `python3 <skill>/scripts/planctl.py add --section output_examples` 写入），由 `python3 <skill>/scripts/planctl.py render` 派生到 task_plan.md 同名区块。禁止只写「输出为 JSON」等无样例声明；禁「略/同上/TBD」。
 
 | 交付物 | 格式 | 完整示例（fenced，见下方） | 可复用模板（占位符版，见下方） | 对应 VC |
 |---|---|---|---|---|

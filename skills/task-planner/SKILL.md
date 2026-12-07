@@ -14,8 +14,8 @@ model: opus
 
 <!-- SPEC-INLINE:BEGIN v=3 sha=5b7f36 generated=spec-contract.py -->
 ### 加载期格式契约（P0 — 与机器门同源；格式=CLI 产出，模型零手写）
-- **禁令**：四文件格式全由 planctl render 产出，**禁手写** md；值违规在 planctl add/set 入口即拒收（报错内嵌正例），按示例修值重发，禁手改派生视图。
-- **供值速查（data 型，值级；planctl add/set 入口 entry_check 校验）**：
+- **禁令**：四文件格式全由 python3 <skill>/scripts/planctl.py render 产出，**禁手写** md；值违规在 python3 <skill>/scripts/planctl.py add/set 入口即拒收（报错内嵌正例），按示例修值重发，禁手改派生视图。
+- **供值速查（data 型，值级；python3 <skill>/scripts/planctl.py add/set 入口 entry_check 校验）**：
   - s_units.id 须形如 S1（S 后紧跟纯数字）
   - s_units.executor 非空且不能写 -（禁 - 或空），例 code-assistant(haiku-1)
   - s_units.granularity 须为 Nf/Nl/Nmin 三值且 ≤2f/≤100l/≤15min，例 1f/60l/10min
@@ -49,7 +49,7 @@ model: opus
 ## 定位：planctl.py 驱动的四文件罗盘（P0）
 > **核心定位**：本技能 = 四文件罗盘的唯一管理域；唯一执行引擎与唯一写入口 = `scripts/planctl.py`（状态/语义变更必须经 `planctl.py <subcommand>` + `render`；`plan-state.json` = 唯一权威源；四视图禁手工 Edit/Write（render 覆盖）；knowledge-brief.md 为链外专档）。四文件 = 主代理↔子代理唯一协议介质。定位演进 → §positioning-details；触发：确认写入口时
 > **非核心域分层**：派发→task-dispatch；纪律→task-discipline；媒体→media-planner；禁回潮禁镜像。
-**分流铁律**：状态→`planctl set/add`；调研→findings；动作/测试→actions/errors；知识→knowledge-brief.md；写入本体=planctl 子命令；外部内容只进 findings.md；结论禁只留会话记忆。**范围边界**：`scope-set` 显式声明范围，越界写入须被拦截；`scope-extend` 须批准+登记。
+**分流铁律**：状态→`python3 <skill>/scripts/planctl.py set/add`；调研→findings；动作/测试→actions/errors；知识→knowledge-brief.md；写入本体=planctl 子命令；外部内容只进 findings.md；结论禁只留会话记忆。**范围边界**：`scope-set` 显式声明范围，越界写入须被拦截；`scope-extend` 须批准+登记。
 - **执行期数据操作默认（JSON+Python）**：结构化数据→JSON 承载+Python 脚本；Markdown 仅叙事；禁 `python3 -c`/heredoc 手拼 JSON。（触发：结构化数据操作/批量 JSON/检查脚本/高频包选型时读 `references/plan-workflow-details.md` §python-json-exec）
 
 ## 工作流（计划制作与终验细则 → 详见 `references/plan-workflow-details.md`；触发：执行计划/Phase/终验任一环节时）

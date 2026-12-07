@@ -1,13 +1,13 @@
 <!-- template_type: bugfix -->
 <!-- template_meta: {"type": "bugfix", "name": "Bug 修复", "summary": "适用于 bug 修复与根因定位，目标为修复具体症状并使回归测试通过。", "scenarios": ["bug 修复", "根因定位", "程序报错/异常排查", "功能不工作", "系统崩溃修复"], "features": ["Code Review 配置", "Verification Contract", "执行范围限制", "Phases", "隔离决策"]} -->
-<!-- JSON 模板源(task-json-template-20261125)：skills/task-planner/templates/json/bugfix.template.json — 本 MD 为教学/临时视图；权威源=plan-state.json 的 template_doc/template_checks；勾选请用 planctl set --section template_checks ... -->
+<!-- JSON 模板源(task-json-template-20261125)：skills/task-planner/templates/json/bugfix.template.json — 本 MD 为教学/临时视图；权威源=plan-state.json 的 template_doc/template_checks；勾选请用 python3 <skill>/scripts/planctl.py set --section template_checks ... -->
 <!-- 适用场景: bug 修复/根因定位 -->
 <!-- 触发关键词: 修 bug/修复/报错/失败/异常/崩溃/不工作 -->
 <!-- 推荐 subagent: debugger + Skill("systematic-debugging") -->
 
 # Task Plan: [bug 修复任务名称]
 <!-- template-lineage: level=derived parent=../task_plan.md base=../task_plan.md spec_version=2 pruned="用户需求原文,根源覆盖表,不变量声明区,规范基线,进度产出基线,双轮质检与同步完整性声明,核心目标达成裁决,变更标注表,核心问题定义,调研需求与检索计划,证据面清单,NextStep,防倒退终检,收尾回读梳理记录,收尾对齐与清理,FMEA预演,Chain区块交接配置" pruned_reason="variant=领域裁剪全文，裁剪面以本清单显式登记（Rule 34.5 派生登记）" -->
-<!-- planctl 派生口径(task-planctl-exec-surface-20261122)：本骨架数据经 planctl add/set 写入 plan-state.json 后 render 派生 task_plan.md 视图；直接填写会在首次 render 被覆盖 -->
+<!-- planctl 派生口径(task-planctl-exec-surface-20261122)：本骨架数据经 python3 <skill>/scripts/planctl.py add/set 写入 plan-state.json 后 render 派生 task_plan.md 视图；直接填写会在首次 render 被覆盖 -->
 
 <!-- plan_tier: standard -->
 ## Skill Activations
@@ -116,7 +116,7 @@ Phase 1
 - [ ] 派 `Agent(subagent_type: debugger)` 协助深挖
 - [ ] 根因含证据链:日志/堆栈/最小复现/调用链
 - [ ] 写 findings.md「根因」节
-- [ ] 根因线索包已落盘（≤15行：现象/直接原因/根因假设/出错来源=哪个技能·规则·脚本·agent·门/本该拦住而未拦/同族波及面/证据锚）；用 `planctl add --section findings` 写 `[rootcause-followup:PASS] 线索包已落盘`（无风险用 `[rootcause-followup:N/A]` + 理由），render 后供 rootcause 门校验
+- [ ] 根因线索包已落盘（≤15行：现象/直接原因/根因假设/出错来源=哪个技能·规则·脚本·agent·门/本该拦住而未拦/同族波及面/证据锚）；用 `python3 <skill>/scripts/planctl.py add --section findings` 写 `[rootcause-followup:PASS] 线索包已落盘`（无风险用 `[rootcause-followup:N/A]` + 理由），render 后供 rootcause 门校验
 - [ ] 根因后续任务已登记（阶段二 task-id + followup-of:/rootcause-followup: 双向 tag + 合并回 master 后新 worktree 启动；无制度性根因写 N/A+证据）
 - **Status:** pending
 - **Executor:** debugger（sonnet-1）
@@ -239,7 +239,7 @@ Phase 1
 
 ## 🧩 输出示例与格式契约（Rule 113）
 > **展示义务（Rule 113.10 · 项目级强制）**：先向用户展示至少一个完整产出示例实物（真实路径/可读代码块 + 同结构占位模板 + 审查命令与预期输出），再写条款；权威形态=`examples/json-template-upgrade/review.md`；禁仅标题 token。
-> 必填：本类型计划中凡声明输出格式/结构的交付物，均须在 `plan-state.json.output_examples` 登记至少 1 条完整示例 + 1 个同结构可复用模板（经 `planctl add --section output_examples` 写入），由 `planctl render` 派生到 task_plan.md 同名区块。禁止只写「输出为 JSON」等无样例声明；禁「略/同上/TBD」。
+> 必填：本类型计划中凡声明输出格式/结构的交付物，均须在 `plan-state.json.output_examples` 登记至少 1 条完整示例 + 1 个同结构可复用模板（经 `python3 <skill>/scripts/planctl.py add --section output_examples` 写入），由 `python3 <skill>/scripts/planctl.py render` 派生到 task_plan.md 同名区块。禁止只写「输出为 JSON」等无样例声明；禁「略/同上/TBD」。
 
 | 交付物 | 格式 | 完整示例（fenced，见下方） | 可复用模板（占位符版，见下方） | 对应 VC |
 |---|---|---|---|---|

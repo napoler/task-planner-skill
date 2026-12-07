@@ -184,7 +184,7 @@
       "items": {
         "$ref": "#/definitions/template_check_item"
       },
-      "description": "2026-11-25 P1：勾选唯一权威源，由 init 从 template_doc 的 checklist blocks 扁平化；planctl set/get --section template_checks 编辑"
+      "description": "2026-11-25 P1：勾选唯一权威源，由 init 从 template_doc 的 checklist blocks 扁平化；python3 <skill>/scripts/planctl.py set/get --section template_checks 编辑"
     },
     "template_body": {
       "type": "string",
@@ -339,7 +339,7 @@
       "items": {
         "$ref": "#/definitions/output_example_item"
       },
-      "description": "[Rule 113 输出示例契约] 每条格式声明须配完整示例+可复用模板；planctl add --section output_examples 写入，planctl render 派生到 task_plan.md「🧩 输出示例与格式契约」区块。"
+      "description": "[Rule 113 输出示例契约] 每条格式声明须配完整示例+可复用模板；python3 <skill>/scripts/planctl.py add --section output_examples 写入，python3 <skill>/scripts/planctl.py render 派生到 task_plan.md「🧩 输出示例与格式契约」区块。"
     },
     "acceptance": {
       "type": "object",

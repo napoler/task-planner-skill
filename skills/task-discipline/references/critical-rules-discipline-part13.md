@@ -76,7 +76,7 @@
 ### Rule 19 3-File 落盘强制（P0）— Context Window 是 RAM,Filesystem 是 Disk
 三文件(task_plan.md / findings.md / progress.md)是 planning-with-files 原版核心理念的落地:**重要内容必须落盘,禁止只留会话记忆**(context reset 后会话记忆全丢)。执行循环内嵌写入点见 SKILL.md §Phase 执行循环第 3 步 + §产出落盘映射。
 
-19.1 **子代理结论必落盘**:每次子代理(Explore/research/debugger/codebase-analyzer 等)或调研类 Skill 返回后,**紧邻一次 planctl add --section research 写入结论摘要 + 证据路径后 render**（findings.md 为派生视图，禁手工 Edit；task-planctl-exec-surface-20261122）;禁止让结论只留在主上下文(子代理省了读取,产出堆回会话记忆 = Context Stuffing 回潮)。**流程绑定(22.5 联动)**:该次回填完成前不得勾选 Handoff 登记表 verify_done——verify_done = Read 实际产出 ✓ + findings.md 回填 ✓ 双条件,回填段落锚点记入登记表「findings 落点」列(子代理已按 22.4a 自写 findings 小节时,本条对该子代理改为复核其小节,见 22.5)
+19.1 **子代理结论必落盘**:每次子代理(Explore/research/debugger/codebase-analyzer 等)或调研类 Skill 返回后,**紧邻一次 python3 <skill>/scripts/planctl.py add --section research 写入结论摘要 + 证据路径后 render**（findings.md 为派生视图，禁手工 Edit；task-planctl-exec-surface-20261122）;禁止让结论只留在主上下文(子代理省了读取,产出堆回会话记忆 = Context Stuffing 回潮)。**流程绑定(22.5 联动)**:该次回填完成前不得勾选 Handoff 登记表 verify_done——verify_done = Read 实际产出 ✓ + findings.md 回填 ✓ 双条件,回填段落锚点记入登记表「findings 落点」列(子代理已按 22.4a 自写 findings 小节时,本条对该子代理改为复核其小节,见 22.5)
 19.2 **3-File 回填门控（执行中硬门控）**:Phase 标记 complete 前必须满足双条件——① progress.md 对应 Phase 段已回填(Actions taken / Files created-modified / Test Results);② findings.md 在本 Phase 期间有实质增量。翻转前运行 `bash scripts/check-3file-gate.sh <plan-dir>` 硬校验。**信号优先级(移植自上游 planning-with-files 完成门 G5)**:① 主信号 = ledger 工作账本语义证据(`ledger-*.jsonl` 含 Started 锚点之后的行,见 19.8)——上游明确否定 mtime("moves on any file touch and is thus unreliable");② fallback = mtime 判定(无 ledger 的存量计划:findings/progress 更新时间必须晚于该 Phase 的 Started 锚点,记录于 progress.md Phase 段;锚点缺失退化用 findings_stale_minutes/progress_stale_minutes 阈值)。任一信号不满足 → exit 1 → 禁止标记 complete,先回填再重跑。只填 progress 不写 findings(或反之)= 门控不通过;**纯实施 Phase 一行声明豁免（[task-v094 T-B7]）**:无调研/无子代理回填义务的纯实施 Phase,findings.md 写一行 `[implementation-only] 本 Phase 纯实施,无调研增量（细节见 progress 对应段）` 即计实质增量——声明行本身须本 Phase 期间写入(走 mtime/ledger 信号天然校验),有调研产出的 Phase 不适用;绕过门控翻转 complete = 19.2 违规,按 Rule 26.3 处置
 19.3 **恢复会话先读三文件**:session-catchup / 5Q Reboot 恢复顺序 = task_plan.md(在哪/去哪/目标)→ progress.md(做过什么/错误)→ findings.md(已知什么/决策/资源);三文件缺失任一 = 计划未正确初始化
 19.4 **错误即时双写**:错误发生 → progress.md Error Log **立即**一条(不等 Phase 结束);同条摘要进 task_plan.md Errors 表(Rule 6 细化)
@@ -242,13 +242,13 @@ ZCode/Claude 的 UserPromptSubmit hook 在**每轮开始**注入"结构感知计
 
 118.1 **数据契约**：`plan-state.json` 顶层对象 `scope_boundary={enabled:bool, include:string[], exclude:string[], declared_by:string, updated_at:ISO8601Z}`。`include/exclude` 元素为非空字符串（绝对路径或相对项目根 glob/路径）；`updated_at` 由 planctl 写入自动刷新。缺省（字段不存在）=存量兼容态，不作为违规。
 
-118.2 **唯一写入口（P0）**：`planctl scope-set --include ... --exclude ... --declared-by ... [--enabled true|false]` 整对象覆写；`planctl scope-extend --path <P> --reason <R>` 仅追加 include。`--reason` 为空必须 exit 1。扩张是授权动作：执行 `scope-extend` 前须获用户批准，并在 Decisions/进度记录登记批准理由；CLI 输出提示但不替代用户授权。
+118.2 **唯一写入口（P0）**：`python3 <skill>/scripts/planctl.py scope-set --include ... --exclude ... --declared-by ... [--enabled true|false]` 整对象覆写；`python3 <skill>/scripts/planctl.py scope-extend --path <P> --reason <R>` 仅追加 include。`--reason` 为空必须 exit 1。扩张是授权动作：执行 `scope-extend` 前须获用户批准，并在 Decisions/进度记录登记批准理由；CLI 输出提示但不替代用户授权。
 
 118.3 **声明时点**：plan-writer/主进程创建或锁定计划时，应通过 `scope-set` 声明初始边界（至少 include 覆盖计划预期写入面）。未声明不阻断存量计划，但新计划应默认声明以获得机器保护。
 
 118.4 **check-scope.sh 比对语义**：在既有计划门放行后、worktree 门前追加 `[scope-boundary]` 比对。匹配语义：`**` 结尾或目录路径=前缀匹配，其余=精确或目录前缀或 glob 匹配；`exclude` 优先判为越界。豁免面不变：`plans/` 目录、计划文件名豁免、轻量/机械产物区/gitignore 区仍按既有逻辑先行。无 `scope_boundary` 字段输出 `[scope-boundary] WARN 未声明范围边界，按存量计划放行` 并 exit 0。
 
-118.5 **渲染与可见性**：`planctl render` 在存在 `scope_boundary` 时输出 `## ⚠️ 执行范围限制` 段（表格含 enabled/include/exclude/declared_by/updated_at），并在 task_plan.md 头部输出 `scope_boundary:` 行。无字段不渲染该段，避免存量计划噪音。
+118.5 **渲染与可见性**：`python3 <skill>/scripts/planctl.py render` 在存在 `scope_boundary` 时输出 `## ⚠️ 执行范围限制` 段（表格含 enabled/include/exclude/declared_by/updated_at），并在 task_plan.md 头部输出 `scope_boundary:` 行。无字段不渲染该段，避免存量计划噪音。
 
 118.6 **机器门与 selftest**：`check-scope.sh` 命中越界输出 `[scope-boundary] BLOCKED ...` + exit 1；`selftest-scope-boundary.sh` 覆盖 TC-01~TC-07（正例/负控制/mutation/存量兼容/无 reason 拒绝/可移植性）。`selftest-registry.tsv` 登记触发条件与依赖锚。
 
@@ -312,7 +312,7 @@ ZCode/Claude 的 UserPromptSubmit hook 在**每轮开始**注入"结构感知计
 
 **建制（为什么有这条）**：用户 2026-12-04 指出方向已全面转向 Python+JSON，但旧方案文档残留仍被执行期选用，且此前要求的对齐未生效；同时要求每次任务结束清理非可用内容、确保产出纯粹。Rule 124 只收敛冗余、Rule 100.6 只管 trash，缺「声明旧方案关键词→机器扫描→处置登记→收尾复验」的闭环。本条把执行期当轮处置与收尾期兜底复验制度化，判废只 mv trash/、不物理删受管文件、不动 git。
 
-- **127.1 执行期触发（P0）**：方案切换决策落盘当轮 `planctl add changes` 登记 `type=switch`（`object`=旧方案关键词、`basis`=新方案指针、`quote`=切换原话/理由、`action`=处置登记），当轮跑门①并处置；What=决策落盘与残留扫描同轮；Why=隔轮才扫会让旧口径继续被选用。
+- **127.1 执行期触发（P0）**：方案切换决策落盘当轮 `python3 <skill>/scripts/planctl.py add changes` 登记 `type=switch`（`object`=旧方案关键词、`basis`=新方案指针、`quote`=切换原话/理由、`action`=处置登记），当轮跑门①并处置；What=决策落盘与残留扫描同轮；Why=隔轮才扫会让旧口径继续被选用。
 - **127.2 收尾期门链（P0）**：`check-complete.sh` 的 `cc-main-gates.sh` 在 TEMP-HYGIENE GATE 后接 SYNC-CLEANUP GATE（`check-sync-cleanup.sh --plan-dir`）；标准档 enforce，mini/L0-lite 轻量档 warn（DEC-4 豁免收窄：照跑不阻断）；`SYNC_CLEANUP_ENFORCE=off` 显式跳过，脚本缺失 fail-open 留痕。What=终验必经+档位收窄；Why=兜底防止执行期漏登记，轻量档不再整板块豁免。
 - **127.3 判定面（P0）**：门①扫描 Agent 可读面=`skills/*/SKILL.md`、`skills/*/references/**`、`skills/*/templates/**`、根 `README*`/`AGENTS.md`/`CONTRIBUTING*`/`CLAUDE.md`、`docs/**`；豁免 `trash/`/`tmp/`/`plans/`/`examples/`/`.git/`/`node_modules/`。`action` 含 `resolved:`/`keep:` 即已处置——命中只列「已处置登记命中」不 FAIL；未登记命中即 FAIL 并给 `[next]`。What=面收窄+处置登记即放行；Why=避误报并保证「为何保留」可复核。
 - **127.4 垃圾盘点（P0）**：门② `sweep-garbage.sh --plan-dir <目录> [--execute]` 默认 dry-run，产出 `<plan-dir>/sweep-report.json`；类目=tmp 超龄（env `SWEEP_MAX_AGE_DAYS` 默认 7）、受管临时后缀（复用 check-temp-hygiene 污染面）、会话状态残留（非活跃 sid 或超龄）、worktree 遗留（仅提示）、trash 审计（只报告）。What=五类盘点+结构化报告；Why=清单先可审查再处置，阈值由项目侧/env 声明。
