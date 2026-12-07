@@ -18,6 +18,14 @@
 #     CW-11 [CR-r1 M-2] add id="S3\n"（尾部换行）→ rc=1（fullmatch 拒尾部换行蒙混）
 #     CW-12 [CR-r1 m-4] set executor="-" → rc=1（set 通道与 add 同口径拒收）
 #     CW-13 [CR-r1 m-4] add findings（无 entry_check 分节）→ rc=0 且 stderr 无「入口校验」（零变化）
+#   组4b [2026-12-07 F4] update 整对象替换入口校验（原 update 无 check_entry 绕过面）
+#     CW-14 update executor="-" → rc!=0 且报错含契约 id + good 示例（与 set 同口径）
+#     CW-15 update 拒收未落盘（plan-state.json 无坏值）
+#     CW-16 update 合法 executor → rc=0（正向对照）
+#   组4c [2026-12-07 m-3] 两条 advisory 契约 retype data+entry_check 入口面生效
+#     CW-17 files 逗号分隔 → rc=0 且 WARN 含 s-unit-input-files
+#     CW-18 actions 含换行 → rc=0 且 WARN 含 s-unit-steps-count
+#     CW-19 合法 files/actions → rc=0 且无 WARN（正向对照）
 #
 # 依赖就绪性（实现期实测）：S1/S2/S3 均已在本 worktree 交付，三断言组无 SKIP 分支；
 # 任一依赖回归缺失时对应断言 FAIL（不 mock、不 SKIP 假绿）。
@@ -171,6 +179,58 @@ python3 "$PLANCTL" add --plan-dir "$PLAN_DIR" --section findings \
     >"$TMPDIR_ST/fd.out" 2>"$fd_err" || fd_rc=$?
 check "test $fd_rc -eq 0 && ! grep -qF '入口校验' \"$fd_err\"" \
     "组4: add findings（无契约分节）rc=0 且 stderr 无入口校验(rc=${fd_rc})"
+
+# ---------------------------------------------------------------------------
+# 组4b: [2026-12-07 F4] update 整对象替换同口径入口校验（原 update 无 check_entry，坏值
+#   经整对象替换绕过 add/set 入口——F4 [entry-check-bypass:disclosed] 的防回归断言）
+# ---------------------------------------------------------------------------
+# CW-14 update executor="-"（纯 -）被拒：RC!=0 且报错含契约 id + good 示例（与 CW-12 set 同口径）
+u_dash_err="$TMPDIR_ST/u-dash.err"
+u_dash_rc=0
+python3 "$PLANCTL" update --plan-dir "$PLAN_DIR" --section s_units --id S1 \
+    --json '{"id":"S1","executor":"-"}' >"$TMPDIR_ST/u-dash.out" 2>"$u_dash_err" || u_dash_rc=$?
+check "test $u_dash_rc -ne 0 && grep -qF '入口校验拒绝写入' \"$u_dash_err\" && grep -qF 's-unit-executor-column' \"$u_dash_err\" && grep -qF 'code-assistant(haiku-1)' \"$u_dash_err\"" \
+    "组4b: update executor='-' 被拒 rc!=0 且报错含契约 id+good 示例(rc=${u_dash_rc})"
+
+# CW-15 拒收未落盘：坏值经整对象替换在 doc 赋值前被拦（原行为会写入 plan-state.json）
+check "! grep -qF '\"executor\": \"-\"' \"$PLAN_DIR/plan-state.json\"" \
+    "组4b: update 拒收未落盘（plan-state.json 无坏值 executor）"
+
+# CW-16 合法 update rc=0 正向对照（防入口校验误伤最小合法条目）
+u_ok_rc=0
+python3 "$PLANCTL" update --plan-dir "$PLAN_DIR" --section s_units --id S1 \
+    --json '{"id":"S1","executor":"code-assistant(haiku-1)"}' >"$TMPDIR_ST/u-ok.out" 2>"$TMPDIR_ST/u-ok.err" || u_ok_rc=$?
+check "test $u_ok_rc -eq 0" \
+    "组4b: update 合法 executor rc=0 正向对照(rc=${u_ok_rc})"
+
+# ---------------------------------------------------------------------------
+# 组4c: [2026-12-07 m-3] 两条 advisory 契约 retype data+entry_check 后入口面生效
+#   advisory 语义=命中不匹配只 WARN 不阻断（planctl_entry_check.py:240-243），
+#   验证点是「WARN 确实出现且带契约 id」，不是硬拒（tier 保持 advisory 是方案 A 的裁决）。
+# ---------------------------------------------------------------------------
+# CW-17 s_units.files 逗号分隔 → rc=0 且 stderr WARN 含 s-unit-input-files
+f_bad_err="$TMPDIR_ST/f-bad.err"
+f_bad_rc=0
+python3 "$PLANCTL" add --plan-dir "$PLAN_DIR" --section s_units \
+    --json '{"id":"S2","files":"a.py, b.py"}' >"$TMPDIR_ST/f-bad.out" 2>"$f_bad_err" || f_bad_rc=$?
+check "test $f_bad_rc -eq 0 && grep -qF 'WARN' \"$f_bad_err\" && grep -qF 's-unit-input-files' \"$f_bad_err\"" \
+    "组4c: add files 逗号分隔触发 advisory WARN+契约id rc=${f_bad_rc}"
+
+# CW-18 s_units.actions 含换行 → rc=0 且 stderr WARN 含 s-unit-steps-count
+a_bad_err="$TMPDIR_ST/a-bad.err"
+a_bad_rc=0
+python3 "$PLANCTL" add --plan-dir "$PLAN_DIR" --section s_units \
+    --json '{"id":"S3","actions":"实施\n验证"}' >"$TMPDIR_ST/a-bad.out" 2>"$a_bad_err" || a_bad_rc=$?
+check "test $a_bad_rc -eq 0 && grep -qF 'WARN' \"$a_bad_err\" && grep -qF 's-unit-steps-count' \"$a_bad_err\"" \
+    "组4c: add actions 含换行触发 advisory WARN+契约id rc=${a_bad_rc}"
+
+# CW-19 合法 files/actions → rc=0 且无 WARN（正向对照，防 advisory 误报成硬拦）
+f_ok_err="$TMPDIR_ST/f-ok.err"
+f_ok_rc=0
+python3 "$PLANCTL" add --plan-dir "$PLAN_DIR" --section s_units \
+    --json '{"id":"S4","files":"a.py b.py","actions":"实施+验证"}' >"$TMPDIR_ST/f-ok.out" 2>"$f_ok_err" || f_ok_rc=$?
+check "test $f_ok_rc -eq 0 && ! grep -qF 'WARN' \"$f_ok_err\"" \
+    "组4c: add 合法 files/actions rc=0 且无 WARN(rc=${f_ok_rc})"
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$total" "$ok" "$bad"
 if [ "$bad" -gt 0 ]; then

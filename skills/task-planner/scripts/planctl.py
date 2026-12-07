@@ -990,6 +990,19 @@ def cmd_update(args: argparse.Namespace) -> int:
     if hit is None:
         raise PlanctlError(f"{args.section} 中未找到 id={args.id!r}")
     entry = normalize_entry(args.section, payload, ident=args.id)
+    # [2026-12-07 task-f4-m3-fix-20261207 S1/F4] What: update 与 add/set 同口径——整对象替换
+    #   写盘前对本次显式供值的 data 型契约字段跑入口校验，字段别名归一后参与判定。
+    # Why: 原行为 update（981-1006）只有 phases 闸、无 check_entry，坏值经整对象替换绕过
+    #   add/set 入口校验入库（披露 F4 [entry-check-bypass:disclosed]）；拒收发生在 doc 赋值前，
+    #   无半成品落盘。fields 只取 payload 键（含别名归一）与 add 同语义：默认补出的空串不参与，
+    #   保持最小条目整对象替换的向后兼容。字段无契约即 no-op。
+    _supplied = set(payload)
+    _supplied |= {right for wrong, right in FIELD_ALIASES.get(args.section, {}).items()
+                  if wrong in _supplied}
+    _reject = check_entry(args.section, entry, _supplied)
+    if _reject:
+        print(_reject, file=sys.stderr)
+        return 1
     # [critic I-1] 整条替换同样可把 phases.status 置 complete；与 set 同口径拦截。
     if args.section == "phases" and str(entry.get("status", "")) == "complete" \
             and str(hit[1].get("status", "")) != "complete":
