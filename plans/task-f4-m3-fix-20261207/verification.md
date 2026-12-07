@@ -2,12 +2,30 @@
 # Verification: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:50:04Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:56:35Z
 
 ## Goal (1 sentence)
 - F4 从披露转为销账：update 与 add/set 同口径入口校验
 - m-3 两条 advisory 契约语义归位为 data + entry_check，mini-tier 登记 D3 扩展
 - 全量终验与 worktree 合并清理，源码/部署位一致
+
+| 字段 | 值 |
+|---|---|
+| goal | F4 update 入口校验接线 + m-3 两条契约 retype data+entry_check（方案 A 保守） |
+| verdict | PASS |
+| evidence | Total: 19 PASS=19 FAIL=0（bash selftest-contract-writer-split.sh，合并后主仓实跑 rc=0）；spec-contract check 5/5 PASS；critic-review APPROVED |
+| unresolved | none |
+| excluded | 43B 余量不主动消耗；顶层 set 无独立证据不纳入；mini-tier 维持 render（D3-EXT） |
+| next | outcome COMPLETE 收口 |
+
+## 全量终验摘要（Goal Verdict）
+Total: 19 PASS=19 FAIL=0（bash selftest-contract-writer-split.sh，合并后主仓实跑 rc=0）；spec-contract check 5/5 PASS；critic-review APPROVED
+- goal: F4 update 入口校验接线 + m-3 两条契约 retype data+entry_check（方案 A 保守）
+- verdict: PASS
+- evidence: Total: 19 PASS=19 FAIL=0（bash selftest-contract-writer-split.sh，合并后主仓实跑 rc=0）；spec-contract check 5/5 PASS；critic-review APPROVED
+- unresolved: none
+- excluded: 43B 余量不主动消耗；顶层 set 无独立证据不纳入；mini-tier 维持 render（D3-EXT）
+- next: outcome COMPLETE 收口
 
 ---
 ## Verification Contract（VC 状态与判据）

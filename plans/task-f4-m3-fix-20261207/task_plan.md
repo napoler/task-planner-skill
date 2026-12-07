@@ -2,13 +2,13 @@
 # Task Plan: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:50:04Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:56:35Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-f4-m3-fix-20261207 --id P3
+> ▶ 现在做（未执行不得结束回合）：补齐终验 A1「分析/调研/提案委派登记或N/A」；命令：在 findings 写 [analysis-delegation:PASS|N/A] <产物/理由>
 
 
 ## 🎯 用户需求原文
@@ -80,7 +80,7 @@ schema_version: 1
 |---|---|---|---|---|---|---|
 | P1 | complete | S1, S2 | VC1, VC2 | F4 接线与 update 旁路负例 |  |  |
 | P2 | complete | S3, S4 | VC3, VC4 | m-3 两条契约 retype 与销账登记 |  |  |
-| P3 | in_progress | S5 | VC5, VC6 | 终验与合并收口 | 2026-12-06T21:01:15Z |  |
+| P3 | complete | S5 | VC5, VC6 | 终验与合并收口 | 2026-12-06T21:01:15Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -194,7 +194,7 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 | S4 | [P2] D3 扩展与 F4 销账登记（planctl add findings/decisions 登记 mini-tier 维持 render 理由与 F4 接线完成） | code-assistant(haiku-1) | plans/task-f4-m3-fix-20261207/findings.md | grep -n 'D3' plans/task-f4-m3-fix-20261207/findings.md | 10min | 1f/60l/10min | 无 | - [parallel-group:no] | pending |
 
 ### Phase 3: 终验与合并收口
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-06T21:01:15Z
 - **Executor:** code-assistant(haiku-1)
 - **R 锚定**：R3
@@ -241,11 +241,8 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 | SPEC-1 | AGENTS.md | AGENTS.md:2 | 机判=grep -F "writer" AGENTS.md → rc=0；反向面=直改部署位即 FAIL | 41da4f0c8c09 |  |  | S0,S1,S2,S3,S4,S5 | PASS |
 | SPEC-2 | CLAUDE.md | CLAUDE.md:2 | 机判=grep -F "planctl" CLAUDE.md → rc=0；反向面=手写派生视图即 FAIL | 97c282c9cf4b |  |  | S0,S1,S2,S3,S4,S5 | PASS |
 
-## Current Phase
-Phase 3
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-f4-m3-fix-20261207 --id P3
+▶ 现在做（未执行不得结束回合）：补齐终验 A1「分析/调研/提案委派登记或N/A」；命令：在 findings 写 [analysis-delegation:PASS|N/A] <产物/理由>
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
