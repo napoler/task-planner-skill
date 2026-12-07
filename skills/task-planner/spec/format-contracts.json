@@ -183,40 +183,42 @@
     {
       "id": "s-unit-input-files",
       "tier": "advisory",
-      "writer": "render",
-      "scope": "S-unit 数据行输入列（第 5 列）文件 token 数",
-      "id_format": "≤ step_max_files(默认 2) 个路径 token",
-      "requirement": "输入列后缀类路径 token（.sh/.md/.json/.ts/.js/.py 等）计数 ≤ step_max_files，超限提示不阻断",
-      "pattern": "grep -oE 后缀 token 计数",
+      "writer": "data",
+      "scope": "S-unit 数据行输入列（第 5 列）文件 token 形态",
+      "id_format": "空白分隔的路径 token 序列",
+      "requirement": "输入列须为空白分隔的路径 token 序列，逗号分隔提示不阻断；数量上限仍由 check-plan-dispatch.sh:295 提示级门负责",
+      "pattern": "^[^,\\s]+(?:\\s+[^,\\s]+)*$",
+      "entry_check": {"section": "s_units", "field": "files", "pattern": "^[^,\\s]+(?:\\s+[^,\\s]+)*$", "message": "s_units.files 须为空白分隔的路径 token 序列，例 a.py b.py（契约 s-unit-input-files）", "good": "a.py b.py"},
       "pattern_probe": "step_max_files",
       "good": "a.py b.py",
       "bad": [
-        "a.py b.py c.py d.py（超限提示）"
+        "a.py, b.py（逗号分隔非路径 token 序列）"
       ],
       "enforced_by": [
         "scripts/check-plan-dispatch.sh:295"
       ],
       "rule_anchor": "Rule 59.1/21.1b（提示级）",
-      "lesson": "advisory 提示不阻断"
+      "lesson": "advisory 提示不阻断；只校形态不校数量"
     },
     {
       "id": "s-unit-steps-count",
       "tier": "advisory",
-      "writer": "render",
-      "scope": "S-unit 数据行目标列步骤枚举数",
-      "id_format": "distinct 步骤序号 ≤ step_max_steps(默认 4)",
-      "requirement": "目标列 distinct 步骤枚举序号（StepN/步骤N/第N步/①-⑮）≤ step_max_steps，超限提示不阻断",
-      "pattern": "count_step_markers 去重计数",
+      "writer": "data",
+      "scope": "S-unit 数据行目标列步骤描述形态",
+      "id_format": "单行步骤描述文本",
+      "requirement": "目标列须为单行步骤描述文本，含换行提示不阻断；步骤枚举数上限仍由 check-plan-dispatch.sh:341 提示级门负责",
+      "pattern": "^[^\\r\\n]+$",
+      "entry_check": {"section": "s_units", "field": "actions", "pattern": "^[^\\r\\n]+$", "message": "s_units.actions 须为单行步骤描述，例 实施+验证（契约 s-unit-steps-count）", "good": "实施+验证"},
       "pattern_probe": "step_max_steps",
       "good": "实施+验证（2 步）",
       "bad": [
-        "①②③④⑤⑥（≥5 步枚举）"
+        "多行文本（含换行符，提示不阻断）"
       ],
       "enforced_by": [
         "scripts/check-plan-dispatch.sh:341"
       ],
       "rule_anchor": "Rule 21.1b 步级粒度（提示级）",
-      "lesson": "advisory 提示不阻断"
+      "lesson": "advisory 提示不阻断；只校形态不校数量"
     },
     {
       "id": "mini-tier-conditions",
