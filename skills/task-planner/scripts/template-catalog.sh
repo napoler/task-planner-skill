@@ -340,7 +340,14 @@ def render_md_from_json(src, meta, new_type, action, prune):
             if k and k not in pruned_keys:
                 pruned.append(seg)
                 pruned_keys.add(k)
-    sv = lineage.get("spec_version", 1)
+    # [2026-12-08 task-kit-align-spec2 fix-wave] 原 `lineage.get("spec_version", 1)` 在 JSON 源缺 lineage.spec_version 时
+    #   静默写死 1，与 kit 当前规范（=2）漂移，派生 MD 头会渲染出过时 spec_version。修法=缺省回退到
+    #   current_kit_spec_version()（解析 kit SKILL.md，失败/缺失时带 WARN 回落，非静默）。
+    #   Why 不用 shell 环境变量：本函数与 current_kit_spec_version 同在单一 Python 程序内（heredoc），
+    #   直接调用即可，无需跨进程导出，避免多一层失效点。
+    sv = lineage.get("spec_version")
+    if not isinstance(sv, int) or sv < 1:
+        sv = current_kit_spec_version()
     reason = ("variant=JSON 模板派生裁剪，裁剪面=" + (",".join(pruned) or "none")
               if action == "derive" else "variant=JSON 模板克隆派生，父模板见 parent 字段")
     mobj = {"type": new_type, "name": new_type, "summary": meta["summary"],
