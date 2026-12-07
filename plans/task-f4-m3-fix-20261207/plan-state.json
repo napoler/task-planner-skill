@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T20:33:54Z",
-  "updated_at": "2026-12-07T01:16:06Z",
+  "updated_at": "2026-12-07T01:17:39Z",
   "requirements": [
     {
       "id": "R1",
@@ -1195,6 +1195,12 @@
       "phase": "P3",
       "text": "[align-final] 交付前对齐核查：源码改动 3 文件与目标卡逐项一致；合并后 spec check 5/5 + selftest 19/19 + critic APPROVED；部署位区块 1957B 一致；销账 F-F4-CLOSED/F-M3-CLOSED 锚在位",
       "at": "2026-12-07T08:55:00Z"
+    },
+    {
+      "id": "ACT-CR-APPROVED",
+      "phase": "P3",
+      "text": "CR APPROVED：独立 critic 审查 F4 接线+m-3 retype，VERDICT=APPROVED（0C/0I/1W），证据锚=subagent-state/critic-review.md（sha256 5938a019744f3fa5...）；selftest 19/19 PASS、spec check 5/5 PASS",
+      "at": "2026-12-07T09:10:00Z"
     }
   ],
   "isolation": {

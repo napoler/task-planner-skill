@@ -2,7 +2,7 @@
 # Progress: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T01:16:06Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T01:17:39Z
 
 ## Phase 状态
 | id | status | tags |
@@ -62,6 +62,7 @@
   - 开工前回顾：本Phase服务用户原话「开始修复以上发现的问题」（专档#1）与裁决#2/#3，完成终验与合并收口
   - [recall-final] 终验前全量回读用户原话专档 #1-#3：F4+m-3 全修/方案 A 保守/43B 不动/顶层 set 不纳入，与 task_plan R1-R4 双锚核对一致
   - [align-final] 交付前对齐核查：源码改动 3 文件与目标卡逐项一致；合并后 spec check 5/5 + selftest 19/19 + critic APPROVED；部署位区块 1957B 一致；销账 F-F4-CLOSED/F-M3-CLOSED 锚在位
+  - CR APPROVED：独立 critic 审查 F4 接线+m-3 retype，VERDICT=APPROVED（0C/0I/1W），证据锚=subagent-state/critic-review.md（sha256 5938a019744f3fa5...）；selftest 19/19 PASS、spec check 5/5 PASS
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
