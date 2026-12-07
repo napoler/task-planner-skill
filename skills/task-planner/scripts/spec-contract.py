@@ -82,7 +82,7 @@ def esc(s):
 
 WRITER_SECTIONS = (
     # (writer, 区块内分区标题前缀) —— 顺序即区块内呈现顺序
-    ("data", "- **供值速查（data 型，值级；planctl add/set 入口 entry_check 校验）**："),
+    ("data", "- **供值速查（data 型值级；同入口 entry_check 校验）**："),
     ("agent-text", "- **agent-text 契约（真手写，正反例保留）**："),
     ("render", "- **render 型契约**"),
 )
@@ -157,7 +157,7 @@ def render_block(data, tier="hard", digest=False):
         groups = {w: [c for c in sel if c["writer"] == w] for w, _ in WRITER_SECTIONS}
         lines = [
             "### 加载期格式契约（P0 — 与机器门同源；格式=CLI 产出，模型零手写）",
-            "- **禁令**：四文件格式全由 planctl render 产出，**禁手写** md；值违规在 planctl add/set 入口即拒收"
+            "- **禁令**：四文件格式全由 python3 scripts/planctl.py render 产出，**禁手写** md；值违规在同入口 add/set 即拒收"
             "（报错内嵌正例），按示例修值重发，禁手改派生视图。",
         ]
         for writer, header in WRITER_SECTIONS:
@@ -167,7 +167,7 @@ def render_block(data, tier="hard", digest=False):
             if writer == "render":
                 lines.append(
                     header + "（" + "、".join(c["id"] for c in items) + "）：格式由 render/门保证，不陈列行级正反例；"
-                    "完整契约见 `${TASK_PLANNER_ROOT}/references/format-contracts-full.md`。"
+                    "完整契约见 `references/format-contracts-full.md`。"
                 )
             else:
                 lines.append(header)

@@ -2,7 +2,7 @@
 # Verification: task-planctl-doc-unify-20261207
 
 - task_id: `task-planctl-doc-unify-20261207`
-- 时间: created_at=2026-12-07T15:50:15Z / updated_at=2026-12-07T15:50:32Z
+- 时间: created_at=2026-12-07T15:50:15Z / updated_at=2026-12-07T16:44:14Z
 
 ## Goal (1 sentence)
 - 文档中的命令形态裸 planctl 全部改为 python3 <skill>/scripts/planctl.py

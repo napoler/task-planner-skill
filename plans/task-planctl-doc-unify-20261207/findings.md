@@ -2,7 +2,7 @@
 # Findings: task-planctl-doc-unify-20261207
 
 - task_id: `task-planctl-doc-unify-20261207`
-- 时间: created_at=2026-12-07T15:50:15Z / updated_at=2026-12-07T15:50:32Z
+- 时间: created_at=2026-12-07T15:50:15Z / updated_at=2026-12-07T16:44:14Z
 
 ## Requirements
 - 用户原话：当前skill混乱无比 planctl和planctl.py混乱使用 存在重大使用混乱风险；用户裁决=统一文档为 planctl.py
@@ -17,7 +17,7 @@
 | （本任务暂无知识对齐记录） |  |  |  |
 
 ## Research Findings
-- （本任务暂无调研发现）
+- 唯一可执行=scripts/planctl.py；.md/.json 命令形态裸 planctl 199+61 处；概念叙述保留 — local:skills/ grep
 
 ## Technical Decisions
 | Decision | Rationale |

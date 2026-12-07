@@ -2,7 +2,7 @@
 # Progress: task-planctl-doc-unify-20261207
 
 - task_id: `task-planctl-doc-unify-20261207`
-- 时间: created_at=2026-12-07T15:50:15Z / updated_at=2026-12-07T15:50:32Z
+- 时间: created_at=2026-12-07T15:50:15Z / updated_at=2026-12-07T16:44:14Z
 
 ## Phase 状态
 | id | status | tags |
