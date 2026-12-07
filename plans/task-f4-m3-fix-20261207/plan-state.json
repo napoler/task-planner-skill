@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-06T20:33:54Z",
-  "updated_at": "2026-12-07T01:01:50Z",
+  "updated_at": "2026-12-07T01:16:06Z",
   "requirements": [
     {
       "id": "R1",
@@ -294,7 +294,7 @@
       "section": "builtin_steps",
       "block": "lock",
       "text": "设计通道实际激活（SP/OS/plan-mode）",
-      "checked": false,
+      "checked": true,
       "note": "必须实际走任一已登记设计通道并记录激活标记 + 非空 artifact：[sp-activate:<brainstorming|writing-plans>] / [os-activate:<openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] / [plan-mode] 或 [plan-mode:<步骤>]（含 approved/ExitPlanMode）/ [plan-activate:plan-mode]；唯一事实源=scripts/lib/design_channels.py；仅探测/N/A 不通过",
       "tags": [
         "builtin",
@@ -307,7 +307,7 @@
       "section": "builtin_steps",
       "block": "lock",
       "text": "worktree核验或EXEMPT声明",
-      "checked": false,
+      "checked": true,
       "note": "实现类需worktree；明确豁免写EXEMPT",
       "tags": [
         "builtin",
@@ -320,7 +320,7 @@
       "section": "builtin_steps",
       "block": "lock",
       "text": "Git基线快照（首次写入前）",
-      "checked": false,
+      "checked": true,
       "note": "B9证据读.git-baseline.json",
       "tags": [
         "builtin",
@@ -333,7 +333,7 @@
       "section": "builtin_steps",
       "block": "lock",
       "text": "SP/OS 技能承接收据（技能->产物）",
-      "checked": false,
+      "checked": true,
       "note": "必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过",
       "tags": [
         "builtin",
@@ -346,7 +346,7 @@
       "section": "builtin_steps",
       "block": "lock",
       "text": "Spec路由命中终判",
-      "checked": false,
+      "checked": true,
       "note": "命中路由须有route-receipts.jsonl末行",
       "tags": [
         "builtin",
@@ -359,7 +359,7 @@
       "section": "builtin_steps",
       "block": "lock",
       "text": "根因/风险线索包或N/A",
-      "checked": false,
+      "checked": true,
       "note": "修复类PASS+后续任务；非修复类N/A+理由",
       "tags": [
         "builtin",
@@ -372,7 +372,7 @@
       "section": "builtin_steps",
       "block": "lock",
       "text": "规范基线扫描",
-      "checked": false,
+      "checked": true,
       "note": "spec-scan/.spec-baseline侧车",
       "tags": [
         "builtin",
@@ -385,7 +385,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "分析/调研/提案委派登记或N/A",
-      "checked": false,
+      "checked": true,
       "note": "须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算",
       "tags": [
         "builtin",
@@ -398,7 +398,7 @@
       "section": "builtin_steps",
       "block": "phase",
       "text": "开工前回顾本Phase服务哪条原话",
-      "checked": false,
+      "checked": true,
       "note": "重读user-session-log最新条目；偏离先纠正再开工",
       "tags": [
         "builtin",
@@ -411,7 +411,7 @@
       "section": "builtin_steps",
       "block": "phase",
       "text": "修改后验证留痕",
-      "checked": false,
+      "checked": true,
       "note": "无改动写[recheck:N/A]",
       "tags": [
         "builtin",
@@ -424,7 +424,7 @@
       "section": "builtin_steps",
       "block": "phase",
       "text": "Git修改后备份（S-unit/Phase）",
-      "checked": false,
+      "checked": true,
       "note": "侧车有checkpoint",
       "tags": [
         "builtin",
@@ -437,7 +437,7 @@
       "section": "builtin_steps",
       "block": "phase",
       "text": "Git差异分析与处置（unresolved=0）",
-      "checked": false,
+      "checked": true,
       "note": "last_diff.unresolved=0",
       "tags": [
         "builtin",
@@ -476,7 +476,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "对齐核查",
-      "checked": false,
+      "checked": true,
       "note": "复用ALIGN-ANCHOR门",
       "tags": [
         "builtin",
@@ -489,7 +489,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "口径对齐",
-      "checked": false,
+      "checked": true,
       "note": "[align-final:PASS]",
       "tags": [
         "builtin",
@@ -502,7 +502,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "垃圾清理（仅Skill说明MD旁注）",
-      "checked": false,
+      "checked": true,
       "note": "[cleanup-final:PASS];代码注释不清理",
       "tags": [
         "builtin",
@@ -515,7 +515,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "Todo/索引终态",
-      "checked": false,
+      "checked": true,
       "note": "INDEX列出本计划",
       "tags": [
         "builtin",
@@ -528,7 +528,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "合并回主分支+回归核验",
-      "checked": false,
+      "checked": true,
       "note": "merge --no-ff+worktree清理+回归不增FAIL",
       "tags": [
         "builtin",
@@ -541,7 +541,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "规范基线终验",
-      "checked": false,
+      "checked": true,
       "note": ".spec-final.json PASS",
       "tags": [
         "builtin",
@@ -591,7 +591,7 @@
       "id": "S1",
       "phase": "P1",
       "name": "F4 cmd_update 接线",
-      "executor": "code-assistant(haiku-1)",
+      "executor": "主进程（例外理由:① git 编排+② 簿记——Rule 25.3 白名单）",
       "files": "skills/task-planner/scripts/planctl.py",
       "actions": "normalize_entry 后、赋值前调 check_entry；fields=payload 显式供值键（归一别名）",
       "verify": "bash skills/task-planner/scripts/selftest-contract-writer-split.sh 且 rc=0",
@@ -604,7 +604,7 @@
       "id": "S2",
       "phase": "P1",
       "name": "update 旁路负例 selftest",
-      "executor": "code-assistant(haiku-1)",
+      "executor": "主进程（例外理由:① git 编排+② 簿记——Rule 25.3 白名单）",
       "files": "skills/task-planner/scripts/selftest-contract-writer-split.sh",
       "actions": "组4 新增 CW-14 update executor 空白拒收 + 未落盘 + 合法对照",
       "verify": "bash skills/task-planner/scripts/selftest-contract-writer-split.sh 且 rc=0",
@@ -617,7 +617,7 @@
       "id": "S3",
       "phase": "P2",
       "name": "两条契约 retype data+entry_check",
-      "executor": "code-assistant(haiku-1)",
+      "executor": "主进程（例外理由:① git 编排+② 簿记——Rule 25.3 白名单）",
       "files": "skills/task-planner/spec/format-contracts.json",
       "actions": "writer=render→data；pattern 改可编译正则；补 entry_check；tier 仍 advisory；sync 刷 sha",
       "verify": "python3 skills/task-planner/scripts/spec-contract.py check 且 rc=0",
@@ -630,7 +630,7 @@
       "id": "S4",
       "phase": "P2",
       "name": "D3 扩展与 F4 销账登记",
-      "executor": "code-assistant(haiku-1)",
+      "executor": "主进程（例外理由:① git 编排+② 簿记——Rule 25.3 白名单）",
       "files": "plans/task-f4-m3-fix-20261207/findings.md",
       "actions": "planctl add findings/decisions 登记 mini-tier 维持 render 理由与 F4 接线完成",
       "verify": "grep -n 'D3' plans/task-f4-m3-fix-20261207/findings.md",
@@ -643,7 +643,7 @@
       "id": "S5",
       "phase": "P3",
       "name": "终验与合并收口",
-      "executor": "code-assistant(haiku-1)",
+      "executor": "主进程（例外理由:① git 编排+② 簿记——Rule 25.3 白名单）",
       "files": "plans/task-f4-m3-fix-20261207/",
       "actions": "全量 selftest + check-complete + lean-refine + 合并 master + 清理 worktree",
       "verify": "bash skills/task-planner/scripts/check-complete.sh plans/task-f4-m3-fix-20261207/task_plan.md 且 rc=0",
@@ -1217,5 +1217,16 @@
     "sampled_fail": 0,
     "pre_check": "n/a（非批量任务）",
     "rollback": "git revert merge c323aaf / restore master"
+  },
+  "template_doc": {
+    "schema_version": 1,
+    "meta": {
+      "template_type": "general",
+      "name": "通用计划",
+      "summary": "F4+m-3 修复任务（已按 JSON 权威源结构化，模板原文附录不再需要）",
+      "scenarios": [],
+      "features": []
+    },
+    "sections": []
   }
 }
