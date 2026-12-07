@@ -306,10 +306,13 @@ BEGIN {
       gf = (ln ~ /^## Goal/) ? 1 : 0
       wf = (ln ~ /^## Next Step/) ? 1 : 0
       cf = (ln ~ /^## Current Phase/) ? 1 : 0
+      af = (ln ~ /^## Skill Activations/) ? 1 : 0
     } else {
       if (gf && goal == "" && ln !~ /^$/) goal = ln
       if (wf && nxt == "" && ln !~ /^$/) nxt = ln
       if (cf && cur == "" && ln !~ /^$/) cur = ln
+      # [2026-12-07 task-hook-latency] 激活段随既有单遍扫描一并提取，零新增进程/文件打开。
+      if (af && ln ~ /^- / && ln !~ /^- \(none\):/) acts = acts (acts == "" ? "" : "\n") ln
     }
   }
   close(plan)
@@ -331,14 +334,15 @@ BEGIN {
     }
   }
   for (i = (nd > 3 ? nd - 2 : 1); i <= nd; i++) d = d (d == "" ? "" : "\n") dec[i]
-  printf "%s%s%s%s%s%s%s%s%s", goal, US, nxt, US, cur, US, ip, US, d
+  printf "%s%s%s%s%s%s%s%s%s%s%s", goal, US, nxt, US, cur, US, ip, US, d, US, acts
 }' 2>/dev/null)"
 _ups_us=$'\x1e'
 goal="${_ups_fields%%"$_ups_us"*}"; _ups_fields="${_ups_fields#*"$_ups_us"}"
 next_step="${_ups_fields%%"$_ups_us"*}"; _ups_fields="${_ups_fields#*"$_ups_us"}"
 current="${_ups_fields%%"$_ups_us"*}"; _ups_fields="${_ups_fields#*"$_ups_us"}"
 ip="${_ups_fields%%"$_ups_us"*}"; _ups_fields="${_ups_fields#*"$_ups_us"}"
-decisions="$_ups_fields"
+decisions="${_ups_fields%%"$_ups_us"*}"; _ups_fields="${_ups_fields#*"$_ups_us"}"
+act_lines="$_ups_fields"
 unset -v _ups_fields _ups_us
 prog_tail=""
 [ -f "$progress_file" ] && prog_tail="$(tail -5 "$progress_file" 2>/dev/null)"
@@ -351,30 +355,16 @@ tmpf="$(mktemp)"
   [ -n "$ip" ] && echo "$ip"
   [ -n "$decisions" ] && { echo "Decisions(末3):"; echo "$decisions"; }
   [ -n "$prog_tail" ] && { echo "progress 尾5:"; echo "$prog_tail"; }
-  # [2026-12-07 task-satellite-migration-20261207] What: 只注入已激活卫星的一句话职责与触发面。
+  # [2026-12-07 task-hook-latency] What: 只注入已激活卫星的一句话职责与触发面。
   # Why: 核心 SKILL.md 去规则编号后卫星按需激活；未激活卫星零注入，且不注入任何规则条款正文。
-  # 取舍: jq 缺失时整块跳过（对齐本文件既有 jq 静默降级先例，不新增 DEGRADED 噪声）；
+  # 取舍: 激活段从上面那次 awk 单遍扫描顺带提取（act_lines），不再额外读 plan-state.json、
+  #   不新增 jq/子进程——热路径开销与迁移前持平，避免 p95 越过 300ms 阈值。
   #   输出面=`- <skill_id>: <reason> | <phases> | <trigger>`，与模板 Skill Activations 节同构。
-  _act_state_raw=""
-  [ -f "$plan_dir/plan-state.json" ] && _act_state_raw="$(<"$plan_dir/plan-state.json")"
-  if command -v jq >/dev/null 2>&1 && [ -n "$_act_state_raw" ] \
-     && [[ "$_act_state_raw" == *'"activations"'* ]]; then
-    _act_lines="$(jq -r '
-      def txt($v): if $v == null then "" elif ($v | type) == "string" then $v else ($v | tostring) end;
-      def one($v): txt($v) | gsub("[\\r\\n\\t]"; " ");
-      if ((.activations // []) | type) != "array" then empty
-      else
-        .activations[]
-        | select((txt(.skill_id)) != "")
-        | "- \(one(.skill_id)): \(one(.reason)) | \(one(.phases)) | \(one(.trigger))"
-      end
-    ' "$plan_dir/plan-state.json" 2>/dev/null || true)"
-    if [ -n "$_act_lines" ]; then
-      printf '已激活卫星(按需):\n'
-      printf '%s\n' "$_act_lines"
-    fi
-    unset -v _act_lines
+  if [ -n "$act_lines" ]; then
+    printf '已激活卫星(按需):\n'
+    printf '%s\n' "$act_lines"
   fi
+  unset -v act_lines
   # [2026-11-26 task-spec-consumption-chain S13] plan-data 回放块追加「Spec 基线(前8)」区。
   # What: 从 plan-state.json spec_baseline 取 SPEC-* 前 8 条，单行 `SPEC-<nn> <verbatim前40> | <applies>`；
   #   无 SPEC 行给「规范基线=未登记（spec-scan --write 后处置）」；>8 条截断并加省略行；整块 ≤10 行。
