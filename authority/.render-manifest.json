@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T02:16:34+08:00",
+  "generated_at": "2026-12-08T02:33:22+08:00",
   "files": {
     "auth-explicit.md": {
       "sha256": "cfecf612c54ed4f8c8222d06d9adc4b45d64946c496d3d70fc36b7e478327b45",
@@ -14,15 +14,15 @@
       "bytes": 186
     },
     "auth-decision.md": {
-      "sha256": "7b63894dc1620e0cdfcdacb15ea5e6ce6cd7041b935a2f2d95aae9b445fa50bf",
-      "bytes": 1045
+      "sha256": "49e531ffde5b3d7770f79114e69369fb92423fea39756434ad131466e45f2668",
+      "bytes": 1262
     },
     "auth-positioning.md": {
       "sha256": "37980a8bc04cb534674a591a177db43698003c01b45e2d9bce9d5d823eb33876",
       "bytes": 1248
     },
     "INDEX.md": {
-      "sha256": "e5be2ff09e92443dfe09dd72f461f8181483f09291dda62858323582680659cf",
+      "sha256": "0afe6e64bd08021586f231a17f13f4f23320a0f16b8a123eddb39b3e80c2985c",
       "bytes": 818
     }
   }

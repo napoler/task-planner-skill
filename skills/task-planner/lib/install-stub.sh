@@ -65,6 +65,17 @@ METHOD_BLOCK='## 方法论引导（加载即生效，遇事先过再动手）
 - **TRIZ 矛盾分离**：两难（保内容 vs 达指标、加载链 vs 新文档）先找分离原理，禁取舍式删除。
 - 反演/预演失败、可证伪验证与判例 → `${TASK_PLANNER_ROOT}/references/methodology.md` §加载面引导'
 
+# [2026-12-08 task-sp-core-step-20261208] What: 四类薄壳模板统一注入「核心执行链：Superpowers/OpenSpec 入口」段（COLLAB_CORE_BLOCK），置于 METHOD 之后、ENGINE 之前。
+# Why: 用户 12-08 裁决「核心步骤文本化+架构移交」；此前 plan-collab-router 仅在源仓「卫星按需激活」表出现一次，部署薄壳三词命中=0，
+#   端点加载面不可见，无法确保 Superpowers/OpenSpec 接管。与 canonical SKILL.md 同段三面同改（源仓/生成器/部署位）。
+COLLAB_CORE_BLOCK='## 核心执行链：Superpowers/OpenSpec 入口（P0 — 每任务必走）
+<!-- 2026-12-08 task-sp-core-step：用户裁决「核心步骤文本化+架构移交」；Why=此前唯一路由行在「卫星按需激活」表，部署薄壳三词命中 0，端点加载面不可见；原话=两族作为推进引擎从未被有效激活，须深层修正。与 thin shell 生成器 COLLAB_CORE_BLOCK 三面同改。 -->
+1. [M] **技能入口先行**：收到任务的第一个动作 = `Skill(skill="using-superpowers")`；扫描技能面，命中即经 `Skill()` 实际调用，禁只在文本中提及。
+2. [M] **专业内容移交**：设计/头脑风暴/方案选型 → `Skill(skill="brainstorming")`，承接物=选项/设计文档；需求规格/变更/规格化管理 → 先 CLI 探针再 `Skill(skill="openspec-explore")` / `Skill(skill="openspec-propose")` 等，承接物=change 目录/spec 产物。task-planner 只做忠实记录者与调度者，禁把两族内容复制进本仓。
+3. [M] **协同评估**：计划期经 `Skill(skill="plan-collab-router")` 按复杂度与三族判定矩阵择一或叠加；嵌入与移交互斥，CLI 缺失标「不可接管」并登记。
+4. [M] **承接物登记**：上述调用产物经 `planctl add` 登记到 actions/findings（或链外专档 user-session-log.md），无承接物=未执行本步；禁手改 render 派生视图。
+> 本段为强制核心步骤，不是「卫星按需激活」路由行；未激活任何卫星也必须执行。细则：`../plan-collab-router/references/skill-collaboration.md`。'
+
 # [2026-12-02 task-lean-refine-activation-20261202] What: 四薄壳模板统一注入「交付前必要步骤（Rule 120 + Rule 124）」段（DELIVERY_BLOCK）。
 # Why: 端点加载的是薄壳 SKILL.md，原薄壳只含 TOP0/方法论/引擎段，不含交付前步骤——Rule 124 只存在于
 #   references 与源码 SKILL.md，端点不会主动执行（用户判例：规则写了但没激活）。薄壳=激活链第一环。
@@ -129,6 +140,7 @@ user-invocable: true
 ${SPEC_BLOCK}
 ${TOP0_BLOCK}
 ${METHOD_BLOCK}
+${COLLAB_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 
@@ -197,6 +209,7 @@ model: opus
 ${SPEC_BLOCK}
 ${TOP0_BLOCK}
 ${METHOD_BLOCK}
+${COLLAB_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 
@@ -262,6 +275,7 @@ model: opus
 ${SPEC_BLOCK}
 ${TOP0_BLOCK}
 ${METHOD_BLOCK}
+${COLLAB_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 

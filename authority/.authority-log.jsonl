@@ -4,3 +4,4 @@
 {"ts":"2026-12-02T02:52:07+08:00","action":"add","id":"AUTH-20261202-003","topic":"decision","source":"plans/task-authority-ledger-20261202/user-session-log.md","line":64,"confirm_user":true}
 {"ts":"2026-12-02T02:52:09+08:00","action":"add","id":"AUTH-20261202-004","topic":"explicit","source":"plans/task-authority-ledger-20261202/user-session-log.md","line":77,"confirm_user":true}
 {"ts":"2026-12-06T02:16:34+08:00","action":"add","id":"AUTH-20261206-001","topic":"forbidden","source":"plans/task-authority-inversion-gate-20261206/user-session-log.md","line":2,"confirm_user":true}
+{"ts":"2026-12-08T02:33:23+08:00","action":"add","id":"AUTH-20261208-001","topic":"decision","source":"plans/task-sp-core-step-20261208/user-session-log.md","line":7,"confirm_user":true}

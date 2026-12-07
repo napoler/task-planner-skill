@@ -10,7 +10,7 @@
 | explicit | auth-explicit.jsonl | 2 | 0 | 0 |
 | forbidden | auth-forbidden.jsonl | 1 | 0 | 0 |
 | scope | auth-scope.jsonl | 0 | 0 | 0 |
-| decision | auth-decision.jsonl | 1 | 0 | 0 |
+| decision | auth-decision.jsonl | 2 | 0 | 0 |
 | positioning | auth-positioning.jsonl | 1 | 0 | 0 |
 
-Last rendered: 2026-12-06T02:16:34+08:00 · files: 10 · bytes: 10610
+Last rendered: 2026-12-08T02:33:21+08:00 · files: 10 · bytes: 11342
