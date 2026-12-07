@@ -2,7 +2,7 @@
 # Task Plan: task-f4-m3-fix-20261207
 
 - task_id: `task-f4-m3-fix-20261207`
-- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T00:56:35Z
+- 时间: created_at=2026-12-06T20:33:54Z / updated_at=2026-12-07T01:01:50Z
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
@@ -272,6 +272,18 @@ check "test $u_rc -ne 0 && grep -qF '入口校验拒绝写入' "$TMPDIR_ST/u.err
 | mini-tier-conditions 维持 render 扩展说明：无 planctl 分节字段可挂，顶层 set 提前 return（planctl.py:842-874）且用户已排除该通道 | check_entry 单字段分节匹配无法覆盖 mini-tier；锚=skills/task-planner/scripts/planctl.py:842（顶层 set 提前 return）+ format-contracts.json:224（mini-tier 维持 render） |
 | [plan-mode:approved] artifact=方案A保守全修（用户 AskUserQuestion 两次批准：范围 F4+m-3 全修 → 方案 A） | brainstorming 实物+方案卡已获批准；锚=plans/task-f4-m3-fix-20261207/plan-state.json:400（output_examples 三条实物）+ plans/task-f4-m3-fix-20261207/user-session-log.md:54（#3 批准） |
 | [template-select] general 兜底：skill 内聚机制改造（契约分型/入口校验接线），非内容管线变体族，无适配的项目级 plan-template 场景 | skill 机制类任务 general 兜底判例链；锚=skills/task-planner/scripts/check-tier-consistency.sh:167（template-select 门）+ AGENTS.md:1 |
+
+## 📦 Batch Report
+| 字段 | 值 |
+|---|---|
+| total | 0 |
+| success | 0 |
+| failed | 0 |
+| failure_rate | n/a（非批量任务：5 个 S-unit 顺序实现、无 fan-out 批量生成） |
+| sampled_pass | 0 |
+| sampled_fail | 0 |
+| pre_check | n/a（非批量任务） |
+| rollback_point | git revert merge c323aaf / restore master |
 
 ## 📎 领域模板原文附录（仅供参考；权威判据以 JSON 结构化段+机器门为准）
 > # Task Plan: task-f4-m3-fix-20261207
