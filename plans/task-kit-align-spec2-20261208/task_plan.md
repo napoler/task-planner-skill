@@ -2,7 +2,7 @@
 # Task Plan: task-kit-align-spec2-20261208
 
 - task_id: `task-kit-align-spec2-20261208`
-- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T22:37:22Z
+- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T22:37:35Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard
@@ -99,7 +99,7 @@ schema_version: 1
 ## ✅ Verification Contract（VC 状态与判据）
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
-| VC1 | kit 对齐且 2 个 v1 模板补齐后全量门控绿 | bash skills/task-planner/scripts/run-selftests.sh --fresh |  |
+| VC1 | kit 对齐且 2 个 v1 模板补齐后全量门控绿 | bash skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2 && bash skills/plan-template-kit/scripts/selftest-template-principles.sh && bash skills/task-planner/scripts/selftest-template-retrofit.sh && bash skills/task-planner/scripts/selftest-template-json.sh && bash skills/task-planner/scripts/selftest-template-lifecycle.sh && bash skills/task-planner/scripts/selftest-template-sense.sh |  |
 | VC2 | 模板规范补齐且扫描全绿 | bash skills/plan-template-kit/scripts/scan-template-spec.sh --target-spec 2 |  |
 | VC3 | 部署对账通过 | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  |
 
