@@ -97,7 +97,7 @@ extract_spec_version() {
 }
 
 # [2026-11-25 P5] JSON 模板读取：meta.lineage.spec_version / pruned（字段边界由正则限定）。
-# [2026-12-08 B2] 容忍 pretty 格式的 `"key": value` 空白（decision-point/dirty-worktree 即 pretty 多行）。
+# [2026-12-08 B2] 容忍 pretty 格式的 `"key": value` 空白（兼容历史存量与审查用 pretty 副本；生产 JSON 模板现统一紧凑单行）。
 extract_spec_version_json() {
   local file="$1"
   grep -Eo '"spec_version"[[:space:]]*:[[:space:]]*[0-9]+' "$file" | head -n1 | grep -Eo '[0-9]+$' || true
