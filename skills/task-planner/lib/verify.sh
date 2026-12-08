@@ -87,10 +87,15 @@ verify_installation() {
       if stub_is_symlink_mode "$stub"; then
         pass "$tool deploy = symlink → canonical (软链模型)"
       elif stub_is_full_copy "$stub"; then
-        if cmp -s "$stub/SKILL.md" "$TASK_PLANNER_ROOT/SKILL.md"; then
-          pass "$tool deploy = physical full copy, deploy matches canonical (全量副本模型)"
+        # [2026-12-08 deploy md5 proofreading] What: full-copy 判定改为 SKILL.md 正文 MD5 对账（frontmatter 之后），不再要求整文件逐字节相同。
+        # Why:  工具适配头（如 opencode/cursor/agents 的 hooks: 块）合法不同，但正文必须等于 canonical；旧实现让「正文最新 + hooks 差异」误报 drift，掩盖真正的正文漂移。
+        local _canon_body_md5 _stub_body_md5
+        _canon_body_md5="$(awk 'BEGIN{n=0} /^---$/{n++;next} n==2{print}' "$TASK_PLANNER_ROOT/SKILL.md" | md5sum | cut -d' ' -f1)"
+        _stub_body_md5="$(awk 'BEGIN{n=0} /^---$/{n++;next} n==2{print}' "$stub/SKILL.md" | md5sum | cut -d' ' -f1)"
+        if [ "$_canon_body_md5" = "$_stub_body_md5" ]; then
+          pass "$tool deploy = full copy, SKILL.md body md5 matches canonical (tool frontmatter adapted)"
         else
-          fail "$tool deploy drift: full-copy SKILL.md differs from canonical ($stub)"
+          fail "$tool deploy drift: SKILL.md body md5 differs from canonical ($stub)"
         fi
       elif [ -d "$stub" ] && [ -f "$stub/SKILL.md" ]; then
         # [2026-11-25 task-skill-deploy-fix] B4: 薄壳静态分发面对账。What: 对 thin shell（<15KB SKILL.md）不再只
