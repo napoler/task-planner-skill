@@ -32,8 +32,14 @@
 | VC-5 | 配图 ≥3 张 | jq '.images | length' article.json | article.json |
 | VC-6 | 无 Amazon 链接 | grep -c "amazon.com" content | content 字段 |
 | VC-7 | （长文/连续性场景适用）项目级大纲/设定库/知识库/脑图与 continuity 资产已登记并在动笔前全局检索；前后设定/论点一致、无静默覆盖（Rule 107） | 资产路径+检索/核对记录在位；冲突裁决已回写 | docs/<项目>/*, ledger |
+| VC-8 选题-立论 | 正文前 200 字须同时给出「读者痛点 + 本文主张」，主张可被证伪 | 独立子代理 Read 前 200 字逐条对照；缺任一要素 = CHANGES_REQUESTED | findings.md |
+| VC-9 论证密度 | 每个主要主张挂 ≥1 一手来源/实测数据；弱来源须 ≥2 独立源交叉（归 Q1/Q2 属主，不双计） | 独立子代理抽查 3 条 {URL,时间戳,独立源数} 三元组 | findings.md |
+| VC-10 结构连贯 | 论证主干章节成「问题→原因→方案→验证」四段链（由独立子代理在大纲阶段圈定主干章节；空泛铺垫归 Q3 不在此核） | 独立子代理逐章核四环节是否齐全，`file:line` 落盘 | findings.md |
+| VC-11 读者增量 | 含 ≥1 个别处查不到的第一手增量（实测/踩坑/数据）——独立硬判，不经 Q4 加权 | 独立子代理指出增量所在 file:line；指不出 = CHANGES_REQUESTED / 退回重写 | findings.md |
+| VC-12 五维评分 | 准确性/相关性/可读性/原创性/SEO 加权 ≥4.0 | 独立子代理打分表；enforce 档 <3.0 由审查结论阻断交付（无脚本 exit 1） | findings.md |
 
 > 注：VC 表中脚本路径为示例值（目标项目相对路径），非本技能仓文件
+> VC-8~VC-12 = 内容生成性判据 G1–G5（`skills/task-planner/references/methodology.md` §内容质量·生成性判据）；落地形态=独立子代理审查 + 结论落 findings.md + file:line 证据，不新增脚本路径。默认档 `warn` 仅告警放行；需用户显式设 `content_quality_enforce=enforce` 才阻断交付（config.json 默认值未改）。
 
 
 ## 🔍 本地调研（先查本地 — 已有实现/判例/声明源）
@@ -113,7 +119,7 @@
 - [ ] Phase 3.1: title draft
 - [ ] Phase 3.2: body writing（fork article-phase-3-2-writer，deepseek-v4-pro 强制；连续性场景须按已检索设定/大纲写作，禁止凭记忆或静默改写既有设定/论点）
 - [ ] Phase 3.3: assemble_article.py
-- [ ] Phase 3.5: quality-reviewer 审查（含去 AI 化 10 条清单 + 五维评分卡 ≥4.0 门控，指针 references/methodology.md §内容质量 Q3/Q4；开关键 content_quality_enforce）
+- [ ] Phase 3.5: quality-reviewer 审查（含去 AI 化 10 条清单 + 五维评分卡 ≥4.0 门控 + 内容生成性判据 G1–G5（选题-立论/论证密度/结构连贯/读者增量/终审评分），指针 references/methodology.md §内容质量 Q3/Q4 与 §内容质量·生成性判据 G1–G5；开关键 content_quality_enforce）
 - [ ] Phase 4: schema 验证
 - [ ] （连续性场景）单元完成沉淀回写：更新 continuity 台账并回写受影响的项目级 outline/setting-bible/knowledge-base/structure-map；冲突显式裁决无静默覆盖
 - **Status:** pending

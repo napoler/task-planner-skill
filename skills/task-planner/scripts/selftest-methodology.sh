@@ -50,6 +50,8 @@ cp "$REAL_ROOT/README.md"                "$FIX/README.md"
 cp "$REAL_ROOT/references/methodology.md" "$FIX/references/methodology.md"
 cp "$REAL_ROOT/templates/task_plan.md"   "$FIX/templates/task_plan.md"
 cp "$REAL_ROOT/templates/variant/writing-type.md" "$FIX/templates/variant/writing-type.md"
+# [2026-12-09 task-content-quality-contract] M-20 需核对 longform 模板 VC-7/8 挂载，fixture 增镜像
+cp "$REAL_ROOT/templates/variant/longform-continuity-type.md" "$FIX/templates/variant/longform-continuity-type.md"
 # task-v084: M-16 需镜像 plan-writer 契约行
 mkdir -p "$FIX/companion/agents"
 cp "$REAL_ROOT/companion/agents/plan-writer.md" "$FIX/companion/agents/plan-writer.md"
@@ -281,6 +283,34 @@ for kw in "第一性原理" "TOC" "TRIZ" "Pre-mortem" "可证伪"; do
   [ "${c:-0}" -lt 1 ] && M18_RC=1 && break
 done
 assert 18 "methodology.md §加载面引导=1 且五方法名齐" "$M18_RC"
+
+# ── [2026-12-09 task-content-quality-contract] 内容生成性判据守护 (M-19/M-20) ──
+# M-19: G1–G5 五节标题在位且各有 可操作动作/失败惩罚映射/开关键 三段
+#   Why=用户反馈内容成品质量极低；既有 Q1–Q5 只查防错，缺生成性判据；本断言防 G 系列被静默删改
+M19_RC=0
+for kw in "#### G1 选题-立论" "#### G2 论证密度" "#### G3 结构连贯" "#### G4 读者增量" "#### G5 终审评分"; do
+  c="$(grep -c "$kw" "$FIX/references/methodology.md" 2>/dev/null)"
+  [ "${c:-0}" -lt 1 ] && M19_RC=1 && break
+done
+for kw in "可操作动作" "失败惩罚映射" "开关键"; do
+  c="$(grep -c "$kw" "$FIX/references/methodology.md" 2>/dev/null)"
+  [ "${c:-0}" -lt 5 ] && M19_RC=1 && break
+done
+assert 19 "methodology.md G1–G5 五节标题齐 + 三段式≥5 (实测 rc=$M19_RC)" "$M19_RC"
+
+# M-20: writing-type.md VC-8~VC-12 挂载 + Phase 3.5 G1–G5 指针 + longform VC-7/VC-8
+M20_RC=0
+for kw in "VC-8 选题-立论" "VC-9 论证密度" "VC-10 结构连贯" "VC-11 读者增量" "VC-12 五维评分"; do
+  c="$(grep -c "$kw" "$FIX/templates/variant/writing-type.md" 2>/dev/null)"
+  [ "${c:-0}" -lt 1 ] && M20_RC=1 && break
+done
+c="$(grep -c "G1–G5" "$FIX/templates/variant/writing-type.md" 2>/dev/null)"
+[ "${c:-0}" -lt 1 ] && M20_RC=1
+for kw in "VC-7 单元立论与增量" "VC-8 里程碑论证质量审查"; do
+  c="$(grep -c "$kw" "$FIX/templates/variant/longform-continuity-type.md" 2>/dev/null)"
+  [ "${c:-0}" -lt 1 ] && M20_RC=1 && break
+done
+assert 20 "writing VC-8~12 + G1–G5 指针 + longform VC-7/8 挂载 (实测 rc=$M20_RC)" "$M20_RC"
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
 exit $((FAIL > 0))
