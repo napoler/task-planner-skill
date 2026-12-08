@@ -2,7 +2,7 @@
 # Findings: task-kit-align-spec2-20261208
 
 - task_id: `task-kit-align-spec2-20261208`
-- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T23:28:47Z
+- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-08T00:13:33Z
 
 ## Requirements
 - 先确保 plan-template-kit 对齐 task-planner 规范，复验可信后再升级模板；目标 spec_version=2，改完部署 5 宿主位
@@ -12,6 +12,7 @@
 ## Findings
 | id | text | source | tags |
 |---|---|---|---|
+| RB-EXEMPT-1 | [research-budget:N/A] 单点已知路径编辑 verify.sh:86-95（full-copy 判定），需 Read 后 Edit；豁免已落 .research-budget-side/...exempt | 本会话 2026-12-08 部署收口 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -27,6 +28,7 @@
 - 终验 HEAD 全量：119 PASS=92 FAIL=27，与基线 26 唯一差异为 hook-latency（时序敏感：单独 9/0、前一全量轮 PASS）；template-sense 已修复回落；静默复跑在途 — tmp/sdd/full-selftest-HEAD.out:2-4; tmp/sdd/full-selftest-20261208.out
 - 静默终验全量 119 PASS=93 FAIL=26，失败集合与 fe798840 基线逐项一致（零新增 FAIL）；上一轮 27 FAIL 的唯一差异 hook-latency 为时序敏感，单独 9/0，静默轮回落 — tmp/sdd/full-selftest-HEAD2.out:3-4; tmp/sdd/full-selftest-baseline.out:5-6
 - 合并 3c3009f 完成；4 个存在槽位与 canonical 逐位 IDENTICAL；~/.continue 不存在记 N/A；verify 3 FAIL 为既有形态问题（agents 薄壳模板漂移未触碰；opencode/cursor hooks 块与 canonical 逐字节互斥，基线同样如此） — git log 3c3009f; diff -rq 四位; TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh
+- [research-budget:N/A] 单点已知路径编辑 verify.sh:86-95（full-copy 判定），需 Read 后 Edit；豁免已落 .research-budget-side/...exempt — 本会话 2026-12-08 部署收口
 
 ## Technical Decisions
 | Decision | Rationale |

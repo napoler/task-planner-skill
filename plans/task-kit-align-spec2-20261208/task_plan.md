@@ -2,7 +2,7 @@
 # Task Plan: task-kit-align-spec2-20261208
 
 - task_id: `task-kit-align-spec2-20261208`
-- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T23:28:47Z
+- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-08T00:13:33Z
 template_type: rule-clause-cascade
 template_ref: skills/task-planner/templates/json/rule-clause-cascade.template.json
 plan_tier: standard

@@ -2,7 +2,7 @@
 # Verification: task-kit-align-spec2-20261208
 
 - task_id: `task-kit-align-spec2-20261208`
-- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-07T23:28:47Z
+- 时间: created_at=2026-12-07T20:20:27Z / updated_at=2026-12-08T00:13:33Z
 
 ## Goal (1 sentence)
 - kit 脚本/文档与 task-planner 规范零漂移，守卫复验全绿
