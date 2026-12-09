@@ -2,7 +2,7 @@
 # Task Plan: task-alignment-task-20261209
 
 - task_id: `task-alignment-task-20261209`
-- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:02:29Z
+- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:09:06Z
 template_type: code-edit
 template_ref: skills/task-planner/templates/json/code-edit.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209
+> ▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209 --id P4
 
 
 ## 🎯 用户需求原文
@@ -85,7 +85,7 @@ schema_version: 1
 | P1 | complete | S1, S2 | VC1 |  | 2026-12-09T12:48:01Z |  |
 | P2 | complete | S3 | VC3, VC6 |  | 2026-12-09T12:48:03Z |  |
 | P3 | complete | S4 | VC2, VC5 |  | 2026-12-09T12:48:07Z |  |
-| P4 | complete | S5, S6 | VC4 |  | 2026-12-09T12:48:10Z |  |
+| P4 | in_progress | S5, S6 | VC4 |  | 2026-12-09T12:48:10Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -216,7 +216,7 @@ allowed-tools: Read, Bash, Skill
 | S4 | [P3] selftest 与判别性回放（造 fixture 与 writing-json-gap 真数据回放，验证报告抓到缺项） | general-coder(sonnet) | skills/alignment-task/scripts/selftest-alignment-task.sh | bash skills/alignment-task/scripts/selftest-alignment-task.sh --case writing-json-gap |  | 2f/100l/15min | 无 | - | pending |
 
 ### Phase 4:
-- **Status:** complete
+- **Status:** in_progress
 - **Started:** 2026-12-09T12:48:10Z
 - **Executor:** cli-executor-agent(haiku-1)、general-ops(sonnet)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -265,8 +265,11 @@ allowed-tools: Read, Bash, Skill
 | SPEC-1 | AGENTS.md | AGENTS.md:1 | grep -Fq skills/ AGENTS.md = must：改动 skills/** 时若 AGENTS.md 声明对应口径则须同步；grep 无命中则 N/A 留证 | 41da4f0c8c09 |  |  | * |  |
 | SPEC-2 | CLAUDE.md | CLAUDE.md:1 | grep -Fq skills/ CLAUDE.md = must：改动 skills/** 时若 CLAUDE.md 声明对应口径则须同步；grep 无命中则 N/A 留证 | 97c282c9cf4b |  |  | * |  |
 
+## Current Phase
+Phase 4
+
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209
+▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209 --id P4
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

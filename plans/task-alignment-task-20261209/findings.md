@@ -2,7 +2,7 @@
 # Findings: task-alignment-task-20261209
 
 - task_id: `task-alignment-task-20261209`
-- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:02:29Z
+- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:09:06Z
 
 ## Requirements
 - /task-planner 修改完成任务后需要执行对齐任务  因为我发现当前执行后总是会导致 一部分修改了一部分遗留缺陷 必须进行对齐
@@ -19,6 +19,8 @@
 | F-M6 | [audit-response:M6] 重复 Decisions/输出示例块与 S1占位行来自 code-edit.template.json 的 template_doc.sections（planctl 无编辑接口），属模板固有教学示例；引用 VC-2/VC-3 为示例占位非本计划真实 VC。按用户排除项不改全局模板（避免影响所有 code-edit 任务），保留并请第二轮审计按模板示例豁免判定。 | plans/task-alignment-task-20261209/audit-round1.md:99 |  |
 | F-AUD2 | [audit-response:round2] BLK-1 已修：VC3 删除自满足子句（本计划 task_plan.md），改验 code-edit.template.json 权威源；MAJ-1 VC6 改无管道 grep -cF 多 -e；MAJ-2 G3.verify 同步 wiring-dual-source；MAJ-3 VC1 补 AGENTS.md 口径核对；MAJ-4 VC2 证据落本计划目录（非易失 tmp）；MIN-3 S3 四输入文件为双写接线客观所需，dispatch 门 rc=0 不阻断，登记例外。 | plans/task-alignment-task-20261209/audit-round2.md:104 |  |
 | F-DRIFT2 | [drift:ALIGNED] 12:09/12:12 两次 drift-checker 均 ALIGNED/high/no-blockers；其后仅按审计修复计划文本与实现 S1-S5（脚本、双写接线、selftest），未新增门/config/锚点/B步骤、未改用户原话 #1；审计上限门 AUDIT_CAP_2 禁止再派审计/复查体，故以本行留痕收口，后续偏差由 decision-arbiter 终裁覆盖 | Rule 15/61/64.1 + audit-cap hook |  |
+| F-CONVERGE | [audit-converge] decision-arbiter 终裁 REJECT-REWORK：B1 变更集漏未提交/未跟踪致提交前假绿(open_count=0)、提交后假红(108)；B2 四族结构性误报（单行JSON整行删加/tmp过滤/薄壳md5口径）；B3 deployed-form 0/5 部署仍 PASS；M1 OE1 示例编造；M2 P4 提前完成；M3 92/27 基线过期(master 已 77e065e7)。撤回此前 PASS/判别性声称，按 C1-C9 返工实现层，禁止进入 S6。 | agent_9c28a6fe decision-arbiter 终裁 |  |
+| F-RISK-ARB | [遗留风险·终裁] 接线面偏窄(35 JSON 模板仅2个带块)；wiring-dual-source 仍含自满足断言；引用族普通大写词噪声；deployed-form py_compile 会在部署位写 __pycache__；真案例镜像项存疑(master 前进差异被报漂移)；master 已前进两提交需重定基；S6 前须复验 alignment-review 契约。 | 终裁遗留风险清单 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -35,6 +37,8 @@
 - [audit-response:M6] 重复 Decisions/输出示例块与 S1占位行来自 code-edit.template.json 的 template_doc.sections（planctl 无编辑接口），属模板固有教学示例；引用 VC-2/VC-3 为示例占位非本计划真实 VC。按用户排除项不改全局模板（避免影响所有 code-edit 任务），保留并请第二轮审计按模板示例豁免判定。 — plans/task-alignment-task-20261209/audit-round1.md:99
 - [audit-response:round2] BLK-1 已修：VC3 删除自满足子句（本计划 task_plan.md），改验 code-edit.template.json 权威源；MAJ-1 VC6 改无管道 grep -cF 多 -e；MAJ-2 G3.verify 同步 wiring-dual-source；MAJ-3 VC1 补 AGENTS.md 口径核对；MAJ-4 VC2 证据落本计划目录（非易失 tmp）；MIN-3 S3 四输入文件为双写接线客观所需，dispatch 门 rc=0 不阻断，登记例外。 — plans/task-alignment-task-20261209/audit-round2.md:104
 - [drift:ALIGNED] 12:09/12:12 两次 drift-checker 均 ALIGNED/high/no-blockers；其后仅按审计修复计划文本与实现 S1-S5（脚本、双写接线、selftest），未新增门/config/锚点/B步骤、未改用户原话 #1；审计上限门 AUDIT_CAP_2 禁止再派审计/复查体，故以本行留痕收口，后续偏差由 decision-arbiter 终裁覆盖 — Rule 15/61/64.1 + audit-cap hook
+- [audit-converge] decision-arbiter 终裁 REJECT-REWORK：B1 变更集漏未提交/未跟踪致提交前假绿(open_count=0)、提交后假红(108)；B2 四族结构性误报（单行JSON整行删加/tmp过滤/薄壳md5口径）；B3 deployed-form 0/5 部署仍 PASS；M1 OE1 示例编造；M2 P4 提前完成；M3 92/27 基线过期(master 已 77e065e7)。撤回此前 PASS/判别性声称，按 C1-C9 返工实现层，禁止进入 S6。 — agent_9c28a6fe decision-arbiter 终裁
+- [遗留风险·终裁] 接线面偏窄(35 JSON 模板仅2个带块)；wiring-dual-source 仍含自满足断言；引用族普通大写词噪声；deployed-form py_compile 会在部署位写 __pycache__；真案例镜像项存疑(master 前进差异被报漂移)；master 已前进两提交需重定基；S6 前须复验 alignment-review 契约。 — 终裁遗留风险清单
 
 ## Technical Decisions
 | Decision | Rationale |
