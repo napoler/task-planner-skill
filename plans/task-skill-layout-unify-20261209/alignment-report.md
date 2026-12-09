@@ -25,7 +25,7 @@
 | skills/task-discipline/references/critical-rules-discipline.md | ✓ | ✓ | ✓ | ✓ | closed |
 | skills/task-planner/README.md | ✓ | ✓ | ✓ | ✓ | closed |
 | skills/task-planner/config/step-baseline-registry.tsv | ✓ | ✓ | ✓ | ✓ | closed |
-| skills/task-planner/docs/ARCHITECTURE.md | ✓ | ✓ | ✗ 部署位尚无此文件（待部署）: /home/terry/.zcode/skills | ✓ | pending |
+| skills/task-planner/docs/ARCHITECTURE.md | ✓ | ✓ | N/A docs/ 不进部署链路（install-stub.sh:435 --exclude=docs/）: /home/terry/.zcode/skills | ✓ | pending |
 | skills/task-planner/lib/install-companion.sh | ✓ | ✓ | ✓ | ✓ | closed |
 | skills/task-planner/lib/install-stub.sh | ✓ | ✓ | ✓ | ✓ | closed |
 | skills/task-planner/lib/verify.sh | ✓ | ✓ | ✓ | ✓ | closed |
@@ -42,8 +42,8 @@
 
 ## 缺项清单
 
-- [O1] skills/task-planner/docs/ARCHITECTURE.md / mirror — 部署位尚无此文件（待部署）: /home/terry/.zcode/skills/task-planner/docs/ARCHITECTURE.md → pending
-- [O2] skills/task-planner/docs/ARCHITECTURE.md / mirror — 部署位尚无此文件（待部署）: /home/terry/.claude/skills/task-planner/docs/ARCHITECTURE.md → pending
-- [O3] skills/task-planner/docs/ARCHITECTURE.md / mirror — 部署位尚无此文件（待部署）: /home/terry/.config/opencode/skills/task-planner/docs/ARCHITECTURE.md → pending
-- [O4] skills/task-planner/docs/ARCHITECTURE.md / mirror — 部署位尚无此文件（待部署）: /home/terry/.cursor/skills/task-planner/docs/ARCHITECTURE.md → pending
-- [O5] skills/task-planner/docs/ARCHITECTURE.md / mirror — 部署位尚无此文件（待部署）: /home/terry/.agents/skills/task-planner/docs/ARCHITECTURE.md → pending
+- [O1] skills/task-planner/docs/ARCHITECTURE.md / mirror — N/A: docs/ 不进部署链路（install-stub.sh:435 --exclude=docs/），设计预期非缺项: /home/terry/.zcode/skills/task-planner/docs/ARCHITECTURE.md → N/A
+- [O2] skills/task-planner/docs/ARCHITECTURE.md / mirror — N/A: docs/ 不进部署链路（install-stub.sh:435 --exclude=docs/），设计预期非缺项: /home/terry/.claude/skills/task-planner/docs/ARCHITECTURE.md → N/A
+- [O3] skills/task-planner/docs/ARCHITECTURE.md / mirror — N/A: docs/ 不进部署链路（install-stub.sh:435 --exclude=docs/），设计预期非缺项: /home/terry/.config/opencode/skills/task-planner/docs/ARCHITECTURE.md → N/A
+- [O4] skills/task-planner/docs/ARCHITECTURE.md / mirror — N/A: docs/ 不进部署链路（install-stub.sh:435 --exclude=docs/），设计预期非缺项: /home/terry/.cursor/skills/task-planner/docs/ARCHITECTURE.md → N/A
+- [O5] skills/task-planner/docs/ARCHITECTURE.md / mirror — N/A: docs/ 不进部署链路（install-stub.sh:435 --exclude=docs/），设计预期非缺项: /home/terry/.agents/skills/task-planner/docs/ARCHITECTURE.md → N/A

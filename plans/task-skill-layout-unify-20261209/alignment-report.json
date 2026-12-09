@@ -36,42 +36,47 @@
   ],
   "changed_count": 31,
   "open_count": 0,
-  "pending_count": 5,
+  "pending_count": 0,
   "issues": [
     {
       "id": "O1",
       "file": "skills/task-planner/docs/ARCHITECTURE.md",
       "family": "mirror",
       "evidence": "部署位尚无此文件（待部署）: /home/terry/.zcode/skills/task-planner/docs/ARCHITECTURE.md",
-      "status": "pending"
+      "status": "waived",
+      "note": "N/A：docs/ 不进部署链路（install-stub.sh:435 --exclude=docs/），5 宿主位 task-planner/docs/ 为空是设计预期，非缺项。"
     },
     {
       "id": "O2",
       "file": "skills/task-planner/docs/ARCHITECTURE.md",
       "family": "mirror",
       "evidence": "部署位尚无此文件（待部署）: /home/terry/.claude/skills/task-planner/docs/ARCHITECTURE.md",
-      "status": "pending"
+      "status": "waived",
+      "note": "N/A：docs/ 不进部署链路（install-stub.sh:435 --exclude=docs/），5 宿主位 task-planner/docs/ 为空是设计预期，非缺项。"
     },
     {
       "id": "O3",
       "file": "skills/task-planner/docs/ARCHITECTURE.md",
       "family": "mirror",
       "evidence": "部署位尚无此文件（待部署）: /home/terry/.config/opencode/skills/task-planner/docs/ARCHITECTURE.md",
-      "status": "pending"
+      "status": "waived",
+      "note": "N/A：docs/ 不进部署链路（install-stub.sh:435 --exclude=docs/），5 宿主位 task-planner/docs/ 为空是设计预期，非缺项。"
     },
     {
       "id": "O4",
       "file": "skills/task-planner/docs/ARCHITECTURE.md",
       "family": "mirror",
       "evidence": "部署位尚无此文件（待部署）: /home/terry/.cursor/skills/task-planner/docs/ARCHITECTURE.md",
-      "status": "pending"
+      "status": "waived",
+      "note": "N/A：docs/ 不进部署链路（install-stub.sh:435 --exclude=docs/），5 宿主位 task-planner/docs/ 为空是设计预期，非缺项。"
     },
     {
       "id": "O5",
       "file": "skills/task-planner/docs/ARCHITECTURE.md",
       "family": "mirror",
       "evidence": "部署位尚无此文件（待部署）: /home/terry/.agents/skills/task-planner/docs/ARCHITECTURE.md",
-      "status": "pending"
+      "status": "waived",
+      "note": "N/A：docs/ 不进部署链路（install-stub.sh:435 --exclude=docs/），5 宿主位 task-planner/docs/ 为空是设计预期，非缺项。"
     }
   ]
 }
