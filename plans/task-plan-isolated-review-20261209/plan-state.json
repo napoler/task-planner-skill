@@ -4,7 +4,7 @@
   "plan_tier": "l0-lite",
   "execution_lane": "L0",
   "created_at": "2026-12-09T17:43:39Z",
-  "updated_at": "2026-12-09T18:10:26Z",
+  "updated_at": "2026-12-09T18:37:04Z",
   "requirements": [
     {
       "id": "R1",
@@ -125,7 +125,7 @@
     {
       "id": "P1",
       "name": "实施与验证",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [],
       "tags": [],
@@ -153,6 +153,36 @@
       "text": "[rootcause-followup:N/A] 本任务不涉及缺陷根因修复。Rule 109 豁免口径的成因已记在计划 Context 与 approved-plan.md。",
       "source": "收尾检查 B14",
       "tags": []
+    },
+    {
+      "id": "B12",
+      "text": "[sp-os-receipt] plan-mode -> /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/approved-plan.md（如实说明：本任务未调用任何 Superpowers / OpenSpec 技能；设计通道为 plan mode，产物为用户批准的计划原文）",
+      "source": "收尾检查 B12",
+      "tags": []
+    },
+    {
+      "id": "F2",
+      "text": "l0-lite 档结果登记不一致：check-spec-baseline.sh（实参仅 <plan-dir> [--final]）对 l0-lite 返回 SKIP 合法组合豁免且不产侧车；sync-todos 内置步骤门 need(B19/B19F) 仍要求 .spec-scan/.spec-baseline/.spec-final 侧车，门提示的 --scan 参数脚本不认识。outcome 因此只能 --force-unverified 写入。仓库当时仅此一个 l0-lite 计划。",
+      "source": "收尾实跑 2026-12-10",
+      "tags": [
+        "tooling"
+      ]
+    },
+    {
+      "id": "F3",
+      "text": "alignment-review 技能同名双安装（~/.zcode/skills 与 ~/.agents/skills，均无 qualifiedName），子代理经 Skill 工具调用报 ambiguous；本次由子代理读取技能文件后按清单执行。alignment-task.py 每次运行覆盖报告且不保留处置状态，未部署且无自测时 --check-open 恒为 24。",
+      "source": "对齐审查面回执",
+      "tags": [
+        "tooling"
+      ]
+    },
+    {
+      "id": "F4",
+      "text": "worktree-gate 把 ~/.zcode/cli/memories 下的 .md 当作交付文档拦截；本会话直接用 planctl init 建计划、未经 init-session.sh 登记活动计划，门拒绝。项目记忆因此未能更新（未绕过门）。另：调研预算门把本会话侧车与豁免路径解析到 plans/task-skill-layout-unify-20261209/.research-budget-side/。",
+      "source": "收尾实跑 2026-12-10",
+      "tags": [
+        "tooling"
+      ]
     }
   ],
   "audits": [
@@ -377,7 +407,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -464,7 +494,7 @@
       ]
     }
   ],
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B12「SP/OS 技能承接收据（技能->产物）」；命令：echo \"[sp-os-receipt] brainstorming -> docs/superpowers/specs/<name>.md\" >> /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/findings.md",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-spec-baseline.sh --scan /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209",
   "s_units": [
     {
       "id": "S1",
@@ -586,6 +616,24 @@
       "expected": "每种恰含 1 个区块且与源仓入口逐字节一致",
       "actual": "三种均 IDENTICAL；顺序均为 模板执行链、方案隔离审查链、核心执行引擎",
       "status": "pass"
+    },
+    {
+      "id": "T7",
+      "phase": "P1",
+      "test": "相关自测回归（基线对比）",
+      "input": "14 个引用入口文件或生成器的自测，在 master 69b0814d 与改动前 2ec82cac 各跑一遍",
+      "expected": "零新增 FAIL",
+      "actual": "10 个通过；4 个失败且前后项数相同：format-contract FAIL=5、dual-qc FAIL=3、media-agents FAIL=1、requirement-coverage FAIL=3（均为既有问题，format-contract 在 task-discipline/lib 下找 install-stub.sh 属迁移遗留）",
+      "status": "pass"
+    },
+    {
+      "id": "T8",
+      "phase": "P1",
+      "test": "对齐复核（审查面问题修复后）",
+      "input": "grep L1+ 计划进入 D1 前审计 / audit-gate-details 于 plan-workflow-part01.md",
+      "expected": "0 命中",
+      "actual": "master f29a20ee：0 命中",
+      "status": "pass"
     }
   ],
   "isolation": {
@@ -614,7 +662,7 @@
       "id": "F-4",
       "phase": "P1",
       "path": "skills/task-planner/references/plan-workflow-part01.md",
-      "change": "计划独立审计门步骤：首句适用范围改为任何计划或方案稿；分档豁免子条改为无豁免"
+      "change": "计划独立审计门步骤：首句适用范围改为任何计划或方案稿；分档豁免子条改为无豁免；细则指针行触发条件改为任何方案或计划稿，断掉的 §audit-gate-details 指针改指 Rule 109（3fb114de、b274bc2b）"
     },
     {
       "id": "F-5",
@@ -659,13 +707,32 @@
       "phase": "P1",
       "text": "[recall-final] 收尾召回，对照用户三条原话：R1 初稿先过子代理审查——已落 Rule 109.2 与入口区块；R2 所有方案必须审、无豁免——109.3 无豁免、工作流两处改必审；R3 不扩大范围——只改文档与入口文本，机器门未动，25 项清单未实施。",
       "at": "2026-12-09T18:10:25Z"
+    },
+    {
+      "id": "B17",
+      "phase": "P1",
+      "text": "[align-final:PASS:/mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/alignment-report.md] 字面面与引用面六个文件全过。机械面检出 24 项（部署镜像 20、断言 4）均为用户已决定不做的事项（未部署、不改自测），已 waived 并写明理由与授权来源。审查面首轮 CHANGES_REQUESTED 1 项已修复。注意：alignment-task.py 重跑会覆盖处置状态并回到 24。",
+      "at": "2026-12-09T18:36:59Z"
     }
   ],
   "decisions": [
     {
       "id": "B6",
       "decision": "[plan-mode:approved] artifact=/mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/approved-plan.md",
-      "rationale": "本任务的设计通道=plan mode，计划经用户 2026-12-10 批准；未使用 Superpowers / OpenSpec 技能"
+      "rationale": "本任务的设计通道=plan mode，计划经用户 2026-12-10 批准；未使用 Superpowers / OpenSpec 技能。证据锚 /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/approved-plan.md:3"
+    },
+    {
+      "id": "D-commit",
+      "decision": "[lane-L0] 单 commit 惯例外声明：本任务非单单提交。主体改动 94d721cc（合并 d701f1b7）；对齐检查发现 plan-workflow-part01.md 首句残留 L1+ 口径，另有一次修复提交 3fb114de（合并 69b0814d）；另有计划台账提交。",
+      "rationale": "非单单提交的机理由：给执行体的改动清单只点了子条、漏了同一步骤的首句，属清单遗漏，由收尾对齐检查发现后补修。证据锚 skills/task-planner/references/plan-workflow-part01.md:45"
     }
-  ]
+  ],
+  "goal_verdict": {
+    "goal": "G1 计划初稿先过子代理隔离审查（最小改动）",
+    "verdict": "pass",
+    "evidence": "Total: VC 5 条，pass=5，FAIL=0（VC1 至 VC5 均经 planctl vc-pass --run 在 master 实跑为 pass）。合并提交 d701f1b7（6 文件）、69b0814d 与 f29a20ee（两处对齐修复）。v100 判例回放 REJECTED 且首条为存放位置；入口 19577 字节；生成器语法通过且三处注入齐全；工作流无免审计口径；109.3 无豁免且 109.9 在位；三种生成入口区块与源仓逐字节一致；14 个相关自测与改动前基线逐项相同。",
+    "unresolved": "部署位仍是旧版（未获授权）；现有机器门未收紧（判定器仍认 plan-audit-skip、attest 默认 warn）",
+    "excluded": "部署（未获用户授权，未执行）",
+    "next": "由用户决定是否部署、是否收紧现有机器门"
+  }
 }

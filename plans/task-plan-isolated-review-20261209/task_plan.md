@@ -2,7 +2,7 @@
 # Task Plan: task-plan-isolated-review-20261209
 
 - task_id: `task-plan-isolated-review-20261209`
-- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:10:26Z
+- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:37:04Z
 template_type: l0-lite
 template_ref: templates/json/l0-lite.template.json
 plan_tier: l0-lite
@@ -10,7 +10,7 @@ execution_lane: L0
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 B12「SP/OS 技能承接收据（技能->产物）」；命令：echo "[sp-os-receipt] brainstorming -> docs/superpowers/specs/<name>.md" >> /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/findings.md
+> ▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-spec-baseline.sh --scan /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209
 
 
 ## 🎯 用户需求原文
@@ -45,7 +45,7 @@ schema_version: 1
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
 | B3 | 终验VC全部通过 | [ ] | 全部VC pass |
-| B4 | 收尾回读对账 | [ ] | 全量回读专档#1→最新 |
+| B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
 | B17 | 口径对齐 | [ ] | [align-final:PASS] |
 | B18 | 垃圾清理（仅Skill说明MD旁注） | [ ] | [cleanup-final:PASS];代码注释不清理 |
@@ -77,7 +77,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress |  |  | 实施与验证 | 2026-12-09T17:47:18Z |  |
+| P1 | complete |  |  | 实施与验证 | 2026-12-09T17:47:18Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -105,7 +105,7 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 实施与验证
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-09T17:47:18Z
 - **Executor:** executor-subagent、main-process
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -117,11 +117,8 @@ schema_version: 1
 | S4 | [P1] CHANGELOG 加一行（按文件既有格式在顶部加一行） | executor-subagent | CHANGELOG.md | git diff 仅新增一行 | 2min | 1f/2l/2min | 无 | - [parallel-group:否] | pending |
 | S5 | [P1] 验证：判例回放与各验证条目实跑（v100 原计划节选单独交审查体只用五问透镜；VC1 至 VC5 逐条实跑） | main-process | plans/task-plan-isolated-review-20261209/audit/replay-v100.md | VC1 至 VC5 全部 pass | 8min | 1f/20l/8min | 无 | - [parallel-group:否] | pending |
 
-## Current Phase
-Phase 1
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 B12「SP/OS 技能承接收据（技能->产物）」；命令：echo "[sp-os-receipt] brainstorming -> docs/superpowers/specs/<name>.md" >> /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/findings.md
+▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-spec-baseline.sh --scan /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209
 
 ## 🔀 隔离决策
 | 字段 | 值 |
@@ -131,4 +128,5 @@ Phase 1
 ## Decisions Made
 | Decision | Rationale |
 |---|---|
-| [plan-mode:approved] artifact=/mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/approved-plan.md | 本任务的设计通道=plan mode，计划经用户 2026-12-10 批准；未使用 Superpowers / OpenSpec 技能 |
+| [plan-mode:approved] artifact=/mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/approved-plan.md | 本任务的设计通道=plan mode，计划经用户 2026-12-10 批准；未使用 Superpowers / OpenSpec 技能。证据锚 /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/approved-plan.md:3 |
+| [lane-L0] 单 commit 惯例外声明：本任务非单单提交。主体改动 94d721cc（合并 d701f1b7）；对齐检查发现 plan-workflow-part01.md 首句残留 L1+ 口径，另有一次修复提交 3fb114de（合并 69b0814d）；另有计划台账提交。 | 非单单提交的机理由：给执行体的改动清单只点了子条、漏了同一步骤的首句，属清单遗漏，由收尾对齐检查发现后补修。证据锚 skills/task-planner/references/plan-workflow-part01.md:45 |

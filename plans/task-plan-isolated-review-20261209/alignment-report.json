@@ -1,0 +1,4626 @@
+{
+  "task_id": "task-plan-isolated-review-20261209",
+  "base": "2ec82cac87ad",
+  "changed_files": [
+    "CHANGELOG.md",
+    "skills/task-planner/SKILL.md",
+    "skills/task-planner/lib/install-stub.sh",
+    "skills/task-planner/references/plan-workflow-part01.md",
+    "skills/task-planner/references/plan-workflow-part02.md",
+    "skills/verification-gate/references/critical-rules-verification.md"
+  ],
+  "changed_count": 6,
+  "open_count": 0,
+  "pending_count": 0,
+  "issues": [
+    {
+      "id": "O1",
+      "file": "CHANGELOG.md",
+      "family": "assertion",
+      "evidence": "规则号 Rule 109 无 selftest 守卫",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O2",
+      "file": "skills/task-planner/SKILL.md",
+      "family": "assertion",
+      "evidence": "规则号 Rule 109 无 selftest 守卫",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O3",
+      "file": "skills/task-planner/lib/install-stub.sh",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O4",
+      "file": "skills/task-planner/lib/install-stub.sh",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O5",
+      "file": "skills/task-planner/lib/install-stub.sh",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O6",
+      "file": "skills/task-planner/lib/install-stub.sh",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O7",
+      "file": "skills/task-planner/lib/install-stub.sh",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O8",
+      "file": "skills/task-planner/lib/install-stub.sh",
+      "family": "assertion",
+      "evidence": "规则号 Rule 109 无 selftest 守卫",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O9",
+      "file": "skills/task-planner/references/plan-workflow-part01.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O10",
+      "file": "skills/task-planner/references/plan-workflow-part01.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O11",
+      "file": "skills/task-planner/references/plan-workflow-part01.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O12",
+      "file": "skills/task-planner/references/plan-workflow-part01.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O13",
+      "file": "skills/task-planner/references/plan-workflow-part01.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O14",
+      "file": "skills/task-planner/references/plan-workflow-part02.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O15",
+      "file": "skills/task-planner/references/plan-workflow-part02.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O16",
+      "file": "skills/task-planner/references/plan-workflow-part02.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O17",
+      "file": "skills/task-planner/references/plan-workflow-part02.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O18",
+      "file": "skills/task-planner/references/plan-workflow-part02.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O19",
+      "file": "skills/task-planner/references/plan-workflow-part02.md",
+      "family": "assertion",
+      "evidence": "规则号 Rule 109 无 selftest 守卫",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O20",
+      "file": "skills/verification-gate/references/critical-rules-verification.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O21",
+      "file": "skills/verification-gate/references/critical-rules-verification.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O22",
+      "file": "skills/verification-gate/references/critical-rules-verification.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O23",
+      "file": "skills/verification-gate/references/critical-rules-verification.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    },
+    {
+      "id": "O24",
+      "file": "skills/verification-gate/references/critical-rules-verification.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+      "status": "waived",
+      "task_id": "task-plan-isolated-review-20261209",
+      "base": "2ec82cac87ad",
+      "changed_files": [
+        "CHANGELOG.md",
+        "skills/task-planner/SKILL.md",
+        "skills/task-planner/lib/install-stub.sh",
+        "skills/task-planner/references/plan-workflow-part01.md",
+        "skills/task-planner/references/plan-workflow-part02.md",
+        "skills/verification-gate/references/critical-rules-verification.md"
+      ],
+      "changed_count": 6,
+      "open_count": 24,
+      "pending_count": 0,
+      "issues": [
+        {
+          "id": "O1",
+          "file": "CHANGELOG.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O2",
+          "file": "skills/task-planner/SKILL.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O3",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O4",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O5",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O6",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O7",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/lib/install-stub.sh",
+          "status": "open"
+        },
+        {
+          "id": "O8",
+          "file": "skills/task-planner/lib/install-stub.sh",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O9",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O10",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O11",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O12",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O13",
+          "file": "skills/task-planner/references/plan-workflow-part01.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part01.md",
+          "status": "open"
+        },
+        {
+          "id": "O14",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O15",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O16",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O17",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O18",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/plan-workflow-part02.md",
+          "status": "open"
+        },
+        {
+          "id": "O19",
+          "file": "skills/task-planner/references/plan-workflow-part02.md",
+          "family": "assertion",
+          "evidence": "规则号 Rule 109 无 selftest 守卫",
+          "status": "open"
+        },
+        {
+          "id": "O20",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.zcode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O21",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.claude/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O22",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O23",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.cursor/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        },
+        {
+          "id": "O24",
+          "file": "skills/verification-gate/references/critical-rules-verification.md",
+          "family": "mirror",
+          "evidence": "部署位内容漂移: /home/terry/.agents/skills/verification-gate/references/critical-rules-verification.md",
+          "status": "open"
+        }
+      ],
+      "note": "本次不新增自测",
+      "authorization": "approved-plan.md 不做清单：不新增脚本；不改任何门控脚本、hook、自测"
+    }
+  ],
+  "review_verdict": "CHANGES_REQUESTED -> fixed（见 alignment-report.md 审查面结论与补充处置）"
+}

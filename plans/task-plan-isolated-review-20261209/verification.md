@@ -2,10 +2,28 @@
 # Verification: task-plan-isolated-review-20261209
 
 - task_id: `task-plan-isolated-review-20261209`
-- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:10:26Z
+- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:37:04Z
 
 ## Goal (1 sentence)
 - 只改文档与入口文本：Rule 109 去豁免并加第一性透镜；入口加三步核心步骤并同步生成器；工作流两处改为必审；CHANGELOG 一行
+
+| 字段 | 值 |
+|---|---|
+| goal | G1 计划初稿先过子代理隔离审查（最小改动） |
+| verdict | pass |
+| evidence | Total: VC 5 条，pass=5，FAIL=0（VC1 至 VC5 均经 planctl vc-pass --run 在 master 实跑为 pass）。合并提交 d701f1b7（6 文件）、69b0814d 与 f29a20ee（两处对齐修复）。v100 判例回放 REJECTED 且首条为存放位置；入口 19577 字节；生成器语法通过且三处注入齐全；工作流无免审计口径；109.3 无豁免且 109.9 在位；三种生成入口区块与源仓逐字节一致；14 个相关自测与改动前基线逐项相同。 |
+| unresolved | 部署位仍是旧版（未获授权）；现有机器门未收紧（判定器仍认 plan-audit-skip、attest 默认 warn） |
+| excluded | 部署（未获用户授权，未执行） |
+| next | 由用户决定是否部署、是否收紧现有机器门 |
+
+## 全量终验摘要（Goal Verdict）
+Total: VC 5 条，pass=5，FAIL=0（VC1 至 VC5 均经 planctl vc-pass --run 在 master 实跑为 pass）。合并提交 d701f1b7（6 文件）、69b0814d 与 f29a20ee（两处对齐修复）。v100 判例回放 REJECTED 且首条为存放位置；入口 19577 字节；生成器语法通过且三处注入齐全；工作流无免审计口径；109.3 无豁免且 109.9 在位；三种生成入口区块与源仓逐字节一致；14 个相关自测与改动前基线逐项相同。
+- goal: G1 计划初稿先过子代理隔离审查（最小改动）
+- verdict: pass
+- evidence: Total: VC 5 条，pass=5，FAIL=0（VC1 至 VC5 均经 planctl vc-pass --run 在 master 实跑为 pass）。合并提交 d701f1b7（6 文件）、69b0814d 与 f29a20ee（两处对齐修复）。v100 判例回放 REJECTED 且首条为存放位置；入口 19577 字节；生成器语法通过且三处注入齐全；工作流无免审计口径；109.3 无豁免且 109.9 在位；三种生成入口区块与源仓逐字节一致；14 个相关自测与改动前基线逐项相同。
+- unresolved: 部署位仍是旧版（未获授权）；现有机器门未收紧（判定器仍认 plan-audit-skip、attest 默认 warn）
+- excluded: 部署（未获用户授权，未执行）
+- next: 由用户决定是否部署、是否收紧现有机器门
 
 ---
 ## Verification Contract（VC 状态与判据）
