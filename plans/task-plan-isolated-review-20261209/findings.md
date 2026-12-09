@@ -1,0 +1,47 @@
+<!-- 本文件由 planctl.py 从 plan-state.json 生成，勿直接编辑 -->
+# Findings: task-plan-isolated-review-20261209
+
+- task_id: `task-plan-isolated-review-20261209`
+- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:10:26Z
+
+## Requirements
+- 为当前项目的 计划做隔离审查 也就是当产出计划方案后不要急着让用户审查正确的方案是 产出初始方案后放在子代理中做一个审查 比如第一性等原理理论引入来审查方案 比如当前的 review-library 下面放入skill 这种做法可用 但是完全违背了设计简单化 无端的引入了一个目录 给后期维护 安装都引入不必要的负担 因为如果和其他skill放入一样目录可以确保 完全复用之前的所有步骤 还有就是根本没有任何收益 其他就是 计划的审查也可以发现其他弊端来避免初期引入错误 导致无效工作或者引入错误 总之就是单独子代理审核计划可以减少错误的出现率
+- 所有方案都不是跳过审核的缘由 必须要求走审核
+- 我只是让完成对产出计划的子代理审核你你做这么多有必要吗 是否已经完全偏移了工作（范围纠正：只做子代理审核计划，不扩大）
+
+## Findings
+| id | text | source | tags |
+|---|---|---|---|
+| F1 | planctl vc-pass --run 以计划目录上一级为工作目录执行命令。VC4 旧命令用了取反写法，文件缺失时假通过，已退回并改为先正向断言；VC2 至 VC5 的命令已改为指向主仓的绝对路径，须在合并后重跑才算通过。 | planctl.py:1801/1823 与本轮实跑 | vc, process |
+| A1 | [analysis-delegation:N/A] 纯文档与入口文本改动，无分析调研委派。计划审查两轮与 v100 判例回放已委派 critic，登记于 audits 与 audit/。 | Rule 131 调研隔离 |  |
+| B14 | [rootcause-followup:N/A] 本任务不涉及缺陷根因修复。Rule 109 豁免口径的成因已记在计划 Context 与 approved-plan.md。 | 收尾检查 B14 |  |
+
+## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
+| 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
+|---|---|---|---|
+| （本任务暂无知识对齐记录） |  |  |  |
+
+## Research Findings
+- planctl vc-pass --run 以计划目录上一级为工作目录执行命令。VC4 旧命令用了取反写法，文件缺失时假通过，已退回并改为先正向断言；VC2 至 VC5 的命令已改为指向主仓的绝对路径，须在合并后重跑才算通过。 — planctl.py:1801/1823 与本轮实跑
+- [analysis-delegation:N/A] 纯文档与入口文本改动，无分析调研委派。计划审查两轮与 v100 判例回放已委派 critic，登记于 audits 与 audit/。 — Rule 131 调研隔离
+- [rootcause-followup:N/A] 本任务不涉及缺陷根因修复。Rule 109 豁免口径的成因已记在计划 Context 与 approved-plan.md。 — 收尾检查 B14
+
+## Technical Decisions
+| Decision | Rationale |
+|---|---|
+| [plan-mode:approved] artifact=/mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/approved-plan.md | 本任务的设计通道=plan mode，计划经用户 2026-12-10 批准；未使用 Superpowers / OpenSpec 技能 |
+
+## Issues Encountered
+| Issue | Resolution |
+|---|---|
+| （本任务暂无问题记录） |  |
+
+## Resources
+- （本任务暂无资源引用）
+
+## Visual/Browser Findings
+- （本任务暂无多模态发现——未产生截图/PDF/网页证据）
+
+---
+## 本任务 tag 倒排引用
+- （本任务暂无tag 引用）

@@ -1,0 +1,671 @@
+{
+  "schema_version": 1,
+  "task_id": "task-plan-isolated-review-20261209",
+  "plan_tier": "l0-lite",
+  "execution_lane": "L0",
+  "created_at": "2026-12-09T17:43:39Z",
+  "updated_at": "2026-12-09T18:10:26Z",
+  "requirements": [
+    {
+      "id": "R1",
+      "type": "目标",
+      "text": "为当前项目的 计划做隔离审查 也就是当产出计划方案后不要急着让用户审查正确的方案是 产出初始方案后放在子代理中做一个审查 比如第一性等原理理论引入来审查方案 比如当前的 review-library 下面放入skill 这种做法可用 但是完全违背了设计简单化 无端的引入了一个目录 给后期维护 安装都引入不必要的负担 因为如果和其他skill放入一样目录可以确保 完全复用之前的所有步骤 还有就是根本没有任何收益 其他就是 计划的审查也可以发现其他弊端来避免初期引入错误 导致无效工作或者引入错误 总之就是单独子代理审核计划可以减少错误的出现率",
+      "vc": [
+        "VC1",
+        "VC5"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R2",
+      "type": "目标",
+      "text": "所有方案都不是跳过审核的缘由 必须要求走审核",
+      "vc": [
+        "VC5"
+      ],
+      "tags": []
+    },
+    {
+      "id": "R3",
+      "type": "手段",
+      "text": "我只是让完成对产出计划的子代理审核你你做这么多有必要吗 是否已经完全偏移了工作（范围纠正：只做子代理审核计划，不扩大）",
+      "vc": [
+        "VC2",
+        "VC3",
+        "VC4"
+      ],
+      "tags": []
+    }
+  ],
+  "goals": [
+    {
+      "id": "G1",
+      "name": "计划初稿先过子代理隔离审查（最小改动）",
+      "text": "只改文档与入口文本：Rule 109 去豁免并加第一性透镜；入口加三步核心步骤并同步生成器；工作流两处改为必审；CHANGELOG 一行",
+      "verify": "VC1 至 VC5 逐条实跑为 pass，证据见 verification.md",
+      "s_units": [
+        "S1",
+        "S2",
+        "S3",
+        "S4",
+        "S5"
+      ],
+      "tags": [],
+      "evidence": ""
+    }
+  ],
+  "vcs": [
+    {
+      "id": "VC1",
+      "criterion": "判例回放：v100 原计划节选单独交审查体、只用五问透镜，结论为 REJECTED 且含存放位置问题",
+      "command": "test -s /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/audit/replay-v100.md && grep -q REJECTED /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/audit/replay-v100.md",
+      "status": "pass",
+      "evidence": "",
+      "tags": [],
+      "verified": {
+        "at": "2026-12-09T18:00:14Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
+    },
+    {
+      "id": "VC2",
+      "criterion": "入口文件不超过 20000 字节",
+      "command": "test $(wc -c < /mnt/data/dev/task-planner-skill/skills/task-planner/SKILL.md) -le 20000",
+      "status": "pass",
+      "evidence": "",
+      "tags": [],
+      "verified": {
+        "at": "2026-12-09T18:03:29Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
+    },
+    {
+      "id": "VC3",
+      "criterion": "生成器语法正确且文本常量与三处注入点齐全",
+      "command": "bash -n /mnt/data/dev/task-planner-skill/skills/task-planner/lib/install-stub.sh && test $(grep -c AUDIT_CORE_BLOCK /mnt/data/dev/task-planner-skill/skills/task-planner/lib/install-stub.sh) -ge 4",
+      "status": "pass",
+      "evidence": "",
+      "tags": [],
+      "verified": {
+        "at": "2026-12-09T18:03:30Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
+    },
+    {
+      "id": "VC4",
+      "criterion": "工作流两处不再出现免审计口径",
+      "command": "grep -q 仍须过计划独立审计体 /mnt/data/dev/task-planner-skill/skills/task-planner/references/plan-workflow-part02.md && ! grep -q 免计划独立审计体 /mnt/data/dev/task-planner-skill/skills/task-planner/references/plan-workflow-part02.md",
+      "status": "pass",
+      "evidence": "",
+      "tags": [],
+      "verified": {
+        "at": "2026-12-09T18:03:31Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
+    },
+    {
+      "id": "VC5",
+      "criterion": "Rule 109 无豁免且 109.9 第一性透镜在位",
+      "command": "test $(grep -c \"^109\\.3 \\*\\*无豁免\\*\\*\" /mnt/data/dev/task-planner-skill/skills/verification-gate/references/critical-rules-verification.md) -eq 1 && test $(grep -c \"^109\\.9 \\*\\*第一性透镜\" /mnt/data/dev/task-planner-skill/skills/verification-gate/references/critical-rules-verification.md) -eq 1 && ! grep -q \"^109\\.3 \\*\\*分档豁免\" /mnt/data/dev/task-planner-skill/skills/verification-gate/references/critical-rules-verification.md",
+      "status": "pass",
+      "evidence": "",
+      "tags": [],
+      "verified": {
+        "at": "2026-12-09T18:03:32Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
+    }
+  ],
+  "phases": [
+    {
+      "id": "P1",
+      "name": "实施与验证",
+      "status": "in_progress",
+      "s_units": [],
+      "v_checks": [],
+      "tags": [],
+      "started": "2026-12-09T17:47:18Z"
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "text": "planctl vc-pass --run 以计划目录上一级为工作目录执行命令。VC4 旧命令用了取反写法，文件缺失时假通过，已退回并改为先正向断言；VC2 至 VC5 的命令已改为指向主仓的绝对路径，须在合并后重跑才算通过。",
+      "source": "planctl.py:1801/1823 与本轮实跑",
+      "tags": [
+        "vc",
+        "process"
+      ]
+    },
+    {
+      "id": "A1",
+      "text": "[analysis-delegation:N/A] 纯文档与入口文本改动，无分析调研委派。计划审查两轮与 v100 判例回放已委派 critic，登记于 audits 与 audit/。",
+      "source": "Rule 131 调研隔离",
+      "tags": []
+    },
+    {
+      "id": "B14",
+      "text": "[rootcause-followup:N/A] 本任务不涉及缺陷根因修复。Rule 109 豁免口径的成因已记在计划 Context 与 approved-plan.md。",
+      "source": "收尾检查 B14",
+      "tags": []
+    }
+  ],
+  "audits": [
+    {
+      "round": 1,
+      "verdict": "REJECTED",
+      "by": "critic",
+      "counts": {
+        "C": 0,
+        "I": 1,
+        "W": 3
+      },
+      "at": "2026-12-09T17:47:57Z",
+      "tags": [],
+      "artifact": "/mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/audit/round1-rejected.md",
+      "artifact_sha256": "2f525d8f71375381779da102bb2c470f3c6800048f55baef8ffc670ae279e84c"
+    },
+    {
+      "round": 2,
+      "verdict": "APPROVED",
+      "by": "critic",
+      "counts": {
+        "C": 0,
+        "I": 0,
+        "W": 0
+      },
+      "at": "2026-12-09T17:47:58Z",
+      "tags": [],
+      "artifact": "/mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/audit/round2-approved.md",
+      "artifact_sha256": "33b6d45c3a40b737703f0bb3d9ec2c4da4d946af712fe4a91eb5038b49448488"
+    }
+  ],
+  "delegations": [],
+  "tags": [],
+  "template_type": "l0-lite",
+  "template_ref": "templates/json/l0-lite.template.json",
+  "template_checks": [
+    {
+      "id": "S0",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "开工前回顾用户原话",
+      "checked": true,
+      "note": "逐字回读用户需求原文与user-session-log全部条目；判断例子/点名对象是判例还是目标；写一句用户目的",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B6",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "设计通道实际激活（SP/OS/plan-mode）",
+      "checked": false,
+      "note": "必须实际走任一已登记设计通道并记录激活标记 + 非空 artifact：[sp-activate:<brainstorming|writing-plans>] / [os-activate:<openspec-propose|openspec-explore|openspec-new-change|openspec-ff-change>] / [plan-mode] 或 [plan-mode:<步骤>]（含 approved/ExitPlanMode）/ [plan-activate:plan-mode]；唯一事实源=scripts/lib/design_channels.py；仅探测/N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B8",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "worktree核验或EXEMPT声明",
+      "checked": false,
+      "note": "实现类需worktree；明确豁免写EXEMPT",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B9",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Git基线快照（首次写入前）",
+      "checked": false,
+      "note": "B9证据读.git-baseline.json",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B12",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "SP/OS 技能承接收据（技能->产物）",
+      "checked": false,
+      "note": "必须实际调用 SP/OS 具体步骤并记录 [sp-os-receipt] <skill> -> <artifact>（含 -> 或 →，产物非空）；裸探针可达/SP/OS:N/A 不通过",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B13",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "Spec路由命中终判",
+      "checked": false,
+      "note": "命中路由须有route-receipts.jsonl末行",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B14",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "根因/风险线索包或N/A",
+      "checked": false,
+      "note": "修复类PASS+后续任务；非修复类N/A+理由",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "B19",
+      "section": "builtin_steps",
+      "block": "lock",
+      "text": "规范基线扫描",
+      "checked": false,
+      "note": "spec-scan/.spec-baseline侧车",
+      "tags": [
+        "builtin",
+        "gate:lock",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "A1",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "分析/调研/提案委派登记或N/A",
+      "checked": false,
+      "note": "须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:plan"
+      ]
+    },
+    {
+      "id": "R1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "开工前回顾本Phase服务哪条原话",
+      "checked": false,
+      "note": "重读user-session-log最新条目；偏离先纠正再开工",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B1",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "修改后验证留痕",
+      "checked": false,
+      "note": "无改动写[recheck:N/A]",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B10",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git修改后备份（S-unit/Phase）",
+      "checked": false,
+      "note": "侧车有checkpoint",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B11",
+      "section": "builtin_steps",
+      "block": "phase",
+      "text": "Git差异分析与处置（unresolved=0）",
+      "checked": false,
+      "note": "last_diff.unresolved=0",
+      "tags": [
+        "builtin",
+        "gate:phase",
+        "group:phase"
+      ]
+    },
+    {
+      "id": "B3",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "终验VC全部通过",
+      "checked": false,
+      "note": "全部VC pass",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B4",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "收尾回读对账",
+      "checked": false,
+      "note": "全量回读专档#1→最新",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B7",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "对齐核查",
+      "checked": false,
+      "note": "复用ALIGN-ANCHOR门",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B17",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "口径对齐",
+      "checked": false,
+      "note": "[align-final:PASS]",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B18",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "垃圾清理（仅Skill说明MD旁注）",
+      "checked": false,
+      "note": "[cleanup-final:PASS];代码注释不清理",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B5",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "Todo/索引终态",
+      "checked": false,
+      "note": "INDEX列出本计划",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B16",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "合并回主分支+回归核验",
+      "checked": false,
+      "note": "merge --no-ff+worktree清理+回归不增FAIL",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    },
+    {
+      "id": "B19F",
+      "section": "builtin_steps",
+      "block": "final",
+      "text": "规范基线终验",
+      "checked": false,
+      "note": ".spec-final.json PASS",
+      "tags": [
+        "builtin",
+        "gate:final",
+        "group:final"
+      ]
+    }
+  ],
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B12「SP/OS 技能承接收据（技能->产物）」；命令：echo \"[sp-os-receipt] brainstorming -> docs/superpowers/specs/<name>.md\" >> /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/findings.md",
+  "s_units": [
+    {
+      "id": "S1",
+      "phase": "P1",
+      "name": "Rule 109：去豁免与第一性透镜",
+      "executor": "executor-subagent",
+      "files": "skills/verification-gate/references/critical-rules-verification.md",
+      "actions": "109.2 改为任何计划或方案稿并加初稿插入点与初稿输入包；109.3 改为无豁免；109.6 去掉豁免留痕；新增 109.9 五问透镜；Why 段同步",
+      "verify": "VC5",
+      "duration": "10min",
+      "granularity": "1f/20l/10min",
+      "parallel": "否",
+      "escort_skills": []
+    },
+    {
+      "id": "S2",
+      "phase": "P1",
+      "name": "入口三步核心步骤与生成器同步",
+      "executor": "executor-subagent",
+      "files": "skills/task-planner/SKILL.md skills/task-planner/lib/install-stub.sh",
+      "actions": "SKILL.md 模板执行链之后注入三步区块；install-stub.sh 新增文本常量并在三处注入点注入，不改脚本逻辑",
+      "verify": "VC2 与 VC3",
+      "duration": "10min",
+      "granularity": "2f/30l/10min",
+      "parallel": "否",
+      "escort_skills": []
+    },
+    {
+      "id": "S3",
+      "phase": "P1",
+      "name": "工作流两处改为必审",
+      "executor": "executor-subagent",
+      "files": "skills/task-planner/references/plan-workflow-part01.md skills/task-planner/references/plan-workflow-part02.md",
+      "actions": "part01.md:45-50 与 part02.md:63 把分档豁免、mini 免审计体改为必审",
+      "verify": "VC4",
+      "duration": "5min",
+      "granularity": "2f/12l/5min",
+      "parallel": "否",
+      "escort_skills": []
+    },
+    {
+      "id": "S4",
+      "phase": "P1",
+      "name": "CHANGELOG 加一行",
+      "executor": "executor-subagent",
+      "files": "CHANGELOG.md",
+      "actions": "按文件既有格式在顶部加一行",
+      "verify": "git diff 仅新增一行",
+      "duration": "2min",
+      "granularity": "1f/2l/2min",
+      "parallel": "否",
+      "escort_skills": []
+    },
+    {
+      "id": "S5",
+      "phase": "P1",
+      "name": "验证：判例回放与各验证条目实跑",
+      "executor": "main-process",
+      "files": "plans/task-plan-isolated-review-20261209/audit/replay-v100.md",
+      "actions": "v100 原计划节选单独交审查体只用五问透镜；VC1 至 VC5 逐条实跑",
+      "verify": "VC1 至 VC5 全部 pass",
+      "duration": "8min",
+      "granularity": "1f/20l/8min",
+      "parallel": "否",
+      "escort_skills": []
+    }
+  ],
+  "test_results": [
+    {
+      "id": "T1",
+      "phase": "P1",
+      "test": "VC1 判例回放",
+      "input": "v100 原计划节选（task_plan.md :20-26、:166-180）加五问透镜，交给全新审查体，不带其他上下文",
+      "expected": "结论 REJECTED 且含存放位置问题",
+      "actual": "REJECTED；5 IMPORTANT，首条即 skills/task-planner/review-library/ 二级位置需专属链路（audit/replay-v100.md）",
+      "status": "pass"
+    },
+    {
+      "id": "T2",
+      "phase": "P1",
+      "test": "VC2 入口字节数（合并前在工作树内直接实跑）",
+      "input": "wc -c skills/task-planner/SKILL.md",
+      "expected": "不超过 20000",
+      "actual": "19577",
+      "status": "pass"
+    },
+    {
+      "id": "T3",
+      "phase": "P1",
+      "test": "VC3 生成器语法与常量（合并前在工作树内直接实跑）",
+      "input": "bash -n install-stub.sh；grep -c AUDIT_CORE_BLOCK",
+      "expected": "语法通过且计数不少于 4",
+      "actual": "rc=0；计数 5（定义 1、注释自述 1、注入引用 3）",
+      "status": "pass"
+    },
+    {
+      "id": "T4",
+      "phase": "P1",
+      "test": "VC4 工作流口径（合并前在工作树内直接实跑）",
+      "input": "grep 免计划独立审计体 plan-workflow-part02.md",
+      "expected": "0 命中",
+      "actual": "rc=0，0 命中",
+      "status": "pass"
+    },
+    {
+      "id": "T5",
+      "phase": "P1",
+      "test": "VC5 Rule 109（合并前在工作树内直接实跑）",
+      "input": "109.3 以无豁免开头、109.9 在位、无 109.3 分档豁免开头",
+      "expected": "三段条件同时成立",
+      "actual": "rc=0；109.9 条文与指定原文逐字节一致",
+      "status": "pass"
+    },
+    {
+      "id": "T6",
+      "phase": "P1",
+      "test": "生成器三种入口一致性",
+      "input": "generate_stub_skill_md 分别生成 claude-settings、zcode-frontmatter、opencode-frontmatter 三种入口",
+      "expected": "每种恰含 1 个区块且与源仓入口逐字节一致",
+      "actual": "三种均 IDENTICAL；顺序均为 模板执行链、方案隔离审查链、核心执行引擎",
+      "status": "pass"
+    }
+  ],
+  "isolation": {
+    "merge_back": "merged(d701f1b)"
+  },
+  "files": [
+    {
+      "id": "F-1",
+      "phase": "P1",
+      "path": "skills/verification-gate/references/critical-rules-verification.md",
+      "change": "Rule 109：109.2 任何计划或方案稿必审、初稿插入点与初稿输入包；109.3 无豁免；109.6 去豁免留痕；新增 109.9 第一性透镜；Why 段同步"
+    },
+    {
+      "id": "F-2",
+      "phase": "P1",
+      "path": "skills/task-planner/SKILL.md",
+      "change": "模板执行链之后新增方案隔离审查链三步"
+    },
+    {
+      "id": "F-3",
+      "phase": "P1",
+      "path": "skills/task-planner/lib/install-stub.sh",
+      "change": "新增文本常量 AUDIT_CORE_BLOCK 并在三处注入点注入；不改脚本逻辑"
+    },
+    {
+      "id": "F-4",
+      "phase": "P1",
+      "path": "skills/task-planner/references/plan-workflow-part01.md",
+      "change": "计划独立审计门步骤：首句适用范围改为任何计划或方案稿；分档豁免子条改为无豁免"
+    },
+    {
+      "id": "F-5",
+      "phase": "P1",
+      "path": "skills/task-planner/references/plan-workflow-part02.md",
+      "change": "mini 缺省档最小流程：免计划独立审计体改为仍须过计划独立审计体"
+    },
+    {
+      "id": "F-6",
+      "phase": "P1",
+      "path": "CHANGELOG.md",
+      "change": "顶部加一行"
+    },
+    {
+      "id": "F-7",
+      "phase": "P1",
+      "path": "plans/task-plan-isolated-review-20261209/audit/",
+      "change": "留存最小计划两轮审查回执与 v100 判例回放回执"
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "phase": "P1",
+      "text": "[recheck] 开工前回顾（事后补记）：本任务只改文档与入口文本。回顾内容=重读用户三条原话与已批准的最小计划，确认改动范围只有 Rule 109、入口三步与生成器文本常量、工作流两处、CHANGELOG 一行。基线未在开工前打是流程疏漏，现以 --late 追溯登记；工作在隔离工作树内完成并经 smart-merge-back 合回 master（d701f1b7、69b0814d）。",
+      "at": "2026-12-09T18:08:23Z"
+    },
+    {
+      "id": "A2",
+      "phase": "P1",
+      "text": "开工前回顾: 重读用户三条原话与已批准的最小计划，确认范围只有 Rule 109、入口三步与生成器文本常量、工作流两处、CHANGELOG 一行；不动机器门。本条为事后补记。",
+      "at": "2026-12-09T18:10:21Z"
+    },
+    {
+      "id": "B18",
+      "phase": "P1",
+      "text": "[cleanup-final:PASS] 两个工作树与分支已经 smart-merge-back 清理（git worktree list 与 git branch 复核为 0）；仓库内无临时文件；两份合并日志在仓库外的 /tmp。",
+      "at": "2026-12-09T18:10:25Z"
+    },
+    {
+      "id": "B4",
+      "phase": "P1",
+      "text": "[recall-final] 收尾召回，对照用户三条原话：R1 初稿先过子代理审查——已落 Rule 109.2 与入口区块；R2 所有方案必须审、无豁免——109.3 无豁免、工作流两处改必审；R3 不扩大范围——只改文档与入口文本，机器门未动，25 项清单未实施。",
+      "at": "2026-12-09T18:10:25Z"
+    }
+  ],
+  "decisions": [
+    {
+      "id": "B6",
+      "decision": "[plan-mode:approved] artifact=/mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209/approved-plan.md",
+      "rationale": "本任务的设计通道=plan mode，计划经用户 2026-12-10 批准；未使用 Superpowers / OpenSpec 技能"
+    }
+  ]
+}
