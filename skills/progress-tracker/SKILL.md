@@ -38,9 +38,9 @@ model: haiku
 - 账本随项目仓库提交（平台配置目录在仓库内时），团队/其他机器可复用；被 gitignore → 记「账本未入库」提醒
 - 不存在时自动 `mkdir -p`
 
-**用户级回退**（仅当用户显式指定 `~/.zcode/ledger/` 或无明确项目上下文时）：
+**用户级回退**（仅当无明确项目上下文且调用方显式传入 `LEDGER_DIR` 时；未传报 `LEDGER_DIR_NOT_SET`）：
 
-数据写入 `~/.zcode/ledger/`，目录结构与项目级相同（用户级固定 `.zcode`，不做平台适配）。
+数据写入 `$LEDGER_DIR`，目录结构与项目级相同；宿主目录由调用方按运行环境显式传入，skill 文本禁写死宿主前缀。
 
 ## 目录布局
 
@@ -52,7 +52,7 @@ model: haiku
 每行一条 JSON 记录（完整字段说明与示例见 `references/ledger-format.md`；触发：需要查阅 ledger 条目字段定义/示例/查询场景时；关键词：ledger-format JSONL 条目格式）：
 
 ```json
-{"ts":"2026-09-14T10:00:00Z","topic":"site-maintenance","target":"https://example.com","action":"更新首页文章链接","changed":["/home/site/index.html"],"status":"done","effect":"链接 301 正常，首页访问数 +2"}
+{"ts":"2026-09-14T10:00:00Z","topic":"site-maintenance","target":"https://example.com","action":"更新首页文章链接","changed":["src/index.html"],"status":"done","effect":"链接 301 正常，首页访问数 +2"}
 ```
 
 | 字段 | 必填 | 说明 |
@@ -84,7 +84,7 @@ fi
 mkdir -p "$LEDGER_DIR/<topic>"
 ```
 
-无项目上下文且用户显式要求用户级时：`PROJECT_ROOT="$HOME/.zcode"`，`LEDGER_DIR="$PROJECT_ROOT/ledger"`。
+无项目上下文且用户显式要求用户级时：`LEDGER_DIR=/<ledger-root>/ledger`（由调用方经参数或 env 显式传入；无默认，缺失报 `LEDGER_DIR_NOT_SET`）。
 
 ### Step 1：识别或创建主题 [A]
 

@@ -11,7 +11,7 @@
 #   ST-08 config.json 含 shared_tracker_enforce 键（默认 warn，enum 三档）
 #   ST-09 templates/shared-tracker.md 存在
 #   ST-10 skill-collaboration.md 协同矩阵含 progress-tracker 行
-#   ST-11 progress-tracker 技能探针（~/.zcode/skills/progress-tracker/SKILL.md 存在；缺失 → 该用例 FAIL 提示先建技能）
+#   ST-11 progress-tracker 技能探针（/<skills-root>/progress-tracker/SKILL.md 存在；缺失 → 该用例 FAIL 提示先建技能）
 # 11 断言全 PASS exit 0; 任一 FAIL exit 1。只读, 不修改任何文件。
 
 set -u
@@ -28,7 +28,18 @@ CONFIG="$SKILL_ROOT/config.json"
 TPL="$SKILL_ROOT/templates/shared-tracker.md"
 # [task-v095 P5] skill-collaboration.md 迁至卫星 plan-collab-router，COLLAB 路径跟随迁移
 COLLAB="$SKILL_ROOT/../plan-collab-router/references/skill-collaboration.md"
-PT="$HOME/.zcode/skills/progress-tracker/SKILL.md"
+# 运行时探测：优先显式 env，其次 detect-tools 探测到的宿主部署位，最后回退 canonical 源码位。
+# 不写死任何宿主根目录；换机后 canonical 位恒在，探针不会假 FAIL。
+. "$SKILL_ROOT/lib/detect-tools.sh" 2>/dev/null || true
+detect_tools
+PT="${TASK_PLANNER_PROGRESS_TRACKER_SKILL:-}"
+if [ -z "$PT" ]; then
+  for tool in ${TOOLS_DETECTED[@]+"${TOOLS_DETECTED[@]}"}; do
+    cand="${TOOL_ROOT[$tool]:-}/skills/progress-tracker/SKILL.md"
+    if [ -f "$cand" ]; then PT="$cand"; break; fi
+  done
+fi
+PT="${PT:-$SKILL_ROOT/../progress-tracker/SKILL.md}"
 
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); printf 'ST-%s PASS %s\n' "$1" "$2"; }
@@ -66,7 +77,7 @@ if [ -f "$TPL" ] && grep -q 'Rule 30' "$TPL"; then ok 09 "templates/shared-track
 # ST-10
 if grep -q 'progress-tracker' "$COLLAB" && grep 'progress-tracker' "$COLLAB" | grep -q 'Rule 30'; then ok 10 "skill-collab 矩阵 progress-tracker 行"; else bad 10 "skill-collab 矩阵缺 progress-tracker 行"; fi
 # ST-11
-if [ -f "$PT" ]; then ok 11 "progress-tracker 技能探针（存在）"; else bad 11 "progress-tracker 技能缺失（先建 ~/.zcode/skills/progress-tracker/ 再重跑）"; fi
+if [ -f "$PT" ]; then ok 11 "progress-tracker 技能探针（存在）"; else bad 11 "progress-tracker 技能缺失（先建 /<skills-root>/progress-tracker/ 再重跑）"; fi
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
 exit $((FAIL > 0))

@@ -276,7 +276,7 @@ fi
 [ -f "${plan_dir}/verification.md" ] && grep -qE '^outcome: *(COMPLETE|BLOCKED)' "${plan_dir}/verification.md" 2>/dev/null && exit 0
 
 # ─── 读阈值（config.json；解析失败兜底默认值，保证 fail-open）────────────────
-SKILL_ROOT="${OPENCODE_SKILL_ROOT:-$HOME/.zcode/skills/task-planner}"
+SKILL_ROOT="${OPENCODE_SKILL_ROOT:-/<skills-root>/task-planner}"
 # [2026-09-26 task-v091 C-1b：双层路径修复，顶层覆盖优先] config.json 顶层键=用户覆盖值、.properties.X.default=schema 默认值；
 # 原单层路径致顶层用户覆盖静默失效 → 6 键统一改为 .X // .properties.X.default // 原兜底（无覆盖时行为与原值一致）
 # [task-perf-opt Change #8] 合并 6 个 jq 调用为 1 次多键 @tsv 读取（原每次 hook 孵化 6 个 jq 子进程 ≈ 0.34-0.36s/次）：

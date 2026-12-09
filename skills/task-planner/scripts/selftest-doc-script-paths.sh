@@ -8,7 +8,7 @@
 #     F1 skill 限定式（任意位置）：`<skill>/scripts/x.sh`、`../task-planner/references/y.md`、`task-planner/scripts/z.ts`
 #     F2 自有技能相对式（仅表格行内、且须是反引号 span 的整段内容）：`scripts/x.sh`、`./scripts/x.sh`、`references/y.md`
 #     F3 表格行「目录列 × 文件名列」组合（如 `| \`check-3file-gate.sh\` | … | \`<skill>/scripts/\` |`）
-#   可选 --deploy：对 ~/.zcode/skills 同名技能树逐引用对账，仓库有、部署无的悬空引用单独报告。
+#   可选 --deploy：对 /<host-root>/skills 同名技能树逐引用对账，仓库有、部署无的悬空引用单独报告。
 #
 # Why（病灶与取舍，Rule 45 What+Why 双层注释）：
 #   2026-10-16 task-v181/P-10 盘点实测：卫星 SKILL.md 与 references 里的脚本引用是「人写路径 + 无机器断言」，
@@ -45,7 +45,7 @@ set -u
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"   # scripts/ → 技能根 → skills/ → 仓库根（三级）
 SKILLS_ROOT="$REPO_ROOT/skills"
-DEPLOY_ROOT="${TASK_PLANNER_DEPLOY_ROOT:-$HOME/.zcode/skills}"
+DEPLOY_ROOT="${TASK_PLANNER_DEPLOY_ROOT:-/<skills-root>}"
 
 DEPLOY=0
 while [ $# -gt 0 ]; do

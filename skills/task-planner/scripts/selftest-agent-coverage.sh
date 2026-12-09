@@ -2,11 +2,11 @@
 # selftest-agent-coverage.sh — task-v125 S6: Rule 52 执行体专业化优先 + 覆盖矩阵静态守护（AC-01..09）
 # 范式对齐 selftest-media-agents.sh（SCRIPT_DIR/SKILL_ROOT 定位、ok()/bad() 结构、双层注释、Total 行、FAIL>0 exit 1 全同构）。
 # 用途：静态断言覆盖矩阵（references/agent-coverage.md）在位、SKILL.md 六族行在位、B 类旧字面登记面零残留、
-#      矩阵 §一 agent 实体存在性（~/.zcode/agents，目录缺位 fail-open SKIPPED）、C 类 41 行处置覆盖、
+#      矩阵 §一 agent 实体存在性（/<host-root>/agents，目录缺位 fail-open SKIPPED）、C 类 41 行处置覆盖、
 #      Rule 52 四子条+标题在位、config 零新键（properties=42 [2026-10-08 task-v144 合并级联: v145 新增 2 键(config=42),FF 守护 42 为准,旧定数 40→42]）、既有锚（^21.1b/^47.）守护、矩阵行数锚（-le 130 上界 [2026-10-10 task-v154 上界演进: 129→130，Rule 69 判断/裁决族 decision-arbiter 行落地]，task-v131 审计 L-3 对称守护 + CR P2-1 对齐；内容完整性由 AC-05 内容锚守）。
 # 输入：references/agent-coverage.md、SKILL.md、../plan-template-kit/references/template-mapping.md、
 #      companion/agents/、templates/、critical-rules.full.md、config.json、
-#      $HOME/.zcode/agents/（仓外只读 test -f；目录缺位 fail-open SKIPPED，不硬 FAIL）。
+#      /<host-root>/agents/（仓外只读 test -f；目录缺位 fail-open SKIPPED，不硬 FAIL）。
 # 输出：AC-01..AC-09 逐行 PASS/FAIL（AC-04 目录缺位时打 SKIPPED 不 FAIL，jq 缺失同先例）+ 末行 Total；
 #      全 PASS exit 0，任一 FAIL exit 1。
 # 依赖：bash + grep + awk；config 键数校验需 jq（缺失打 SKIPPED 不 FAIL，与 selftest-media-agents.sh MA-10 先例一致）。
@@ -33,7 +33,17 @@ CRIT_DP="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-r
 CRIT_M="$SKILL_ROOT/../media-planner/references/critical-rules-media.md"
 CRITRULES="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 CONFIG="$SKILL_ROOT/config.json"
-AGENTS_DIR="$HOME/.zcode/agents"
+# 运行时探测宿主 agents 目录：优先显式 env，其次 detect-tools 探测结果；不写死宿主根目录。
+. "$SKILL_ROOT/lib/detect-tools.sh" 2>/dev/null || true
+detect_tools
+AGENTS_DIR="${TASK_PLANNER_AGENTS_DIR:-}"
+if [ -z "$AGENTS_DIR" ]; then
+  for tool in ${TOOLS_DETECTED[@]+"${TOOLS_DETECTED[@]}"}; do
+    if [ -d "${TOOL_ROOT[$tool]:-}/agents" ]; then
+      AGENTS_DIR="${TOOL_ROOT[$tool]}/agents"; break
+    fi
+  done
+fi
 
 PASS=0; FAIL=0; SKIP=0
 ok()  { PASS=$((PASS+1)); printf 'AC-%s PASS %s\n' "$1" "$2"; }
@@ -91,7 +101,7 @@ else
   bad 03 "B 类残留: publish(无er)=[$(echo "$x" | tr '\n' ';')] CPS=[$cpv] script-dev 行裸名=$sw 正面锚=$pos（应旧字面全 0、正面 ≥1）"
 fi
 
-# AC-04 矩阵 §一 专用体列 agent 名实体存在性（$HOME/.zcode/agents/<name>.md）
+# AC-04 矩阵 §一 专用体列 agent 名实体存在性（/<host-root>/agents/<name>.md）
 # What：从矩阵 §一（「## 一、」到「## 二、」）表格编号行第 3 列提取小写连字符名 token，
 #      减内置豁免名单（skill 类/SOP 资产/媒体工序描述符/版本后缀/复合名碎片/已由实体承接的承接名/修饰词，
 #      25 项）后，对每个候选执行 `test -f $AGENTS_DIR/<name>.md`；目录缺位整体 SKIPPED

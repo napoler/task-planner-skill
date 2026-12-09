@@ -1,7 +1,7 @@
 <!-- template_type: memory-hygiene -->
 <!-- template_meta: {"type": "memory-hygiene", "name": "记忆整理", "summary": "记忆体系盘点/整理/治理（MEMORY.md 索引加 topic 目录），每条 topic 四维校验加处置结论。", "scenarios": ["记忆体系盘点", "记忆整理/卫生", "过时记忆治理", "强时效断言漂移纠正", "基线数字被替代修正"], "features": ["Verification Contract", "执行范围限制", "记忆整理协议 M1-M5", "四维校验与处置结论", "Phases"]} -->
 <!-- JSON 模板源(task-json-template-20261125)：skills/task-planner/templates/json/memory-hygiene.template.json — 本 MD 为教学/临时视图；权威源=plan-state.json 的 template_doc/template_checks；勾选请用 python3 <skill>/scripts/planctl.py set --section template_checks ... -->
-<!-- 适用场景: 记忆体系盘点/整理/治理（MEMORY.md 索引 + topic .md 目录，如 ~/.zcode/cli/memories/projects/<project>/memory/） -->
+<!-- 适用场景: 记忆体系盘点/整理/治理（MEMORY.md 索引 + topic .md 目录，如 /<cli-root>/memories/projects/<project>/memory/） -->
 <!-- 触发关键词: 记忆整理/记忆卫生/记忆过时/记忆偏见/强时效断言漂移/基线数字被替代 -->
 <!-- 推荐 subagent: executor(fresh) 全量盘点 + verifier 抽验;主进程仅簿记(验证独立性铁律) -->
 <!-- execution_lane: L1 -->
@@ -62,7 +62,7 @@
 
 | 类别 | 允许的文件 | 禁止 |
 |-------|------------|------|
-| 记忆目录(只读盘点面) | `~/.zcode/cli/memories/projects/<project>/memory/**`(Read/grep/ls 盘点) | 盘点阶段直接改写 topic/MEMORY.md |
+| 记忆目录(只读盘点面) | `/<cli-root>/memories/projects/<project>/memory/**`(Read/grep/ls 盘点) | 盘点阶段直接改写 topic/MEMORY.md |
 | 修正版产出面 | `plans/<task>/MEMORY.md.proposed` + `plans/<task>/memory-hygiene-report.md` | 未抽验前覆盖原 MEMORY.md/topic |
 | 仓内模板/级联面 | worktree 内列明的模板/计数文件(按任务 Scope) | 级联面外任何改动 |
 
@@ -74,8 +74,8 @@
 
 | 类别 | 名称/主题 | 定位（路径/URL/版本/commit SHA） | 必读级别 | 已确认 |
 |------|-----------|--------------------------------|---------|--------|
-| 记忆目录 | MEMORY.md + topic .md 全量 | `~/.zcode/cli/memories/projects/<project>/memory/` | 必读 | ☐ |
-| 项目内部文档 | task-planner critical-rules 相关条款 | `${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/references/critical-rules.md` | 参考 | ☐ |
+| 记忆目录 | MEMORY.md + topic .md 全量 | `/<cli-root>/memories/projects/<project>/memory/` | 必读 | ☐ |
+| 项目内部文档 | task-planner critical-rules 相关条款 | `${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/references/critical-rules.md` | 参考 | ☐ |
 | 历史任务产物 | 被引用锚点的 plans/verification 文件 | `plans/<task-id>/*.md` | 参考 | ☐ |
 
 **填写规则**：① `定位` 必须可唯一定位（绝对路径/URL+版本）；② `必读` 项缺失 → 停止执行并在 Errors Encountered 登记；③ 引用格式对齐 SKILL.md「调研类操作·强制引用格式」。

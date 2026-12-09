@@ -78,7 +78,7 @@ plans/ 不存在→报告无计划并结束；task_plan 损坏/缺 frontmatter�
 恢复场景自主、执行场景克制(v0.5,用户 2026-09-05)；多维度判定(非单时间)；报告落盘+主上下文摘要(§一)；不调 task-planner hooks(只读)。
 
 ## 参考
-`scripts/scan-plans.sh` / `scripts/extract-meta.sh` / `scripts/score-plans.py` / `scripts/select-and-resume.sh`；`config.json`(§7.2 真源)；`references/critical-rules-resume.md`（Rule 24；触发：查阅计划续推/自主推进触发时机、守卫与降级契约时；关键词：critical-rules-resume Rule24 续推 触发时机）`；`references/autonomous-resume-detail.md`(§7 详细配置/打分/过滤/纪律/框架/兼容/风险)；宪法 `~/.zcode/AGENTS.md` §一/§四/§五/§十一。
+`scripts/scan-plans.sh` / `scripts/extract-meta.sh` / `scripts/score-plans.py` / `scripts/select-and-resume.sh`；`config.json`(§7.2 真源)；`references/critical-rules-resume.md`（Rule 24；触发：查阅计划续推/自主推进触发时机、守卫与降级契约时；关键词：critical-rules-resume Rule24 续推 触发时机）`；`references/autonomous-resume-detail.md`(§7 详细配置/打分/过滤/纪律/框架/兼容/风险)；宪法 `/<host-root>/AGENTS.md` §一/§四/§五/§十一。
 
 ---
 

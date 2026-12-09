@@ -440,7 +440,7 @@ ${TOOL_DEPS}
   版本: ${__version__}
   作者: ${__author__}
   存储: ${STORE_FILE}（可用环境变量 TODO_STORE_FILE 覆盖）
-  模板: ~/.zcode/skills/cli-tool-builder/templates/bun/cli_template.ts（node 运行时适配）
+  模板: /<skills-root>/cli-tool-builder/templates/bun/cli_template.ts（node 运行时适配）
 `;
 }
 

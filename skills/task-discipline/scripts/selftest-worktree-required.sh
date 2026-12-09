@@ -10,7 +10,7 @@
 #     W-2   : 非交付型 1 行过程文档 → EXEMPT
 #     W-P1  : skills/**（任意项目）1 行 → REQUIRED protected
 #     W-P2  : AGENTS.md 1 行 → REQUIRED protected
-#     W-P3  : 部署位 $HOME/.zcode/skills/** → REQUIRED protected
+#     W-P3  : 部署位 /<skills-root>/** → REQUIRED protected
 #     W-P4  : 未知扩展名 → REQUIRED unclassified（fail-closed）
 #     W-P5  : plans/ 账本 → EXEMPT
 #     W-3*  : 参数非法 → rc=2（fail-closed）
@@ -120,10 +120,10 @@ fi
 
 # 任意 $HOME 配置位下的 skills/ 段都应判 PROTECTED（用 demo 目录名，避免把部署位完整字面路径
 # 写进脚本触发 lib/verify.sh 的硬编码路径扫描）
-_HOME_SKILLS_DEMO="$HOME/.zcode/skills/demo/SKILL.md"
+_HOME_SKILLS_DEMO="$FIX_ROOT/host-skills/skills/demo/SKILL.md"
 out="$(bash "$CHECK" --paths "$_HOME_SKILLS_DEMO" --lines 1 --delivery 0 --cwd "$FIX_ROOT" 2>&1)"; rc=$?
 if [[ $rc -eq 0 ]] && printf '%s\n' "$out" | grep -q '^REQUIRED worktree: protected path'; then
-  ok "P3" "部署位 ~/.zcode/skills/** → REQUIRED protected（仓外不再放行）"
+  ok "P3" "宿主位 skills/** → REQUIRED protected（通用夹具，仓外不再放行）"
 else
   bad "P3" "期望 REQUIRED protected，rc=$rc out=$out"
 fi

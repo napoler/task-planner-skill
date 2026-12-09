@@ -8,7 +8,7 @@ PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
 LEDGER="$PROJECT_ROOT/.zcode/ledger"
 
 # 用户级回退（仅当无项目上下文且用户显式指定）
-# LEDGER="$HOME/.zcode/ledger"
+# LEDGER="${LEDGER_DIR:?LEDGER_DIR_NOT_SET}"  # 调用方显式传入，无宿主默认
 ```
 
 下文所有查询命令中的 `$LEDGER` 均指向上述解析结果。
@@ -146,7 +146,7 @@ jq -cn \
 
 ## 注意事项
 
-- **项目级优先**：默认写入 `<project-root>/.zcode/ledger/`；仅当无项目上下文且用户显式指定时回退到 `~/.zcode/ledger/`
+- **项目级优先**：默认写入 `<project-root>/.zcode/ledger/`；仅当无项目上下文且调用方显式传 `LEDGER_DIR` 时回退（缺失报 `LEDGER_DIR_NOT_SET`），skill 文本禁写死宿主用户目录
 - **`changed` 路径用项目内相对路径**：便于仓库可移植，团队其他成员 clone 后仍有效
 - **JSON 字符串内的双引号**须转义为 `\"`，含 `changed` 数组时用 `jq -n --argjson` 更安全
 - 主题名变化（如重命名）时，旧文件保留，新建新主题文件，不合并历史

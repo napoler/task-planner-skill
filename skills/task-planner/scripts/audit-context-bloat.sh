@@ -6,9 +6,9 @@
 # Why:  Rule 126 只有原则没有机器证据；判例 sess_2dddfbb0 主进程连续 scan 把 6.4MB 上下文直灌大模型。
 #       本脚本是事后观察门（恒 warn 不阻断），为复盘提供可机读证据，与 hook 硬阻断门互补。
 # Usage: audit-context-bloat.sh <session-id> [--json]
-#   model-io: env TASK_PLANNER_MODEL_IO 显式路径优先，否则
-#             /home/terry/.zcode/cli/rollout/model-io-<sid>.jsonl
-#   大输出:   /home/terry/.zcode/cli/artifacts/<sid>/tool-result-*.json (size>16384 字节)
+#   model-io: env TASK_PLANNER_MODEL_IO 显式路径，或 TASK_PLANNER_CLI_ROOT/rollout/model-io-<sid>.jsonl
+#   大输出:   $TASK_PLANNER_CLI_ROOT/artifacts/<sid>/tool-result-*.json (size>16384 字节)
+#   两者均无默认宿主路径；缺失即 SKIPPED（不静默扫错目录）。
 # fail-open: model-io 不可得 / jq 缺失 → stdout [ctx-audit] SKIPPED 一行 + exit 0；
 #            sid 含 subagent 时统计照跑，人读行加注 (subagent session)。
 # 退出码: 0=审计完成|SKIPPED|WARN|OK；2=入参错误(缺 sid/多余参数/未知选项)。
@@ -42,8 +42,15 @@ if ! command -v jq >/dev/null 2>&1; then
   exit 0
 fi
 
-# 显式 env 路径优先；空串视同未设置（部署位抽跑会显式传空）。
-model_io=${TASK_PLANNER_MODEL_IO:-/home/terry/.zcode/cli/rollout/model-io-${sid}.jsonl}
+# 显式 env 路径优先；无默认宿主目录，缺失则 SKIPPED。
+model_io="${TASK_PLANNER_MODEL_IO:-}"
+if [[ -z "$model_io" && -n "${TASK_PLANNER_CLI_ROOT:-}" ]]; then
+  model_io="$TASK_PLANNER_CLI_ROOT/rollout/model-io-${sid}.jsonl"
+fi
+if [[ -z "$model_io" ]]; then
+  printf '[ctx-audit] SKIPPED model-io 未提供(TASK_PLANNER_MODEL_IO/TASK_PLANNER_CLI_ROOT)\n'
+  exit 0
+fi
 if [[ ! -f "$model_io" ]]; then
   printf '[ctx-audit] SKIPPED model-io 不可得(轮转/无会话)\n'
   exit 0
@@ -94,9 +101,10 @@ fi
 
 # 大输出：artifacts/<sid>/ 下 tool-result-*.json 超过 16KB 的文件数；目录缺失=0。
 big=0
-artifact_dir="/home/terry/.zcode/cli/artifacts/$sid"
+artifact_dir="${TASK_PLANNER_CLI_ROOT:+$TASK_PLANNER_CLI_ROOT/artifacts/$sid}"
+[[ -n "$artifact_dir" ]] || printf '[ctx-audit] SKIPPED 大输出(未设 TASK_PLANNER_CLI_ROOT)\n'
 shopt -s nullglob
-for f in "$artifact_dir"/tool-result-*.json; do
+for f in ${artifact_dir:+"$artifact_dir"/tool-result-*.json}; do
   if [[ -f "$f" ]]; then
     if size=$(stat -c %s "$f" 2>/dev/null); then
       if (( size > 16384 )); then

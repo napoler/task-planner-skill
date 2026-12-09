@@ -133,11 +133,11 @@ flush_out="$(python3 "$PY" --plan-dir "$FLUSH/plans/A" --format md)"
 check_txt "T16 末条纠正被召回" 'user-session-log.md#2' "$flush_out"
 
 # T17 真实判例极性定向（肯定不得误判为否定）
-REAL="/mnt/data/dev/StoryLab/plans/task-diaoyou-prose-rederive-001"
+REAL="/mnt/data/dev/StoryLab/plans/task-diaoyou-prose-rederive-001"  # 历史判例夹具：真实路径保留作证据锚  # 历史判例夹具：真实路径保留作证据锚
 if [ -d "$REAL" ]; then
   real_out="$(python3 "$PY" --plan-dir "$REAL" --topic '发言人,说到,铆钉,明确指认' --format md || true)"
-  check_txt "T17a #11 肯定面极性正确" 'anchor@POSITIVE | source=/mnt/data/dev/StoryLab/plans/task-diaoyou-first-batch-entry-001/user-session-log.md#11' "$real_out"
-  check_txt "T17b #4 否定面极性正确" 'anchor@NEGATIVE | source=/mnt/data/dev/StoryLab/plans/task-diaoyou-prose-rederive-001/user-session-log.md#4' "$real_out"
+  check_txt "T17a #11 肯定面极性正确（历史判例）" 'anchor@POSITIVE | source=/mnt/data/dev/StoryLab/plans/task-diaoyou-first-batch-entry-001/user-session-log.md#11' "$real_out"
+  check_txt "T17b #4 否定面极性正确（历史判例）" 'anchor@NEGATIVE | source=/mnt/data/dev/StoryLab/plans/task-diaoyou-prose-rederive-001/user-session-log.md#4' "$real_out"
 else
   printf 'SKIP T17 真实判例目录不存在（非失败）\n'
 fi

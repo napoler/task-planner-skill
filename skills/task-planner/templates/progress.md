@@ -72,4 +72,4 @@
 <!-- 📋 plan-resume 报告检查点:Phase complete 后 <cwd>/.zcode/plans/plan-resume-report.md 应已更新;未更新记 [plan-resume 跳过原因] -->
 | plan-resume 报告路径 | 上次更新 |
 |---------------------|---------|
-| `~/.zcode/plans/plan-resume-report.md` |  |
+| `/<plans-root>/plan-resume-report.md` |  |

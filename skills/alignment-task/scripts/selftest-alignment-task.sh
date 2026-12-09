@@ -123,15 +123,15 @@ case_wiring() {
 }
 
 case_deployed() {
-    # 三态实测：已部署位脚本可编译、可独立产出报告；薄壳缺文件不算漂移。
-    local slots=(
-        /home/terry/.zcode/skills
-        /home/terry/.claude/skills
-        /home/terry/.config/opencode/skills
-        /home/terry/.cursor/skills
-        /home/terry/.agents/skills
-    )
-    local checked=0 s
+    # 三态实测：部署位由调用方显式注入，skill 文本不内置任何宿主目录。
+    local slots=() s
+    IFS=',' read -r -a slots <<< "${ALIGNMENT_DEPLOY_SLOTS:-}"
+    local total=${#slots[@]}
+    if (( total == 0 )); then
+        printf '[selftest:alignment] SKIP deployed-form: 未设 ALIGNMENT_DEPLOY_SLOTS\n'
+        return 0
+    fi
+    local checked=0
     for s in "${slots[@]}"; do
         local p="$s/alignment-task/scripts/alignment-task.py"
         # 只在保护区读存在性/非空；不在部署位 py_compile（会写 __pycache__ 进保护区）。
@@ -139,12 +139,13 @@ case_deployed() {
             checked=$((checked + 1))
         fi
     done
-    [ "$checked" -eq 5 ] || fail deployed-form "部署数 $checked/5，未达 5/5（禁止 0/5 假绿）"
+    [ "$checked" -eq "$total" ] || fail deployed-form "部署数 $checked/$total，未全量在位（禁止 0/$total 假绿）"
     # canonical 自身实跑一次，报告路径必须可解析。
     python3 "$PY" --plan-dir "$ROOT/plans/task-alignment-task-20261209" \
-        --base 5588a94e --output "$TMP/deployed.json" >/dev/null
+        --base 5588a94e --deploy-slots "$ALIGNMENT_DEPLOY_SLOTS" \
+        --output "$TMP/deployed.json" >/dev/null
     [ -s "$TMP/deployed.json" ] || fail deployed-form "报告未落盘"
-    pass "deployed-form 三态实测（5/5 部署位技能在位，canonical 报告可解析）"
+    pass "deployed-form 三态实测（$checked/$total 部署位技能在位，canonical 报告可解析）"
 }
 
 case "$CASE" in
