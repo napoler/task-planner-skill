@@ -30,7 +30,7 @@ DEFAULT_SLOTS = (
 )
 
 TOKEN_RES = (
-    re.compile(r"\b[A-Z]\d+\b"),              # G1 / VC2 / S3
+    re.compile(r"\b[A-Z]\d+\b(?!-\d)"),        # G1 / VC2 / S3；排除 P2-2 这类子编号
     re.compile(r"\b[A-Z][A-Z0-9_]{2,}\b"),    # 大写锚名
     re.compile(r"\bv\d+(?:\.\d+)*\b"),        # 版本字面
     re.compile(r"\bRule\s+\d+\b"),            # 规则号
@@ -67,7 +67,8 @@ def resolve_base(root: Path, plan_dir: Path, base: str) -> str:
             sidecar = plan_dir / ".git-baseline.json"
             if sidecar.exists():
                 sd = json.loads(sidecar.read_text(encoding="utf-8"))
-                ref = str(sd.get("base_commit") or sd.get("base") or "")
+                # git-baseline.sh 实际写的是 baseline_sha；兼容三种键名，禁因此静默降级。
+                ref = str(sd.get("baseline_sha") or sd.get("base_commit") or sd.get("base") or "")
         if not ref:
             raise SystemExit("BASE_REQUIRED: 未提供 --base 且计划无基线提交；禁止猜测")
     r = subprocess.run(["git", "rev-parse", "--verify", ref + "^{commit}"],
@@ -347,10 +348,11 @@ def main() -> None:
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
     md = out.with_suffix(".md")
     md.write_text(render_md(data), encoding="utf-8")
-    print("[alignment-task] base=%s files=%d open_count=%d json=%s md=%s" %
-          (base, len(changed), len(issues), out, md))
-    if a.check_open and str(len(issues)) != str(a.check_open):
-        raise SystemExit("OPEN_COUNT_MISMATCH: got %d expected %s" % (len(issues), a.check_open))
+    print("[alignment-task] base=%s files=%d open_count=%d pending=%d json=%s md=%s" %
+          (base, len(changed), len(open_issues), len(pending_issues), out, md))
+    if a.check_open and str(len(open_issues)) != str(a.check_open):
+        raise SystemExit("OPEN_COUNT_MISMATCH: got %d expected %s" %
+                         (len(open_issues), a.check_open))
 
 
 if __name__ == "__main__":

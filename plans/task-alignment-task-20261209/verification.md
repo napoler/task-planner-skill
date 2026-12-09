@@ -2,7 +2,7 @@
 # Verification: task-alignment-task-20261209
 
 - task_id: `task-alignment-task-20261209`
-- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:15:27Z
+- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:29:33Z
 
 ## Goal (1 sentence)
 - 交付可独立调用的 alignment-task Skill：按变更集推导四族、产出逐文件对齐报告与缺项清单
@@ -13,12 +13,12 @@
 ## Verification Contract（VC 状态与判据）
 | id | status | criterion | command | evidence | tags |
 |---|---|---|---|---|---|
-| VC1 | pass | 脚本可编译且 Skill 入口在位（SPEC-1/SPEC-2 口径对齐） | test -f skills/alignment-task/SKILL.md && test -f skills/alignment-task/scripts/alignment-task.py && python3 -m py_compile skills/alignment-task/scripts/alignment-task.py && grep -qF skills/ AGENTS.md && grep -qF skills/ CLAUDE.md |  |  |
-| VC2 | pass | 真数据回放抓到 writing.template.json 缺 G1-G5（显式 base，实跑报告为证） | python3 skills/alignment-task/scripts/alignment-task.py --plan-dir plans/task-content-quality-contract-20261209 --base 72b268e6^ --output plans/task-alignment-task-20261209/alignment-realcase.json && grep -qF writing.template.json plans/task-alignment-task-20261209/alignment-realcase.json |  |  |
-| VC3 | pass | 接线真生效：JSON 权威源与 MD 教学视图双写，四子句全源码面断言 | grep -qF alignment-task skills/task-planner/SKILL.md && grep -qF alignment-report skills/task-planner/templates/json/task_plan.template.json && grep -qF alignment-report skills/task-planner/templates/json/code-edit.template.json && grep -qF alignment-report skills/task-planner/templates/task_plan.md |  |  |
+| VC1 | pass | 脚本可编译且 Skill 入口在位（SPEC-1/SPEC-2 口径对齐） | test -f skills/alignment-task/SKILL.md && test -f skills/alignment-task/scripts/alignment-task.py && python3 -m py_compile skills/alignment-task/scripts/alignment-task.py && grep -qF skills/ AGENTS.md && grep -qF skills/ CLAUDE.md | rc=0：SKILL.md/脚本在位，py_compile OK，AGENTS.md/CLAUDE.md 的 skills/ 口径命中（2026-12-09 复验） |  |
+| VC2 | pass | 真数据回放抓到 writing.template.json 缺 G1-G5（显式 base，实跑报告为证） | python3 skills/alignment-task/scripts/alignment-task.py --plan-dir plans/task-content-quality-contract-20261209 --base 72b268e6^ --output plans/task-alignment-task-20261209/alignment-realcase.json && grep -qF writing.template.json plans/task-alignment-task-20261209/alignment-realcase.json | rc=0：真数据回放生成 alignment-realcase.json，命中 writing.template.json 缺 G1/G5；见 plans/task-alignment-task-20261209/alignment-realcase.json |  |
+| VC3 | pass | 接线真生效：JSON 权威源与 MD 教学视图双写，四子句全源码面断言 | grep -qF alignment-task skills/task-planner/SKILL.md && grep -qF alignment-report skills/task-planner/templates/json/task_plan.template.json && grep -qF alignment-report skills/task-planner/templates/json/code-edit.template.json && grep -qF alignment-report skills/task-planner/templates/task_plan.md | rc=0：四源码面断言全命中（task-planner/SKILL.md、task_plan.template.json、code-edit.template.json、templates/task_plan.md） |  |
 | VC4 | pending | 五部署位三态对账 + 全量 selftest 零新增 FAIL + verify.sh 0 fail（部署后收尾阶段） | bash skills/alignment-task/scripts/selftest-alignment-task.sh --case deployed-form && bash skills/task-planner/scripts/run-selftests.sh --fresh && TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  |  |
-| VC5 | pass | 零 open 断言：实跑报告结构化 open_count==0 才放行；有缺项时报告必须列出（判别性对照） | bash skills/alignment-task/scripts/selftest-alignment-task.sh --case zero-open-assert |  |  |
-| VC6 | pass | 通用性零写死：脚本不含 writing/小说/文章/novel/article 等内容类型字面 | ! grep -cF -e writing -e 小说 -e 文章 -e novel -e article skills/alignment-task/scripts/alignment-task.py |  |  |
+| VC5 | pass | 零 open 断言：实跑报告结构化 open_count==0 才放行；有缺项时报告必须列出（判别性对照） | bash skills/alignment-task/scripts/selftest-alignment-task.sh --case zero-open-assert | rc=0：selftest zero-open-assert PASS，判别性 fixture open_count 2→0 |  |
+| VC6 | pass | 通用性零写死：脚本不含 writing/小说/文章/novel/article 等内容类型字面 | ! grep -cF -e writing -e 小说 -e 文章 -e novel -e article skills/alignment-task/scripts/alignment-task.py | rc=0：grep -cF writing/小说/文章/novel/article = 0，机制零内容类型写死 |  |
 
 > **输出示例对照（Rule 113）**：凡 VC 判定标准涉及输出格式/结构，须在 `task_plan.md`「🧩 输出示例与格式契约」区块有对应 `output_examples` 条目（完整示例+同结构模板+`vc_refs` 指向本 VC）；产出形态与示例不一致 = VC 未通过。
 
