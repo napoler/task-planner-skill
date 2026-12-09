@@ -47,7 +47,7 @@
   - **无豁免：任何档位、任何版本都必审（Rule 109.3，2026-12-10）**；但 **工作树隔离判定不因“trivial/L0”而绕过**：交付型 Markdown（小说/写作/长文档/多章节）或预计改动 >2 行/多文件 → 仍 **REQUIRED worktree**（详见 `references/worktree-isolation.md` §2，2026-11-27 用户裁决）；仅非交付型过程文档且 ≤2 行 trivial 可豁免。
   <!-- [task-perf-default-mini 2026-11-24] What: 审计收敛依据改挂脚本锚；Why: 与 critical-rules/plan-workflow-details 口径对齐，避免「不设上限」被误读为无刹车 -->
   - **审计体（独立上下文，只读）**：首选 critic（「审查计划/review 文档」触发在位）；不可用降级链=critic 失败→重试 1 次→decision-arbiter→general-purpose→AskUser（逐级留痕）；审计分歧→decision-arbiter（Rule 69.1）；修正执行=主进程驱动 Plan Writer 重派（22.4a/62.2 计划期单写者不变）；**审计轮次脚本刹车（2026-11-24 task-perf-default-mini）**：累计 2 轮 REJECTED 且无 APPROVED → planctl 写入打印 [audit-cap]，Agent 派发被 PreToolUse 拦截（decision-arbiter 例外），直到登记 [audit-converge]；「轮次不设上限」仅指有实质进展的迭代。96.7/109 门不变。
-  → 计划独立审计门细则（按需加载）→ 详见 references/plan-workflow-details.md §audit-gate-details；触发：L1+ 计划进入 D1 前审计、判定 APPROVED/REJECTED 或处理审计无进展刹车时；关键词：审计 audit APPROVED REJECTED 刹车
+  → 计划独立审计门细则（按需加载）→ 详见 ../verification-gate/references/critical-rules-verification.md 的 Rule 109（含第一性透镜 109.9）；触发：任何方案或计划稿呈用户前审计、判定 APPROVED/REJECTED 或处理审计无进展刹车时；关键词：审计 audit APPROVED REJECTED 刹车
 
 - [ ] [A] **计划确认**
   - 展示 `task_plan.md`（Phase 列表+VC 表）给用户，附计划文件绝对路径+待审项清单+看点+动作（Rule 70 四要素）；**VC 每项须含可执行验证命令（Rule 84.1）**——验证域规则与 SOP 详见卫星 `verification-gate`（`Skill("verification-gate")`）；触发：计划确认前需核对 VC 可执行命令或查验验证域 SOP 时；关键词：计划确认 VC 验证门 verification-gate
