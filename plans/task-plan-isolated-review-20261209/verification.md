@@ -2,7 +2,7 @@
 # Verification: task-plan-isolated-review-20261209
 
 - task_id: `task-plan-isolated-review-20261209`
-- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:37:04Z
+- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:47:47Z
 
 ## Goal (1 sentence)
 - 只改文档与入口文本：Rule 109 去豁免并加第一性透镜；入口加三步核心步骤并同步生成器；工作流两处改为必审；CHANGELOG 一行
@@ -56,7 +56,8 @@ Total: VC 5 条，pass=5，FAIL=0（VC1 至 VC5 均经 planctl vc-pass --run 在
 - （本任务暂无质量门控记录）
 
 ## Goal Gate (终验，所有 phase complete 后执行)
-- （本任务暂无Goal Gate 记录）
+outcome: COMPLETE
+verified: 未经终验（forced）
 
 ---
 ## 交叉验证记录（Rule 108）

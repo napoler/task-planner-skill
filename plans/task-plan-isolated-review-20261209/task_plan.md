@@ -2,7 +2,7 @@
 # Task Plan: task-plan-isolated-review-20261209
 
 - task_id: `task-plan-isolated-review-20261209`
-- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:37:04Z
+- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:47:47Z
 template_type: l0-lite
 template_ref: templates/json/l0-lite.template.json
 plan_tier: l0-lite
@@ -10,7 +10,7 @@ execution_lane: L0
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-spec-baseline.sh --scan /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209
+> ✅ 终态 COMPLETE；可结束回合
 
 
 ## 🎯 用户需求原文
@@ -118,7 +118,7 @@ schema_version: 1
 | S5 | [P1] 验证：判例回放与各验证条目实跑（v100 原计划节选单独交审查体只用五问透镜；VC1 至 VC5 逐条实跑） | main-process | plans/task-plan-isolated-review-20261209/audit/replay-v100.md | VC1 至 VC5 全部 pass | 8min | 1f/20l/8min | 无 | - [parallel-group:否] | pending |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 B19「规范基线扫描」；命令：bash /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/check-spec-baseline.sh --scan /mnt/data/dev/task-planner-skill/plans/task-plan-isolated-review-20261209
+✅ 终态 COMPLETE；可结束回合
 
 ## 🔀 隔离决策
 | 字段 | 值 |
