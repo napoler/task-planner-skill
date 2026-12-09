@@ -444,7 +444,7 @@ def _recover_flat(value: Any, fallback: str = "-") -> str:
 def _recover_skill_text() -> tuple[Path, str]:
     """读取技能正文 SKILL.md 全文，返回 (实际读取的路径, 全文)；读不到返回 (路径, "")。
 
-    Why 要做 canonical 解析：部署位（~/.zcode/skills/task-planner 等）的 SKILL.md 是宿主薄壳
+    Why 要做 canonical 解析：部署位（/<skills-root>/task-planner 等）的 SKILL.md 是宿主薄壳
     （只有 hook frontmatter + 指向 canonical 的资源路径表，见 lib/install-stub.sh 的
     generate_stub_skill_md），技能正文在 canonical 源仓；薄壳正文含
     「Canonical source: `${TASK_PLANNER_ROOT:-<绝对路径>}`」行，据此取到正文。

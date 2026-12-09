@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# sync-companion.sh — 反向同步:把 ~/.zcode(或 ~/.claude)中的伴随文件修改拉回 canonical
+# sync-companion.sh — 反向同步:把当前宿主工具根中的伴随文件修改拉回 canonical
 #
-# 用途:在 ~/.zcode/agents/plan-writer.md 或顶层外围 skill(如 ~/.zcode/skills/plan-resume/)
+# 用途:在宿主的 agents/plan-writer.md 或顶层外围 skill(如 skills/plan-resume/)
 # 等文件上做了修改后,运行本脚本把最新版同步回 canonical 仓(companion/agents/ 与顶层 skills/<name>/),commit 后新机器即可一键安装到最新版。
 #
 # Usage:
@@ -33,11 +33,13 @@ done
 
 # 源 root 探测独立于 TASK_PLANNER_ROOT(后者只定位 companion;探测被其短路会导致纯 Claude 机器全 missing)
 if [ -z "${TARGET_ROOT:-}" ]; then
-  for cand in "$HOME/.zcode" "$HOME/.claude"; do
-    [ -d "$cand" ] && TARGET_ROOT="$cand" && break
+  . "$SCRIPT_DIR/../lib/detect-tools.sh"
+  for tool in "${TOOLS_DETECTED[@]}"; do
+    [ -d "${TOOL_ROOT[$tool]}/agents" ] || [ -d "${TOOL_ROOT[$tool]}/skills" ] || continue
+    TARGET_ROOT="${TOOL_ROOT[$tool]}" && break
   done
 fi
-TARGET_ROOT="${TARGET_ROOT:-$HOME/.zcode}"
+[ -n "${TARGET_ROOT:-}" ] || { echo "[sync] ERROR: 未探测到工具根，请显式传 --target" >&2; exit 1; }
 
 [ -d "$COMPANION_DIR" ] || { echo "[sync] ERROR: companion dir missing: $COMPANION_DIR" >&2; exit 1; } # 2026-10-09 task-v149 CR L-2 拼写修正
 # 顶层 skills/ 合理性校验:防止从已部署副本运行时把部署目录误当回同步目标(canonical 仓根必含 CHANGELOG.md)
@@ -56,7 +58,7 @@ ZCODE_UUID=""
 detect_zcode_uuid() {
   local probe
   # 优先从本机 ZCode agents 提取;纯 Claude 机器无 ~/.zcode → 从 companion 自身兜底(companion 存 ZCode 格式)
-  for probe in "$HOME/.zcode/agents/"*.md "$COMPANION_DIR"/agents/*.md; do # 2026-10-09 task-v149 CR L-2 拼写修正
+  for probe in "$TARGET_ROOT/agents/"*.md "$COMPANION_DIR"/agents/*.md; do # 目标根由 detect-tools 探测或 --target 显式提供，禁写死宿主目录
     [ -e "$probe" ] || continue
     ZCODE_UUID="$(grep -m1 -o '[0-9a-fA-F]\{8\}-[0-9a-fA-F]\{4\}-[0-9a-fA-F]\{4\}-[0-9a-fA-F]\{4\}-[0-9a-fA-F]\{12\}' "$probe" 2>/dev/null)"
     [ -n "$ZCODE_UUID" ] && return 0

@@ -45,7 +45,7 @@ description: 计划模板选型/定制/沉淀知识库。主路由：task-planne
 - **字段结构**：`{schema_version:1, meta:{template_type,name,summary,scenarios,features,lineage{level,parent,base,spec_version,pruned,pruned_reason}}, sections:[{id,anchor,level,kind:ref|blocks,required,ref?:{path,renderer},blocks?:[]}]}`。`lineage.pruned[]` 显式登记被裁剪的区块、`pruned_reason` 写裁剪依据（Rule 34.5 派生登记在 JSON 内可机读）；`level=derived` 时 `parent`/`base` 双参照必填。
 - **sections 两类**：`kind=ref` 的 `ref.path`/`ref.renderer` 指向 planctl 既有核心渲染器（goals/vcs/phases/scope_limits 等）；`kind=blocks` 按 `anchor` 在核心段之后按序追加。`blocks[].kind ∈ markdown|checklist|table|raw`，分别承载 `text` / `header+rows` / `items` / 原样正文。
 - **checklist item 设计约定**：`{id,text,checked:false,note,tags?}`——`id` 全模板唯一（init 扁平化时重复即 fail-loud 拒绝），`checked` 严格 bool（禁字符串 `"true"`），`text` 即渲染出的 `- [ ] <text>` 文案，`note/tags` 仅作结构化备注。勾选唯一权威源是 `plan-state.json` 的 `template_checks[].checked`，MD 勾态是 render 派生，手改无效。
-- **转换工具 `to-json`**：`bash ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/template-catalog.sh to-json [--dry-run|--write]`——默认 dry-run 只列 33 条源→目标与字段计数（含 checklist/table 计数），`--write` 才落盘 `templates/json/`；数量不等于 33 直接拒绝部分转换。存量 MD 骨架→JSON 的机械转换归 task-planner 脚本，本技能只描述何时用、不代跑。
+- **转换工具 `to-json`**：`bash ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/template-catalog.sh to-json [--dry-run|--write]`——默认 dry-run 只列 33 条源→目标与字段计数（含 checklist/table 计数），`--write` 才落盘 `templates/json/`；数量不等于 33 直接拒绝部分转换。存量 MD 骨架→JSON 的机械转换归 task-planner 脚本，本技能只描述何时用、不代跑。
 - **选型清单来源**：`template-catalog.sh list --json --scope all` 同时列 `source=json`（权威首选）与 `source=legacy`（旧 MD 兼容），`preferred=true` 为选型首选；本技能选型时以 JSON 元数据（name/summary/scenarios/features）为准，同名 MD 仅作教学视图。
 
 ## 沉淀指针（Rule 34）

@@ -59,7 +59,7 @@ python3 <canonical>/skills/alignment-task/scripts/alignment-task.py \
 | 部署镜像面 | 受管文件在已注册部署位是否同内容 | 源码改了、端点仍是旧版 |
 | 断言面 | 规则号/断言名是否被 selftest 点名 | 规则改了、守卫断言钉旧值 |
 
-部署位可由 `--deploy-slots` 覆盖；默认值只是当前项目实例，机制不绑定任何工具或内容类型。
+部署位由 `--deploy-slots` 或 `ALIGNMENT_DEPLOY_SLOTS` 显式提供；不设默认宿主路径（缺失则跳过镜像面并显式告知），机制不绑定任何工具或内容类型。
 
 ## 错误与诚实边界
 

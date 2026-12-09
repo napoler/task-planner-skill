@@ -505,8 +505,8 @@ rm -rf "$(dirname "$TMP_T22")"
 rm -f "$(dirname "$(dirname "$TMP_T22")")/.active_plan"
 
 # ── T_MEM 记忆目录白名单放行 ────────────────────────────────────────────────
-# [2026-09-09 task-v057] $HOME/.zcode/cli/memories/ 白名单:主进程直做记忆写入放行
-MEM_TARGET="$HOME/.zcode/cli/memories/projects/x/memory/y.md"
+# [2026-09-09 task-v057] /<cli-root>/memories/ 白名单:主进程直做记忆写入放行
+MEM_TARGET="/<cli-root>/memories/projects/x/memory/y.md"
 out="$(bash "$CHECK" pretool "$MEM_TARGET" "main-sid" 10 2>/dev/null)"
 rc=$?
 assert_exit "T_MEM 记忆目录白名单放行" "0" "$rc"

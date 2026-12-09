@@ -97,8 +97,8 @@ resolve_plan_dir_any() {
         p="$(dirname "$p")"
     done
     # 最后兜底:home/.zcode/plans
-    if [ -d "$HOME/.zcode/plans" ]; then
-        d="$(resolve_plan_dir "$HOME/.zcode/plans")"
+    if [ -d "/<plans-root>" ]; then
+        d="$(resolve_plan_dir "/<plans-root>")"
         [ -n "$d" ] && { printf '%s' "$d"; return 0; }
     fi
     return 1
@@ -211,7 +211,7 @@ is_whitelisted_path() {
     case "$fp" in
         */.claude/plan-templates/*) return 0 ;;
         */.zcode/plans/*) return 0 ;;
-        "$HOME/.zcode/cli/memories/"*) return 0 ;;
+        "/<cli-root>/memories/"*) return 0 ;;
         "$SKILL_ROOT"/*|"$SKILL_ROOT") return 0 ;;
     esac
     return 1

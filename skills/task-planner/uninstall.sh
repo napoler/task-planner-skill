@@ -15,7 +15,7 @@
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-TASK_PLANNER_ROOT="${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}"
+TASK_PLANNER_ROOT="${TASK_PLANNER_ROOT:-$SCRIPT_DIR}"
 KEEP_CANONICAL=0
 KEEP_BACKUPS=0
 DRY_RUN=0
@@ -40,10 +40,9 @@ log "starting uninstall. canonical: $TASK_PLANNER_ROOT"
 # Detect tools
 # shellcheck disable=SC1091
 source "$TASK_PLANNER_ROOT/lib/detect-tools.sh" 2>/dev/null || {
-  log "cannot detect tools (canonical not found); proceeding with hardcoded paths"
-  TOOLS_DETECTED=("claude-code" "zcode")
-  TOOL_STUB_ROOT[claude-code]="$HOME/.claude/skills/task-planner"
-  TOOL_STUB_ROOT[zcode]="$HOME/.zcode/skills/task-planner"
+  log "cannot detect tools (canonical not found); SKIP stub removal (no host fallback)"
+  TOOLS_DETECTED=()
+  TOOL_STUB_ROOT=()
 }
 
 # Phase 1: Remove stubs

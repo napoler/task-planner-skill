@@ -20,7 +20,7 @@
 #             [2026-10-08 task-v144 合并级联] task-v142 遗留 2 个 periodic_review 孤儿键 40→42
 #             （selftest-iteration-persistence.sh IP-15 同现漂移面，口径对齐）
 #   WF-13     [2026-09-25 task-v090] 39.7 动态激活边界锚（39.7 头 + 39.7.1/39.7.2/39.7.3 三子条 + 39.5 观察面注记）
-#   WF-14     [2026-09-25 task-v090] 禁自建副本负断言（39.7.2）：~/.zcode/skills 与
+#   WF-14     [2026-09-25 task-v090] 禁自建副本负断言（39.7.2）：/<host-root>/skills 与
 #             ~/.agents/skills 下无 dynamic-workflows/ 目录（存在=遮蔽官方 bundled skill）
 #   WF-15     [2026-09-25 task-v090] zcode-pretooluse.sh 39.7.3 workflow 观察分支锚
 #             （四工具 case 分支 + workflow-observe 提醒文案 + 分支内无 exit 2）
@@ -118,8 +118,8 @@ fi
 # WF-14 禁自建副本负断言（39.7.2）：用户级两 skills 目录无 dynamic-workflows/
 # （部署位运行本脚本时 $HOME 亦有效；目录不存在=PASS 的常态）
 shadow=""
-[ -d "$HOME/.zcode/skills/dynamic-workflows" ] && shadow="$shadow ~/.zcode/skills/dynamic-workflows"
-[ -d "$HOME/.agents/skills/dynamic-workflows" ] && shadow="$shadow ~/.agents/skills/dynamic-workflows"
+[ -d "/<skills-root>/dynamic-workflows" ] && shadow="$shadow /<skills-root>/dynamic-workflows"
+[ -d "/<skills-root>/dynamic-workflows" ] && shadow="$shadow /<skills-root>/dynamic-workflows"
 if [ -z "$shadow" ]; then
   ok 14 "用户级 skills 目录无 dynamic-workflows 副本（39.7.2 负断言）"
 else

@@ -5,9 +5,9 @@
 <!-- S75 D1 豁免：videop1 专属伴飞路径，属部署者项目实态，非可移植硬编码；如需移植请替换为 <repo-root>/.zcode/skills/videop1-video-fix/ 占位 -->
 <!-- template_type: video-fix -->
 <!-- template_meta: {"type": "video-fix", "name": "视频修正重生成", "summary": "video 家族修正分支：四级阶梯最小范围修正至八类 QC 全过，收口台账/NAS/归档三登记。", "scenarios": ["视频修正", "局部重生成", "缺陷段重生成", "QC FAIL 处置", "成片修复/换代集重生成"], "features": ["Verification Contract", "执行范围限制", "Phases", "换代集分支门禁", "子代理隔离铁律"]} -->
-<!-- 家族=video 专模板 C 修正分支展开（EP6 四根因→机械门+门禁升级）；A/B 型任务回 video-type.md；用法：bash ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/init-session.sh <任务名> video-fix -->
+<!-- 家族=video 专模板 C 修正分支展开（EP6 四根因→机械门+门禁升级）；A/B 型任务回 video-type.md；用法：bash ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/init-session.sh <任务名> video-fix -->
 <!-- 触发词：视频修正/局部重生成/缺陷段重生成/QC FAIL 处置/成片修复/user-fix/full-regen 全量重试/换代集重生成 -->
-<!-- 配套：处置 SOP=/mnt/data/dev/videop1/.zcode/skills/videop1-video-fix/SKILL.md；八类 QC=/mnt/data/dev/videop1/tools/specs/qc-items-video-8cat.json；常识子句=/mnt/data/dev/videop1/prompts/common-sense-clauses.md；机械门=tools/gen.py video_ref_gate（refs 1-5+宽高比 0.4-2.5）+ spec kind=fix|regen 必填 disposition_ref -->
+<!-- 配套：处置 SOP=<project-root>/.zcode/skills/videop1-video-fix/SKILL.md；八类 QC=<project-root>/tools/specs/qc-items-video-8cat.json；常识子句=<project-root>/prompts/common-sense-clauses.md；机械门=tools/gen.py video_ref_gate（refs 1-5+宽高比 0.4-2.5）+ spec kind=fix|regen 必填 disposition_ref -->
 <!-- 人工门：替换件/回拼件/试水件未过 AGENTS.md 关键约束 14 用户定稿任何 video 调用 STOP；[full-regen] 仅 d 级且用户显式批准（约束 17④） -->
 <!-- plan_tier: standard -->
 ## Skill Activations
@@ -109,9 +109,9 @@
 ## 📚 必要知识储备（任务知识库对齐 — 开工前必填）
 | 类别 | 名称/主题 | 定位 | 必读级别 | 已确认 |
 |------|----------|------|---------|--------|
-| 处置 SOP | videop1-video-fix skill §0-§11（四级阶梯/八类 QC/换代集门禁） | /mnt/data/dev/videop1/.zcode/skills/videop1-video-fix/SKILL.md | 必读 | ☐ |
-| 八类 QC | qc-items-video-8cat.json（T1-T8 items） | /mnt/data/dev/videop1/tools/specs/qc-items-video-8cat.json | 必读 | ☐ |
-| 常识子句 | common-sense-clauses.md（§4 状态链载体句等） | /mnt/data/dev/videop1/prompts/common-sense-clauses.md | 必读 | ☐ |
+| 处置 SOP | videop1-video-fix skill §0-§11（四级阶梯/八类 QC/换代集门禁） | <project-root>/.zcode/skills/videop1-video-fix/SKILL.md | 必读 | ☐ |
+| 八类 QC | qc-items-video-8cat.json（T1-T8 items） | <project-root>/tools/specs/qc-items-video-8cat.json | 必读 | ☐ |
+| 常识子句 | common-sense-clauses.md（§4 状态链载体句等） | <project-root>/prompts/common-sense-clauses.md | 必读 | ☐ |
 | 原始判例 | EP6 审计（四根因+59 项硬错误） | /mnt/data/dev/videop1/docs/series/jipin-nvdiaoshou/ep06-error-audit.md | 必读 | ☐ |
 | 项目指令 | AGENTS.md 关键约束 4/8/11/12/13/14/15/16/17④/18 | <repo-root>/AGENTS.md | 必读 | ☐ |
 | 参考组定档 | 集级规格卡 §13 固定 5 槽 + p5-reflock §v6 | <repo-root>/docs/series/<series>/ + <repo-root>/plans/ | 必读 | ☐ |

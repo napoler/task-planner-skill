@@ -8,26 +8,22 @@
 
 职责边界：本脚本不调用任何审查技能，只做发现与报告；编排与缺项处置由 SKILL.md 承担。
 通用性：四族靠通用路径模式与 token 模式推导，不绑定任何内容类型；部署位可由
---deploy-slots 覆盖，默认值只是本项目实例，不是机制常量。
+--deploy-slots 显式覆盖；不设默认宿主路径，缺失报错。
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-# 本项目默认实例；--deploy-slots 可完全替换（机制零写死）。
-DEFAULT_SLOTS = (
-    "/home/terry/.zcode/skills",
-    "/home/terry/.claude/skills",
-    "/home/terry/.config/opencode/skills",
-    "/home/terry/.cursor/skills",
-    "/home/terry/.agents/skills",
-)
+# 宿主部署位不设默认常量：由 --deploy-slots 或 ALIGNMENT_DEPLOY_SLOTS 显式注入，
+# 缺失即报错（禁把某台机器的宿主目录写进可迁移 skill）。
+DEFAULT_SLOTS = ()
 
 TOKEN_RES = (
     re.compile(r"\b[A-Z]\d+\b(?!-\d)"),        # G1 / VC2 / S3；排除 P2-2 这类子编号
@@ -329,7 +325,12 @@ def main() -> None:
                if not x.startswith(process_prefixes)]
     if not changed:
         raise SystemExit("EMPTY_CHANGESET: 含未提交/未跟踪后变更集仍为空；禁止空报告冒充通过")
-    slots = [x.strip() for x in a.deploy_slots.split(",") if x.strip()] or list(DEFAULT_SLOTS)
+    raw_slots = a.deploy_slots or os.environ.get("ALIGNMENT_DEPLOY_SLOTS", "")
+    slots = [x.strip() for x in raw_slots.split(",") if x.strip()]
+    if not slots:
+        # 未显式提供部署位 → 跳过镜像面并显式告知（非静默）；其余三面照常执行。
+        print("[alignment-task] SKIP 部署镜像面：未传 --deploy-slots / ALIGNMENT_DEPLOY_SLOTS",
+              file=sys.stderr)
 
     issues = []
     for rel in changed:

@@ -2,8 +2,7 @@
 # tests/smoke.sh — plan-resume skill 自检 v0.6(v0.3 基础检查 + v0.5 select-and-resume/config 用例 + v0.6 决策自主化用例)
 #
 # Usage:
-#   bash tests/smoke.sh              # 默认: 扫 ~/.zcode
-#   bash tests/smoke.sh <worktree>   # 用指定工作树作为扫描根
+#   bash tests/smoke.sh   # 全 hermetic：fixture 落 mktemp，不依赖任何宿主目录、不接受位置参数
 #
 # 假设: 当前仓已 commit 到 plan-resume 技能,scripts/ 下已有 scan-plans.sh、
 #       extract-meta.sh 与 select-and-resume.sh(v0.5,config 驱动自主模式)
@@ -14,6 +13,15 @@ SCAN="$SKILL_DIR/scripts/scan-plans.sh"
 EXTRACT_BIN="$SKILL_DIR/scripts/extract-meta.sh"
 FAIL=0
 TOTAL=0
+
+# Hermetic fixture：显式在临时目录造数据，测试不依赖任何宿主用户目录。
+FIXTURE_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/plan-resume-XXXXXX")"
+trap 'rm -rf "$FIXTURE_ROOT"' EXIT
+TASK_PLAN_FIXTURE="$FIXTURE_ROOT/repo/plans/task-ts-migration/task_plan.md"
+OPENSPEC_FIXTURE="$FIXTURE_ROOT/openspec/changes/strengthen-execution-guidelines/tasks.md"
+mkdir -p "$(dirname "$TASK_PLAN_FIXTURE")" "$(dirname "$OPENSPEC_FIXTURE")"
+printf -- '---\ntask_id: task-ts-migration\n---\n\n## Goal\nfixture\n\n## Phases\n\n- **Status:** complete\n' > "$TASK_PLAN_FIXTURE"
+printf -- '---\ntask_id: strengthen-execution-guidelines\n---\n\n## Phases\n\n- **Status:** complete\n' > "$OPENSPEC_FIXTURE"
 
 # 通用 helper:提取 meta 后 grep
 em_check() {
@@ -62,31 +70,31 @@ TOTAL=$((TOTAL + 1))
 if "$SCAN" --help 2>&1 | grep -q 'only'; then echo "[OK] --only 帮助"; else echo "[FAIL] --only 帮助"; FAIL=$((FAIL+1)); fi
 
 # ─── task-planner 后端 ─────────────────────────────────────────────────────────
-sc_check "scan-plans $HOME/.zcode 产 >=1" $HOME/.zcode '^/home'
-sc_check "--only ts-migration 过滤生效" $HOME/.zcode '^/home.*ts-migration'
+sc_check "scan-plans hermetic fixture 产 >=1" "$FIXTURE_ROOT/repo" '^/'
+sc_check "--only ts-migration 过滤生效" "$FIXTURE_ROOT/repo" '^/.*ts-migration'
 # 注意: --only NONEXISTENT 会输出 "[scan-plans] 过滤后无匹配" 到 stderr,stdout 为空
 # 所以用 sed 过滤 stderr 后验证: grep -q 找不到匹配即 FAIL
 # 但 sc_check 已把 grep -q 作为判断条件,stdout 为空时 grep 返回 1 → FAIL
-# 修正:改为检查 stdout 为空(无 /home 开头行)
+# 修正:改为检查 stdout 为空(无绝对路径开头行)
 TOTAL=$((TOTAL + 1))
-LOCAL_OUT="$("$SCAN" $HOME/.zcode --only 'NONEXISTENT_PATTERN_42' 2>/dev/null)"
-if echo "$LOCAL_OUT" | grep -q '^/home'; then
+LOCAL_OUT="$("$SCAN" "$FIXTURE_ROOT/repo" --only 'NONEXISTENT_PATTERN_42' 2>/dev/null)"
+if echo "$LOCAL_OUT" | grep -q '^/'; then
   echo "[FAIL] --only NONEXISTENT 过滤到 0 (got: $LOCAL_OUT)"
   FAIL=$((FAIL+1))
 else
   echo "[OK] --only NONEXISTENT 过滤到 0"
 fi
 
-em_check "extract-meta task-planner task_id" $HOME/.zcode/plans/task-skillfix-bun-finish/task_plan.md '^task_id=task-skillfix-bun-finish$'
+em_check "extract-meta task-planner task_id" "$TASK_PLAN_FIXTURE" '^task_id=task-ts-migration$'
 # 2026-09-05: extract-meta.sh v0.4 起不再输出 format= 字段(原断言过时,改前即红),
 # 改为校验 v0.4 实际输出的 all_complete 字段
-em_check "extract-meta task-planner all_complete 字段" $HOME/.zcode/plans/task-skillfix-bun-finish/task_plan.md '^all_complete=[01]$'
+em_check "extract-meta task-planner all_complete 字段" "$TASK_PLAN_FIXTURE" '^all_complete=1$'
 
-# ─── openspec 后端(本机已验证: $HOME/openspec/) ─────────────────────────
+# ─── openspec 后端(hermetic fixture，不依赖宿主目录) ────────────────────
 # 2026-09-05: scan-plans.sh v0.4 起只扫 task_plan.md / plan-sess_*.md,openspec 的
 # changes/*/tasks.md 不再入扫(原断言"扫出 tasks.md"过时,改前即红),改为锁定新行为
 TOTAL=$((TOTAL + 1))
-OPENSPEC_OUT="$("$SCAN" $HOME/openspec 2>/dev/null | sed '/^\[scan-plans\]/d')"
+OPENSPEC_OUT="$("$SCAN" "$FIXTURE_ROOT/openspec" 2>/dev/null | sed '/^\[scan-plans\]/d')"
 if echo "$OPENSPEC_OUT" | grep -q 'tasks\.md'; then
   echo "[FAIL] scan-plans 对 openspec 根不扫 tasks.md (got: $(echo "$OPENSPEC_OUT" | head -3))"
   FAIL=$((FAIL+1))
@@ -94,13 +102,13 @@ else
   echo "[OK] scan-plans 对 openspec 根不扫 tasks.md(v0.4+ 仅 task_plan.md/plan-sess)"
 fi
 # 2026-09-05: format= 字段已移除(原断言过时),改为校验 v0.4 实际输出的 real_age_days 字段
-em_check "extract-meta openspec real_age_days 字段" $HOME/openspec/changes/strengthen-execution-guidelines/tasks.md '^real_age_days=[0-9]+$'
-em_check "extract-meta openspec task_id" $HOME/openspec/changes/strengthen-execution-guidelines/tasks.md '^task_id=strengthen-execution-guidelines$'
+em_check "extract-meta openspec real_age_days 字段" "$OPENSPEC_FIXTURE" '^real_age_days=[0-9]+$'
+em_check "extract-meta openspec task_id" "$OPENSPEC_FIXTURE" '^task_id=strengthen-execution-guidelines$'
 
 # ─── spec-kit 后端(用 fake 测试结构 + 真实模板) ────────────────────────────────
-TEST_DIR="/tmp/.plan-resume-test-spec-kit"
+TEST_DIR="$FIXTURE_ROOT/spec-kit"
 mkdir -p "$TEST_DIR/specs/f001-feature-x"
-cp $HOME/.local/share/uv/tools/specify-cli/lib/python3.13/site-packages/specify_cli/core_pack/templates/spec-template.md "$TEST_DIR/specs/f001-feature-x/spec.md"
+printf '# [FEATURE NAME]\n\n**Status**: Draft\n' > "$TEST_DIR/specs/f001-feature-x/spec.md"
 # 给 spec.md 注入实际 Status 字段(sed 替换 placeholder)
 sed -i 's|\[FEATURE NAME\]|My Feature 101|' "$TEST_DIR/specs/f001-feature-x/spec.md"
 sed -i 's|\*\*Status\*\*: Draft|**Status**: In Progress|' "$TEST_DIR/specs/f001-feature-x/spec.md"
@@ -141,7 +149,7 @@ rm -rf "$TEST_DIR"
 SR_BIN="$SKILL_DIR/scripts/select-and-resume.sh"
 V05_ROOT="/tmp/.plan-resume-test-v05"
 rm -rf "$V05_ROOT"
-trap 'rm -rf "$V05_ROOT"' EXIT  # 结尾清理 + 中途退出兜底
+trap 'rm -rf "$V05_ROOT" "$FIXTURE_ROOT"' EXIT  # 结尾清理 + 中途退出兜底（含 hermetic fixture）
 
 TOTAL=$((TOTAL + 1))
 if bash -n "$SR_BIN"; then echo "[OK] bash -n select-and-resume.sh"; else echo "[FAIL] bash -n select-and-resume.sh"; FAIL=$((FAIL+1)); fi

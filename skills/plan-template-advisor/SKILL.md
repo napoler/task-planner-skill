@@ -26,7 +26,7 @@ description: 项目模板适配分析与沉淀建议。主路由：激活后主�
 - 输出预测清单并指向证据条目，供缺口映射引用。
 
 ### ③ 缺口映射与基底扫描
-- 对照模板白名单：`templates/variant/*-type.md`（30 类，**教学视图**）与权威源 `templates/json/*.template.json`（33 个），以及**项目级/用户级/内置**既有模板（ZCode：`.zcode/plan-templates/`、`~/.zcode/plan-templates/`、内置 `variant/`；`.claude` 仅兼容）；JSON 与 MD 同名时以 JSON 元数据（scenarios/features/lineage）为缺口判定依据。
+- 对照模板白名单：`templates/variant/*-type.md`（30 类，**教学视图**）与权威源 `templates/json/*.template.json`（33 个），以及**项目级/用户级/内置**既有模板（ZCode：`.zcode/plan-templates/`、`/<user-templates-root>/`、内置 `variant/`；`.claude` 仅兼容）；JSON 与 MD 同名时以 JSON 元数据（scenarios/features/lineage）为缺口判定依据。
 - 无专用 variant 的高频类型 → 标记为候选新类型模板；已有 variant 但 Verify command/执行范围限制需项目本地化 → 标记为适配版候选。
 - JSON 缺口判定（2026-11-25）：扫描 `templates/json/` 与项目/用户级 JSON 位——MD 已存在但缺 `<type>.template.json` = 待转换（交 task-planner `to-json` 机械转换）；JSON/MD 均缺 = 候选新类型；JSON 已有但 scenarios/features 不覆盖项目高频坑 = 适配版候选（改 JSON meta + blocks，而非只改 MD 文案）。每类判定均须产出可审查实物并按 `../../examples/json-template-upgrade/review.md` 的 C1–C8 审过；无实物不得定稿。
 - 查重同时覆盖三层与两种形态：同名 `*-type.md` 与 `*.template.json` 任一在项目/用户/内置存在即视为已有类型；标注可派生基底与差异点，避免重复沉淀造成双源漂移。
@@ -35,7 +35,7 @@ description: 项目模板适配分析与沉淀建议。主路由：激活后主�
 ### ④ 模板产出（研究前置）
 - **网络调研强制**：检索该领域有效做法、步骤结构、常见坑与质量要点，记录来源与可追溯摘要/依据（写入候选「调研依据」区块或随候选附带调研记录）；**无调研依据不得生成/产出候选**。
 - 基于调研创建或从相似基底派生（标注基底与差异）；候选先落当前任务计划目录 `template-candidate/`，便于审查与回溯。**未获用户明确审核授权前禁止写入**项目级/用户级/官方持久模板库。
-- 落位（授权后）：项目级 `<项目>/.zcode/plan-templates/<类型>-type.{md,json}>` 或用户级 `~/.zcode/plan-templates/<类型>-type.{md,json}>`（`.claude` 同名位仅兼容）；task-planner `init-session.sh` 原生发现并入白名单，零接线。只写 `*-type.md` 与同名 `*.template.json`；单次激活产出 ≤3 个类型（每类型 JSON+MD 视为一个候选）。
+- 落位（授权后）：项目级 `<项目>/.zcode/plan-templates/<类型>-type.{md,json}>` 或用户级 `/<user-templates-root>/<类型>-type.{md,json}>`（`.claude` 同名位仅兼容）；task-planner `init-session.sh` 原生发现并入白名单，零接线。只写 `*-type.md` 与同名 `*.template.json`；单次激活产出 ≤3 个类型（每类型 JSON+MD 视为一个候选）。
 - 类型标识=文件名去 `-type.md` 后缀（init-session.sh 派生口径）：机读头与 `template_type` 填该标识（如 `foo-type.md`→`foo`），禁重复带 `-type` 后缀；JSON 侧 `meta.template_type` 必须同值。
 - 候选须同时产出两份：**JSON 结构化源**（`schema_version/meta{lineage:level,parent,base,spec_version,pruned,pruned_reason}/sections[{id,anchor,kind,blocks}]`）为权威 + **MD 教学视图**（`*-type.md`）供人读；勾选与表格用 JSON `blocks[].kind=checklist|table` 表达（item 含 `id/text/checked:bool/note/tags`），禁只在 MD 写 `- [ ]` 而 JSON 缺对应条目。
 - 消费与自检（零新脚本）：`planctl.py init --template-json <path>` 落 `template_ref/template_doc/template_checks`；候选期用 task-planner `template-catalog.sh to-json --dry-run` 核对结构与勾选条目后再定稿；本技能不新增 `.sh`/hook/门。

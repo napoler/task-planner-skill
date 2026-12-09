@@ -245,7 +245,7 @@
         "fallback_slugs": {
           "type": "string",
           "default": "agnes-2.5-flash",
-          "description": "fallback 模型 slug 有序表（裸 slug，跨机器可携带；probe/bind 按本机 ~/.zcode/v2/config.json provider 表解析实际 uuid）"
+          "description": "fallback 模型 slug 有序表（裸 slug，跨机器可携带；probe/bind 按本机 /<cli-root>/v2/config.json provider 表解析实际 uuid）"
         },
         "probe_timeout_ms": {
           "type": "integer",
