@@ -2,15 +2,15 @@
 # Task Plan: task-alignment-task-20261209
 
 - task_id: `task-alignment-task-20261209`
-- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:29:33Z
+- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:53:59Z
 template_type: code-edit
 template_ref: skills/task-planner/templates/json/code-edit.template.json
 plan_tier: standard
 execution_lane: L1
 schema_version: 1
-- 顶层 tags: （无）
+- 顶层 tags: followup-of:task-alignment-task-20261209
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209 --id P4
+> ▶ 现在做（未执行不得结束回合）：补齐 B8「worktree核验或EXEMPT声明」；命令：test -f /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/.git-baseline.json -o "$(python3 -c \"import json;print(json.load(open('/mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/plan-state.json')).get('isolation',{}).get('merge_back',''))\")" = "EXEMPT"
 
 
 ## 🎯 用户需求原文
@@ -104,7 +104,7 @@ schema_version: 1
 | VC1 | 脚本可编译且 Skill 入口在位（SPEC-1/SPEC-2 口径对齐） | test -f skills/alignment-task/SKILL.md && test -f skills/alignment-task/scripts/alignment-task.py && python3 -m py_compile skills/alignment-task/scripts/alignment-task.py && grep -qF skills/ AGENTS.md && grep -qF skills/ CLAUDE.md | rc=0：SKILL.md/脚本在位，py_compile OK，AGENTS.md/CLAUDE.md 的 skills/ 口径命中（2026-12-09 复验） |
 | VC2 | 真数据回放抓到 writing.template.json 缺 G1-G5（显式 base，实跑报告为证） | python3 skills/alignment-task/scripts/alignment-task.py --plan-dir plans/task-content-quality-contract-20261209 --base 72b268e6^ --output plans/task-alignment-task-20261209/alignment-realcase.json && grep -qF writing.template.json plans/task-alignment-task-20261209/alignment-realcase.json | rc=0：真数据回放生成 alignment-realcase.json，命中 writing.template.json 缺 G1/G5；见 plans/task-alignment-task-20261209/alignment-realcase.json |
 | VC3 | 接线真生效：JSON 权威源与 MD 教学视图双写，四子句全源码面断言 | grep -qF alignment-task skills/task-planner/SKILL.md && grep -qF alignment-report skills/task-planner/templates/json/task_plan.template.json && grep -qF alignment-report skills/task-planner/templates/json/code-edit.template.json && grep -qF alignment-report skills/task-planner/templates/task_plan.md | rc=0：四源码面断言全命中（task-planner/SKILL.md、task_plan.template.json、code-edit.template.json、templates/task_plan.md） |
-| VC4 | 五部署位三态对账 + 全量 selftest 零新增 FAIL + verify.sh 0 fail（部署后收尾阶段） | bash skills/alignment-task/scripts/selftest-alignment-task.sh --case deployed-form && bash skills/task-planner/scripts/run-selftests.sh --fresh && TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  |
+| VC4 | 五部署位三态对账 + 全量 selftest 零新增 FAIL + verify.sh 0 fail（部署后收尾阶段） | bash skills/alignment-task/scripts/selftest-alignment-task.sh --case deployed-form && bash skills/task-planner/scripts/run-selftests.sh --fresh && TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh | deployed-form 5/5 PASS；verify.sh 41 pass / 0 fail；C9 全量回归 master 93/26 vs 任务 92/27，唯一差异 selftest-hook-latency 经两端单独复跑裁定为环境波动（基线 2/2 rc=1，任务 1/3 rc=0），零新增真实回归，见 c9-baseline-fail-compare.md |
 | VC5 | 零 open 断言：实跑报告结构化 open_count==0 才放行；有缺项时报告必须列出（判别性对照） | bash skills/alignment-task/scripts/selftest-alignment-task.sh --case zero-open-assert | rc=0：selftest zero-open-assert PASS，判别性 fixture open_count 2→0 |
 | VC6 | 通用性零写死：脚本不含 writing/小说/文章/novel/article 等内容类型字面 | ! grep -cF -e writing -e 小说 -e 文章 -e novel -e article skills/alignment-task/scripts/alignment-task.py | rc=0：grep -cF writing/小说/文章/novel/article = 0，机制零内容类型写死 |
 
@@ -218,7 +218,7 @@ allowed-tools: Read, Bash, Skill
 - **Started:** 2026-12-09T12:48:10Z
 - **Executor:** cli-executor-agent(haiku-1)、general-ops(sonnet)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-4.1: VC4（Phase 4 验证契约映射）
+- [x] V-4.1: VC4（Phase 4 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S5 | [P4] 三态实测与全量回归（五部署位三态实测；全量 selftest 零新增 FAIL；verify.sh 0 fail） | cli-executor-agent(haiku-1) | skills/alignment-task/SKILL.md skills/alignment-task/scripts/alignment-task.py | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh |  | 1f/60l/15min | 无 | - | pending |
@@ -267,7 +267,7 @@ allowed-tools: Read, Bash, Skill
 Phase 4
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209 --id P4
+▶ 现在做（未执行不得结束回合）：补齐 B8「worktree核验或EXEMPT声明」；命令：test -f /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/.git-baseline.json -o "$(python3 -c \"import json;print(json.load(open('/mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/plan-state.json')).get('isolation',{}).get('merge_back',''))\")" = "EXEMPT"
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -277,6 +277,11 @@ Phase 4
 | 精简 | 新增重复/死代码/双源真相（D1-D8，Rule 124） | 零新增或已登记 KEEP/DEFER；报告含 E1-E3 | `lean-refine-report.md` + progress `[lean-refine]` 行 |
 
 范围：只清会被 Agent 读进上下文的 Skill 说明文件；代码文件（.py/.sh/.ts 等）里的注释属保护对象，禁止清理。执行时机：outcome 判定之前、合并回动作之前；mini / L0-lite 档豁免本板块。
+
+## 🔀 隔离决策
+| 字段 | 值 |
+|---|---|
+| merge_back | merged(736e01f) |
 
 ## 📊 FMEA 预演
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |

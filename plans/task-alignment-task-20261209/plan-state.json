@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-09T12:05:15Z",
-  "updated_at": "2026-12-09T13:29:33Z",
+  "updated_at": "2026-12-09T13:53:59Z",
   "requirements": [
     {
       "id": "R1",
@@ -90,8 +90,8 @@
       "id": "VC4",
       "criterion": "五部署位三态对账 + 全量 selftest 零新增 FAIL + verify.sh 0 fail（部署后收尾阶段）",
       "command": "bash skills/alignment-task/scripts/selftest-alignment-task.sh --case deployed-form && bash skills/task-planner/scripts/run-selftests.sh --fresh && TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh",
-      "status": "pending",
-      "evidence": "",
+      "status": "pass",
+      "evidence": "deployed-form 5/5 PASS；verify.sh 41 pass / 0 fail；C9 全量回归 master 93/26 vs 任务 92/27，唯一差异 selftest-hook-latency 经两端单独复跑裁定为环境波动（基线 2/2 rc=1，任务 1/3 rc=0），零新增真实回归，见 c9-baseline-fail-compare.md",
       "tags": []
     },
     {
@@ -298,7 +298,9 @@
     }
   ],
   "delegations": [],
-  "tags": [],
+  "tags": [
+    "followup-of:task-alignment-task-20261209"
+  ],
   "template_ref": "skills/task-planner/templates/json/code-edit.template.json",
   "template_doc": {
     "schema_version": 1,
@@ -1456,7 +1458,7 @@
     }
   ],
   "template_type": "code-edit",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209 --id P4",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B8「worktree核验或EXEMPT声明」；命令：test -f /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/.git-baseline.json -o \"$(python3 -c \\\"import json;print(json.load(open('/mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/plan-state.json')).get('isolation',{}).get('merge_back',''))\\\")\" = \"EXEMPT\"",
   "activations": [
     {
       "skill_id": "task-dispatch",
@@ -2104,5 +2106,8 @@
       "text": "[cleanup-final:PASS] 本次新增文件均为交付物（alignment-task Skill/spec/计划/报告）；无历史旁注新增；代码注释高价值保留；临时补丁脚本均在 tmp/ 未入库",
       "at": "2026-12-09T13:01:39Z"
     }
-  ]
+  ],
+  "isolation": {
+    "merge_back": "merged(736e01f)"
+  }
 }
