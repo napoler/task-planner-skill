@@ -1,7 +1,7 @@
 # 成本控制 — Opus 使用节流指南（v2.1）
 
 > 目标：在不损失核心能力的前提下，降低 Opus 使用频率，提高成本控制。
-> 模型分档复用 `~/.zcode/cli/memories/projects/.zcode-c4bb56bd9710299a/memory/agent-model-tiering.md` 既有约定。
+> 模型分档复用 `/<cli-root>/memories/projects/.zcode-c4bb56bd9710299a/memory/agent-model-tiering.md` 既有约定。
 
 ---
 
@@ -155,7 +155,7 @@ cost_estimate:
 - [ ] Read `plans/{task-id}/cost_log.md`（如有）→ 统计本会话 opus 累计
 - [ ] 若累计 ≥10 → 复盘：哪些嵌套 opus 本可避免？
 - [ ] 若单 phase >3 → 复盘：哪些 phase 该拆？
-- [ ] 更新 `~/.zcode/cli/memories/projects/.zcode-c4bb56bd9710299a/memory/` 下的 cost 经验
+- [ ] 更新 `/<cli-root>/memories/projects/.zcode-c4bb56bd9710299a/memory/` 下的 cost 经验
 
 ---
 
@@ -163,8 +163,8 @@ cost_estimate:
 
 | 文档 | 用途 |
 |------|------|
-| `~/.zcode/AGENTS.md §十` | ZCode 模型档位事实 |
-| `~/.zcode/cli/memories/projects/.zcode-c4bb56bd9710299a/memory/agent-model-tiering.md` | agent 模型分档约定 |
+| `/<host-root>/AGENTS.md §十` | ZCode 模型档位事实 |
+| `/<cli-root>/memories/projects/.zcode-c4bb56bd9710299a/memory/agent-model-tiering.md` | agent 模型分档约定 |
 | `references/critical-rules-cost.md` | Rule 17 八条款（本卫星权威载体；原核心 critical-rules.md 已按域迁出，历史原文 V1.0 tag 可查） |
 | `references/billing.md` | 子代理成本估算表（与本文件 §三同步） |
 | `references/cost_log.md` | opus 调用日志模板 |
