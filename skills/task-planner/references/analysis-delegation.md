@@ -20,15 +20,15 @@
 
 | 类别 | 默认技能 | 伴飞绝对路径（部署位实例） | 接收执行体 | 回执必含 | 备注 |
 |------|---------|---------------------------|-----------|---------|------|
-| 根因 | systematic-debugging | `~/.agents/skills/systematic-debugging/SKILL.md` | debugger / executor | 主断点 + 复现命令 + 排除项 | 单点根因优先 Code Assistant 小改，不派 |
-| 方案 | brainstorming | `~/.zcode/skills/brainstorming/SKILL.md` | analysis-brainstormer（D1/D3 登记；源码已落 companion/agents，部署位待部署） | 2-3 方案 + 权衡 + 推荐 + 反例 | 本表唯一 headless 交互跳过项（§6） |
-| 调研 | research-assistant | `~/.zcode/skills/research-assistant/SKILL.md` | research-assistant(skill) / web-search-agent(agent) | 来源锚 + 通道清单 + 未探索区 | skill 非 agent，双列标注（agent-coverage B3）；轻量调研(简单调研)同属 research 类,不因简单豁免派发(Rule 131 成本纪律:主进程=大模型档,直做=数倍 flash 成本) |
-| 调研（路由） | plan-research-router | `~/.zcode/skills/plan-research-router/SKILL.md` | plan-research-router | 反推诿判定 + 通道降级证据 | 调研通道选择场景 |
-| 提案 | brainstorming | `~/.zcode/skills/brainstorming/SKILL.md` | analysis-brainstormer / plan-writer | 推荐方案 + 反例 + 待父审批项 | 方案落文档前必须父进程转呈用户 |
-| 审查 | code-quality-review | `~/.zcode/skills/code-quality-review/SKILL.md` | code-reviewer / general-review | 问题清单 + 证据行 + 严重度 | 只审查不改；修由父进程另派执行体 |
-| 审查（对齐） | alignment-review | `~/.zcode/skills/alignment-review/SKILL.md` | alignment-review | 四族对齐结论 + 漂移锚 | 跨载体一致性场景 |
+| 根因 | systematic-debugging | `/<skills-root>/systematic-debugging/SKILL.md` | debugger / executor | 主断点 + 复现命令 + 排除项 | 单点根因优先 Code Assistant 小改，不派 |
+| 方案 | brainstorming | `/<skills-root>/brainstorming/SKILL.md` | analysis-brainstormer（D1/D3 登记；源码已落 companion/agents，部署位待部署） | 2-3 方案 + 权衡 + 推荐 + 反例 | 本表唯一 headless 交互跳过项（§6） |
+| 调研 | research-assistant | `/<skills-root>/research-assistant/SKILL.md` | research-assistant(skill) / web-search-agent(agent) | 来源锚 + 通道清单 + 未探索区 | skill 非 agent，双列标注（agent-coverage B3）；轻量调研(简单调研)同属 research 类,不因简单豁免派发(Rule 131 成本纪律:主进程=大模型档,直做=数倍 flash 成本) |
+| 调研（路由） | plan-research-router | `/<skills-root>/plan-research-router/SKILL.md` | plan-research-router | 反推诿判定 + 通道降级证据 | 调研通道选择场景 |
+| 提案 | brainstorming | `/<skills-root>/brainstorming/SKILL.md` | analysis-brainstormer / plan-writer | 推荐方案 + 反例 + 待父审批项 | 方案落文档前必须父进程转呈用户 |
+| 审查 | code-quality-review | `/<skills-root>/code-quality-review/SKILL.md` | code-reviewer / general-review | 问题清单 + 证据行 + 严重度 | 只审查不改；修由父进程另派执行体 |
+| 审查（对齐） | alignment-review | `/<skills-root>/alignment-review/SKILL.md` | alignment-review | 四族对齐结论 + 漂移锚 | 跨载体一致性场景 |
 
-判据命令：`test -f ~/.zcode/skills/brainstorming/SKILL.md && test -f ~/.agents/skills/systematic-debugging/SKILL.md && echo REGISTRY_PATHS_OK`
+判据命令（先设 `SKILLS_ROOT=<当前宿主 skills 根>`）：`test -f "$SKILLS_ROOT/brainstorming/SKILL.md" && test -f "$SKILLS_ROOT/systematic-debugging/SKILL.md" && echo REGISTRY_PATHS_OK`
 
 ## 3. Read-escort 契约（默认通道）
 
@@ -53,11 +53,13 @@
 
 填好的骨架（方案类示例，实测前不得替换 `skill_read_path` 为 Skill() 调用）：
 
+> 路径占位符 `/<skills-root>` = 派发时由主进程按当前宿主 skills 根解析出的绝对路径。原 `/home/terry/...` 写死宿主目录，装到其它宿主即失效；skill 文本禁写死任何宿主专属目录。可重放命令中先设置 `SKILLS_ROOT=<当前宿主 skills 根>`，再用 `$SKILLS_ROOT` 引用。
+
 ```text
 [analysis-delegation] 单元 S2-方案分析（subagent_type: analysis-brainstormer；未部署则 executor/sonnet-1 兜底并登记）
 1. 目标：为「是否把分析委派做成默认派发」给出 2-3 个可行方案并推荐一个；不做实现。
 2. 输入/范围：只读 <plan-dir>/task_plan.md、findings.md；只写 <plan-dir>/subagent-state/02-analysis.md 与 findings.md 的 【sub:02-analysis】 追加段。
-3. 伴飞技能：brainstorming；skill_read_path: /home/terry/.zcode/skills/brainstorming/SKILL.md；首动作：Read 该路径对齐方法论后再执行本任务（160 行，可全文读）。
+3. 伴飞技能：brainstorming；skill_read_path: /<skills-root>/brainstorming/SKILL.md；首动作：Read 该路径对齐方法论后再执行本任务（160 行，可全文读）。
 4. 证据源：Rule 126（`../../task-dispatch/references/critical-rules-dispatch-part05.md`）、用户原话锚 <plan-dir>/user-session-log.md；既定项 locked_decisions（如有）逐条禁改。
 5. headless：方法论生效；禁逐问用户、禁逐段等批准、禁写 spec 后等复核、禁调用 writing-plans；回执 ≤10 行含方案/权衡/推荐/反例。
 6. 验收：checkpoint 落 02-analysis.md；返回 8 字段（status/acceptance/files/evidence/checkpoint/findings_written/blockers/confidence）；无回执路径或首动作 Read 证据=FAIL。
@@ -70,13 +72,13 @@
 | 探针 | 输入 | 观测输出 | 结论 |
 |------|------|---------|------|
 | A：子代理内 Skill() | `Skill("brainstorming")` | `Skill name is ambiguous for subagent` | 名称解析失败 → 禁设为默认 |
-| B：Read-escort | 任务书给 `/home/terry/.zcode/skills/brainstorming/SKILL.md` + 首动作 Read | Read 返回 SKILL.md 正文，子代理据其产出结构化方案 | 可行 → 设为默认 |
+| B：Read-escort | 任务书给 `/<skills-root>/brainstorming/SKILL.md` + 首动作 Read | Read 返回 SKILL.md 正文，子代理据其产出结构化方案 | 可行 → 设为默认 |
 
-可重放判据（只验证路径与内容面，Skill() 行为须在真实子代理会话复现）：`test -f ~/.zcode/skills/brainstorming/SKILL.md && grep -nE 'ask questions|get user approval' ~/.zcode/skills/brainstorming/SKILL.md | head -3`
+可重放判据（先设 `SKILLS_ROOT=<当前宿主 skills 根>`；只验证路径与内容面，Skill() 行为须在真实子代理会话复现）：`test -f "$SKILLS_ROOT/brainstorming/SKILL.md" && grep -nE 'ask questions|get user approval' "$SKILLS_ROOT/brainstorming/SKILL.md" | head -3`
 
 ## 6. headless 契约（brainstorming → 分析回执）
 
-> 事实锚：`~/.zcode/skills/brainstorming/SKILL.md:11`（逐问用户）、`:14`（获批前禁实现）、`:29`（分段等批准）、`:32-33`（spec 复核后转 writing-plans）。
+> 事实锚：`/<skills-root>/brainstorming/SKILL.md:11`（逐问用户）、`:14`（获批前禁实现）、`:29`（分段等批准）、`:32-33`（spec 复核后转 writing-plans）。
 
 | brainstorming 原动作 | headless 处置 | Why |
 |--------------------|--------------|-----|
@@ -101,7 +103,7 @@
     "class": "root-cause-analysis",
     "executor": "analysis-brainstormer",
     "skill": "brainstorming",
-    "skill_read_path": "/home/terry/.zcode/skills/brainstorming/SKILL.md",
+    "skill_read_path": "/<skills-root>/brainstorming/SKILL.md",
     "first_action": "Read(skill_read_path)",
     "mode": "headless",
     "result_ref": "plans/task-analysis-delegation-20261203/analysis-brainstorm.md",
@@ -143,7 +145,7 @@
 |----|------|------|------|
 | ① 换项目/源类型机制还成立吗 | §2 表为开放声明实例；机制不写死 brainstorming；`skill_read_path` 由派发时绝对路径注入 | 成立 | 本表 + Rule 126.5 |
 | ② 与既有消费链互认吗 | 复用 59.2 伴飞字段 / 59.3 扫描 / 21.6.5 映射表；零新门、零新 config 键 | 成立 | §1 ③④ + §3.1 |
-| ③ 部署位形态实测过吗 | 伴飞路径指向部署位 `~/.zcode/skills`/`~/.agents/skills`，`test -f` 判据在部署位可跑 | 成立（本仓已 `test -f` 验证表内路径） | §2 判据命令 |
+| ③ 部署位形态实测过吗 | 伴飞路径用 `/<skills-root>` 占位符指向当前宿主 skills 根，`test -f` 判据在部署位可跑 | 成立（历史实测在 zcode 宿主 `test -f` 验证表内路径；换宿主按 `SKILLS_ROOT` 重设即可） | §2 判据命令 |
 
 ## 10. 主进程调研预算与双阈值口径（Rule 131 配套）
 
