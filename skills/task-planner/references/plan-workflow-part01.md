@@ -42,7 +42,7 @@
   - **冲突分析**：`bash scripts/check-conflicts.sh` → 结果+隔离决策写入 task_plan.md「🔀 隔离决策」（实现类默认首选 worktree；首动作委派子代理已起草时=复核/校正，不重写）
   → 冲突分析与隔离决策细则（按需加载）→ 详见 references/plan-workflow-details.md §conflict-isolation-options；触发：初始化判定 worktree 隔离或 Spec 模式路由、需要隔离选项思路时；关键词：隔离 worktree 冲突 Spec 路由
 
-- [ ] [A] **计划独立审计门（D1 前强制 — audit-before-delivery，Rule 109）**：L1+ 计划在展示/授权前必须经独立子代理审计迭代达标，未经审计的产出禁交用户
+- [ ] [A] **计划独立审计门（D1 前强制 — audit-before-delivery，Rule 109）**：任何计划或方案稿（任何档位、任何版本）在展示/授权前必须经独立子代理审计迭代达标，未经审计的产出禁交用户
   - **触发**：计划产出（主进程盘上复核 Rule 84.4 完成后）且智能子动作（冲突分析+隔离决策复核+Spec 判定）完成之后、本区块「[A] 计划确认」展示之前；B/C/D/E 类任何计划（再）展示/确认前同样过门，修订重审可用简版（仅审变更增量+上轮问题清单闭环）
   - **无豁免：任何档位、任何版本都必审（Rule 109.3，2026-12-10）**；但 **工作树隔离判定不因“trivial/L0”而绕过**：交付型 Markdown（小说/写作/长文档/多章节）或预计改动 >2 行/多文件 → 仍 **REQUIRED worktree**（详见 `references/worktree-isolation.md` §2，2026-11-27 用户裁决）；仅非交付型过程文档且 ≤2 行 trivial 可豁免。
   <!-- [task-perf-default-mini 2026-11-24] What: 审计收敛依据改挂脚本锚；Why: 与 critical-rules/plan-workflow-details 口径对齐，避免「不设上限」被误读为无刹车 -->
