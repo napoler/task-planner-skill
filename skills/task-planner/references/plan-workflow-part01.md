@@ -44,7 +44,7 @@
 
 - [ ] [A] **计划独立审计门（D1 前强制 — audit-before-delivery，Rule 109）**：L1+ 计划在展示/授权前必须经独立子代理审计迭代达标，未经审计的产出禁交用户
   - **触发**：计划产出（主进程盘上复核 Rule 84.4 完成后）且智能子动作（冲突分析+隔离决策复核+Spec 判定）完成之后、本区块「[A] 计划确认」展示之前；B/C/D/E 类任何计划（再）展示/确认前同样过门，修订重审可用简版（仅审变更增量+上轮问题清单闭环）
-  - **分档豁免（Rule 38.7 比例原则）**：L1+ 强制；mini/L0/trivial 类档位下仍需按实际改动类型判断——其中 **L0-E（零仓库受管变更且仅机械产物区/gitignore 区操作）** 可豁免审计门等轻量流程，但 **工作树隔离判定不因“trivial/L0”而绕过**：交付型 Markdown（小说/写作/长文档/多章节）或预计改动 >2 行/多文件 → 仍 **REQUIRED worktree**（详见 `references/worktree-isolation.md` §2，2026-11-27 用户裁决）；仅非交付型过程文档且 ≤2 行 trivial 可豁免。
+  - **无豁免：任何档位、任何版本都必审（Rule 109.3，2026-12-10）**；但 **工作树隔离判定不因“trivial/L0”而绕过**：交付型 Markdown（小说/写作/长文档/多章节）或预计改动 >2 行/多文件 → 仍 **REQUIRED worktree**（详见 `references/worktree-isolation.md` §2，2026-11-27 用户裁决）；仅非交付型过程文档且 ≤2 行 trivial 可豁免。
   <!-- [task-perf-default-mini 2026-11-24] What: 审计收敛依据改挂脚本锚；Why: 与 critical-rules/plan-workflow-details 口径对齐，避免「不设上限」被误读为无刹车 -->
   - **审计体（独立上下文，只读）**：首选 critic（「审查计划/review 文档」触发在位）；不可用降级链=critic 失败→重试 1 次→decision-arbiter→general-purpose→AskUser（逐级留痕）；审计分歧→decision-arbiter（Rule 69.1）；修正执行=主进程驱动 Plan Writer 重派（22.4a/62.2 计划期单写者不变）；**审计轮次脚本刹车（2026-11-24 task-perf-default-mini）**：累计 2 轮 REJECTED 且无 APPROVED → planctl 写入打印 [audit-cap]，Agent 派发被 PreToolUse 拦截（decision-arbiter 例外），直到登记 [audit-converge]；「轮次不设上限」仅指有实质进展的迭代。96.7/109 门不变。
   → 计划独立审计门细则（按需加载）→ 详见 references/plan-workflow-details.md §audit-gate-details；触发：L1+ 计划进入 D1 前审计、判定 APPROVED/REJECTED 或处理审计无进展刹车时；关键词：审计 audit APPROVED REJECTED 刹车

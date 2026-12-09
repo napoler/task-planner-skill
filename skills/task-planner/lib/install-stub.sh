@@ -89,6 +89,13 @@ TEMPLATE_CORE_BLOCK='## 模板执行链（P0 — 计划初始化必走）
 5. [M] **沉淀按需**：仅当清单无适配类型时才 `Skill(skill="plan-template-advisor")` 产出候选，用户审核授权后才落盘；禁 silent 新建造成双源漂移。
 > 本段为强制调用步骤，不是「卫星按需激活」路径表；未激活任何卫星也必须执行。细则：${TASK_PLANNER_ROOT}/../plan-template-kit/references/template-guide.md。'
 
+AUDIT_CORE_BLOCK='## 方案隔离审查链（P0 — 方案/计划呈用户前必走）
+<!-- 2026-12-10 task-plan-isolated-review：用户原话「放在子代理中做一个审查」「所有方案都不是跳过审核的缘由 必须要求走审核」。与生成器 AUDIT_CORE_BLOCK 三面同改。 -->
+1. [M] **初稿不直呈**：任何方案/计划稿（含 plan mode 稿）未经独立审查，禁呈用户或请求批准（含 ExitPlanMode）。
+2. [M] **派发独立审查**：`Agent(subagent_type="critic")`（降级链 109.2）独立上下文只读；prompt 带 Rule 109（`${TASK_PLANNER_ROOT}/../verification-gate/references/critical-rules-verification.md`，首动作 Read，含透镜 109.9）+ 初稿全文 + 用户逐字原话。
+3. [M] **零跳过、改必复审**：全 tier 必审，无任何跳过理由；修改后必复审达 0C/0I，再呈用户。
+> 强制核心步骤，非按需路由行。细则：Rule 109 与 `${TASK_PLANNER_ROOT}/references/plan-workflow-part01.md`。'
+
 # [2026-12-02 task-lean-refine-activation-20261202] What: 四薄壳模板统一注入「交付前必要步骤（Rule 120 + Rule 124）」段（DELIVERY_BLOCK）。
 # Why: 端点加载的是薄壳 SKILL.md，原薄壳只含 TOP0/方法论/引擎段，不含交付前步骤——Rule 124 只存在于
 #   references 与源码 SKILL.md，端点不会主动执行（用户判例：规则写了但没激活）。薄壳=激活链第一环。
@@ -155,6 +162,7 @@ ${TOP0_BLOCK}
 ${METHOD_BLOCK}
 ${COLLAB_CORE_BLOCK}
 ${TEMPLATE_CORE_BLOCK}
+${AUDIT_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 
@@ -225,6 +233,7 @@ ${TOP0_BLOCK}
 ${METHOD_BLOCK}
 ${COLLAB_CORE_BLOCK}
 ${TEMPLATE_CORE_BLOCK}
+${AUDIT_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 
@@ -292,6 +301,7 @@ ${TOP0_BLOCK}
 ${METHOD_BLOCK}
 ${COLLAB_CORE_BLOCK}
 ${TEMPLATE_CORE_BLOCK}
+${AUDIT_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 

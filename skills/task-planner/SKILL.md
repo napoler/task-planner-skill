@@ -59,6 +59,13 @@ model: opus
 5. [M] **沉淀按需**：仅当清单无适配类型时才 `Skill(skill="plan-template-advisor")` 产出候选，用户审核授权后才落盘；禁 silent 新建造成双源漂移。
 > 本段为强制调用步骤，不是「卫星按需激活」路径表；未激活任何卫星也必须执行。细则：`../plan-template-kit/references/template-guide.md`。
 
+## 方案隔离审查链（P0 — 方案/计划呈用户前必走）
+<!-- 2026-12-10 task-plan-isolated-review：用户原话「放在子代理中做一个审查」「所有方案都不是跳过审核的缘由 必须要求走审核」。与生成器 AUDIT_CORE_BLOCK 三面同改。 -->
+1. [M] **初稿不直呈**：任何方案/计划稿（含 plan mode 稿）未经独立审查，禁呈用户或请求批准（含 ExitPlanMode）。
+2. [M] **派发独立审查**：`Agent(subagent_type="critic")`（降级链 109.2）独立上下文只读；prompt 带 Rule 109（`${TASK_PLANNER_ROOT}/../verification-gate/references/critical-rules-verification.md`，首动作 Read，含透镜 109.9）+ 初稿全文 + 用户逐字原话。
+3. [M] **零跳过、改必复审**：全 tier 必审，无任何跳过理由；修改后必复审达 0C/0I，再呈用户。
+> 强制核心步骤，非按需路由行。细则：Rule 109 与 `${TASK_PLANNER_ROOT}/references/plan-workflow-part01.md`。
+
 **Goal**：产出结构化 `task_plan.md`（含 Phases/VC/V-N），按 phase 推进，全 phase complete 后逐条复验 VC，交付 COMPLETE/PARTIAL/BLOCKED。
 **每轮锚定**：每次回答前先复述当前任务 Goal 与 Requirements 首条用户原话（≤2 行）；锚不明先读 plan-state.json，禁凭摘要继续。
 **决策前回顾**：修改方向/上抛裁决前先读 `authority/INDEX.md`（+ 用户会话逐字专档）；active 权威与当前方向冲突 → 停止并引条目 ID，禁带着冲突继续。
