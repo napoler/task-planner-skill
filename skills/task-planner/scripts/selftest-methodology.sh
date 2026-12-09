@@ -18,7 +18,9 @@
 #   M-12..M-16 (task-v084): 思维方法论 T1-T5 守护 (五方法名关键词≥5 / §思维方法论章标题=1
 #     +同法不同时交叉引用钉 / 14 条联动在位+9 条清零双向钉 / SKILL 解构 bullet+Poka-Yoke 指针 /
 #     plan-writer 四问契约行; fixture 增镜像 companion/agents/plan-writer.md)
-# 16 用例 (M-01..M-16) 全 PASS exit 0; 任一 FAIL exit 1。幂等: 连跑两遍结果一致 (fixture 每次重建)。
+#   M-17..M-18 (存量) / M-19..M-20 (task-content-quality-contract) / M-21 (alignment-review 补叙事判据锚):
+#     21 用例 (M-01..M-21) 全 PASS exit 0; 任一 FAIL exit 1。
+# 幂等: 连跑两遍结果一致 (fixture 每次重建)。
 
 set -u
 
@@ -284,19 +286,25 @@ for kw in "第一性原理" "TOC" "TRIZ" "Pre-mortem" "可证伪"; do
 done
 assert 18 "methodology.md §加载面引导=1 且五方法名齐" "$M18_RC"
 
-# ── [2026-12-09 task-content-quality-contract] 内容生成性判据守护 (M-19/M-20) ──
-# M-19: G1–G5 五节标题在位且各有 可操作动作/失败惩罚映射/开关键 三段
+# ── [2026-12-09 task-content-quality-contract] 内容生成性判据守护 (M-19/M-20/M-21) ──
+# M-19: G1–G5 五节标题在位且每节各有 可操作动作/失败惩罚映射/开关键 三段
 #   Why=用户反馈内容成品质量极低；既有 Q1–Q5 只查防错，缺生成性判据；本断言防 G 系列被静默删改
+#   Fix(2026-12-09 alignment-review P1-1): 原实现全文 grep -c 阈值 5（全文实测 20/21/28），删任一 G 节
+#     三段仍绿；改为按节切片逐段计数各 ≥1，任一节缺字段即红。
 M19_RC=0
-for kw in "#### G1 选题-立论" "#### G2 论证密度" "#### G3 结构连贯" "#### G4 读者增量" "#### G5 终审评分"; do
-  c="$(grep -c "$kw" "$FIX/references/methodology.md" 2>/dev/null)"
-  [ "${c:-0}" -lt 1 ] && M19_RC=1 && break
+for g in 1 2 3 4 5; do
+  section="$(awk -v pat="^#### G${g} " '
+    $0 ~ pat {insec=1; print; next}
+    insec && /^#### / {exit}
+    insec {print}
+  ' "$FIX/references/methodology.md" 2>/dev/null)"
+  [ -z "$section" ] && M19_RC=1 && break
+  for kw in "可操作动作" "失败惩罚映射" "开关键"; do
+    c="$(printf '%s\n' "$section" | grep -c "$kw" 2>/dev/null || true)"
+    [ "${c:-0}" -lt 1 ] && M19_RC=1 && break 2
+  done
 done
-for kw in "可操作动作" "失败惩罚映射" "开关键"; do
-  c="$(grep -c "$kw" "$FIX/references/methodology.md" 2>/dev/null)"
-  [ "${c:-0}" -lt 5 ] && M19_RC=1 && break
-done
-assert 19 "methodology.md G1–G5 五节标题齐 + 三段式≥5 (实测 rc=$M19_RC)" "$M19_RC"
+assert 19 "methodology.md G1–G5 五节标题齐且每节三段齐全 (实测 rc=$M19_RC)" "$M19_RC"
 
 # M-20: writing-type.md VC-8~VC-12 挂载 + Phase 3.5 G1–G5 指针 + longform VC-7/VC-8
 M20_RC=0
@@ -311,6 +319,14 @@ for kw in "VC-7 单元立论与增量" "VC-8 里程碑论证质量审查"; do
   [ "${c:-0}" -lt 1 ] && M20_RC=1 && break
 done
 assert 20 "writing VC-8~12 + G1–G5 指针 + longform VC-7/8 挂载 (实测 rc=$M20_RC)" "$M20_RC"
+
+# M-21: 叙事类等价判据节 + G1′/G5′ 锚（2026-12-09 alignment-review P2-1 补；原 M-19/M-20 零覆盖）
+M21_RC=0
+for kw in "#### G1–G5 叙事类等价判据（小说/连载/剧集/故事）" "G1′" "G5′"; do
+  c="$(grep -c "$kw" "$FIX/references/methodology.md" 2>/dev/null)"
+  [ "${c:-0}" -lt 1 ] && M21_RC=1 && break
+done
+assert 21 "methodology.md 叙事类等价判据节 + G1′/G5′ 锚在位 (实测 rc=$M21_RC)" "$M21_RC"
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
 exit $((FAIL > 0))

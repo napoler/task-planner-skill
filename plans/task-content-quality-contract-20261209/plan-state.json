@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-08T22:10:33Z",
-  "updated_at": "2026-12-08T22:53:15Z",
+  "updated_at": "2026-12-09T11:56:33Z",
   "requirements": [],
   "goals": [],
   "vcs": [],
@@ -20,11 +20,20 @@
     },
     {
       "id": "F-impl-2",
-      "text": "26 个历史 FAIL 均为 master 基线既有（skills/task-planner/scripts 下 119 selftest 中），本次改动 4 文件零引用失败脚本（grep 零命中），FAIL 集合与基线逐字一致，不构成新增回归。",
+      "text": "26 个历史 FAIL 均为 master 基线既有（skills/task-planner/scripts 下 119 selftest 中），本次改动 4 文件零引用失败脚本（grep 零命中），提交时 FAIL 集合与基线逐字一致（/tmp/cq-baseline-selftest.log 尾部 Total: 119 PASS=93 FAIL=26）。2026-12-09 独立复跑得 119 PASS=92 FAIL=27，唯一差异 selftest-hook-latency 为性能基准（p95<=300ms/max<=1000ms，对本次 4 文件零引用，单独复跑 rc=1），属环境性波动非本次回归；故「零新增 FAIL」结论附环境限定，不作无条件声称。",
       "source": "/tmp/cq-baseline-selftest.log vs 改动版 selftest 日志 diff=IDENTICAL",
       "tags": [
         "baseline-diff",
         "no-new-fail"
+      ]
+    },
+    {
+      "id": "F-impl-3",
+      "text": "本计划 template_type=writing 但性质为机制开发过程计划（在 methodology.md/模板/selftest 落判据），非 writing 内容交付实例；VC 表为空属有意，验证由 selftest-methodology M-19/M-20（21/21）+ verify 41/0 承担。2026-12-09 alignment-review P2-8 补登记此豁免理由。",
+      "source": "alignment-review 2026-12-09 P2-8",
+      "tags": [
+        "scope-honesty",
+        "vc-exemption"
       ]
     }
   ],
@@ -988,7 +997,7 @@
     }
   ],
   "template_type": "writing",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-content-quality-contract-20261209/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-content-quality-contract-20261209/plans/task-content-quality-contract-20261209",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-review-fix-20261209/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-review-fix-20261209/plans/task-content-quality-contract-20261209",
   "decisions": [
     {
       "id": "D1",

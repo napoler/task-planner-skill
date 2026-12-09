@@ -182,7 +182,7 @@
 
 ## §内容质量
 
-> 本节（含 Q1–Q5 与 §内容质量·生成性判据 G1–G5）对 `template_type ∈ {writing, longform-continuity}` 的任务适用（writing-type.md 挂 Q1–Q5+G1–G5 的 VC-1~12，longform-continuity-type.md 挂 VC-7/VC-8），其余 template_type 作参考（research/publish 登记后续扩展，不在本次改动范围）。门控受 `content_quality_enforce` 约束，默认 `warn` 不变。<!-- 2026-12-09 task-content-quality-contract：原仅 writing 强制，扩至 longform-continuity；不新增开关键、不改 config.json 默认值 -->
+> 本节（含 Q1–Q5 与 §内容质量·生成性判据 G1–G5）对 `template_type ∈ {writing, longform-continuity}` 的任务适用（writing-type.md 挂 Q1–Q4+G1–G5 的 VC-1~12，Q5 的 8 字段契约在模板中未单列 VC；longform-continuity-type.md 挂 VC-7/VC-8），其余 template_type 作参考（research/publish 登记后续扩展，不在本次改动范围）。门控受 `content_quality_enforce` 约束，默认 `warn` 不变。<!-- 2026-12-09 task-content-quality-contract：原仅 writing 强制，扩至 longform-continuity；不新增开关键、不改 config.json 默认值 --> <!-- 2026-12-09 alignment-review P2-5：原称 Q1–Q5 全挂载与实况不符，按 Q5 零挂载收窄 -->
 
 ### Q1 证据化写作（三级引用）
 
@@ -266,7 +266,7 @@
 - **方法名**：立论先行——痛点 + 可证伪主张
 - **出处**：本框架通用内容质量契约（2026-12-09 task-content-quality-contract 新增；方法论沉淀，非外部文献，不瞎编）
 - **触发场景**：writing / longform-continuity 类 Phase 1（选题/大纲）与 Phase 3.5（审查）
-- **可操作动作**：正文须明确给出两要素——「本文解决读者的哪个具体问题」与「本文主张 X（可被证据推翻的陈述句，不是话题词）」；只有话题没有主张 = 未过。审查者在 `findings.md` 以 `file:line` 标注两要素是否齐全。
+- **可操作动作**：正文须明确给出两要素——「本文解决读者的哪个具体问题」与「本文主张 X（可被证据推翻的陈述句，不是话题词）」；只有话题没有主张 = 未过。独立子代理在 `findings.md` 以 `file:line` 标注两要素是否齐全。<!-- 2026-12-09 alignment-review P2-4：与 :262「禁执行者自评替代」及 G2/G4 体例对齐 -->
 - **失败惩罚映射**：缺任一要素 → 按 Rule 26.3「Q1 跳过 VC 复验」回炉；会话内累计 ≥2 Phase → 最高 PARTIAL；`content_quality_enforce=enforce` 时不得标 complete。
 - **开关键**：`content_quality_enforce`（沿用，零新键）；`warn` 时告警放行并在 `progress.md` 记缺项，`off` 时降参考清单。
 
@@ -315,7 +315,7 @@
 > - **G4′ 增量（通用）**：直接复用 G4——须有 ≥1 个第一手增量（原创设定/独有细节/第一手观察），独立硬判，不因文体豁免。
 > - **G5′ 终审**：复用 G5 的 Q4 评分卡，但"SEO 15"维度对叙事类记为 n/a 并按权重归一（准确性/相关性/可读性/原创性四维），阈值不变。
 > **惩罚与开关键（体例对齐）**：G1′/G2′/G3′ 未过 → 同对应论述条 G1/G2/G3 的失败惩罚映射（G2′ 归 Q1/Q2 属主不双计、G3′ 与 Q3 检测面分离）；G4′ 增量缺失 → 同 G4 独立硬判；G5′ 阈值同 G5/Q4。开关键统一 `content_quality_enforce`，`warn` 默认告警放行、`enforce` 才阻断（与 :262/:298 同口径）。
-> 模板挂载：`longform-continuity-type.md` VC-7/VC-8 已按文体分支登记（论述类走 G1–G5、叙事类走 G1′–G5′）。<!-- 2026-12-09 独立内容审查 CR-fix #3：叙事类等价判据，避免论述文判据硬套含小说的 longform 模板；CR 复核 MINOR：补惩罚/开关键字段 -->
+> 模板挂载：`longform-continuity-type.md` VC-7/VC-8 已按文体分支登记（论述类走 G1–G5；叙事类 VC-7 核 G1′、VC-8 核 G2′/G3′；G4′/G5′ 作审查评分参考，不单列 VC）。<!-- 2026-12-09 alignment-review P2-6：原称「叙事类走 G1′–G5′」声明面大于模板挂载面，按实况收窄 --><!-- 2026-12-09 独立内容审查 CR-fix #3：叙事类等价判据，避免论述文判据硬套含小说的 longform 模板；CR 复核 MINOR：补惩罚/开关键字段 -->
 
 > **机器门边界**：G1–G5 不新增脚本、不新增 hook、不改 `check-complete.sh`；新增的 `selftest-methodology.sh` M-19/M-20 沿用既有"静态文本锚守护"范式（非交付阻断门，不改 check-complete）；落地形态 = 独立子代理审查 + 结论落 `findings.md` + `file:line` 证据，与 Rule 84.7 内容审查门（语义级审查由独立子代理执行、机器层 PASS 不豁免）同构。用户历史裁决「不加门/体系过重」据此遵守；需硬阻断时由用户显式设 `content_quality_enforce=enforce`。<!-- 2026-12-09 独立内容审查 INFO：显式登记 selftest 扩展属既有守护非新门 -->
 
