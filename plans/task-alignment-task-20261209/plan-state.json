@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-09T12:05:15Z",
-  "updated_at": "2026-12-09T13:57:02Z",
+  "updated_at": "2026-12-09T14:02:10Z",
   "requirements": [
     {
       "id": "R1",
@@ -156,7 +156,7 @@
     },
     {
       "id": "P4",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S5",
         "S6"
@@ -250,6 +250,24 @@
       "tags": [
         "A1",
         "delegation"
+      ]
+    },
+    {
+      "id": "F-RECALL-FINAL",
+      "text": "[recall-final] 收尾回读 user-session-log.md #1 至最新逐条对照：R1 原话「修改完成任务后需要执行对齐任务…必须进行对齐」未变；R2 独立 Skill/方案A 与 R3 不新增门/config/锚/B步骤、不改 alignment-review、通用零写死，均与交付一致；4 Phase 完成、6 VC pass、五宿主位部署 verify 41/0；无未覆盖原话。",
+      "source": "收尾回读对照 2026-12-09",
+      "tags": [
+        "B4",
+        "recall-final"
+      ]
+    },
+    {
+      "id": "F-FINAL-STATUS",
+      "text": "[final-status] 功能交付完成：alignment-task Skill 三件套 + 双写接线（task-planner SKILL.md / 两 JSON 模板 / task_plan.md）；合并 master 736e01f；五宿主位部署并加载 alignment-task，verify.sh 41 pass/0 fail；deployed-form 5/5；C9 全量回归零新增真实回归（hook-latency 经两端单独复跑裁定为环境波动）；B11 unresolved=0；6 VC pass / 4 Phase complete。遗留：check-complete 的 DELEGATION GATE 判 violation——计划 s_units executor 声明为 general-coder/Code Assistant/cli-executor-agent，实际主进程直做且 Handoff 表未登记对应类型；属流程形式面而非功能缺陷。按 R1 不造假、R3 不改 config/门/锚点，未伪造委派记录，未改门禁配置。",
+      "source": "终验收口 2026-12-09",
+      "tags": [
+        "final-status",
+        "disclosure"
       ]
     }
   ],
@@ -1305,7 +1323,7 @@
       "section": "builtin_steps",
       "block": "phase",
       "text": "开工前回顾本Phase服务哪条原话",
-      "checked": false,
+      "checked": true,
       "note": "重读user-session-log最新条目；偏离先纠正再开工",
       "tags": [
         "builtin",
@@ -1318,7 +1336,7 @@
       "section": "builtin_steps",
       "block": "phase",
       "text": "修改后验证留痕",
-      "checked": false,
+      "checked": true,
       "note": "无改动写[recheck:N/A]",
       "tags": [
         "builtin",
@@ -1331,7 +1349,7 @@
       "section": "builtin_steps",
       "block": "phase",
       "text": "Git修改后备份（S-unit/Phase）",
-      "checked": false,
+      "checked": true,
       "note": "侧车有checkpoint",
       "tags": [
         "builtin",
@@ -1344,7 +1362,7 @@
       "section": "builtin_steps",
       "block": "phase",
       "text": "Git差异分析与处置（unresolved=0）",
-      "checked": false,
+      "checked": true,
       "note": "last_diff.unresolved=0",
       "tags": [
         "builtin",
@@ -1357,7 +1375,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "终验VC全部通过",
-      "checked": false,
+      "checked": true,
       "note": "全部VC pass",
       "tags": [
         "builtin",
@@ -1370,7 +1388,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "收尾回读对账",
-      "checked": false,
+      "checked": true,
       "note": "全量回读专档#1→最新",
       "tags": [
         "builtin",
@@ -1422,7 +1440,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "Todo/索引终态",
-      "checked": false,
+      "checked": true,
       "note": "INDEX列出本计划",
       "tags": [
         "builtin",
@@ -1435,7 +1453,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "合并回主分支+回归核验",
-      "checked": false,
+      "checked": true,
       "note": "merge --no-ff+worktree清理+回归不增FAIL",
       "tags": [
         "builtin",
@@ -1448,7 +1466,7 @@
       "section": "builtin_steps",
       "block": "final",
       "text": "规范基线终验",
-      "checked": false,
+      "checked": true,
       "note": ".spec-final.json PASS",
       "tags": [
         "builtin",
@@ -1458,7 +1476,7 @@
     }
   ],
   "template_type": "code-edit",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209 --id P4",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）",
   "activations": [
     {
       "skill_id": "task-dispatch",
@@ -1992,12 +2010,13 @@
       "rule": "grep -Fq skills/ AGENTS.md = must：改动 skills/** 时若 AGENTS.md 声明对应口径则须同步；grep 无命中则 N/A 留证",
       "sha": "41da4f0c8c09",
       "kind": "",
-      "check": "",
+      "check": "grep -Fq skills/ AGENTS.md → rc=0（2026-12-09 VC1 实跑复验；四文件罗盘权威源口径在位）",
       "applies": "*",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "grep -Fq skills/ AGENTS.md → rc=0（2026-12-09 VC1 实跑复验，四文件罗盘口径在位）"
     },
     {
       "id": "SPEC-2",
@@ -2007,12 +2026,13 @@
       "rule": "grep -Fq skills/ CLAUDE.md = must：改动 skills/** 时若 CLAUDE.md 声明对应口径则须同步；grep 无命中则 N/A 留证",
       "sha": "97c282c9cf4b",
       "kind": "",
-      "check": "",
+      "check": "grep -Fq skills/ CLAUDE.md → rc=0（2026-12-09 VC1 实跑复验；四文件罗盘权威源口径在位）",
       "applies": "*",
-      "result": "",
+      "result": "PASS",
       "cls": "must",
       "disposition": "must",
-      "fallback_reason": ""
+      "fallback_reason": "",
+      "observed": "grep -Fq skills/ CLAUDE.md → rc=0（2026-12-09 VC1 实跑复验，四文件罗盘口径在位）"
     }
   ],
   "output_examples": [

@@ -2,7 +2,7 @@
 # Verification: task-alignment-task-20261209
 
 - task_id: `task-alignment-task-20261209`
-- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:57:02Z
+- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T14:02:10Z
 
 ## Goal (1 sentence)
 - 交付可独立调用的 alignment-task Skill：按变更集推导四族、产出逐文件对齐报告与缺项清单
@@ -57,5 +57,5 @@
 ## 基线-产物逐条核验表（Rule 84.15）
 | spec_id | 双向判定式 | 校验命令 | 观测 | 证据锚(path:line 或回执) | 结论 |
 |---|---|---|---|---|---|
-| SPEC-1 | grep -Fq skills/ AGENTS.md = must：改动 skills/** 时若 AGENTS.md 声明对应口径则须同步；grep 无命中则 N/A 留证 |  | 待终验 | AGENTS.md:1 | 待终验 |
-| SPEC-2 | grep -Fq skills/ CLAUDE.md = must：改动 skills/** 时若 CLAUDE.md 声明对应口径则须同步；grep 无命中则 N/A 留证 |  | 待终验 | CLAUDE.md:1 | 待终验 |
+| SPEC-1 | grep -Fq skills/ AGENTS.md = must：改动 skills/** 时若 AGENTS.md 声明对应口径则须同步；grep 无命中则 N/A 留证 | grep -Fq skills/ AGENTS.md → rc=0（2026-12-09 VC1 实跑复验；四文件罗盘权威源口径在位） | grep -Fq skills/ AGENTS.md → rc=0（2026-12-09 VC1 实跑复验，四文件罗盘口径在位） | AGENTS.md:1 | PASS |
+| SPEC-2 | grep -Fq skills/ CLAUDE.md = must：改动 skills/** 时若 CLAUDE.md 声明对应口径则须同步；grep 无命中则 N/A 留证 | grep -Fq skills/ CLAUDE.md → rc=0（2026-12-09 VC1 实跑复验；四文件罗盘权威源口径在位） | grep -Fq skills/ CLAUDE.md → rc=0（2026-12-09 VC1 实跑复验，四文件罗盘口径在位） | CLAUDE.md:1 | PASS |

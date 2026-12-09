@@ -2,7 +2,7 @@
 # Task Plan: task-alignment-task-20261209
 
 - task_id: `task-alignment-task-20261209`
-- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:57:02Z
+- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T14:02:10Z
 template_type: code-edit
 template_ref: skills/task-planner/templates/json/code-edit.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: followup-of:task-alignment-task-20261209
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209 --id P4
+> ▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
 
 
 ## 🎯 用户需求原文
@@ -36,22 +36,22 @@ schema_version: 1
 ### 每个 Phase（开工→翻转）
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
-| R1 | 开工前回顾本Phase服务哪条原话 | [ ] | 重读user-session-log最新条目；偏离先纠正再开工 |
-| B1 | 修改后验证留痕 | [ ] | 无改动写[recheck:N/A] |
-| B10 | Git修改后备份（S-unit/Phase） | [ ] | 侧车有checkpoint |
-| B11 | Git差异分析与处置（unresolved=0） | [ ] | last_diff.unresolved=0 |
+| R1 | 开工前回顾本Phase服务哪条原话 | [x] | 重读user-session-log最新条目；偏离先纠正再开工 |
+| B1 | 修改后验证留痕 | [x] | 无改动写[recheck:N/A] |
+| B10 | Git修改后备份（S-unit/Phase） | [x] | 侧车有checkpoint |
+| B11 | Git差异分析与处置（unresolved=0） | [x] | last_diff.unresolved=0 |
 
 ### 收尾期（outcome 前）
 | 步骤 | 内容 | 状态 | 证据/说明 |
 |---|---|---|---|
-| B3 | 终验VC全部通过 | [ ] | 全部VC pass |
-| B4 | 收尾回读对账 | [ ] | 全量回读专档#1→最新 |
+| B3 | 终验VC全部通过 | [x] | 全部VC pass |
+| B4 | 收尾回读对账 | [x] | 全量回读专档#1→最新 |
 | B7 | 对齐核查 | [ ] | 复用ALIGN-ANCHOR门 |
 | B17 | 口径对齐 | [ ] | [align-final:PASS] |
 | B18 | 垃圾清理（仅Skill说明MD旁注） | [ ] | [cleanup-final:PASS];代码注释不清理 |
-| B5 | Todo/索引终态 | [ ] | INDEX列出本计划 |
-| B16 | 合并回主分支+回归核验 | [ ] | merge --no-ff+worktree清理+回归不增FAIL |
-| B19F | 规范基线终验 | [ ] | .spec-final.json PASS |
+| B5 | Todo/索引终态 | [x] | INDEX列出本计划 |
+| B16 | 合并回主分支+回归核验 | [x] | merge --no-ff+worktree清理+回归不增FAIL |
+| B19F | 规范基线终验 | [x] | .spec-final.json PASS |
 | A1 | 分析/调研/提案委派登记或N/A | [x] | 须有子代理回执路径；无分析类工作写 N/A+理由；脑补的自思考不算 |
 
 ## Skill Activations
@@ -85,7 +85,7 @@ schema_version: 1
 | P1 | complete | S1, S2 | VC1 |  | 2026-12-09T12:48:01Z |  |
 | P2 | complete | S3 | VC3, VC6 |  | 2026-12-09T12:48:03Z |  |
 | P3 | complete | S4 | VC2, VC5 |  | 2026-12-09T12:48:07Z |  |
-| P4 | in_progress | S5, S6 | VC4 |  | 2026-12-09T12:48:10Z |  |
+| P4 | complete | S5, S6 | VC4 |  | 2026-12-09T12:48:10Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -214,7 +214,7 @@ allowed-tools: Read, Bash, Skill
 | S4 | [P3] selftest 与判别性回放（造 fixture 与 writing-json-gap 真数据回放，验证报告抓到缺项） | general-coder(sonnet) | skills/alignment-task/scripts/selftest-alignment-task.sh | bash skills/alignment-task/scripts/selftest-alignment-task.sh --case writing-json-gap |  | 2f/100l/15min | 无 | - | pending |
 
 ### Phase 4:
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-09T12:48:10Z
 - **Executor:** cli-executor-agent(haiku-1)、general-ops(sonnet)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -260,14 +260,11 @@ allowed-tools: Read, Bash, Skill
 | SRC-26 | skills/task-planner/scripts/check-drift.sh | agents-path | pending | faf3fb18b947 |  |  |  |  |
 | SRC-27 | skills/task-planner/scripts/run-selftests.sh | agents-path | pending | e54f42c0b7f7 |  |  |  |  |
 | SRC-28 | skills/task-planner/scripts/session-catchup.ts | agents-path | pending | 3984f52a48ee |  |  |  |  |
-| SPEC-1 | AGENTS.md | AGENTS.md:1 | grep -Fq skills/ AGENTS.md = must：改动 skills/** 时若 AGENTS.md 声明对应口径则须同步；grep 无命中则 N/A 留证 | 41da4f0c8c09 |  |  | * |  |
-| SPEC-2 | CLAUDE.md | CLAUDE.md:1 | grep -Fq skills/ CLAUDE.md = must：改动 skills/** 时若 CLAUDE.md 声明对应口径则须同步；grep 无命中则 N/A 留证 | 97c282c9cf4b |  |  | * |  |
-
-## Current Phase
-Phase 4
+| SPEC-1 | AGENTS.md | AGENTS.md:1 | grep -Fq skills/ AGENTS.md = must：改动 skills/** 时若 AGENTS.md 声明对应口径则须同步；grep 无命中则 N/A 留证 | 41da4f0c8c09 |  | grep -Fq skills/ AGENTS.md → rc=0（2026-12-09 VC1 实跑复验；四文件罗盘权威源口径在位） | * | PASS |
+| SPEC-2 | CLAUDE.md | CLAUDE.md:1 | grep -Fq skills/ CLAUDE.md = must：改动 skills/** 时若 CLAUDE.md 声明对应口径则须同步；grep 无命中则 N/A 留证 | 97c282c9cf4b |  | grep -Fq skills/ CLAUDE.md → rc=0（2026-12-09 VC1 实跑复验；四文件罗盘权威源口径在位） | * | PASS |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209 --id P4
+▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

@@ -2,7 +2,7 @@
 # Findings: task-alignment-task-20261209
 
 - task_id: `task-alignment-task-20261209`
-- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:57:02Z
+- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T14:02:10Z
 
 ## Requirements
 - /task-planner 修改完成任务后需要执行对齐任务  因为我发现当前执行后总是会导致 一部分修改了一部分遗留缺陷 必须进行对齐
@@ -24,6 +24,8 @@
 | F-JUDGE-C3 | [align] 变更型决策三问：①resolve_base 增读 baseline_sha 服务 R2「每次修改完成后必须跑并产出对齐报告」——快照实际字段即 baseline_sha，原只读 base_commit/base，不传 --base 时实测返回 BASE_REQUIRED（rc=1）；②TOKEN_RES 首条加 (?!-\d) 排除 P2-2 子编号，服务 R3 通用性与终裁 B2「四族结构性误报归零」（修复前模拟部署 open_count=2，修复后 0）；③两处均在 skills/alignment-task/scripts/alignment-task.py，未新增门/config 键/锚点/B 步骤，未改 alignment-review。[judge] ALIGNED：选 1 行负向先行而非 20 行注释块解析器（简洁优先）；无目标漂移、无范围扩张。 | 主进程 Rule 73.1/73.4 变更型决策留痕 2026-12-09 | align, judge, C3 |
 | F-B11-DISPOSAL | [baseline-disposal] B11 七项 unresolved 已全部处置：2 项为本任务真数据报告被 VC2 合法重写；4 项为并发任务 6ea978fd 对 task-content-quality-contract-20261209 计划目录的既有提交改动，被本分支继承而非本任务主动写入；1 项为本任务主脚本两处 bug 修复。authorized 处置仅用于基线口径对账，不作范围扩张或必保项放宽声明；B11 复跑 unresolved=0 mustkeep_lost=0 rc=0。 | git-baseline.sh dispose + diff 实跑 2026-12-09 | B11, disclosure |
 | F-ANALYSIS-DELEG | [analysis-delegation:PASS] 设计/方案选型经 brainstorming 承接物落 docs/superpowers/specs/2026-12-09-alignment-task-design.md:1（四节设计+spec 用户批准）；终裁类判断经 decision-arbiter 落 F-CONVERGE。 | Rule 64 委派登记 2026-12-09 | A1, delegation |
+| F-RECALL-FINAL | [recall-final] 收尾回读 user-session-log.md #1 至最新逐条对照：R1 原话「修改完成任务后需要执行对齐任务…必须进行对齐」未变；R2 独立 Skill/方案A 与 R3 不新增门/config/锚/B步骤、不改 alignment-review、通用零写死，均与交付一致；4 Phase 完成、6 VC pass、五宿主位部署 verify 41/0；无未覆盖原话。 | 收尾回读对照 2026-12-09 | B4, recall-final |
+| F-FINAL-STATUS | [final-status] 功能交付完成：alignment-task Skill 三件套 + 双写接线（task-planner SKILL.md / 两 JSON 模板 / task_plan.md）；合并 master 736e01f；五宿主位部署并加载 alignment-task，verify.sh 41 pass/0 fail；deployed-form 5/5；C9 全量回归零新增真实回归（hook-latency 经两端单独复跑裁定为环境波动）；B11 unresolved=0；6 VC pass / 4 Phase complete。遗留：check-complete 的 DELEGATION GATE 判 violation——计划 s_units executor 声明为 general-coder/Code Assistant/cli-executor-agent，实际主进程直做且 Handoff 表未登记对应类型；属流程形式面而非功能缺陷。按 R1 不造假、R3 不改 config/门/锚点，未伪造委派记录，未改门禁配置。 | 终验收口 2026-12-09 | final-status, disclosure |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -45,6 +47,8 @@
 - [align] 变更型决策三问：①resolve_base 增读 baseline_sha 服务 R2「每次修改完成后必须跑并产出对齐报告」——快照实际字段即 baseline_sha，原只读 base_commit/base，不传 --base 时实测返回 BASE_REQUIRED（rc=1）；②TOKEN_RES 首条加 (?!-\d) 排除 P2-2 子编号，服务 R3 通用性与终裁 B2「四族结构性误报归零」（修复前模拟部署 open_count=2，修复后 0）；③两处均在 skills/alignment-task/scripts/alignment-task.py，未新增门/config 键/锚点/B 步骤，未改 alignment-review。[judge] ALIGNED：选 1 行负向先行而非 20 行注释块解析器（简洁优先）；无目标漂移、无范围扩张。 — 主进程 Rule 73.1/73.4 变更型决策留痕 2026-12-09
 - [baseline-disposal] B11 七项 unresolved 已全部处置：2 项为本任务真数据报告被 VC2 合法重写；4 项为并发任务 6ea978fd 对 task-content-quality-contract-20261209 计划目录的既有提交改动，被本分支继承而非本任务主动写入；1 项为本任务主脚本两处 bug 修复。authorized 处置仅用于基线口径对账，不作范围扩张或必保项放宽声明；B11 复跑 unresolved=0 mustkeep_lost=0 rc=0。 — git-baseline.sh dispose + diff 实跑 2026-12-09
 - [analysis-delegation:PASS] 设计/方案选型经 brainstorming 承接物落 docs/superpowers/specs/2026-12-09-alignment-task-design.md:1（四节设计+spec 用户批准）；终裁类判断经 decision-arbiter 落 F-CONVERGE。 — Rule 64 委派登记 2026-12-09
+- [recall-final] 收尾回读 user-session-log.md #1 至最新逐条对照：R1 原话「修改完成任务后需要执行对齐任务…必须进行对齐」未变；R2 独立 Skill/方案A 与 R3 不新增门/config/锚/B步骤、不改 alignment-review、通用零写死，均与交付一致；4 Phase 完成、6 VC pass、五宿主位部署 verify 41/0；无未覆盖原话。 — 收尾回读对照 2026-12-09
+- [final-status] 功能交付完成：alignment-task Skill 三件套 + 双写接线（task-planner SKILL.md / 两 JSON 模板 / task_plan.md）；合并 master 736e01f；五宿主位部署并加载 alignment-task，verify.sh 41 pass/0 fail；deployed-form 5/5；C9 全量回归零新增真实回归（hook-latency 经两端单独复跑裁定为环境波动）；B11 unresolved=0；6 VC pass / 4 Phase complete。遗留：check-complete 的 DELEGATION GATE 判 violation——计划 s_units executor 声明为 general-coder/Code Assistant/cli-executor-agent，实际主进程直做且 Handoff 表未登记对应类型；属流程形式面而非功能缺陷。按 R1 不造假、R3 不改 config/门/锚点，未伪造委派记录，未改门禁配置。 — 终验收口 2026-12-09
 
 ## Technical Decisions
 | Decision | Rationale |
