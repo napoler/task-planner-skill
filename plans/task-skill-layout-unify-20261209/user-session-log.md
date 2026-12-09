@@ -40,3 +40,19 @@
 ## 恢复协议
 - 会话恢复 / 上下文压缩后：先读本文件（从 #1 到最新条目，确认用户全部需求原话与约束表述），再读 task_plan.md（目标/验收/下一步）
 - 本文件条目与 task_plan.md 既有内容冲突时：以本文件为「用户原话」事实源，task_plan.md 侧按 Rule 74.3 变更标注表对齐，不反向改写本文件
+
+## #1 | 2026-12-09 | 来源：用户新需求
+> /mnt/data/dev/task-planner-skill/skills/task-planner/review-library  目录下面skill混乱  这是skill后期安装应该采用/mnt/data/dev/task-planner-skill/skills/ 目录下面 统一安装  同样是skill 完全没有区分  区分只会引入错误  也对后期安装带来错误
+
+### #1 理解镜像 | 2026-12-09
+> 任务对象：消除 task-planner 下的二级 review 分类目录，把 11 个 review skill 平铺到 skills/ 顶层，统一安装链路。
+> 范围边界：用户裁决（AskUserQuestion）="固化规则+复用门"；不新造脚本、不改 11 个 skill 审查实质、保留 Rule 42.2 第④层语义。
+> 验收：36 个顶层 skill、零二级 skill 目录、5 宿主位软链直指顶层、verify/selftest 零新增 FAIL。
+> 不做：不碰历史台账（plans/tmp/trash），不改部署位源码（只重装对账）。
+
+## #2 | 2026-12-09 | 来源：会话对话
+> 用户回答 AskUserQuestion「这次消除区分时，是否要同时把『所有 skill 一律平铺在 skills/ 顶层、不再建二级 skill 分类目录』固化为规则并复用现有门防止复发？」=「固化规则+复用门（推荐）」
+> 用户后续原话：「继续」
+
+### #2 理解镜像 | 2026-12-09
+> "继续"=批准已呈现的 A 方案设计（平铺+规则固化+门复用），进入 spec 与实施。

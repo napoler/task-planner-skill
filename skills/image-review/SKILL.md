@@ -1,18 +1,18 @@
 ---
 name: image-review
-description: 图片质量审查技能（兜底池）——截图/设计图/AI 生成图/配图等图片产出为主时的专用质量门,覆盖清晰度分辨率/构图主体/文字可读性/色彩对比度/尺寸宽高比/格式压缩/图文一致/品牌一致性/版权水印/alt 文本元数据十维度,输出 APPROVED / CHANGES_REQUESTED 二值结论。
+description: 图片质量审查技能——截图/设计图/AI 生成图/配图等图片产出为主时的专用质量门,覆盖清晰度分辨率/构图主体/文字可读性/色彩对比度/尺寸宽高比/格式压缩/图文一致/品牌一致性/版权水印/alt 文本元数据十维度,输出 APPROVED / CHANGES_REQUESTED 二值结论。
 ---
 
 # image-review · 图片质量审查
 
-review-library 兜底池的图片领域审核技能,消费 Rule 42.2 四级检测链第④层。当任务产出为图片（截图、设计图、AI 生成图、配图、图表渲染产物）且需要质量把关时,用本技能按图片质量维度做专项审查。
+通用质量审核的图片领域审核技能,消费 Rule 42.2 四级检测链第④层。当任务产出为图片（截图、设计图、AI 生成图、配图、图表渲染产物）且需要质量把关时,用本技能按图片质量维度做专项审查。
 输出二值 `APPROVED` / `CHANGES_REQUESTED`,每条结论必须附机器可复现证据。
 
 ## 触发条件
-- Rule 42.2 四级检测命中第④层「task-planner 内置 review-library 兜底池」,且任务类型匹配为「图片生成/截图/设计交付/配图审查」→ 命中本技能。
+- Rule 42.2 四级检测命中第④层「task-planner 顶层通用质量审核技能（Rule 42.2 第④层）」,且任务类型匹配为「图片生成/截图/设计交付/配图审查」→ 命中本技能。
 - 任务产出含 ≥1 张图片文件（.png/.jpg/.webp/.svg/.gif 等）或图片渲染产物（截图脚本输出、图表导出）,且图片质量影响交付结论。
 - 交付前做「图片质量门」,或用户/审查者显式要求「图片/截图/设计图质量」审查。
-- 命中专用审查规则的任务优先专用规则;本技能只处理兜底池内图片面,不替代、不叠加。
+- 命中专用审查规则的任务优先专用规则;本技能只处理顶层通用质量审核技能中图片面,不替代、不叠加。
 - 纯文字/纯代码任务不触发;纯代码任务中的图片仅作资源引用的,归 code 面审查。
 - 批量图片交付（图集/多页截图）先全量过清单再抽 30% 逐张深查,抽样结论须注明抽样率。
 - AI 生成图额外审查生成伪迹面（手指/文字乱码/结构错乱）,伪迹密度超标按 P0 处理。
@@ -82,7 +82,7 @@ review-library 兜底池的图片领域审核技能,消费 Rule 42.2 四级检�
 - 未查看即下结论的结论行一律判定无效,审查者须补看后重签;未验证内容显式登记「未验证」,禁止混入完成表述。
 - 批量抽查场景须逐张登记「已查看图清单+查看方式」,清单外图片不得计入通过结论。
 - 返回模板 evidence 字段的结论行必须可重跑复现（同一张图 Read 即可复核）;证据与结论同会话落盘 checkpoint/findings,保证跨会话可复查。
-- 证据路径统一写 `file:line`（指图片文件路径）或「命令+关键输出」两种形式,与兜底池其他成员对齐。
+- 证据路径统一写 `file:line`（指图片文件路径）或「命令+关键输出」两种形式,与顶层通用质量审核技能对齐。
 
 ## 输出合约
 - 结论二值: `APPROVED`（清单全过且 P0/P1 = 0）或 `CHANGES_REQUESTED`（任一 P0/P1 命中）,结论置于审查报告首行供机械解析。
@@ -93,7 +93,7 @@ review-library 兜底池的图片领域审核技能,消费 Rule 42.2 四级检�
 - 审查完成后清除本次 checkpoint 中的临时中间产物,只保留结论与证据索引。
 - 结论绑定具体图片文件与版本（文件路径+修改时间戳）,图片被重新生成后须重审再放行。
 
-<!-- task-v100-review-library 兜底池成员 8/10;Rule 42.2 第④层消费;范式对标 general-review -->
+<!-- 顶层通用质量审核技能;Rule 42.2 第④层消费;范式对标 general-review -->
 
 ## 验证与失败处置（S82，折叠表）
 
@@ -103,14 +103,14 @@ review-library 兜底池的图片领域审核技能,消费 Rule 42.2 四级检�
 | P0/P1/P2 问题 | `[Pn] file:line — 问题 — 建议` 逐行 | P0 未关闭 → 禁止 APPROVED |
 | 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL |
 
-报告骨架见 task-planner `references/review-report-template.md`（源仓 `../../references/`；部署位 `../task-planner/references/`）。
+报告骨架见 task-planner `references/review-report-template.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 
 ## 高危禁令（审查类，P0 摘要）
 
 - 禁止：无证据给 APPROVED → 替代：逐维度贴命令输出；无输出=CHANGES_REQUESTED。
 - 禁止：放行已确认 P0 → 替代：列入问题清单并阻断（`[P0] file:line — 问题 — 建议修法`）。
 - 禁止：伪造 file:line/命令输出 → 替代：先 Read/实跑再写，未验证显式标注。
-- 细则：task-planner 技能的 `references/review-prohibitions.md`（源仓 `../../references/`；部署位 `../task-planner/references/`）。
+- 细则：task-planner 技能的 `references/review-prohibitions.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 
 ## 交付前必要步骤（P0，Rule 120）（运行时加载路径=skills/<name>/SKILL.md）
 

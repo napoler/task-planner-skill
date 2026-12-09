@@ -1,18 +1,18 @@
 ---
 name: ui-quality-review
-description: UI/前端质量审查技能（兜底池）——页面/组件/交互流程等前端产出的专用质量门,覆盖布局完整性/响应式多断点/交互反馈/可访问性/文案一致性/加载性能感知/空态异常态/浏览器兼容/视觉规范一致/关键路径实测十维度,输出 APPROVED / CHANGES_REQUESTED 二值结论。
+description: UI/前端质量审查技能——页面/组件/交互流程等前端产出的专用质量门,覆盖布局完整性/响应式多断点/交互反馈/可访问性/文案一致性/加载性能感知/空态异常态/浏览器兼容/视觉规范一致/关键路径实测十维度,输出 APPROVED / CHANGES_REQUESTED 二值结论。
 ---
 
 # ui-quality-review · UI/前端质量审查
 
-review-library 兜底池的前端领域审核技能,消费 Rule 42.2 四级检测链第④层。当任务产出为页面、组件、交互流程等 UI/前端代码或界面变更,且需要质量把关时,用本技能按 UI 质量维度做专项审查。
+通用质量审核的前端领域审核技能,消费 Rule 42.2 四级检测链第④层。当任务产出为页面、组件、交互流程等 UI/前端代码或界面变更,且需要质量把关时,用本技能按 UI 质量维度做专项审查。
 输出二值 `APPROVED` / `CHANGES_REQUESTED`,每条结论必须附机器可复现证据。
 
 ## 触发条件
-- Rule 42.2 四级检测命中第④层「task-planner 内置 review-library 兜底池」,且任务类型匹配为「UI/前端页面/组件/交互流程交付」→ 命中本技能。
+- Rule 42.2 四级检测命中第④层「task-planner 顶层通用质量审核技能（Rule 42.2 第④层）」,且任务类型匹配为「UI/前端页面/组件/交互流程交付」→ 命中本技能。
 - 任务产出含前端源码（组件/模板/样式）或界面截图产物,且界面质量影响交付结论。
 - 交付前做「UI 质量门」,或用户/审查者显式要求「界面/交互/前端质量」审查。
-- 命中专用审查规则的任务优先专用规则;本技能只处理兜底池内 UI 面,不替代、不叠加。
+- 命中专用审查规则的任务优先专用规则;本技能只处理顶层通用质量审核技能中 UI 面,不替代、不叠加。
 - 纯后端/纯数据任务不触发;仅改动 API 契约而不动界面的,归 code 面审查。
 - 审查需附界面证据（浏览器实测截图/渲染预览）,无运行环境时须显式登记「仅静态审查+未实测」并下调置信度。
 - 多端交付（桌面+移动）时响应式断点面按 P1 对待而非 P2,逐断点各取 1 屏抽查。
@@ -81,7 +81,7 @@ review-library 兜底池的前端领域审核技能,消费 Rule 42.2 四级检�
 - UI 审查的证据=实测界面产物（截图/渲染预览/浏览器日志）+逐项清单结论,禁未实测即下结论;「界面应该没问题」不受理。
 - 未实测维度显式登记「未实测+原因」,禁止混入通过表述;CHANGES_REQUESTED 的证据指向具体 file:line 或截图文件名,建议修法可直接执行。
 - 返回模板 evidence 字段的结论行必须可重跑复现（同一命令/同一页面重开即可复核）;证据与结论同会话落盘 checkpoint/findings,保证跨会话可复查。
-- 证据路径统一写 `file:line` 或「命令+关键输出」两种形式,与兜底池其他成员对齐。
+- 证据路径统一写 `file:line` 或「命令+关键输出」两种形式,与顶层通用质量审核技能对齐。
 
 ## 输出合约
 - 结论二值: `APPROVED`（清单全过且 P0/P1 = 0）或 `CHANGES_REQUESTED`（任一 P0/P1 命中）,结论置于审查报告首行供机械解析。
@@ -92,7 +92,7 @@ review-library 兜底池的前端领域审核技能,消费 Rule 42.2 四级检�
 - 审查完成后清除本次 checkpoint 中的临时中间产物,只保留结论与证据索引。
 - 截图证据须与审查时页面状态一致（同构建/同数据样本）,防后续改动使结论失效。
 
-<!-- task-v100-review-library 兜底池成员 9/10;Rule 42.2 第④层消费;范式对标 general-review -->
+<!-- 顶层通用质量审核技能;Rule 42.2 第④层消费;范式对标 general-review -->
 
 ## 验证与失败处置（S82，折叠表）
 
@@ -102,14 +102,14 @@ review-library 兜底池的前端领域审核技能,消费 Rule 42.2 四级检�
 | P0/P1/P2 问题 | `[Pn] file:line — 问题 — 建议` 逐行 | P0 未关闭 → 禁止 APPROVED |
 | 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL |
 
-报告骨架见 task-planner `references/review-report-template.md`（源仓 `../../references/`；部署位 `../task-planner/references/`）。
+报告骨架见 task-planner `references/review-report-template.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 
 ## 高危禁令（审查类，P0 摘要）
 
 - 禁止：无证据给 APPROVED → 替代：逐维度贴命令输出；无输出=CHANGES_REQUESTED。
 - 禁止：放行已确认 P0 → 替代：列入问题清单并阻断（`[P0] file:line — 问题 — 建议修法`）。
 - 禁止：伪造 file:line/命令输出 → 替代：先 Read/实跑再写，未验证显式标注。
-- 细则：task-planner 技能的 `references/review-prohibitions.md`（源仓 `../../references/`；部署位 `../task-planner/references/`）。
+- 细则：task-planner 技能的 `references/review-prohibitions.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 
 ## 交付前必要步骤（P0，Rule 120）（运行时加载路径=skills/<name>/SKILL.md）
 
