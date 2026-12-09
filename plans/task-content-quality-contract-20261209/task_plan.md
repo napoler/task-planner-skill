@@ -2,7 +2,7 @@
 # Task Plan: task-content-quality-contract-20261209
 
 - task_id: `task-content-quality-contract-20261209`
-- 时间: created_at=2026-12-08T22:10:33Z / updated_at=2026-12-08T22:53:15Z
+- 时间: created_at=2026-12-08T22:10:33Z / updated_at=2026-12-09T11:56:33Z
 template_type: writing
 template_ref: skills/task-planner/templates/json/writing.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-content-quality-contract-20261209/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-content-quality-contract-20261209/plans/task-content-quality-contract-20261209
+> ▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-review-fix-20261209/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-review-fix-20261209/plans/task-content-quality-contract-20261209
 
 
 ## 🎯 用户需求原文
@@ -91,7 +91,7 @@ schema_version: 1
 | 全局 | LOCAL-ONLY | （无 NET-* 检索项；执行期新增外部调研须先 planctl set --section research_status 补登） | - | - |
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-content-quality-contract-20261209/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-content-quality-contract-20261209/plans/task-content-quality-contract-20261209
+▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-review-fix-20261209/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-review-fix-20261209/plans/task-content-quality-contract-20261209
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
