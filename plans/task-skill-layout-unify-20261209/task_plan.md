@@ -2,7 +2,7 @@
 # Task Plan: task-skill-layout-unify-20261209
 
 - task_id: `task-skill-layout-unify-20261209`
-- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T13:32:02Z
+- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T13:35:14Z
 template_type: rule-enhancement
 template_ref: skills/task-planner/templates/json/rule-enhancement.template.json
 plan_tier: standard
@@ -79,7 +79,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | pending |  |  | 迁移与路径 |  |  |
+| P1 | in_progress |  |  | 迁移与路径 | 2026-12-09T13:35:14Z |  |
 | P2 | pending |  |  | 安装门与配置 |  |  |
 | P3 | pending |  |  | 规则固化 |  |  |
 | P4 | pending |  |  | 部署重装与验证 |  |  |
@@ -113,8 +113,8 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: 迁移与路径
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-09T13:35:14Z
 - **Executor:** -
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
@@ -135,6 +135,9 @@ schema_version: 1
 - **Started:** 
 - **Executor:** -
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
+
+## Current Phase
+Phase 1
 
 ## Next Step
 ▶ 现在做（未执行不得结束回合）：补齐 S0「开工前回顾用户原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner/scripts/planctl.py set --section template_checks --id S0 --field checked --value true --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/plans/task-skill-layout-unify-20261209

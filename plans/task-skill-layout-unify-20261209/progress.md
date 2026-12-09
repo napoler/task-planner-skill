@@ -2,12 +2,12 @@
 # Progress: task-skill-layout-unify-20261209
 
 - task_id: `task-skill-layout-unify-20261209`
-- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T13:32:02Z
+- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T13:35:14Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | pending |  |
+| P1 | in_progress |  |
 | P2 | pending |  |
 | P3 | pending |  |
 | P4 | pending |  |
@@ -25,8 +25,8 @@
 
 ## Phase 执行明细
 ### Phase 1: 迁移与路径
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-09T13:35:14Z
 - Actions taken:
   - （本任务暂无动作记录）
 - Files created/modified:
