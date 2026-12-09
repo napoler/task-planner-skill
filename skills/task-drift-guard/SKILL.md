@@ -10,7 +10,7 @@ model: haiku
 
 ## 卫星路由：task-drift-guard
 
-域=漂移检测与偏移留痕。规则全文见 `references/critical-rules-drift.md`（Rule 11,15,61,64）；触发：涉及漂移检测/偏移检查/漂移纠正/偏移留痕/节奏化提醒时 Read 该文件；关键词：critical-rules-drift Rule11 Rule15 Rule61 Rule64 漂移检测 偏移留痕。
+域=漂移检测与偏移留痕。规则全文见 `references/critical-rules-drift.md`（Rule 11,15,61,64 含 64.8 迭代对齐回顾）；触发：涉及漂移检测/偏移检查/漂移纠正/偏移留痕/节奏化提醒/迭代对齐回顾时 Read 该文件；关键词：critical-rules-drift Rule11 Rule15 Rule61 Rule64 漂移检测 偏移留痕 迭代对齐回顾。
 
 ## 触发条件（命中任一即调用）
 
@@ -19,6 +19,7 @@ model: haiku
 3. 用户反馈同一问题 ≥2 次
 4. 执行超过 10 分钟无阶段性产出
 5. 用户明确说"检查漂移"等关键词
+6. 多轮审查/方案修订循环每满 2 轮（2026-12-10 task-drift-recall；plan mode 计划稿循环适用，计划源=用户原话锚）
 
 ## 执行步骤
 
@@ -26,11 +27,10 @@ model: haiku
 
 | 线索 | 计划源 |
 |------|--------|
-| `plans/<当前目录>/task_plan.md` 存在 | 读它 |
-| 文章管线（有 `data/{site}/{id}/`）| 读 `.execution-plan.json` |
-| 批量处理（`plans/batch-xxx/plan.json`）| 读它 |
-| comet change 活跃 | 读 `.comet.yaml` 的 phase/tasks 字段 |
-| 无以上线索但有明确用户指令 | 以用户原话为锚点 |
+| `plans/<当前目录>/task_plan.md` / `plan-state.json` 存在 | 读它 |
+| `<当前目录>/user-session-log.md` 存在 | 读它（原话锚，append-only） |
+| 外部体系显式传入计划源指针（路径+格式） | 读它（开放标签，机制零写死域类型） |
+| 无以上线索但有明确用户指令 | 以 uslog/会话内用户原话逐字为锚 |
 
 **无计划源 → 输出 WARNING 后 STOP。**
 
@@ -39,7 +39,7 @@ model: haiku
 只读。提取：目标（Goal）、VC 条目、执行范围限制、当前 Phase。
 **权威检索（Rule 80.12）**：执行 `python3 ../authority-ledger/scripts/authorityctl.py brief`（或 `search --query <关键词>`）；若有 active 条目覆盖当前方向，Step 4 判定必须以条目为基准。
 
-**批量任务附加提取（Rule 18.3/18.6）**：计划含「📦 Batch Report」区块或 `chain_mode: fan-out` 时，额外提取八字段（total/success/failed/failure_rate/sampled_pass/sampled_fail/pre_check/rollback_point）。`failure_rate` 缺失或未填 → 视为批量质量不可见，报告提示补填。
+**原话锚提取（迭代对齐回顾，2026-12-10 task-drift-recall）**：三级链①`<plan-dir>/user-session-log.md` 逐字原话（append-only）；②uslog 未建但计划目录已建（按需档）→ 本轮先补建并按 append-only 回填已引原话，再判定；③plan mode/计划目录未建 → 逐字引用会话内用户消息原文（禁转述），计划目录建立后立即回填 uslog。
 
 ### Step 3: 获取当前状态证据 [M]
 
@@ -61,18 +61,9 @@ TaskList  # 如有
 
 漂移判定三原则（任一命中）：改计划外文件 / 做的事与 VC 不符 / 跳过关键路径做低优先级。
 
-**批量漂移判定（Rule 18.3,批量任务附加）**：
-
-| Batch Report 指标 | 判定 |
-|-------------------|------|
-| `failure_rate` >5% | ⚠️ DRIFT（批量质量漂移）— 报告失败明细,询问用户继续/缩批/熔断 |
-| `failure_rate` >20% | 🔴 BLOCKED — 立即 STOP,要求熔断回滚 |
-| `sampled_fail` >0 | 🔴 BLOCKED — ground truth 失败 = 整批未验证(Rule 18.2) |
-| 八字段缺项 | ⚠️ DRIFT — 批量不可见,要求补填 Batch Report |
-
 ### Step 5: 输出报告（不写文件） [M]
 
-模板见 EXAMPLES.md。用 markdown 直接输出，不做任何写入。批量任务附报：Batch Report 八字段快照 + failure_rate 走向（与上次检测对比升/降）。
+模板见 EXAMPLES.md。用 markdown 直接输出，不做任何写入。
 
 ### Step 6: 按结果行动 [A]
 
