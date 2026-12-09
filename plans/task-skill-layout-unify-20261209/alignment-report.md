@@ -1,7 +1,7 @@
 # 对齐任务报告 · task-skill-layout-unify-20261209
 
 - 基线: `c5129372d70c`
-- 变更集: 30 文件
+- 变更集: 31 文件
 - open_count: **0**
 
 ## 逐文件 × 四族核对
@@ -9,6 +9,7 @@
 | 文件 | 字面面 | 引用面 | 部署镜像面 | 断言面 | 状态 |
 |---|---|---|---|---|---|
 | AGENTS.md | ✓ | ✓ | ✓ | ✓ | closed |
+| CHANGELOG.md | ✓ | ✓ | ✓ | ✓ | closed |
 | docs/superpowers/specs/2026-12-09-skill-layout-unify-design.md | ✓ | ✓ | ✓ | ✓ | closed |
 | skills/alignment-review/SKILL.md | ✓ | ✓ | ✓ | ✓ | closed |
 | skills/code-quality-review/SKILL.md | ✓ | ✓ | ✓ | ✓ | closed |

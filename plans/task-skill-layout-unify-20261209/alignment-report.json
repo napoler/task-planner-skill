@@ -3,6 +3,7 @@
   "base": "c5129372d70c",
   "changed_files": [
     "AGENTS.md",
+    "CHANGELOG.md",
     "docs/superpowers/specs/2026-12-09-skill-layout-unify-design.md",
     "skills/alignment-review/SKILL.md",
     "skills/code-quality-review/SKILL.md",
@@ -33,7 +34,7 @@
     "skills/test-quality-review/SKILL.md",
     "skills/ui-quality-review/SKILL.md"
   ],
-  "changed_count": 30,
+  "changed_count": 31,
   "open_count": 0,
   "pending_count": 5,
   "issues": [

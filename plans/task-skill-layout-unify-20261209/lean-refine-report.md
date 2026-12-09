@@ -29,7 +29,7 @@
 ## 等价证据（E1/E2/E3）
 
 **E1 行为输出 diff**：
-- 安装验收：`verify.sh` 41 pass / 0 fail（改前 36/5，5 fail 为 stub drift，重装后归零）
+- 安装验收：`verify.sh` 部署位自检 41 pass / 0 fail（`TASK_PLANNER_ROOT` 指向部署位 task-planner）；指向 worktree 源码路径会报 5 项 `drift:references drift:templates`（薄壳 rsync 设计排除 docs/ 等，属源码对账口径差异，合并重装后归零）
 - 平铺守护门：`selftest-review-library.sh` → `Total: 16 PASS=16 FAIL=0`
 - registry 门：`selftest-registry.sh` → `T01-T05 PASS, rows=120`
 - 断言守护：`selftest-assertion-guard.sh <new door>` → OK

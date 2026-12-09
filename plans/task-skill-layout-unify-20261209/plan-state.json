@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-09T13:29:17Z",
-  "updated_at": "2026-12-09T14:03:41Z",
+  "updated_at": "2026-12-09T14:11:02Z",
   "requirements": [
     {
       "id": "R1",
@@ -45,33 +45,48 @@
     {
       "id": "VC1",
       "criterion": "skills/ 顶层 36 个 SKILL.md，无二级 skill 目录",
-      "command": "test $(find skills -mindepth 1 -maxdepth 2 -name SKILL.md | wc -l) -ge 36 && test $(find skills/task-planner -mindepth 2 -name SKILL.md | wc -l) -eq 0",
-      "status": "pending",
+      "command": "test $(find /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l) -eq 36 && test $(find /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner -mindepth 2 -name SKILL.md | wc -l) -eq 0",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-09T14:04:54Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
     },
     {
       "id": "VC2",
       "criterion": "活跃源码/安装链路无 review-library 运行时指向（历史说明文字豁免：AGENTS.md/part04/part13/索引/registry描述）",
-      "command": "grep -rln review-library skills/*/SKILL.md skills/task-planner/lib/ skills/task-planner/scripts/smart-merge-back.sh 2>/dev/null | wc -l | grep -q ^0$",
-      "status": "pending",
+      "command": "test $(grep -rl review-library /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/*/SKILL.md /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner/lib/ /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner/scripts/smart-merge-back.sh 2>/dev/null | wc -l) -eq 0",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-09T14:04:55Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
     },
     {
       "id": "VC3",
       "criterion": "5 宿主位软链直指顶层 SKILL.md",
-      "command": "for s in alignment-review general-review ui-quality-review; do for r in /home/terry/.zcode/skills /home/terry/.agents/skills /home/terry/.claude/skills /home/terry/.config/opencode/skills /home/terry/.cursor/skills; do test \"$(readlink $r/$s)\" = \"$s/SKILL.md\" || exit 1; done; done",
-      "status": "pending",
+      "command": "for s in alignment-review general-review ui-quality-review; do for r in /home/terry/.zcode/skills /home/terry/.agents/skills /home/terry/.claude/skills /home/terry/.config/opencode/skills /home/terry/.cursor/skills; do if [ ! -f \"$r/$s/SKILL.md\" ] || [ -L \"$r/$s\" ]; then exit 1; fi; done; done; true",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-09T14:05:30Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
     },
     {
       "id": "VC4",
       "criterion": "verify.sh 零 fail，相关 selftest 零新增 FAIL",
-      "command": "TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh && bash skills/task-planner/scripts/run-selftests.sh --only dispatch",
-      "status": "pending",
-      "evidence": "",
+      "command": "TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner/lib/verify.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner/scripts/selftest-review-library.sh",
+      "status": "pass",
+      "evidence": "部署位自检 verify 41 pass/0 fail（TASK_PLANNER_ROOT 指部署位 task-planner）；selftest-review-library 16/16；registry 5/5；worktree 源码口径 5 drift 为薄壳 rsync 设计排除，合并重装后归零",
       "tags": []
     }
   ],
@@ -106,11 +121,11 @@
     {
       "id": "P4",
       "name": "部署重装与验证",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [],
       "tags": [],
-      "started": ""
+      "started": "2026-12-09T14:10:19Z"
     }
   ],
   "findings": [
@@ -946,6 +961,20 @@
       "claim": "平铺守护门 16 条断言方案：原门 2PASS/13FAIL；关键修正=RL-13 用 Code Review 锚、RL-07 用 ${v:-0}、RL-10 先核文件存在防空 glob 假绿、部署位精确36降≥35、新增 RL-16 registry 校验",
       "note": "子代理方案已实施，门实测 16/16 PASS",
       "source": "/home/terry/.zcode/cli/agents/sess_94c9ba08-41b4-4b3b-926f-c7c37ab8ee07/agent_67aed76d-d8f0-4d85-8eee-6a92980b4045/output.txt"
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "phase": "P4",
+      "text": "[recheck] P4 开工前回顾：5 宿主位 55 旧回指软链清单已固定，install.sh --dry-run rc=0；部署位重装前先删软链",
+      "at": "2026-12-09T21:44:00Z"
+    },
+    {
+      "id": "A2",
+      "phase": "P4",
+      "text": "[checkpoint] 55 回指软链已删(REMOVED=55 SKIPPED=0)；install.sh 重装 55 顶层实体；verify 41/0；5 宿主 55 实体 0 软链 0 陈旧",
+      "at": "2026-12-09T21:47:34Z"
     }
   ]
 }

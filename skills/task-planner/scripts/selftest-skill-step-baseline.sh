@@ -219,7 +219,8 @@ else
   pass "SB-07b" "补顶层四锚后 enforce rc=0 且含 PASSED"
 fi
 
-# c) 仓库模式回退：.git 存在，顶层缺失，src_path 嵌套有四锚
+# c) [2026-12-09 Rule133] 平铺口径：.git 存在，顶层 skills/bar/SKILL.md 有四锚
+#    原"嵌套源码回退"用例已失效（双口径消除）；新语义=顶层存在即 PASSED，无源码回退 WARN
 REPO_ROOT="$TMP/repo/skills/task-planner"
 mkdir -p "$REPO_ROOT/config" "$TMP/repo/skills/bar"
 : > "$TMP/repo/.git"
@@ -235,11 +236,11 @@ set +e
 sb07c_out="$(step_baseline_gate enforce "$REPO_ROOT" 2>&1)"
 sb07c_rc=$?
 set -e
-if [ "$sb07c_rc" -ne 0 ] || ! printf '%s' "$sb07c_out" | grep -Fq "源码回退"; then
-  fail "SB-07c" "仓库模式回退应 rc=0+源码回退WARN, 实际 rc=$sb07c_rc output=$(printf '%s' "$sb07c_out" | tr '\n' '|')"
+if [ "$sb07c_rc" -ne 0 ] || printf '%s' "$sb07c_out" | grep -Fq "源码回退"; then
+  fail "SB-07c" "平铺口径应 rc=0 且无源码回退WARN, 实际 rc=$sb07c_rc output=$(printf '%s' "$sb07c_out" | tr '\n' '|')"
   sb07_ok=0
 else
-  pass "SB-07c" "仓库模式 src_path 回退 rc=0 且含 源码回退"
+  pass "SB-07c" "平铺口径顶层存在 rc=0 且无源码回退WARN（Rule133 双口径消除）"
 fi
 
 # d) 反向：仓库模式 src 也不存在 → rc=0（WARN）且含 MISSING:bar

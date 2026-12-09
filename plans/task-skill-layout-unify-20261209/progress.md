@@ -2,7 +2,7 @@
 # Progress: task-skill-layout-unify-20261209
 
 - task_id: `task-skill-layout-unify-20261209`
-- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T14:03:41Z
+- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T14:11:02Z
 
 ## Phase 状态
 | id | status | tags |
@@ -10,7 +10,7 @@
 | P1 | in_progress |  |
 | P2 | pending |  |
 | P3 | pending |  |
-| P4 | pending |  |
+| P4 | in_progress |  |
 
 ## Goals（证据锚）
 - （本任务暂无goal 证据记录）
@@ -61,10 +61,11 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 4: 部署重装与验证
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-09T14:10:19Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - [recheck] P4 开工前回顾：5 宿主位 55 旧回指软链清单已固定，install.sh --dry-run rc=0；部署位重装前先删软链
+  - [checkpoint] 55 回指软链已删(REMOVED=55 SKIPPED=0)；install.sh 重装 55 顶层实体；verify 41/0；5 宿主 55 实体 0 软链 0 陈旧
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

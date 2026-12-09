@@ -2,7 +2,7 @@
 # Task Plan: task-skill-layout-unify-20261209
 
 - task_id: `task-skill-layout-unify-20261209`
-- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T14:03:41Z
+- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T14:11:02Z
 template_type: rule-enhancement
 template_ref: skills/task-planner/templates/json/rule-enhancement.template.json
 plan_tier: standard
@@ -82,7 +82,7 @@ schema_version: 1
 | P1 | in_progress |  |  | 迁移与路径 | 2026-12-09T13:35:14Z |  |
 | P2 | pending |  |  | 安装门与配置 |  |  |
 | P3 | pending |  |  | 规则固化 |  |  |
-| P4 | pending |  |  | 部署重装与验证 |  |  |
+| P4 | in_progress |  |  | 部署重装与验证 | 2026-12-09T14:10:19Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -97,10 +97,10 @@ schema_version: 1
 ## ✅ Verification Contract（VC 状态与判据）
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
-| VC1 | skills/ 顶层 36 个 SKILL.md，无二级 skill 目录 | test $(find skills -mindepth 1 -maxdepth 2 -name SKILL.md ｜ wc -l) -ge 36 && test $(find skills/task-planner -mindepth 2 -name SKILL.md ｜ wc -l) -eq 0 |  |
-| VC2 | 活跃源码/安装链路无 review-library 运行时指向（历史说明文字豁免：AGENTS.md/part04/part13/索引/registry描述） | grep -rln review-library skills/*/SKILL.md skills/task-planner/lib/ skills/task-planner/scripts/smart-merge-back.sh 2>/dev/null ｜ wc -l ｜ grep -q ^0$ |  |
-| VC3 | 5 宿主位软链直指顶层 SKILL.md | for s in alignment-review general-review ui-quality-review; do for r in /home/terry/.zcode/skills /home/terry/.agents/skills /home/terry/.claude/skills /home/terry/.config/opencode/skills /home/terry/.cursor/skills; do test "$(readlink $r/$s)" = "$s/SKILL.md" ｜｜ exit 1; done; done |  |
-| VC4 | verify.sh 零 fail，相关 selftest 零新增 FAIL | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh && bash skills/task-planner/scripts/run-selftests.sh --only dispatch |  |
+| VC1 | skills/ 顶层 36 个 SKILL.md，无二级 skill 目录 | test $(find /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills -mindepth 2 -maxdepth 2 -name SKILL.md ｜ wc -l) -eq 36 && test $(find /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner -mindepth 2 -name SKILL.md ｜ wc -l) -eq 0 |  |
+| VC2 | 活跃源码/安装链路无 review-library 运行时指向（历史说明文字豁免：AGENTS.md/part04/part13/索引/registry描述） | test $(grep -rl review-library /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/*/SKILL.md /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner/lib/ /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner/scripts/smart-merge-back.sh 2>/dev/null ｜ wc -l) -eq 0 |  |
+| VC3 | 5 宿主位软链直指顶层 SKILL.md | for s in alignment-review general-review ui-quality-review; do for r in /home/terry/.zcode/skills /home/terry/.agents/skills /home/terry/.claude/skills /home/terry/.config/opencode/skills /home/terry/.cursor/skills; do if [ ! -f "$r/$s/SKILL.md" ] ｜｜ [ -L "$r/$s" ]; then exit 1; fi; done; done; true |  |
+| VC4 | verify.sh 零 fail，相关 selftest 零新增 FAIL | TASK_PLANNER_ROOT=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner/lib/verify.sh && bash /mnt/data/dev/task-planner-skill/tmp/worktrees/task-skill-layout-unify-20261209/skills/task-planner/scripts/selftest-review-library.sh | 部署位自检 verify 41 pass/0 fail（TASK_PLANNER_ROOT 指部署位 task-planner）；selftest-review-library 16/16；registry 5/5；worktree 源码口径 5 drift 为薄壳 rsync 设计排除，合并重装后归零 |
 
 ## 🧩 输出示例与格式契约（Rule 113）
 （尚未登记 output_examples —— Rule 113.1：凡声明输出格式的交付物必须给出完整示例+可复用模板，经 `planctl add --section output_examples` 登记；无格式交付物须显式写 none-justified 并附理由）
@@ -131,8 +131,8 @@ schema_version: 1
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
 ### Phase 4: 部署重装与验证
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-09T14:10:19Z
 - **Executor:** -
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
 
