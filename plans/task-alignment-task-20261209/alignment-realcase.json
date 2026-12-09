@@ -1,0 +1,196 @@
+{
+  "task_id": "task-content-quality-contract-20261209",
+  "base": "d395dba21429",
+  "changed_files": [
+    "skills/task-planner/references/methodology.md",
+    "skills/task-planner/scripts/selftest-methodology.sh",
+    "skills/task-planner/templates/variant/longform-continuity-type.md",
+    "skills/task-planner/templates/variant/writing-type.md"
+  ],
+  "changed_count": 4,
+  "open_count": 26,
+  "issues": [
+    {
+      "id": "O1",
+      "file": "skills/task-planner/references/methodology.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/references/methodology.md",
+      "status": "open"
+    },
+    {
+      "id": "O2",
+      "file": "skills/task-planner/references/methodology.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/references/methodology.md",
+      "status": "open"
+    },
+    {
+      "id": "O3",
+      "file": "skills/task-planner/references/methodology.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/references/methodology.md",
+      "status": "open"
+    },
+    {
+      "id": "O4",
+      "file": "skills/task-planner/references/methodology.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/references/methodology.md",
+      "status": "open"
+    },
+    {
+      "id": "O5",
+      "file": "skills/task-planner/references/methodology.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/references/methodology.md",
+      "status": "open"
+    },
+    {
+      "id": "O6",
+      "file": "skills/task-planner/references/methodology.md",
+      "family": "assertion",
+      "evidence": "规则号 Rule 26 无 selftest 守卫",
+      "status": "open"
+    },
+    {
+      "id": "O7",
+      "file": "skills/task-planner/references/methodology.md",
+      "family": "assertion",
+      "evidence": "规则号 Rule 84 无 selftest 守卫",
+      "status": "open"
+    },
+    {
+      "id": "O8",
+      "file": "skills/task-planner/scripts/selftest-methodology.sh",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/scripts/selftest-methodology.sh",
+      "status": "open"
+    },
+    {
+      "id": "O9",
+      "file": "skills/task-planner/scripts/selftest-methodology.sh",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/scripts/selftest-methodology.sh",
+      "status": "open"
+    },
+    {
+      "id": "O10",
+      "file": "skills/task-planner/scripts/selftest-methodology.sh",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/scripts/selftest-methodology.sh",
+      "status": "open"
+    },
+    {
+      "id": "O11",
+      "file": "skills/task-planner/scripts/selftest-methodology.sh",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/scripts/selftest-methodology.sh",
+      "status": "open"
+    },
+    {
+      "id": "O12",
+      "file": "skills/task-planner/scripts/selftest-methodology.sh",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/scripts/selftest-methodology.sh",
+      "status": "open"
+    },
+    {
+      "id": "O13",
+      "file": "skills/task-planner/templates/json/longform-continuity.template.json",
+      "family": "reference",
+      "evidence": "配对权威源缺锚 CHANGES_REQUESTED（源=skills/task-planner/templates/variant/longform-continuity-type.md）",
+      "status": "open"
+    },
+    {
+      "id": "O14",
+      "file": "skills/task-planner/templates/json/longform-continuity.template.json",
+      "family": "reference",
+      "evidence": "配对权威源缺锚 G1（源=skills/task-planner/templates/variant/longform-continuity-type.md）",
+      "status": "open"
+    },
+    {
+      "id": "O15",
+      "file": "skills/task-planner/templates/json/longform-continuity.template.json",
+      "family": "reference",
+      "evidence": "配对权威源缺锚 G2（源=skills/task-planner/templates/variant/longform-continuity-type.md）",
+      "status": "open"
+    },
+    {
+      "id": "O16",
+      "file": "skills/task-planner/templates/json/longform-continuity.template.json",
+      "family": "reference",
+      "evidence": "配对权威源缺锚 G3（源=skills/task-planner/templates/variant/longform-continuity-type.md）",
+      "status": "open"
+    },
+    {
+      "id": "O17",
+      "file": "skills/task-planner/templates/json/longform-continuity.template.json",
+      "family": "reference",
+      "evidence": "配对权威源缺锚 G5（源=skills/task-planner/templates/variant/longform-continuity-type.md）",
+      "status": "open"
+    },
+    {
+      "id": "O18",
+      "file": "skills/task-planner/templates/variant/longform-continuity-type.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/templates/variant/longform-continuity-type.md",
+      "status": "open"
+    },
+    {
+      "id": "O19",
+      "file": "skills/task-planner/templates/variant/longform-continuity-type.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/templates/variant/longform-continuity-type.md",
+      "status": "open"
+    },
+    {
+      "id": "O20",
+      "file": "skills/task-planner/templates/variant/longform-continuity-type.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/templates/variant/longform-continuity-type.md",
+      "status": "open"
+    },
+    {
+      "id": "O21",
+      "file": "skills/task-planner/templates/variant/longform-continuity-type.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/templates/variant/longform-continuity-type.md",
+      "status": "open"
+    },
+    {
+      "id": "O22",
+      "file": "skills/task-planner/templates/variant/longform-continuity-type.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/templates/variant/longform-continuity-type.md",
+      "status": "open"
+    },
+    {
+      "id": "O23",
+      "file": "skills/task-planner/templates/json/writing.template.json",
+      "family": "reference",
+      "evidence": "配对权威源缺锚 CHANGES_REQUESTED（源=skills/task-planner/templates/variant/writing-type.md）",
+      "status": "open"
+    },
+    {
+      "id": "O24",
+      "file": "skills/task-planner/templates/json/writing.template.json",
+      "family": "reference",
+      "evidence": "配对权威源缺锚 G1（源=skills/task-planner/templates/variant/writing-type.md）",
+      "status": "open"
+    },
+    {
+      "id": "O25",
+      "file": "skills/task-planner/templates/json/writing.template.json",
+      "family": "reference",
+      "evidence": "配对权威源缺锚 G5（源=skills/task-planner/templates/variant/writing-type.md）",
+      "status": "open"
+    },
+    {
+      "id": "O26",
+      "file": "skills/task-planner/templates/json/writing.template.json",
+      "family": "reference",
+      "evidence": "配对权威源缺锚 Q4（源=skills/task-planner/templates/variant/writing-type.md）",
+      "status": "open"
+    }
+  ]
+}

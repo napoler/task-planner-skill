@@ -1,0 +1,6 @@
+plan_sha256=06432501235a08c29b1282168596788ecd5792dffdaae27ae30bd5028b0110f7
+plan_file=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209/task_plan.md
+attested_at=2026-12-09T21:00:01+08:00
+attested_by_sid=sess_7b8fded8-3040-4ab2-bbeb-54e1d0ff85bd
+state_sha256=d88f007f813341f6fe40dc9c2ef0a9e704f585c8ae79866af9bde8ff1a03932c
+semantic_sha256=00df97dca007919612667fa6358fb58dbd08661afe126573a96fc187aa9f4da4
