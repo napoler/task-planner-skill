@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-09T12:05:15Z",
-  "updated_at": "2026-12-09T13:53:59Z",
+  "updated_at": "2026-12-09T13:57:02Z",
   "requirements": [
     {
       "id": "R1",
@@ -265,7 +265,7 @@
       },
       "at": "2026-12-09T12:26:17Z",
       "tags": [],
-      "artifact": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209/audit-round1.md",
+      "artifact": "/mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/audit-round1.md",
       "artifact_sha256": "6df9713b1a7961fcee14de7a95ea1cf8996f30e4293ef2bcb406ae9b976d1cb6"
     },
     {
@@ -279,7 +279,7 @@
       },
       "at": "2026-12-09T12:53:23Z",
       "tags": [],
-      "artifact": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209/audit-round2.md",
+      "artifact": "/mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/audit-round2.md",
       "artifact_sha256": "ccd6c4cd1078c544bfaac16f9d3eca254b324a3b75f790f7843bdd6c059d9c48"
     },
     {
@@ -293,7 +293,7 @@
       },
       "at": "2026-12-09T12:53:24Z",
       "tags": [],
-      "artifact": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209/audit-round3.md",
+      "artifact": "/mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/audit-round3.md",
       "artifact_sha256": "55c375689b0328eb8d1f5b0a718ddfaa30829eafce97d3228dc58a79d93503c6"
     }
   ],
@@ -1458,7 +1458,7 @@
     }
   ],
   "template_type": "code-edit",
-  "next_step": "▶ 现在做（未执行不得结束回合）：补齐 B8「worktree核验或EXEMPT声明」；命令：test -f /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/.git-baseline.json -o \"$(python3 -c \\\"import json;print(json.load(open('/mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/plan-state.json')).get('isolation',{}).get('merge_back',''))\\\")\" = \"EXEMPT\"",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209 --id P4",
   "activations": [
     {
       "skill_id": "task-dispatch",
@@ -1502,19 +1502,19 @@
   "resources": [
     {
       "id": "RS1",
-      "locator": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-dispatch/references/critical-rules-dispatch-part05.md:23"
+      "locator": "/mnt/data/dev/task-planner-skill/skills/task-dispatch/references/critical-rules-dispatch-part05.md:23"
     },
     {
       "id": "RS2",
-      "locator": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/references/skill-step-baseline.md:13"
+      "locator": "/mnt/data/dev/task-planner-skill/skills/task-planner/references/skill-step-baseline.md:13"
     },
     {
       "id": "RS3",
-      "locator": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/review-library/alignment-review/SKILL.md:46"
+      "locator": "/mnt/data/dev/task-planner-skill/skills/task-planner/review-library/alignment-review/SKILL.md:46"
     },
     {
       "id": "RS4",
-      "locator": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/docs/superpowers/specs/2026-12-09-alignment-task-design.md:1"
+      "locator": "/mnt/data/dev/task-planner-skill/docs/superpowers/specs/2026-12-09-alignment-task-design.md:1"
     }
   ],
   "s_units": [
@@ -2044,13 +2044,13 @@
     {
       "id": "WH1",
       "claim": "现成对齐工具检索：alignment-review 十维审查、Rule 103.6 四族清单、verify.sh/smart-merge-back 部署对账已存在",
-      "source": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/review-library/alignment-review/SKILL.md:46",
+      "source": "/mnt/data/dev/task-planner-skill/skills/task-planner/review-library/alignment-review/SKILL.md:46",
       "note": "[wheel-check] decision=reuse：三份只读取证代理确认 alignment-review/Rule103.6/verify.sh 可复用，不改 alignment-review、不新增门 [unverified-reference]（仅内仓取证，未做网络方案检索）"
     },
     {
       "id": "WH2",
       "claim": "真实缺口=无「从本次变更集自动推导四族清单并产出报告」的可执行入口",
-      "source": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/docs/superpowers/specs/2026-12-09-alignment-task-design.md:47",
+      "source": "/mnt/data/dev/task-planner-skill/docs/superpowers/specs/2026-12-09-alignment-task-design.md:47",
       "note": "[wheel-check] decision=build：新建 alignment-task Skill+脚本；已排除新增门/config/锚点方案 [unverified-reference]（仅内仓取证，未做网络方案检索）"
     }
   ],

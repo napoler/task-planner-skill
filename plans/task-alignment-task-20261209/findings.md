@@ -2,7 +2,7 @@
 # Findings: task-alignment-task-20261209
 
 - task_id: `task-alignment-task-20261209`
-- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:53:59Z
+- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:57:02Z
 
 ## Requirements
 - /task-planner 修改完成任务后需要执行对齐任务  因为我发现当前执行后总是会导致 一部分修改了一部分遗留缺陷 必须进行对齐
@@ -31,8 +31,8 @@
 | （本任务暂无知识对齐记录） |  |  |  |
 
 ## Research Findings
-- 现成对齐工具检索：alignment-review 十维审查、Rule 103.6 四族清单、verify.sh/smart-merge-back 部署对账已存在 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/review-library/alignment-review/SKILL.md:46
-- 真实缺口=无「从本次变更集自动推导四族清单并产出报告」的可执行入口 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/docs/superpowers/specs/2026-12-09-alignment-task-design.md:47
+- 现成对齐工具检索：alignment-review 十维审查、Rule 103.6 四族清单、verify.sh/smart-merge-back 部署对账已存在 — /mnt/data/dev/task-planner-skill/skills/task-planner/review-library/alignment-review/SKILL.md:46
+- 真实缺口=无「从本次变更集自动推导四族清单并产出报告」的可执行入口 — /mnt/data/dev/task-planner-skill/docs/superpowers/specs/2026-12-09-alignment-task-design.md:47
 - [sp-os-receipt] brainstorming -> /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/docs/superpowers/specs/2026-12-09-alignment-task-design.md — skills/brainstorming/SKILL.md
 - [drift:ALIGNED] 12:09 初检 + 12:12 增量复查均 ALIGNED/high/no-blockers；此后仅机械填表与路由判定，无原话/范围语义变更（drift-checker agent_e61c1c29 复核） — drift-checker references Rule 15/61
 - [rootcause-followup:PASS] 现象=多文件修改部分同步部分丢弃（11-04/11-23/12-09 三次原话）；根因=ALIGN-ANCHOR 只守 SKILL.md 四文本锚、B17 只验 [align-final] 字符串、ZCode 无 Stop hook、加载链指向不存在的 critical-rules.md；执行率 6/56。修法=独立 alignment-task Skill 实跑报告+缺项清单（本次根治）；后续任务=无（Stop hook 缺口按用户排除项留 backlog） — plans/task-alignment-task-20261209/docs 取证代理3份 + 本地源码锚
@@ -60,10 +60,10 @@
 | （本任务暂无问题记录） |  |
 
 ## Resources
-- /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-dispatch/references/critical-rules-dispatch-part05.md:23
-- /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/references/skill-step-baseline.md:13
-- /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/review-library/alignment-review/SKILL.md:46
-- /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/docs/superpowers/specs/2026-12-09-alignment-task-design.md:1
+- /mnt/data/dev/task-planner-skill/skills/task-dispatch/references/critical-rules-dispatch-part05.md:23
+- /mnt/data/dev/task-planner-skill/skills/task-planner/references/skill-step-baseline.md:13
+- /mnt/data/dev/task-planner-skill/skills/task-planner/review-library/alignment-review/SKILL.md:46
+- /mnt/data/dev/task-planner-skill/docs/superpowers/specs/2026-12-09-alignment-task-design.md:1
 
 ## Visual/Browser Findings
 - （本任务暂无多模态发现——未产生截图/PDF/网页证据）

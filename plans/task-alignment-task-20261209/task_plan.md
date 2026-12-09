@@ -2,7 +2,7 @@
 # Task Plan: task-alignment-task-20261209
 
 - task_id: `task-alignment-task-20261209`
-- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:53:59Z
+- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:57:02Z
 template_type: code-edit
 template_ref: skills/task-planner/templates/json/code-edit.template.json
 plan_tier: standard
@@ -10,7 +10,7 @@ execution_lane: L1
 schema_version: 1
 - 顶层 tags: followup-of:task-alignment-task-20261209
 - 验收: awaiting
-> ▶ 现在做（未执行不得结束回合）：补齐 B8「worktree核验或EXEMPT声明」；命令：test -f /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/.git-baseline.json -o "$(python3 -c \"import json;print(json.load(open('/mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/plan-state.json')).get('isolation',{}).get('merge_back',''))\")" = "EXEMPT"
+> ▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209 --id P4
 
 
 ## 🎯 用户需求原文
@@ -267,7 +267,7 @@ allowed-tools: Read, Bash, Skill
 Phase 4
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 B8「worktree核验或EXEMPT声明」；命令：test -f /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/.git-baseline.json -o "$(python3 -c \"import json;print(json.load(open('/mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209/plan-state.json')).get('isolation',{}).get('merge_back',''))\")" = "EXEMPT"
+▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-alignment-task-20261209 --id P4
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
