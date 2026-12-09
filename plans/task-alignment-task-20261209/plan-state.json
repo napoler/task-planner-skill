@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-09T12:05:15Z",
-  "updated_at": "2026-12-09T13:01:12Z",
+  "updated_at": "2026-12-09T13:01:39Z",
   "requirements": [
     {
       "id": "R1",
@@ -156,7 +156,7 @@
     },
     {
       "id": "P4",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [
         "S5",
         "S6"
@@ -1410,7 +1410,7 @@
     }
   ],
   "template_type": "code-edit",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209 --id P4",
+  "next_step": "▶ 现在做（未执行不得结束回合）：补齐终验 B3「终验VC全部通过」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/skills/task-planner/scripts/planctl.py gate /mnt/data/dev/task-planner-skill/tmp/worktrees/task-alignment-task-20261209/plans/task-alignment-task-20261209",
   "activations": [
     {
       "skill_id": "task-dispatch",
@@ -2045,6 +2045,18 @@
       "phase": "P4",
       "text": "开工前回顾 [recheck] 用户原话 #1：修改完成后必须执行对齐，杜绝改一部分丢一部分；P4 服务 R1/R2/R3 与对应 VC，无漂移",
       "at": "2026-12-09T12:57:28Z"
+    },
+    {
+      "id": "A-ALIGN-FINAL",
+      "phase": "P4",
+      "text": "[align-final:PASS] 执行独立对齐任务：真数据回放抓到 writing.template.json 缺 G1/G5，open_count 26；全对齐 fixture open_count 1->0；报告 plans/task-alignment-task-20261209/alignment-realcase.md；五面接线齐备；四 selftest 全 PASS",
+      "at": "2026-12-09T13:01:38Z"
+    },
+    {
+      "id": "A-CLEANUP-FINAL",
+      "phase": "P4",
+      "text": "[cleanup-final:PASS] 本次新增文件均为交付物（alignment-task Skill/spec/计划/报告）；无历史旁注新增；代码注释高价值保留；临时补丁脚本均在 tmp/ 未入库",
+      "at": "2026-12-09T13:01:39Z"
     }
   ]
 }
