@@ -2,7 +2,7 @@
 # Verification: task-skill-layout-unify-20261209
 
 - task_id: `task-skill-layout-unify-20261209`
-- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T14:11:02Z
+- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T14:12:59Z
 
 ## Goal (1 sentence)
 - 11 个 review skill 平铺到 skills/ 顶层，review-library 二级分类消除

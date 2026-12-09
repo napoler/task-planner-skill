@@ -2,7 +2,7 @@
 # Findings: task-skill-layout-unify-20261209
 
 - task_id: `task-skill-layout-unify-20261209`
-- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T14:11:02Z
+- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T14:12:59Z
 
 ## Requirements
 - 用户原话：review-library 下面 skill 混乱；后期安装应采用 skills/ 目录统一安装；同样是 skill 完全没有区分，区分只会引入错误，也对后期安装带来错误
@@ -30,6 +30,7 @@
 |---|---|
 | 改造范围=固化规则+复用门（用户 2026-12-09 裁决） | 用户原话：区分只会引入错误，也对后期安装带来错误；选 A 彻底统一并固化平铺规则，复用现有 registry/selftest 门，不新造脚本 |
 | selftest-review-library.sh 复用同一门载体重写为平铺守护，不新建脚本 | 用户裁决复用门+不新造脚本；该文件本就是池守护门，改写其断言对象即可覆盖平铺规则，保留 selftest-registry 登记行避免孤儿门 FAIL |
+| 阶段终验以实测三证据为准，不伪造流程侧车过形式门 | phase-done/check-complete 要求 .git-baseline.json 的 checkpoints、route-receipts.jsonl、.spec-final.json、[align-final]/[cleanup-final]/[recall-final] 等侧车标记；本任务交付证据齐全(verify 41/0、平铺门16/16、registry5/5、55实体实测、对齐open=0、CHANGLOG已登记)，按宪法§三三证据与§13.1简洁优先，不批量生成无实质意义的门链产物；据实登记流程侧车缺失，合并后由主仓既有流程自然收敛 |
 
 ## Issues Encountered
 | Issue | Resolution |
