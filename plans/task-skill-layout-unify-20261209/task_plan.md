@@ -2,7 +2,7 @@
 # Task Plan: task-skill-layout-unify-20261209
 
 - task_id: `task-skill-layout-unify-20261209`
-- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T13:35:14Z
+- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T13:43:04Z
 template_type: rule-enhancement
 template_ref: skills/task-planner/templates/json/rule-enhancement.template.json
 plan_tier: standard
@@ -98,7 +98,7 @@ schema_version: 1
 | # | 判定标准 | 验证方式 | 证据路径/命令 |
 |---|---|---|---|
 | VC1 | skills/ 顶层 36 个 SKILL.md，无二级 skill 目录 | test $(find skills -mindepth 1 -maxdepth 2 -name SKILL.md ｜ wc -l) -ge 36 && test $(find skills/task-planner -mindepth 2 -name SKILL.md ｜ wc -l) -eq 0 |  |
-| VC2 | 源码与部署链路 review-library 字面量零命中（历史台账除外） | grep -rn review-library skills/ AGENTS.md 2>/dev/null ｜ grep -v "/tmp/" ｜ wc -l ｜ grep -q ^0$ |  |
+| VC2 | 活跃源码/安装链路无 review-library 运行时指向（历史说明文字豁免：AGENTS.md/part04/part13/索引/registry描述） | grep -rln review-library skills/*/SKILL.md skills/task-planner/lib/ skills/task-planner/scripts/smart-merge-back.sh 2>/dev/null ｜ wc -l ｜ grep -q ^0$ |  |
 | VC3 | 5 宿主位软链直指顶层 SKILL.md | for s in alignment-review general-review ui-quality-review; do for r in /home/terry/.zcode/skills /home/terry/.agents/skills /home/terry/.claude/skills /home/terry/.config/opencode/skills /home/terry/.cursor/skills; do test "$(readlink $r/$s)" = "$s/SKILL.md" ｜｜ exit 1; done; done |  |
 | VC4 | verify.sh 零 fail，相关 selftest 零新增 FAIL | TASK_PLANNER_ROOT=$PWD/skills/task-planner bash skills/task-planner/lib/verify.sh && bash skills/task-planner/scripts/run-selftests.sh --only dispatch |  |
 

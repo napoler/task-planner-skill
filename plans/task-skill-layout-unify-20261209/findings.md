@@ -2,7 +2,7 @@
 # Findings: task-skill-layout-unify-20261209
 
 - task_id: `task-skill-layout-unify-20261209`
-- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T13:35:14Z
+- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T13:43:04Z
 
 ## Requirements
 - 用户原话：review-library 下面 skill 混乱；后期安装应采用 skills/ 目录统一安装；同样是 skill 完全没有区分，区分只会引入错误，也对后期安装带来错误

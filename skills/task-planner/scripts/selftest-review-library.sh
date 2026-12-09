@@ -1,154 +1,130 @@
 #!/usr/bin/env bash
-# selftest-review-library.sh — task-v100 P3-S6: Rule 42 质量审查兜底池（review-library）静态守护
-# 范式同 selftest-self-resolution.sh（SCRIPT_DIR/SKILL_ROOT 解析、ok()/bad() 结构、Total 行、exit 语义同构）：
-# 本脚本仅做静态断言（grep/wc/ls 为主），RL-01..RL-15 全 PASS exit 0；任一 FAIL exit 1。
-#   RL-01     review-library/ 目录数 = 11（恰 11 目录）[2026-09-30 task-v101 +alignment-review]
-#   RL-02     11 个目录名与清单精确一致（逐一 -d 判定）
-#   RL-03     每目录含 SKILL.md（11 个 -f 全过）
-#   RL-04     每个 SKILL.md frontmatter 含 `name:` 与 `description:`（11×2 grep）
-#   RL-05     每个 SKILL.md 含「APPROVED」「CHANGES_REQUESTED」「Rule 43.1」（11×3）
-#   RL-06     每个 SKILL.md 清单条目 `grep -c '^- \[ \]'` ≥10（11 个全查,循环,任一不达标即 FAIL）
-#   RL-07     每个 SKILL.md 四要素标题（## 触发条件/## 审查清单/## 证据要求/## 输出合约）各 ≥1（11×4）
-#   RL-08     SKILL.md（主文件）`grep -c '| C30 |'`=1 且「四级顺序」≥1（C30 四级化同步锚）
-#   RL-09     CRIT 42.2 四级化主体锚：行内「task-planner 内置 review-library 兜底池」≥1 且「均未命中=缺口」≥1
-#             且 CRIT `grep -c '三级检测顺序'`=0（关键负断言,防三级残留）
-#             [task-v100 锚修正: 原文 ④ 与池 token 之间有 `**` 强调符,故主体锚去 ④ 前缀,防假断言]
-#   RL-10     全池 11 文件 `grep -nE '1-4[0-9]'` 零命中（越界字面负断言）
-#   RL-11     alignment-review 验证优先升级锚：「写入前校验」≥2、「未经一致性校验，不直接追加新内容」=1、「变更记录输出」≥1（task-v102）
-#   RL-12     alignment-review 闸门深化锚（task-v104）：「全文扫描」≥1 且「删除或归档」≥1 且「变更范围」≥1（alignment-review/SKILL.md）
-#   RL-13     42.6.3 三要素升级锚（task-v104）：CRIT 42.6.3 行「三要素」≥1 且 SKILL.md C32 行「三要素」≥1
-#   RL-14     池成员宿主枚举挂载锚（task-v105）：scripts/smart-merge-back.sh 'install_pool_links' ≥1 且 'LINK-WARN' ≥1（冲突跳过语义）
-#   RL-15     install-companion 池分发锚（task-v105）：lib/install-companion.sh 'review-library' ≥1 且 '独立 skill' ≥1（不覆盖语义）
-# 静态只读（grep/wc/ls），零仓库写入；无临时文件（无需 mktemp）。
-
-set -u
-
+# selftest-review-library.sh — Rule 133 skill 平铺顶层守护门（2026-12-09 skill-layout 统一后重写）
+# 历史：task-v100 原为「Rule 42 质量审查兜底池（review-library）」守护；2026-12-09 用户裁决消除二级分类，
+#   11 个 review skill 平铺至 skills/ 顶层；本文件保留文件名与 selftest-registry.tsv 登记行
+#   （复用门载体，不新建脚本），断言对象从「池目录」改为「平铺终态 + Rule 42.2 第④层功能语义保留」。
+# 范式同 selftest-self-resolution.sh（ok()/bad() 结构、Total 行、exit 语义同构）；静态只读零写入。
+#   RL-01  顶层 skill 数 = 36（仓模式精确；部署模式降为 ≥35，防宿主外部 skill 误报）
+#   RL-02  顶层 skill 目录各含 SKILL.md
+#   RL-03  无二级 skill 目录（find -mindepth 3 零命中 + 无 review-library 目录）
+#   RL-04  11 个 review skill 顶层在位
+#   RL-05  11×frontmatter name/description
+#   RL-06  11×APPROVED/CHANGES_REQUESTED/Rule 43.1（输出合约保留）
+#   RL-07  11×清单条目 ≥10（审查实质零删减；计数 ${v:-0} 防裸 -ge 报错）
+#   RL-08  11×四要素 H2 标题
+#   RL-09  CRIT_D 42.2 四级检测锚（顶层技能名/未命中=缺口/无二级/三级残留=0）
+#   RL-10  42.2 行内 11 个技能名逐一命中（先核文件存在再 grep，防空 glob 假绿）
+#   RL-11  alignment 写入前校验闸门锚（写入前校验≥2/未经一致性校验=1/变更记录输出≥1）
+#   RL-12  alignment 闸门深化三锚（全文扫描/删除或归档/变更范围）
+#   RL-13  42.6.3 三要素锚 + 42.6.4 门指针仍指本脚本 RL-11..13
+#   RL-14  install-companion.sh 零池分发（review-library|pool=0）+ 通用 skills/*/ 遍历在位
+#   RL-15  smart-merge-back.sh 零池软链（review-library|install_pool_links|LINK-WARN=0）+ 委派 install-companion 在位
+#   RL-16  registry：kind=review 行=11 + 4 列 + src_path 全 '-' + 顶层 SKILL.md 存在
+set -uo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-RLIB="$SKILL_ROOT/review-library"
+SKILLS_ROOT="$(cd "$SKILL_ROOT/.." && pwd)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
-CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
-# [task-v171 纪律域搬迁 2026-10-12] Rule 42（质量审查技能主动检测与补充）属纪律域，原文已迁至
-#   skills/task-discipline/critical-rules-discipline.full.md（核心 critical-rules.md 只剩 11 条核心规则），
-#   RL-09/RL-13 的 CRIT 断言改指 CRIT_D；CRIT 保留指向核心。断言语义零改动（RL-09 的「三级检测顺序=0」
-#   负断言在 discipline 文件同样 0 命中，口径不变）。
-CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
+CRIT="$(bash "$SCRIPT_DIR/rules-lookup.sh" path critical-rules)"
+CRIT_D="$(bash "$SCRIPT_DIR/rules-lookup.sh" path critical-rules-discipline)"
 SMB="$SKILL_ROOT/scripts/smart-merge-back.sh"
 ICOMP="$SKILL_ROOT/lib/install-companion.sh"
+REG="$SKILL_ROOT/config/step-baseline-registry.tsv"
 
-DIRS="general-review code-quality-review test-quality-review security-review image-review content-quality-review documentation-review data-quality-review ui-quality-review release-review alignment-review"
+REVIEWS="general-review code-quality-review test-quality-review security-review image-review content-quality-review documentation-review data-quality-review ui-quality-review release-review alignment-review"
 
 PASS=0; FAIL=0
 ok()  { PASS=$((PASS+1)); printf 'RL-%s PASS %s\n' "$1" "$2"; }
 bad() { FAIL=$((FAIL+1)); printf 'RL-%s FAIL %s\n' "$1" "$2"; }
 
-# RL-01 目录数 = 11
-n="$(ls "$RLIB" | wc -l | tr -d ' ')"
-if [ "$n" -eq 11 ]; then ok 01 "review-library/ 目录数 = 11"; else bad 01 "review-library/ 目录数 $n（应 11）"; fi
-# RL-02 目录名精确一致
-missing=""
-for d in $DIRS; do [ -d "$RLIB/$d" ] || missing="$missing $d"; done
-if [ -z "$missing" ]; then ok 02 "11 个目录名与清单精确一致"; else bad 02 "目录名缺失:$missing"; fi
-# RL-03 每目录含 SKILL.md
-missf=""
-for d in $DIRS; do [ -f "$RLIB/$d/SKILL.md" ] || missf="$missf $d"; done
-if [ -z "$missf" ]; then ok 03 "11 目录各含 SKILL.md"; else bad 03 "缺 SKILL.md:$missf"; fi
-# RL-04 frontmatter name/description（11×2）
-missfm=""
-for d in $DIRS; do
-  f="$RLIB/$d/SKILL.md"
-  [ "$(grep -c '^name:' "$f" || true)" -ge 1 ] && [ "$(grep -c '^description:' "$f" || true)" -ge 1 ] || missfm="$missfm $d"
-done
-if [ -z "$missfm" ]; then ok 04 "11 个 SKILL.md frontmatter name/description 全在位"; else bad 04 "frontmatter name/description 缺失:$missfm"; fi
-# RL-05 APPROVED / CHANGES_REQUESTED / Rule 43.1（11×3）
-missv=""
-for d in $DIRS; do
-  f="$RLIB/$d/SKILL.md"
-  if [ "$(grep -c 'APPROVED' "$f" || true)" -ge 1 ] && [ "$(grep -c 'CHANGES_REQUESTED' "$f" || true)" -ge 1 ] && [ "$(grep -c 'Rule 43.1' "$f" || true)" -ge 1 ]; then
-    :
-  else
-    missv="$missv $d"
-  fi
-done
-if [ -z "$missv" ]; then ok 05 "11 个 SKILL.md APPROVED/CHANGES_REQUESTED/Rule 43.1 全在位"; else bad 05 "值锚缺失:$missv"; fi
-# RL-06 清单条目 ≥10（循环,任一不达标即 FAIL）
-missi=""
-for d in $DIRS; do
-  f="$RLIB/$d/SKILL.md"
-  items="$(grep -c '^- \[ \]' "$f" || true)"
-  [ "$items" -ge 10 ] || missi="$missi $d($items)"
-done
-if [ -z "$missi" ]; then ok 06 "11 个 SKILL.md 清单条目均 ≥10"; else bad 06 "清单条目 <10:$missi"; fi
-# RL-07 四要素标题（11×4）
-misst=""
-for d in $DIRS; do
-  f="$RLIB/$d/SKILL.md"
-  if [ "$(grep -c '^## 触发条件' "$f" || true)" -ge 1 ] && [ "$(grep -c '^## 审查清单' "$f" || true)" -ge 1 ] &&
-     [ "$(grep -c '^## 证据要求' "$f" || true)" -ge 1 ] && [ "$(grep -c '^## 输出合约' "$f" || true)" -ge 1 ]; then
-    :
-  else
-    misst="$misst $d"
-  fi
-done
-if [ -z "$misst" ]; then ok 07 "11 个 SKILL.md 四要素标题全在位"; else bad 07 "四要素标题缺失:$misst"; fi
-# RL-08 [task-v171 核心瘦身] C30 四级化同步锚：C30 合规行随清单表退役 → 卫星路由表 task-discipline 行 + CRIT_D「四级检测顺序」主体锚
-#   现象：SKILL.md 瘦身后 C30 合规行与「四级顺序」字面双双归零（Rule 42 属纪律域，四级化主体措辞在 CRIT_D 42.2），
-#     RL-08 恒 FAIL。
-#   根因：非核心域合规项经卫星路由表行承载（Rule 82 禁回潮）；「四级检测顺序」条款本体在 CRIT_D 42.2（RL-09 同测池主体锚）。
-#   修法：c=路由表 discipline 行 =1（C30 消费面载体）；q=CRIT_D '四级检测顺序' ≥1（四级化主体锚）。
-c="$(grep -cE '^\| task-discipline \|' "$SKILLMD" || true)"
-q="$(grep -c '四级检测顺序' "$CRIT_D" || true)"
-if [ "$c" -eq 1 ] && [ "$q" -ge 1 ]; then ok 08 "SKILL.md 卫星路由表 discipline 行=1（C30 载体）∧ CRIT_D「四级检测顺序」$q ≥1"; else bad 08 "SKILL.md 路由表 discipline 行 $c（应 1）或 CRIT_D 四级检测顺序 $q（应 ≥1）"; fi
-# RL-09 CRIT 42.2 四级化主体锚 + 三级残留负断言
-pool="$(grep -c 'task-planner 内置 review-library 兜底池' "$CRIT_D" || true)"
-gap="$(grep '^42\.2' "$CRIT_D" | grep -c '均未命中=缺口' || true)"
-old="$(grep -c '三级检测顺序' "$CRIT_D" || true)"
-if [ "$pool" -ge 1 ] && [ "$gap" -ge 1 ] && [ "$old" -eq 0 ]; then
-  ok 09 "CRIT 42.2 池主体锚 ≥1 / 均未命中=缺口 ≥1 / 三级检测顺序 =0"
+# RL-01 顶层 skill 数（仓模式精确 36；部署模式≥35 防宿主外部 skill 误报）
+n="$(find "$SKILLS_ROOT" -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l | tr -d ' ')"
+if [ -f "$SKILL_ROOT/../CHANGELOG.md" ]; then
+  [ "${n:-0}" -eq 36 ] && ok 01 "仓模式顶层 skill 数=$36" || bad 01 "仓模式顶层 skill 数=$n（应 36）"
 else
-  bad 09 "CRIT 42.2 锚漂移（池主体 $pool 应 ≥1 / 42.2 行内 均未命中=缺口 $gap 应 ≥1 / 三级检测顺序 $old 应 0）"
+  [ "${n:-0}" -ge 35 ] && ok 01 "部署模式顶层 skill 数=$n ≥35" || bad 01 "部署模式顶层 skill 数=$n（应 ≥35）"
 fi
-# RL-10 越界字面负断言（全池 11 文件）
-hits="$(grep -nE '1-4[0-9]' "$RLIB"/*/SKILL.md || true)"
-if [ -z "$hits" ]; then ok 10 "全池 11 文件 1-4[0-9] 越界字面零命中"; else bad 10 "全池越界字面命中:$(printf '%s' "$hits" | head -3)"; fi
-# RL-11 alignment-review 验证优先升级锚（task-v102）
-A="$RLIB/alignment-review/SKILL.md"
-g="$(grep -c '写入前校验' "$A" || true)"
-h="$(grep -c '未经一致性校验，不直接追加新内容' "$A" || true)"
-i="$(grep -c '变更记录输出' "$A" || true)"
-if [ "$g" -ge 2 ] && [ "$h" -eq 1 ] && [ "$i" -ge 1 ]; then
-  ok 11 "alignment-review 验证优先锚：写入前校验 $g ≥2 / 未经一致性校验 $h =1 / 变更记录输出 $i ≥1"
+
+# RL-02 顶层 skill 目录各含 SKILL.md
+miss=""
+while IFS= read -r d; do [ -f "$d/SKILL.md" ] || miss="$miss $d"; done < <(find "$SKILLS_ROOT" -mindepth 1 -maxdepth 1 -type d)
+[ -z "$miss" ] && ok 02 "顶层目录各含 SKILL.md" || bad 02 "缺 SKILL.md:$miss"
+
+# RL-03 无二级 skill 目录
+n2="$(find "$SKILLS_ROOT" -mindepth 3 -name SKILL.md | wc -l | tr -d ' ')"
+has_pool=0; [ -d "$SKILL_ROOT/review-library" ] && has_pool=1
+[ "${n2:-0}" -eq 0 ] && [ "$has_pool" -eq 0 ] && ok 03 "零二级 skill 目录、零 review-library 目录" || bad 03 "二级 SKILL.md=$n2 池目录=$has_pool（违反 Rule 133）"
+
+# RL-04..RL-08 11 个 review skill 内容形态（先核存在，防假绿）
+missing=""; for d in $REVIEWS; do [ -f "$SKILLS_ROOT/$d/SKILL.md" ] || missing="$missing $d"; done
+if [ -n "$missing" ]; then
+  bad 04 "11 review skill 顶层缺失:$missing"
+  for i in 05 06 07 08; do bad "$i" "前置文件缺失，跳过"; done
 else
-  bad 11 "alignment-review 验证优先锚漂移（写入前校验 $g 应 ≥2 / 未经一致性校验 $h 应 =1 / 变更记录输出 $i 应 ≥1）"
+  ok 04 "11 个 review skill 顶层在位"
+  missfm=""; misso=""; missc=""; missh=""
+  for d in $REVIEWS; do
+    f="$SKILLS_ROOT/$d/SKILL.md"
+    [ "$(grep -c '^name:' "$f" || true)" -ge 1 ] && [ "$(grep -c '^description:' "$f" || true)" -ge 1 ] || missfm="$missfm $d"
+    [ "$(grep -c 'APPROVED' "$f" || true)" -ge 1 ] && [ "$(grep -c 'CHANGES_REQUESTED' "$f" || true)" -ge 1 ] && [ "$(grep -c 'Rule 43.1' "$f" || true)" -ge 1 ] || misso="$misso $d"
+    c="$(grep -c '^- \[ \]' "$f" || true)"; [ "${c:-0}" -ge 10 ] || missc="$missc $d(${c:-0})"
+    for h in '## 触发条件' '## 审查清单' '## 证据要求' '## 输出合约'; do
+      hc="$(grep -c "$h" "$f" || true)"; [ "${hc:-0}" -ge 1 ] || missh="$missh $d:$h"
+    done
+  done
+  [ -z "$missfm" ] && ok 05 "11 份 frontmatter 齐全" || bad 05 "frontmatter 缺失:$missfm"
+  [ -z "$misso" ] && ok 06 "11 份输出合约三锚齐全" || bad 06 "输出合约锚缺失:$misso"
+  [ -z "$missc" ] && ok 07 "11 份清单条目各 ≥10" || bad 07 "清单条目不足:$missc"
+  [ -z "$missh" ] && ok 08 "11 份四要素标题齐全" || bad 08 "标题缺失:$missh"
 fi
-# RL-12 alignment-review 闸门深化锚（task-v104）
-s="$(grep -c '全文扫描' "$A" || true)"
-u="$(grep -c '删除或归档' "$A" || true)"
-v="$(grep -c '变更范围' "$A" || true)"
-if [ "$s" -ge 1 ] && [ "$u" -ge 1 ] && [ "$v" -ge 1 ]; then
-  ok 12 "alignment-review 闸门深化锚：全文扫描 $s ≥1 / 删除或归档 $u ≥1 / 变更范围 $v ≥1"
-else
-  bad 12 "alignment-review 闸门深化锚漂移（全文扫描 $s 应 ≥1 / 删除或归档 $u 应 ≥1 / 变更范围 $v 应 ≥1）"
-fi
-# RL-13 [task-v171 核心瘦身] 42.6.3 三要素升级锚：C32 合规行随清单表退役 → SKILL Code Review Gate 段（审查消费面现存载体）
-#   现象：SKILL.md 瘦身后 C32 行（三要素消费行）归零，RL-13 恒 FAIL；CRIT_D 42.6.3 行三要素在位（p=1 不变）。
-#   根因：Rule 42 属纪律域；SKILL 侧审查消费面=Code Review Gate 段（Skill("code-quality-review") APPROVED 才可终验交付）。
-#   修法：m=SKILL.md 'Code Review Gate' ≥1（审查消费面载体）；p=CRIT_D 42.6.3 行三要素锚不变。
-p="$(grep '^42\.6\.3' "$CRIT_D" | grep -c '三要素' || true)"
-m="$(grep -c 'Code Review Gate' "$SKILLMD" || true)"
-if [ "$p" -ge 1 ] && [ "$m" -ge 1 ]; then
-  ok 13 "42.6.3 三要素升级锚：CRIT 42.6.3 行三要素 $p ≥1 / SKILL.md Code Review Gate 段 $m ≥1（C32 消费行瘦身后由 CR Gate 承载）"
-else
-  bad 13 "42.6.3 三要素升级锚漂移（CRIT 42.6.3 行三要素 $p 应 ≥1 / SKILL.md Code Review Gate $m 应 ≥1）"
-fi
-# RL-14 池成员宿主枚举挂载锚（task-v105）
-a="$(grep -c 'install_pool_links' "$SMB" || true)"
-b="$(grep -c 'LINK-WARN' "$SMB" || true)"
-if [ "$a" -ge 1 ] && [ "$b" -ge 1 ]; then ok 14 "smart-merge-back 池挂载函数+冲突跳过锚在位"; else bad 14 "smart-merge-back 池挂载锚缺失(install_pool_links=$a/LINK-WARN=$b)"; fi
-# RL-15 install-companion 池分发锚（task-v105）
-a="$(grep -c 'review-library' "$ICOMP" || true)"
-b="$(grep -c '独立 skill' "$ICOMP" || true)"
-if [ "$a" -ge 1 ] && [ "$b" -ge 1 ]; then ok 15 "install-companion 池分发+独立 skill 不覆盖锚在位"; else bad 15 "install-companion 池分发锚缺失(review-library=$a/独立 skill=$b)"; fi
+
+# RL-09 CRIT_D 42.2 四级检测锚
+p="$(grep -c '顶层通用质量审核技能' "$CRIT_D" || true)"
+q="$(grep -c '均未命中=缺口' "$CRIT_D" || true)"
+r="$(grep -c '三级检测顺序' "$CRIT_D" || true)"
+s="$(grep -c '无二级分类目录' "$CRIT_D" || true)"
+[ "${p:-0}" -ge 1 ] && [ "${q:-0}" -ge 1 ] && [ "${r:-0}" -eq 0 ] && [ "${s:-0}" -ge 1 ] \
+  && ok 09 "42.2 四级锚在位(顶层=$p/缺口=$q/三级=$r/无二级=$s)" \
+  || bad 09 "42.2 四级锚漂移(顶层=$p/缺口=$q/三级=$r/无二级=$s)"
+
+# RL-10 42.2 行内 11 技能名（先核 CRIT_D 存在再 grep）
+if [ -f "$CRIT_D" ]; then
+  line="$(grep '^42\.2 ' "$CRIT_D" || true)"
+  # 42.2 用短名（general/code-quality/...），REVIEWS 带 -review 后缀，去后缀再核
+  short_names="general code-quality test-quality security image content-quality documentation data-quality ui-quality release alignment"
+  m=""; for d in $short_names; do printf '%s' "$line" | grep -q "$d" || m="$m $d"; done
+  [ -z "$m" ] && ok 10 "42.2 行内 11 技能名齐全" || bad 10 "42.2 技能名缺失:$m"
+else bad 10 "CRIT_D 不存在:$CRIT_D"; fi
+
+# RL-11/12 alignment 锚（顶层路径）
+f="$SKILLS_ROOT/alignment-review/SKILL.md"
+if [ -f "$f" ]; then
+  a="$(grep -c '写入前校验' "$f" || true)"; b="$(grep -c '未经一致性校验，不直接追加新内容' "$f" || true)"; c="$(grep -c '变更记录输出' "$f" || true)"
+  [ "${a:-0}" -ge 2 ] && [ "${b:-0}" -eq 1 ] && [ "${c:-0}" -ge 1 ] && ok 11 "写入前校验闸门锚在位($a/$b/$c)" || bad 11 "写入前校验锚漂移($a/$b/$c)"
+  a="$(grep -c '全文扫描' "$f" || true)"; b="$(grep -c '删除或归档' "$f" || true)"; c="$(grep -c '变更范围' "$f" || true)"
+  [ "${a:-0}" -ge 1 ] && [ "${b:-0}" -ge 1 ] && [ "${c:-0}" -ge 1 ] && ok 12 "闸门深化三锚在位($a/$b/$c)" || bad 12 "闸门深化锚漂移($a/$b/$c)"
+else bad 11 "alignment SKILL.md 缺失"; bad 12 "alignment SKILL.md 缺失"; fi
+
+# RL-13 42.6.3 三要素 + 42.6.4 门指针
+p="$(grep '^42\.6\.3 ' "$CRIT_D" | grep -c '三要素' || true)"
+g="$(grep '^42\.6\.4 ' "$CRIT_D" | grep -c 'selftest-review-library.sh' || true)"
+[ "${p:-0}" -ge 1 ] && [ "${g:-0}" -ge 1 ] && ok 13 "42.6.3 三要素+42.6.4 门指针在位($p/$g)" || bad 13 "42.6.x 锚漂移(三要素=$p/门指针=$g)"
+
+# RL-14 install-companion 零池分发 + 通用遍历
+a="$(grep -Ec 'review-library|pool' "$ICOMP" || true)"; b="$(grep -c 'for skill_dir in' "$ICOMP" || true)"
+[ "${a:-0}" -eq 0 ] && [ "${b:-0}" -ge 1 ] && ok 14 "池分发已移除+通用遍历在位(池=$a/遍历=$b)" || bad 14 "池分发残留或遍历缺失(池=$a/遍历=$b)"
+
+# RL-15 smart-merge-back 零池软链 + 委派 install-companion
+a="$(grep -Ec 'review-library|install_pool_links|LINK-WARN' "$SMB" || true)"; b="$(grep -c 'install-companion.sh' "$SMB" || true)"
+[ "${a:-0}" -eq 0 ] && [ "${b:-0}" -ge 1 ] && ok 15 "池软链已移除+委派在位(池=$a/委派=$b)" || bad 15 "池软链残留或委派缺失(池=$a/委派=$b)"
+
+# RL-16 registry review 行
+rows="$(awk -F'\t' '$2=="review"{n++; if(NF!=4||$4!="-") bad=1} END{print n+0":"(bad+0)}' "$REG")"
+rv="${rows%%:*}"; bd="${rows##*:}"
+m=""; for d in $REVIEWS; do grep -q "^$d	review	" "$REG" || m="$m $d"; done
+if [ "${rv:-0}" -eq 11 ] && [ "${bd:-0}" -eq 0 ] && [ -z "$m" ]; then
+  ok 16 "registry review 行=11 且 src_path 全 '-' 且顶层文件存在"
+else bad 16 "registry 漂移(rows=$rv/badcol=$bd/missing=$m)"; fi
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$((PASS+FAIL))" "$PASS" "$FAIL"
 exit $((FAIL > 0))
