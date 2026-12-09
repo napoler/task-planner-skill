@@ -2,7 +2,7 @@
 # Task Plan: task-skill-layout-unify-20261209
 
 - task_id: `task-skill-layout-unify-20261209`
-- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T13:43:04Z
+- 时间: created_at=2026-12-09T13:29:17Z / updated_at=2026-12-09T14:03:41Z
 template_type: rule-enhancement
 template_ref: skills/task-planner/templates/json/rule-enhancement.template.json
 plan_tier: standard
