@@ -60,7 +60,7 @@
 > 非核心域合规项（派发/纪律/媒体/模板/调研/协同族）随规则迁至各卫星 `critical-rules-*.md` 全文（按需加载）→ 详见上方卫星路由表对应 `references/critical-rules-*.md`；触发：需查非核心域规则全文或判定规则归属卫星时；关键词：卫星规则 critical-rules 按需Read 归属
 
 <!-- [task-perf-default-mini 2026-11-24] What: 汇总散落 mini 豁免为单一常置指针表；Why: 缺省 mini 后逐处翻规则成本高，冲突裁决以各门脚本为准 -->
-> **mini 缺省档最小流程（2026-11-24 缺省 mini 后的常置口径）**：init 产物即 mini → 免计划独立审计体（Rule 75 轻量复核）、免双轮质检复检体（103.7 豁免面）、免 drift-checker 派发（G4）、免归档（G10）、收尾回读两文档（Rule 84.14，L141）、基线 todo 裁 6 条（B2/B6/B7/B8/B15/B16，sync-todos）；运行 >15min 且命中步骤门（phase complete / findings/research 落盘 / delegations 非空任一），或无信号运行 >45min 硬兜底，由 hook 自动升级 standard（[tier-upgrade] 注入；两阈值 env 可调），升级后以上全部恢复标准档。无 hook 的工具位主进程按三时机自查升档（Phase 翻转/每 10 次工具调用/收尾回读，判据同 hook 双判据，命中即 set standard+render+登记+重 attest；tier-upgrade-check.sh 已随技能部署可手动跑）。散落豁免以此表为索引，冲突以各门脚本为准。
+> **mini 缺省档最小流程（2026-11-24 缺省 mini 后的常置口径）**：init 产物即 mini → 仍须过计划独立审计体（Rule 109.3 无豁免，2026-12-10）、免双轮质检复检体（103.7 豁免面）、免 drift-checker 派发（G4）、免归档（G10）、收尾回读两文档（Rule 84.14，L141）、基线 todo 裁 6 条（B2/B6/B7/B8/B15/B16，sync-todos）；运行 >15min 且命中步骤门（phase complete / findings/research 落盘 / delegations 非空任一），或无信号运行 >45min 硬兜底，由 hook 自动升级 standard（[tier-upgrade] 注入；两阈值 env 可调），升级后以上全部恢复标准档。无 hook 的工具位主进程按三时机自查升档（Phase 翻转/每 10 次工具调用/收尾回读，判据同 hook 双判据，命中即 set standard+render+登记+重 attest；tier-upgrade-check.sh 已随技能部署可手动跑）。散落豁免以此表为索引，冲突以各门脚本为准。
 
 ### 🔁 原生 Todo 同步（强制）
 
