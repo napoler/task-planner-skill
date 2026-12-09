@@ -2,7 +2,7 @@
 # Progress: task-plan-isolated-review-20261209
 
 - task_id: `task-plan-isolated-review-20261209`
-- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:47:47Z
+- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:55:41Z
 
 ## Phase 状态
 | id | status | tags |
@@ -51,6 +51,7 @@
 | 生成器三种入口一致性 | generate_stub_skill_md 分别生成 claude-settings、zcode-frontmatter、opencode-frontmatter 三种入口 | 每种恰含 1 个区块且与源仓入口逐字节一致 | 三种均 IDENTICAL；顺序均为 模板执行链、方案隔离审查链、核心执行引擎 | pass |
 | 相关自测回归（基线对比） | 14 个引用入口文件或生成器的自测，在 master 69b0814d 与改动前 2ec82cac 各跑一遍 | 零新增 FAIL | 10 个通过；4 个失败且前后项数相同：format-contract FAIL=5、dual-qc FAIL=3、media-agents FAIL=1、requirement-coverage FAIL=3（均为既有问题，format-contract 在 task-discipline/lib 下找 install-stub.sh 属迁移遗留） | pass |
 | 对齐复核（审查面问题修复后） | grep L1+ 计划进入 D1 前审计 / audit-gate-details 于 plan-workflow-part01.md | 0 命中 | master f29a20ee：0 命中 | pass |
+| 最终提交上的重验（HEAD 94fec397） | 五条 VC 原样重跑；generate_stub_skill_md 生成 claude-settings、zcode-frontmatter、opencode-frontmatter 三种入口比对区块；18 个相关自测整体重跑（13 个直接引用入口或生成器，5 个引用被改的三个规则文件） | VC 全过；三种入口各恰含 1 个区块且与源仓逐字节一致；自测零新增失败 | VC1 至 VC5 PASS；三种入口区块数均为 1、均 IDENTICAL（980 字节）。自测 12 个 rc=0；6 个失败全部为既有问题：format-contract FAIL=5、dual-qc FAIL=3、media-agents FAIL=1、requirement-coverage FAIL=3 与 T7 基线计数一致；cross-validation FAIL=1（CV-04 入口缺 Rule 108）与 verification-gate FAIL=7（VG-05/06/07/08/09/10/12）本轮在改动前基线 2ec82cac 的临时工作树上对比，失败项逐行相同。说明：T7 当时跑在 69b0814d、早于最后一次指针修复，原 14 个脚本的检索式未能复现，故本条改用可复现的 18 个集合。 | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |

@@ -2,7 +2,7 @@
 # Verification: task-plan-isolated-review-20261209
 
 - task_id: `task-plan-isolated-review-20261209`
-- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:47:47Z
+- 时间: created_at=2026-12-09T17:43:39Z / updated_at=2026-12-09T18:55:41Z
 
 ## Goal (1 sentence)
 - 只改文档与入口文本：Rule 109 去豁免并加第一性透镜；入口加三步核心步骤并同步生成器；工作流两处改为必审；CHANGELOG 一行

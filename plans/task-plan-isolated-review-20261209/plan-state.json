@@ -4,7 +4,7 @@
   "plan_tier": "l0-lite",
   "execution_lane": "L0",
   "created_at": "2026-12-09T17:43:39Z",
-  "updated_at": "2026-12-09T18:47:47Z",
+  "updated_at": "2026-12-09T18:55:41Z",
   "requirements": [
     {
       "id": "R1",
@@ -642,6 +642,15 @@
       "expected": "0 命中",
       "actual": "master f29a20ee：0 命中",
       "status": "pass"
+    },
+    {
+      "id": "T9",
+      "status": "pass",
+      "phase": "P1",
+      "test": "最终提交上的重验（HEAD 94fec397）",
+      "input": "五条 VC 原样重跑；generate_stub_skill_md 生成 claude-settings、zcode-frontmatter、opencode-frontmatter 三种入口比对区块；18 个相关自测整体重跑（13 个直接引用入口或生成器，5 个引用被改的三个规则文件）",
+      "expected": "VC 全过；三种入口各恰含 1 个区块且与源仓逐字节一致；自测零新增失败",
+      "actual": "VC1 至 VC5 PASS；三种入口区块数均为 1、均 IDENTICAL（980 字节）。自测 12 个 rc=0；6 个失败全部为既有问题：format-contract FAIL=5、dual-qc FAIL=3、media-agents FAIL=1、requirement-coverage FAIL=3 与 T7 基线计数一致；cross-validation FAIL=1（CV-04 入口缺 Rule 108）与 verification-gate FAIL=7（VG-05/06/07/08/09/10/12）本轮在改动前基线 2ec82cac 的临时工作树上对比，失败项逐行相同。说明：T7 当时跑在 69b0814d、早于最后一次指针修复，原 14 个脚本的检索式未能复现，故本条改用可复现的 18 个集合。"
     }
   ],
   "isolation": {
