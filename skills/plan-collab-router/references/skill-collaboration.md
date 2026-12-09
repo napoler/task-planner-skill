@@ -12,7 +12,7 @@
 
 （源：subagent-state/01-explore-skill-families.md「一、三族画像表」，压缩为表；证据 = 各成员 SKILL.md，见末列）
 
-### A. comet 族（13 成员，`~/.zcode/skills/comet*`）
+### A. comet 族（13 成员，`/<skills-root>/comet*`）
 
 - **定位**：跨会话项目级变更工作流托管引擎（`.comet.yaml` 状态机 + Comet CLI），Classic（OpenSpec+superpowers 双星）/ Native 两套独立工作流
 - **工作流**：open → design → build → verify → archive；短路径预设 hotfix（bug 单 change）/ tweak（轻中量改）
@@ -22,7 +22,7 @@
 - **CLI 依赖**：`comet` CLI + `.comet.yaml` 激活
 - **成员分工**（证据）：comet(入口 haiku) / comet-classic(主流程 opus, SKILL.md:111-116,202-211) / comet-native / comet-open(sonnet) / comet-design / comet-build / comet-verify(haiku) / comet-archive(haiku) / comet-hotfix(sonnet, SKILL.md:13-18,180-192) / comet-tweak(haiku) / comet-any(元技能) / comet-review / comet-memory
 
-### B. OpenSpec 族（11 成员，`~/.zcode/skills/openspec-*`）
+### B. OpenSpec 族（11 成员，`/<skills-root>/openspec-*`）
 
 - **定位**：spec 驱动的「提案→实现→归档」change 生命周期；核心 openspec-propose（一次生成全部 artifacts）+ openspec-onboard（教学）
 - **工作流**：explore → new/propose → specs → design → tasks → apply → verify → archive
@@ -32,7 +32,7 @@
 - **CLI 依赖**：`openspec` CLI + `openspec/` 目录
 - **成员分工**（证据）：propose(SKILL.md:27-98) / new-change / ff-change / continue-change / explore / apply-change / verify-change / archive-change / bulk-archive / sync-specs / onboard(SKILL.md:40-50)
 
-### C. superpowers 族（10 成员，`~/.agents/skills/`）
+### C. superpowers 族（10 成员，`/<skills-root>/`）
 
 - **定位**：单会话「过程纪律 + 执行手法」技能集——先查技能再动手 / 根因优先 / 先测后码 / 审查纪律
 - **工作流**：无跨会话固定阶段；brainstorming → writing-plans → executing-plans / subagent-driven-development → test-driven-development → requesting/receiving-code-review → finishing-a-development-branch 灵活组合
@@ -59,8 +59,8 @@
 | comet | 现有任意 3 项（Phase≥5 / 跨模块 / 需架构选型 / 新功能 feature / 需 proposal-design-tasks 三件套归档 / 期望跨会话断点续做） | 重（跨会话托管） | `command -v comet` + `.comet.yaml` 激活状态 |
 | OpenSpec | 需求模糊需 spec 化（proposal/design/specs/tasks 产物有留存价值）/ 项目已有 `openspec/` 目录且变更触及 spec / 用户要求提案评审流 | 中（单会话多步 CLI） | 运行时步骤：`bash <task-planner>/scripts/check-spec-route.sh --probe --json`（可移植探针链 `$(npm config get prefix)/bin/openspec` → `command -v openspec` → 观测路径兜底）+ `openspec/` 目录；探针失败记 `unavailable(不可接管)`，禁静默跳过（2026-11-24 方案A/H2） |
 | superpowers（嵌入为主） | bug 排查→systematic-debugging；实现前需 TDD→test-driven-development；需求不清→brainstorming；按既有书面计划执行→executing-plans / subagent-driven-development；合并前→requesting-code-review + finishing-a-development-branch | 轻（单 Skill 调用） | 无（纯 .md 技能） |
-| progress-tracker（嵌入，Rule 30 专属触发，task-v071） | 共享内容认领追踪命中 30.1 识别条件（可枚举共享资源且只认领一部分 / 同类任务 ≥3 次）→ 设计期 D1 前调用创建/复用项目级账本（.zcode/ledger/ 或 .claude/ledger/ 多平台跟随）+ 认领登记 30.3 + 防冲突 30.4 | 轻（Skill 调用 + JSONL 追加） | 无（纯 .md 技能；探针=`~/.zcode/skills/progress-tracker/SKILL.md` 存在，缺失 → 提醒用户先建该技能，本项降级 warn 不阻塞） |
-| research-assistant（嵌入，网络调研触发，task-v080） | 综合网络调研/选型/多源交叉验证 → 子代理内 `Skill("research-assistant")`（bing-intl-splash → bing-intl-search → searxng-search 链）；关键词快查走 WebSearch；主进程禁止直接接收长文（Rule 13） | 中（多源搜索+子代理消化） | 无（纯 .md 技能；探针=`~/.zcode/skills/research-assistant/SKILL.md` 存在，缺失 → 降级 WebSearch+WebFetch 链并提醒，不阻塞） |
+| progress-tracker（嵌入，Rule 30 专属触发，task-v071） | 共享内容认领追踪命中 30.1 识别条件（可枚举共享资源且只认领一部分 / 同类任务 ≥3 次）→ 设计期 D1 前调用创建/复用项目级账本（.zcode/ledger/ 或 .claude/ledger/ 多平台跟随）+ 认领登记 30.3 + 防冲突 30.4 | 轻（Skill 调用 + JSONL 追加） | 无（纯 .md 技能；探针=`/<skills-root>/progress-tracker/SKILL.md` 存在，缺失 → 提醒用户先建该技能，本项降级 warn 不阻塞） |
+| research-assistant（嵌入，网络调研触发，task-v080） | 综合网络调研/选型/多源交叉验证 → 子代理内 `Skill("research-assistant")`（bing-intl-splash → bing-intl-search → searxng-search 链）；关键词快查走 WebSearch；主进程禁止直接接收长文（Rule 13） | 中（多源搜索+子代理消化） | 无（纯 .md 技能；探针=`/<skills-root>/research-assistant/SKILL.md` 存在，缺失 → 降级 WebSearch+WebFetch 链并提醒，不阻塞） |
 | browser-use（嵌入，网页访问触发，task-v080） | 需 JS 渲染/登录态/交互的网页访问 → browser-use:control-browser（浏览器控制经 mcp__node_repl__js）；静态页走 WebFetch/web_reader 降级链；单次调用默认 60s、上限 120s | 中（浏览器会话） | 探针=browser-use 插件已启用（可用技能列表含 browser-use:control-browser），缺失 → 降级 web_reader/splash 链并提醒，不阻塞 |
 
 - **移交（handoff）**：主进程让出统筹权，按「移交评估流程」（总结已有 plan 内容 → 提示用户 → 用户确认 → 引导启动目标技能 → 主进程簿记 handoff）；silent 模式按 Rule 28 推荐项自主处置并登记 `silent:` 决策行（推荐项 = 命中 comet 3 项即移交，否则留在 task-planner）

@@ -6,7 +6,7 @@
 
 ## 一、模板选择决策树
 
-> 执行/选型时先分析任务，再按当前 Agent 目录**三层优先级**（project-level → user-level → built-in）扫描匹配：项目 `.zcode/plan-templates/` → 用户 `~/.zcode/plan-templates/` → 内置 `templates/variant/`（ZCode-first：`.zcode` 优先，`.claude` 仅 compat fallback，不作默认优先路径）。模板新建/派生须先网络调研并记录依据，候选落 `template-candidate/`；持久落盘前必须获用户审核授权并确认保存位置（Rule 34.4/34.7/34.8）。`template_priority` 为描述性配置，实际顺序以 init-session.sh/check-template-type.sh 脚本为准。
+> 执行/选型时先分析任务，再按当前 Agent 目录**三层优先级**（project-level → user-level → built-in）扫描匹配：项目 `.zcode/plan-templates/` → 用户 `/<user-templates-root>/` → 内置 `templates/variant/`（ZCode-first：`.zcode` 优先，`.claude` 仅 compat fallback，不作默认优先路径）。模板新建/派生须先网络调研并记录依据，候选落 `template-candidate/`；持久落盘前必须获用户审核授权并确认保存位置（Rule 34.4/34.7/34.8）。`template_priority` 为描述性配置，实际顺序以 init-session.sh/check-template-type.sh 脚本为准。
 
 ```
 任务描述是什么?
@@ -47,7 +47,7 @@
 
 > **Rule 34 门控提示（task-v074）**：选定 template_type 后 attest 锁定会经 `check-template-type.sh` 机器门控（34.1：白名单=variant/ 动态派生+general，enforce 档缺失/非法拒绝锁定）；类型不在既有 variant 白名单（动态派生：v093 起 16 → task-v109 17 → task-videop1 期 image 及视频工序 11 类共 28 → task-v115 回流 29 → task-l0lite-exempt 期 +l0-lite 30 → 现 +longform-continuity 31 类 + general）且命中 34.3 沉淀触发条件时，按 34.4 评估沉淀新 variant 变体。完整条款见本卫星 `references/critical-rules-template.md` Rule 34（原核心 critical-rules.md 已按域迁出，历史原文 V1.0 tag 可查）。 [2026-11-25 task-skill-deploy-fix A9]
 
-> **JSON 模板清单来源（task-json-template-20261125）**：选型先跑 `bash ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/template-catalog.sh list --json --scope all`；返回 `templates[]` 每项含 `file/type/name/summary/scenarios/features/path/scope/valid/source/preferred`。`source=json` = 内置 `templates/json/*.template.json` 权威源，`source=legacy` = 旧 MD 兼容；同 type 并存时以 `source=json` 优先，`preferred=true` 为选型首选。新增类型必须同步落 JSON 模板（见 §六 速查表与 template-guide §2.7），MD 仅教学视图。
+> **JSON 模板清单来源（task-json-template-20261125）**：选型先跑 `bash ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/template-catalog.sh list --json --scope all`；返回 `templates[]` 每项含 `file/type/name/summary/scenarios/features/path/scope/valid/source/preferred`。`source=json` = 内置 `templates/json/*.template.json` 权威源，`source=legacy` = 旧 MD 兼容；同 type 并存时以 `source=json` 优先，`preferred=true` 为选型首选。新增类型必须同步落 JSON 模板（见 §六 速查表与 template-guide §2.7），MD 仅教学视图。
 
 > **升级=JSON 原生优先（示例优先铁律，2026-11-25）**：「升级/转换/适配既有模板」的推荐必须先打开 `../../../examples/json-template-upgrade/review.md` 展示**产出模板实物**（pretty-print JSON + MD 教学视图 + 逐字段对照 + 渲染片段），并实跑该文件 C1–C8（C6 负控制必须 FAIL）后才可给方案；方案首选=JSON 权威源转换（`template-catalog.sh to-json --dry-run` → 落 JSON + 同步 MD），MD 叠加层/新建独立类型只能在有明确理由且已展示实物后作为次选。判例=sess_11371d87：助手先推荐 MD 叠加层、零次提及 JSON，用户纠正后才改 JSON-first。
 
@@ -55,7 +55,7 @@
 
 > **项目级模板优先与规范基线（2026-11-26 task-spec-consumption-chain）**：项目级 `plan-templates/` 下的 `*-type.md` 与 `*.template.json` 与内置 `templates/variant/` 同权入 `check-template-type.sh` 白名单（Rule 34.1 同源派生，禁第二处硬编码）；内容类任务命中创作模板（writing / storyboard / video / longform-continuity 等）时不得被轻量档 mini-lite 吞掉——档位按场景命中单一化，禁以「省步骤」为由自动降档；选 `general` / `mini-lite` 须在计划内登记 `[template-select] <理由>`（说明为何未命中场景模板），缺理由=选型不成立（`check-tier-consistency.sh` 机器面计 FAILS）。
 
-**文件路径**（相对 `${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/`）：
+**文件路径**（相对 `${TASK_PLANNER_ROOT:-<canonical-root>}/`）：
 - `templates/task_plan.md`(默认通用)
 - `templates/variant/research-type.md`
 - `templates/variant/diagnostic-type.md`
@@ -102,12 +102,12 @@
 - VC 绑定 `_channel_attempts[]` 字段
 - 增加"证据来源"列
 
-**模板路径**：`${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/research-type.md`
+**模板路径**：`${TASK_PLANNER_ROOT:-<canonical-root>}/templates/variant/research-type.md`
 
 **使用方式**：
 ```bash
 # 项目级覆盖（ZCode 优先 .zcode；.claude 仅 compat fallback）
-cp ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/research-type.md \
+cp ${TASK_PLANNER_ROOT:-<canonical-root>}/templates/variant/research-type.md \
    .zcode/plan-templates/task_plan.md
 ```
 
@@ -123,13 +123,13 @@ cp ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/research-type.
 - 增加"封面保护"验证点
 - 强制 SEO 字段检查
 
-**模板路径**：`${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/writing-type.md`
+**模板路径**：`${TASK_PLANNER_ROOT:-<canonical-root>}/templates/variant/writing-type.md`
 
 **使用方式**：
 ```bash
 # 文章管线项目级覆盖（ZCode 优先；.claude 仅 compat fallback）
 mkdir -p <project-root>/.zcode/plan-templates/
-cp ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/writing-type.md \
+cp ${TASK_PLANNER_ROOT:-<canonical-root>}/templates/variant/writing-type.md \
    <project-root>/.zcode/plan-templates/task_plan.md  # ZCode 优先；.claude 仅 compat fallback
 ```
 
@@ -145,14 +145,14 @@ cp ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/writing-type.m
 - 增加"evidence 完整性"检查点
 - 禁止凭印象诊断
 
-**模板路径**：`${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/diagnostic-type.md`
+**模板路径**：`${TASK_PLANNER_ROOT:-<canonical-root>}/templates/variant/diagnostic-type.md`
 
 **使用方式**：
 ```bash
 # skill-fix 项目级覆盖（ZCode 优先；.claude 仅 compat fallback）
 mkdir -p <project-root>/.zcode/plan-templates/
-cp ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/diagnostic-type.md \
-   <project-root>/.zcode/plan-templates/task_plan.md  # 项目级示例；用户级可存 ~/.zcode/plan-templates/（保存前须用户授权）；.claude 仅 compat fallback
+cp ${TASK_PLANNER_ROOT:-<canonical-root>}/templates/variant/diagnostic-type.md \
+   <project-root>/.zcode/plan-templates/task_plan.md  # 项目级示例；用户级可存 /<user-templates-root>/（保存前须用户授权）；.claude 仅 compat fallback
 ```
 
 ---
@@ -167,7 +167,7 @@ cp ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/diagnostic-typ
 - 强制幂等性检查
 - 失败回滚策略
 
-**模板路径**：`${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/templates/variant/publish-type.md`
+**模板路径**：`${TASK_PLANNER_ROOT:-<canonical-root>}/templates/variant/publish-type.md`
 
 ---
 
@@ -277,7 +277,7 @@ ls *.md | sort
 # 应包含: findings.md, notepad-learnings.md, progress.md, task_plan.md, verification.md, knowledge-brief.md（第 6）, user-session-log.md（第 7）
 
 # 运行完成检测
-bash ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/scripts/check-complete.sh
+bash ${TASK_PLANNER_ROOT:-<canonical-root>}/scripts/check-complete.sh
 # 应返回 exit 0
 
 # 检查「执行范围限制」区块可被脚本提取(scope 护栏;check-conflicts.sh / check-drift.sh 依赖)

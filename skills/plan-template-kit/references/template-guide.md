@@ -10,8 +10,8 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 
 ```
 优先级 1（项目级）: <项目>/.zcode/plan-templates/{filename}（ZCode 优先；.claude/plan-templates 仅 compat fallback，不作默认优先路径）
-优先级 2（用户级）: ~/.zcode/plan-templates/{filename}（当前 Agent 用户目录，env TASK_PLANNER_USER_TEMPLATES_DIR 可覆盖，默认 ~/.zcode/plan-templates）
-优先级 3（内置）  : ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/templates/{filename}
+优先级 2（用户级）: /<user-templates-root>/{filename}（当前 Agent 用户目录，env TASK_PLANNER_USER_TEMPLATES_DIR 可覆盖，默认 /<host-root>/plan-templates）
+优先级 3（内置）  : ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/templates/{filename}
 ```
 
 - **扫描/匹配顺序**：先分析任务，再按 **项目→用户→内置** 扫描并匹配；同名/同类型按该顺序覆盖决议。
@@ -148,7 +148,7 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 
 **block 约定**：`markdown{text}` / `table{header,rows}` / `checklist{items:[{id,text,checked:false,note,tags?}]}` / `raw`。checklist item 的 `id` 全模板唯一（init 扁平化遇重复即拒绝），`checked` 严格 bool，`text` 即渲染文案；init 落 `template_checks`，渲染的 `- [x]/[ ]` 只读该数组——**手改 MD 勾态会被下一次 render 覆盖**；`check-state-consistency.sh` 按 JSON 做负控制（JSON 不可读/解析异常=FAIL，禁回退 MD）。
 
-**转换工具**：`bash ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/template-catalog.sh to-json --dry-run` 先看 33 条源→目标与字段计数，`--write` 才落盘；旧 `--template-body-from` 仅供无 JSON 的存量计划兼容（deprecated）。
+**转换工具**：`bash ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/template-catalog.sh to-json --dry-run` 先看 33 条源→目标与字段计数，`--write` 才落盘；旧 `--template-body-from` 仅供无 JSON 的存量计划兼容（deprecated）。
 
 ---
 
@@ -160,10 +160,10 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 # 创建项目级模板目录（ZCode 优先；Claude Code 兼容位为 .claude/plan-templates/，仅 compat fallback）
 mkdir -p /path/to/project/.zcode/plan-templates/
 # 可选：用户级模板目录（跨项目复用，保存前须用户授权）
-mkdir -p ~/.zcode/plan-templates/
+mkdir -p /<user-templates-root>/
 
 # 复制并修改需要的模板（项目级示例）
-cp ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/templates/task_plan.md /path/to/project/.zcode/plan-templates/
+cp ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/templates/task_plan.md /path/to/project/.zcode/plan-templates/
 
 # 编辑内容，适配本项目的 phase 结构
 vi /path/to/project/.zcode/plan-templates/task_plan.md
@@ -176,7 +176,7 @@ vi /path/to/project/.zcode/plan-templates/task_plan.md
 
 ```markdown
 <!-- 在 SKILL.md 中引用 -->
-执行前读取模板：`Read ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/templates/task_plan.md`
+执行前读取模板：`Read ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/templates/task_plan.md`
 ```
 
 **优势**：skill 自有模板定义，不依赖项目配置。
@@ -185,11 +185,11 @@ vi /path/to/project/.zcode/plan-templates/task_plan.md
 
 ```bash
 # 项目级放变体文件（ZCode 平台目录为 .zcode/plan-templates/，Claude Code 为 .claude/plan-templates/，以下以 .claude 为例）
-cp ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/templates/task_plan.md \
+cp ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/templates/task_plan.md \
    .claude/plan-templates/task_plan.md
 
 # skill 内 cp 后改名使用
-cp ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/templates/task_plan.md \
+cp ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/templates/task_plan.md \
    plans/{task-id}/task_plan.md
 ```
 
@@ -312,7 +312,7 @@ Phase 对齐管线 Phase 0→6，范围限制表列 `data/{site}/{id}/`：
 
 ```bash
 # 1. 格式完整性
-bash ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/check-complete.sh
+bash ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/check-complete.sh
 # 应返回 exit 0
 
 # 2. Phase 解析数
@@ -342,8 +342,8 @@ ls *.md | sort
 **必须使用绝对路径**：
 
 ```markdown
-✅ 正确：Read ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/templates/task_plan.md
-✅ 正确：Read "${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/templates/task_plan.md"
+✅ 正确：Read ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/templates/task_plan.md
+✅ 正确：Read "${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/templates/task_plan.md"
 ```
 
 **配置层外置**（`config.json`）：
@@ -362,8 +362,8 @@ ls *.md | sort
 
 | 文件 | 路径 |
 |------|------|
-| 主模板 | `${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/templates/task_plan.md` |
-| 初始化脚本 | `${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/init-session.sh` |
-| 完成检测 | `${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/check-complete.sh` |
-| 范围检查 | `${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/check-scope.sh` |
-| Todo 同步 | `${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/sync-todos.sh` |
+| 主模板 | `${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/templates/task_plan.md` |
+| 初始化脚本 | `${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/init-session.sh` |
+| 完成检测 | `${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/check-complete.sh` |
+| 范围检查 | `${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/check-scope.sh` |
+| Todo 同步 | `${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/sync-todos.sh` |

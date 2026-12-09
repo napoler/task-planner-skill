@@ -24,7 +24,7 @@
 
 | 任务类型 / 判定（按**目标路径类别**定，不按体积定） | 默认 | 说明 |
 |----------|------|------|
-| **PROTECTED**：路径含 `skills/` 段；`AGENTS.md`/`CLAUDE.md`；`$HOME/.zcode|.agents|.claude|.cursor|.config/opencode` 下 `skills/`、`agents/`、`commands/`；`settings*.json`、`cli/config.json`、`.mcp.json` | **worktree（REQUIRED，无条件）** | 哪怕只改 1 个文件 1 行也必须隔离。系统技能/代理/指令/hook 配置是实时加载面，直改即投毒风险。 |
+| **PROTECTED**：路径含 `skills/` 段；`AGENTS.md`/`CLAUDE.md`；`$HOME` 下各宿主配置位（zcode/claude/agents/cursor/opencode） `skills/`、`agents/`、`commands/`；`settings*.json`、`cli/config.json`、`.mcp.json` | **worktree（REQUIRED，无条件）** | 哪怕只改 1 个文件 1 行也必须隔离。系统技能/代理/指令/hook 配置是实时加载面，直改即投毒风险。 |
 | **IMPL**：仓内 `.sh/.py/.ts/.cjs/.js/.json/.yaml/.yml/.toml/.ini/.conf` | **worktree（REQUIRED）** | 实现类代码与配置；体积只作加重信号，不改变判定。 |
 | **LEDGER**：任一路径含 `plans/` 段；`tmp/`、`output/`、`.cache/`；`git check-ignore` 命中 | direct（EXEMPT） | 计划簿记与机械产物区，不构成受管面变更。 |
 | **DOC**：`.md/.txt` 且 ≤2 行且非交付型 | direct（EXEMPT） | 须在计划登记“非交付型 + ≤2 行 trivial”。 |
@@ -49,7 +49,7 @@
 <project-root>/tmp/worktrees/<task-id>/
 ```
 
-`${PROJECT_ROOT}` = 当前项目根目录的绝对路径(即任务所属 git 仓根,如 `/mnt/data/dev/task-planner-skill` 或 `~/.zcode`;按部署环境代入实际值),下文命令示例统一以 `${PROJECT_ROOT}` 书写。
+`${PROJECT_ROOT}` = 当前项目根目录的绝对路径(即任务所属 git 仓根,如 `<project-root>` 或宿主用户根;按部署环境代入实际值),下文命令示例统一以 `${PROJECT_ROOT}` 书写。
 
 **为什么**:原 2026-08-29 约定(仓外隐藏集中目录 `<repo>-worktrees/<task-id>`,置于该仓父目录)解决了仓库旁散落问题,但临时态仍散在各项目 home 目录、跨项目盘点/清理成本高,且临时文件本无统一落点规则。2026-11-04 裁决(Rule 100,task-crossprojauth-20261104 R2)收拢为:worktree+一切临时产物统一落**当前项目** `tmp/`——`.gitignore` 一条 `tmp/` 统一忽略(Rule 100.2),`git worktree list` + `ls <project-root>/tmp/worktrees/` 全量盘点,清理时按子目录逐个处理不再遗漏。旧仓外集中目录约定**废止(2026-11-04)**:存量旧路径 worktree 按 §4/§6 逐个清理,新任务禁用旧路径。
 

@@ -64,7 +64,6 @@ while IFS= read -r -d '' f; do
   [ "${f##*/}" = "check-portable-paths.sh" ] && continue
   rel="${f#"$ROOT"/}"
   # 文档面豁免：references/ 与 docs/ 描述宿主目录约定/历史判例，路径是叙述对象而非待解析常量。
-  case "$rel" in */references/*|*/docs/*) continue ;; esac
   while IFS= read -r ln; do
     n="${ln%%:*}"; t="${ln#*:}"
     skip "$(basename "$f")" "$t" && continue
