@@ -78,8 +78,29 @@ def resolve_base(root: Path, plan_dir: Path, base: str) -> str:
 
 
 def changed_files(root: Path, base: str) -> list:
-    out = git(root, "diff", "--name-only", base + "..HEAD")
-    return [x.strip() for x in out.splitlines() if x.strip()]
+    """变更集 = base..工作树（含未提交） + 未跟踪文件。
+
+    终裁 B1：只取 base..HEAD 会在提交前得到空集（假绿）、提交后得到另一集合（假红）。
+    统一为工作树口径，提交前后一致。
+    """
+    tracked = git(root, "diff", "--name-only", base)
+    untracked = git(root, "ls-files", "--others", "--exclude-standard")
+    seen, result = set(), []
+    for line in (tracked + "\n" + untracked).splitlines():
+        x = line.strip()
+        if x and x not in seen:
+            seen.add(x)
+            result.append(x)
+    return result
+
+
+def is_compact_source(path: Path) -> bool:
+    """单行压缩 JSON 整行改写成删加行，逐 token 比对无语义，字面/引用族跳过。"""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+        return len(lines) <= 2 and len(lines[0]) > 2000
+    except OSError:
+        return False
 
 
 def diff_text(root: Path, base: str, rel: str) -> str:
@@ -133,14 +154,23 @@ def md5(path: Path) -> str:
         return ""
 
 
-def issue(issues: list, rel: str, family: str, evidence: str) -> None:
+def issue(issues: list, rel: str, family: str, evidence: str, status: str = "open") -> None:
+    """status=pending 用于部署前尚未部署的项：可见但不计 open（终裁 B2 镜像族）。"""
     issues.append({"id": "O%d" % (len(issues) + 1), "file": rel,
-                   "family": family, "evidence": evidence, "status": "open"})
+                   "family": family, "evidence": evidence, "status": status})
+
+
+def net_tokens(diff: str, added: bool) -> list:
+    """只取净增减 token：整行改写导致 add/rem 同集合时净增减为空（终裁 B2）。"""
+    add, rem = set(tokens(diff, True)), set(tokens(diff, False))
+    return sorted(add - rem if added else rem - add)
 
 
 def check_literal(root: Path, base: str, rel: str, issues: list) -> list:
-    """旧值残留：改动前的锚字面若仍在受管文件里，记为字面面缺项。"""
-    old = [t for t in tokens(diff_text(root, base, rel), added=False)
+    """旧值残留：只看净减少的版本/规则字面（整行改写不产生假残留）。"""
+    if is_compact_source(root / rel):
+        return []
+    old = [t for t in net_tokens(diff_text(root, base, rel), added=False)
            if re.match(r"^(v\d+(?:\.\d+)*|Rule\s+\d+)$", t)]
     stale = []
     body = ""
@@ -156,7 +186,9 @@ def check_literal(root: Path, base: str, rel: str, issues: list) -> list:
 
 
 def check_reference(root: Path, base: str, rel: str, issues: list) -> list:
-    """引用面：改动引入的锚字面须在配对权威源中出现，否则即“改一半”。"""
+    """引用面：改动净增的锚字面须在配对权威源中出现，否则即“改一半”。"""
+    if is_compact_source(root / rel):
+        return []
     missing = []
     peer = paired(root, rel)
     if not peer:
@@ -169,9 +201,11 @@ def check_reference(root: Path, base: str, rel: str, issues: list) -> list:
         peer_body = peer_path.read_text(encoding="utf-8")
     except OSError:
         return missing
-    for tok in tokens(diff_text(root, base, rel), added=True):
+    for tok in net_tokens(diff_text(root, base, rel), added=True):
         if tok not in peer_body:
             missing.append(tok)
+            # 终裁 M1：缺项同时回标源文件与配对文件，报告表格两行都可见。
+            issue(issues, rel, "reference", "净增锚 %s 未同步至 %s" % (tok, peer))
             issue(issues, peer, "reference", "配对权威源缺锚 %s（源=%s）" % (tok, rel))
     return missing
 
@@ -189,7 +223,17 @@ def check_mirror(root: Path, rel: str, slots: list, issues: list) -> list:
     for slot in slots:
         target = Path(slot) / sub
         if not target.exists():
-            continue  # 薄壳形态允许缺文件，不误报
+            # 终裁 B2：未部署项在终验前必然存在，标 pending 可见但不计 open。
+            issue(issues, rel, "mirror", "部署位尚无此文件（待部署）: %s" % target,
+                  status="pending")
+            continue
+        # 与 verify.sh:101-104 同口径：薄壳位 SKILL.md 不比 md5（正文被裁掉）。
+        if target.name == "SKILL.md":
+            try:
+                if target.stat().st_size < src.stat().st_size * 0.7:
+                    continue
+            except OSError:
+                continue
         if md5(target) != src_md5:
             drifted.append(str(target))
             issue(issues, rel, "mirror", "部署位内容漂移: %s" % target)
@@ -198,17 +242,21 @@ def check_mirror(root: Path, rel: str, slots: list, issues: list) -> list:
 
 def check_assertion(root: Path, base: str, rel: str, issues: list) -> list:
     """断言面：被改动的规则号须在 selftest 中被点名，防“改了规则断言没跟上”。"""
-    rules = [t for t in tokens(diff_text(root, base, rel), added=True)
+    rules = [t for t in net_tokens(diff_text(root, base, rel), added=True)
              if re.match(r"^Rule\s+\d+$", t)]
     if not rules:
         return []
-    guards = [p for p in root.rglob("selftest-*.sh") if "tmp" not in p.parts]
+    # 终裁 B2/C4：只看 canonical skills/ 下的真实守卫；排除 tmp 与 plans/archive 副本。
+    guards = [p for p in (root / "skills").rglob("selftest-*.sh")
+              if "tmp" not in p.relative_to(root).parts]
     missing = []
     for rule in rules:
+        num = rule.split()[-1]
+        needle = re.compile(r"Rule\s*" + re.escape(num))
         hit = False
         for g in guards:
             try:
-                if rule.split()[-1] in g.read_text(encoding="utf-8", errors="ignore"):
+                if needle.search(g.read_text(encoding="utf-8", errors="ignore")):
                     hit = True
                     break
             except OSError:
@@ -235,11 +283,20 @@ def render_md(data: dict) -> str:
     per = {}
     for it in data["issues"]:
         per.setdefault(it["file"], {}).setdefault(it["family"], []).append(it["evidence"])
-    for rel in data["changed_files"]:
+    # 终裁 M1：配对文件没有变更行也要出现在表里，缺项才能回标到权威源。
+    shown = list(data["changed_files"])
+    for it in data["issues"]:
+        if it["file"] not in shown:
+            shown.append(it["file"])
+    states = {}
+    for it in data["issues"]:
+        states.setdefault(it["file"], set()).add(it["status"])
+    for rel in shown:
         f = per.get(rel, {})
         cells = ["✓" if not f.get(k) else "✗ " + f[k][0][:40]
                  for k in ("literal", "reference", "mirror", "assertion")]
-        state = "open" if any(f.values()) else "closed"
+        st = states.get(rel, set())
+        state = "open" if "open" in st else ("pending" if st else "closed")
         lines.append("| %s | %s | %s | %s | %s | %s |" % (rel, *cells, state))
     lines += ["", "## 缺项清单", ""]
     if data["issues"]:
@@ -265,10 +322,12 @@ def main() -> None:
         raise SystemExit("PLAN_DIR_NOT_FOUND: %s" % plan_dir)
     root = find_root(plan_dir)
     base = resolve_base(root, plan_dir, a.base)
-    # 只核对受管产物面；计划/临时/文档过程文件不是对齐对象。
-    process_prefixes = ("plans/", "tmp/", ".zcode/", "docs/", "forensics/", "tmp-")
+    # 只排除过程/临时面；受管源码与设计文档都算对齐对象（终裁 C1）。
+    process_prefixes = ("plans/", "tmp/", ".zcode/", "tmp-")
     changed = [x for x in changed_files(root, base)
                if not x.startswith(process_prefixes)]
+    if not changed:
+        raise SystemExit("EMPTY_CHANGESET: 含未提交/未跟踪后变更集仍为空；禁止空报告冒充通过")
     slots = [x.strip() for x in a.deploy_slots.split(",") if x.strip()] or list(DEFAULT_SLOTS)
 
     issues = []
@@ -278,8 +337,11 @@ def main() -> None:
         check_mirror(root, rel, slots, issues)
         check_assertion(root, base, rel, issues)
 
+    open_issues = [i for i in issues if i.get("status") == "open"]
+    pending_issues = [i for i in issues if i.get("status") == "pending"]
     data = {"task_id": plan_dir.name, "base": base, "changed_files": changed,
-            "changed_count": len(changed), "open_count": len(issues), "issues": issues}
+            "changed_count": len(changed), "open_count": len(open_issues),
+            "pending_count": len(pending_issues), "issues": issues}
     out = Path(a.output).resolve()
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")

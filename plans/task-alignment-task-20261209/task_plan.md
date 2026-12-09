@@ -2,7 +2,7 @@
 # Task Plan: task-alignment-task-20261209
 
 - task_id: `task-alignment-task-20261209`
-- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:09:06Z
+- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:15:27Z
 template_type: code-edit
 template_ref: skills/task-planner/templates/json/code-edit.template.json
 plan_tier: standard
@@ -120,15 +120,13 @@ schema_version: 1
 
 **完整示例（可直接查看）**：
 
-# 对齐任务报告 · task-content-quality-contract-20261209
-- 基线: `d395dba21429` / 变更集: 4 文件
-- open_count: **26**
+# 对齐任务报告 · task-alignment-task-20261209
+- 基线: `5588a94e10ab`
+- 变更集: 8 文件
+- open_count: **15**
 | 文件 | 字面面 | 引用面 | 部署镜像面 | 断言面 | 状态 |
-| writing-type.md | ✓ | ✓ | ✓ | ✓ | closed |
-| writing.template.json | ✓ | ✗ 缺锚 G1/G5 | ✓ | ✓ | open |
-- [O24] writing.template.json / reference — 配对权威源缺锚 G1 → open
-- [O25] writing.template.json / reference — 配对权威源缺锚 G5 → open
-open_count: 26
+| skills/alignment-task/SKILL.md | ✓ | ✓ | ✗ 部署位尚无此文件（待部署）: /home/terry/.zcode/skills | ✓ | pending |
+| skills/task-planner/templates/json/code-edit.template.json | ✓ | ✓ | ✗ 部署位内容漂移: /home/terry/.zcode/skills/task- | ✓ | open |
 
 **可复用模板（占位符版）**：
 

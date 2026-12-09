@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-09T12:05:15Z",
-  "updated_at": "2026-12-09T13:09:06Z",
+  "updated_at": "2026-12-09T13:15:27Z",
   "requirements": [
     {
       "id": "R1",
@@ -1990,7 +1990,7 @@
       "id": "OE1",
       "deliverable": "alignment-report.md",
       "format": "markdown",
-      "example": "# 对齐任务报告 · task-content-quality-contract-20261209\n- 基线: `d395dba21429` / 变更集: 4 文件\n- open_count: **26**\n| 文件 | 字面面 | 引用面 | 部署镜像面 | 断言面 | 状态 |\n| writing-type.md | ✓ | ✓ | ✓ | ✓ | closed |\n| writing.template.json | ✓ | ✗ 缺锚 G1/G5 | ✓ | ✓ | open |\n- [O24] writing.template.json / reference — 配对权威源缺锚 G1 → open\n- [O25] writing.template.json / reference — 配对权威源缺锚 G5 → open\nopen_count: 26",
+      "example": "# 对齐任务报告 · task-alignment-task-20261209\n- 基线: `5588a94e10ab`\n- 变更集: 8 文件\n- open_count: **15**\n| 文件 | 字面面 | 引用面 | 部署镜像面 | 断言面 | 状态 |\n| skills/alignment-task/SKILL.md | ✓ | ✓ | ✗ 部署位尚无此文件（待部署）: /home/terry/.zcode/skills | ✓ | pending |\n| skills/task-planner/templates/json/code-edit.template.json | ✓ | ✓ | ✗ 部署位内容漂移: /home/terry/.zcode/skills/task- | ✓ | open |",
       "template": "# 对齐任务报告 · {{task_id}}\n- 基线: `{{base}}` / 变更集: {{changed_count}} 文件\n- open_count: {{n}}\n| 文件 | 字面面 | 引用面 | 部署镜像面 | 断言面 | 状态 |\n| {{file}} | {{literal}} | {{reference}} | {{mirror}} | {{assertion}} | {{status}} |\n- [{{issue_id}}] {{file}} / {{family}} — {{evidence}} → open",
       "vc_refs": [
         "VC2"
