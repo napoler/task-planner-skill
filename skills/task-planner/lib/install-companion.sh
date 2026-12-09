@@ -193,25 +193,9 @@ for _ti in $(seq 0 $((${#TARGET_ROOTS[@]}-1))); do
       [ -d "$skill_dir" ] || continue
       skill_name="$(basename "$skill_dir")"
       if [ "$skill_name" = "task-planner" ]; then
-        # [task-v105] 池成员宿主可枚举分发: review-library/<member>/SKILL.md → <root>/skills/<member>/SKILL.md
-        # 单文件分发(池成员为纯文档 skill,零 scripts/config);幂等=cmp 等同由 sync_one 自跳;
-        # 顶层已有独立 skill 且内容不同 → 独立 skill 不覆盖,skip+WARN 留痕
-        pool_dir="$REPO_SKILLS/task-planner/review-library"
-        if [ -d "$pool_dir" ]; then
-          for member_dir in "$pool_dir"/*/; do
-            [ -d "$member_dir" ] || continue
-            member_name="$(basename "$member_dir")"
-            member_skill="$member_dir/SKILL.md"
-            [ -f "$member_skill" ] || continue
-            member_dst="$TARGET_ROOT/skills/$member_name/SKILL.md"
-            if [ -f "$member_dst" ] && ! cmp -s "$member_skill" "$member_dst"; then
-              echo "[companion] WARN: skip pool member $member_name (顶层已存在独立 skill 且内容不同,不覆盖)"
-              skipped=$((skipped+1))
-              continue
-            fi
-            sync_one "$member_skill" "$member_dst"
-          done
-        fi
+        # 框架本体由 install-stub.sh 的整目录 rsync 部署,不在此逐文件分发。
+        # [2026-12-09 skill-layout] 原池成员(11 个 review skill)已平铺为 skills/<name>/,
+        #   由下方通用 skills/*/ 分支统一分发,不再需要 task-planner 特例。
         continue
       fi
       [ -f "$skill_dir/SKILL.md" ] || { echo "  skip: $skill_name (no SKILL.md)"; continue; }

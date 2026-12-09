@@ -259,8 +259,8 @@ ZCode/Claude 的 UserPromptSubmit hook 在**每轮开始**注入"结构感知计
 #### Rule 120 技能交付前必要步骤基线（P0, 2026-11-29 task-skill-step-baseline-20261129）
 
 120.0 **公理（P0）**：技能产出即交付物；未执行「交付前必要步骤」五步的产出=不可信产出，禁止声称完成（与 Rule 51.8/51.14 完成声称同族）。
-120.1 **五步定义（顺序不可倒置）**：①读输入实物——Read 目标文件/数据当前全文（禁凭记忆/旧副本作业）；②产出回读——Read 本次产出实物并逐条比对预期（禁只写不读，Rule 106.1 同源）；③一致性/对齐核查——关联面四族（字面/引用/部署镜像/断言面）+引用面+多副本逐项核对零丢弃（消费 review-library/alignment-review 十维清单与 Rule 103.6 同步核对清单，遵 Rule 114 对齐内容保真）；④验证实跑——执行本技能声明的验证命令并附关键输出（失败即修，禁 skip/禁「应该没问题」）；⑤收口登记——证据行/遗留项/索引登记三件套落盘（Rule 19.1：结论禁只留会话记忆）。
-120.2 **载体契约**：每个本仓技能 `skills/<skill>/SKILL.md` 必须含二级标题「## 交付前必要步骤」段，段内逐字包含四个精确锚：`交付前必要步骤`、`一致性/对齐核查`、`验证实跑`、`收口登记`；五步细则统一指向共享 SOP `task-planner/references/skill-step-baseline.md`（禁 22 份全文镜像，Rule 82）；11 个 review-library 审查技能同属载体契约（kind=review），其文件位于 task-planner/review-library/<name>/SKILL.md，块内指针统一写 task-planner/references/skill-step-baseline.md（不带 ../ 前缀，兼容 repo 与部署位两种深度）。
+120.1 **五步定义（顺序不可倒置）**：①读输入实物——Read 目标文件/数据当前全文（禁凭记忆/旧副本作业）；②产出回读——Read 本次产出实物并逐条比对预期（禁只写不读，Rule 106.1 同源）；③一致性/对齐核查——关联面四族（字面/引用/部署镜像/断言面）+引用面+多副本逐项核对零丢弃（消费顶层 alignment-review 十维清单与 Rule 103.6 同步核对清单，遵 Rule 114 对齐内容保真）；④验证实跑——执行本技能声明的验证命令并附关键输出（失败即修，禁 skip/禁「应该没问题」）；⑤收口登记——证据行/遗留项/索引登记三件套落盘（Rule 19.1：结论禁只留会话记忆）。
+120.2 **载体契约**：每个本仓技能 `skills/<skill>/SKILL.md` 必须含二级标题「## 交付前必要步骤」段，段内逐字包含四个精确锚：`交付前必要步骤`、`一致性/对齐核查`、`验证实跑`、`收口登记`；五步细则统一指向共享 SOP `task-planner/references/skill-step-baseline.md`（禁 22 份全文镜像，Rule 82）；11 个通用质量审核审查技能同属载体契约（kind=review），其文件平铺于 skills/<name>/SKILL.md（2026-12-09 skill-layout 统一：原二级 review-library/ 已消除），块内指针统一写 task-planner/references/skill-step-baseline.md（不带 ../ 前缀，兼容 repo 与部署位两种深度）。
 120.3 **注册表即数据源**：`skills/task-planner/config/step-baseline-registry.tsv` 按列 `skill / kind(exec|rule|sat|review) / verify_hint / rel_path(可选，相对 skills 根；'-' 或空=默认 <name>/SKILL.md)` 登记本仓归属技能，为机器门白名单；新增/改名技能只改注册表，零代码改动；部署位混装外部技能，禁扫同级目录。
 120.4 **机器门**：`scripts/check-complete.sh` 的 `step_baseline_gate()`（紧随 ALIGN-ANCHOR GATE）逐注册项校验四锚；**身份口径=运行时加载路径 `skills/<name>/SKILL.md`（Claude Code/ZCode 唯一扫描形态）**，顶层缺失时若注册表 `src_path` 指向仓库权威源则回退校验并 WARN「源码回退（非加载路径）」，两者皆缺→WARN 跳过；**安装完整性（部署位是否真的以顶层形态存在）由 `lib/verify.sh` 把关并 FAIL**（消费项目不装全套不误伤）。档位优先级 env `TASK_PLANNER_STEP_BASELINE_ENFORCE` > `config.json#step_baseline_enforce` > 默认 enforce，非法档 fail-closed 落 enforce；缺锚 enforce→exit 1。
 120.5 **豁免边界**：mini/L0-lite 豁免的是计划侧对齐门，不豁免技能文件静态锚（静态锚属技能定义完整性，与计划档位无关）。
@@ -343,3 +343,13 @@ ZCode/Claude 的 UserPromptSubmit hook 在**每轮开始**注入"结构感知计
 - 132.5 **流程机械不替代方案质量**：纠正协议机械步骤（偏差报告/版本 bump/旧产物作废头标/实测清单）照常执行，但不得视为方案对比的替代物；先走 132.1-132.4 定方案，再走流程机械。
 - 132.6 **机器门**：`bash skills/task-planner/scripts/check-solution-card.sh <plan-dir>`——扫描 findings 中 `[correct:*]` 纠正/缺陷事件登记；存在事件时每个 id 必须有配套 `[solution-card:<id>]` 卡片：有效候选≥2（编号互异+改动面/根因/终态三字段齐备；授权=字段的机器面与全字段名目随 132.4 下一轮补齐——CR R2 复核边界）、层面≥2、改动面度量在（黑名单词子串拒绝）、verdict 行在且点名最小改动面×根因消除候选（选非最小须 uslog:#N 锚）；跨层（约束族×产物族）候选的 verdict 必须含 uslog:#N 裁决锚。违反=exit 1（FAIL）；findings 缺失=exit 2，接线按 fail-closed 处置。接线 check-complete 主门（SOLUTION-CARD）+ config/gate-schedule.tsv 声明；selftest-solution-card.sh 正负控制守护（T1-T15 含判例回放与 CR R1 全部探针负例）。
 - 132.7 **通用性**：层面分类与改动面度量按项目自声明（数据驱动），本条不绑定任何内容域；sess_94d61a7d 判例仅作判别性验证载体（selftest fixture），禁把案例细节写进机制。
+
+
+### 133 skill 平铺顶层与禁止二级分类目录纪律（P0 — 2026-12-09 skill-layout，目标：根治「同类 skill 被人为分成顶层与二级分类目录两处，身份判定/路径计算/安装链路都得为这层区分买单」——用户原话「同样是 skill 完全没有区分，区分只会引入错误，也对后期安装带来错误」）
+
+- 133.1 **平铺铁律**：本仓一切 skill 一律平铺于 `skills/<name>/SKILL.md`（一级），禁止在 `skills/` 下新建任何"二级 skill 分类目录"（如原 `task-planner/review-library/`）。新增 skill 直接建 `skills/<name>/`；分类需求（如 review 类）用 frontmatter name/description/kind 表达，不靠目录层级。
+- 133.2 **Why（区分的代价，实证）**：①部署形态错位——源码在二级、部署位在顶层，5 宿主位曾需 55 个回指软链弥合；②连串补丁——身份规则每次变动都要级联改 N 份 SKILL.md + registry + 门（判例 4c722b53/348c5c5f/c802d8a3）；③路径脆弱——二级相对路径 `../../references/` 平铺即失效。取消区分本身，而非继续打补丁。
+- 133.3 **判定式**：`find skills -mindepth 3 -name SKILL.md` 必须零命中（task-planner 自身 `references/`、`scripts/` 等非 skill 子目录不含 SKILL.md）；`config/step-baseline-registry.tsv` 的 `src_path` 列恒为 `-`（默认 `<name>/SKILL.md` 即权威）；`lib/install-companion.sh` 与 `scripts/smart-merge-back.sh` 不得含池分发/软链特例。
+- 133.4 **功能语义保留**：原"Rule 42.2 第④层通用质量审核兜底"是质量门机制（11 类顶层审查 skill），与目录位置无关，平铺后照常消费；本条只消除目录区分，不删审查语义。
+- 133.5 **机器门（复用现有载体，不新建脚本）**：`scripts/selftest-review-library.sh` 改写为平铺守护（保留文件名与 selftest-registry.tsv 登记行）；`config/step-baseline-registry.tsv` 为白名单数据源；新增 skill 的位置违规由该门拦截。
+- 133.6 **衔接**：Rule 42.2（四级检测第④层，功能语义不变）/120.2（载体契约路径改为 `skills/<name>/SKILL.md`）/41（自主消解）/99（跨项目授权）——既有条款原文除路径指向外零改动（Rule 36.5 纯增量）。

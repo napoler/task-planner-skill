@@ -31,7 +31,6 @@
 #                    stage/backup 必须落在 cache 根, 绝不可落在 skills 扫描根或任何 git 仓目录; cache 根落在
 #                    扫描根/仓内 → fail-closed [deploy-cache] exit 1。Why: .bak/.stage 留扫描根且含 SKILL.md
 #                    时仍被加载器识别=重大漏洞; 备份放 .zcode(git 管理仓)会搞乱项目。
-#                    --deploy 对账通过后自动执行池成员顶层枚举挂载(install_pool_links): <skills>/<member> 相对软链→task-planner/review-library/<member>;冲突跳过 LINK-WARN;增强段不改 exit 码 [task-v105]
 #                    [2026-11-25 task-skill-deploy-fix] B2: 默认槽位扩为 5 位(+cursor/continue)，不加入 .agents
 #                    (全局保护区,走 TASK_PLANNER_DEPLOY_SLOTS env 显式覆盖)；SLOTS/DEFAULT_DEPLOY_ROOTS 同源函数输出。
 #                    [2026-11-25 task-deploy-all-skills] F6: --deploy 现含全量 skill 同步(末尾调 canonical install-companion.sh,
@@ -976,39 +975,9 @@ if [ "$DO_DEPLOY" -eq 1 ]; then
         done <<< "$targets"
         return 0
     }
-    # [task-v105] 池成员顶层枚举挂载: 宿主 skill 发现面=顶层 <skills>/<member>/SKILL.md,
-    # 池嵌套在 task-planner/review-library/ 下对宿主不可见 → 每成员建相对软链
-    # <parent>/<m> → task-planner/review-library/<m>(单一维护源,池更新自动同步)。
-    # 冲突语义: 顶层已有条目→跳过+LINK-WARN(独立 skill 不覆盖);挂载后校验失败→仅回滚本次新建的链。
-    # 增强段: 失败不改 exit 码(部署判定已定),LINK-* 仅输出。
-    install_pool_links() {
-        local slotdir="$1" parent m link tgt
-        parent="$(dirname "$slotdir")"
-        [ -d "$parent" ] || { echo "[DEPLOY] LINK-SKIP: $slotdir (父目录缺失,跳过池挂载)"; return 0; }
-        local members
-        members="$(ls -d "$slotdir/review-library/"*/ 2>/dev/null | xargs -n1 basename 2>/dev/null | LC_ALL=C sort)"
-        [ -n "$members" ] || { echo "[DEPLOY] LINK-SKIP: $slotdir (池目录缺失/空,跳过挂载)"; return 0; }
-        for m in $members; do
-            link="$parent/$m"
-            tgt="task-planner/review-library/$m"
-            if [ -e "$link" ] || [ -L "$link" ]; then
-                if [ -L "$link" ] && [ "$(readlink "$link")" = "$tgt" ]; then
-                    echo "[DEPLOY] LINK-OK: $link (既有挂载有效)"
-                else
-                    echo "[DEPLOY] LINK-WARN: $link (顶层已被独立条目占用,不触碰)"
-                fi
-                continue
-            fi
-            ln -s "$tgt" "$link" 2>/dev/null || { echo "[DEPLOY] LINK-WARN: $link (ln 失败,跳过)"; continue; }
-            if [ -f "$link/SKILL.md" ] && grep -q '^name:' "$link/SKILL.md" 2>/dev/null; then
-                echo "[DEPLOY] LINK-OK: $link → $tgt"
-            else
-                rm -f "$link"
-                echo "[DEPLOY] LINK-WARN: $link (挂载后校验失败,已回滚)"
-            fi
-        done
-        return 0
-    }
+    # [2026-12-09 skill-layout] 原 task-v105 池成员顶层软链挂载已移除: 11 个 review skill
+    # 平铺为 skills/<name>/, 由 install-companion.sh 的通用 skills/*/ 分发直接部署到顶层,
+    # 不再需要回指二级目录的相对软链。
     IFS=':' read -r -a slots <<< "$SLOTS"
     if [ "$DO_LEGACY" -eq 1 ]; then
         # [--legacy task-v159] 旧直写路径: 保留为 fallback, 但强制遵守 2026-11-26 事故修复约束。
@@ -1097,7 +1066,6 @@ if [ "$DO_DEPLOY" -eq 1 ]; then
             # 先行打印; 判定行与 exit 码语义不变: 两级全过 = IDENTICAL)
             if deploy_reconcile "$slotdir"; then
                 echo "[DEPLOY] IDENTICAL: $slotdir (基准=主仓 skills/task-planner)"
-                install_pool_links "$slotdir"
             else
                 DRIFT=1
             fi
@@ -1298,11 +1266,6 @@ if [ "$DO_DEPLOY" -eq 1 ]; then
                 fi
             fi
             SLOTBACKUPS[$i]=""
-        done
-        # [task-v105] 池成员顶层枚举挂载(增强段, 失败不改 exit 码)
-        for i in $( [ ${#SLOTDIRS[@]} -gt 0 ] && seq 0 $((${#SLOTDIRS[@]}-1)) ); do
-            [ -n "${SLOTDIRS[$i]:-}" ] || continue
-            install_pool_links "${SLOTDIRS[$i]}"
         done
         # [2026-11-29 task-deploy-hooks-symlink-fix-20261129] frontmatter-hook 平台补生成 per-tool SKILL.md
         # What: F5 全量拷贝会把 canonical 的无 hooks 版 SKILL.md 带进 opencode/cursor/continue，导致

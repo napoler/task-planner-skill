@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # selftest-deploy-sync.sh — [2026-12-04 deploy-sync-fix] 安装桩全量同步行为自测
 # What: 最小 canonical 夹具 + 已含旧版文件的 stub，实跑 install_stub_for_tool，断言
-#   lib/、install.sh、review-library/*/SKILL.md 三个此前被 rsync 排除项漏掉的路径真被同步；
+#   lib/、install.sh、skills/*/SKILL.md 三个此前被 rsync 排除项漏掉的路径真被同步；
 #   根 SKILL.md 仍由工具模板生成（不被 canonical 原文覆盖）。
 # Why: 实测五部署位曾有 17 文件停在 11-29 版（部署位 verify 39/1，源码 41/0）；
 #   根因是 --exclude='SKILL.md' 未锚定顶层且 /lib/、install.sh 整体排除。静态 grep 无法证明
@@ -22,19 +22,19 @@ report() { # <名称> <ok:0/1> <详情>
 
 CANON="$TMP/canonical/skills/task-planner"
 STUB="$TMP/home/.zcode/skills/task-planner"
-mkdir -p "$CANON/scripts" "$CANON/lib" "$CANON/review-library/alignment-review" \
-         "$STUB/scripts" "$STUB/lib" "$STUB/review-library/alignment-review"
+mkdir -p "$CANON/scripts" "$CANON/lib" "$CANON/skills/alignment-review" \
+         "$STUB/scripts" "$STUB/lib" "$STUB/skills/alignment-review"
 
 # 夹具内容长度须不同：rsync 快检=size+mtime，同长同秒会误判相同而跳过传输（实测坑）
 printf 'canonical-skill\n' > "$CANON/SKILL.md"
 printf '#!/usr/bin/env bash\nprintf NEW-INSTALL-LONG\n' > "$CANON/install.sh"
 printf 'printf NEW-VERIFY-LONG\n' > "$CANON/lib/verify.sh"
-printf 'NEW-REVIEW-LONG\n' > "$CANON/review-library/alignment-review/SKILL.md"
+printf 'NEW-REVIEW-LONG\n' > "$CANON/skills/alignment-review/SKILL.md"
 
 printf 'OLD-SKILL\n' > "$STUB/SKILL.md"
 printf '#!/usr/bin/env bash\nprintf OLD\n' > "$STUB/install.sh"
 printf 'printf OLD\n' > "$STUB/lib/verify.sh"
-printf 'OLD\n' > "$STUB/review-library/alignment-review/SKILL.md"
+printf 'OLD\n' > "$STUB/skills/alignment-review/SKILL.md"
 
 LAST_RC=0
 if ( export TASK_PLANNER_ROOT="$CANON"; . "$STUB_LIB"; install_stub_for_tool zcode "$STUB" zcode-frontmatter ) >"$TMP/install.log" 2>&1; then
@@ -54,9 +54,9 @@ if grep -q 'NEW-INSTALL' "$STUB/install.sh" 2>/dev/null && ! grep -q 'OLD-INSTAL
 report DS-03 "$ok" "install.sh 同步=是($([ "$ok" = 1 ] && echo 新 || echo 旧))"
 
 ok=0
-if grep -q 'NEW-REVIEW' "$STUB/review-library/alignment-review/SKILL.md" 2>/dev/null && \
-   ! grep -q 'OLD-REVIEW' "$STUB/review-library/alignment-review/SKILL.md" 2>/dev/null; then ok=1; fi
-report DS-04 "$ok" "review-library 嵌套 SKILL.md 同步=是($([ "$ok" = 1 ] && echo 新 || echo 旧))"
+if grep -q 'NEW-REVIEW' "$STUB/skills/alignment-review/SKILL.md" 2>/dev/null && \
+   ! grep -q 'OLD-REVIEW' "$STUB/skills/alignment-review/SKILL.md" 2>/dev/null; then ok=1; fi
+report DS-04 "$ok" "非根 SKILL.md 同步=是($([ "$ok" = 1 ] && echo 新 || echo 旧))"
 
 ok=0
 if ! grep -q 'canonical-skill' "$STUB/SKILL.md" 2>/dev/null && grep -q 'task-planner' "$STUB/SKILL.md" 2>/dev/null; then ok=1; fi

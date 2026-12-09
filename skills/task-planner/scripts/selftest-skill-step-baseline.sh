@@ -221,16 +221,16 @@ fi
 
 # c) 仓库模式回退：.git 存在，顶层缺失，src_path 嵌套有四锚
 REPO_ROOT="$TMP/repo/skills/task-planner"
-mkdir -p "$REPO_ROOT/config" "$TMP/repo/skills/task-planner/review-library/bar"
+mkdir -p "$REPO_ROOT/config" "$TMP/repo/skills/bar"
 : > "$TMP/repo/.git"
-cat > "$TMP/repo/skills/task-planner/review-library/bar/SKILL.md" <<'MD'
+cat > "$TMP/repo/skills/bar/SKILL.md" <<'MD'
 # bar
 ## 交付前必要步骤
 ## 一致性/对齐核查
 ## 验证实跑
 ## 收口登记
 MD
-printf '%s\t%s\t%s\t%s\n' "bar" "exec" "-" "task-planner/review-library/bar/SKILL.md" > "$REPO_ROOT/config/step-baseline-registry.tsv"
+printf '%s\t%s\t%s\t%s\n' "bar" "exec" "-" "bar/SKILL.md" > "$REPO_ROOT/config/step-baseline-registry.tsv"
 set +e
 sb07c_out="$(step_baseline_gate enforce "$REPO_ROOT" 2>&1)"
 sb07c_rc=$?
@@ -243,7 +243,7 @@ else
 fi
 
 # d) 反向：仓库模式 src 也不存在 → rc=0（WARN）且含 MISSING:bar
-rm -f "$TMP/repo/skills/task-planner/review-library/bar/SKILL.md"
+rm -f "$TMP/repo/skills/bar/SKILL.md"
 set +e
 sb07d_out="$(step_baseline_gate enforce "$REPO_ROOT" 2>&1)"
 sb07d_rc=$?

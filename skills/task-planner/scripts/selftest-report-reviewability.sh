@@ -64,9 +64,9 @@ TOUCH_FILES=(
   "templates/batch_report.md"
   "templates/variant/image-type.md"
   "templates/variant/multiview-ref-type.md"
-  "review-library/general-review/SKILL.md"
-  "review-library/alignment-review/SKILL.md"
-  "review-library/code-quality-review/SKILL.md"
+  "../general-review/SKILL.md"
+  "../alignment-review/SKILL.md"
+  "../code-quality-review/SKILL.md"
   "companion/agents/article-batch-publisher.md"
   "companion/agents/article-field-fixer.md"
 )
@@ -196,10 +196,10 @@ else
 fi
 
 # ── RRV-10: 审查工具面组（FAIL 档）──
-# review-library/{general-review,alignment-review,code-quality-review}/SKILL.md 各 grep -c "审查对象总清单（Rule 70" =1
-RRV10_GR=$(cnt "审查对象总清单（Rule 70" "$SKILL_ROOT/review-library/general-review/SKILL.md")
-RRV10_AR=$(cnt "审查对象总清单（Rule 70" "$SKILL_ROOT/review-library/alignment-review/SKILL.md")
-RRV10_CQ=$(cnt "审查对象总清单（Rule 70" "$SKILL_ROOT/review-library/code-quality-review/SKILL.md")
+# ../{general-review,alignment-review,code-quality-review}/SKILL.md 各 grep -c "审查对象总清单（Rule 70" =1
+RRV10_GR=$(cnt "审查对象总清单（Rule 70" "$SKILL_ROOT/../general-review/SKILL.md")
+RRV10_AR=$(cnt "审查对象总清单（Rule 70" "$SKILL_ROOT/../alignment-review/SKILL.md")
+RRV10_CQ=$(cnt "审查对象总清单（Rule 70" "$SKILL_ROOT/../code-quality-review/SKILL.md")
 if [ "$RRV10_GR" -eq 1 ] && [ "$RRV10_AR" -eq 1 ] && [ "$RRV10_CQ" -eq 1 ]; then
     ok "RRV-10" "审查工具面组(general=1 alignment=1 code-quality=1)"
 else
