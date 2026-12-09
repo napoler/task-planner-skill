@@ -66,6 +66,12 @@ model: opus
 3. [M] **零跳过、改必复审**：全 tier 必审，无任何跳过理由；修改后必复审达 0C/0I，再呈用户。
 > 强制核心步骤，非按需路由行。细则：Rule 109 与 `${TASK_PLANNER_ROOT}/references/plan-workflow-part01.md`。
 
+## 迭代对齐回顾（P0）
+<!-- 2026-12-10 task-drift-recall -->
+1. [M] 每轮首行记「做什么+服务原话哪句」，答不出=不做
+2. [M] 满2轮调task-drift-guard:锚=user-session-log逐字原话（未建补建；plan mode引原文回填），结论呈用户
+3. [M] ⚠️/🔴或字面外新项=暂停逐条请示；完成=原话逐字对照，0C/0I/门绿仅准入。细则=task-drift-guard §64.8
+
 **Goal**：产出结构化 `task_plan.md`（含 Phases/VC/V-N），按 phase 推进，全 phase complete 后逐条复验 VC，交付 COMPLETE/PARTIAL/BLOCKED。
 **每轮锚定**：每次回答前先复述当前任务 Goal 与 Requirements 首条用户原话（≤2 行）；锚不明先读 plan-state.json，禁凭摘要继续。
 **决策前回顾**：修改方向/上抛裁决前先读 `authority/INDEX.md`（+ 用户会话逐字专档）；active 权威与当前方向冲突 → 停止并引条目 ID，禁带着冲突继续。

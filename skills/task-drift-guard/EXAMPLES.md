@@ -22,23 +22,22 @@
 
 ---
 
-## 示例 2：文章管线 Orchestrator 模式
+## 示例 2：外部体系传入计划源指针（开放标签）
 
-**场景**：正在跑 `article-orchestrator` CREATE 模式，完成 Phase 2 后检查。
+**场景**：非 task-planner 体系的执行流程显式传入计划源路径与格式（机制不写死域类型）。
 
 ```
-计划源: data/soundgearx/79/article/.execution-plan.json
-当前阶段: Phase 2.7 完成，准备进入 Phase 3
+计划源: 外部体系显式传入（路径+格式）
+当前阶段: 按传入计划源自述
 
 检测结果:
-| VC 条目 | 状态 | 说明 |
-|---------|------|------|
-| writing_context.md 存在且 ≥1KB | ✅ | 12.3KB |
-| .phase2.7-completed marker 存在 | ✅ | |
-| 已修改 article-orchestrator/references/dispatch-rules.md | 🔴 | 不在允许范围内 |
+| 检查项 | 状态 | 说明 |
+|--------|------|------|
+| 传入指针可读 | ✅ | 路径存在且格式可解析 |
+| 工作集与指针内 VC 一致 | 🔴 | 改了指针范围外的文件 |
 
-结论: 🔴 BLOCKED — 修改了禁止文件
-建议: 立即 STOP，用户决策是否回滚
+结论: 🔴 BLOCKED — 越出传入计划源声明的范围
+建议: 停止越界写入，等用户决策
 ```
 
 ---
@@ -48,7 +47,7 @@
 **场景**：用户说"我感觉我们做偏了，检查一下"，无显式计划文件。
 
 ```
-计划源: 用户原话（无 plan 文件）
+计划源: uslog/会话内用户原话逐字（无 plan 文件）
 用户原话: "帮我把登录页面的颜色改成蓝色，不要太蓝"
 
 当前状态:
@@ -62,53 +61,47 @@
 
 ---
 
-## 示例 4：无计划源
+## 示例 4：无任何计划源
 
-**场景**：新会话，用户直接让修改代码，没有 task_plan.md。
+**场景**：新会话，既无 task_plan.md / plan-state.json，也无明确用户指令（仅寒暄）。
 
 ```
-WARNING: 无计划源可对比，无法做漂移检测。请先创建 task_plan.md 或声明目标。
+WARNING: 无计划源可对比（无计划文件、无用户原话指令），无法做漂移检测。
 STOP。
 ```
+> 若有明确用户指令：按计划源表行 4，以 uslog/会话内用户原话逐字为锚继续检测，不停。
 
 ---
 
-## 示例 5：批量任务中途检查
+## 示例 5：多轮审查循环的迭代对齐回顾（每 2 轮）
 
-**场景**：`batch-optimizer-soundgearx` 批量优化，第 30/129 篇完成，执行了 45 分钟无产出更新。
+**场景**：方案稿审查进入第 4 轮，前两轮修订累计新增了 3 项机制；用户原话锚在 user-session-log.md。
 
 ```
-计划源: plans/batch-optimizer-soundgearx-20260717/plan.json
-当前阶段: 已完成 30/129 篇，状态 pending → in_progress 循环
+锚源: <plan-dir>/user-session-log.md 最近用户原话（逐字）
+三问: ①每项工作服务原话哪句 → 2/5 答不出（新增机制）②距原话 → 远 ③字面外新项 → 3 项未请示
 
-检测结果:
-| VC 条目 | 状态 | 说明 |
-|---------|------|------|
-| batch-state.json completed 计数 | ⚠️ | 30 篇 completed，但有 3 篇 status=completed 但 completion_type=skipped_no_value |
-| 每篇有 .optimizer-baseline.json | ✅ | 30 篇都有基线记录 |
-| verify_optimizer_effectiveness exit 0 | 🔴 | 3 篇 skipped 未运行验证 |
-
-结论: ⚠️ DRIFT — 3 篇被标记 completed 但实际未通过验证
-建议: 对 3 篇 skipped 重新走 optimize 流程，或标记为 needs_rerun
+结论: 🔴 暂停循环 — 按 §64.8.3 逐条请示字面外新项；答不出的机制停做
+建议: 先把稿拉回原话，删去无收益新增物，复审后再推进
 ```
 
 ---
 
 ## 示例 6：范围偏移（改错文件）
 
-**场景**：修复 Phase 3.2 上下文污染，但改了 article-orchestrator 的模板。
+**场景**：某 Phase 修复任务中，改了计划范围外的文件。
 
 ```
-计划源: plans/phase32-fix/task_plan.md
-允许修改: .claude/skills/article-content-writer/tools/generate_prompts.py
-           .claude/skills/article-content-writer/templates/writing-prompt-template.md
+计划源: plans/<task-id>/task_plan.md
+允许修改: src/token.py
+           tests/test_token.py
 
 实际修改:
-- ✅ generate_prompts.py — 修改（在允许范围）
-- ✅ writing-prompt-template.md — 修改（在允许范围）
-- 🔴 article-orchestrator/templates/steps/update/step-2-execute.md — 修改（超出范围）
-- 🔴 config/django-api-client.json — 修改（超出范围）
+- ✅ token.py — 修改（在允许范围）
+- ✅ test_token.py — 修改（在允许范围）
+- 🔴 src/router.py — 修改（超出范围）
+- 🔴 config/client.json — 修改（超出范围）
 
-结论: 🔴 BLOCKED — 修改了计划外的 orchestrator 模板和配置文件
-建议: 回滚 step-2-execute.md 和 django-api-client.json，等待用户确认
+结论: 🔴 BLOCKED — 修改了计划外的文件
+建议: 回滚越界文件，等待用户确认
 ```

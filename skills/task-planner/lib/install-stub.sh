@@ -96,6 +96,15 @@ AUDIT_CORE_BLOCK='## 方案隔离审查链（P0 — 方案/计划呈用户前必
 3. [M] **零跳过、改必复审**：全 tier 必审，无任何跳过理由；修改后必复审达 0C/0I，再呈用户。
 > 强制核心步骤，非按需路由行。细则：Rule 109 与 `${TASK_PLANNER_ROOT}/references/plan-workflow-part01.md`。'
 
+# [2026-12-10 task-drift-recall-20261210] What: 四薄壳模板统一注入「迭代对齐回顾」段（RECALL_CORE_BLOCK），紧随 AUDIT_CORE_BLOCK。
+# Why: 用户 12-10 裁决「指令A经迭代无限延伸=偏移」「每隔几轮对齐回顾能拉回」；判例 sess_10436342 R1–R14 十二轮零回顾。
+#   与 canonical SKILL.md 同段三面同改；细则载体=critical-rules-drift.md §64.8。
+RECALL_CORE_BLOCK='## 迭代对齐回顾（P0）
+<!-- 2026-12-10 task-drift-recall -->
+1. [M] 每轮首行记「做什么+服务原话哪句」，答不出=不做
+2. [M] 满2轮调task-drift-guard:锚=user-session-log逐字原话（未建补建；plan mode引原文回填），结论呈用户
+3. [M] ⚠️/🔴或字面外新项=暂停逐条请示；完成=原话逐字对照，0C/0I/门绿仅准入。细则=task-drift-guard §64.8'
+
 # [2026-12-02 task-lean-refine-activation-20261202] What: 四薄壳模板统一注入「交付前必要步骤（Rule 120 + Rule 124）」段（DELIVERY_BLOCK）。
 # Why: 端点加载的是薄壳 SKILL.md，原薄壳只含 TOP0/方法论/引擎段，不含交付前步骤——Rule 124 只存在于
 #   references 与源码 SKILL.md，端点不会主动执行（用户判例：规则写了但没激活）。薄壳=激活链第一环。
@@ -163,6 +172,7 @@ ${METHOD_BLOCK}
 ${COLLAB_CORE_BLOCK}
 ${TEMPLATE_CORE_BLOCK}
 ${AUDIT_CORE_BLOCK}
+${RECALL_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 
@@ -234,6 +244,7 @@ ${METHOD_BLOCK}
 ${COLLAB_CORE_BLOCK}
 ${TEMPLATE_CORE_BLOCK}
 ${AUDIT_CORE_BLOCK}
+${RECALL_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 
@@ -302,6 +313,7 @@ ${METHOD_BLOCK}
 ${COLLAB_CORE_BLOCK}
 ${TEMPLATE_CORE_BLOCK}
 ${AUDIT_CORE_BLOCK}
+${RECALL_CORE_BLOCK}
 ${ENGINE_BLOCK}
 ${DELIVERY_BLOCK}
 
