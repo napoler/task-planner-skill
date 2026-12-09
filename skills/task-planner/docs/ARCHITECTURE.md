@@ -165,7 +165,7 @@ ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/                         
 ├── install.sh / uninstall.sh
 ├── INSTALL.md / MIGRATION.md
 ├── companion/                               ← 伴生 agents（drift-checker 等）
-├── review-library/                          ← 审查模式库
+（11 个通用质量审核 skill 已平铺至 skills/ 顶层，见 Rule 133）
 └── .gitignore
 ```
 

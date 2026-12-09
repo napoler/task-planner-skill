@@ -1,0 +1,77 @@
+{
+  "task_id": "task-skill-layout-unify-20261209",
+  "base": "c5129372d70c",
+  "changed_files": [
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "docs/superpowers/specs/2026-12-09-skill-layout-unify-design.md",
+    "skills/alignment-review/SKILL.md",
+    "skills/code-quality-review/SKILL.md",
+    "skills/content-quality-review/SKILL.md",
+    "skills/data-quality-review/SKILL.md",
+    "skills/documentation-review/SKILL.md",
+    "skills/general-review/SKILL.md",
+    "skills/image-review/SKILL.md",
+    "skills/release-review/SKILL.md",
+    "skills/security-review/SKILL.md",
+    "skills/task-discipline/references/critical-rules-discipline-part04.md",
+    "skills/task-discipline/references/critical-rules-discipline-part13.md",
+    "skills/task-discipline/references/critical-rules-discipline.md",
+    "skills/task-planner/README.md",
+    "skills/task-planner/config/step-baseline-registry.tsv",
+    "skills/task-planner/docs/ARCHITECTURE.md",
+    "skills/task-planner/lib/install-companion.sh",
+    "skills/task-planner/lib/install-stub.sh",
+    "skills/task-planner/lib/verify.sh",
+    "skills/task-planner/references/review-prohibitions.md",
+    "skills/task-planner/scripts/selftest-deploy-sync.sh",
+    "skills/task-planner/scripts/selftest-registry.tsv",
+    "skills/task-planner/scripts/selftest-report-reviewability.sh",
+    "skills/task-planner/scripts/selftest-review-library.sh",
+    "skills/task-planner/scripts/selftest-skill-step-baseline.sh",
+    "skills/task-planner/scripts/smart-merge-back.sh",
+    "skills/task-planner/templates/task_plan.md",
+    "skills/test-quality-review/SKILL.md",
+    "skills/ui-quality-review/SKILL.md"
+  ],
+  "changed_count": 31,
+  "open_count": 0,
+  "pending_count": 5,
+  "issues": [
+    {
+      "id": "O1",
+      "file": "skills/task-planner/docs/ARCHITECTURE.md",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.zcode/skills/task-planner/docs/ARCHITECTURE.md",
+      "status": "pending"
+    },
+    {
+      "id": "O2",
+      "file": "skills/task-planner/docs/ARCHITECTURE.md",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.claude/skills/task-planner/docs/ARCHITECTURE.md",
+      "status": "pending"
+    },
+    {
+      "id": "O3",
+      "file": "skills/task-planner/docs/ARCHITECTURE.md",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.config/opencode/skills/task-planner/docs/ARCHITECTURE.md",
+      "status": "pending"
+    },
+    {
+      "id": "O4",
+      "file": "skills/task-planner/docs/ARCHITECTURE.md",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.cursor/skills/task-planner/docs/ARCHITECTURE.md",
+      "status": "pending"
+    },
+    {
+      "id": "O5",
+      "file": "skills/task-planner/docs/ARCHITECTURE.md",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.agents/skills/task-planner/docs/ARCHITECTURE.md",
+      "status": "pending"
+    }
+  ]
+}

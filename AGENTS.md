@@ -58,7 +58,7 @@
 ## 3. 主要目录
 
 - `skills/` — 产品本体。每个子目录一个 Skill；`task-planner/` 是核心。
-- `skills/task-planner/review-library/` — 复用的 review 类 skill 集合（实体副本；部署位侧按需软链）。 <!-- 2026-12-04 alignment-fix 对齐实态：源仓内为实体目录非软链（2026-11-29 起部署位为软链，源侧不是） -->
+- 🔴 **skill 一律平铺 `skills/` 顶层（2026-12-09 用户裁决固化）**：新增 skill 直接建 `skills/<name>/SKILL.md`，禁止在 `skills/` 下建二级 skill 分类目录（原 `task-planner/review-library/` 已于 2026-12-09 消除，11 个 review skill 平铺顶层）。分类只引入身份判定/路径计算/安装分支的错误，不带来价值。机器守护=`scripts/selftest-review-library.sh` 的平铺断言 + `config/step-baseline-registry.tsv`（kind=review 的 src_path 列为 `-`）。
 - `skills/task-planner/companion/agents/` — 伴生子代理定义。
 - `plans/` — 该框架自身的任务运行记录（task-planner 用它做「工作记忆」）；`plans/INDEX.md` 为多任务协调者。
 - `.zcode/` — 运行时状态：`ledger/`（进度台账）、`plans/`（会话计划快照）、`plan-templates/`、`workflow-drafts/`、`workflow-runs/`。

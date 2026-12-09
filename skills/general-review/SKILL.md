@@ -1,15 +1,15 @@
 ---
 name: general-review
-description: 通用综合质量审核技能（兜底池）——无更专用审核技能时做交付审查的通用兜底,覆盖正确性/完整性/一致性/可维护性/文档/测试/安全/性能/可回滚/证据留痕十维度,输出 APPROVED / CHANGES_REQUESTED 二值结论。
+description: 通用综合质量审核技能——无更专用审核技能时做交付审查的通用兜底,覆盖正确性/完整性/一致性/可维护性/文档/测试/安全/性能/可回滚/证据留痕十维度,输出 APPROVED / CHANGES_REQUESTED 二值结论。
 ---
 
 # general-review · 通用综合质量审核
 
-review-library 兜底池的通用质量审核技能,Rule 42.2 四级检测链中的「兜底的兜底」。当任务产出类型未命中对应领域专用审核技能（code/test/security/image/content/documentation/data/UI/release/alignment）,或任务为混合领域、无单一专用技能可完整覆盖时,用本技能做最终综合质量审查。
+通用质量审核技能,Rule 42.2 四级检测链中的「兜底的兜底」。当任务产出类型未命中对应领域专用审核技能（code/test/security/image/content/documentation/data/UI/release/alignment）,或任务为混合领域、无单一专用技能可完整覆盖时,用本技能做最终综合质量审查。
 输出二值 `APPROVED` / `CHANGES_REQUESTED`,每条结论必须附机器可复现证据。
 
 ## 触发条件
-- Rule 42.2 四级检测命中第④层「task-planner 内置 review-library 兜底池」,且任务类型未命中池内任一领域专用审核技能（其余 10 个）→ 命中本技能作通用兜底。
+- Rule 42.2 四级检测命中第④层「task-planner 顶层通用质量审核技能（Rule 42.2 第④层）」,且任务类型未命中任一领域专用审核技能（其余 10 个）→ 命中本技能作通用兜底。
 - 任务产出为混合领域（文档+配置+脚本混合等）,无单一专用技能可完整覆盖。
 - 交付前做「最终综合质量门」,或用户/审查者显式要求「通用综合质量」审查。
 - 命中专用技能的任务优先专用技能;本技能只处理专用技能通过后的未覆盖余量,不替代、不叠加。
@@ -69,7 +69,7 @@ review-library 兜底池的通用质量审核技能,Rule 42.2 四级检测链中
 - 未验证内容显式登记「未验证」,禁止混入完成表述;CHANGES_REQUESTED 的证据指向具体 file:line,建议修法可直接执行。
 - 返回模板 evidence 字段的结论行必须可用同一命令重跑复现,抽查即对证据原文。
 - 证据与结论同会话落盘 checkpoint/findings,保证跨会话可复查。
-- 本节为兜底池 11 技能共同对标的最小证据标准:证据路径统一写 `file:line` 或「命令+关键输出」两种形式,复查格式统一。
+- 本节为11 个顶层通用质量审核技能共同对标的最小证据标准:证据路径统一写 `file:line` 或「命令+关键输出」两种形式,复查格式统一。
 
 ## 输出合约
 - 结论二值: `APPROVED`（清单全过且 P0/P1 = 0）或 `CHANGES_REQUESTED`（任一 P0/P1 命中）,结论置于审查报告首行供机械解析。
@@ -79,7 +79,7 @@ review-library 兜底池的通用质量审核技能,Rule 42.2 四级检测链中
 - APPROVED 必须附各维度实际跑过的证据关键输出摘要;「无证据应该没问题」不受理。
 - 审查完成后清除本次 checkpoint 中的临时中间产物,只保留结论与证据索引。
 
-<!-- task-v100-review-library 兜底池成员 1/10;Rule 42.2 第④层消费;范式锚定文件 -->
+<!-- 顶层通用质量审核技能;Rule 42.2 第④层消费;范式锚定文件 -->
 
 ## 验证与失败处置（S82，折叠表）
 
@@ -89,14 +89,14 @@ review-library 兜底池的通用质量审核技能,Rule 42.2 四级检测链中
 | P0/P1/P2 问题 | `[Pn] file:line — 问题 — 建议` 逐行 | P0 未关闭 → 禁止 APPROVED |
 | 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL |
 
-报告骨架见 task-planner `references/review-report-template.md`（源仓 `../../references/`；部署位 `../task-planner/references/`）。
+报告骨架见 task-planner `references/review-report-template.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 
 ## 高危禁令（审查类，P0 摘要）
 
 - 禁止：无证据给 APPROVED → 替代：逐维度贴命令输出；无输出=CHANGES_REQUESTED。
 - 禁止：放行已确认 P0 → 替代：列入问题清单并阻断（`[P0] file:line — 问题 — 建议修法`）。
 - 禁止：伪造 file:line/命令输出 → 替代：先 Read/实跑再写，未验证显式标注。
-- 细则：task-planner 技能的 `references/review-prohibitions.md`（源仓 `../../references/`；部署位 `../task-planner/references/`）。
+- 细则：task-planner 技能的 `references/review-prohibitions.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 
 ## 交付前必要步骤（P0，Rule 120）（运行时加载路径=skills/<name>/SKILL.md）
 

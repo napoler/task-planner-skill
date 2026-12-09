@@ -406,7 +406,7 @@ PY
   # [2026-11-29 task-skill-deploy-path-fix-20261129] 技能加载路径完整性（Rule 120）：
   # What: 注册表 config/step-baseline-registry.tsv 中每个技能，在各部署位必须以顶层
   #       <skills_root>/<name>/SKILL.md 存在（Claude Code/ZCode 唯一可加载形态）。
-  # Why: 嵌套 review-library 路径不是运行时加载路径；plan 门遇顶层缺失只告警（防消费项目误报），
+  # Why: 嵌套路径不是运行时加载路径（2026-12-09 起所有 skill 平铺顶层,无嵌套分类）；plan 门遇顶层缺失只告警（防消费项目误报），
   #      安装完整性必须在本脚本（部署验收面）拦截，否则会出现「注册了但没装」的静默缺陷。
   _sb_reg="$TASK_PLANNER_ROOT/config/step-baseline-registry.tsv"
   if [ -f "$_sb_reg" ]; then

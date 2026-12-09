@@ -1,18 +1,18 @@
 ---
 name: data-quality-review
-description: 数据质量审查技能（兜底池）——数据集/管道产出/迁移结果等数据交付为主时的专用质量门,覆盖完整性/准确性/一致性/时效性/唯一性/格式合规/异常离群/血缘可追溯/抽样验证记录/隐私合规十维度,输出 APPROVED / CHANGES_REQUESTED 二值结论。
+description: 数据质量审查技能——数据集/管道产出/迁移结果等数据交付为主时的专用质量门,覆盖完整性/准确性/一致性/时效性/唯一性/格式合规/异常离群/血缘可追溯/抽样验证记录/隐私合规十维度,输出 APPROVED / CHANGES_REQUESTED 二值结论。
 ---
 
 # data-quality-review · 数据质量审查
 
-review-library 兜底池的数据领域审核技能,消费 Rule 42.2 四级检测链第④层。当任务产出为数据集、ETL/管道输出、数据库迁移结果、统计口径变更等以数据交付为主体的成果,且未命中更细的专用审查需求时,用本技能按数据质量维度做专项审查。
+通用质量审核的数据领域审核技能,消费 Rule 42.2 四级检测链第④层。当任务产出为数据集、ETL/管道输出、数据库迁移结果、统计口径变更等以数据交付为主体的成果,且未命中更细的专用审查需求时,用本技能按数据质量维度做专项审查。
 输出二值 `APPROVED` / `CHANGES_REQUESTED`,每条结论必须附机器可复现证据。
 
 ## 触发条件
-- Rule 42.2 四级检测命中第④层「task-planner 内置 review-library 兜底池」,且任务类型匹配为「数据集产出/管道加工/迁移核对」→ 命中本技能。
+- Rule 42.2 四级检测命中第④层「task-planner 顶层通用质量审核技能（Rule 42.2 第④层）」,且任务类型匹配为「数据集产出/管道加工/迁移核对」→ 命中本技能。
 - 任务产出含 ≥1 份数据文件/表（CSV/JSON/表数据/管道落盘物）,且下游有消费方或进库即需过质量门（非探索性 scratch 数据）。
 - 交付前做「数据质量门」,或用户/审查者显式要求「数据质量/口径核对」审查。
-- 命中专用审查规则的任务优先专用规则;本技能只处理兜底池内数据面,不替代、不叠加。
+- 命中专用审查规则的任务优先专用规则;本技能只处理顶层通用质量审核技能中数据面,不替代、不叠加。
 - 纯代码逻辑、纯文档、纯文案任务不触发。
 - 增量数据（追加批次）交付时,额外核对批次间边界：时间窗无重叠无缺口,增量批次可独立重放。
 - 数据进生产库/对外交付前,除抽样比对外,须跑全量口径校验（总行数/金额合计/主键计数）,抽样结果不得替代全量结论。
@@ -58,7 +58,7 @@ review-library 兜底池的数据领域审核技能,消费 Rule 42.2 四级检�
 - 未验证内容显式登记「未验证」,禁止混入完成表述;CHANGES_REQUESTED 的证据指向具体 file:line 或 表名+字段,建议修法可直接执行。
 - 返回模板 evidence 字段的结论行必须可用同一命令重跑复现,抽查即对证据原文。
 - 证据与结论同会话落盘 checkpoint/findings,保证跨会话可复查。
-- 证据路径统一写 `file:line` 或「命令+关键输出」两种形式,与兜底池其他成员对齐。
+- 证据路径统一写 `file:line` 或「命令+关键输出」两种形式,与顶层通用质量审核技能对齐。
 
 ## 输出合约
 - 结论二值: `APPROVED`（清单全过且 P0/P1 = 0）或 `CHANGES_REQUESTED`（任一 P0/P1 命中）,结论置于审查报告首行供机械解析。
@@ -67,7 +67,7 @@ review-library 兜底池的数据领域审核技能,消费 Rule 42.2 四级检�
 - APPROVED 必须附各维度实际跑过的证据关键输出摘要;「无证据应该没问题」不受理。
 - 审查完成后清除本次 checkpoint 中的临时中间产物,只保留结论与证据索引。
 
-<!-- task-v100-review-library 兜底池成员 7/10;Rule 42.2 第④层消费;范式对标 general-review -->
+<!-- 顶层通用质量审核技能;Rule 42.2 第④层消费;范式对标 general-review -->
 
 ## 验证与失败处置（S82，折叠表）
 
@@ -77,14 +77,14 @@ review-library 兜底池的数据领域审核技能,消费 Rule 42.2 四级检�
 | P0/P1/P2 问题 | `[Pn] file:line — 问题 — 建议` 逐行 | P0 未关闭 → 禁止 APPROVED |
 | 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL |
 
-报告骨架见 task-planner `references/review-report-template.md`（源仓 `../../references/`；部署位 `../task-planner/references/`）。
+报告骨架见 task-planner `references/review-report-template.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 
 ## 高危禁令（审查类，P0 摘要）
 
 - 禁止：无证据给 APPROVED → 替代：逐维度贴命令输出；无输出=CHANGES_REQUESTED。
 - 禁止：放行已确认 P0 → 替代：列入问题清单并阻断（`[P0] file:line — 问题 — 建议修法`）。
 - 禁止：伪造 file:line/命令输出 → 替代：先 Read/实跑再写，未验证显式标注。
-- 细则：task-planner 技能的 `references/review-prohibitions.md`（源仓 `../../references/`；部署位 `../task-planner/references/`）。
+- 细则：task-planner 技能的 `references/review-prohibitions.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 
 ## 交付前必要步骤（P0，Rule 120）（运行时加载路径=skills/<name>/SKILL.md）
 

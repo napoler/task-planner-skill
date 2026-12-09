@@ -158,7 +158,7 @@ ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/                         
 ├── uninstall.sh                             ← 卸载
 ├── INSTALL.md / MIGRATION.md                ← 用户文档
 ├── companion/                               — 8 个伴生 agent（drift-checker / decision-arbiter 等，跨平台部署用；2026-10-19 task-v191 对齐实态 7→8）
-├── review-library/                          ← 审查模式库（池成员宿主可枚举分发）
+（11 个通用质量审核 skill 已平铺至 skills/ 顶层，见 Rule 133）
 └── .gitignore                               # 排除 .backup/
 ```
 
