@@ -116,7 +116,7 @@ model: opus
 1. [M] 读输入实物：初始化与 Phase 3 前 Read 现状。
 2. [M] 产出回读：子代理返回后 Read 实际文件；交付前双轮质检。
 2.5 [M] **收尾同步清理**：方案切换残留扫描 + 垃圾盘点（dry-run 默认）+ 同步清理（证据行 progress `[sync-cleanup]`/`[sweep]` 行）；纯文档/只读任务登记 `SKIP:<理由>`，禁口头跳过。
-3. [M] 一致性/对齐核查：关联面四族+部署位+引用面零丢弃。
+3. [M] 一致性/对齐核查：**先调用 `Skill("alignment-task")` 执行独立对齐任务**——从本次变更集推导四族，产出 `<plan-dir>/alignment-report.json`（结构化 `open_count`）+ 人读报告，并调 `Skill("alignment-review")` 审查；`open_count==0` 才允许出 outcome，有 open 缺项先修再重跑。关联面四族+部署位+引用面零丢弃。
 4. [M] 验证实跑：终验门 + VC 逐条复验，失败即修禁 skip。
 5. [M] 收口登记：progress 证据行 + 遗留项 + `sync-todos.sh --index`。
 6. [M] 权威收录：收尾跑 `authorityctl.py collect`，用户确认后 `--apply --select ... --confirm-user` 入库并 `check`；无新增用户授权登记 `SKIP:无新增用户授权`。

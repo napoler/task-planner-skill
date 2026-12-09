@@ -1,0 +1,229 @@
+{
+  "task_id": "task-alignment-task-20261209",
+  "base": "5588a94e10ab",
+  "changed_files": [
+    "docs/superpowers/specs/2026-12-09-alignment-task-design.md",
+    "skills/alignment-task/SKILL.md",
+    "skills/alignment-task/scripts/alignment-task.py",
+    "skills/alignment-task/scripts/selftest-alignment-task.sh",
+    "skills/task-planner/SKILL.md",
+    "skills/task-planner/templates/json/code-edit.template.json",
+    "skills/task-planner/templates/json/task_plan.template.json",
+    "skills/task-planner/templates/task_plan.md"
+  ],
+  "changed_count": 8,
+  "open_count": 15,
+  "pending_count": 15,
+  "issues": [
+    {
+      "id": "O1",
+      "file": "skills/alignment-task/SKILL.md",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.zcode/skills/alignment-task/SKILL.md",
+      "status": "pending"
+    },
+    {
+      "id": "O2",
+      "file": "skills/alignment-task/SKILL.md",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.claude/skills/alignment-task/SKILL.md",
+      "status": "pending"
+    },
+    {
+      "id": "O3",
+      "file": "skills/alignment-task/SKILL.md",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.config/opencode/skills/alignment-task/SKILL.md",
+      "status": "pending"
+    },
+    {
+      "id": "O4",
+      "file": "skills/alignment-task/SKILL.md",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.cursor/skills/alignment-task/SKILL.md",
+      "status": "pending"
+    },
+    {
+      "id": "O5",
+      "file": "skills/alignment-task/SKILL.md",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.agents/skills/alignment-task/SKILL.md",
+      "status": "pending"
+    },
+    {
+      "id": "O6",
+      "file": "skills/alignment-task/scripts/alignment-task.py",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.zcode/skills/alignment-task/scripts/alignment-task.py",
+      "status": "pending"
+    },
+    {
+      "id": "O7",
+      "file": "skills/alignment-task/scripts/alignment-task.py",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.claude/skills/alignment-task/scripts/alignment-task.py",
+      "status": "pending"
+    },
+    {
+      "id": "O8",
+      "file": "skills/alignment-task/scripts/alignment-task.py",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.config/opencode/skills/alignment-task/scripts/alignment-task.py",
+      "status": "pending"
+    },
+    {
+      "id": "O9",
+      "file": "skills/alignment-task/scripts/alignment-task.py",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.cursor/skills/alignment-task/scripts/alignment-task.py",
+      "status": "pending"
+    },
+    {
+      "id": "O10",
+      "file": "skills/alignment-task/scripts/alignment-task.py",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.agents/skills/alignment-task/scripts/alignment-task.py",
+      "status": "pending"
+    },
+    {
+      "id": "O11",
+      "file": "skills/alignment-task/scripts/selftest-alignment-task.sh",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.zcode/skills/alignment-task/scripts/selftest-alignment-task.sh",
+      "status": "pending"
+    },
+    {
+      "id": "O12",
+      "file": "skills/alignment-task/scripts/selftest-alignment-task.sh",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.claude/skills/alignment-task/scripts/selftest-alignment-task.sh",
+      "status": "pending"
+    },
+    {
+      "id": "O13",
+      "file": "skills/alignment-task/scripts/selftest-alignment-task.sh",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.config/opencode/skills/alignment-task/scripts/selftest-alignment-task.sh",
+      "status": "pending"
+    },
+    {
+      "id": "O14",
+      "file": "skills/alignment-task/scripts/selftest-alignment-task.sh",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.cursor/skills/alignment-task/scripts/selftest-alignment-task.sh",
+      "status": "pending"
+    },
+    {
+      "id": "O15",
+      "file": "skills/alignment-task/scripts/selftest-alignment-task.sh",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.agents/skills/alignment-task/scripts/selftest-alignment-task.sh",
+      "status": "pending"
+    },
+    {
+      "id": "O16",
+      "file": "skills/task-planner/templates/json/code-edit.template.json",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/templates/json/code-edit.template.json",
+      "status": "open"
+    },
+    {
+      "id": "O17",
+      "file": "skills/task-planner/templates/json/code-edit.template.json",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/templates/json/code-edit.template.json",
+      "status": "open"
+    },
+    {
+      "id": "O18",
+      "file": "skills/task-planner/templates/json/code-edit.template.json",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/templates/json/code-edit.template.json",
+      "status": "open"
+    },
+    {
+      "id": "O19",
+      "file": "skills/task-planner/templates/json/code-edit.template.json",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/templates/json/code-edit.template.json",
+      "status": "open"
+    },
+    {
+      "id": "O20",
+      "file": "skills/task-planner/templates/json/code-edit.template.json",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/templates/json/code-edit.template.json",
+      "status": "open"
+    },
+    {
+      "id": "O21",
+      "file": "skills/task-planner/templates/json/task_plan.template.json",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/templates/json/task_plan.template.json",
+      "status": "open"
+    },
+    {
+      "id": "O22",
+      "file": "skills/task-planner/templates/json/task_plan.template.json",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/templates/json/task_plan.template.json",
+      "status": "open"
+    },
+    {
+      "id": "O23",
+      "file": "skills/task-planner/templates/json/task_plan.template.json",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/templates/json/task_plan.template.json",
+      "status": "open"
+    },
+    {
+      "id": "O24",
+      "file": "skills/task-planner/templates/json/task_plan.template.json",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/templates/json/task_plan.template.json",
+      "status": "open"
+    },
+    {
+      "id": "O25",
+      "file": "skills/task-planner/templates/json/task_plan.template.json",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/templates/json/task_plan.template.json",
+      "status": "open"
+    },
+    {
+      "id": "O26",
+      "file": "skills/task-planner/templates/task_plan.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.zcode/skills/task-planner/templates/task_plan.md",
+      "status": "open"
+    },
+    {
+      "id": "O27",
+      "file": "skills/task-planner/templates/task_plan.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.claude/skills/task-planner/templates/task_plan.md",
+      "status": "open"
+    },
+    {
+      "id": "O28",
+      "file": "skills/task-planner/templates/task_plan.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.config/opencode/skills/task-planner/templates/task_plan.md",
+      "status": "open"
+    },
+    {
+      "id": "O29",
+      "file": "skills/task-planner/templates/task_plan.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.cursor/skills/task-planner/templates/task_plan.md",
+      "status": "open"
+    },
+    {
+      "id": "O30",
+      "file": "skills/task-planner/templates/task_plan.md",
+      "family": "mirror",
+      "evidence": "部署位内容漂移: /home/terry/.agents/skills/task-planner/templates/task_plan.md",
+      "status": "open"
+    }
+  ]
+}
