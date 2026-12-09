@@ -26,7 +26,7 @@ description: 对齐/同步一致性审查技能——一次变更后审查所有
 - **直接执行**：调用方已在干净上下文（隔离子代理/独立新会话）中加载本技能 → 直接按审查清单执行，禁二次派发。
 
 **派发契约**（子代理无 Skill 工具，path_reference 策略）：
-1. [M] prompt 五段式 + `skill_read_path:/home/terry/.zcode/skills/alignment-review/SKILL.md`（子代理首动作 Read 该路径对齐方法论后再执行）；
+1. [M] prompt 五段式 + `skill_read_path:alignment-review/SKILL.md`（宿主无关逻辑定位符；禁写死 `.zcode`/`.claude`/任何绝对路径）。派发时由主进程按当前宿主 skills 根解析为实际绝对路径并作为参数注入 prompt，子代理首动作 Read 注入路径对齐方法论后再执行；
 2. [M] 输入白名单：审查对象文件清单（绝对路径）+ 变更范围（scope_files/diff 锚）+ 关联面清单；**禁携带**主会话任务叙事、实现理由、实现者自述结论——三者即污染源；
 3. [M] 子代理只读审查（禁改产物），产出沿用「输出合约」（结论二值 + 问题清单 + 证据）；
 4. [M] 回收验证：子代理返回后 Read 报告实物核对证据，禁自报即信。

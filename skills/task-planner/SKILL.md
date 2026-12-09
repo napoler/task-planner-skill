@@ -4,11 +4,11 @@ agent: executor
 description: Use when planning, decomposing, or organizing multi-step projects or research tasks expected to require more than 5 tool calls. Also use when resuming work after /clear.
 allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, TodoWrite, TaskCreate, TaskUpdate, TaskList, TaskGet, AskUserQuestion, WebSearch, WebFetch"
 user-invocable: true
-# hooks: TOOL-ADAPTED — per-tool stubs register hooks; see ~/.zcode/skills/task-planner/SKILL.md
+# hooks: TOOL-ADAPTED — per-tool stubs register hooks; see /<skills-root>/task-planner/SKILL.md
 model: opus
 ---
 <!-- S87 入口预算: 本文件 ≤20000B 硬门; 超限先压缩表述再外迁 references（外迁块留自足核心） -->
-> Standard 87 细则: /home/terry/.zcode/skills/skill-fix/references/standard-87-entry-budget.md（触发: 入口超限/追加条款前）
+> Standard 87 细则: ../skill-fix/references/standard-87-entry-budget.md（技能目录相对路径；触发: 入口超限/追加条款前）
 
 **[P0]** 禁跨项目写入→违安全底线→只动当前项目，跨项目先获授权；禁虚构→无执行/产出/验证三证据不称完成；禁未 Read 就改→盲写覆写风险→先 Read 再 Edit+diff 展示；禁补全缺失→掩盖真实缺口→STOP 报告；技能文件修改需逐项授权。
 

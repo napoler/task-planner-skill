@@ -131,8 +131,8 @@ PY
 cat > "$TMP/full/analysis-delegation.json" <<'JSON'
 [{"ts":"2026-12-03T13:05:00Z","session":"sess_002f71fe","task_id":"task-analysis-delegation-20261203",
   "class":"proposal","executor":"analysis-brainstormer","skill":"brainstorming",
-  "skill_read_path":"/home/terry/.zcode/skills/brainstorming/SKILL.md",
-  "first_action":"Read(/home/terry/.zcode/skills/brainstorming/SKILL.md)",
+  "skill_read_path":"/<skills-root>/brainstorming/SKILL.md",
+  "first_action":"Read(/<skills-root>/brainstorming/SKILL.md)",
   "mode":"headless","result_ref":"analysis-brainstorm.md","status":"accepted",
   "input_ref":"plans/task-read-delegation-20261203/findings.md:9","parent_consumed":"≤10行摘要+3证据锚"}]
 JSON
@@ -148,7 +148,7 @@ cat > "$TMP/full/analysis-brainstorm.md" <<'MD'
 MD
 cat > "$TMP/full/subagent-state/02-analysis.md" <<'MD'
 status: PASS
-skill_read_path: /home/terry/.zcode/skills/brainstorming/SKILL.md
+skill_read_path: /<skills-root>/brainstorming/SKILL.md
 result_ref: analysis-brainstorm.md
 方案A: 只写机制条款
 方案B: 机制 + 伴生体（推荐）
@@ -162,7 +162,7 @@ MD
 cat > "$TMP/noskill/analysis-delegation.json" <<'JSON'
 [{"ts":"2026-12-03T13:05:00Z","session":"sess_002f71fe","task_id":"task-analysis-delegation-20261203",
   "class":"proposal","executor":"analysis-brainstormer","skill":"brainstorming",
-  "first_action":"Read(/home/terry/.zcode/skills/brainstorming/SKILL.md)",
+  "first_action":"Read(/<skills-root>/brainstorming/SKILL.md)",
   "mode":"headless","result_ref":"analysis-brainstorm.md","status":"accepted",
   "input_ref":"plans/task-read-delegation-20261203/findings.md:9","parent_consumed":"≤10行摘要+3证据锚"}]
 JSON

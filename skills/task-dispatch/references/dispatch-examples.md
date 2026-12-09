@@ -119,11 +119,13 @@ confidence: HIGH
 
 填好的六段式 prompt（方案分析单元 S2；`skill_read_path` 派发前须 `test -f` 校验）：
 
+> 路径占位符 `/<skills-root>` = 派发时按当前宿主 skills 根解析的绝对路径（宿主目录由运行环境决定，不在 skill 文本列举）；禁写死宿主目录，否则换宿主即失效。
+
 ```
 [analysis-delegation] 单元 S2-方案分析（subagent_type: analysis-brainstormer；未部署按 executor/sonnet-1 兜底并登记）
 1. 目标与类型: 类别=方案；为「分析委派默认派发」给出 2-3 个方案并推荐一个，不做实现。
 2. 输入与范围: 只读 /abs/plan/task_plan.md、findings.md、user-session-log.md；只写 /abs/plan/subagent-state/02-analysis.md 与 findings.md 【sub:02-analysis】追加段；禁改既有内容与计划三文件状态列。
-3. 伴飞技能（Rule 59.2 既有字段）: 技能名 brainstorming；伴飞技能 SKILL.md 绝对路径: /home/terry/.zcode/skills/brainstorming/SKILL.md；子代理首动作：Read 该路径对齐方法论后再执行本任务（160 行，可全文读）；回执须引用该路径+至少一处对齐点。
+3. 伴飞技能（Rule 59.2 既有字段）: 技能名 brainstorming；伴飞技能 SKILL.md 绝对路径: /<skills-root>/brainstorming/SKILL.md；子代理首动作：Read 该路径对齐方法论后再执行本任务（160 行，可全文读）；回执须引用该路径+至少一处对齐点。
 4. 材料与证据源: 四文件绝对路径 /abs/plan/{task_plan,findings,progress,knowledge-brief}.md；证据锚 Rule 126 = /abs/repo/skills/task-planner/references/critical-rules-part06.md:73,77-83；既定项 locked_decisions:none（python3 <skill>/scripts/planctl.py locked-list 确认）。
 5. headless 契约与回执: 方法论生效（探索→2-3 方案+权衡→推荐+反例）；禁逐问用户/禁逐段等批准/禁写 spec 后等复核/禁调用 writing-plans；摘要 ≤10 行 + ≥1 证据锚，审批上移父进程。
 6. 验收与写隔离: checkpoint=/abs/plan/subagent-state/02-analysis.md；返回严格 8 字段（§7 契约，无第 9 行）；无回执路径或无首动作 Read 证据=[analysis-delegation:FAIL]（Rule 126.6）。
@@ -135,7 +137,7 @@ confidence: HIGH
 status: done
 acceptance: 3/3 pass — [analysis-delegation:PASS]; 2-3 方案+权衡+推荐+反例齐备，摘要 9 行 ≤10
 files: /abs/plan/subagent-state/02-analysis.md(+42/-0); /abs/plan/analysis-delegation.json(+14/-0)
-evidence: 首动作 Read /home/terry/.zcode/skills/brainstorming/SKILL.md 成功(160 行); 方案 B 锚 critical-rules-part06.md:77-83; 权衡/反例见 checkpoint:12-18
+evidence: 首动作 Read /<skills-root>/brainstorming/SKILL.md 成功(160 行); 方案 B 锚 critical-rules-part06.md:77-83; 权衡/反例见 checkpoint:12-18
 checkpoint: /abs/plan/subagent-state/02-analysis.md (status: done)
 findings_written: findings.md #### [sub:02-analysis] 方案分析 2-3 案（≤10 行摘要）
 blockers: none — 审批项「是否采纳方案 B」已上移父进程，本单元未实现
