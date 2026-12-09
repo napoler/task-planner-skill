@@ -2,7 +2,7 @@
 # Findings: task-alignment-task-20261209
 
 - task_id: `task-alignment-task-20261209`
-- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:01:39Z
+- 时间: created_at=2026-12-09T12:05:15Z / updated_at=2026-12-09T13:02:29Z
 
 ## Requirements
 - /task-planner 修改完成任务后需要执行对齐任务  因为我发现当前执行后总是会导致 一部分修改了一部分遗留缺陷 必须进行对齐
@@ -18,6 +18,7 @@
 | F-SPEC-SCAN | [spec-scan] n=28 must=2 ref=26 at=2026-12-09T12:13:30Z | spec-scan |  |
 | F-M6 | [audit-response:M6] 重复 Decisions/输出示例块与 S1占位行来自 code-edit.template.json 的 template_doc.sections（planctl 无编辑接口），属模板固有教学示例；引用 VC-2/VC-3 为示例占位非本计划真实 VC。按用户排除项不改全局模板（避免影响所有 code-edit 任务），保留并请第二轮审计按模板示例豁免判定。 | plans/task-alignment-task-20261209/audit-round1.md:99 |  |
 | F-AUD2 | [audit-response:round2] BLK-1 已修：VC3 删除自满足子句（本计划 task_plan.md），改验 code-edit.template.json 权威源；MAJ-1 VC6 改无管道 grep -cF 多 -e；MAJ-2 G3.verify 同步 wiring-dual-source；MAJ-3 VC1 补 AGENTS.md 口径核对；MAJ-4 VC2 证据落本计划目录（非易失 tmp）；MIN-3 S3 四输入文件为双写接线客观所需，dispatch 门 rc=0 不阻断，登记例外。 | plans/task-alignment-task-20261209/audit-round2.md:104 |  |
+| F-DRIFT2 | [drift:ALIGNED] 12:09/12:12 两次 drift-checker 均 ALIGNED/high/no-blockers；其后仅按审计修复计划文本与实现 S1-S5（脚本、双写接线、selftest），未新增门/config/锚点/B步骤、未改用户原话 #1；审计上限门 AUDIT_CAP_2 禁止再派审计/复查体，故以本行留痕收口，后续偏差由 decision-arbiter 终裁覆盖 | Rule 15/61/64.1 + audit-cap hook |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -33,6 +34,7 @@
 - [spec-scan] n=28 must=2 ref=26 at=2026-12-09T12:13:30Z — spec-scan
 - [audit-response:M6] 重复 Decisions/输出示例块与 S1占位行来自 code-edit.template.json 的 template_doc.sections（planctl 无编辑接口），属模板固有教学示例；引用 VC-2/VC-3 为示例占位非本计划真实 VC。按用户排除项不改全局模板（避免影响所有 code-edit 任务），保留并请第二轮审计按模板示例豁免判定。 — plans/task-alignment-task-20261209/audit-round1.md:99
 - [audit-response:round2] BLK-1 已修：VC3 删除自满足子句（本计划 task_plan.md），改验 code-edit.template.json 权威源；MAJ-1 VC6 改无管道 grep -cF 多 -e；MAJ-2 G3.verify 同步 wiring-dual-source；MAJ-3 VC1 补 AGENTS.md 口径核对；MAJ-4 VC2 证据落本计划目录（非易失 tmp）；MIN-3 S3 四输入文件为双写接线客观所需，dispatch 门 rc=0 不阻断，登记例外。 — plans/task-alignment-task-20261209/audit-round2.md:104
+- [drift:ALIGNED] 12:09/12:12 两次 drift-checker 均 ALIGNED/high/no-blockers；其后仅按审计修复计划文本与实现 S1-S5（脚本、双写接线、selftest），未新增门/config/锚点/B步骤、未改用户原话 #1；审计上限门 AUDIT_CAP_2 禁止再派审计/复查体，故以本行留痕收口，后续偏差由 decision-arbiter 终裁覆盖 — Rule 15/61/64.1 + audit-cap hook
 
 ## Technical Decisions
 | Decision | Rationale |
