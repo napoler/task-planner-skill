@@ -1,12 +1,12 @@
 # Critical Rules — plan-resume（计划续推）
 
 > 域=计划续推（中断扫描触发时机与自主续推行为契约）。
-> 本文件为 plan-resume 卫星技能规则全文，从核心 task-planner `skills/task-planner/references/critical-rules.md` 逐字迁移（标题统一为 `### N 标题`，正文一字未改）；源行区间以 `plans/task-v171-skill-specialization/design-architecture.md` §3 plan-resume 表为准（Rule 24@222-233；设计区间含尾部空行，实际规则正文为 222-232 共 11 行）。
-> 本批次（task-v171 S28 / Phase 6）落盘 1 条：Rule 24。
+> 本文件为 plan-resume 卫星技能规则全文；标题与条文以本文件为准。
+> （S28 / Phase 6）落盘 1 条：Rule 24。
 > 源文件核心 critical-rules.md 对应文本本批不删（核心原文删除见后续 Phase 7 核心瘦身阶段 S31 统一执行）。
 ### 24 plan-resume 被动扫描与自主续推(P1,v0.5 契约)
 每个 Phase complete 后,在派发 drift-checker **之前**,主进程**被动**调一次 `Skill("plan-resume")` 扫描工作区其他未完成计划。v0.5 起行为分模式:**当前计划执行中 → 只报告**(防打断进行中工作);**恢复触发点(会话启动无活跃计划 / 用户恢复类指令 / 当前计划交付终态后)→ 自主选 1 个续推**(config `autonomous_resume: true`,详见 plan-resume SKILL.md §7)。本规则保证:恢复场景不再"报告完等用户点名",同时执行中的扫描不抢当前工作。
-（2026-09-27 task-v091/A-3 触发点收敛:plan-resume 调用点由「每 Phase complete」收敛为「交付终态/会话恢复触发点」两类(即下述 24.5 恢复触发点),Phase 循环内不再逐 Phase 扫描;v0.5 行为契约(执行中只报告/恢复点自主续推 Top 1)与守卫条款 24.2-24.7 零改动)
+（/A-3 触发点收敛:plan-resume 调用点由「每 Phase complete」收敛为「交付终态/会话恢复触发点」两类(即下述 24.5 恢复触发点),Phase 循环内不再逐 Phase 扫描;v0.5 行为契约(执行中只报告/恢复点自主续推 Top 1)与守卫条款 24.2-24.7 零改动)
 
 24.1 **触发时机**:Phase 状态变更为 `complete` 之后(同 Rule 11 派发 drift-checker 的时机);**不是**每个 todo 完成时(避免噪音)。执行中扫描恒为只报告模式（A-3 收敛后:仅「交付终态/会话恢复」触发点实际调用,见 24 注）
 24.2 **扫描源**:用户当前工作目录 `$(pwd)`,scope = 仓库根(扫描 `plans/*/task_plan.md` + `.zcode/plans/plan-sess_*.md` + `openspec/changes/*/tasks.md` + `specs/*/tasks.md` 共 3 种格式);自主续推仅考虑仓内计划,跨仓候选只报告(宪法 §五 跨项目隔离 P0)
@@ -19,15 +19,13 @@
 
 ---
 <!-- ===================================================================
-  迁移批次：task-satellite-migration-20261207（2026-12-07）
   来源：task-planner/references/critical-rules-part01..08.md 核心规则条文
-  说明：以下 Rule 条文逐字搬迁，未改写；每块前注释标注来源分卷。
+> 本文件为 卫星技能规则全文；标题与条文以本文件为准。
   =================================================================== -->
 
-<!-- migrated from task-planner/references/critical-rules-part03.md -->
 
-<!-- [2026-10-12 task-v170 S4 追加] 新增 Rule 81；原因=用户判定 plans/ 堆积为严重缺陷（R2 需求锚「这是严重缺陷，必须添加归档」），完成流程末段缺一环归档步骤需制度化为机器可守的纪律；原行为=完成流程止于 check-complete.sh，无任何归档动作，plans/ 根持续堆积已完成目录 -->
-### Rule 81 计划完成后归档纪律（task-v170，目标：把「计划完成后必须归档」从自觉约定制度化为 fail-closed 可机器守卫的纪律——完成即归档、在途保护、存量有序清退、引用面不失真；判定面=archive-plan.sh 守卫（脚本内机器判）+ selftest-archive-plan.sh 静态守护 + check-complete.sh [ARCHIVE-GATE] warn + 合规清单 C57，零新 config 键；衔接 Rule 18（批量四步与批门）/Rule 27（git 管理强制，归档=git mv 可 revert 数据面变更）/plan-created.cjs archive 跳过先例，既有条款原文零改动）
+<!-- Why: 原因=用户判定 plans/ 堆积为严重缺陷（R2 需求锚「这是严重缺陷，必须添加归档」），完成流程末段缺一环归档步骤需制度化为机器可守的纪律；原行为=完成流程止于 check-complete.sh，无任何归档动作，plans/ 根持续堆积已完成目录 -->
+### Rule 81 计划完成后归档纪律（目标：把「计划完成后必须归档」从自觉约定制度化为 fail-closed 可机器守卫的纪律——完成即归档、在途保护、存量有序清退、引用面不失真；判定面=archive-plan.sh 守卫（脚本内机器判）+ selftest-archive-plan.sh 静态守护 + check-complete.sh [ARCHIVE-GATE] warn + 合规清单 C57，零新 config 键；衔接 Rule 18（批量四步与批门）/Rule 27（git 管理强制，归档=git mv 可 revert 数据面变更）/plan-created.cjs archive 跳过先例，既有条款原文零改动）
 
 81.1 **触发点（completion trigger，P0）**：任务终验 `check-complete.sh` exit 0 后、会话退出前，必须对当前任务目录执行归档（`scripts/archive-plan.sh <task-id>`）——完成流程末段闭环从「check-complete 通过即结束」修正为「check-complete 通过 → 归档 → 会话退出」。跳过=违规；会话因故障中断未归档的，由 [ARCHIVE-GATE] warn 在下一次终验时提醒补档（存量收敛通道）。
 
@@ -39,11 +37,10 @@
 
 81.5 **存量治理（Rule 18 批门四步）**：批量清退存量已完成目录按 `dry-run → 试点（单目录实跑+幂等复核）→ 双采样（批前抽 2 预检，>0 即整批熔断）→ 批量实做（显式 `--root`，禁止依赖缺省推导）` 顺序执行；失败率>5% → STOP 并回滚（git revert 数据面）。
 
-81.6 **机制（零新 config 键）**：`scripts/selftest-archive-plan.sh` 静态守护（81.1-81.5 子条文本锚 + archive-plan.sh 守卫断言 + SKILL.md 终验交付段归档步骤锚 + 计数级联锚 + registry 自登记，S8 产物）；`check-complete.sh` [ARCHIVE-GATE] 段 warn 输出「complete 未归档」计数提醒（恒 exit 0，不阻断既有终验语义）；SKILL.md 合规面实况：v171 瘦身后 SKILL.md 合规清单只剩 G1-G10、C 行已物理不存在——Rule 81 自查由 **G10**（计划完成后归档自查，SKILL.md:125，原 C57 并集承载）承载，selftest-archive-plan.sh AP-01..16 / check-complete.sh [ARCHIVE-GATE] 为行为断言（2026-10-15 task-v176 D11/D8 实况更正：原写「合规清单 C56 行（S9 产物）」——S9 产物行早已随 v171 清单表→G1-G10 表迁移移除，C56 且已被 SKILL.md:124 划为 Rule 80 域原编号；三组件断言对象不变：selftest-archive-plan.sh 仍只断言新增锚，不触碰既有脚本断言，防锚级联（与 63.6/58.7/75.7 同范式））
+81.6 **机制（零新 config 键）**：`scripts/selftest-archive-plan.sh` 静态守护（81.1-81.5 子条文本锚 + archive-plan.sh 守卫断言 + SKILL.md 终验交付段归档步骤锚 + 计数级联锚 + registry 自登记，S8 产物）；`check-complete.sh` [ARCHIVE-GATE] 段 warn 输出「complete 未归档」计数提醒（恒 exit 0，不阻断既有终验语义）；SKILL.md 合规面实况：v171 瘦身后 SKILL.md 合规清单只剩 G1-G10、C 行已物理不存在——Rule 81 自查由 **G10**（计划完成后归档自查，SKILL.md:125，原 C57 并集承载）承载，selftest-archive-plan.sh AP-01..16 / check-complete.sh [ARCHIVE-GATE] 为行为断言（D11/D8 实况更正：原写「合规清单 C56 行（S9 产物）」——S9 产物行早已随 v171 清单表→G1-G10 表迁移移除，C56 且已被 SKILL.md:124 划为 Rule 80 域原编号；三组件断言对象不变：selftest-archive-plan.sh 仍只断言新增锚，不触碰既有脚本断言，防锚级联（与 63.6/58.7/75.7 同范式））
 
-<!-- migrated from task-planner/references/critical-rules-part05.md -->
 
-#### Rule 119 两段式推进机器门（P0, 2026-11-27 task-boundary-advance-20261127）
+#### Rule 119 两段式推进机器门（P0）
 
 > 适用：一切声明两段式根因跟进（`rootcause-followup:*` tag 或 findings 含 `[rootcause-followup:PASS]`）的 task-planner 计划。机制=smart-merge-back.sh 成功路径写 `isolation.merge_back=merged(<sha7>)` + `followup-of:<task-id>` pending 登记 + check-complete.sh `STAGE-ADVANCE GATE` fail-closed 阻断 + zcode-sessionstart.sh 只读探针注入，零新 hook。Why：阶段1合并后根因深挖阶段易静默丢失；需事件→登记→消费→门禁四环咬合，保证“合并不等于结束”。示例实物与审查命令见 `examples/stage-advance/review.md`（Rule 113.10 权威形态）。
 

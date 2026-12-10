@@ -15,6 +15,8 @@ description: 成本控制与计费知识库——Rule 17 嵌套 opus Skill 节�
 | `references/billing.md` | 计费模式（单次 `/plan` 必烧 1 opus + 嵌套/子代理独立计费）+ 子代理成本估算表 + 避免重复计费规则 | 估算任务成本、回答「这次会花多少」时；触发：估算任务/子代理调用成本或解释计费规则时；关键词：billing 计费 成本估算 子代理 |
 | `references/cost_log.md` | opus 调用日志模板：字段契约（时间/类型/触发点/累计/备注）+ 累计统计 + 节流自检 checklist | 写/更新 plans/{task-id}/cost_log.md 时；触发：记录或复盘 opus 调用成本、填写 cost_log 模板时；关键词：cost_log 记账 日志 复盘 |
 
+> 操作面通用禁令（三联：禁止项/为何错/正确替代）→ 详见 `../task-planner/references/review-prohibitions.md`；触发：执行门控、写文件、判废、放行或生成审查结论时 Read 该文件。
+
 ## 关键契约速记
 
 - **Rule 17.1**：opus 档 Skill（systematic-debugging/code-review/brainstorming/writing-plans/comet-*）同 phase 内 ≤1 次，超出 → AskUserQuestion「继续/拆型/降级」

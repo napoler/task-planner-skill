@@ -21,6 +21,8 @@ description: 跨任务历史经验挖掘——从 plans/ 文档体系（含 arch
   不做外部网络调研缓存（→ research-kb）；不做 knowledge/ 检索（→ scripts/kb-search.sh）。
 - 不做全量沉淀库/增量索引脚本（YAGNI，design §9）。
 
+> 操作面通用禁令（三联：禁止项/为何错/正确替代）→ 详见 `../task-planner/references/review-prohibitions.md`；触发：执行门控、写文件、判废、放行或生成审查结论时 Read 该文件。
+
 ## 工作流（五步）
 
 ### 1 输入解析

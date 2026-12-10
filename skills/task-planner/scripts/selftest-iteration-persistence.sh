@@ -79,13 +79,14 @@ if [ "$n" -eq 1 ]; then ok 01 "critical-rules.md '### 57 ' 标题锚 =1"; else b
 n="$(grep -cE '^57\.[1-4] ' "$CRIT_D" || true)"
 if [ "$n" -eq 4 ]; then ok 02 "critical-rules.md '57.x ' 四子条锚 =4"; else bad 02 "critical-rules.md '57.x ' 计数=$n（应 =4）"; fi
 
-# IP-03 Rule 57 块首说明行含 task-v141（来源任务锚）
-# What：断言 `### 57 ` 标题行正文含来源任务代号 `task-v141`。
-# Why：条款需可溯源（Rule 20.6 编号账本/任务代号可追溯）；缺 task 代号 = 条款失去来源登记，回归期无法对账。
-if grep -E '^### 57 ' "$CRIT_D" | grep -q 'task-v141'; then
-  ok 03 "Rule 57 块首说明行含 task-v141"
+# IP-03 Rule 57 块首标题含语义标题（原锚 task-v141 来源任务代号已随 S88 出处锚清理移除）
+# What：断言 `### 57 ` 标题行正文含语义标题「迭代测试轮次落盘纪律」。
+# Why：标题语义是章节身份判别锚（原 task-v141 代号移除后改用条款本体标题锁 `### 57 ` 块身份，防掏空成裸编号）。
+# [2026-12-11 S88 语义锚] 原 `grep -q 'task-v141'` → 现行标题语义锚，正反语义保持（缺标题文本即 FAIL）。
+if grep -E '^### 57 ' "$CRIT_D" | grep -q '迭代测试轮次落盘纪律'; then
+  ok 03 "Rule 57 块首标题含语义锚（迭代测试轮次落盘纪律）"
 else
-  bad 03 "Rule 57 块首说明行缺 task-v141 来源锚"
+  bad 03 "Rule 57 块首标题缺语义锚（迭代测试轮次落盘纪律）"
 fi
 
 # IP-04 57.1 子条锚 =1（每轮结果必落盘）

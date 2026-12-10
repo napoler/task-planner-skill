@@ -23,6 +23,8 @@ description: 面向计划/执行期的网络调研与 github 调研路由 SOP。
 | 中文资料/多源交叉验证 | research-assistant 链 | 见 task-planner 现行 SOP |
 | 失败 ≥2 次 | 换路径重试，不原地死磕 | 记录失败原因 |
 
+> 操作面通用禁令（三联：禁止项/为何错/正确替代）→ 详见 `../task-planner/references/review-prohibitions.md`；触发：执行门控、写文件、判废、放行或生成审查结论时 Read 该文件。
+
 ## 与 task-planner 的关系
 
 - 卫星技能：无 config 依赖、不自带 hook；scripts/ 由核心兼容壳转发调用，本技能不新增 hook/config

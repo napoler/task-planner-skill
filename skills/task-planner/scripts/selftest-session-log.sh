@@ -243,9 +243,12 @@ td() { # td <name> <bash-expr-string> [diag-msg]
 td "SL-13a 卫星规则卷 含 '80.8 **决策前读取纪律' (80.8 header)" \
    "[ -f '$CRULES' ] && grep -qF '80.8 **决策前读取纪律' '$CRULES'" \
    "missing file=$CRULES OR anchor='80.8 **决策前读取纪律'"
-td "SL-13b 卫星规则卷 含 51.3 双锚升级字面 (task-userlog-recall-20261105, Rule 80.8③)" \
-   "[ -f '$CRULES' ] && grep -qF '双锚升级（task-userlog-recall-20261105，Rule 80.8③）' '$CRULES'" \
-   "missing file=$CRULES OR anchor='双锚升级（task-userlog-recall-20261105，Rule 80.8③）'"
+# [2026-12-11 S88 语义锚] 原锚 `双锚升级（task-userlog-recall-20261105，Rule 80.8③）` 依赖来源任务 ID，
+#   该 ID 已随 S88 出处锚清理从 51.3 正文移除；改锚现行语义形态「双锚升级（Rule 80.8③）」——
+#   仍锁 51.3「需求覆盖核对须同时对照专档原话（双锚）」这条行为语义 + Rule 80.8③ 接线，判据 ≥1 不降。
+td "SL-13b 卫星规则卷 含 51.3 双锚升级语义锚 (Rule 80.8③)" \
+   "[ -f '$CRULES' ] && grep -qF '双锚升级（Rule 80.8③）' '$CRULES'" \
+   "missing file=$CRULES OR anchor='双锚升级（Rule 80.8③）'"
 
 # SL-14 (item 3,4,5): task-discipline 五决策点读取纪律锚
 td "SL-14a task-discipline 含 '暂停前四问' (Rule 80.8① 上抛裁决前读档)" \

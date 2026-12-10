@@ -67,13 +67,14 @@ if [ "$n" -eq 1 ]; then ok 01 "critical-rules.md '### 55 ' 标题锚 =1"; else b
 n="$(grep -cE '^55\.[1-6] ' "$CRIT_D" || true)"
 if [ "$n" -eq 6 ]; then ok 02 "critical-rules.md '55.x ' 六子条锚 =6"; else bad 02 "critical-rules.md '55.x ' 计数=$n（应 =6）"; fi
 
-# CP-03 Rule 55 块首说明行含 task-v138（来源任务锚）
-# What：断言 `### 55 ` 标题行正文含来源任务代号 `task-v138`。
-# Why：条款需可溯源（Rule 20.6 编号账本/任务代号可追溯）；缺 task 代号 = 条款失去来源登记，回归期无法对账。
-if grep -E '^### 55 ' "$CRIT_D" | grep -q 'task-v138'; then
-  ok 03 "Rule 55 块首说明行含 task-v138"
+# CP-03 Rule 55 块首标题含语义标题（原锚 task-v138 来源任务代号已随 S88 出处锚清理移除）
+# What：断言 `### 55 ` 标题行正文含语义标题「可复用能力落盘纪律」。
+# Why：标题语义是章节身份判别锚（原 task-v138 代号移除后改用条款本体标题锁 `### 55 ` 块身份，防掏空成裸编号）。
+# [2026-12-11 S88 语义锚] 原 `grep -q 'task-v138'` → 现行标题语义锚，正反语义保持（缺标题文本即 FAIL）。
+if grep -E '^### 55 ' "$CRIT_D" | grep -q '可复用能力落盘纪律'; then
+  ok 03 "Rule 55 块首标题含语义锚（可复用能力落盘纪律）"
 else
-  bad 03 "Rule 55 块首说明行缺 task-v138 来源锚"
+  bad 03 "Rule 55 块首标题缺语义锚（可复用能力落盘纪律）"
 fi
 
 # CP-04 [task-v171 核心瘦身] SKILL.md Rule 55 联动面（瘦身后由卫星路由表 task-discipline 行承载）

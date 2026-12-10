@@ -211,12 +211,15 @@ LINT="$SCRIPT_DIR/check-window-consistency.sh" # RC-17：窗口口径 lint（G2 
 # RC-16 51.7 文本锚（task-v132 R2 锚：纠正=回锚重译 + 72h 事故判例 + 报告路径）
 # What：断言三锚各恰好命中 1 次——① '51.7 **纠正=回锚重译'（51.7 子条标题行，=1 防重复插入/误删）；
 #      ② '一个月→72小时两次改写'（72h 事故判例锚，防判例被裁剪——判例是 51.7 的行为证据）；
-#      ③ '2026-10-05-72h-instruction-mutation.md'（事故报告路径锚，防取证链断链——判例须可溯回事故报告）。
+#      ③ 'incident-reports/-72h-instruction-mutation.md'（事故报告路径锚，防取证链断链——判例须可溯回事故报告）。
 # Why：R 锚「51.7 文本锚」= 51.7 条款本体的最小文本守护（=1 口径同 RC-02 标题锚精确单点；
 #      判例/报告路径成对守护防"条款在但证据没了"的脱锚）。
+# [2026-12-11 S88 语义锚] 报告路径锚原含日期前缀 '2026-10-05-72h-instruction-mutation.md'，该日期已随 S88 出处锚清理移除，
+#   路径现为 'plans/incident-reports/-72h-instruction-mutation.md'；改锚目录+文件名 'incident-reports/-72h-instruction-mutation.md'
+#   ——取证链语义（事故报告真实路径）不变，=1 判据不降。
 _rc16_a="$(grep -c '51\.7 \*\*纠正=回锚重译' "$CRIT" || true)"
 _rc16_b="$(grep -c '一个月→72小时两次改写' "$CRIT" || true)"
-_rc16_c="$(grep -c '2026-10-05-72h-instruction-mutation\.md' "$CRIT" || true)"
+_rc16_c="$(grep -c 'incident-reports/-72h-instruction-mutation\.md' "$CRIT" || true)"
 if [ "$_rc16_a" -eq 1 ] && [ "$_rc16_b" -eq 1 ] && [ "$_rc16_c" -eq 1 ]; then
   ok 16 "critical-rules.md 51.7「纠正=回锚重译」=1 且判例锚「一个月→72小时两次改写」=1 且事故报告路径 =1"
 else

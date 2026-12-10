@@ -1,11 +1,11 @@
 # Critical Rules — progress-tracker（共享内容认领）
 
 > 域=共享内容认领。
-> 本文件为 progress-tracker 卫星技能规则全文，从核心 task-planner `skills/task-planner/references/critical-rules.md` 逐字迁移（标题统一为 `### N 标题`，正文一字未改）；源行区间以 `plans/task-v171-skill-specialization/design-architecture.md` §1 progress-tracker 表为准。
-> 本批次（task-v171 S29）落盘 1 条：Rule 30（源行区间 308-317）。
+> 本文件为 progress-tracker 卫星技能规则全文；标题与条文以本文件为准。
+> （S29）落盘 1 条：Rule 30（源行区间 308-317）。
 > 源文件核心 critical-rules.md 原文在本批次不删（删除由后续「核心瘦身」阶段统一执行）。
 
-### 30 共享内容认领追踪（P0 — task-v071，目标：跨任务复用进度，杜绝重复混乱）
+### 30 共享内容认领追踪（P0，目标：跨任务复用进度，杜绝重复混乱）
 
 「缺→补」（Rule 19）与「多→退场」（Rule 29）之外，补齐「共→认领」链路：涉及可枚举共享资源（页面/内容/功能/部署位/文章）且本次只认领一部分的任务，须在项目级共享追踪账本上登记认领，后续同类任务先查账本复用而非重建。
 
