@@ -44,7 +44,10 @@ printf '# t\n' > "$T/s1.md"
 
 # ── T-B2 单 Phase 模板 ──
 grep -q '固定 1：实施+验收合一' "$SKILL_ROOT/templates/variant/mini-lite-type.md" && ok 08 "mini-lite 单 Phase 锚" || bad 08 "模板仍 2 Phase"
-grep -q '单 Phase 化（\[task-v094 T-B2\]）\|单 Phase（实施+验收合一' "$CRIT_T" && ok 09 "38.3 契约同步" || bad 09 "38.3 未同步"
+# [2026-12-11 S88 语义锚] 原锚 `单 Phase 化（\[task-v094 T-B2\]）` 依赖来源任务代号（S88 清理后正文成 `[ T-B2]`，
+#   原回退分支 `单 Phase（实施+验收合一` 亦在 2 Phase→固定 1 Phase 改写后失配）；改锚 38.3 现行语义双短语
+#   「单 Phase 化」∧「实施+验收合一」——规则本体（mini-lite 单 Phase 契约：2 Phase 合一）语义不变，判据仍为语义在位。
+grep -q '单 Phase 化' "$CRIT_T" && grep -q '实施+验收合一' "$CRIT_T" && ok 09 "38.3 契约同步" || bad 09 "38.3 未同步"
 
 # ── T-B5 / T-B7 / T-B6 文本锚 ──
 grep -q '短任务豁免（\[task-v094 T-B5\]）' "$CRIT_DP" && ok 10 "22.8.2 T5 豁免句" || bad 10 "T5 豁免句缺失"

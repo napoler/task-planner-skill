@@ -2,21 +2,21 @@
 
 > 本文件 = task-planner 第 12 卫星 verification-gate 规则全集，管**任务验证全链路**：计划期 VC 可执行化设计（Rule 84.1/84.3）→ 执行期 V-N 逐项校验与子代理产出复核（Rule 84.4）→ 终验 VC 逐条复验（Rule 84.5）。
 >
-> **迁移注记（task-v173 验证技能独立化）**：VC 规则由主技能 `references/goal-gate.md` 迁移为本文件 Rule 84.3；子代理验证协议由主技能 `references/completion-gate.md` 迁移为 Rule 84.4。迁移后主技能 `goal-gate.md`/`completion-gate.md` 改为指针（指向本文件），避免双份正文漂移（Rule 82 禁镜像副本）。
+> **迁移注记（验证技能独立化）**：VC 规则由主技能 `references/goal-gate.md` 迁移为本文件 Rule 84.3；子代理验证协议由主技能 `references/completion-gate.md` 迁移为 Rule 84.4。迁移后主技能 `goal-gate.md`/`completion-gate.md` 改为指针（指向本文件），避免双份正文漂移（Rule 82 禁镜像副本）。
 >
 > **边界（Rule 82 分层）**：本卫星收编「验证机制规则」（VC 设计/可执行性/子代理验证/终验复验 SOP）；核心执行面规则保留原位——Rule 26（质量门控惩罚映射）、Rule 51（需求覆盖与完成声称）、Rule 66（goal 单元逐 goal 验证）全文仍在核心 `../../task-planner/references/critical-rules.md`，本文件以指针引用其验证面，不复制正文。
-## S92 切分索引（S92 单文件 ≤30,000B 硬门，2026-12-10 task-skillfix-p0-20261210）
+## S92 切分索引（S92 单文件 ≤30,000B 硬门）
 
 > 本文件按 S92 切分：本文件保留 Rule 84/108/26 原文，Rule 51 与 Rule 109/133 逐字迁至下列分卷，零删改；原路径保留避免 S64 死引用。
 
-- `references/critical-rules-verification-part01.md`（15864B）— 简介：Rule 51 需求覆盖与完成声称门控（task-v129）。触发：判定需求是否逐条覆盖、能否声称任务完成时；关键词：critical-rules-verification-part01 Rule51 需求覆盖 完成声称
+- `references/critical-rules-verification-part01.md`（15864B）— 简介：Rule 51 需求覆盖与完成声称门控。触发：判定需求是否逐条覆盖、能否声称任务完成时；关键词：critical-rules-verification-part01 Rule51 需求覆盖 完成声称
 - `references/critical-rules-verification-part02.md`（21427B）— 简介：Rule 109 独立审计门（audit-before-delivery，含 109.9 透镜）、Rule 133 起效证明门（Effectiveness Gate）。触发：方案/计划稿呈用户前审计、判定 APPROVED/REJECTED、审计无进展刹车、判定交付是否真实起效时；关键词：critical-rules-verification-part02 Rule109 Rule133 独立审计 起效证明 audit
 
 ## 规则
 
-### 84 验证技能独立化与 VC 可执行性纪律（P0 — task-v173，目标：把任务验证全链路从主技能罗盘管理解耦为独立卫星 verification-gate，VC 从描述性占位升级为可执行验证命令，确保「创建任务时即写好验证规则与脚本、所有产出及执行都有机器验证、执行稳定可复现」；判定面=计划期 VC 可执行性门（attest-plan.sh 拒锁）+ 执行期 V-N 校验 + 终验 VC 复验 SOP + selftest 静态守护，零新 config 键；衔接 Rule 20.1（attest）/26（质量门控）/51（完成声称）/66.3（goal 验证）/82（分层纪律），既有条款原文零改动）
+### 84 验证技能独立化与 VC 可执行性纪律（P0，目标：把任务验证全链路从主技能罗盘管理解耦为独立卫星 verification-gate，VC 从描述性占位升级为可执行验证命令，确保「创建任务时即写好验证规则与脚本、所有产出及执行都有机器验证、执行稳定可复现」；判定面=计划期 VC 可执行性门（attest-plan.sh 拒锁）+ 执行期 V-N 校验 + 终验 VC 复验 SOP + selftest 静态守护，零新 config 键；衔接 Rule 20.1（attest）/26（质量门控）/51（完成声称）/66.3（goal 验证）/82（分层纪律），既有条款原文零改动）
 
-**建制（为什么有这条）**：task-planner 此前把验证能力散落在主技能三处——`references/goal-gate.md`（VC 规则）、`references/completion-gate.md`（子代理验证）、`templates/verification.md`（VC 模板），三者都在核心罗盘管理域内，导致「验证」没有独立权威、VC 长期停留在描述性占位（`[What to check / test command / file to inspect]`，无强制可执行性）。用户 2026-10-14 裁决（R1-R4）：创建任务时必须把验证规则和脚本写到位，验证须独立于主技能之外并在执行步骤中引用，所有产出与执行都要有验证。本条把验证域建制为独立卫星并强制 VC 可执行化。
+**建制（为什么有这条）**：task-planner 此前把验证能力散落在主技能三处——`references/goal-gate.md`（VC 规则）、`references/completion-gate.md`（子代理验证）、`templates/verification.md`（VC 模板），三者都在核心罗盘管理域内，导致「验证」没有独立权威、VC 长期停留在描述性占位（`[What to check / test command / file to inspect]`，无强制可执行性）。用户 裁决（R1-R4）：创建任务时必须把验证规则和脚本写到位，验证须独立于主技能之外并在执行步骤中引用，所有产出与执行都要有验证。本条把验证域建制为独立卫星并强制 VC 可执行化。
 
 84.1 **VC 可执行性纪律（no-descriptive-only VC，P0）**：每条 VC（Verification Contract 条目）必须含**可运行验证命令**，三选一必具其一（Rule 66.1 同范式）——① 可运行的 bash 命令（如 `bash scripts/check-complete.sh <plan-dir>`、`grep -c 'Rule 84' file.md`）；② 文件路径+关键行（如 `../SKILL.md:5` 含 "Verification Gate"）；③ diff/输出形态判据。**禁止**「检查没问题」「验证通过」类无据表述。计划期 attest-plan.sh 的 VC 可执行性门（84.6 机制）对 standard/full 档硬校验：VC 条目缺可执行命令字段 = 拒锁回炉（fail-closed，与 66.5/59.1 同档）。mini/L0 档豁免（VC 条数降为 ≥2/≥1，但每条仍须有可执行命令）。
 
@@ -43,29 +43,29 @@
 - ② 逐条 VC 执行 84.1 的可运行命令，对照判据出 PASS/FAIL
 - ③ 可用统一入口 `run-verification.sh <plan-dir>`（本卫星 scripts/）解析 VC 命令自动执行并汇总
 - ④ 质量门控统计（Rule 26 面）+ 委派统计（Rule 25.4 面）按模板段核查
-- ⑤ 出 outcome：全 VC PASS → COMPLETE；VC PASS 但有已知遗留 → PARTIAL（列出+建议）；≥1 VC 失败且 3 次重试无效 → BLOCKED 升级用户；goal 语境 BLOCKED 的消费=按 28.9②④ 登记待授权清单/判据上限并固定点应答，不升级提问（task-discipline Rule 28.9）。**语义保证型判据拆分（2026-11-24 task-goal-unattended-protocol-20261124）**：VC/Goal 含「确保/保证/根治/不再/杜绝/所有」等机器不可证明的语义保证时，计划期（attest 锁定前）必须拆为「机器可验拆分项（逐项命令）+ 残余风险清单」并登记 Decisions；执行期不新增判据行，以计划期登记者为准——拆分项全 PASS 且残余风险清单已登记 ⇒ PARTIAL（不得判 COMPLETE）；拆分项未全 PASS 或计划期未拆分 ⇒ BLOCKED
+- ⑤ 出 outcome：全 VC PASS → COMPLETE；VC PASS 但有已知遗留 → PARTIAL（列出+建议）；≥1 VC 失败且 3 次重试无效 → BLOCKED 升级用户；goal 语境 BLOCKED 的消费=按 28.9②④ 登记待授权清单/判据上限并固定点应答，不升级提问（task-discipline Rule 28.9）。**语义保证型判据拆分**：VC/Goal 含「确保/保证/根治/不再/杜绝/所有」等机器不可证明的语义保证时，计划期（attest 锁定前）必须拆为「机器可验拆分项（逐项命令）+ 残余风险清单」并登记 Decisions；执行期不新增判据行，以计划期登记者为准——拆分项全 PASS 且残余风险清单已登记 ⇒ PARTIAL（不得判 COMPLETE）；拆分项未全 PASS 或计划期未拆分 ⇒ BLOCKED
 - ⑥ 终验前跑 `check-complete.sh`（21 门总门）exit 0 才可交付
 - **验证独立性（Rule 33.3，指针）**：终验核查动作（回归/抽查/对齐审查）由全新独立子代理执行，主进程仅编排与簿记——禁止以主进程既有上下文自测替代验收（Rule 33 全文在 task-discipline 卫星）
 
-「**前置步骤（84.14，task-finalrecall-20261105）**：Step ⑤ outcome 判定前必须先过 84.14 收尾回读梳理迭代（全文档体系回读+五维互洽+偏移迭代，收敛出口=连续一轮零新发现），梳理记录落 task_plan「收尾回读梳理记录」区块+progress `[recall-final]` 行。」
+「**前置步骤（84.14）**：Step ⑤ outcome 判定前必须先过 84.14 收尾回读梳理迭代（全文档体系回读+五维互洽+偏移迭代，收敛出口=连续一轮零新发现），梳理记录落 task_plan「收尾回读梳理记录」区块+progress `[recall-final]` 行。」
 
 84.6 **机制（零新 config 键）**：`run-verification.sh`（本卫星 scripts/，统一验证执行入口：解析 verification.md 的 VC 命令字段→逐条 bash 执行→输出 PASS/FAIL 汇总+未通过项清单）；`attest-plan.sh` 新增 **VC 可执行性门**（计划锁定前校验 standard/full 档 VC 条目每条含可执行命令字段，缺失拒锁，与 66.5/59.1 硬门同档，`--skip-vc-check` 逃生口对齐 `--skip-goal-check` 惯例，登记 Decisions）；`selftest-verification-gate.sh`（task-planner/scripts/，机械层留守主技能）静态守护（84.1-84.6 子条文本锚 + 模板"验证命令"字段锚 + 主技能路由表/三处引用锚 + run-verification.sh/attest VC 门存在性 + 零新键负断言）；合规清单（主技能 SKILL.md 消费侧）。零新 config.json 键（properties 键数不变，env-only 开关 `TASK_PLANNER_VC_ENFORCE` 控 VC 可执行性门档位，对齐 64.6/80.6 env 开关先例）。
 
-84.7 **内容审查门（task-v184，2026-10-17，R3 载体；P0）**：既有机器检查（84.6 机制面）止于格式/计数/存在性/词法/路径层，「语义级产出质量」零检查——文件真实但内容与声明无关、数字张冠李戴均无任何门拦截。84.7 在验证链路加一道独立内容审查门，管机器判不了的语义面：【2026-11-26】内容类四维（命名一致/节奏指标/语言句法/参考对应）应作为语义审查固定维度清单核验；仅计数型判据（文件数/字数/哈希）不得单独充当规范覆盖
+84.7 **内容审查门（，R3 载体；P0）**：既有机器检查（84.6 机制面）止于格式/计数/存在性/词法/路径层，「语义级产出质量」零检查——文件真实但内容与声明无关、数字张冠李戴均无任何门拦截。84.7 在验证链路加一道独立内容审查门，管机器判不了的语义面：【】内容类四维（命名一致/节奏指标/语言句法/参考对应）应作为语义审查固定维度清单核验；仅计数型判据（文件数/字数/哈希）不得单独充当规范覆盖
 - 84.7.1 **触发面**：VC 证据或交付物含非脚本产出（文档/报告/数据/配置/内容类）的计划 = 内容型交付；终验翻 COMPLETE 前必须完成一次独立内容审查（非内容型纯脚本交付不触发）
 - 84.7.2 **独立性**：审查由独立子代理执行（Verifier/critic 档，全新上下文），主进程既有上下文自检不算（对齐 Rule 33.3 验证独立性的延伸——内容审查同受「主进程禁自测替代验收」约束）
 - 84.7.3 **审查输入与维度**：输入 = 交付物全文 + VC 表 + 用户需求原文 R 行；维度 = ① 内容与声明一致性（防张冠李戴：交付物内容须与 VC 声明/plan 声称相符）② 数字/事实抽查（计数、路径、结论可复现，抽查命令留痕）③ 需求覆盖完整性（R 逐条对账，无遗漏无擅自扩面）④ 错误残留扫描（幻觉文件/幻觉事件/幻觉结论——声称存在的路径与结果逐一 Read 核证）
 - 84.7.4 **结论落盘**：审查结论 = APPROVED / CHANGES_REQUESTED（+逐条意见）必须写入 findings.md 并带 file:line 证据；未落盘 = 禁止翻 COMPLETE；CHANGES_REQUESTED 未清 = 按 Rule 84.4 处置（不标记 complete，派子代理修复后重审）
-- 84.7.5 **与机器层分工（互补不互代）**：CLAIM_MATCH（`check-evidence-anchor.sh` 内容层，task-v184 S6）管可判面（声明串 ↔ 证据文件内容核对）；本门管语义面（相关性/正确性/完整性）。机器层 PASS 不豁免本门，本门通过亦不替代机器层——两面须同时通过才可翻 COMPLETE
-52	- **Why**：审计 report §7.3（severity high：全部机器检查止于格式/计数/存在性/词法/路径层，语义级产出质量零门拦截）+ 用户 2026-10-17 裁决原话「对内容的错误及时审查出来，确保可以及时纠偏。所有出现的错误都可以审查出来。提高内容错误的审查能力才是最核心的」——内容错误审查能力为本任务 R3 核心诉求，84.7 是其规则层载体。
-53	- **衔接（Rule 103，task-dualqc-20261104）**：双轮质检与同步完整性审查细则（103.2 执行体自审/103.3 全新子代理独立复检升档/103.5 复检任务书简洁五要素/103.6 同步核对清单）→ task-dispatch 卫星 Rule 103；本条 84.7.2 为其先例面，复检档位与五要素以 103 为准。
+- 84.7.5 **与机器层分工（互补不互代）**：CLAIM_MATCH（`check-evidence-anchor.sh` 内容层， S6）管可判面（声明串 ↔ 证据文件内容核对）；本门管语义面（相关性/正确性/完整性）。机器层 PASS 不豁免本门，本门通过亦不替代机器层——两面须同时通过才可翻 COMPLETE
+52	- **Why**：审计 report §7.3（severity high：全部机器检查止于格式/计数/存在性/词法/路径层，语义级产出质量零门拦截）+ 用户 裁决原话「对内容的错误及时审查出来，确保可以及时纠偏。所有出现的错误都可以审查出来。提高内容错误的审查能力才是最核心的」——内容错误审查能力为本任务 R3 核心诉求，84.7 是其规则层载体。
+53	- **衔接（Rule 103）**：双轮质检与同步完整性审查细则（103.2 执行体自审/103.3 全新子代理独立复检升档/103.5 复检任务书简洁五要素/103.6 同步核对清单）→ task-dispatch 卫星 Rule 103；本条 84.7.2 为其先例面，复检档位与五要素以 103 为准。
 - **分工边界（↔Rule 106）**：84.x 管验证链全周期（计划期 VC 可执行化 / 执行期 V-N 逐项校验 84.3 / 产出复核 84.4 / 终验复验 84.5-84.14）；Rule 106 管受管文档修改后的跨字段回读复检（过程期行为纪律，task-discipline 卫星）——交集=84.4 产出复核，禁互吞。
 
-84.14 **收尾回读梳理与迭代（final recall & iterate，task-finalrecall-20261105，用户原话「在完成任务之后……增加一个步骤，就是回读这些文档……发现本轮执行是否有偏移……回去进行迭代……引入这个迭代体系，不要怕浪费资源」）**：全部 Phase complete 之后、outcome 判定之前（每次交付必过，含 PARTIAL），主进程必须执行**全文档收尾回读梳理**——① **全量回读六文档体系**：用户需求专档 user-session-log.md（#1→最新全量，非尾部）＋task_plan.md（Goal/R 条目/VC 表/Phase 终态）＋findings.md（全部结论与证据）＋knowledge-brief.md（全部沉淀——终验期知识消费点）＋progress.md（动作线与测试结果）＋verification.md（V-N 验收记录）；② **五维互洽检查**（每维问「有无偏移/遗漏/未利用」）：用户需求↔计划目标↔执行动作↔验证结果↔知识沉淀；③ **偏移发现即迭代**：发现偏移/遗漏/未利用知识→登记发现（task_plan「收尾回读梳理记录」区块+progress `[recall-final]` 行）→修复（文档对齐/目标侧复核/补执行/知识消费）→**再梳理**；④ **收敛出口**：连续一轮零新发现才可进入 outcome 判定——迭代轮次不设上限（用户裁决「不要怕浪费资源，没有解决问题才是对资源最大的浪费」），每轮留痕防死循环。**分工声明（五面互斥，防重复建设）**：84.7=交付物语义审查（子代理视角）；103.6=翻转期文件同步漏改；本条=交付前文档体系×用户需求全量互洽（主进程编排）；80.8=决策点尾部读档；check-complete GATE=机器格式面。**机制（文本优先 L0-T，对齐 84.7/80.8 范式）**：判定面=LLM 行为+本子条文本锚+templates/task_plan.md「收尾回读梳理记录」区块锚；机器面=selftest 静态锚断言；零新 check-complete GATE 零新 config 键。
+84.14 **收尾回读梳理与迭代（final recall & iterate，用户原话「在完成任务之后……增加一个步骤，就是回读这些文档……发现本轮执行是否有偏移……回去进行迭代……引入这个迭代体系，不要怕浪费资源」）**：全部 Phase complete 之后、outcome 判定之前（每次交付必过，含 PARTIAL），主进程必须执行**全文档收尾回读梳理**——① **全量回读六文档体系**：用户需求专档 user-session-log.md（#1→最新全量，非尾部）＋task_plan.md（Goal/R 条目/VC 表/Phase 终态）＋findings.md（全部结论与证据）＋knowledge-brief.md（全部沉淀——终验期知识消费点）＋progress.md（动作线与测试结果）＋verification.md（V-N 验收记录）；② **五维互洽检查**（每维问「有无偏移/遗漏/未利用」）：用户需求↔计划目标↔执行动作↔验证结果↔知识沉淀；③ **偏移发现即迭代**：发现偏移/遗漏/未利用知识→登记发现（task_plan「收尾回读梳理记录」区块+progress `[recall-final]` 行）→修复（文档对齐/目标侧复核/补执行/知识消费）→**再梳理**；④ **收敛出口**：连续一轮零新发现才可进入 outcome 判定——迭代轮次不设上限（用户裁决「不要怕浪费资源，没有解决问题才是对资源最大的浪费」），每轮留痕防死循环。**分工声明（五面互斥，防重复建设）**：84.7=交付物语义审查（子代理视角）；103.6=翻转期文件同步漏改；本条=交付前文档体系×用户需求全量互洽（主进程编排）；80.8=决策点尾部读档；check-complete GATE=机器格式面。**机制（文本优先 L0-T，对齐 84.7/80.8 范式）**：判定面=LLM 行为+本子条文本锚+templates/task_plan.md「收尾回读梳理记录」区块锚；机器面=selftest 静态锚断言；零新 check-complete GATE 零新 config 键。
 
-84.15 **规范基线终验门（Spec-Baseline final gate，Rule 51.15 终验面承载，P0，2026-11-19 task-spec-baseline-freeze-20261119）**：存在 Spec-Baseline 的任务，在 84.5 终验复验与 84.7 内容审查之前必须先过本门——从已 attest 锁定的 `task_plan.md`「🔒 规范基线」区块抽取全部基线项，对交付物本体（106.4）逐条执行「双向判定式」验真（区间型必须同时核上下界，如 `4s≤单镜≤12s`），产出「基线-产物逐条核验表」落 verification.md；任一基线项 FAIL、被软豁免放行、核验表缺失或 sha256 漂移（基线来源片段被改）= 不得判 COMPLETE，只可 PARTIAL/BLOCKED 并按 Rule 31 归因。**禁止**以「流程门全绿/前序单元合规/条款文本在位」代替基线-产物逐条验真（流程合规 ≠ 规范合规）。判例锚：sess_ba603cf5 的 EP33-44 在 QC 全流程绿灯下仍产出 59 个越界镜——终验缺此门。【2026-11-26 机器面】终验门机器化=check-complete SPEC-GATE（shell-out check-spec-baseline.sh --final，fail-closed 无 warn 档，l0-lite 豁免）；核验表由 python3 <skill>/scripts/planctl.py render 从 spec_baseline 自动生成，观测/证据锚/结论由终验执行者经 python3 <skill>/scripts/planctl.py set 填写后 render 刷新
+84.15 **规范基线终验门（Spec-Baseline final gate，Rule 51.15 终验面承载，P0）**：存在 Spec-Baseline 的任务，在 84.5 终验复验与 84.7 内容审查之前必须先过本门——从已 attest 锁定的 `task_plan.md`「🔒 规范基线」区块抽取全部基线项，对交付物本体（106.4）逐条执行「双向判定式」验真（区间型必须同时核上下界，如 `4s≤单镜≤12s`），产出「基线-产物逐条核验表」落 verification.md；任一基线项 FAIL、被软豁免放行、核验表缺失或 sha256 漂移（基线来源片段被改）= 不得判 COMPLETE，只可 PARTIAL/BLOCKED 并按 Rule 31 归因。**禁止**以「流程门全绿/前序单元合规/条款文本在位」代替基线-产物逐条验真（流程合规 ≠ 规范合规）。判例锚： 的 EP33-44 在 QC 全流程绿灯下仍产出 59 个越界镜——终验缺此门。【 机器面】终验门机器化=check-complete SPEC-GATE（shell-out check-spec-baseline.sh --final，fail-closed 无 warn 档，l0-lite 豁免）；核验表由 python3 <skill>/scripts/planctl.py render 从 spec_baseline 自动生成，观测/证据锚/结论由终验执行者经 python3 <skill>/scripts/planctl.py set 填写后 render 刷新
 
-### 108 交叉验证纪律（隔离上下文多角度识别执行错误与虚构；2026-11-15 task-crossvalidate-20261115）
+### 108 交叉验证纪律（隔离上下文多角度识别执行错误与虚构）
 
 108.1 **定义与触发面**：交叉验证=对同一验证对象由 ≥2 个上下文隔离、视角互异的验证路径独立产出结论并交叉比对的方法论。触发面任一命中即强制：① 交付终验含 L2+ 档位完成声称（51.14 口径）② 多文件变更集（≥2 受管文件）终验 ③ 子代理验证类产出（Verifier/复检体/critic 结论）被采信前 ④ 用户明确要求。mini/L0 档豁免。与既有面分工：84.4/84.7/Rule 103 为构成路径，本条提供交叉比对与分歧处置总框架（互补不复写）。
 
@@ -80,12 +80,10 @@
 
 ---
 <!-- ===================================================================
-  迁移批次：task-satellite-migration-20261207（2026-12-07）
   来源：task-planner/references/critical-rules-part01..08.md 核心规则条文
-  说明：以下 Rule 条文逐字搬迁，未改写；每块前注释标注来源分卷。
+> 本文件为 卫星技能规则全文；标题与条文以本文件为准。
   =================================================================== -->
 
-<!-- migrated from task-planner/references/critical-rules-part01.md -->
 
 ### Rule 26 质量优先于速度门控（P0）— 验证步骤不可压缩,降质行为必触发可判定惩罚
 
@@ -116,5 +114,3 @@ Rule 18 管批量质量、19.2 管回填存在性、25 管委派率,但单/非�
 26.5 **与相关 Rule 关系**:18 管批量门控本体、19.2 管回填存在性、22.5 管 Handoff Read、25 管委派率——各自管检测,26 统一管「违规 → 惩罚」映射,并补齐非批量场景的验证压缩门控;检测点不重复,惩罚不双计(同一行为由其属主条款处置一次)。
 
 26.6 **失败联动**:违规即以 `[quality-violation]` 标签写 progress.md Error Log + task_plan.md Errors 表(复用 Rule 6/19.4 通道);终验 outcome 判定前,质量门控统计段存在未处置违规 → 禁止 COMPLETE;C15 未勾 → 禁止进入终验交付。
-
-<!-- migrated from task-planner/references/critical-rules-part02.md -->

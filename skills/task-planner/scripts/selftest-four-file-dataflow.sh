@@ -90,7 +90,10 @@ cnt() { # [2026-10-08 CR-P2 修正] 缺失文件回显 0（防空串进整数比
 # ── critical-rules.md Rule 62 条款本体 ──
 eq   "FF-01 critical-rules ### Rule 62 标题=1"            "$(cnt '^### Rule 62 ' "$CR")" 1
 eq   "FF-02 critical-rules 62.1-62.6 六子条=6"            "$(cnt '^62\.[1-6] \*\*' "$CR")" 6
-ge   "FF-03 判例注释 task-v145 来源锚"                     "$(cnt 'Rule 62 (task-v145 2026-10-08)' "$CR")" 1
+# [2026-12-11 S88 语义锚] 原锚 'Rule 62 (task-v145 2026-10-08)' 依赖来源任务 ID（已随 S88 出处锚清理移除）；
+#   改锚 Rule 62 标题正文「四文件罗盘数据流转与调研知识沉淀纪律」——比 FF-01 裸 '^### Rule 62 ' 更强，
+#   证明标题语义本体在位（非被掏空成裸编号），判据仍 ≥1。
+ge   "FF-03 Rule 62 标题语义锚(四文件罗盘数据流转与调研知识沉淀纪律)" "$(cnt '^### Rule 62 四文件罗盘数据流转与调研知识沉淀纪律' "$CR")" 1
 pair "FF-04 62.2 语义内核(不可收窄+叠加义务)"               "$(cnt '不可收窄' "$CR")" "$(cnt '叠加义务' "$CR")"
 pair "FF-05 62.3 双落盘语义(双落盘+kb:§N)"                 "$(cnt '双落盘' "$CR")" "$(cnt 'kb:§N' "$CR")"
 pair "FF-06 62.5 门控语义(--require-kb+kb_distill)"        "$(cnt '--require-kb' "$CR")" "$(cnt 'kb_distill' "$CR")"

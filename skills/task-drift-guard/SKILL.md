@@ -8,6 +8,8 @@ model: haiku
 
 只读漂移检测。不修改任何文件，发现偏差后 STOP 并报告，等用户决策。
 
+> 操作面通用禁令（三联：禁止项/为何错/正确替代）→ 详见 `../task-planner/references/review-prohibitions.md`；触发：执行门控、写文件、判废、放行或生成审查结论时 Read 该文件。
+
 ## 卫星路由：task-drift-guard
 
 域=漂移检测与偏移留痕。规则全文见 `references/critical-rules-drift.md`（Rule 11,15,61,64 含 64.8 迭代对齐回顾）；触发：涉及漂移检测/偏移检查/漂移纠正/偏移留痕/节奏化提醒/迭代对齐回顾时 Read 该文件；关键词：critical-rules-drift Rule11 Rule15 Rule61 Rule64 漂移检测 偏移留痕 迭代对齐回顾。

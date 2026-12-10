@@ -26,6 +26,14 @@
 - 「本项目的 Skill」≠「已安装到某个 AI 工具里的那份 Skill」。二者同源，但**编辑目标永远是仓库内的 `skills/`**。
 - **本文件（仓库根 `AGENTS.md`）自身不进部署链路**：`install.sh` / `smart-merge-back.sh --deploy` 只部署 `skills/<name>/` 下的 `SKILL.md`、`scripts/`、`references/`、`templates/`、`config.json`，从不拷贝/软链本文件。它只在「以本仓库为工作目录」时被加载；端点上的技能执行以**部署位的 SKILL.md + references/ + scripts/** 为准，与本文件无同步关系——不存在「本文件没同步到端点导致执行不一致」的问题。真正会导致端点跑旧版的是「改了 `skills/` 源码却没 redeploy」，靠 §4 闭环 + verify.sh/对账门防。
 
+## 2.4 🔴 项目级铁律：技能 frontmatter 禁设 allowed-tools（用户裁决）
+
+本仓 `skills/**/SKILL.md` 的 frontmatter **禁止出现 `allowed-tools:` 字段**，一律使用宿主默认工具集。用户原话：「允许的工具如果被被被加入的话，比如我发现比如Skill很多工具就无法导致无法调用，这是严重的问题，所以我要求的都是移除这个使用默认工具的允许的。」
+
+- **冲突裁决**：已安装的 `skill-fix` config 把 S56 标为 P0「补 allowed-tools + Task 工具」，本条为用户显式指令，优先级高于工具配置。后续审计遇到 S56 候选一律判为「禁止添加；已存在则移除」，禁反向补回。
+- **判定动作**：`grep -rl '^allowed-tools:' skills/*/SKILL.md` 必须零输出；新增或修改技能时同样适用。
+- **加载举证**：本节位于仓库根 `AGENTS.md`，以本仓库为工作目录时自动加载（用户级宪法 §十指令文件面），执行者无需额外提示即可读到；不依赖任何惰性 `references/` 指针。
+
 ## 2.5 🔴 项目级强制：所有计划必须先展示产出示例实物（2026-11-25 用户裁决）
 
 本仓库项目级强制（standard / mini / L0-lite 均不豁免）：计划创建/审核第一动作=向用户展示可审查的产出示例实物，再写条款/方案；无实物 = 计划不合格，禁止进入执行。

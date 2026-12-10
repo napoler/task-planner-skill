@@ -1,8 +1,8 @@
 # Critical Rules — plan-cost-guard（成本控制）
 
 > 域=成本控制。
-> 本文件为 plan-cost-guard 卫星技能规则全文，从核心 task-planner `skills/task-planner/references/critical-rules.md` 逐字迁移（标题统一为 `### N 标题`，正文一字未改）；源行区间以 `plans/task-v171-skill-specialization/design-architecture.md` §1 七卫星收编表（plan-cost-guard：Rule 17@80-91）为准。
-> 本批次（task-v171 S27）落盘 1 条：Rule 17。
+> 本文件为 plan-cost-guard 卫星技能规则全文；标题与条文以本文件为准。
+> （S27）落盘 1 条：Rule 17。
 > 源文件核心 critical-rules.md 原文本批次不删（删除见后续 Phase 删除基线执行）。
 
 ### 17 成本控制（P0）— 降低 Opus 使用频率

@@ -222,20 +222,22 @@
 
 ## references-table
 
-| `reference.md` | Manus 原则 + 3-Strike + 5Q + Chain Handoff Contract 合约 |
-| `references/methodology.md` | 思维方法论 T1-T5 + 内容质量 Q3/Q4 + FMEA/Poka-Yoke |
-| `references/completion-gate.md` | 子代理验证 + 串行同步 |
-| `references/goal-gate.md` | Goal Gate + VC 规则 + 退出标准 |
-| `references/todo-sync.md` | 原生 Todo 同步契约（S1-S5/映射/hook 响应） |
-| `references/worktree-isolation.md` | 工作树隔离契约（实现类默认首选+合并回合约） |
-| `templates/knowledge-brief.md` | 知识底座模板（init 第 6 文件；五段） |
-| `templates/user-session-log.md` | 用户会话逐字记录专档模板（第 7 文件；append-only，Rule 80） |
-| `templates/shared-tracker.md` | 共享内容认领追踪区块模板（Rule 30） |
-| `templates/deprecated.md` | 废弃内容隔离区（Rule 73.5 只入不出；非白名单，不计入 grep 锚计数） |
-| `templates/session-handoff.md` | 会话交接文档（Rule 67.4 CONFUSED 触发；写回 Decisions Made + progress [handoff]） |
-| `examples.md` | 实际示例 |
-| `../task-dispatch/references/agent-coverage.md` | 执行体覆盖矩阵（Rule 52.1） |
-| `../task-discipline/references/batch-quality-gate.md` | 批量处理质量门控详解（Rule 18） |
+| 文档 | 用途 | 触发 |
+|------|------|------|
+| `reference.md` | Manus 原则 + 3-Strike + 5Q + Chain Handoff Contract 合约 | 触发：需要 Manus 原则/3-Strike/5Q/Chain Handoff 时 |
+| `references/methodology.md` | 思维方法论 T1-T5 + 内容质量 Q3/Q4 + FMEA/Poka-Yoke | 触发：做方法论选择或 FMEA 预演时 |
+| `references/completion-gate.md` | 子代理验证 + 串行同步 | 触发：子代理返回需复核产出时 |
+| `references/goal-gate.md` | Goal Gate + VC 规则 + 退出标准 | 触发：判定 VC 或 COMPLETE/PARTIAL/BLOCKED 时 |
+| `references/todo-sync.md` | 原生 Todo 同步契约（S1-S5/映射/hook 响应） | 触发：同步原生 todo 或 hook 响应时 |
+| `references/worktree-isolation.md` | 工作树隔离契约（实现类默认首选+合并回合约） | 触发：创建/合并/清理 worktree 时 |
+| `templates/knowledge-brief.md` | 知识底座模板（init 第 6 文件；五段） | 触发：init 填写知识底座第 6 文件时 |
+| `templates/user-session-log.md` | 用户会话逐字记录专档模板（第 7 文件；append-only，Rule 80） | 触发：逐字记录用户原话或回读专档时 |
+| `templates/shared-tracker.md` | 共享内容认领追踪区块模板（Rule 30） | 触发：登记跨任务共享内容认领时 |
+| `templates/deprecated.md` | 废弃内容隔离区（Rule 73.5 只入不出；非白名单，不计入 grep 锚计数） | 触发：判定废弃内容隔离或归档时 |
+| `templates/session-handoff.md` | 会话交接文档（Rule 67.4 CONFUSED 触发；写回 Decisions Made + progress [handoff]） | 触发：CONFUSED 触发的会话交接时 |
+| `examples.md` | 实际示例 | 触发：需要可模仿的真实产出示例时 |
+| `../task-dispatch/references/agent-coverage.md` | 执行体覆盖矩阵（Rule 52.1） | 触发：核对执行体覆盖矩阵时 |
+| `../task-discipline/references/batch-quality-gate.md` | 批量处理质量门控详解（Rule 18） | 触发：批量任务上质量门控时 |
 
 ### SKILL 入口 References 表（全量，自 SKILL.md 迁入 2026-11-29；含 templates/ 与卫星索引见各节）
 

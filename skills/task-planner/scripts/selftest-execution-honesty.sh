@@ -136,22 +136,24 @@ if [ "$n" -eq 1 ]; then ok 12 "video-generation-executor.md「Rule 54」指针�
 # EH-13 负断言（语境锚定）：critical-rules.md 54 块尾上下文（末条 54.6 行起至文件尾）「55.x」=0
 # Why: RC-15 前移防线（'^55.'=0 防 55 号误占）的呼应面——扫「54 块之后」而非全文：裸全文匹配 "55.[0-9]" 会被子串误触
 # （v127/RR-09 第 5 变体判例：负断言须语境锚定）；块尾后出现 55.x = Rule 55 未被本任务合法创建却被顺手写入（54 块编辑时越界扩号探测）。
-# [2026-10-05 task-v138 合并级联] 55 号已被 task-v138 Rule 55 合法创建（55.1-55.6，判定面 55.6 机器面=selftest-capability-persistence.sh）——
-# 本条 RC-15 呼应面语义相应演进：54 块尾后「未经 task-v138 合法创建的 55.x」=违规。实现=54 块尾上下文中「^### 55 标题行含 task-v138」
+# [2026-10-05 task-v138 合并级联] 55 号已被 Rule 55 合法创建（55.1-55.6，判定面 55.6 机器面=selftest-capability-persistence.sh）——
+# 本条 RC-15 呼应面语义相应演进：54 块尾后「未经合法创建的 55.x」=违规。实现=54 块尾上下文中「^### 55 标题行含语义标题」
 # 至多 1 处，且「55.x 子条行」若出现必须与该标题行同块（=合法 Rule 55 块，非顺手写入）；无标题行时 55.x 仍 =0 即 PASS（原语义不变，向下兼容 55 未落地态）。
 last54line="$(grep -nE '^54\.[0-6] ' "$CRIT_D" | tail -1 | cut -d: -f1 || true)"
 if [ -z "$last54line" ]; then
   bad 13 "critical-rules.md 未找到 54.x 末条行（块缺失，负断言无法语境锚定）"
 else
   tailctx="$(tail -n +"$last54line" "$CRIT_D")"
-  rule55_hdr="$(printf '%s\n' "$tailctx" | grep -cE '^### 55 .*task-v138' || true)"
+  # [2026-12-11 S88 语义锚] 原 `^### 55 .*task-v138` 依赖来源任务代号（已随 S88 出处锚清理移除）；
+  #   改锚正文标题「^### 55 可复用能力落盘纪律」——合法 Rule 55 块身份语义不变，55.x ≤6 越界断言保留不动。
+  rule55_hdr="$(printf '%s\n' "$tailctx" | grep -cE '^### 55 可复用能力落盘纪律' || true)"
   rule55_sub="$(printf '%s\n' "$tailctx" | grep -cE '^55\.[0-9] ' || true)"
   if [ "$rule55_hdr" -eq 0 ] && [ "$rule55_sub" -eq 0 ]; then
     ok 13 "critical-rules.md 54 块尾上下文（L${last54line}起）「55.x」=0（RC-15 前移防线呼应，55 号未被顺手创建）"
   elif [ "$rule55_hdr" -eq 1 ] && [ "$rule55_sub" -le 6 ]; then
-    ok 13 "critical-rules.md 54 块尾 55.x 属 task-v138 合法 Rule 55 块（^### 55 task-v138 标题=1，子条 $rule55_sub ≤6）（task-v138 合并级联口径）"
+    ok 13 "critical-rules.md 54 块尾 55.x 属合法 Rule 55 块（^### 55 可复用能力落盘纪律 标题=1，子条 $rule55_sub ≤6）"
   else
-    bad 13 "critical-rules.md 54 块尾「^### 55 task-v138」=$rule55_hdr（应 0 或 1）/「55.x」=$rule55_sub（合法 Rule 55 块应 ≤6；越界扩号或顺手写入）"
+    bad 13 "critical-rules.md 54 块尾「^### 55 可复用能力落盘纪律」=$rule55_hdr（应 0 或 1）/「55.x」=$rule55_sub（合法 Rule 55 块应 ≤6；越界扩号或顺手写入）"
   fi
 fi
 
