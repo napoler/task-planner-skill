@@ -18,6 +18,16 @@ trap 'rm -rf "$TMPD"' EXIT
 PASS_N=0
 FAIL_N=0
 
+# [2026-12-11 task-gate-restore-20261211] 接线静态断言（对齐 selftest-effectiveness T16/T17 形态）：
+#   迁移曾摘除 check-complete 的 decision-recall shell-out 而本 selftest 只测门本体未测接线，无人拦。
+#   恢复后必须在核心 check-complete 命中关键 FAIL 分支；再次被摘即本断言红。
+WIRE_CHECK_COMPLETE="$CORE_SCRIPTS/check-complete.sh"
+if [ -f "$WIRE_CHECK_COMPLETE" ] && grep -qF 'decision-recall-gate] FAIL: 历史裁决召回/否定锚门未通过' "$WIRE_CHECK_COMPLETE"; then
+  PASS_N=$((PASS_N + 1)); printf 'ok   DECISION-RECALL 接线: check-complete.sh 含关键 FAIL 分支\n'
+else
+  FAIL_N=$((FAIL_N + 1)); printf 'FAIL DECISION-RECALL 接线: check-complete.sh 缺 decision-recall shell-out FAIL 分支\n'
+fi
+
 check_rc() {
   local desc="$1" want="$2" got="$3"
   if [ "$want" = "$got" ]; then

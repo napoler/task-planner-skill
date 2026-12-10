@@ -5,4 +5,7 @@ check-complete.sh	outcome=COMPLETE	enforce	声明完成	任一硬门 rc=1
 check-gate-degraded.sh	outcome=COMPLETE	enforce	声明完成	存在未留痕的降级
 check-verdict.sh	outcome=COMPLETE	enforce	声明完成	BLOCKED 未确认仍声明完成
 waiver-log.sh	全程	always	记录豁免/降级/放行	未授权豁免未在收尾列出
+# [2026-12-11 task-gate-restore-20261211] 恢复 V1.0 迁卫星遗漏的两门门位行（零新增：V1.0 既有）
+check-effectiveness.sh--E1E2	outcome=COMPLETE;attest;phase-start(first)	enforce	声明完成;上锁;开工	生效声明命中但缺可解析 replay 锚或 vcs 回放命令全为 133.3 不充分形态或豁免双锚不全
+check-decision-recall.sh	outcome=COMPLETE	enforce	方案/选项呈报与修复执行（纠正事件后）	缺召回卡/跨任务 uslog 漏扫/否定锚缺失/否锚复发/无改动面度量/forbidden 未检
 
