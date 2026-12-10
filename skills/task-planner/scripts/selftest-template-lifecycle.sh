@@ -46,7 +46,13 @@ CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rule
 #   TL-14 改指核心 SKILL.md 卫星路由表 plan-template-kit 行（原 C22 合规行后继面）；
 #   TL-15 改指 plan-template-kit SKILL.md「沉淀指针（Rule 34）」段（原核心「模板选取门控与沉淀」段后继面）；
 #   TL-23 改指 task-discipline SKILL.md 规则索引「| 48 | 交付总结可定位性…」行（原核心 SKILL 可定位性括注后继面）。
-CRIT_T="$SKILL_ROOT/../plan-template-kit/references/critical-rules-template.md"
+# [2026-12-10 task-skillfix-p0-20261210 S92 切分回归修复] What: TL-01..07 原只扫单文件，S92 切分后 stub 仅剩索引，
+#   规则全文逐字迁至 critical-rules-template-part01.md；Why: 扫描面缩水造成 7 条静态守护假红，规则本身未丢。
+#   修法（只改夹具准备，断言关键词/阈值零改动）: 拼接 stub + part01..03 为临时只读视图，恢复切分前单文件全文扫描面。
+#   禁止把关键词降为 0 或删 FAIL 用例——TL-01..07 的守护语义仍是 Rule 34 全 7 条在位。
+CRIT_T="$(mktemp /tmp/tl-crit-template.XXXXXX)"
+cat "$SKILL_ROOT/../plan-template-kit/references/critical-rules-template"*.md > "$CRIT_T"
+trap 'rm -f "$CRIT_T"' EXIT
 CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
 TPL_SKILL="$SKILL_ROOT/../plan-template-kit/SKILL.md"
 DISC_SKILL="$SKILL_ROOT/../task-discipline/SKILL.md"

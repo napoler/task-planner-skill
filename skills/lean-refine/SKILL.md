@@ -2,7 +2,6 @@
 name: lean-refine
 description: 收尾降复杂度精简（功能等价）。任务大体完成、准备交付/提交前，把重复实现、死代码、过度抽象、双源真相、文档冗余等"屎山"收敛掉，同时用三项等价证据保证不降低任何已有功能与契约。当用户说"精简/瘦身/去冗余/降复杂度/清理垃圾代码/别留屎山/提交前收拾一下"，或任务迭代多轮、产出膨胀、审查发现重复与死代码时触发。与 code-quality-review 的区别：后者只审查不修改，本技能执行"发现→分级→最小改动→等价验证→报告"。
 model: sonnet
-allowed-tools: "Read, Write, Edit, Bash, Grep, Glob, Skill, TodoWrite"
 ---
 
 # Lean Refine — 收尾降复杂度精简（功能等价）
@@ -59,3 +58,10 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob, Skill, TodoWrite"
 | `references/protocol.md`（基线清单/执行顺序/等价证据/STOP 面/回滚） | 触发：执行 S0–S5 任一步时 |
 | `references/report-template.md`（报告骨架） | 触发：写报告时 |
 | `../../examples/lean-refine-demo/reduction-report.md`（可审查实物，相对技能目录） | 触发：需要产出示例时（Rule 113） |
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

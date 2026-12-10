@@ -113,6 +113,13 @@ def load_config() -> dict:
         except (OSError, json.JSONDecodeError) as exc:
             raise CtlError(f"config.json 读取失败: {exc}", EXIT_ENV)
         if isinstance(data, dict):
+            # config.json 的 properties.*.default 是默认值真源（这些键不在顶层）；
+            # 顶层显式值优先，default 仅作缺省，避免"改配置不生效"。
+            props = data.get("properties", {})
+            if isinstance(props, dict):
+                for k, spec in props.items():
+                    if isinstance(spec, dict) and "default" in spec and k not in data:
+                        cfg[k] = spec["default"]
             cfg.update({k: v for k, v in data.items() if not k.startswith("$") and k != "description"})
     if not isinstance(cfg.get("topics"), list) or not cfg["topics"]:
         raise CtlError("config.topics 必须是非空数组", EXIT_ENV)

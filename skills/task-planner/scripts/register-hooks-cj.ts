@@ -3,7 +3,7 @@
  * @configurable
  * CONFIG 区（可变参数与默认值，迁移时只改此处或对应 env）:
  * - settingsPath: ~/.claude/settings.local.json（homedir 拼接）— hook 注册目标 settings 文件（env: 无，flag: --settings）
- * - TASK_PLANNER_ROOT / canonicalPath: $HOME/dev/task-planner — 规范源根路径，buildHooks 指向该路径下脚本（env: TASK_PLANNER_ROOT，flag: --canonical）
+ * - TASK_PLANNER_ROOT / canonicalPath: $HOME/.zcode/skills/task-planner — 规范源根路径，buildHooks 指向该路径下脚本（env: TASK_PLANNER_ROOT，flag: --canonical）
  * 并行安全: 单 settings 文件一次性整写（tmp+rename 原子回写），非追加式
  */
 /**
@@ -16,7 +16,7 @@
  *   node --experimental-strip-types register-hooks-cj.ts [--dry-run] [--settings <path>] [--canonical <path>]
  *
  * If --settings is omitted, defaults to ~/.claude/settings.local.json.
- * If --canonical is omitted, defaults to $HOME/dev/task-planner.
+ * If --canonical is omitted, defaults to $HOME/.zcode/skills/task-planner.
  */
 import { readFileSync, writeFileSync, mkdirSync, statSync, existsSync, unlinkSync, renameSync, openSync, closeSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -115,13 +115,13 @@ function dumpSettings(path: string, obj: Record<string, unknown>, dryRun: boolea
 // 本函数在安装期把不存在的默认 fallback 替换为真实 canonical 根，确保写出的命令指向有效脚本目录。
 function taskPlannerHookEnv(commandBase: string, canonicalRoot: string): string {
   return commandBase.replace(
-    '${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}',
+    '${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}',
     '${TASK_PLANNER_ROOT:-' + canonicalRoot + '}'
   );
 }
 
 function buildHooks(canonicalRoot: string): Record<string, unknown[]> {
-  const SD = taskPlannerHookEnv('${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/scripts', canonicalRoot);
+  const SD = taskPlannerHookEnv('${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts', canonicalRoot);
   const HOOK_TOOL = '${CLAUDE_TOOL_NAME:-Write}';
   const HOOK_FILE = '${FILE_PATH:-}';
   const HOOK_SD = '"$SD"';

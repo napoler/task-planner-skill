@@ -1,7 +1,6 @@
 ---
 name: task-dispatch
 description: 子代理派发与拆分调度（子代理派发/拆分/并行调度/粒度门/伴飞/返回格式校验/执行体选型；返回格式与段结构归本技能，返回内容正确性与 Read 复核归 verification-gate）
-allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 ---
 
 # task-dispatch — 子代理派发与拆分调度
@@ -72,7 +71,7 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 | `scripts/selftest-rescue-chain.sh` | 兜底链 selftest |
 | `scripts/selftest-fallback.sh` | fallback selftest |
 | `../task-planner/scripts/selftest-subagent-granularity-skill-escort.sh` | 粒度门+伴飞 selftest（机械层留守主技能，Rule 82） |
-| `../task-planner/scripts/selftest-subagent-return.sh` | 返回校验 selftest（机械层留守主技能，Rule 82） |
+| `scripts/selftest-subagent-return.sh` | 返回校验 selftest |
 
 ## 参考文档
 
@@ -95,5 +94,12 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 1. [M] 读输入实物：Read 计划/被改文件当前全文（**≤200 行直读；>200 行按 Rule 13.2 派子代理取结论 + 锚点核对，禁主进程全文通读**），禁凭记忆作业。
 2. [M] 产出回读：Read 改动实物逐条核对（单次 ≤200 行窗口，禁全文通读；Rule 13.6③）。
 3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）零丢弃。
-4. [M] 验证实跑：`bash ../task-planner/scripts/selftest-dispatch.sh`，贴关键输出；失败即修禁 skip。
+4. [M] 验证实跑：`bash scripts/selftest-dispatch.sh`，贴关键输出；失败即修禁 skip。
 5. [M] 收口登记：证据行 + 遗留项 + 索引同步。
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

@@ -301,10 +301,10 @@ if [[ ! -f "$PLAN_FILE" ]]; then
 fi
 
 # ─── 读阈值：优先 CLI 参数，否则 config.json#plan_update_interval_minutes ────
-# [2026-08-29] canonical：canonical source ($HOME/dev/task-planner) 优先；再尝试
+# canonical source（$HOME/.zcode/skills/task-planner）优先；再尝试
 # OPENCODE_SKILL_ROOT / zcode / claude stub 副本；均缺失时兜底 10 分钟。
 CONFIG_FILE=""
-for _c in "${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/config.json" \
+for _c in "${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/config.json" \
           "${OPENCODE_SKILL_ROOT:-}/config.json" \
           "$HOME/.zcode/skills/task-planner/config.json" \
           "$HOME/.claude/skills/task-planner/config.json"; do

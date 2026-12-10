@@ -1,7 +1,6 @@
 ---
 name: authority-ledger
 description: 用户一手指令权威账本维护。把用户明确指令/授权/禁令/裁决按逐字引文收录到仓库根 authority/，供计划启动、恢复、纠偏、收尾检索，防止定位漂移（判例：web3.0 分布式存储项目后期被问“是否将钱包上链”）。当用户说“记住这个决定/以后必须/禁止/项目定位/别再问”，或解决问题前需确认“用户是否已给出决策”时触发。
-allowed-tools: "Read, Bash, Grep, Glob, Skill"
 model: sonnet
 user-invocable: true
 ---
@@ -71,3 +70,10 @@ authority/
 | `references/protocol.md`（条目 schema/授权语义/滚动/消费/故障处置） | 收录、纠偏、排障时 |
 | `references/critical-rules-authority.md`（Rule 80 用户会话逐字记录/只写不改、Rule 122 用户权威母目录，原核心 critical-rules 按域迁入本卫星） | 触发：命中 Rule 80/122 时按需读取 |
 | `examples/demo/`（可审查实物：INDEX/条目/CLI 回执） | 首次使用/评审时 |
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

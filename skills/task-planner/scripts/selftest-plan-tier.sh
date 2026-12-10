@@ -53,7 +53,16 @@ CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rule
 #   PT-08 改指核心 SKILL.md frontmatter「Critical Rules 核心域——Rules 1-80 全集索引」（原 1-4x 纪元锚后继面）；
 #   PT-09 改指 plan-template-kit SKILL.md 调用条件段「（Rule 38）」（原 C26 合规检查行后继面）；
 #   PT-10 改指 plan-template-kit SKILL.md 卫星路由段「Rule 38 任务难度分级与轻量档」（原核心摘要行后继面）。
-CRIT_T="$SKILL_ROOT/../plan-template-kit/references/critical-rules-template.md"
+# [2026-12-10 task-skillfix-p0-20261210 S92 切分回归] 现象: PT-01..06 全 FAIL（原 target 只剩索引 stub，Rule 38 全文已逐字迁至 part02）｜
+# 根因: S92 单文件体积硬门将 critical-rules-template.md 拆为索引 stub + part01/02/03，原路径 grep 命不到规则正文｜
+# 修法: 断言目标改为「stub + 3 分卷」逐字拼接的临时快照（零内容改写、断言条件不变），随既有 EXIT trap 清理；
+#   真实规则文件零改动。无 fixture cp 覆盖链，拼接发生在脚本初始化期，不受后续 /tmp 夹具操作影响。
+CRIT_RULE_DIR="$SKILL_ROOT/../plan-template-kit/references"
+CRIT_T="$(mktemp /tmp/selftest-plan-tier-crit.XXXXXX)"
+cat "$CRIT_RULE_DIR/critical-rules-template.md" \
+    "$CRIT_RULE_DIR/critical-rules-template-part01.md" \
+    "$CRIT_RULE_DIR/critical-rules-template-part02.md" \
+    "$CRIT_RULE_DIR/critical-rules-template-part03.md" > "$CRIT_T"
 TPL_SKILL="$SKILL_ROOT/../plan-template-kit/SKILL.md"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"
@@ -212,7 +221,7 @@ EOF
 }
 T="$(mktemp -d /tmp/selftest-plan-tier.XXXXXX)"
 # [2026-11-26 S23/S24] 夹具生命周期：EXIT 统一清理 T/T6（原脚本无 trap，历史遗留 /tmp 夹具残留）
-trap 'rm -rf "$T" "${T6:-}"' EXIT
+trap 'rm -rf "$T" "${T6:-}"; rm -f "$CRIT_T"' EXIT
 # [2026-11-26 S23/S24] plan-state.json 落夹具后 check-complete 的 git-baseline 门会触发（夹具在 /tmp 无基线证据）；
 #   off 档仅作用于本 selftest 进程（同 selftest-git-baseline.sh 既有先例），断言本体与门脚本零改动。
 export TASK_PLANNER_GIT_BASELINE_ENFORCE=off

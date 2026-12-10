@@ -2,7 +2,6 @@
 name: verification-gate
 description: 任务验证全链路唯一权威域——创建任务时把 VC（Verification Contract）设计成可执行验证命令、执行期 V-N 逐项校验、终验 VC 逐条复验、交叉验证识别执行错误与虚构（Rule 108）。当创建/更新 task_plan.md 的 VC 表、Phase 标记 complete 前校验 V-N、执行终验交付复验、子代理返回 done 需 Read 复核时触发。也适用于：用户要求"验证规则/验证脚本/可验证性/所有产出都要验证"、VC 条目缺可执行命令需回炉、需要机器强制验证覆盖的场景。task-planner 第 12 卫星（Rule 82 分层；子代理返回内容复核归本技能，返回格式/段结构校验归 task-dispatch）。
 model: haiku
-allowed-tools: "Read, Bash, Grep, Glob"
 ---
 
 # Verification Gate — 任务验证全链路卫星
@@ -131,5 +130,12 @@ allowed-tools: "Read, Bash, Grep, Glob"
 1. [M] 读输入实物：Read 计划/被改文件当前全文，禁凭记忆作业。
 2. [M] 产出回读：Read 改动实物逐条核对。
 3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）零丢弃。
-4. [M] 验证实跑：`bash scripts/run-verification.sh`，贴关键输出；失败即修禁 skip。
+4. [M] 验证实跑：`bash scripts/run-verification.sh <plan-dir>`，贴关键输出；失败即修禁 skip。
 5. [M] 收口登记：证据行 + 遗留项 + 索引同步。
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

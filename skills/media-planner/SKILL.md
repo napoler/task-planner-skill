@@ -1,7 +1,6 @@
 ---
 name: media-planner
 description: 媒体制作任务派发（媒体制作/视频生成/图片生成/剧集创作/单元线并行/内容要求分级）
-allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 ---
 
 # media-planner — 媒体制作任务派发
@@ -52,3 +51,10 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）+ 引用面 + 多副本 diff 零差异。
 4. [M] 验证实跑：`Read 产出 + grep 关键锚`，贴关键输出；失败即修禁 skip。
 5. [M] 收口登记：证据行 + 遗留项 + 索引/登记同步落盘，禁只执行不记录。
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

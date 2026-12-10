@@ -1,7 +1,6 @@
 ---
 name: research-channels
 description: 本地调研方法论与防遗漏索引。计划期调研阶段强制调用；用户直呼「调研」「先查什么」「查资料」「本地调研」时触发。承载五层方法（枚举→索引→检索→阅读锚定→外部），研究第 0 步=取项目索引，通道失败必须当轮换下一层并留证据。
-allowed-tools: "Read, Bash, Grep, Glob, Write, Edit, Agent, Skill"
 user-invocable: true
 ---
 
@@ -106,3 +105,10 @@ bash <skill>/scripts/project-inventory.sh --root <root> --check || \
 3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）+ 引用面 + 多副本 diff 零差异。
 4. [M] 验证实跑：`bash scripts/project-inventory.sh`，贴关键输出；失败即修禁 skip。
 5. [M] 收口登记：证据行 + 遗留项 + 索引/登记同步落盘，禁只执行不记录。
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

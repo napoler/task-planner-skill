@@ -45,6 +45,15 @@ SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 TPL="$SKILL_ROOT/templates/task_plan.md"
+# [2026-12-10 S92 切分回归修复] task_plan.md 正文已切为 stub + 3 分卷；G-03 断言改扫「完整模板」拼接流。
+# 拼接顺序 stub→contract→execution→closeout 保持原文行序（插入位语义依赖行号对比）。
+# 未切分布局（旧部署位）回退 stub 单文件；断言阈值/关键词/失败分支一律不动。
+TPL_PARTS="$SKILL_ROOT/templates/parts"
+if [ -f "$TPL_PARTS/task_plan-contract.md" ] && [ -f "$TPL_PARTS/task_plan-execution.md" ] && [ -f "$TPL_PARTS/task_plan-closeout.md" ]; then
+  _TPL_SRC="$(cat "$TPL" "$TPL_PARTS/task_plan-contract.md" "$TPL_PARTS/task_plan-execution.md" "$TPL_PARTS/task_plan-closeout.md")"
+else
+  _TPL_SRC="$(cat "$TPL")"
+fi
 CONFIG="$SKILL_ROOT/config.json"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 # [2026-12-07 task-satellite-migration-20261207 迁移回归修复] check-plan-dispatch.sh 已迁 task-dispatch 卫星，
@@ -82,12 +91,12 @@ if [ "$n" -eq 6 ]; then ok 02 "critical-rules.md '66.x ' 六子条锚 =6"; else 
 # What：断言 Goal 单元表区块标题唯一、六列表头行唯一、插入位位于「核心目标达成裁决」与「执行范围限制」之间。
 # Why：Goal 单元表是 66.1 六列契约的任务级强制载体（standard/full 档必填）——区块丢=每次任务的 goal 单元无落点；
 #      插入位语义保证模板结构一致性（awk 行序断言，防区块被移至错误位置）。
-n="$(grep -cE '^## 🎯 Goal 单元表' "$TPL" || true)"
-header_row="$(grep -cE '^\| goal-id \| 任务名 \| 目标.*\| 完整验证方式.*\| 对应 S-unit/Phase \| 状态' "$TPL" || true)"
+n="$(printf '%s\n' "$_TPL_SRC" | grep -cE '^## 🎯 Goal 单元表' || true)"
+header_row="$(printf '%s\n' "$_TPL_SRC" | grep -cE '^\| goal-id \| 任务名 \| 目标.*\| 完整验证方式.*\| 对应 S-unit/Phase \| 状态' || true)"
 # 插入位语义：awk 行序断言——Goal 单元表行号在「核心目标达成裁决」之后、「执行范围限制」之前
-goal_line="$(grep -nE '^## 🎯 Goal 单元表' "$TPL" | head -1 | cut -d: -f1 || true)"
-verdict_line="$(grep -nE '^## 🎯 核心目标达成裁决' "$TPL" | head -1 | cut -d: -f1 || true)"
-limit_line="$(grep -nE '^## ⚠️ 执行范围限制' "$TPL" | head -1 | cut -d: -f1 || true)"
+goal_line="$(printf '%s\n' "$_TPL_SRC" | grep -nE '^## 🎯 Goal 单元表' | head -1 | cut -d: -f1 || true)"
+verdict_line="$(printf '%s\n' "$_TPL_SRC" | grep -nE '^## 🎯 核心目标达成裁决' | head -1 | cut -d: -f1 || true)"
+limit_line="$(printf '%s\n' "$_TPL_SRC" | grep -nE '^## ⚠️ 执行范围限制' | head -1 | cut -d: -f1 || true)"
 if [ "$n" -eq 1 ] && [ "$header_row" -eq 1 ] && [ -n "$goal_line" ] && [ -n "$verdict_line" ] && [ -n "$limit_line" ] && [ "$goal_line" -gt "$verdict_line" ] && [ "$goal_line" -lt "$limit_line" ]; then
   ok 03 "templates/task_plan.md Goal 单元表区块=1 + 六列表头=1 + 插入位语义（L${verdict_line}<L${goal_line}<L${limit_line}）"
 else

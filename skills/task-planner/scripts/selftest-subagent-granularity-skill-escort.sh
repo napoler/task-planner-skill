@@ -52,6 +52,15 @@ SKILL_ROOT="${SG_SKILL_ROOT:-$(cd "$SCRIPT_DIR/.." && pwd)}"
 #   （SG-01..SG-11 条款本体断言）均为 Rule 59 断言、无核心域用途（已逐行核实），CRIT 改指派发域文件，断言语义零改动。
 CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 TPLAN="$SKILL_ROOT/templates/task_plan.md"
+# [2026-12-10 S92 切分回归修复] SG-12/13/14 改扫 stub+3 分卷拼接流（粒度/伴飞表头在 execution 分卷，
+# enforce 注释分布在 contract/execution/closeout）。分卷路径随 SKILL_ROOT 解析，SG_SKILL_ROOT 覆盖语义不变；
+# 未切分布局回退 stub 单文件。>=1 / >=2 阈值与行锚关键词一律不动。
+TPLAN_PARTS="$SKILL_ROOT/templates/parts"
+if [ -f "$TPLAN_PARTS/task_plan-contract.md" ] && [ -f "$TPLAN_PARTS/task_plan-execution.md" ] && [ -f "$TPLAN_PARTS/task_plan-closeout.md" ]; then
+  _TPLAN_SRC="$(cat "$TPLAN" "$TPLAN_PARTS/task_plan-contract.md" "$TPLAN_PARTS/task_plan-execution.md" "$TPLAN_PARTS/task_plan-closeout.md")"
+else
+  _TPLAN_SRC="$(cat "$TPLAN")"
+fi
 KBRIEF="$SKILL_ROOT/templates/knowledge-brief.md"
 DISP="$SKILL_ROOT/templates/subagent_dispatch.md"
 # [2026-12-07 task-satellite-migration-20261207 收尾修复] What: CHK 改指卫星实现 skills/task-dispatch/scripts/check-dispatch.sh；
@@ -151,20 +160,20 @@ if [ "$a" -ge 1 ] && [ "$b" -ge 1 ]; then ok 11 "卫星规则卷 59.3 行含 '�
 # SG-12 templates/task_plan.md S-unit 表表头行「粒度(三值)」≥1（59.1 计划侧机器载体；task-tpl-verify-fix-20261113）
 # What：断言 task_plan.md S-unit 表表头行（行首 `| ID `）含 `粒度(三值)` ≥1 处（行锚定，防契约注释行同字面误计数；主表+派发 Phase 示例表合法，task-tpl-verify-fix-20261113）。
 # Why：三值列是 analyze-splits.sh / check-dispatch.sh enforce 门的机器输入列——表头丢列 = 硬门无数据源（守门形同虚设）；每派发 Phase 附表示例表使同表头合法重复。
-n="$(grep -cE '^\| ID .*\| 粒度\(三值\) \|' "$TPLAN" || true)"
+n="$(printf '%s\n' "$_TPLAN_SRC" | grep -cE '^\| ID .*\| 粒度\(三值\) \|' || true)"
 if [ "$n" -ge 1 ]; then ok 12 "templates/task_plan.md 表头行「粒度(三值)」≥1（计数=$n，主表+派发 Phase 示例表合法，task-tpl-verify-fix-20261113）"; else bad 12 "templates/task_plan.md 表头行「粒度(三值)」计数=$n（应 ≥1：主表+派发 Phase 示例表合法，task-tpl-verify-fix-20261113）"; fi
 
 # SG-13 templates/task_plan.md S-unit 表表头行「伴飞技能」≥1（59.2 计划侧机器载体；task-tpl-verify-fix-20261113）
 # What：断言 task_plan.md S-unit 表表头行（行首 `| ID `）含 `伴飞技能` ≥1 处（行锚定：契约注释行另有同字面；主表+派发 Phase 示例表合法，task-tpl-verify-fix-20261113）。
 # Why：伴飞列是任务书 §2 注入 + check-dispatch.sh ⑦ 路径校验的数据源列——表头丢列 = 伴飞注入链断头；每派发 Phase 附表示例表使同表头合法重复。
-n="$(grep -cE '^\| ID .*粒度\(三值\) \| 伴飞技能 \|' "$TPLAN" || true)"
+n="$(printf '%s\n' "$_TPLAN_SRC" | grep -cE '^\| ID .*粒度\(三值\) \| 伴飞技能 \|' || true)"
 if [ "$n" -ge 1 ]; then ok 13 "templates/task_plan.md 表头行「伴飞技能」（紧随粒度列）≥1（计数=$n，主表+派发 Phase 示例表合法，task-tpl-verify-fix-20261113）"; else bad 13 "templates/task_plan.md 表头行「伴飞技能」计数=$n（应 ≥1：主表+派发 Phase 示例表合法，task-tpl-verify-fix-20261113）"; fi
 
 # SG-14 templates/task_plan.md `enforce` ≥2（契约注释档位语义）
 # What：断言 task_plan.md 中 `enforce` 出现 ≥2 次（契约注释 ①预估时长超限 / ②输入 token 超限 行）。
 # Why：契约注释是 S-unit 填写侧的档位提示（超限=enforce 档硬阻断拒锁回炉重拆）；<2 = 填写侧档位提示被裁，
 #      作者面与脚本面（check-dispatch enforce）脱钩。
-n="$(grep -c 'enforce' "$TPLAN" || true)"
+n="$(printf '%s\n' "$_TPLAN_SRC" | grep -c 'enforce' || true)"
 if [ "$n" -ge 2 ]; then ok 14 "templates/task_plan.md 'enforce' 计数 $n ≥2"; else bad 14 "templates/task_plan.md 'enforce' 计数=$n（应 ≥2，档位提示被裁）"; fi
 
 # SG-15 templates/knowledge-brief.md 「§6 可用强化技能清单」段锚 =1

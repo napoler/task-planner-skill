@@ -36,10 +36,10 @@ MIGRATION_TARGETS=(
 # 格式: "<grep-regex>|<sed-rule>"；sed-rule 为空则仅参与检测（无对应改写）。
 # grep-regex 用于检测文件是否仍含硬编码；sed-rule 用于实际替换。
 PATTERNS=(
-  'bash ~/\.claude/skills/task-planner/scripts/|s|bash ~/.claude/skills/task-planner/scripts/|bash ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/scripts/|g'
-  'node ~/\.claude/skills/task-planner/scripts/|s|node ~/.claude/skills/task-planner/scripts/|node ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/scripts/|g'
-  'bash ~/\.zcode/skills/task-planner/scripts/|s|bash ~/.zcode/skills/task-planner/scripts/|bash ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/scripts/|g'
-  'node ~/\.zcode/skills/task-planner/scripts/|s|node ~/.zcode/skills/task-planner/scripts/|node ${TASK_PLANNER_ROOT:-$HOME/dev/task-planner}/scripts/|g'
+  'bash ~/\.claude/skills/task-planner/scripts/|s|bash ~/.claude/skills/task-planner/scripts/|bash ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/|g'
+  'node ~/\.claude/skills/task-planner/scripts/|s|node ~/.claude/skills/task-planner/scripts/|node ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/|g'
+  'bash ~/\.zcode/skills/task-planner/scripts/|s|bash ~/.zcode/skills/task-planner/scripts/|bash ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/|g'
+  'node ~/\.zcode/skills/task-planner/scripts/|s|node ~/.zcode/skills/task-planner/scripts/|node ${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}/scripts/|g'
   # detect-only：覆盖原 grep 判据中更宽的 $HOME/~/ 形态，保证检测与历史口径同构
   '\$HOME/\.claude/skills/task-planner|'
   '\$HOME/\.zcode/skills/task-planner|'

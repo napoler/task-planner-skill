@@ -8,7 +8,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 # [2026-12-07 task-satellite-migration-20261207] 核心 critical-rules-part06.md / critical-rules.md 已删；
 # Rule 126 按 manifest 迁至 task-dispatch-part05；索引改用 rules-lookup（已并入全库卫星规则语料）。
+# [2026-12-10 task-skillfix-p0-20261210] Rule 126 再由 part05 切分至 part06（part05 保留 stub）；
+# 断言目标由单文件改为 stub + 分卷双目标，条款命中任一即算在位（切分不改守护语义，禁恒 PASS）。
 RULE126="$SKILL_ROOT/../task-dispatch/references/critical-rules-dispatch-part05.md"
+RULE126_SPLIT="$SKILL_ROOT/../task-dispatch/references/critical-rules-dispatch-part06.md"
 RULE_INDEX="$(bash "$SCRIPT_DIR/rules-lookup.sh" path critical-rules 2>/dev/null || true)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 STEPS="$SKILL_ROOT/config/builtin-steps.tsv"
@@ -23,9 +26,10 @@ bad() { FAIL=$((FAIL+1)); printf 'AD-%s FAIL %s\n' "$1" "$2"; }
 # ── 静态锚 AD-01~05 ──
 # [2026-12-07 task-satellite-migration-20261207] 现象: 入口 SKILL.md 不含 'Rule 126'/'思考型工作委派'（规则迁 task-dispatch），
 # AD-01 恒 FAIL｜修法: SKILL 侧锚改卫星激活目录 task-dispatch 行（入口可定位归属卫星），条款/索引断言不动，语义不降。
-grep -qF '#### Rule 126' "$RULE126" && grep -qF 'Rule 126 思考型工作委派' "$RULE_INDEX" \
+{ grep -qF '#### Rule 126' "$RULE126" || grep -qF '#### Rule 126' "$RULE126_SPLIT"; } \
+  && grep -qF 'Rule 126 思考型工作委派' "$RULE_INDEX" \
   && grep -qE '^\| task-dispatch \|' "$SKILLMD" \
-  && ok 01 "Rule 126 条款文件+索引+SKILL 卫星激活目录 task-dispatch 行三处在位" || bad 01 "Rule 126 条款/索引/SKILL 锚缺失或半截落地"
+  && ok 01 "Rule 126 条款文件(stub+分卷)+索引+SKILL 卫星激活目录 task-dispatch 行三处在位" || bad 01 "Rule 126 条款/索引/SKILL 锚缺失或半截落地"
 grep -qE '^A1[[:space:]]' "$STEPS" && grep -qF '[analysis-delegation:' "$STEPS" \
   && ok 02 "builtin-steps.tsv A1 行在位（分析委派登记或 N/A）" || bad 02 "builtin-steps.tsv A1 行缺失"
 grep -qF "if 'A1' in checks" "$SYNC" && grep -qF '[analysis-delegation:' "$SYNC" \

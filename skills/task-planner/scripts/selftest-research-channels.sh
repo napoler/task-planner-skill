@@ -551,10 +551,16 @@ P_SSCAN=$(printf '%s' "$_PLANCTL_ALL_SRC" | grep -c '\[source-scan\]' || true)
 # 注册命令锚：add_cmd("acceptance"... cmd_acceptance) / add_cmd("disposition"... cmd_disposition)
 P_REG_ACC=$(printf '%s' "$_PLANCTL_ALL_SRC" | grep -c 'add_cmd("acceptance"' || true)
 P_REG_DISP=$(printf '%s' "$_PLANCTL_ALL_SRC" | grep -c 'add_cmd("disposition"' || true)
-# Rule 115 通道接线锚：templates/task_plan.md 存在字面锚；SKILL 锚改断言 critical-rules.full.md
-# 的 `### 115 ` 标题（部署位为薄壳：SKILL.md 只有指针壳，Rule 115 全文在 references 全量拷贝中；
-# [2026-11-26 修复] 部署位形态实测 15/16 假 FAIL 根因=薄壳无正文，本断言原读 $TP_SKILL）。
-TPL_114=$(grep -c 'Rule 115 通道接线' "$TP_TPL" || true)
+# Rule 115 通道接线锚：原在 templates/task_plan.md；S92 切分后该字面锚逐字迁入
+#   templates/parts/task_plan-contract.md（stub 只剩骨架）。修法=stub + 三个分卷拼接快照供 grep -c，
+#   断言字符串与门限 ≥1 均不变（禁放宽到恒 PASS）；SKILL 锚仍断言 critical-rules.full.md 的
+#   `### 115 ` 标题（部署位薄壳 SKILL.md 只有指针壳，全文在 references 全量拷贝中）。
+TPL_FULL="$TMPBASE/task_plan-full.md"
+cat "$TP_TPL" \
+    "$SCRIPT_DIR/../templates/parts/task_plan-contract.md" \
+    "$SCRIPT_DIR/../templates/parts/task_plan-execution.md" \
+    "$SCRIPT_DIR/../templates/parts/task_plan-closeout.md" > "$TPL_FULL"
+TPL_114=$(grep -c 'Rule 115 通道接线' "$TPL_FULL" || true)
 # [2026-11-28 FIX-2 R1 归一适配] Rule 115 标题归一为 `#### Rule 115 ...`（core critical-rules.md），接受新旧格式。
 CRIT_115=$(grep -cE '^#{3,4} (Rule )?115 ' "$TP_CRIT" || true)
 

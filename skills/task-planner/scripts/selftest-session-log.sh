@@ -24,6 +24,14 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$SCRIPT_DIR/.."                    # <repo-root>/skills/task-planner
 SLOG="$ROOT/templates/user-session-log.md"
 TPL="$ROOT/templates/task_plan.md"
+# [2026-12-10 S92 切分回归修复] SL-19c 的「收尾回读梳理记录」两块已随切分流入 closeout/execution 分卷，
+# 改扫 stub+3 分卷拼接流（保持原文行序）；未切分布局回退 stub 单文件。>=2 阈值与关键词不动，不新增夹具。
+TPL_PARTS="$ROOT/templates/parts"
+if [ -f "$TPL_PARTS/task_plan-contract.md" ] && [ -f "$TPL_PARTS/task_plan-execution.md" ] && [ -f "$TPL_PARTS/task_plan-closeout.md" ]; then
+  _TPL_SRC="$(cat "$TPL" "$TPL_PARTS/task_plan-contract.md" "$TPL_PARTS/task_plan-execution.md" "$TPL_PARTS/task_plan-closeout.md")"
+else
+  _TPL_SRC="$(cat "$TPL")"
+fi
 CRULES="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules)"
 SKILL="$ROOT/SKILL.md"
 INIT="$SCRIPT_DIR/init-session.sh"
@@ -318,13 +326,13 @@ td "SL-19b 卫星 verification-gate 卷含 '全文档收尾回读梳理' (84.14 
    "missing file=$VG_CRULES OR anchor='全文档收尾回读梳理'"
 
 # SL-19c: task_plan.md 模板含「收尾回读梳理记录」≥2（checkbox+区块标题）
-_sl19c_n="$(grep -c '收尾回读梳理记录' "$TPL" 2>/dev/null || echo 0)"
+_sl19c_n="$(printf '%s\n' "$_TPL_SRC" | grep -c '收尾回读梳理记录' 2>/dev/null || echo 0)"
 if [ "$_sl19c_n" -ge 2 ]; then
     PASS=$((PASS+1)); echo "[PASS] SL-19c task_plan.md 模板含 '收尾回读梳理记录' ≥2 (got=$_sl19c_n, checkbox+区块标题)"
 else
     FAIL=$((FAIL+1)); echo "[FAIL] SL-19c task_plan.md 模板含 '收尾回读梳理记录' ≥2 (got=$_sl19c_n)"
-    echo "  [diag] expected count>=2 in $TPL (checkbox+区块标题)"
-    grep -n '收尾回读梳理记录' "$TPL" 2>/dev/null | sed 's/^/  [diag] present: /' || true
+    echo "  [diag] expected count>=2 in stub+parts of $TPL (checkbox+区块标题)"
+    printf '%s\n' "$_TPL_SRC" | grep -n '收尾回读梳理记录' 2>/dev/null | sed 's/^/  [diag] present: /' || true
 fi
 
 # SL-19d: delivery-summary.md 模板含回读梳理结论
