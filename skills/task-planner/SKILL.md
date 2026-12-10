@@ -2,13 +2,12 @@
 name: task-planner
 agent: executor
 description: Use when planning, decomposing, or organizing multi-step projects or research tasks expected to require more than 5 tool calls. Also use when resuming work after /clear.
-allowed-tools: "Read, Write, Edit, Bash, Glob, Grep, Agent, Skill, TodoWrite, TaskCreate, TaskUpdate, TaskList, TaskGet, AskUserQuestion, WebSearch, WebFetch"
 user-invocable: true
 # hooks: TOOL-ADAPTED — per-tool stubs register hooks; see /<skills-root>/task-planner/SKILL.md
 model: opus
 ---
 <!-- S87 入口预算: 本文件 ≤20000B 硬门; 超限先压缩表述再外迁 references（外迁块留自足核心） -->
-> Standard 87 细则: ../skill-fix/references/standard-87-entry-budget.md（技能目录相对路径；触发: 入口超限/追加条款前）
+> Standard 87 细则: ~/.zcode/skills/skill-fix/references/standard-87-entry-budget.md（部署位可达；源码侧 skills/skill-fix 不存在；触发: 入口超限/追加条款前）
 
 **[P0]** 禁跨项目写入→违安全底线→只动当前项目，跨项目先获授权；禁虚构→无执行/产出/验证三证据不称完成；禁未 Read 就改→盲写覆写风险→先 Read 再 Edit+diff 展示；禁补全缺失→掩盖真实缺口→STOP 报告；技能文件修改需逐项授权。
 
@@ -43,7 +42,7 @@ model: opus
 - **3-strike**：同一方法失败 2 次即换道/升级，禁死磕；**双轮质检**：交付前两轮独立核对；**DRIFT**：阶段切换/收到纠正/压缩恢复后重读目标卡自查漂移。
 
 ## 核心执行链：Superpowers/OpenSpec 入口（P0 — 每任务必走）
-<!-- 2026-12-08 task-sp-core-step：用户裁决「核心步骤文本化+架构移交」；Why=此前唯一路由行在「卫星按需激活」表，部署薄壳三词命中 0，端点加载面不可见；原话=两族作为推进引擎从未被有效激活，须深层修正。与 thin shell 生成器 COLLAB_CORE_BLOCK 三面同改。 -->
+> 用户裁决「核心步骤文本化+架构移交」；Why=此前唯一路由行在「卫星按需激活」表，部署薄壳三词命中 0，端点加载面不可见；原话=两族作为推进引擎从未被有效激活，须深层修正。
 1. [M] **技能入口先行**：收到任务的第一个动作 = `Skill(skill="using-superpowers")`；扫描技能面，命中即经 `Skill()` 实际调用，禁只在文本中提及。
 2. [M] **专业内容移交**：设计/头脑风暴/方案选型 → `Skill(skill="brainstorming")`，承接物=选项/设计文档；需求规格/变更/规格化管理 → 先 CLI 探针再 `Skill(skill="openspec-explore")` / `Skill(skill="openspec-propose")` 等，承接物=change 目录/spec 产物。task-planner 只做忠实记录者与调度者，禁把两族内容复制进本仓。
 3. [M] **协同评估**：计划期经 `Skill(skill="plan-collab-router")` 按复杂度与三族判定矩阵择一或叠加；嵌入与移交互斥，CLI 缺失标「不可接管」并登记。
@@ -51,7 +50,7 @@ model: opus
 > 本段为强制核心步骤，不是「卫星按需激活」路由行；未激活任何卫星也必须执行。细则：`../plan-collab-router/references/skill-collaboration.md`。
 
 ## 模板执行链（P0 — 计划初始化必走）
-<!-- 2026-12-08 task-template-core-step：用户原话「模板调用步骤基本没出现、看不到模板使用、搁置风险」；历史锚 task-template-catalog-20261122:27 要求把脚本用法+示例写入 SKILL.md、task-tplsys-upgrade-20261117:12 要求先扫项目/用户模板再匹配执行。Why=源仓模板只有卫星表 2 行+引用表，部署薄壳只有路径行，机械入口从未进加载面。与 thin shell 生成器 TEMPLATE_CORE_BLOCK 三面同改。 -->
+> 用户原话「模板调用步骤基本没出现、看不到模板使用、搁置风险」；历史锚 task-template-catalog-20261122:27 要求把脚本用法+示例写入 SKILL.md、task-tplsys-upgrade-20261117:12 要求先扫项目/用户模板再匹配执行。Why=源仓模板只有卫星表 2 行+引用表，部署薄壳只有路径行，机械入口从未进加载面。
 1. [M] **模板清单发现**：动笔前先跑 `bash scripts/template-catalog.sh list --json --scope all --include-installs`（轻量清单可用 `bash scripts/init-session.sh --list`），拿到项目级→用户级→内置模板的名称/简介/适配场景/功能；禁凭记忆或目录直觉选类型。
 2. [M] **选型调用**：`Skill(skill="plan-template-kit")`，按 `../plan-template-kit/references/template-mapping.md` §一决策树匹配 template_type；同名 JSON（source=json、preferred=true）优先于 legacy MD，项目级覆盖内置。
 3. [M] **落计划**：在 `plans/<task-id>/` 内执行 `bash <skill>/scripts/init-session.sh <project> <template_type> <tier>`；有 JSON 权威模板时用 `python3 <skill>/scripts/planctl.py init --plan-dir <plan-dir> --task-id <id> --tier <tier> --template-json <path>` 写 template_ref/template_doc/template_checks（勾选唯一权威源，禁手改派生 MD）。
@@ -60,14 +59,14 @@ model: opus
 > 本段为强制调用步骤，不是「卫星按需激活」路径表；未激活任何卫星也必须执行。细则：`../plan-template-kit/references/template-guide.md`。
 
 ## 方案隔离审查链（P0 — 方案/计划呈用户前必走）
-<!-- 2026-12-10 task-plan-isolated-review：用户原话「放在子代理中做一个审查」「所有方案都不是跳过审核的缘由 必须要求走审核」。与生成器 AUDIT_CORE_BLOCK 三面同改。 -->
+> 用户原话「放在子代理中做一个审查」「所有方案都不是跳过审核的缘由 必须要求走审核」。
 1. [M] **初稿不直呈**：任何方案/计划稿（含 plan mode 稿）未经独立审查，禁呈用户或请求批准（含 ExitPlanMode）。
 2. [M] **派发独立审查**：`Agent(subagent_type="critic")`（降级链 109.2）独立上下文只读；prompt 带 Rule 109（`${TASK_PLANNER_ROOT}/../verification-gate/references/critical-rules-verification.md`，首动作 Read，含透镜 109.9）+ 初稿全文 + 用户逐字原话。
 3. [M] **零跳过、改必复审**：全 tier 必审，无任何跳过理由；修改后必复审达 0C/0I，再呈用户。
 > 强制核心步骤，非按需路由行。细则：Rule 109 与 `${TASK_PLANNER_ROOT}/references/plan-workflow-part01.md`。
 
 ## 迭代对齐回顾（P0）
-<!-- 2026-12-10 task-drift-recall -->
+
 1. [M] 每轮首行记「做什么+服务原话哪句」，答不出=不做
 2. [M] 满2轮调task-drift-guard:锚=user-session-log逐字原话（未建补建；plan mode引原文回填），结论呈用户
 3. [M] ⚠️/🔴或字面外新项=暂停逐条请示；完成=原话逐字对照，0C/0I/门绿仅准入。细则=task-drift-guard §64.8
@@ -155,3 +154,10 @@ model: opus
 | `references/longform-continuity-methodology.md` | 触发：长篇连续性时 |
 | `references/plan-workflow-part01.md`、`plan-workflow-part02.md`、`plan-workflow-part03.md`、`plan-workflow-part04.md` | 触发：查工作流分卷时 |
 | `references/plan-workflow-details.md` §python-json-exec（执行期 JSON+Python 默认） | 触发：重复/结构化数据操作、批量文章 JSON、固定检查脚本、高频包选型时 |
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

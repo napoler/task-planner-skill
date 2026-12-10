@@ -34,7 +34,18 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 #   原文已迁至 skills/plan-research-router/references/critical-rules-research-75.md；本脚本 CR 全部用法
 #   （PR-01..PR-09，L50 起）均为 Rule 75 断言、无核心域用途（已逐行核实），CR 改指调研域文件，断言语义零改动。
 CR="$SCRIPT_DIR/../../plan-research-router/references/critical-rules-research-75.md"  # Rule 75 条款本体（v171 迁移后归属）
-TPL="$SCRIPT_DIR/../templates/task_plan.md"               # 计划期调研区块载体
+TPL="$SCRIPT_DIR/../templates/task_plan.md"               # 计划期调研区块载体（S92 切分后为 stub）
+# [2026-12-10 S92 切分回归修复] 调研区块正文已流入 3 分卷，PR-10 改扫 stub+分卷拼接文件（cntF 需落盘路径）。
+# 拼接顺序 stub→contract→execution→closeout 保持原文行序；mktemp 夹具 trap EXIT 清理。
+# 未切分布局（旧部署位）回退 stub 单文件；断言阈值/关键词/失败分支一律不动。
+TPL_PARTS="$SCRIPT_DIR/../templates/parts"
+TPL_FULL="$(mktemp "${TMPDIR:-/tmp}/tps-pr10-tpl.XXXXXX")"
+trap 'rm -f "$TPL_FULL"' EXIT
+if [ -f "$TPL_PARTS/task_plan-contract.md" ] && [ -f "$TPL_PARTS/task_plan-execution.md" ] && [ -f "$TPL_PARTS/task_plan-closeout.md" ]; then
+  cat "$TPL" "$TPL_PARTS/task_plan-contract.md" "$TPL_PARTS/task_plan-execution.md" "$TPL_PARTS/task_plan-closeout.md" > "$TPL_FULL"
+else
+  cat "$TPL" > "$TPL_FULL"
+fi
 PW="$SCRIPT_DIR/../companion/agents/plan-writer.md"       # plan-writer 产出契约
 CPD="$SCRIPT_DIR/../../task-dispatch/scripts/check-plan-dispatch.sh"  # [2026-12-07 task-satellite-migration-20261207] 派发域迁卫星，advisory 段锚改指卫星实现
 GUIDE="$SCRIPT_DIR/../../plan-template-kit/references/template-guide.md"  # 模板生成技能判定条目
@@ -67,7 +78,7 @@ ge "PR-20 critical-rules 75.14 解决不了即检索子条(2026-11-05 用户澄�
 ge "PR-21 critical-rules 75.15 调研阶段强制网络评估步骤子条(2026-11-05 用户裁决)" "$(cnt '^75\.15 ' "$CR")" 1
 
 # ── 计划期载体（模板区块 / plan-writer 契约 / dispatch advisory）──
-ge "PR-10 task_plan 模板调研区块锚(Rule 75.1)"              "$(cntF '## 🔍 调研需求与检索计划（Rule 75.1' "$TPL")" 1
+ge "PR-10 task_plan 模板调研区块锚(Rule 75.1)"              "$(cntF '## 🔍 调研需求与检索计划（Rule 75.1' "$TPL_FULL")" 1
 ge "PR-11 plan-writer 调研需求区块契约行(Rule 75.1)"         "$(cntF '调研需求区块（Rule 75.1）' "$PW")" 1
 ge "PR-12 check-plan-dispatch advisory 段锚(Rule 75.1)"      "$(cntF 'Rule 75.1 调研需求区块 advisory' "$CPD")" 1
 

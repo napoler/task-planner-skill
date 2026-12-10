@@ -1,7 +1,6 @@
 ---
 name: task-discipline
 description: 执行纪律与工作产物维护（执行纪律/错误闭环/证据面/调研/模板/反思/可靠性/能力沉淀/卫生/交互/超时/注释/来源锚/变更吸收/工作产物）
-allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 ---
 
 # task-discipline — 执行纪律与工作产物维护
@@ -82,7 +81,6 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 | 102 | 新请求计划同步与反思门纪律 | `references/critical-rules-discipline-part11.md` `### 102` 段（触发：新请求到达需判定计划同步与反思门时；关键词：新请求 计划同步 反思门） |
 | 105 | 可枚举集合全量枚举优先纪律（ls-first）·素材/资产等可枚举集合检索方式选择与零命中回退复核 | `references/critical-rules-discipline-part11.md` `### 105` 段（触发：检索可枚举素材/资产集合需先全量枚举再筛选时；关键词：ls-first 全量枚举 零命中复核） |
 | 106 | 文档修改复检与 todo 驱动对齐纪律（写后回读/派生值基准/同文件二次回归/交付物本体验证/两组 todo B1-B11） | `references/critical-rules-discipline-part12.md` `### 106` 段（触发：文档/规则批量修改后需复检对齐与 todo 驱动验收时；关键词：文档复检 todo对齐 派生值基准） |
-| 107 | 序列与长文连续性治理纪律（项目级大纲/设定库/知识库/脑图先行+动笔前全局检索+冲突禁静默覆盖+长文本优化策略） | 待落盘：全仓无 `### 107` 正文（索引预留，非可消费全文）；口径见 2026-11-17 序列连续性增强（触发：长篇/连载/系列内容创作需连续性治理与资产先行时；关键词：长文连续性 大纲 设定库 冲突裁决） |
 | `references/critical-rules-discipline-part01.md` | discipline 分卷 01 | 触发：查阅该分卷覆盖规则时；关键词：discipline part01 |
 | `references/critical-rules-discipline-part02.md` | discipline 分卷 02 | 触发：查阅该分卷覆盖规则时；关键词：discipline part02 |
 | `references/critical-rules-discipline-part03.md` | discipline 分卷 03 | 触发：查阅该分卷覆盖规则时；关键词：discipline part03 |
@@ -128,3 +126,10 @@ allowed-tools: "Read, Write, Edit, Bash, Grep, Glob"
 3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）零丢弃。
 4. [M] 验证实跑：`bash ../task-planner/scripts/run-selftests.sh --only discipline`，贴关键输出；失败即修禁 skip。
 5. [M] 收口登记：证据行 + 遗留项 + 索引同步。
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

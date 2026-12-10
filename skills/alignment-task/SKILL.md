@@ -3,7 +3,6 @@ name: alignment-task
 description: 独立对齐任务——任何任务修改完成后必须执行：从本次变更集推导四族关联面（字面/引用/部署镜像/断言），调 alignment-review 审查，产出结构化对齐报告；存在 open 缺项时不得出 outcome。触发：修改完成/终验判定前、用户要求对齐、部署前后核查。
 agent: executor
 model: sonnet
-allowed-tools: Read, Write, Edit, Bash, Grep, Skill, Glob
 ---
 
 # alignment-task — 独立对齐任务
@@ -66,3 +65,10 @@ python3 <canonical>/skills/alignment-task/scripts/alignment-task.py \
 - 无 git 仓库 / 无基线 / plan-dir 不存在 → **显式报错退出**，禁空报告冒充通过。
 - 薄壳部署位缺文件不算漂移（形态允许）；目标存在但内容不同才算。
 - 本 Skill 只报告缺项，不代替用户决定修法；不得以"已跑过对齐"作为质量免责。
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

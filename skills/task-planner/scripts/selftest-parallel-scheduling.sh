@@ -56,6 +56,14 @@ CRIT_CORE="$CRIT"
 CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
 SKILLMD="$SKILL_ROOT/SKILL.md"
 TPL="$SKILL_ROOT/templates/task_plan.md"
+# [2026-12-10 S92 切分回归修复] P-03 改扫「stub + 3 分卷」完整模板拼接流，阈值/关键词/失败分支不动。
+# 拼接顺序保持原文行序；未切分布局回退 stub 单文件（三宿主部署位兼容）。
+TPL_PARTS="$SKILL_ROOT/templates/parts"
+if [ -f "$TPL_PARTS/task_plan-contract.md" ] && [ -f "$TPL_PARTS/task_plan-execution.md" ] && [ -f "$TPL_PARTS/task_plan-closeout.md" ]; then
+  _TPL_SRC="$(cat "$TPL" "$TPL_PARTS/task_plan-contract.md" "$TPL_PARTS/task_plan-execution.md" "$TPL_PARTS/task_plan-closeout.md")"
+else
+  _TPL_SRC="$(cat "$TPL")"
+fi
 CONFIG="$SKILL_ROOT/config.json"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 DISPATCH="$SCRIPT_DIR/check-plan-dispatch.sh"
@@ -102,7 +110,7 @@ if [ -z "$miss" ]; then ok 02 "critical-rules.md 四关键词串 依赖分析/�
 # What：断言 S-unit 表头行（| ID | 目标… 开头）内含「前置依赖」列。
 # Why：前置依赖列是 68.1 计划期依赖分析的任务级强制载体（模板承载面）；列丢=新计划无落点，
 #      68.1「无依赖显式填 -」义务随之无承载。
-n="$(grep -cE '^\| ID .*前置依赖.*状态' "$TPL" || true)"
+n="$(printf '%s\n' "$_TPL_SRC" | grep -cE '^\| ID .*前置依赖.*状态' || true)"
 if [ "$n" -ge 1 ]; then ok 03 "templates/task_plan.md S-unit 表头含「前置依赖」列 =${n}（≥1）"; else bad 03 "templates/task_plan.md S-unit 表头「前置依赖」列缺失（计数=$n，应 ≥1）"; fi
 
 # P-04 check-plan-dispatch.sh 守卫段：三锚全量硬断言（施工图 T4；2026-10-09 CR F3 收敛）

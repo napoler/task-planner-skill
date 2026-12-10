@@ -25,7 +25,7 @@ description: 面向计划/执行期的网络调研与 github 调研路由 SOP。
 
 ## 与 task-planner 的关系
 
-- 卫星技能：无 config 依赖、无 hook、无 scripts，纯 SKILL.md + references 文档
+- 卫星技能：无 config 依赖、不自带 hook；scripts/ 由核心兼容壳转发调用，本技能不新增 hook/config
 - 不改变 task-planner 触发范围；被 task-planner 调研环节显式调用，或用户直呼时独立触发
 - 调研结论必须记录来源（继承 task-planner 调研铁律）
 
@@ -51,5 +51,12 @@ Rule 75（网络调研主动激活与外部数据依赖）全文见 `references/
 1. [M] 读输入实物：Read 被引用的计划/配置/规则现状，禁凭记忆引用。
 2. [M] 产物回读：改动后 Read 回读核对（阈值/编号/必引锚逐条）。
 3. [M] 一致性/对齐核查：同一口径在 SKILL.md/references/注册表三面一致，零残留。
-4. [M] 验证实跑：`grep 关键锚`（本技能无独立脚本），贴关键输出。
+4. [M] 验证实跑：`bash scripts/check-research-budget.sh --help` 与 `grep 关键锚`，贴关键输出。
 5. [M] 收口登记：证据行 + 遗留项。
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

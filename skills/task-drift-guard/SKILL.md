@@ -80,7 +80,7 @@ TaskList  # 如有
 
 ## 子代理消费模式（task-v146 — 双载体说明）
 - task-planner 管理的执行流程中，本技能的检测动作由 `drift-checker` 伴随 agent 承载（SOP 同源：计划源→Goal/VC 提取→状态证据→三态判定），派发契约与处置链见本技能 `references/critical-rules-drift.md` Rule 61（原核心 critical-rules.md 已按域迁出，历史原文 V1.0 tag 可查）
-- 本 skill 保留为交互/独立场景直用载体（无 task-planner 计划管理上下文时）；三态判定（ALIGNED/DRIFT/BLOCKED）与处置链两载体语义一致，一致性由 `../task-planner/scripts/selftest-drift-check-subagent.sh` 守护
+- 本 skill 保留为交互/独立场景直用载体（无 task-planner 计划管理上下文时）；三态判定（ALIGNED/DRIFT/BLOCKED）与处置链两载体语义一致，一致性由 `scripts/selftest-drift-check-subagent.sh` 守护
 
 ## 交付前必要步骤（P0，Rule 120）
 
@@ -88,5 +88,12 @@ TaskList  # 如有
 1. [M] 读输入实物：Read 计划/被改文件当前全文，禁凭记忆作业。
 2. [M] 产出回读：Read 改动实物逐条核对。
 3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）零丢弃。
-4. [M] 验证实跑：`bash ../task-planner/scripts/selftest-drift-enforcement.sh`，贴关键输出；失败即修禁 skip。
+4. [M] 验证实跑：`bash scripts/selftest-drift-enforcement.sh`，贴关键输出；失败即修禁 skip。
 5. [M] 收口登记：证据行 + 遗留项 + 索引同步。
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

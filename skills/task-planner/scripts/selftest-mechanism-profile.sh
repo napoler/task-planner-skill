@@ -39,13 +39,31 @@ CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rule
 #   MP-10 改指 plan-template-kit SKILL.md 调用条件段「机制画像（Rule 37）」（原核心 SKILL「类型适配」提示后继面）；
 #   MP-11 改指核心 SKILL.md 卫星路由表 plan-template-kit 行（原 C25 合规检查行后继面）；
 #   MP-12 改指 plan-template-kit SKILL.md 卫星路由段「Rule 37 任务类型机制画像」（原核心 Critical Rules 摘要行后继面）。
-CRIT_T="$SKILL_ROOT/../plan-template-kit/references/critical-rules-template.md"
+# [2026-12-10 task-skillfix-p0-20261210 S92 切分回归] 现象: MP-01/03..07 全 FAIL（原 target 只剩索引 stub，Rule 37 全文已逐字迁至 part02）｜
+# 根因: S92 单文件体积硬门将 critical-rules-template.md 拆为索引 stub + part01/02/03，原路径 grep 命不到规则正文｜
+# 修法: 断言目标改为「stub + 3 分卷」逐字拼接的临时快照（零内容改写、断言条件不变），EXIT trap 清理；真实规则文件零改动。
+# 注: MP-02 在 HEAD 快照即 FAIL（旧字面『禁止在 critical-rules.md 复制』与逐字守恒文本不符），属切分前存量，不在本次修复面。
+CRIT_RULE_DIR="$SKILL_ROOT/../plan-template-kit/references"
+CRIT_T="$(mktemp /tmp/selftest-mechanism-crit.XXXXXX)"
+cat "$CRIT_RULE_DIR/critical-rules-template.md" \
+    "$CRIT_RULE_DIR/critical-rules-template-part01.md" \
+    "$CRIT_RULE_DIR/critical-rules-template-part02.md" \
+    "$CRIT_RULE_DIR/critical-rules-template-part03.md" > "$CRIT_T"
 TPL_SKILL="$SKILL_ROOT/../plan-template-kit/SKILL.md"
 TMAP="$SKILL_ROOT/../plan-template-kit/references/template-mapping-mechanism.md"
 TGUIDE="$SKILL_ROOT/../plan-template-kit/references/template-guide.md"
 SKILL="$SKILL_ROOT/SKILL.md"
 CONFIG="$SKILL_ROOT/config.json"
-TPL_TASK="$SKILL_ROOT/templates/task_plan.md"
+# [2026-12-10 同上 S92 切分回归] MP-14 原 target 只剩模板 stub（L1-117），第二个「机制画像」锚已逐字迁至
+#   parts/task_plan-execution.md；修法=四文件（stub + contract/execution/closeout）逐字拼接临时快照供 grep -c，
+#   门限 ≥2 与断言语义不变；无 fixture cp 覆盖链，拼接在初始化期完成。
+TPL_PARTS_DIR="$SKILL_ROOT/templates/parts"
+TPL_T="$(mktemp /tmp/selftest-mechanism-tpl.XXXXXX)"
+cat "$SKILL_ROOT/templates/task_plan.md" \
+    "$TPL_PARTS_DIR/task_plan-contract.md" \
+    "$TPL_PARTS_DIR/task_plan-execution.md" \
+    "$TPL_PARTS_DIR/task_plan-closeout.md" > "$TPL_T"
+trap 'rm -f "$CRIT_T" "$TPL_T"' EXIT
 CC="$SKILL_ROOT/scripts/check-complete.sh"
 
 PASS=0; FAIL=0
@@ -87,7 +105,7 @@ else
   bad 13 "config.json mechanism_profile_enforce 缺失/默认非 warn/enum 非三档"
 fi
 # MP-14
-mp_count="$(grep -c '机制画像' "$TPL_TASK")"
+mp_count="$(grep -c '机制画像' "$TPL_T")"
 if [ "${mp_count:-0}" -ge 2 ]; then ok 14 "task_plan.md「机制画像」≥2 处（实测 ${mp_count}）"; else bad 14 "task_plan.md「机制画像」仅 ${mp_count:-0} 处（需 ≥2）"; fi
 # MP-15
 tg_count="$(grep -c '机制画像' "$TGUIDE")"

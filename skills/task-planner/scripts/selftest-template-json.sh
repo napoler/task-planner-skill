@@ -384,18 +384,28 @@ example_group() {
         then ok 09a "示例审查清单含 C1-C8 与 PASS 判据"; else bad 09a "审查清单判据不全"; fi
     local pretty="$REPO_ROOT/examples/json-template-upgrade/upgraded/research.template.json"
     if [ -f "$pretty" ] && python3 -m json.tool "$pretty" >/dev/null 2>&1; then ok 09b "示例 JSON 实物为 pretty-print 且可解析"; else bad 09b "示例 JSON 实物缺失/不可解析"; fi
+    # [2026-12-10 task-skillfix-p0-20261210 S92 切分回归修复] What: 规则文档已切为 stub+3 分卷，
+    #   实物锚与 Rule 34.10 随之逐字迁至 part01；Why: 旧断言只扫 stub → TJ-09c/09d 假红（规则未丢）。
+    #   修法（只扩扫描面，四处文档语义与 -eq 4 阈值零改动）: 规则文档按 stub+3 分卷视为同一文档，任一分卷命中即计 1。
+    local rdoc_hit=0 rf
+    for rf in "$REPO_ROOT/skills/plan-template-kit/references/critical-rules-template"*.md; do
+        if [ -f "$rf" ] && grep -q 'examples/json-template-upgrade/review.md' "$rf"; then rdoc_hit=1; fi
+    done
     local anchors=(
-        "$REPO_ROOT/skills/plan-template-kit/references/critical-rules-template.md"
         "$REPO_ROOT/skills/plan-template-kit/references/template-mapping.md"
         "$REPO_ROOT/skills/plan-template-kit/references/template-guide.md"
         "$REPO_ROOT/skills/plan-template-advisor/SKILL.md"
     )
-    local f hit=0
+    local f hit=$rdoc_hit
     for f in "${anchors[@]}"; do
         if [ -f "$f" ] && grep -q 'examples/json-template-upgrade/review.md' "$f"; then hit=$((hit+1)); fi
     done
     if [ "$hit" -eq 4 ]; then ok 09c "四处模板条款均链接同一示例实物"; else bad 09c "条款实物锚命中 $hit/4"; fi
-    if grep -q '^34\.10 .*JSON 原生优先' "$REPO_ROOT/skills/plan-template-kit/references/critical-rules-template.md"; then ok 09d "Rule 34.10 JSON 原生优先在位"; else bad 09d "Rule 34.10 缺失"; fi
+    local r34_10_hit=0
+    for rf in "$REPO_ROOT/skills/plan-template-kit/references/critical-rules-template"*.md; do
+        if grep -q '^34\.10 .*JSON 原生优先' "$rf"; then r34_10_hit=1; fi
+    done
+    if [ "$r34_10_hit" -eq 1 ]; then ok 09d "Rule 34.10 JSON 原生优先在位"; else bad 09d "Rule 34.10 缺失"; fi
 }
 example_group || true
 

@@ -49,8 +49,8 @@ mkdir -p "$FIX/references" "$FIX/templates/variant"
 cp "$REAL_ROOT/config.json"              "$FIX/config.json"
 cp "$REAL_ROOT/SKILL.md"                 "$FIX/SKILL.md"
 cp "$REAL_ROOT/README.md"                "$FIX/README.md"
-cp "$REAL_ROOT/references/methodology.md" "$FIX/references/methodology.md"
-cp "$REAL_ROOT/templates/task_plan.md"   "$FIX/templates/task_plan.md"
+# S92 切分后 templates 正文分布在 stub + 分卷；夹具拼接回单文件（仅测试夹具，不动真实文件）
+cat "$REAL_ROOT"/templates/task_plan.md "$REAL_ROOT"/templates/parts/task_plan-*.md > "$FIX/templates/task_plan.md"
 cp "$REAL_ROOT/templates/variant/writing-type.md" "$FIX/templates/variant/writing-type.md"
 # [2026-12-09 task-content-quality-contract] M-20 需核对 longform 模板 VC-7/8 挂载，fixture 增镜像
 cp "$REAL_ROOT/templates/variant/longform-continuity-type.md" "$FIX/templates/variant/longform-continuity-type.md"
@@ -74,6 +74,8 @@ for _sat_root in "$REAL_ROOT"/../*/; do
   [ -f "$_sat_root/SKILL.md" ] && cp "$_sat_root/SKILL.md" "$TMP/skills/$_sat/SKILL.md"
 done
 cp -r "$REAL_ROOT/references/." "$FIX/references/" 2>/dev/null || true
+# 上一步会把 methodology stub 覆盖夹具；再按序拼接回单文件，保持 M-03/12/13/18/19/21 静态断言语义
+cat "$REAL_ROOT"/references/methodology.md "$REAL_ROOT"/references/methodology-*.md > "$FIX/references/methodology.md"
 CFG="$FIX/config.json"
 
 # M-01: config.json 两键存在
@@ -101,9 +103,10 @@ assert 03 "methodology.md 方法名关键词 ≥9 (实测 ${KCNT:-0})" "$M03_RC"
 # M-04: 模板 FMEA 段在位
 N_A="$(grep -c "FMEA 预演" "$FIX/templates/task_plan.md" 2>/dev/null)"
 N_B="$(grep -c "RPN=S×O×D" "$FIX/templates/task_plan.md" 2>/dev/null)"
-[ "${N_A:-0}" -eq 1 ] && [ "${N_B:-0}" -ge 1 ]
+# S92 切分后 stub 指针简介也提及「FMEA 预演」，故按「段在位」用 ≥1（与 RPN 断言同口径）
+[ "${N_A:-0}" -ge 1 ] && [ "${N_B:-0}" -ge 1 ]
 M04_RC=$?
-assert 04 "模板 FMEA 段在位 (预演=1, RPN 7 列表头 ${N_B:-0})" "$M04_RC"
+assert 04 "模板 FMEA 段在位 (预演=${N_A:-0}, RPN 7 列表头 ${N_B:-0})" "$M04_RC"
 
 # M-05: writing-type.md 质量门控指针
 N_C="$(grep -c "五维评分卡" "$FIX/templates/variant/writing-type.md" 2>/dev/null)"

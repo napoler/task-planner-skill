@@ -49,6 +49,18 @@ SKILL="$SKILL_ROOT/SKILL.md"
 REGISTRY="$SCRIPT_DIR/selftest-registry.tsv"
 CONFIG="$SKILL_ROOT/config.json"
 CHECKCOMPLETE="$SCRIPT_DIR/check-complete.sh"
+# [2026-12-10 S92 切分回归修复] task_plan.md 正文已切分；RRV-05 触点与 RRV-08 模板面组改扫
+# stub+3 分卷拼接文件（cnt 需落盘路径）。拼接顺序保持原文行序，mktemp 夹具 trap EXIT 清理。
+# Rule 70 触点未丢、只是流入分卷（contract=2 / closeout=1）；阈值(>=1 / >=3)与关键词一律不动。
+# 未切分布局回退 stub 单文件（部署位兼容）。
+TPL_PARTS="$SKILL_ROOT/templates/parts"
+TPL_FULL="$(mktemp "${TMPDIR:-/tmp}/tps-rrv-tpl.XXXXXX")"
+trap 'rm -f "$TPL_FULL"' EXIT
+if [ -f "$TPL_PARTS/task_plan-contract.md" ] && [ -f "$TPL_PARTS/task_plan-execution.md" ] && [ -f "$TPL_PARTS/task_plan-closeout.md" ]; then
+  cat "$SKILL_ROOT/templates/task_plan.md" "$TPL_PARTS/task_plan-contract.md" "$TPL_PARTS/task_plan-execution.md" "$TPL_PARTS/task_plan-closeout.md" > "$TPL_FULL"
+else
+  cat "$SKILL_ROOT/templates/task_plan.md" > "$TPL_FULL"
+fi
 
 # ── 13 触点文件清单（相对技能根；[task-v171 纪律域搬迁 2026-10-12] batch-quality-gate.md 迁至
 #    ../task-discipline/references，即 skills/task-discipline 与 task-planner 平级）──
@@ -133,7 +145,11 @@ fi
 # ── RRV-05 13 触点文件 Rule 70 锚齐备 ──
 RRV05_MISSING=0
 for f in "${TOUCH_FILES[@]}"; do
-    if [ ! -f "$SKILL_ROOT/$f" ] || [ "$(cnt "Rule 70" "$SKILL_ROOT/$f")" -lt 1 ]; then
+    # [2026-12-10 S92 切分回归修复] 触点 templates/task_plan.md 的 Rule 70 锚随切分流入分卷，
+    # 13 触点面保持 13 个不变，仅该触点的扫描目标换成 stub+分卷拼接文件；-lt 1 阈值不动。
+    target="$SKILL_ROOT/$f"
+    [ "$f" = "templates/task_plan.md" ] && target="$TPL_FULL"
+    if [ ! -f "$target" ] || [ "$(cnt "Rule 70" "$target")" -lt 1 ]; then
         RRV05_MISSING=$((RRV05_MISSING+1))
     fi
 done
@@ -174,7 +190,7 @@ fi
 
 # ── RRV-08: 模板面组（FAIL 档）──
 # templates/{task_plan.md×>=3, batch_report.md×>=1, variant/image-type.md×>=1, variant/multiview-ref-type.md×>=1}
-RRV08_TP=$(cnt "Rule 70" "$SKILL_ROOT/templates/task_plan.md")
+RRV08_TP=$(cnt "Rule 70" "$TPL_FULL")  # [2026-12-10 S92 切分回归修复] 扫 stub+分卷拼接文件；>=3 阈值不动
 RRV08_BR=$(cnt "Rule 70" "$SKILL_ROOT/templates/batch_report.md")
 RRV08_IT=$(cnt "Rule 70" "$SKILL_ROOT/templates/variant/image-type.md")
 RRV08_MV=$(cnt "Rule 70" "$SKILL_ROOT/templates/variant/multiview-ref-type.md")

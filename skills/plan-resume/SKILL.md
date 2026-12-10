@@ -30,6 +30,17 @@ description: Scan for interrupted or stuck task-planner plans across a workspace
 - ❌ 不改 Goal/Next Step；Goal 需变更即 STOP 写 `[awaiting-user]`(§7.10 合法停点)
 - ❌ 不调 task-planner PreToolUse hook(本 skill 只读)；不扫三件套以外 markdown；自主模式不扫仓外/全局、不一次续推多个
 
+## 🔴 铁律（违反即终止）
+
+1. **禁跨仓写**：跨仓/跨项目候选一律只报告，不写、不 resume/archive/re-plan/drop。
+2. **禁删计划**：不删 `task_plan.md`、不物理删除计划；归档仅限已交付(PARTIAL/COMPLETE)或真模板垃圾脚手架，逐条判据记录后执行。
+3. **禁改 Goal**：不改 Goal/Next Step；Goal 需变更即 STOP 写 `[awaiting-user]`(§7.10 合法停点)。
+4. **无证据不称完成**：结论必须来自 `git`/Read/命令输出原文，禁凭记忆或推测声称完成，证据字段见 §7.11。
+5. **单次≤1**：单次触发最多自主续推 1 个计划，禁一次续推多个。
+6. **合法停点四类**：仅宪法 P0 / Goal 重定义 / circuit-break / 用户喊停可停；禁把可判定决策包装成待确认。
+
+红旗清单（命中任一立即终止并报告）：`[blocked]` / `[hold]` / `[user-vetoed]` / 熔断标记；跨仓写尝试；删计划动作；Goal 被改向；无证据完成断言；连续失败≥2 或 30min 无产物；用户喊停。
+
 ## 工作流(六步)
 
 ### 1. 定位计划目录 [M]
@@ -120,3 +131,10 @@ evidence:
 3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）+ 引用面 + 多副本 diff 零差异。
 4. [M] 验证实跑：`bash scripts/scan-plans.sh`，贴关键输出；失败即修禁 skip。
 5. [M] 收口登记：证据行 + 遗留项 + 索引/登记同步落盘，禁只执行不记录。
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

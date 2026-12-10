@@ -17,7 +17,12 @@ RIM="$SCRIPT_DIR/resolve-interaction-mode.sh"; CR="$(bash "$(cd "$(dirname "$0")
 #   TB-11(Rule 19.2 一行声明句) 留守核心(CR, 未迁);
 #   TB-12/13(CR 分级/合并句) → 新 SKILL.md Code Review Gate 行(S33 瘦身后原 [task-v094 T-B6] 标记句并入该行)
 CRIT_DP="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-dispatch)"
-CRIT_T="$SKILL_ROOT/../plan-template-kit/references/critical-rules-template.md"
+# [2026-12-10 task-skillfix-p0-20261210 S92 切分回归修复] What: TB-09 原只扫单文件，S92 切分后
+#   Rule 38.3「单 Phase 化（[task-v094 T-B2]）」逐字迁至 critical-rules-template-part02.md，stub 仅剩索引。
+#   修法（只改夹具准备，grep 关键词与守护语义零改动）: 拼接 stub + part01..03 为单文件视图，落在既有 $T 中由 EXIT trap 清理。
+#   注意: TB-02/03/12/13 经 git archive HEAD 基线复跑证实为切分前既有 FAIL，不属本次范围，禁止顺手改。
+CRIT_T="$T/critical-rules-template.all.md"
+cat "$SKILL_ROOT/../plan-template-kit/references/critical-rules-template"*.md > "$CRIT_T"
 
 # ── T-B4 直做通道 ──
 mkdir -p "$T/mini/plans/tm" "$T/std/plans/ts"

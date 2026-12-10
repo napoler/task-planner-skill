@@ -28,7 +28,7 @@ description: 专业技能协同路由知识库——comet（跨会话 5 阶段�
 
 - 纯知识层卫星：无 config / 无 hook / 无 scripts，仅 SKILL.md + references 文档（config.json#skill_collab_enforce 三档由主技能侧流程层执行）
 - 不改变 task-planner 触发范围；被 task-planner 协同触发点与 22.3.3 评估显式调用，或用户直呼时独立触发
-- 22.3.3 条款正文（含全序图与既有条款关系）权威源 = task-planner critical-rules.md；本文件 = 触发矩阵/合约/反模式唯一正文，两处不可双份改写
+- 22.3.3 条款正文（含全序图与既有条款关系）权威源 = ../task-dispatch/references/critical-rules-dispatch-part02.md（Rule 22.3.3）；本文件 = 触发矩阵/合约/反模式唯一正文，两处不可双份改写
 
 ## 使用入口（两种）
 
@@ -51,3 +51,10 @@ CLI 探针前置（禁假设已装）；移交与嵌入互斥（嵌入不得升�
 3. [M] 一致性/对齐核查：同一口径在 SKILL.md/references/注册表三面一致，零残留。
 4. [M] 验证实跑：`grep 关键锚`（本技能无独立脚本），贴关键输出。
 5. [M] 收口登记：证据行 + 遗留项。
+
+## 执行完成总结（S58 强制）
+交付前必须以中文输出四字段块：
+- 已完成事项：≥3 条，每条附 file:line 或命令输出证据
+- 产出文件清单：路径 + sha256 前 8 位
+- 遗留问题：未覆盖/未验证项，无则写「无」
+- 下一步建议：≥2 条可直接执行的命令

@@ -23,7 +23,12 @@ CRIT="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rule
 #   同时核心 SKILL.md C22 行随 S33 瘦身删除，「34.7 全自动生成」后继权威面=plan-template-kit SKILL.md
 #   「**全自动生成合约（34.7）**」段（:25，verified）｜
 # 修法（只改断言 target，断言语义零改动——守护面=34.7 条款层+SKILL 消费层在位）。
-CRIT_T="$SKILL_ROOT/../plan-template-kit/references/critical-rules-template.md"
+# [2026-12-10 task-skillfix-p0-20261210 S92 切分回归修复] What: case-4/case-9 原只扫单文件，S92 切分后
+#   Rule 16/34.7 全文逐字迁至 critical-rules-template-part01.md，stub 仅剩索引 → 2 条静态守护假红。
+#   修法（只改夹具准备，断言关键词/阈值零改动）: 拼接 stub + part01..03 为临时只读视图，恢复单文件全文扫描面；
+#   清理并入下方 cleanup()（本脚本已有 EXIT trap，不重复注册）。
+CRIT_T="$(mktemp /tmp/tsense-crit-template.XXXXXX)"
+cat "$SKILL_ROOT/../plan-template-kit/references/critical-rules-template"*.md > "$CRIT_T"
 TPL_SKILL="$SKILL_ROOT/../plan-template-kit/SKILL.md"
 ADVISOR_SKILL="$SKILL_ROOT/../plan-template-advisor/SKILL.md"
 SKILL="$SKILL_ROOT/SKILL.md"
@@ -37,7 +42,7 @@ ok()  { PASS=$((PASS+1)); printf 'case-%s PASS %s\n' "$1" "$2"; }
 bad() { FAIL=$((FAIL+1)); printf 'case-%s FAIL %s\n' "$1" "$2"; }
 
 T_DIRS=""
-cleanup() { [ -n "$T_DIRS" ] && rm -rf $T_DIRS; }
+cleanup() { [ -n "$T_DIRS" ] && rm -rf $T_DIRS; rm -f "$CRIT_T"; }
 trap cleanup EXIT
 
 # 行为级公共: init-session 需在 plans/<task-id>/ 目录运行（CWD 守卫）;
