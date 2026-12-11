@@ -20,15 +20,15 @@ description: 成本控制与计费知识库——Rule 17 嵌套 opus Skill 节�
 ## 关键契约速记
 
 - **Rule 17.1**：opus 档 Skill（systematic-debugging/code-review/brainstorming/writing-plans/comet-*）同 phase 内 ≤1 次，超出 → AskUserQuestion「继续/拆型/降级」
-- **Rule 17.5**：单会话 opus 累计调用（主进程+嵌套+subagent 升级）≥10 次 → 触发 AskUserQuestion（与主侧 critical-rules.md 17.5 同源同改 task-v116：删除无源「>15 强制 STOP」档，v107 C-P1 清账）
+- **Rule 17.5**：单会话 opus 累计调用（主进程+嵌套+subagent 升级）≥10 次 → 触发 AskUserQuestion（与主侧 critical-rules.md 17.5 同源同改：不设无源的「>15 强制 STOP」档）
 - **Rule 17.8**：每次 opus 调用记 `references/cost_log.md` 模板对应的一行；plan-writer 产出契约含 `cost_estimate` 字段（main_process_opus / subagent_calls / estimated_opus_equivalent / estimated_savings_vs_naive）
 - 典型 phase 成本 ≈ 1.5-3.0 opus 等效（naive 全 opus 为 5-7×，节流后节省约 50-70%）
 
 ## 与 task-planner 主技能的关系
 
 - 纯知识层：无 config、无 hook、无 scripts；本技能不读 config.json
-- Rule 17 摘要行与流程执行（hook 计数、节流提醒）条款正文本体在本技能 `references/critical-rules-cost.md`（Rule 17）；本技能承载详解与模板
-- 本技能文档中的成本门控规则指针一律指向本技能 `references/critical-rules-cost.md`（Rule 17 定位于本卫星；原核心 critical-rules.md 已按域迁出，历史原文 V1.0 tag 可查；技能根文件用 `../` 单级——`../../` 仅适用于 references/ 子目录文件，2026-10-26 修正）
+- Rule 17 摘要行与流程执行条款正文本体在本技能 `references/critical-rules-cost.md`（Rule 17）；本技能承载详解与模板
+- 成本门控规则指针一律指向本技能 `references/critical-rules-cost.md`（Rule 17）；技能根文件引用用 `../` 单级，`../../` 仅适用于 references/ 子目录文件
 - 记账产物落 `plans/{task-id}/cost_log.md`（模板在本技能 references/cost_log.md）
 
 ## 使用入口（两种）
@@ -36,7 +36,7 @@ description: 成本控制与计费知识库——Rule 17 嵌套 opus Skill 节�
 1. 主路由：task-planner Rule 17 场景（嵌套 opus 节流/门控/记账）显式 `Skill(skill="plan-cost-guard")`
 2. 直接触发：用户说「技能成本」「计费规则」「opus 成本控制」「这次会烧多少 opus」时加载本技能
 
-铁律：只承载知识/模板，不执行节流判定（判定留守主技能与 hook）；不复制 critical-rules.md 条款正文，防止双份漂移。
+铁律：只承载知识/模板，不执行节流判定（判定留守主技能流程层；当前无 opus 计次 hook，累计数以 cost_log 手工记账为唯一来源，禁假设自动采集）；不复制 critical-rules.md 条款正文，防止双份漂移。
 
 ## 卫星路由：plan-cost-guard — 域=成本控制（Rule 17）
 

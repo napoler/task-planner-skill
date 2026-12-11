@@ -39,6 +39,37 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 REPO_ROOT="$(cd "$SKILL_ROOT/../.." && pwd)"
 
+# [2026-12-12 task-skill-fix-audit-20261212 SYS-1] 卫星 selftest 纳入枚举。
+# What：SELFTEST_LIST = 本目录 selftest-*.sh + <repo>/skills/*/scripts/selftest-*.sh（存在性守卫）；
+#   base 命名跨 skill 唯一：卫星=<skill-name>__<basename>，task-planner 保持原名（两处循环共用本规则，
+#   防 selftest-locked-decisions.sh 等同名脚本输出文件串台）。
+# Why：原两处 for 只枚举 $SCRIPT_DIR/selftest-*.sh，卫星（context-corrector/lean-refine/workflow-model-tiers
+#   等）的守护永不运行，红门不可见。
+# 回退：SATELLITE_SELFTESTS=0 → 仅本目录（原行为，向后兼容）。
+SATELLITE_SELFTESTS="${SATELLITE_SELFTESTS:-1}"
+SELFTEST_LIST=()
+if [ "$SATELLITE_SELFTESTS" != "0" ]; then
+  for _sat in "$REPO_ROOT"/skills/*/scripts/selftest-*.sh; do
+    [ -f "$_sat" ] || continue
+    # 部署位下 REPO_ROOT/skills/task-planner 与本目录重合 → 跳过，避免重复枚举
+    [ "$(dirname "$_sat")" = "$SCRIPT_DIR" ] && continue
+    SELFTEST_LIST+=("$_sat")
+  done
+fi
+for _own in "$SCRIPT_DIR"/selftest-*.sh; do
+  [ -f "$_own" ] || continue
+  SELFTEST_LIST+=("$_own")
+done
+selftest_base() {
+  local p="$1" d
+  d="$(dirname "$p")"
+  if [ "$(dirname "$d")" = "$SKILL_ROOT" ]; then
+    basename "$p" .sh
+  else
+    printf '%s__%s\n' "$(basename "$(dirname "$d")")" "$(basename "$p" .sh)"
+  fi
+}
+
 CACHE_DIR="${TASK_PLANNER_SELFTEST_CACHE_DIR:-${HOME}/.cache/task-planner-selftest}"
 FRESH=0; ONLY=""; STATUS=0; AFFECTED=0; BASE_REF="master"
 # 参数解析（2026-10-11 缺陷修正）：while+shift 循环，--only PAT 分离写法与 --only=PAT 相等写法均支持；
@@ -110,17 +141,29 @@ AFFECTED_MAP
   fi
 fi
 
-# ---- 全局指纹：所有 selftest 内容 + 技能源目录状态 ----
+# ---- 全局指纹：所有 selftest 内容 + 技能源目录状态 ——
+# [2026-12-12 SYS-1] 卫星 selftest 内容与 skills/ 未提交变更纳入指纹；否则卫星改动命中旧缓存 = 假绿。
 fingerprint() {
-  local content_hash state_hash
-  content_hash="$(cat "$SCRIPT_DIR"/selftest-*.sh 2>/dev/null | sha256sum | cut -d' ' -f1)"
+  local content_hash state_hash _state
+  content_hash="$( { cat "$SCRIPT_DIR"/selftest-*.sh 2>/dev/null; \
+                    [ "$SATELLITE_SELFTESTS" != "0" ] && cat "$REPO_ROOT"/skills/*/scripts/selftest-*.sh 2>/dev/null; \
+                  } | sha256sum | cut -d' ' -f1)"
   if [ -d "$REPO_ROOT/.git" ] && git -C "$REPO_ROOT" rev-parse HEAD >/dev/null 2>&1; then
     # git 仓：HEAD + 未提交变更（含未跟踪）——任何技能源码变动都使指纹失效
-    state_hash="$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null; git -C "$REPO_ROOT" status --porcelain "$SKILL_ROOT" 2>/dev/null | sha256sum | cut -d' ' -f1)"
+    _state="$(git -C "$REPO_ROOT" rev-parse HEAD 2>/dev/null; git -C "$REPO_ROOT" status --porcelain "$SKILL_ROOT" 2>/dev/null)"
+    if [ "$SATELLITE_SELFTESTS" != "0" ]; then
+      _state="$_state$(git -C "$REPO_ROOT" status --porcelain "$REPO_ROOT/skills" 2>/dev/null)"
+    fi
+    state_hash="$(printf '%s' "$_state" | sha256sum | cut -d' ' -f1)"
   else
     # 非 git 仓：目录内容 tree-hash（慢路径，仅在无 .git 时触发）
-    state_hash="$(find "$SKILL_ROOT" -type f \( -name '*.sh' -o -name '*.md' -o -name '*.json' \) \
-      -exec sha256sum {} + 2>/dev/null | sort -k2 | sha256sum | cut -d' ' -f1)"
+    _state="$(find "$SKILL_ROOT" -type f \( -name '*.sh' -o -name '*.md' -o -name '*.json' \) \
+      -exec sha256sum {} + 2>/dev/null)"
+    if [ "$SATELLITE_SELFTESTS" != "0" ]; then
+      _state="$_state$(find "$REPO_ROOT/skills" -type f \( -name '*.sh' -o -name '*.md' -o -name '*.json' \) \
+        -exec sha256sum {} + 2>/dev/null | sort -k2)"
+    fi
+    state_hash="$(printf '%s' "$_state" | sort -k2 | sha256sum | cut -d' ' -f1)"
   fi
   printf '%s' "${content_hash}${state_hash}" | sha256sum | cut -d' ' -f1
 }
@@ -129,6 +172,12 @@ FP="$(fingerprint)"
 if [ "$STATUS" = "1" ]; then
   # --status 只读（2026-10-11 缺陷修正）：打印指纹后立即退出，绝不进入执行循环
   echo "fingerprint=$FP cache_dir=$CACHE_DIR"
+  # [2026-12-12 SYS-1] 列出实际枚举面（含卫星），只读
+  echo "selftest_count=${#SELFTEST_LIST[@]} satellite_selftests=$([ "$SATELLITE_SELFTESTS" != "0" ] && echo on || echo off)"
+  for _s in "${SELFTEST_LIST[@]:-}"; do
+    [ -n "$_s" ] || continue
+    echo "selftest: $(selftest_base "$_s")  <- $_s"
+  done
   exit 0
 fi
 
@@ -206,13 +255,14 @@ exec_one() {
 _RUN_DIR="$(mktemp -d "${TMPDIR:-/tmp}/task-planner-run-XXXXXX")"
 trap 'rm -rf "$_RUN_DIR"' EXIT
 
-for script in "$SCRIPT_DIR"/selftest-*.sh; do
+for script in "${SELFTEST_LIST[@]:-}"; do
+  [ -f "$script" ] || continue
   # 防御性兜底（2026-10-11）：显式排除自身——即使未来本目录再出现 selftest- 前缀的非断言脚本，
   # 也不会被枚举命中导致递归
   [ "$script" = "$SCRIPT_DIR/run-selftests.sh" ] && continue
   # [Task4 2026-11-27] guard 是需参数的元检查器，不是断言脚本：不纳入枚举计数，避免无参 rc2 污染基线
   [ "$(basename "$script")" = "selftest-assertion-guard.sh" ] && continue
-  base="$(basename "$script" .sh)"
+  base="$(selftest_base "$script")"
   # [2026-12-07 修复5 配套] 原 grep -q 按 BRE 把 '|' 当字面量，--affected 生成的 a|b|c 会选中空集；
   # 改 -E 后 --only 的单名模式语义不变（tier-consistency 等既有调用不受影响）。
   if [ -n "$ONLY" ] && ! printf '%s' "$base" | grep -qE -- "$ONLY"; then continue; fi
@@ -283,9 +333,10 @@ fi
 GUARD="$SCRIPT_DIR/selftest-assertion-guard.sh"
 if [ ! -f "$GUARD" ]; then echo "[assertion-guard] rc2: guard missing: $GUARD" >&2; exit 2; fi
 GUARD_FAIL_LIST=""
-for script in "$SCRIPT_DIR"/selftest-*.sh; do
+for script in "${SELFTEST_LIST[@]:-}"; do
+  [ -f "$script" ] || continue
   [ "$(basename "$script")" = "selftest-assertion-guard.sh" ] && continue
-  base="$(basename "$script" .sh)"
+  base="$(selftest_base "$script")"
   if [ -n "$ONLY" ] && ! printf '%s' "$base" | grep -qE -- "$ONLY"; then continue; fi
   out_file="$_RUN_DIR/$base.out"
   if [ ! -f "$out_file" ]; then

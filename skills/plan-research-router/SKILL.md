@@ -5,7 +5,7 @@ description: 面向计划/执行期的网络调研与 github 调研路由 SOP。
 
 # Plan Research Router
 
-卫星技能：为 task-planner 承接「调研类操作」路由——决定某类调研走 WebSearch（英文/技术关键词）还是 github-cli（issue/PR/代码搜索），给出调用顺序与降级链。完整 SOP 正文在 references/research-routing.md（task-v095 P2-S2 迁移已完成，本卫星为唯一正文）；下方路由速记仅供速查。
+卫星技能：为 task-planner 承接「调研类操作」路由——决定某类调研走 WebSearch（英文/技术关键词）还是 github-cli（issue/PR/代码搜索），给出调用顺序与降级链。完整 SOP 正文在 references/research-routing.md（本卫星为唯一正文）；下方路由速记仅供速查。
 
 ## 何时读 references/research-routing.md
 
@@ -27,9 +27,11 @@ description: 面向计划/执行期的网络调研与 github 调研路由 SOP。
 
 ## 与 task-planner 的关系
 
-- 卫星技能：无 config 依赖、不自带 hook；scripts/ 由核心兼容壳转发调用，本技能不新增 hook/config
+- 门控实现归本技能：`scripts/check-research-budget.sh`（Rule 131 调研预算门：pretool/plan/receipt 三子命令）与 `scripts/check-research-footing.sh`（Rule 130 调研充分性门）为本技能权威实现；本技能不带独立 config、不自带 hook，宿主钩子按路径调用本技能脚本
+- `../task-planner/scripts/` 同名脚本为 14 行兼容转发壳（exec 至本技能对应脚本），新调用方直接走本技能路径
 - 不改变 task-planner 触发范围；被 task-planner 调研环节显式调用，或用户直呼时独立触发
 - 调研结论必须记录来源（继承 task-planner 调研铁律）
+- 检查点：本技能 SOP 为单轮检索链（无跨会话状态），失败只在 findings 留「已试通道+错误」一行，不设独立检查点文件（S78 R6 单轮豁免）
 
 ## 使用入口（两种）
 
@@ -38,7 +40,7 @@ description: 面向计划/执行期的网络调研与 github 调研路由 SOP。
 
 ## 状态说明
 
-本卫星已完成 task-v095 P2-S2 迁移：完整路由 SOP（细粒度判定表、降级链、双路并行策略）在 references/research-routing.md（触发：需要细粒度判定表/降级链/双路并行策略或排查调研路由选择时；关键词：research-routing 调研路由 降级链 双路），为该 SOP 唯一正文；「路由速记」表仅作速查。被调用时以 references/research-routing.md 为准。
+本卫星的完整路由 SOP（细粒度判定表、降级链、双路并行策略）在 references/research-routing.md（触发：需要细粒度判定表/降级链/双路并行策略或排查调研路由选择时；关键词：research-routing 调研路由 降级链 双路），为该 SOP 唯一正文；「路由速记」表仅作速查。被调用时以 references/research-routing.md 为准。
 
 铁律：只读路由决策，不代替调研工具执行；调研结论必须附来源；不再复制 task-planner 正文，防止双份漂移。
 
@@ -49,11 +51,11 @@ Rule 75（网络调研主动激活与外部数据依赖）全文见 `references/
 
 ## 交付前必要步骤（P0，Rule 120）
 
-本技能为规则/索引型（无独立产物），按最小 5 步执行，细则见 `../task-planner/references/skill-step-baseline.md`：
+本技能为「路由 SOP + 门控实现」型：路由速记无独立产物，两道门控按脚本形态交付，按最小 5 步执行，细则见 `../task-planner/references/skill-step-baseline.md`：
 1. [M] 读输入实物：Read 被引用的计划/配置/规则现状，禁凭记忆引用。
 2. [M] 产物回读：改动后 Read 回读核对（阈值/编号/必引锚逐条）。
 3. [M] 一致性/对齐核查：同一口径在 SKILL.md/references/注册表三面一致，零残留。
-4. [M] 验证实跑：`bash scripts/check-research-budget.sh --help` 与 `grep 关键锚`，贴关键输出。
+4. [M] 验证实跑：`bash scripts/check-research-budget.sh --help`、`bash scripts/check-research-footing.sh --help` 与 `grep 关键锚`，贴关键输出。
 5. [M] 收口登记：证据行 + 遗留项。
 
 ## 执行完成总结（S58 强制）

@@ -12,13 +12,13 @@ plan-research-router	rule	-	-
 plan-resume	exec	scripts/scan-plans.sh	-
 plan-template-advisor	exec	-	-
 plan-template-kit	rule	scripts/scan-template-spec.sh	-
-progress-tracker	exec	-	-
+progress-tracker	exec	scripts/ledger-append.sh --self-test	-
 research-channels	exec	scripts/project-inventory.sh	-
 task-discipline	sat	../task-planner/scripts/run-selftests.sh --only discipline	-
 task-dispatch	sat	../task-planner/scripts/selftest-dispatch.sh	-
 task-drift-guard	sat	../task-planner/scripts/selftest-drift-enforcement.sh	-
 task-planner	sat	../task-planner/scripts/check-complete.sh	-
-todo-skill	exec	../task-planner/scripts/selftest-todoctl.sh	-
+todo-skill	exec	tools/selftest-cli-todo-manager.sh	-
 verification-gate	sat	scripts/run-verification.sh	-
 workflow-model-tiers	rule	-	-
 alignment-review	review	-	-

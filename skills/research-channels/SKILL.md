@@ -29,6 +29,8 @@ user-invocable: true
 
 ## §研究第 0 步
 
+`<skill>` = 本技能目录（仓库 `skills/research-channels/`；部署位 `~/.zcode/skills/research-channels/`），`<task-planner>` = task-planner 技能目录；下文命令一律按此基准拼绝对路径，禁按 cwd 相对调用。
+
 任何调研动作前先取项目索引（防遗漏清单完整性保证）：
 
 ```bash
@@ -43,7 +45,7 @@ bash <skill>/scripts/project-inventory.sh --root <root> --check || \
 
 - **任一层命令失败/无结果 → 当轮换下一层并留证据**（失败命令 + 原因一行），禁止停留在单层宣布受限。
 - **「路径当前缺失」不是调研终点（L4.5 / Rule 97.8.8 的 A9）**：目标文件/产出物当前不存在时，**必须先跑 L4.5 Git 历史取证**再下结论；裸写「文件不存在 → 无法调研/任务不可达」会被 A9 判 FAIL。取证：`bash <task-planner>/scripts/git-history-probe.sh --path <p> --plan-dir <dir>`（产 `class=history;verified=1` 记录），正文挂 `[hist:<id>]` 锚。
-- **一键兜底（首选）**：`bash scripts/research-sweep.sh --keywords "a,b" --root <root> --plan-dir <dir> --emit-planctl` 一次跑本地/历史/网络/语料四层，逐层留「命令+rc+耗时+命中数」，空结果也留证；产物按 `local:`/`history:`/`net:`/`corpus:` 前缀写入 `research[]`。
+- **一键兜底（首选）**：`bash <skill>/scripts/research-sweep.sh --keywords "a,b" --root <root> --plan-dir <dir> --emit-planctl` 一次跑本地/历史/网络/语料四层，逐层留「命令+rc+耗时+命中数」，空结果也留证；产物按 `local:`/`history:`/`net:`/`corpus:` 前缀写入 `research[]`。
 - **网络配额（Rule 97.9.4 的 F4，数据量硬门）**：网络可达时**网络数据量（字节）须 ≥50%**——由 `research-sweep.sh` 写 `research-volume.json` 实测（`META` 第 7 列=bytes）；时间占比仅作一致性校验（偏差 >20pp 告警）。确属离线须先跑 `probe-channel.sh --channel network` 留 `UNREACHABLE` 证据，禁假称没网。
 - **语料消费（Rule 97.9.5 的 F5，去重覆盖）**：项目声明了参考语料（`.source-registry.tsv`）就必须实际覆盖——`corpus:` 引用**按文件去重后种类数** ≥ `max(10, 5%)`（同一本重复引用不算），并在 progress/findings 记「语料消费台账」（引用清单 + 未用理由）；只声明不消费或反复引一本=FAIL。
 - **宣布"通道不可用"前必须先跑探针**（Rule 97.8）：`bash <task-planner>/scripts/probe-channel.sh --channel <id> --plan-dir <dir>`（配方用 `--registry` 或 `TASK_PROBE_REGISTRY` 显式指定；自动发现需 `TASK_PROBE_AUTO_REGISTRY=1`，缺配方用 `--cmd` 自建）。探针把结果写成 `evidence_faces(face=availability)` 记录，交付断言持 `[avail:<id>]` 锚引用；没有探测记录就不许写「不可用」——sess_9a35ee07 判例（本会话 IAB attach 失败被写成"浏览器不可用"）的直接防线。
@@ -51,7 +53,7 @@ bash <skill>/scripts/project-inventory.sh --root <root> --check || \
 - **替代手段必须标注**：用别的通道顶替（WebFetch/curl 等）须写明"替代/降级"及顶替者；禁顶替却按原口径声称（事故 G3 原话）。
 - 五层穷尽后才可声明"受限"；声明必须附：已尝试层、各层证据、剩余盲区。
 - 禁止跳层/乱序/同一方法死磕 ≥2 次；大输出不硬塞主上下文，委派子代理提炼后带锚回收。
-- **机器消费面（2026-11-30 / 2026-12-01 扩展）**：计划期权威来源清单与重复失败调研记录由 `../task-planner/scripts/check-research-footing.sh` 在终验 fail-closed 判定（Rule 97.9 F1/F2；F4 网络配比 / F5 语料消费 / F6 通道多样性=WARN）；「路径当前缺失+中止判词」由 `check-availability-claims.sh` 的 A9 判定（Rule 97.8.8）；能力否定类结论须由 `cite-source.sh --class doc|spec` 落 `verified=1` 证据（Rule 97.8.7 A8），运行时探针不足以断言「接口不存在」。
+- **机器消费面**：计划期权威来源清单与重复失败调研记录由 `../task-planner/scripts/check-research-footing.sh` 在终验 fail-closed 判定（Rule 97.9 F1/F2；F4 网络配比 / F5 语料消费 / F6 通道多样性=WARN）；「路径当前缺失+中止判词」由 `check-availability-claims.sh` 的 A9 判定（Rule 97.8.8）；能力否定类结论须由 `cite-source.sh --class doc|spec` 落 `verified=1` 证据（Rule 97.8.7 A8），运行时探针不足以断言「接口不存在」。
 
 ## §执行形态：默认子代理（省主上下文，P0）
 
@@ -67,7 +69,7 @@ bash <skill>/scripts/project-inventory.sh --root <root> --check || \
 你是调研执行体（只读）。工作区=<root>；上下文=本任务只做检索取证，禁改任何文件。
 关键词=<kw1,kw2>；缺失路径=<path 或 none>；计划目录=<plan-dir>。
 执行：bash <skill>/scripts/research-sweep.sh --keywords "<kw1,kw2>" --root <root> \
-  --path "<path>" --plan-dir <plan-dir> --out /tmp/sweep-<id>.tsv --brief
+  --path "<path>" --plan-dir <plan-dir> --out <root>/tmp/sweep-<id>.tsv --brief
 回报格式（≤15 行）：① 四层 hits/bytes 摘要 ② top3 锚（layer:locator） ③ 历史结论（REACHABLE/UNREACHABLE + sha）
  ④ 若涉及“路径当前缺失”结论：附 [hist:<record-id>] 锚（由 git-history-probe.sh 产生） ⑤ 剩余盲区。
 禁止：编造相关性；禁称“已查网络”而网络层为 unconfigured；禁把全量 TSV 贴回主进程。
@@ -103,7 +105,7 @@ bash <skill>/scripts/project-inventory.sh --root <root> --check || \
 1. [M] 读输入实物：Read 目标文件/数据当前全文，禁凭记忆/旧副本作业。
 2. [M] 产出回读：Read 本次产出实物，逐条比对预期结果。
 3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）+ 引用面 + 多副本 diff 零差异。
-4. [M] 验证实跑：`bash scripts/project-inventory.sh`，贴关键输出；失败即修禁 skip。
+4. [M] 验证实跑：`bash <skill>/scripts/project-inventory.sh`，贴关键输出；失败即修禁 skip。
 5. [M] 收口登记：证据行 + 遗留项 + 索引/登记同步落盘，禁只执行不记录。
 
 ## 执行完成总结（S58 强制）

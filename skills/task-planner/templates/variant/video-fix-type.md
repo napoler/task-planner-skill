@@ -112,7 +112,7 @@
 | 处置 SOP | videop1-video-fix skill §0-§11（四级阶梯/八类 QC/换代集门禁） | <project-root>/.zcode/skills/videop1-video-fix/SKILL.md | 必读 | ☐ |
 | 八类 QC | qc-items-video-8cat.json（T1-T8 items） | <project-root>/tools/specs/qc-items-video-8cat.json | 必读 | ☐ |
 | 常识子句 | common-sense-clauses.md（§4 状态链载体句等） | <project-root>/prompts/common-sense-clauses.md | 必读 | ☐ |
-| 原始判例 | EP6 审计（四根因+59 项硬错误） | /mnt/data/dev/videop1/docs/series/jipin-nvdiaoshou/ep06-error-audit.md | 必读 | ☐ |
+| 原始判例 | EP6 审计（四根因+59 项硬错误） | 示教引用：<repo-root>/docs/series/<series>/ep06-error-audit.md | 可选 | ☐ |
 | 项目指令 | AGENTS.md 关键约束 4/8/11/12/13/14/15/16/17④/18 | <repo-root>/AGENTS.md | 必读 | ☐ |
 | 参考组定档 | 集级规格卡 §13 固定 5 槽 + p5-reflock §v6 | <repo-root>/docs/series/<series>/ + <repo-root>/plans/ | 必读 | ☐ |
 ## 🚨 Drift Log

@@ -48,7 +48,7 @@
 
 ## 回滚
 
-- 每批改动可用 `git checkout -- <paths>` 或 `git revert <commit>` 整体回滚。
+- 每批改动用 `git restore <paths>`（或 `git revert <commit>`）整体回滚；禁 `git checkout -- .`（用户宪法 §五 / 仓库 AGENTS.md §6 Git 口径）。
 - 回滚后重跑 S4 基线，确认回到改动前状态；回滚事实写入报告。
 
 ## S5 报告门（交付前）
@@ -58,4 +58,4 @@
 
 ## SKIP 条件（须登记理由）
 
-纯文档改动、单行修复、或本轮无新增重复/死代码迹象时，可 `SKIP:<理由>`，并在计划账本（decisions/actions）留一行；不得口头跳过。
+纯文档改动、单行修复、或本轮无新增重复/死代码迹象时，可登记 SKIP，形态为 `[lean-refine] SKIP:<理由>`，写入计划账本（planctl decisions/actions）或 progress.md；`scripts/check-lean-refine.sh` 只识别带 `[lean-refine]` 标记的 SKIP，普通「SKIP:」不算登记；不得口头跳过。

@@ -167,7 +167,7 @@ for i in "${!IC[@]}"; do
 done
 if [ "$unresolved" -gt 0 ] && [ "$ENFORCE" = "enforce" ]; then
   printf '[sweep-garbage] FAIL (managed_temp_suffix 未处置=%s)\n' "$unresolved"
-  printf '[next] bash skills/sync-cleanup/scripts/sweep-garbage.sh --plan-dir <计划目录> --execute（受管判废 mv trash/，不物理删）\n'
+  printf '[next] bash <skill>/scripts/sweep-garbage.sh --plan-dir <计划目录> --execute（受管判废 mv trash/，不物理删；<skill>=本技能目录，仓库 skills/sync-cleanup/，部署位 ~/.zcode/skills/sync-cleanup/）\n'
   exit 1
 fi
 printf '[sweep-garbage] PASS (items=%s, hints=%s, mode=%s)\n' "${#IP[@]}" "${#HINTS[@]}" "$([ "$EXECUTE" -eq 1 ] && printf execute || printf dry-run)"

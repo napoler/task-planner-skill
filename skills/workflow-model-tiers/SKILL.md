@@ -1,6 +1,6 @@
 ---
 name: workflow-model-tiers
-description: 工作流模型分档（Rule 91 对齐）— 在 dynamic-workflow 脚本内按任务力度为子代理分配 CCR 四档（opus/sonnet/fast/haiku）；须遵守 Rule 91.2 矛盾披露、91.5 可执行验证前置、91.6 编译期 literal、91.7 禁悄悄降档；run 级 subagent_model 仅作退化兜底
+description: 工作流模型分档（Rule 91 对齐）— 在 dynamic-workflow 脚本内按任务力度为子代理分配 CCR 四档（opus/sonnet/fast/haiku）；须遵守 Rule 91.2 矛盾披露、91.5 可执行验证前置、91.6 编译期 literal、91.7 禁悄悄降档；run 级 subagent_model 仅作退化兜底。触发词：工作流分档 / workflow 模型 / 子代理模型 / 模型力度 / CCR 分档 / dynamic-workflow 模型 / 重任务轻任务 / model tiers / 工作流省 token / 工作流模型选择 / Rule 91
 trigger: 工作流分档 / workflow 模型 / 子代理模型 / 模型力度 / CCR 分档 / dynamic-workflow 模型 / 重任务轻任务 / model tiers / 工作流省 token / 工作流模型选择 / Rule 91
 ---
 
@@ -76,7 +76,7 @@ const results = await Promise.all(
 );
 ```
 
-> **计划质量门（2026-11-20 用户裁决）**：规划/计划类任务的 route 档位下限=medium（sonnet-1）；禁 minimal（haiku-1）承载计划产出——好的计划才可能导致好的结果；分诊 agent 对计划类任务按下限修正 route。
+> **计划质量门（用户裁决，权威口径见 Rule 22.3）**：规划/计划类任务的 route 档位下限=medium（sonnet-1）；禁 minimal（haiku-1）承载计划产出——好的计划才可能导致好的结果；分诊 agent 对计划类任务按下限修正 route。
 
 要点：分诊器用最轻档且只选已批准档位；fan-out 内禁止重复 `model()` 声明；遵守 dynamic-workflows 拓扑/phase/报告契约。
 
@@ -85,6 +85,13 @@ const results = await Promise.all(
 - **不在脚本内写 per-agent model**；改用 `CreateWorkflow`/`AmendWorkflow` 的 run 级 `subagent_model` 统一定档（91.3）。
 - 在 plan `progress.md`/脚本注释记录：验证命令/工具、失败证据、退化为 `subagent_model=<id>`、日期。
 - **禁止** try/catch 偷降档、禁止无证据声称“已分档生效”。
+
+## 🔴 铁律（违反即终止）
+
+1. 未过 91.5 可执行验证（留痕：日期+工具+结论+退化动作），**禁**在脚本内写 per-agent `model`。
+2. 运行期模型不可用时**禁** try/catch 悄悄降档、**禁**无证据声称「已分档生效」（91.7）——唯一合规动作=退化为 run 级 `subagent_model` 并留痕。
+3. **禁**声称「官方支持 per-subagent model」以跳过 91.2 矛盾披露与 91.5 验证。
+4. 跨机器使用前必须 `ListModels` 核实本机前缀（91.10），**禁**跨机盲抄 CCR UUID。
 
 ## 5) 反模式
 
@@ -109,7 +116,7 @@ const results = await Promise.all(
 1. [M] 读输入实物：Read 被引用的计划/配置/规则现状，禁凭记忆引用。
 2. [M] 产物回读：改动后 Read 回读核对（阈值/编号/必引锚逐条）。
 3. [M] 一致性/对齐核查：同一口径在 SKILL.md/references/注册表三面一致，零残留。
-4. [M] 验证实跑：`grep -qF 'workflow-model-tiers' SKILL.md`，贴关键输出。
+4. [M] 验证实跑：`bash scripts/selftest-tier-consistency.sh`（rc=0，SKIP 项须有理由）∧ `bash ../task-planner/scripts/rules-lookup.sh path critical-rules | grep -q '91\.[0-9]'`（Rule 91 全文可达），贴关键输出。
 5. [M] 收口登记：证据行 + 遗留项。
 
 ## 执行完成总结（S58 强制）

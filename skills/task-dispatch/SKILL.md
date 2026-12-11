@@ -41,11 +41,12 @@ description: 子代理派发与拆分调度（子代理派发/拆分/并行调�
 | 103 | 双轮质检与同步完整性审查（P0） | 同上 |
 | 104 | 子代理使用点显式标注纪律（P0） | 同上 |
 | 110 | 任务分级×模型档位强制匹配（P0） | 同上 |
-| `references/critical-rules-dispatch-part01.md` | dispatch 分卷 01 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part01 |
-| `references/critical-rules-dispatch-part02.md` | dispatch 分卷 02 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part02 |
-| `references/critical-rules-dispatch-part03.md` | dispatch 分卷 03 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part03 |
-| `references/critical-rules-dispatch-part04.md` | dispatch 分卷 04 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part04 |
-| `references/critical-rules-dispatch-part05.md` | dispatch 分卷 05 | 触发：查阅该分卷覆盖规则时；关键词：dispatch part05 |
+| `references/critical-rules-dispatch-part01.md` | dispatch 分卷 01（Rule 12/13/14/21：冲突隔离、子代理隔离、代码编辑派发、拆分与模型分工） | 触发：涉及冲突隔离/子代理隔离强制/主进程直读上限/拆分与模型分工时；关键词：dispatch part01 Rule12-13-14-21 |
+| `references/critical-rules-dispatch-part02.md` | dispatch 分卷 02（Rule 22：子代理规模限制与交接文件） | 触发：核对子代理返回字段契约/交接文件/回执规模时；关键词：dispatch part02 Rule22 返回校验 |
+| `references/critical-rules-dispatch-part03.md` | dispatch 分卷 03（Rule 23/25/46/52：并行检测、委派门控、单任务专注度、执行体选型） | 触发：并行派发判冲突/委派门控/专注度校验/执行体或模型档选型时；关键词：dispatch part03 Rule23-25-46-52 |
+| `references/critical-rules-dispatch-part04.md` | dispatch 分卷 04（Rule 59/68/96：拆分粒度硬门与伴飞、依赖分组、激活默认档） | 触发：拆分粒度 enforce/依赖分析并行分组/激活默认档与并行推进时；关键词：dispatch part04 Rule59-68-96 |
+| `references/critical-rules-dispatch-part05.md` | dispatch 分卷 05（Rule 103/104：双轮质检与同步审查、使用点显式标注） | 触发：双轮质检/同步完整性审查/子代理使用点标注时；关键词：dispatch part05 Rule103-104 |
+| `references/critical-rules-dispatch-part06.md` | dispatch 分卷 06（Rule 110/123/126：模型档位强制匹配、工作树隔离强制门、思考型工作委派） | 触发：任务分级×档位匹配/写入隔离判定/思考型工作委派与技能调用时；关键词：dispatch part06 Rule110-123-126 |
 
 ## 子代理路由与模型分级
 

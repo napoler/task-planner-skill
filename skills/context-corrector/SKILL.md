@@ -22,7 +22,16 @@ model: haiku
 
 命中任一即调用本技能。
 
+## 🔴 铁律（违反即终止）
+
+1. `user-session-log.md` 与 `.zcode/ledger/` 只允许在文件尾追加「更正 #N」条目，**禁改写/禁删除既有行**（Rule 80 append-only）。
+2. 删除类处置（Step 3 ③）**未经用户确认禁执行**；append-only 载体一律不适用删除，只能追加更正。
+3. 污染面未阻断（Step 5）禁推进任何下游步骤、禁派发携带旧结论的 prompt。
+4. 复验未清零（Step 6）或未产出可验证阻断报告，**禁称「整理完成」**。
+
 ## SOP 六步
+
+> 步骤属性：Step 1/2/4/5/6 机械可判（[M]）；Step 3 三分处置为自由判断（[A]）——连续 2 次处置自相矛盾 → 按 Rule 22.3 升档重做本步并登记，禁低档硬扛。
 
 ### Step 1: 基线锚定 [M]
 - 逐字引用触发源原话（T1 或 T2 场景），并以 `file:line` 落锚到触发证据（用户消息、diff、测试输出、日志等）。
@@ -85,9 +94,10 @@ model: haiku
 
 ## 非目标声明
 
-- **零新增机器守卫：** 本技能为纯文本 SOP 条款档，遵循宪法 §四.6 opt-in 原则。**未获用户授权**，不新增脚本/hook/自测断言/registry 机器门。
+- **Rule 98 本体零新增守卫：** 本技能 Rule 98 SOP 为纯文本条款档，遵循宪法 §四.6 opt-in 原则。**未获用户授权**，不新增 Rule 98 专属脚本/hook/自测断言/registry 机器门。
+- **宿主机械面（Rule 29 退场检查，迁移实现）：** `bash scripts/check-context-hygiene.sh <plan-dir>`（exit 0=clean / 1=有建议 / 2=严重），核心 `skills/task-planner/scripts/check-context-hygiene.sh` 为转发壳；自测 `scripts/selftest-context-hygiene.sh`。该脚本属 Rule 29 上下文退场面，不是 Rule 98 守卫。
 - **不改写既有条款原文：** 只在触发点按需引用既有规则（Rule 31/32/65/80 等），**既有条款段原文零改动**。如需指针仅以引用方式添加，不做结构性重写。
-- **规则全文在 task-discipline 纪律域 Rule 98：** 本文件为**执行 SOP 载体**。参照 Rule 82 分层先例（同 `error-fix-prompt-forge`、`todo-skill`），纪律域规则权威在 `task-discipline`，执行细节落在本技能文件。
+- **规则全文：** `skills/task-discipline/references/critical-rules-discipline-part13.md`（Rule 98.1-98.4；或 `bash ../task-planner/scripts/rules-lookup.sh path critical-rules-discipline`），触发：判定触发面/豁免边界存疑时读取。本文件为**执行 SOP 载体**，参照 Rule 82 分层先例（同 `error-fix-prompt-forge`、`todo-skill`），纪律域规则权威在 `task-discipline`。
 
 ## 产出形态
 
@@ -97,6 +107,14 @@ model: haiku
 2. **污染面清单（N 项）：** 列出受影响载体（会话上下文/`plans/*`/记忆文件/`.zcode/ledger/`/`INDEX`/用户所指历史文档）及关键污染结论
 3. **处置计数（①/②/③）：** ①修正当地 / ②标 superseded / ③授权删除 各自计数
 4. **复验结果（清零证据 file:line 或命令输出）：** `grep` 旧结论关键词结果（0 或全带 `superseded`）、`Read` 抽查 `≥1` 处的 `file:line`，及 `progress`「整理收口」行摘要
+
+示例（正例）：
+```text
+1. 触发源（T1）：「还是不行」（plans/x/progress.md:31）
+2. 污染面清单（3 项）：plans/x/task_plan.md（引用了旧阈值 5）、.zcode/ledger/x.md（旧结论行）、findings.md（过时假设）
+3. 处置计数：①2 / ②1 / ③0
+4. 复验结果：grep「旧阈值 5」= 0 命中；Read findings.md:44 与处置方式一致；progress 记「整理收口：污染面 3 项，①2/②1/③0，复验清零」
+```
 
 ## 交付前必要步骤（P0，Rule 120）
 

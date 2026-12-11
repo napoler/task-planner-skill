@@ -13,7 +13,10 @@ CORE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../task-planner" 2>/dev/null 
 CORE_SCRIPTS="$CORE_ROOT/scripts"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
-PART03="$ROOT/skills/authority-ledger/references/protocol.md"
+# [2026-12-12 task-skill-fix-audit-20261212] 现象：AI-CLAUSE-01/02 恒 FAIL（protocol.md 缺 80.14）。
+#   根因：Rule 80.14 正文按域迁入 references/critical-rules-authority.md:43，断言仍指 protocol.md。
+#   修法：静态锚目标改为 satellite 规则卷（路径经 ROOT 解析，仓内/部署位同构）。
+CR_AUTH="$ROOT/skills/authority-ledger/references/critical-rules-authority.md"
 GATE="$SCRIPT_DIR/check-authority-inversion.sh"
 CC_MAIN="$CORE_SCRIPTS/lib/cc-main-gates.sh"
 CONFIG="$ROOT/skills/task-planner/config.json"
@@ -30,8 +33,8 @@ chk_file_has() { # chk_file_has <name> <file> <literal>
 }
 
 # ── AI-CLAUSE 静态锚组 ──────────────────────────────────────────────────────
-chk_file_has "AI-CLAUSE-01 条款 80.14 在位" "$PART03" '80.14 **权威倒置封堵'
-chk_file_has "AI-CLAUSE-02 意图转译不豁免锚在位" "$PART03" '意图转译不豁免'
+chk_file_has "AI-CLAUSE-01 条款 80.14 在位" "$CR_AUTH" '80.14 **权威倒置封堵'
+chk_file_has "AI-CLAUSE-02 意图转译不豁免锚在位" "$CR_AUTH" '意图转译不豁免'
 if [ -f "$GATE" ]; then ok "AI-CLAUSE-03 门脚本存在"; else bad "AI-CLAUSE-03 门脚本存在"; fi
 chk_file_has "AI-CLAUSE-04 门 env 档位锚" "$GATE" 'TASK_PLANNER_AUTHORITY_INVERSION_ENFORCE'
 chk_file_has "AI-CLAUSE-05 check-complete 链接线锚" "$CC_MAIN" 'AUTHORITY-INVERSION GATE'

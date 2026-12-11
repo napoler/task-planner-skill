@@ -1,0 +1,3 @@
+# edit-ops 备份后缀（默认 --backup-dir 同目录落 <file>.edit-ops-bak）
+# 演示/实跑产生的备份不得进入版本控制（项目临时产物纪律：受管面零备份残留）
+*.edit-ops-bak

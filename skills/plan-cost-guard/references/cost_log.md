@@ -1,10 +1,10 @@
-<!-- cost_log.md — Opus 调用成本日志模板(v2.1 Rule 17.8 配套) -->
+<!-- cost_log.md — Opus 调用成本日志模板(Rule 17.8 配套) -->
 
 # Opus 调用成本日志
 
 > 每次 opus 档 Skill 调用 / 主进程 opus 计算 / 嵌套 opus 都记一行。
-> 主进程在 PostToolUse hook 检测到 opus 类调用时自动追加;用户也可手工补充。
-> 详见 `references/cost-control.md` §四（成本控制策略与节流规则）+ `references/critical-rules-cost.md` Rule 17.5（opus 调用门控；原核心 critical-rules.md 已按域迁出，历史原文 V1.0 tag 可查）；触发：记录/复盘 opus 调用成本、检查节流或门控时；关键词：cost_log, opus成本, 节流, Rule17.5。
+> 本日志当前无自动采集：须由执行者手工追加（禁假设存在自动 hook）；累计门控以本表为唯一数据源。
+> 详见 `references/cost-control.md` §四（成本控制策略与节流规则）+ `references/critical-rules-cost.md` Rule 17.5（opus 调用门控）；触发：记录/复盘 opus 调用成本、检查节流或门控时；关键词：cost_log, opus成本, 节流, Rule17.5。
 
 ---
 

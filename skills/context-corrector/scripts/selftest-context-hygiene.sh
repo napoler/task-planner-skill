@@ -84,7 +84,10 @@ touch "$T_OPEN/task_plan.md"
 # [task-v171 纪律域搬迁 2026-10-12] Rule 29（上下文与工作文件主动维护）属纪律域，原文已迁至
 #   skills/task-discipline/critical-rules-discipline.full.md，T01 断言改指 CRIT_D；断言语义零改动。
 T01_RC=1
-CRIT_D="$(bash "$(cd "$(dirname "$0")" && pwd)/rules-lookup.sh" path critical-rules-discipline)"
+# [2026-12-12 task-skill-fix-audit-20261212] 现象：T01 恒 FAIL（rules-lookup.sh 找不到）。
+#   根因：卫星迁移后本脚本位于 skills/context-corrector/scripts，旧写法按 $0 目录找 rules-lookup.sh（实位在核心 scripts/）。
+#   修法：改经 CORE_SCRIPTS 解析（CORE_ROOT/CORE_SCRIPTS 已在文件头定义）。
+CRIT_D="$(bash "$CORE_SCRIPTS/rules-lookup.sh" path critical-rules-discipline)"
 if [ "$(grep -c '^### 29' "$CRIT_D" 2>/dev/null)" -ge 1 ]; then
   T01_RC=0
   for s in 29.1 29.2 29.3 29.4 29.5 29.6; do
@@ -97,11 +100,13 @@ assert 01 "critical-rules.md '### 29' 标题 + 29.1-29.6 六子条款" "$T01_RC"
 #   现象：SKILL.md 瘦身后 Rule 29（纪律域）仅在 3e 行保留 1 处指针（原 ≥2：摘要 bullet+合规 C 行+3e 三处），旧断言 ≥2 恒 FAIL。
 #   根因：非核心域规则摘要/C 行随瘦身移除；SKILL 侧入口面=3e 执行循环指针 + 卫星路由表枚举编号。
 #   修法：阈值改 ≥1（3e 指针）+ 新增路由表行枚举 Rule 29 锚（联动面不丢，Rule 29 全文锚由 T01 在 CRIT_D 守护）。
+# [2026-12-12 task-skill-fix-audit-20261212] T02 修：路由面改指核心流程文档（plan-workflow-part01.md「3e 上下文卫生（Rule 29）」），
+#   Why：迁移后本 skill 自身不再持有卫星路由表；入口面的真实联动=核心 3e 指针 + 本文件 Rule 29 宿主机械面声明。
 T02_RC=1
 N_R29="$(grep -c "Rule 29" "$REAL_ROOT/SKILL.md" 2>/dev/null)"
-N_ROUTE29="$(grep -E '^\| task-discipline \|' "$REAL_ROOT/SKILL.md" 2>/dev/null | grep -cE 'Rule [0-9,]*29' || true)"
+N_ROUTE29="$(grep -c '3e 上下文卫生（Rule 29' "$CORE_ROOT/references/plan-workflow-part01.md" 2>/dev/null || true)"
 if [ "${N_R29:-0}" -ge 1 ] && [ "${N_ROUTE29:-0}" -ge 1 ]; then T02_RC=0; fi
-assert 02 "SKILL.md 'Rule 29' 指针 ≥1（实测 ${N_R29:-0}）+ 卫星路由表枚举 Rule 29（实测 ${N_ROUTE29:-0}）" "$T02_RC"
+assert 02 "SKILL.md 'Rule 29' 指针 ≥1（实测 ${N_R29:-0}）+ 核心 3e 路由面（实测 ${N_ROUTE29:-0}）" "$T02_RC"
 
 # T03: check-context-hygiene.sh 对 clean fixture exit 0
 P_CLEAN="$TMP/plans-clean"
@@ -190,7 +195,8 @@ assert 09 "plan-hygiene.sh --age 3 对 3 天前 completed 出 ARCHIVE; --age 5 �
 # T10: config.json 3 键注册 (python3 json.load 断言 key 存在 + 默认值 warn/warn/7)
 T10_RC=1
 if command -v python3 >/dev/null 2>&1; then
-  T10_RC="$(python3 - "$REAL_ROOT/config.json" <<'EOF'
+# [2026-12-12 task-skill-fix-audit-20261212] T10/T11 修：config.json 归核心 task-planner（迁移后本 skill 无 config），路径改经 CORE_ROOT。
+  T10_RC="$(python3 - "$CORE_ROOT/config.json" <<'EOF'
 import json, sys
 props = json.load(open(sys.argv[1]))['properties']
 assert props['context_hygiene_enforce']['default'] == 'warn'
@@ -205,7 +211,7 @@ assert 10 "config.json 3 键注册 (context/plan hygiene=warn, plan_archive_age_
 # T11: config.json 合法 (json.load 不抛异常)
 T11_RC=1
 if command -v python3 >/dev/null 2>&1; then
-  python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$REAL_ROOT/config.json" 2>/dev/null && T11_RC=0
+  python3 -c "import json,sys; json.load(open(sys.argv[1]))" "$CORE_ROOT/config.json" 2>/dev/null && T11_RC=0
 fi
 assert 11 "config.json 合法 (json.load 不抛异常)" "$T11_RC"
 

@@ -45,7 +45,8 @@ model: sonnet
 
 ## 接线
 
-- **task-planner**：Rule 124 规定「任务大体完成后、`check-complete.sh` 前」执行；纯文档/单行修复可登记 `SKIP:<理由>`。
+- **task-planner**：Rule 124 规定「任务大体完成后、`check-complete.sh` 前」执行；纯文档/单行修复可登记 SKIP，载体=planctl 写入的 decisions/actions 或 progress.md，文本必须含 `[lean-refine]` 标记且形如 `[lean-refine] SKIP:<理由>`（门按此形态识别，普通「SKIP:」不算登记）。
+- **运行期门**：`bash scripts/check-lean-refine.sh <plan-dir> [--warn|--enforce]`（核心 `skills/task-planner/scripts/` 同名转发壳）；默认 warn，`--enforce` 下 MISSING → rc=1。
 - **code-quality-review**：审查发现 → 本技能执行 → 复审移交；本技能不替代审查门。
 - **refactor 模板**：其「行为不变」判据与本技能 E1–E3 对齐。
 - **verification-gate**：报告中的等价证据可直接作为 VC 证据锚。

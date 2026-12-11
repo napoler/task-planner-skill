@@ -4,6 +4,8 @@
 
 | 版本 | 日期 | 变更摘要 | 影响面 |
 |---|---|---|---|
+| spec-2 | 2026-12-05 | 模板规范 spec_version=2：全模板增「本地调研/网络调研」两块 + 执行载体三要素标注（Rule 130.1） | task-planner/templates/** + kit references |
+| spec-1 | 2026-11-20 | 模板规范 spec_version=1 建立：lineage + 原则注册表 + 守卫 | kit references + templates |
 | v1 | 2026-11-25 | ）并获用户明确审核授权后方可落盘持久库（禁拍脑袋、禁无调研依据生成、禁 silent 自动落盘）。【示例优先】凡「升级/转换/新增/适配模板」请求，先打开可审查实物 `../../../example | skills/plan-template-kit/references/critical-rules-template-part01.md:14 |
 | v1 | 2026-11-17 | 选取门控与扫描优先级**：执行/选型前先分析任务，再按**当前 Agent 对应目录**扫描匹配模板，发现顺序与同名覆盖优先级统 | skills/plan-template-kit/references/critical-rules-template-part01.md:21 |
 | v1 | 2026-11-17 | 模板感知（template-sense，修订）**：三时点激活网+**研究前置/审后落盘**合约——【激活时点】①计划创建期：init-sessio | skills/plan-template-kit/references/critical-rules-template-part01.md:27 |

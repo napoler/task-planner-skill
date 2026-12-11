@@ -17,15 +17,17 @@ description: "批量编辑 markdown、结构化编辑、edit-ops、多次编辑�
 - 非 markdown 或需要语义理解重写全文的场景。
 
 ## CLI
+`<skill>` = 本技能目录（仓库内 `skills/md-edit-ops/`；部署位 `~/.zcode/skills/md-edit-ops/`）——禁用仓库根相对路径调用，部署位无 `skills/` 上级目录。
+
 ```bash
 # Bun 优先；node 兼容（仅类型注解，无 enum/装饰器/三方依赖）
-bun run skills/md-edit-ops/scripts/md-edit-ops.ts --order <file.json> [--dry-run] [--report <path>] [--backup-dir <dir>]
-node --experimental-strip-types skills/md-edit-ops/scripts/md-edit-ops.ts --order <file.json> [--dry-run] [--report <path>] [--backup-dir <dir>]
+bun run <skill>/scripts/md-edit-ops.ts --order <file.json> [--dry-run] [--report <path>] [--backup-dir <dir>]
+node --experimental-strip-types <skill>/scripts/md-edit-ops.ts --order <file.json> [--dry-run] [--report <path>] [--backup-dir <dir>]
 ```
 - `--order`：指令单路径；其中 `file` 相对路径以指令单所在目录为基准解析。
 - `--dry-run`：只跑 load/schema→staleness→预校验→模拟→断言，零写入，报告标 `dry_run:true`。
 - `--report`：apply-report JSON 落盘路径（同时始终输出 stdout）。
-- `--backup-dir`：备份目录（缺省 `<file>.edit-ops-bak` 同目录同名后缀）。
+- `--backup-dir`：备份目录（缺省 `<file>.edit-ops-bak` 同目录同名后缀）；受管仓库内建议显式 `--backup-dir tmp/edit-ops-bak`，避免受管面残留备份（项目临时产物纪律）。
 
 ## 指令单 schema v1（示例）
 ```json
@@ -66,6 +68,7 @@ node --experimental-strip-types skills/md-edit-ops/scripts/md-edit-ops.ts --orde
 | code | 含义 | 写入 |
 |------|------|------|
 | 0 | 全成功 | 已写（或 dry-run 零写入） |
+| 1 | 用法错误（缺 `--order`/未知参数） | 零写入 |
 | 2 | load/schema/读文件失败 | 零写入 |
 | 3 | base_hashes 陈旧/不符 | 零写入 |
 | 4 | 预校验失败（锚点/计数/old） | 零写入，整单拒绝 |
@@ -76,7 +79,7 @@ node --experimental-strip-types skills/md-edit-ops/scripts/md-edit-ops.ts --orde
 - 工具提供机器级预校验、原子与断言；纪律仍负责触发与留痕。
 - 使用后将 `--report` 路径记入 progress 的 `[recheck]` 行（按 Rule 106.1），作为可审计证据。
 - 结构文件插段仍应先确认锚点角色；本工具会拦截多命中/0 命中与锚行破坏类断言失败。
-- 规则指针：task-discipline `Rule 106.6`（`skills/task-discipline/references/critical-rules-discipline.md`，批量/结构化 markdown 修改优先本执行器）。
+- 规则指针：task-discipline `Rule 106.6`（索引页 `../task-discipline/references/critical-rules-discipline.md`；全文 `../task-discipline/references/critical-rules-discipline-part12.md`，批量/结构化 markdown 修改优先本执行器）。
 
 ## 禁止项
 - **禁裸 sed/python 长文批量替换**处理 markdown 结构编辑（易静默失配/吞块）。必须走 edit-ops 指令单并检查 exit code 与 apply-report。
@@ -90,7 +93,7 @@ node --experimental-strip-types skills/md-edit-ops/scripts/md-edit-ops.ts --orde
 1. [M] 读输入实物：Read 目标文件/数据当前全文，禁凭记忆/旧副本作业。
 2. [M] 产出回读：Read 本次产出实物，逐条比对预期结果。
 3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）+ 引用面 + 多副本 diff 零差异。
-4. [M] 验证实跑：`bash scripts/selftest-md-edit-ops.sh`，贴关键输出；失败即修禁 skip。
+4. [M] 验证实跑：`bash <skill>/scripts/selftest-md-edit-ops.sh`，贴关键输出；失败即修禁 skip。
 5. [M] 收口登记：证据行 + 遗留项 + 索引/登记同步落盘，禁只执行不记录。
 
 ## 执行完成总结（S58 强制）

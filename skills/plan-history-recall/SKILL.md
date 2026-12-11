@@ -18,7 +18,7 @@ description: 跨任务历史经验挖掘——从 plans/ 文档体系（含 arch
 
 - 只读纪律：禁写任何 plans/ 历史任务文件（唯一写入=§落盘 的消费方产物）。
 - 不做中断恢复/续推（→ plan-resume）；不做在途进度账本（→ progress-tracker）；
-  不做外部网络调研缓存（→ research-kb）；不做 knowledge/ 检索（→ scripts/kb-search.sh）。
+  不做外部网络调研缓存（→ research-kb）；不做 knowledge/ 检索（→ 仓根 `scripts/kb-search.sh`）。
 - 不做全量沉淀库/增量索引脚本（YAGNI，design §9）。
 
 > 操作面通用禁令（三联：禁止项/为何错/正确替代）→ 详见 `../task-planner/references/review-prohibitions.md`；触发：执行门控、写文件、判废、放行或生成审查结论时 Read 该文件。
@@ -31,7 +31,7 @@ description: 跨任务历史经验挖掘——从 plans/ 文档体系（含 arch
 ### 2 路由（主进程）
 - 通道 A：grep INDEX.md 主表（Task ID|Status|Goal 列）匹配主题关键词。
 - 通道 B：`git log --oneline --grep "<关键词>"` 反查 subject 括号内 task-id。
-- 两路并集 → 候选任务清单 **候选任务 ≤8**（按相关性排序；排除项留一句理由，禁盲搜漏合规件）。
+- 两路并集 → 候选任务清单 **候选任务 ≤8**（按相关性排序，③ 自由判断：强模型依赖，需 sonnet 及以上；降档到 haiku/fast 时改为按 INDEX 关键词命中数 + 最近 last_update 排序；排除项留一句理由，禁盲搜漏合规件）。
 
 ### 3 并行挖掘派发（history-miner 伴飞子代理）
 - **≤3 并行**，**每代理 ≤3 任务**；超 8 个候选 → 分轮，按轮合并简报。
@@ -41,7 +41,7 @@ description: 跨任务历史经验挖掘——从 plans/ 文档体系（含 arch
 
 ### 4 综合简报（主进程）
 按 references/brief-template.md 填充（触发：主进程汇总简报前需遵循简报结构与证据锚要求时；关键词：brief-template 历史简报 证据锚），**简报 ≤150 行**：
-跨任务结论四维（成功模式/失败教训频次与根因聚类/用户偏好演变/可复用资产）；
+跨任务结论四维（成功模式/失败教训频次与根因聚类/用户偏好演变/可复用资产）——③ 自由判断：强模型依赖，需 sonnet 及以上；降档时只做逐卡摘录不做跨任务聚类（并标注「未聚类」）；
 每条结论必须带证据锚（卡路径+源文件:行号）；无锚结论禁写，查不到的字段如实标「未查到」。
 
 ### 5 落盘
@@ -53,7 +53,7 @@ description: 跨任务历史经验挖掘——从 plans/ 文档体系（含 arch
 | 失败 | 兜底 |
 |------|------|
 | INDEX.md 缺失/新项目空仓 | 降级纯 `git log --grep` 扫描+简报注明降级原因 |
-| **目标文件/计划文件当前缺失** | **先 Git 历史取证**（`git log --all --full-history -- <p>`、`--diff-filter=D`、`git show <sha>:<path>`，或 `research-sweep.sh`）再判「无相关历史」；跳过取证直接降级=A9 推诿（Rule 97.8.8） |
+| **目标文件/计划文件当前缺失** | **先 Git 历史取证**（`git log --all --full-history -- <p>`、`--diff-filter=D`、`git show <sha>:<path>`，或 `skills/research-channels/scripts/research-sweep.sh`）再判「无相关历史」；跳过取证直接降级=A9 推诿（Rule 97.8.8） |
 | history-miner 失败 | 重派 1 次 → 仍败主进程直读（≤2 任务）并在简报留痕 |
 | 候选零命中 | 如实产出「无相关历史」简报+已查维度清单（禁编造相关性） |
 | 子代理产出存疑 | 主进程盘上抽查 ≥3 条证据锚（路径+行号命中才采信；虚假=记 Error Log 并重派） |
@@ -76,6 +76,7 @@ description: 跨任务历史经验挖掘——从 plans/ 文档体系（含 arch
 - 设计来源=源仓 plans/ 档案（非运行期依赖）
 - 卡契约：references/experience-card-schema.md（触发：产出或审阅经验卡需按字段/证据锚规范时；关键词：experience-card schema 经验卡）；简报契约：references/brief-template.md（触发：生成或审阅历史简报需按模板结构/证据要求时；关键词：brief-template 简报 模板）
 - 派发执行体：../task-planner/companion/agents/history-miner.md（伴飞，只读+卡落盘）
+- **硬阻断门**：`scripts/check-decision-recall.sh <plan-dir>`（rc=1=缺召回卡/跨计划召回不全/否定锚缺失/锚造假即阻断；rc=2=输入错误；自检脚本 `scripts/selftest-decision-recall.sh`）；触发：任何 2+ 方案/选项/推荐呈报前、任务收尾 collect 前，以及本技能把历史裁决作为结论引用前；关键词：decision-recall 否定锚 召回卡 历史裁决。该门只读 findings.md，不写计划文件（不与「只读纪律」冲突）。
 
 ## 交付前必要步骤（P0，Rule 120）
 

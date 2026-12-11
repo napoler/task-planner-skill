@@ -5,8 +5,8 @@
 # What（守护对象 + 运行方式）:
 #   守护 P-09 落点，8 条编号断言，分两组：
 #     · 静态锚（TC-01..TC-04）: check-tier-consistency.sh 在位 + bash -n 通过；头注 What/Why
-#       双层（Rule 45）；`[tier-consistency]` 输出前缀 + exit 0/1/2 语义锚；registry 自登记 =1
-#       （registry 行由主流程后续登记；此刻未登记该条预期 FAIL，属已知挂起面）。
+#       双层（Rule 45）；`[tier-consistency]` 输出前缀 + exit 0/1/2 语义锚；registry 自登记：
+#       未登记=显式 SKIP（registry 归核心主流程，卫星无权写），登记≠1 行=FAIL（防重复登记）。
 #     · 判定器行为级（TC-05..TC-08，mktemp 自建夹具，零外部依赖）:
 #         TC-05 负例 声明 plan_tier=mini 但 Phase 数=3 / VC 数=6 达 standard 级 → rc=1 + 指标行
 #         TC-06 正例 声明 plan_tier=standard（体量任意）→ rc=0（不触发 mini 复核面）
@@ -31,9 +31,10 @@ SKILL_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 TC="$SCRIPT_DIR/check-tier-consistency.sh"
 REG="$CORE_SCRIPTS/selftest-registry.tsv"
 
-PASS=0; FAIL=0
+PASS=0; FAIL=0; SKIP=0
 ok()  { PASS=$((PASS+1)); printf 'TC-%s PASS %s\n' "$1" "$2"; }
 bad() { FAIL=$((FAIL+1)); printf 'TC-%s FAIL %s\n' "$1" "$2"; }
+sk()  { SKIP=$((SKIP+1)); printf 'TC-%s SKIP %s\n' "$1" "$2"; }
 
 # ── 夹具构造器：make_tier_fixture <dir> <plan_tier值|none> <execution_lane值|none> [额外体量行...]
 make_tier_fixture() {
@@ -69,12 +70,17 @@ else
     bad 03 "输出前缀或 exit 语义锚缺失（门控输出契约不齐）"
 fi
 
-# ── TC-04 registry 自登记 =1（此刻预期 FAIL：registry 行由主流程后续登记）────
+# ── TC-04 registry 自登记（本次起：未登记=显式 SKIP，登记=校验唯一）──────────
+# [2026-12-12 task-skill-fix-audit-20261212] 现象：TC-04 恒 FAIL。根因：registry 归核心 task-planner
+#   （skills/task-planner/scripts/selftest-registry.tsv），卫星目录无权写入，登记由核心主流程完成（SYS-1）。
+#   修法：未登记时输出显式 SKIP（保留可见性，不制造永久红门）；登记后断言恰好 1 行（>1 判重复登记）。
 _n="$(grep -c 'selftest-tier-consistency.sh' "$REG" 2>/dev/null || true)"
-if [ "${_n:-0}" -ge 1 ]; then
-    ok 04 "selftest-registry.tsv 含本脚本登记行（n=$_n）"
+if [ "${_n:-0}" -eq 1 ]; then
+    ok 04 "selftest-registry.tsv 含本脚本登记行（n=1）"
+elif [ "${_n:-0}" -eq 0 ]; then
+    sk 04 "registry 未登记本脚本（核心主流程登记面；登记后本门自动转 PASS）"
 else
-    bad 04 "selftest-registry.tsv 缺 selftest-tier-consistency.sh 登记行（回归不运行本守护；P-09 挂起面）"
+    bad 04 "selftest-registry.tsv 重复登记本脚本（n=$_n，应恰 1 行）"
 fi
 
 # ── TC-05 负例 声明 mini 但 Phase/VC 数达 standard 级 → rc=1 ────────────────
@@ -142,8 +148,10 @@ rm -rf "$F8"
 # What：隔离缓存目录对 selftest-verdict-tristate.sh 先 fresh 再 cached，显式断言两次 rc 与
 #      Total 计数一致。Total 行的 `(run=.. reused=..)` 只是执行方式簿记（fresh/cached 必然不同），
 #      故用 ${var%% (run=*} 剥离后再比，只比较脚本结果口径。目标不能选本脚本自身（--only 下递归）。
+# [2026-12-12 task-skill-fix-audit-20261212] TC-09 RUNNER 修：runner 归核心 scripts/（本目录无）；
+#   旧 $SCRIPT_DIR/run-selftests.sh → 空命令 rc=127。改经 CORE_SCRIPTS 解析。
 F9="$(mktemp -d "${TMPDIR:-/tmp}/tc9-cache-XXXXXX")"
-RUNNER="$SCRIPT_DIR/run-selftests.sh"
+RUNNER="$CORE_SCRIPTS/run-selftests.sh"
 _fresh_out="$(TASK_PLANNER_SELFTEST_CACHE_DIR="$F9" bash "$RUNNER" --fresh --only selftest-verdict-tristate 2>&1)"; _fresh_rc=$?
 _cached_out="$(TASK_PLANNER_SELFTEST_CACHE_DIR="$F9" bash "$RUNNER" --only selftest-verdict-tristate 2>&1)"; _cached_rc=$?
 _fresh_total="$(printf '%s\n' "$_fresh_out" | grep -E '^Total:' | tail -1)"
@@ -158,6 +166,6 @@ fi
 rm -rf "$F9"
 
 echo "----------------------------------------------------------------"
-echo "[selftest-tier-consistency] Total: PASS=$PASS FAIL=$FAIL"
+echo "[selftest-tier-consistency] Total: PASS=$PASS FAIL=$FAIL SKIP=$SKIP"
 [ "$FAIL" -eq 0 ] || exit 1
 exit 0

@@ -1,7 +1,7 @@
 ---
 name: plan-resume
 model: sonnet
-description: Scan for interrupted or stuck task-planner plans across a workspace, judge whether each is still actionable or has expired (by time decay / vanished code environment / already-superseded goal), and report candidates with actions. v0.6 (2026-09-06) 决策自主化: 在恢复触发点(会话启动无活跃计划/用户说"继续上次任务"类/当前计划交付终态后),模型自主分析打分选 1 个最值得推进的计划并立即续推至交付,途中执行级决策点(待你决策/二选一/[awaiting-user])按 §7.10 四项测试自主裁决并记录,不停车等用户(config.json autonomous_resume,会话级说"不要自动续推"可关);当前计划执行中的被动扫描仍只报告不动手。Use when the user mentions "继续上次任务" / "接着推进" / "看看还有哪些没做完的计划" / "扫一下计划" / "resume plan" / "stale plans" / "task-planner 恢复" — even if they don't explicitly say "resume".
+description: Scan for interrupted or stuck task-planner plans across a workspace, judge whether each is still actionable or has expired (by time decay / vanished code environment / already-superseded goal), and report candidates with actions. 决策自主化: 在恢复触发点(会话启动无活跃计划/用户说"继续上次任务"类/当前计划交付终态后),模型自主分析打分选 1 个最值得推进的计划并立即续推至交付,途中执行级决策点(待你决策/二选一/[awaiting-user])按 §7.10 四项测试自主裁决并记录,不停车等用户(config.json autonomous_resume,会话级说"不要自动续推"可关);当前计划执行中的被动扫描仍只报告不动手。Use when the user mentions "继续上次任务" / "接着推进" / "看看还有哪些没做完的计划" / "扫一下计划" / "resume plan" / "stale plans" / "task-planner 恢复" — even if they don't explicitly say "resume".
 ---
 
 # plan-resume — 中断/过期计划扫描与续推决策
@@ -61,7 +61,7 @@ git worktree list
 全部 complete→跳过(仅汇总)；含 in_progress→过期判定(可能慢)；含 pending→中断/未开始,过期判定(核心)；Goal/Next Step 缺失→`[corrupt]`。
 
 ### 4. 三维过期判定(仅未完成) [A]
-任一命中=触发过期推荐:
+任一命中=触发过期推荐（① 时间衰减、② 环境失效为机械判定；③ 目标已取代为 ③ 自由判断=强模型依赖，需 sonnet 及以上；降档到 haiku/fast 时只做 ①② 、跳过 ③ 并在报告标注「未判取代」）:
 - **① 时间衰减**: ≤3d `[fresh]`续推；3-7d `[stale-warn]`续推前确认上下文；7-30d `[stale]`默认 drop；>30d `[expired]`默认 archive(阈值可覆盖)。
 - **② 环境失效**: 提取 `## ⚠️ 执行范围限制` 路径；`wt/<id>` 分支+worktree 路径不存在→`[env-vanished] archive`；Scope 源文件 >50% 不存在→`drop/re-plan`；全部存在→`[env-ok]`。
 - **③ 目标已取代**: `git log --since=<last_update>` 与 Goal 关键字粗判重叠 ≥70%→`[superseded] drop+commit`；30-70%→`[possibly-superseded]`用户判断；<30%/无命中→`[unique]`续推(①②已覆盖 80% 场景,无命中可跳过)。
@@ -74,7 +74,7 @@ git worktree list
 **主上下文(≤5 行摘要+报告路径)**: 仅 dry-run 模式末句问"要不要继续?";自主推进模式不问,直接按 §7 续推至交付。
 
 ### 6. 决策路由 [A]
-- **自主推进**(触发点①②③+config 开): 不停不等——§7 打分选 Top 1,报告"选了谁+为什么(score)+下一步",调用方立即续推: Read 三文件→下一 pending Phase→按 task-planner/worktree/Executor 执行→**推进至交付**;途中决策点按 §7.10 自主裁决并记录。续推期每 Phase complete 仍走 DRIFT CHECK/被动扫描(只报告)。
+- **自主推进**(触发点①②③+config 开): 不停不等——§7 打分选 Top 1（③ 自由判断=强模型依赖，需 sonnet 及以上；降档时改按 ① 时间衰减最接近 fresh + ② 环境完整的机械顺序取第 1）,报告"选了谁+为什么(score)+下一步",调用方立即续推: Read 三文件→下一 pending Phase→按 task-planner/worktree/Executor 执行→**推进至交付**;途中决策点按 §7.10 自主裁决并记录。续推期每 Phase complete 仍走 DRIFT CHECK/被动扫描(只报告)。
 - **只报告**(执行中/`autonomous_resume:false`/逃生): 停止等用户("按推荐全部执行"仍需逐项确认/"archive X"/"重新规划"/"看看 progress"/"续推 task-X"点名才动,不回应=不动)。
 
 **否决权恒有效**: 用户说"不要自动续推"/"停下"/"换一个"→中止并回到只报告;被否决计划记 `[hold]`,本轮不再选中。
@@ -86,10 +86,10 @@ plans/ 不存在→报告无计划并结束；task_plan 损坏/缺 frontmatter�
 `task-planner`(只读,续推调其新建) / `task-drift-guard`(执行中漂移 vs 中断后盘点,互补) / `task-planner scripts/session-catchup.ts`(扫 session jsonl vs 扫文件系统,互补) / `todo-skill`(轻量 todo) / `memory-cleanup`(扫→判→报告结构类似)。
 
 ## 设计权衡(决策记录)
-恢复场景自主、执行场景克制(v0.5,用户 2026-09-05)；多维度判定(非单时间)；报告落盘+主上下文摘要(§一)；不调 task-planner hooks(只读)。
+恢复场景自主、执行场景克制；多维度判定(非单时间)；报告落盘+主上下文摘要(§一)；不调 task-planner hooks(只读)。
 
 ## 参考
-`scripts/scan-plans.sh` / `scripts/extract-meta.sh` / `scripts/score-plans.py` / `scripts/select-and-resume.sh`；`config.json`(§7.2 真源)；`references/critical-rules-resume.md`（Rule 24；触发：查阅计划续推/自主推进触发时机、守卫与降级契约时；关键词：critical-rules-resume Rule24 续推 触发时机）`；`references/autonomous-resume-detail.md`(§7 详细配置/打分/过滤/纪律/框架/兼容/风险)；宪法 `/<host-root>/AGENTS.md` §一/§四/§五/§十一。
+`scripts/scan-plans.sh` / `scripts/extract-meta.sh` / `scripts/score-plans.py` / `scripts/select-and-resume.sh`；`config.json`(§7.2 真源)；`references/critical-rules-resume.md`（Rule 24；触发：查阅计划续推/自主推进触发时机、守卫与降级契约时；关键词：critical-rules-resume Rule24 续推 触发时机）；`references/autonomous-resume-detail.md`(§7 详细配置/打分/过滤/纪律/框架/兼容/风险)；宪法 `/<host-root>/AGENTS.md` §一/§四/§五/§十一。
 
 ---
 
@@ -107,7 +107,6 @@ plans/ 不存在→报告无计划并结束；task_plan 损坏/缺 frontmatter�
 遇「待你决策/待你授权/二选一/`[awaiting-user]`」**不停车**。四项测试全 PASS 才裁决执行并记录: **T1 可逆性**(有回滚路径,一票否决)/ **T2 范围**(在计划允许清单内且服务 Goal)/ **T3 宪法 P0**(不写保护区/不涉凭据/不跨项目,技能无法自授权)/ **T4 先例一致性**。优先级:用户先例→数据判据→保守可逆。三处落盘(Decisions Made+progress+报告裁决清单)。合法停点仅四类(P0/Goal 重定义/circuit-break/用户喊停),停时交付已完成裁决清单+最小决策请求,**禁止**把可判定决策包装成待确认。
 
 ### 7.11 执行后证据字段（S82 验证完备最小模板）
-<!-- [2026-11-23 task-fix-all-20261123] 补最小可照抄证据字段模板，强化 S82 验证完备；SOP/守卫不变，仅增格式示例 -->
 自主续推每次执行关键动作后，在 progress 或报告裁决清单按下列最小字段留证（缺字段=证据不完备，补齐后再声称完成）：
 
 ```yaml

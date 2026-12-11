@@ -6,10 +6,25 @@ user-invocable: true
 # hooks: TOOL-ADAPTED — per-tool stubs register hooks; see /<skills-root>/task-planner/SKILL.md
 model: opus
 ---
-<!-- S87 入口预算: 本文件 ≤20000B 硬门; 超限先压缩表述再外迁 references（外迁块留自足核心） -->
+<!-- S87 入口预算: 本文件 ≤50000B 硬门; 超限先压缩表述再外迁 references（外迁块留自足核心；核心规范不得因预算外置，S93 J5 优先） -->
 > Standard 87 细则: ~/.zcode/skills/skill-fix/references/standard-87-entry-budget.md（部署位可达；源码侧 skills/skill-fix 不存在；触发: 入口超限/追加条款前）
 
 **[P0]** 禁跨项目写入→违安全底线→只动当前项目，跨项目先获授权；禁虚构→无执行/产出/验证三证据不称完成；禁未 Read 就改→盲写覆写风险→先 Read 再 Edit+diff 展示；禁补全缺失→掩盖真实缺口→STOP 报告；技能文件修改需逐项授权。
+
+## 🔴 铁律（违反即终止）
+### 铁律 1：无三证据不称完成
+- **未取得"执行证据 + 产出证据 + 验证证据"三者，禁输出"已完成/已修复/已通过"任何措辞**；缺证据只能报进行中或 BLOCKED。
+- **禁把"应该没问题/差不多/已验证"当证据**——含此类措辞的完成声明一律视为未验证。
+### 铁律 2：跨项目与保护区写入必须先授权
+- **写入目标不在当前项目根内，或命中 skills/ 目录下任何文件 / AGENTS.md / agents/*.md / hook 配置，未获用户逐项授权即停手**；`tmp/`、`output/` 机械写属已豁免范围，不在此列。
+- **禁以"顺手统一/效率高"为由扩大范围**——范围外的每一行改动都算越权。
+### 铁律 3：唯一写入口不绕过
+- **四文件（task_plan/progress/verification/findings）只经 `python3 <skill>/scripts/planctl.py` 写入，禁 Edit/Write/sed/echo 直接落盘**；派生视图一经手改即判违规。
+### 铁律 4：不静默降级
+- **任何校验、命令、子代理失败必须显式报错并保留现场**；`|| true`、`2>/dev/null` 吞错、默认值掩错均判违规，须按失败分支 STOP 或按降级链换道并登记。
+
+**红旗（出现即 STOP 自查）**：「应该没问题」「先跑通再说」「只改一点点不算越界」「这个文件顺手也改一下」「失败了但不影响交付」——命中任一=违规征兆，停手报告。
+
 
 <!-- SPEC-INLINE:BEGIN v=3 sha=29b843 generated=spec-contract.py -->
 ### 加载期格式契约（P0 — 与机器门同源；格式=CLI 产出，模型零手写）
@@ -36,7 +51,7 @@ model: opus
 - **第一性原理·终态先行**：先写"解决后的可观察结果"；写文档/过指标/加门都是手段，不是终态。
 - **根因+核心冲突（5 Whys/TOC）**：只认一个主断点，连问为什么到不可再分；其余归副作用，禁到处撒网改。
 - **TRIZ 矛盾分离**：两难（保内容 vs 达指标、加载链 vs 新文档）先找分离原理，禁取舍式删除。
-- **反演/预演失败**：动手前预演失败路径与可证伪验证点，把不确定性前移；展开方法见 `references/methodology.md`。
+- **反演/预演失败**：动手前预演失败路径与可证伪验证点，把不确定性前移；展开方法见 `references/methodology.md`；触发：动手前做失败预演或需 FMEA/Poka-Yoke 模板时。
 - **第一性原理落地闸**：动手前登记方案对比卡，优先选最小改动面方案（改哪些、为什么、风险点），禁未对比直接大改。
 - **否定召回闸**：任何方案/选项呈报前先回顾既有否定项与用户禁令，生成肯定/否定双锚召回，否锚复发即停；触发：纠正、2+ 方案、上抛裁决。
 - **3-strike**：同一方法失败 2 次即换道/升级，禁死磕；**双轮质检**：交付前两轮独立核对；**DRIFT**：阶段切换/收到纠正/压缩恢复后重读目标卡自查漂移。
@@ -76,14 +91,14 @@ model: opus
 **决策前回顾**：修改方向/上抛裁决前先读 `authority/INDEX.md`（+ 用户会话逐字专档）；active 权威与当前方向冲突 → 停止并引条目 ID，禁带着冲突继续。
 
 ## 定位：planctl.py 驱动的四文件罗盘（P0）
-> **核心定位**：本技能 = 四文件罗盘的唯一管理域；唯一执行引擎与唯一写入口 = `scripts/planctl.py`（状态/语义变更必须经 `planctl.py <subcommand>` + `render`；`plan-state.json` = 唯一权威源；四视图禁手工 Edit/Write（render 覆盖）；knowledge-brief.md 为链外专档）。四文件 = 主代理↔子代理唯一协议介质。定位演进 → §positioning-details；触发：确认写入口时
+> **核心定位**：本技能 = 四文件罗盘的唯一管理域；唯一执行引擎与唯一写入口 = `scripts/planctl.py`（状态/语义变更必须经 `planctl.py <subcommand>` + `render`；`plan-state.json` = 唯一权威源；四视图禁手工 Edit/Write（render 覆盖）；knowledge-brief.md 为链外专档）。四文件 = 主代理↔子代理唯一协议介质。定位演进 → 详见 `references/plan-workflow-part04.md` §positioning-details；触发：确认写入口时
 > **非核心域分层**：派发→task-dispatch；纪律→task-discipline；媒体→media-planner；禁回潮禁镜像。
 **分流铁律**：状态→`python3 <skill>/scripts/planctl.py set/add`；调研→findings；动作/测试→actions/errors；知识→knowledge-brief.md；写入本体=planctl 子命令；外部内容只进 findings.md；结论禁只留会话记忆。**范围边界**：`scope-set` 显式声明范围，越界写入须被拦截；`scope-extend` 须批准+登记。
 - **执行期数据操作默认（JSON+Python）**：结构化数据→JSON 承载+Python 脚本；Markdown 仅叙事；禁 `python3 -c`/heredoc 手拼 JSON。（触发：结构化数据操作/批量 JSON/检查脚本/高频包选型时读 `references/plan-workflow-details.md` §python-json-exec）
 
 ## 工作流（计划制作与终验细则 → 详见 `references/plan-workflow-details.md`；触发：执行计划/Phase/终验任一环节时）
-- 计划制作：初始化（45min 硬兜底；进度产出基线登记）/隔离/审计门/确认（VC 可执行）/共享内容追踪检查点/Phase 循环/终验步骤 → §计划制作循环
-- 思维方法论解构（T1-T5；Poka-Yoke 防错；`references/methodology.md`）→ §methodology-t1-t5
+- 计划制作：初始化（45min 硬兜底；进度产出基线登记）/隔离/审计门/确认（VC 可执行）/共享内容追踪检查点/Phase 循环/终验步骤 → 详见 `references/plan-workflow-part01.md` §计划制作循环
+- 思维方法论解构（T1-T5；Poka-Yoke 防错；`references/methodology.md`）→ 详见 `references/plan-workflow-details.md` §methodology-t1-t5
 - Phase 锚面：委派/变更/上下文/双轮质检/DRIFT/Code Review/防倒退/回读/收尾精简/思考型工作委派（触发：读 `references/plan-workflow-part02.md`；委派 `references/analysis-delegation.md`；隔离 `references/worktree-isolation.md`）
 - 终裁 → `decision-arbiter`；实现类默认 worktree 隔离 → 详见 `references/worktree-isolation.md`；主进程一律 `Agent()` 派发（白名单外派发被拦截）；触发：隔离决策
 - 工作树强制门：判定按**路径类别**（保护区/实现类/未知→须隔离，台账/过程文档→豁免），不看体积；Write/Edit 与 Bash 写通道同门；豁免只认 linked worktree 或用户终端显式令牌；终验阻断"未声明隔离"逃逸。触发：改 skills/**、AGENTS.md、agents/*.md、hook 配置或任何 shell 落盘时
@@ -149,7 +164,9 @@ model: opus
 | 文档 | 触发 |
 |------|------|
 | `references/plan-workflow-details.md`（分卷索引；机器全文=`../task-discipline/scripts/rules-lookup.sh path plan-workflow-details`） | 触发：查工作流 |
-| `references/completion-gate.md`、`goal-gate.md`、`todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：done/VC/Todo/Spec 时 |
+| `../verification-gate/references/critical-rules-verification.md` Rule 84.3/84.4/84.5（VC 规则 / 子代理验证 / 终验复验权威全文） | 触发：声明 done 需复核产出、设计 VC 或终验复验时 |
+| `references/completion-gate.md`、`goal-gate.md`（指针文件，正文在上一行卫星） | 触发：仅需确认迁移去向时 |
+| `references/todo-sync.md`、`worktree-isolation.md`、`spec-mode.md` | 触发：Todo 同步/隔离决策/Spec 模式时 |
 | `references/methodology.md`、`review-prohibitions.md`、`review-report-template.md`、`skill-step-baseline.md` | 触发：解构/审查/报告时 |
 | `references/longform-continuity-methodology.md` | 触发：长篇连续性时 |
 | `references/plan-workflow-part01.md`、`plan-workflow-part02.md`、`plan-workflow-part03.md`、`plan-workflow-part04.md` | 触发：查工作流分卷时 |

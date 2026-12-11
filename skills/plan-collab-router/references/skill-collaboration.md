@@ -52,26 +52,26 @@
 
 **计划期**（T0 计划确认前评估）。判定顺序敏感、先命中先用（重→轻）：**comet → OpenSpec → superpowers**；多族命中 = 叠加协同（comet classic 本身即 OpenSpec+superpowers 双星）。
 
-**复杂度主轴初筛（2026-11-16 用户 /goal 增补：按复杂度在 superpowers/OpenSpec 间择一）**：计划期先按体量分级走复杂度轴——L0/mini 直执行不路由；L1（中等）且无规格留存需求→superpowers 嵌入；L2+ 或规格留存需求→OpenSpec 移交；跨会话托管→comet。下表信号修正可覆盖复杂度初判（如触及已有 spec→OpenSpec）；分档细则与择一语义见 task-planner `references/spec-mode.md` §1b（同构互引，冲突以本表为准）。强验证依赖（可执行验收/规格留存类任务）按「验证前置定位」处理——优先 OpenSpec（verify 阶段前置收口）或 L1 嵌入 TDD；定位条款见 task-planner `references/spec-mode.md` §5（同构互引）。
+**复杂度主轴初筛（用户裁决：按复杂度在 superpowers/OpenSpec 间择一）**：计划期先按体量分级走复杂度轴——L0/mini 直执行不路由；L1（中等）且无规格留存需求→superpowers 嵌入；L2+ 或规格留存需求→OpenSpec 移交；跨会话托管→comet。下表信号修正可覆盖复杂度初判（如触及已有 spec→OpenSpec）；分档细则与择一语义见 task-planner `references/spec-mode.md` §1b（同构互引，冲突以本表为准）。强验证依赖（可执行验收/规格留存类任务）按「验证前置定位」处理——优先 OpenSpec（verify 阶段前置收口）或 L1 嵌入 TDD；定位条款见 task-planner `references/spec-mode.md` §5（同构互引）。
 
 | 族 | 触发信号（命中任意） | 成本 | CLI 探针前置 |
 |----|---------------------|------|-------------|
 | comet | 现有任意 3 项（Phase≥5 / 跨模块 / 需架构选型 / 新功能 feature / 需 proposal-design-tasks 三件套归档 / 期望跨会话断点续做） | 重（跨会话托管） | `command -v comet` + `.comet.yaml` 激活状态 |
-| OpenSpec | 需求模糊需 spec 化（proposal/design/specs/tasks 产物有留存价值）/ 项目已有 `openspec/` 目录且变更触及 spec / 用户要求提案评审流 | 中（单会话多步 CLI） | 运行时步骤：`bash <task-planner>/scripts/check-spec-route.sh --probe --json`（可移植探针链 `$(npm config get prefix)/bin/openspec` → `command -v openspec` → 观测路径兜底）+ `openspec/` 目录；探针失败记 `unavailable(不可接管)`，禁静默跳过（2026-11-24 方案A/H2） |
+| OpenSpec | 需求模糊需 spec 化（proposal/design/specs/tasks 产物有留存价值）/ 项目已有 `openspec/` 目录且变更触及 spec / 用户要求提案评审流 | 中（单会话多步 CLI） | 运行时步骤：`bash <task-planner>/scripts/check-spec-route.sh --probe --json`（可移植探针链 `$(npm config get prefix)/bin/openspec` → `command -v openspec` → 观测路径兜底）+ `openspec/` 目录；探针失败记 `unavailable(不可接管)`，禁静默跳过 |
 | superpowers（嵌入为主） | bug 排查→systematic-debugging；实现前需 TDD→test-driven-development；需求不清→brainstorming；按既有书面计划执行→executing-plans / subagent-driven-development；合并前→requesting-code-review + finishing-a-development-branch | 轻（单 Skill 调用） | 无（纯 .md 技能） |
-| progress-tracker（嵌入，Rule 30 专属触发，task-v071） | 共享内容认领追踪命中 30.1 识别条件（可枚举共享资源且只认领一部分 / 同类任务 ≥3 次）→ 设计期 D1 前调用创建/复用项目级账本（.zcode/ledger/ 或 .claude/ledger/ 多平台跟随）+ 认领登记 30.3 + 防冲突 30.4 | 轻（Skill 调用 + JSONL 追加） | 无（纯 .md 技能；探针=`/<skills-root>/progress-tracker/SKILL.md` 存在，缺失 → 提醒用户先建该技能，本项降级 warn 不阻塞） |
-| research-assistant（嵌入，网络调研触发，task-v080） | 综合网络调研/选型/多源交叉验证 → 子代理内 `Skill("research-assistant")`（bing-intl-splash → bing-intl-search → searxng-search 链）；关键词快查走 WebSearch；主进程禁止直接接收长文（Rule 13） | 中（多源搜索+子代理消化） | 无（纯 .md 技能；探针=`/<skills-root>/research-assistant/SKILL.md` 存在，缺失 → 降级 WebSearch+WebFetch 链并提醒，不阻塞） |
-| browser-use（嵌入，网页访问触发，task-v080） | 需 JS 渲染/登录态/交互的网页访问 → browser-use:control-browser（浏览器控制经 mcp__node_repl__js）；静态页走 WebFetch/web_reader 降级链；单次调用默认 60s、上限 120s | 中（浏览器会话） | 探针=browser-use 插件已启用（可用技能列表含 browser-use:control-browser），缺失 → 降级 web_reader/splash 链并提醒，不阻塞 |
+| progress-tracker（嵌入，Rule 30 专属触发） | 共享内容认领追踪命中 30.1 识别条件（可枚举共享资源且只认领一部分 / 同类任务 ≥3 次）→ 设计期 D1 前调用创建/复用项目级账本（.zcode/ledger/ 或 .claude/ledger/ 多平台跟随）+ 认领登记 30.3 + 防冲突 30.4 | 轻（Skill 调用 + JSONL 追加） | 无（纯 .md 技能；探针=`/<skills-root>/progress-tracker/SKILL.md` 存在，缺失 → 提醒用户先建该技能，本项降级 warn 不阻塞） |
+| research-assistant（嵌入，网络调研触发） | 综合网络调研/选型/多源交叉验证 → 子代理内 `Skill("research-assistant")`（bing-intl-splash → bing-intl-search → searxng-search 链）；关键词快查走 WebSearch；主进程禁止直接接收长文（Rule 13） | 中（多源搜索+子代理消化） | 无（纯 .md 技能；探针=`/<skills-root>/research-assistant/SKILL.md` 存在，缺失 → 降级 WebSearch+WebFetch 链并提醒，不阻塞） |
+| browser-use（嵌入，网页访问触发） | 需 JS 渲染/登录态/交互的网页访问 → browser-use:control-browser（浏览器控制经 mcp__node_repl__js）；静态页走 WebFetch/web_reader 降级链；单次调用默认 60s、上限 120s | 中（浏览器会话） | 探针=browser-use 插件已启用（可用技能列表含 browser-use:control-browser），缺失 → 降级 web_reader/splash 链并提醒，不阻塞 |
 
 - **移交（handoff）**：主进程让出统筹权，按「移交评估流程」（总结已有 plan 内容 → 提示用户 → 用户确认 → 引导启动目标技能 → 主进程簿记 handoff）；silent 模式按 Rule 28 推荐项自主处置并登记 `silent:` 决策行（推荐项 = 命中 comet 3 项即移交，否则留在 task-planner）
 - **嵌入（embed）**：主进程保持统筹，Phase 内调用成员技能作为执行 SOP（计子代理路由表的 Skill() 列），无需用户确认
-- **CLI 缺失降级（2026-11-24 方案A/H2 升级为运行时步骤）**：OpenSpec 探针统一调用 `bash <task-planner>/scripts/check-spec-route.sh --probe`（脚本按可移植顺序解析 `$(npm config get prefix)/bin/openspec` → `command -v openspec` → 本机观测绝对路径兜底；不改 `~/.bashrc`、不硬编码单一路径）。结果 `reachable:<path>` / `unavailable(不可接管)` 显式落盘为可观测状态（route-receipts.jsonl 的 `openspec` 字段 / 移交快照的「CLI 探针结果」），失败 → 该族标记「不可接管」，继续评估下一族或留在 task-planner，禁止假设已装或静默跳过；`--require-cli` 下不可达 rc=3（验证失败）。该统一探针同时适用于 §三 22.3.3 与 §五反模式的 OpenSpec 探针表述
+- **CLI 缺失降级（运行时步骤）**：OpenSpec 探针统一调用 `bash <task-planner>/scripts/check-spec-route.sh --probe`（脚本按可移植顺序解析 `$(npm config get prefix)/bin/openspec` → `command -v openspec` → 本机观测绝对路径兜底；不改 `~/.bashrc`、不硬编码单一路径）。结果 `reachable:<path>` / `unavailable(不可接管)` 显式落盘为可观测状态（route-receipts.jsonl 的 `openspec` 字段 / 移交快照的「CLI 探针结果」），失败 → 该族标记「不可接管」，继续评估下一族或留在 task-planner，禁止假设已装或静默跳过；`--require-cli` 下不可达 rc=3（验证失败）。该统一探针同时适用于 §三 22.3.3 与 §五反模式的 OpenSpec 探针表述
 - **两层正交**：子代理选型走 SKILL.md §子代理路由表（skill-agent-router），技能族选型走本矩阵；两层互不替代
 - **成本护栏**：移交/接管调用计入 Rule 17 opus 节流
 
 ## §三 卡壳升级阶梯 22.3.3（D2 全文）
 
-> 22.3.3 **协同技能接管评估(task-v066)**：位于 ④主进程接管 与 ⑤AskUserQuestion 之间的兜底档——④ 接管不可行（任务超单文件 ≤300 行上限且 22.3.2 拆细后仍无法接管）或 ④ 接管后仍失败时，⑤ AskUser/STOP 之前，主进程必须先评估「是否存在更适配的专业技能族可接管」：① 任务整体超载/需跨会话托管 → `Skill("comet")`（先跑 CLI 探针，见本文 §二触发矩阵 D1）② 需求/规格层反复返工 → `Skill("openspec-propose")` 规格化 ③ 单点能力缺口（调试/TDD/审查）→ superpowers 对应成员技能。探针前置：`command -v comet` / `command -v openspec`，CLI 缺失或项目未激活 → 该族标记不可接管并评估下一族，禁止假设已装。接管语义：把剩余工作连同 task_plan 快照（Goal+VC+已完成 Phase 摘要，格式见本文 §四「移交/回填合约」）交目标技能，task_plan.md Handoff 表登记 `skill:<name>` 行；接管成功 → 剩余 Phase 由目标工作流推进；接管失败 → 才允许 ⑤ AskUser（silent 模式按 28.4.1 降级交付，禁空等）。约束：接管调用计入 Rule 17 opus 节流；接管后执行体仍受 Rule 13/14 约束；本评估为 22.7 穷尽集合的组成部分（①②③④+22.3.3）。
+> 22.3.3 **协同技能接管评估**：位于 ④主进程接管 与 ⑤AskUserQuestion 之间的兜底档——④ 接管不可行（任务超单文件 ≤300 行上限且 22.3.2 拆细后仍无法接管）或 ④ 接管后仍失败时，⑤ AskUser/STOP 之前，主进程必须先评估「是否存在更适配的专业技能族可接管」：① 任务整体超载/需跨会话托管 → `Skill("comet")`（先跑 CLI 探针，见本文 §二触发矩阵 D1）② 需求/规格层反复返工 → `Skill("openspec-propose")` 规格化 ③ 单点能力缺口（调试/TDD/审查）→ superpowers 对应成员技能。探针前置：`command -v comet` / `command -v openspec`，CLI 缺失或项目未激活 → 该族标记不可接管并评估下一族，禁止假设已装。接管语义：把剩余工作连同 task_plan 快照（Goal+VC+已完成 Phase 摘要，格式见本文 §四「移交/回填合约」）交目标技能，task_plan.md Handoff 表登记 `skill:<name>` 行；接管成功 → 剩余 Phase 由目标工作流推进；接管失败 → 才允许 ⑤ AskUser（silent 模式按 28.4.1 降级交付，禁空等）。约束：接管调用计入 Rule 17 opus 节流；接管后执行体仍受 Rule 13/14 约束；本评估为 22.7 穷尽集合的组成部分（①②③④+22.3.3）。
 
 ### 22.3 兜底全序图
 

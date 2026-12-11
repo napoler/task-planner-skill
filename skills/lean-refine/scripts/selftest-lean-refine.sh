@@ -58,7 +58,10 @@ chk "LR-07" "核心 SKILL.md 交付前步骤 + lean-refine 路由 ∧ lean-refin
 # [2026-12-07 task-satellite-migration-20261207 收尾修复] LR-08/LR-09：planctl.py 与 templates/ 仍归核心 task-planner
 #   （卫星不含这两类资源），旧 $SCRIPT_DIR/planctl.py 与 $SKILL_ROOT/templates 指向不存在路径 → 改经 CORE_* 解析。
 chk "LR-08" "planctl.py/lib 收尾清理表含「精简」行" "grep -q '\"精简\", \"新增重复/死代码/双源真相' '$CORE_SCRIPTS/planctl.py' '$CORE_SCRIPTS'/lib/planctl_*.py"
-chk "LR-09" "task_plan 模板收尾清理表含「精简」行" "grep -q '^| 精简 | 新增重复/死代码/双源真相' '$CORE_ROOT/templates/task_plan.md'"
+# [2026-12-12 task-skill-fix-audit-20261212 LR-09 修复] 现象：LR-09 恒 FAIL（模板断言指向 task_plan.md）。
+#   根因：模板按 parts 拆分后「收尾清理表」实际渲染源=task_plan-closeout.md:26；templates/task_plan.md 无该行。
+#   修法：断言目标改指 parts/task_plan-closeout.md（行内容与正则不变）。
+chk "LR-09" "task_plan 模板收尾清理表含「精简」行" "grep -q '^| 精简 | 新增重复/死代码/双源真相' '$CORE_ROOT/templates/parts/task_plan-closeout.md'"
 if [ -d "$REPO_ROOT/examples/lean-refine-demo" ]; then
   chk "LR-10" "demo 报告存在且含等价证据" "test -f '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md' && grep -q '等价证据' '$REPO_ROOT/examples/lean-refine-demo/reduction-report.md'"
 else

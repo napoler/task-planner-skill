@@ -3,9 +3,15 @@
 ## 路径解析（项目级优先）
 
 ```bash
-# 项目级：git 仓库根目录下的 .zcode/ledger/
+# 项目级：git 仓库根目录下的平台配置目录（跟随既有 .zcode/ 或 .claude/；皆无默认 .zcode/）
 PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
-LEDGER="$PROJECT_ROOT/.zcode/ledger"
+if [ -d "$PROJECT_ROOT/.zcode" ]; then
+  LEDGER="$PROJECT_ROOT/.zcode/ledger"
+elif [ -d "$PROJECT_ROOT/.claude" ]; then
+  LEDGER="$PROJECT_ROOT/.claude/ledger"
+else
+  LEDGER="$PROJECT_ROOT/.zcode/ledger"
+fi
 
 # 用户级回退（仅当无项目上下文且用户显式指定）
 # LEDGER="${LEDGER_DIR:?LEDGER_DIR_NOT_SET}"  # 调用方显式传入，无宿主默认
@@ -15,7 +21,7 @@ LEDGER="$PROJECT_ROOT/.zcode/ledger"
 
 ## 完整条目字段说明
 
-每行一条 JSON。写入用 `jq -n`（含 `changed` 数组时）或 `echo`（简单条目）。
+每行一条 JSON。写入唯一入口 = `bash ../scripts/ledger-append.sh <topic> --target … --action …`（内部用 `jq --arg` 构造，禁字符串拼接）；本节字段表用于核对脚本产出。
 
 | 字段 | 类型 | 必填 | 说明 | 示例 |
 |------|------|------|------|------|
@@ -50,27 +56,26 @@ LEDGER="$PROJECT_ROOT/.zcode/ledger"
 
 ## INDEX.md 格式
 
-`$LEDGER/INDEX.md` 结构：
+`$LEDGER/INDEX.md` 结构（**只登记主题与描述，不落记录数/最近更新等派生值**——现算即可，避免手工维护漂移）：
 
 ```markdown
 # Ledger 索引
 
-| 主题 | 描述 | 记录数 | 最近更新 |
-|------|------|--------|---------|
-| site-maintenance | 网站长期内容维护（文章/链接/定价） | 3 | 2026-09-14 |
-| feature-roadmap | 开发功能实现追踪（auth/profile） | 3 | 2026-09-13 |
-| content-batch | 批量内容创作进度 | 0 | - |
+- **site-maintenance** — 网站长期内容维护（文章/链接/定价）
+- **feature-roadmap** — 开发功能实现追踪（auth/profile）
+- **content-batch** — 批量内容创作进度
 ```
 
-记录数 = `grep -c '' "$LEDGER/<topic>/<topic>.jsonl"`（行数）。
-最近更新 = 该文件最后一行的 `ts` 字段（UTC 日期部分）。
+需要记录数时现算：`grep -c '' "$LEDGER/<topic>/<topic>.jsonl"`（行数）；需要最近更新时间时取末行 `ts`：`tail -1 <file> | jq -r .ts`。
 
 ## 常用查询命令
 
 ```bash
-# 解析路径
+# 解析路径（同 §路径解析：跟随既有 .zcode/ 或 .claude/，皆无默认 .zcode/）
 PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
-LEDGER="$PROJECT_ROOT/.zcode/ledger"
+if [ -d "$PROJECT_ROOT/.zcode" ]; then LEDGER="$PROJECT_ROOT/.zcode/ledger"
+elif [ -d "$PROJECT_ROOT/.claude" ]; then LEDGER="$PROJECT_ROOT/.claude/ledger"
+else LEDGER="$PROJECT_ROOT/.zcode/ledger"; fi
 
 # 1. 列出所有主题及记录数
 for f in "$LEDGER"/*/*.jsonl; do echo "$(dirname "$f" | xargs basename): $(grep -c '' "$f") 条"; done
@@ -97,58 +102,44 @@ cat "$LEDGER/site-maintenance/site-maintenance.jsonl" | jq -r '.target' | sort |
 find "$LEDGER" -name "*.jsonl" -mtime -7 | xargs grep -l . 2>/dev/null
 ```
 
-## 追加条目脚本
-
-> ⚠️ **注意**：`append_entry` 函数仅处理 `effect` 字符串字段，**无法写入 `changed` 数组**。
-> 含 `changed` 字段的条目请优先使用「jq 构造完整条目」，`append_entry` 只用于最简单场景。
+## 追加条目（唯一入口：ledger-append.sh）
 
 ```bash
-# 用法: append_entry.sh <topic> <target> <action> [status] [effect]
-# 写入到 $LEDGER（需先设置 LEDGER 变量）
-append_entry() {
-  local topic="$1" target="$2" action="$3" status="${4:-done}" effect="${5:-}"
-  local ledger_dir="$LEDGER/$topic"
-  local ledger_file="$ledger_dir/$topic.jsonl"
-  mkdir -p "$ledger_dir"
-  local ts
-  ts=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-  local entry='{"ts":"'"$ts"'","topic":"'"$topic"'","target":"'"$target"'","action":"'"$action"'","status":"'"$status"'"'
-  [ -n "$effect" ] && entry="$entry, \"effect\":\"$effect\""
-  entry="$entry}"
-  echo "$entry" >> "$ledger_file"
-  echo "[progress-tracker] 已追加: $ledger_file (status=$status)"
-}
-# 示例（先设置 LEDGER）:
-# PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
-# LEDGER="$PROJECT_ROOT/.zcode/ledger"
-# append_entry site-maintenance "https://mysite.com" "更新首页链接" done "访问数 +5"
+# 用法（从技能目录或任意 cwd，用技能内绝对/相对路径调用）
+bash <skills-root>/progress-tracker/scripts/ledger-append.sh <topic> \
+  --target "<操作对象>" --action "<做了什么>" \
+  [--status done|in_progress|blocked|reverted] [--effect "<预期效果>"] \
+  [--changed "a.html,b.html"] [--note "<补充>"] \
+  [--ledger-dir <账本根>] [--project-root <项目根>] [--dry-run]
+
+# 示例
+bash <skills-root>/progress-tracker/scripts/ledger-append.sh site-maintenance \
+  --target "https://mysite.com" --action "更新首页链接" --status done \
+  --effect "访问数 +5" --changed "src/index.html,src/about.html"
 ```
 
-## jq 构造完整条目（推荐 — 含 changed 数组）
+脚本行为：topic 仅允许 kebab-case；status 枚举校验；`--changed` 逗号分隔后在脚本内转 JSON 数组；全部字段走 `jq --arg`（含双引号也安全）；有 `flock` 时锁内追加；写后 `jq -e` 校验末行并打印总行数。退出码 0/1/2 = 成功/输入错误/环境错误。
+
+> 下列 `jq -cn` 片段仅为**脚本内部实现参考**（教学用），执行时一律走脚本，禁复制到 SOP 当写路径。
 
 ```bash
-PROJECT_ROOT=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
-LEDGER="$PROJECT_ROOT/.zcode/ledger"
-TOPIC="site-maintenance"
-mkdir -p "$LEDGER/$TOPIC"
-
+# 实现参考（等价于脚本内部构造，勿作为执行路径）
 jq -cn \
   --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  --arg topic "$TOPIC" \
+  --arg topic "site-maintenance" \
   --arg target "https://mysite.com/pricing" \
   --arg action "调整第三档价格" \
   --arg status "done" \
   --arg effect "已同步 Stripe 定价" \
   --argjson changed '["templates/pricing.jinja"]' \
-  '{ts:$ts, topic:$topic, target:$target, action:$action, status:$status, effect:$effect, changed:$changed}' \
-  >> "$LEDGER/$TOPIC/$TOPIC.jsonl"
+  '{ts:$ts, topic:$topic, target:$target, action:$action, status:$status, effect:$effect, changed:$changed}'
 ```
 
 ## 注意事项
 
-- **项目级优先**：默认写入 `<project-root>/.zcode/ledger/`；仅当无项目上下文且调用方显式传 `LEDGER_DIR` 时回退（缺失报 `LEDGER_DIR_NOT_SET`），skill 文本禁写死宿主用户目录
+- **项目级优先**：默认写入 `<project-root>/<平台配置目录>/ledger/`（`.zcode/` 或 `.claude/`，跟随既有）；仅当无项目上下文且调用方显式传 `LEDGER_DIR` 时回退（缺失报 `LEDGER_DIR_NOT_SET`），skill 文本禁写死宿主用户目录
 - **`changed` 路径用项目内相对路径**：便于仓库可移植，团队其他成员 clone 后仍有效
-- **JSON 字符串内的双引号**须转义为 `\"`，含 `changed` 数组时用 `jq -n --argjson` 更安全
+- **不存在手写 JSON 路径**：所有写入走 `scripts/ledger-append.sh`（内部 `jq --arg`，双引号安全）；禁 `echo '{"…"}' >>` 拼接
 - 主题名变化（如重命名）时，旧文件保留，新建新主题文件，不合并历史
 - `reverted` 状态用于记录"某操作被回滚"，保留历史条目不删除
-- `.zcode/ledger/` 建议加入项目 `.gitignore` 排除规则以外的版本控制范围（即**提交到 git**，让团队共享进度）
+- 平台配置目录在仓库内且未被 gitignore 时，账本随仓库提交，团队共享进度；被 gitignore 忽略 → 记「账本未入库」提醒一行，不阻塞写入

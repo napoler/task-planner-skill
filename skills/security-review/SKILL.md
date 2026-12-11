@@ -68,7 +68,7 @@ description: 安全审查技能——任务产出涉及输入面/凭据/权限/�
 - 证据路径统一写 `file:line` 或「命令+关键输出」两种形式,与顶层通用质量审核技能对齐。
 
 ## 输出合约
-- 结论二值: `APPROVED`（清单全过且 P0/P1 = 0）或 `CHANGES_REQUESTED`（任一 P0/P1 命中）,结论置于审查报告首行供机械解析。
+- 结论: 主结论二值 `APPROVED`（清单全过且 P0/P1 = 0）/ `CHANGES_REQUESTED`（任一 P0/P1 命中）；覆盖不全时用 `PARTIAL` 逃逸态并单列未覆盖项+补验命令。结论置于审查报告首行供机械解析（三态词表 11 个审查技能统一）。
 - CHANGES_REQUESTED 必须附逐条问题清单,格式每行一条: `[P0|P1|P2] <file:line> — 问题 — 建议修法`。
 - 级别定义（本技能特化）: P0=阻断（注入/密钥泄漏类问题一律 P0,以及不可回滚的权限放大）; P1=合并前必须修复; P2=建议不阻断。
 - APPROVED 必须附各维度实际跑过的证据关键输出摘要;「无证据应该没问题」不受理。
@@ -82,7 +82,7 @@ description: 安全审查技能——任务产出涉及输入面/凭据/权限/�
 |---|---|---|
 | 审查结论（APPROVED/CHANGES_REQUESTED） | 结论行 + 每维度命令/输出摘要 | 缺证据 → CHANGES_REQUESTED，并标注缺失维度 |
 | P0/P1/P2 问题 | `[Pn] file:line — 问题 — 建议` 逐行 | P0 未关闭 → 禁止 APPROVED |
-| 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL |
+| 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL（逃逸态，须单列未覆盖项+补验命令） |
 
 报告骨架见 task-planner `references/review-report-template.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 

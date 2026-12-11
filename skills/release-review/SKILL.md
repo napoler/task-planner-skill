@@ -61,7 +61,7 @@ description: 部署/发布质量审查技能——上线前/迁移/回滚预案�
 - 证据路径统一写 `file:line` 或「命令+关键输出」两种形式,与顶层通用质量审核技能对齐。
 
 ## 输出合约
-- 结论二值: `APPROVED`（清单全过且 P0/P1 = 0）或 `CHANGES_REQUESTED`（任一 P0/P1 命中）,结论置于审查报告首行供机械解析。
+- 结论: 主结论二值 `APPROVED`（清单全过且 P0/P1 = 0）/ `CHANGES_REQUESTED`（任一 P0/P1 命中）；覆盖不全时用 `PARTIAL` 逃逸态并单列未覆盖项+补验命令。结论置于审查报告首行供机械解析（三态词表 11 个审查技能统一）。
 - CHANGES_REQUESTED 必须附逐条问题清单,格式每行一条: `[P0|P1|P2] <file:line|预案项名> — 问题 — 建议修法`。
 - 修法须给出补齐项的具体形态（补预案步骤/补备份验证/补告警配置/补演练记录）,可直接分派执行。
 - 级别定义: P0=阻断（不可发布/回滚预案缺失/数据不可逆/备份未验证）; P1=发布前必须修复; P2=建议不阻断。
@@ -78,7 +78,7 @@ description: 部署/发布质量审查技能——上线前/迁移/回滚预案�
 |---|---|---|
 | 审查结论（APPROVED/CHANGES_REQUESTED） | 结论行 + 每维度命令/输出摘要 | 缺证据 → CHANGES_REQUESTED，并标注缺失维度 |
 | P0/P1/P2 问题 | `[Pn] file:line — 问题 — 建议` 逐行 | P0 未关闭 → 禁止 APPROVED |
-| 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL |
+| 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL（逃逸态，须单列未覆盖项+补验命令） |
 
 报告骨架见 task-planner `references/review-report-template.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 
