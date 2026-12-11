@@ -14,7 +14,10 @@ fi
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 
-pass() { printf '[selftest:alignment] PASS %s\n' "$1"; }
+# [2026-12-12 task-skill-fix-audit-20261212 SYS-1] 补计数收尾行：卫星 selftest 纳入 run-selftests.sh 枚举后，
+#   selftest-assertion-guard 要求输出含 PASS=/FAIL= 计数锚；原脚本只有 PASS 行无 Total，被误判零断言。
+PASSN=0
+pass() { PASSN=$((PASSN+1)); printf '[selftest:alignment] PASS %s\n' "$1"; }
 fail() { printf '[selftest:alignment] FAIL %s: %s\n' "$1" "$2" >&2; exit 1; }
 
 case_writing_gap() {
@@ -163,3 +166,5 @@ case "$CASE" in
         ;;
     *) fail unknown-case "未知 case: $CASE" ;;
 esac
+
+printf '[selftest:alignment] Total: PASS=%d FAIL=0\n' "$PASSN"

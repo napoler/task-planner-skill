@@ -20,21 +20,17 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 - **config 说明**：`config.json` 的 `template_priority.default` 可声明 `["project-level","user-level","built-in"]`，但该键为**描述性配置，实际顺序以脚本为准**（init-session.sh/check-template-type.sh）。
 - **生成/派生约束（R2/R4）**：新建或派生模板须先执行网络调研并记录依据（Rule 34.4），候选先落 `template-candidate/`；持久落盘（项目/用户/官方库）前必须向用户展示并获明确审核授权（Rule 34.7/34.8），禁 silent 自动保存。
 
-### 1.1 JSON 模板路径优先级（task-json-template-20261125）
-
-<!-- [2026-11-25 task-json-template-docs] What: 增量补写 JSON 模板的三级路径优先级；Why: 上文双层优先级只覆盖 MD，JSON 成为权威源后若不写路径优先级，项目级 JSON 与内置 JSON 的覆盖关系无文本依据。 -->
+### 1.1 JSON 模板路径优先级
 
 ```
 优先级 1（最高）: {project}/.claude/plan-templates/<type>.template.json / {project}/.zcode/plan-templates/<type>.template.json（项目级 JSON 权威源）
-优先级 2（兜底）: ${TASK_PLANNER_ROOT}/templates/json/<type>.template.json（内置 35 个 JSON 权威源，python3 <skill>/scripts/planctl.py init --template-json 消费）
+优先级 2（兜底）: ${TASK_PLANNER_ROOT}/templates/json/<type>.template.json（内置 36 个 JSON 权威源，python3 <skill>/scripts/planctl.py init --template-json 消费）
 优先级 3（教学视图）: templates/variant/<type>-type.md（仅供人读/展示，不再作为「整份 MD 读入 Python」的数据源）
 ```
 
 同名 `type` 的 JSON 与 MD 并存时，一切语义判定（勾选/状态/scenarios/features）以 JSON 为准；MD 仅作展示与审查视图。项目级 JSON 由 init-session.sh 原生发现并入白名单，零接线。
 
-### 1.2 产出实物示例与审查清单（示例优先，2026-11-25）
-
-<!-- [2026-11-25 task-json-template-recommend] What: 把用户认可的 JSON 原生模板示例落成可审查实物与固定审查命令；Why: 只写链路/规则而不展示产出模板长什么样，后期无法审查——用户明确判为不合规。 -->
+### 1.2 产出实物示例与审查清单（示例优先）
 
 任何「升级/转换/新增/适配模板」请求，先打开权威示例清单 `../../../examples/json-template-upgrade/review.md`（实物位于同目录）：
 
@@ -60,7 +56,7 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 | `progress.md` | 会话日志：动作/测试/错误记录 | session-catchup.ts |
 | `notepad-learnings.md` | 经验记录：New Requests/What Worked/Files Modified | 会话结束归档 |
 
-### 2.2 Variant 模板（32 个 — 任务开启期选其一；2026-09-29 task-v095 由 13 修正，mini-lite d6a0f76 / video 51ca883 / video-fix task-v093 收编，memory-hygiene task-v109 收录；2026-10-01 task-videop1-planimage-001 +image；2026-10-01 task-videop1-videotpl-001 +视频工序 11 类；task-v115 videop1 回流收编 17→29；task-l0lite-exempt 20261103 +l0-lite 极简豁免档；后续 +longform-continuity 长篇一致性档，task-project-cleanup-20261211 +project-cleanup，实态 32 类）
+### 2.2 Variant 模板（32 个 — 任务开启期选其一；含 l0-lite 极简豁免档、longform-continuity 长篇一致性档、project-cleanup 项目清理档）
 
 | 文件名 | 适用场景 | 关键 VC 字段 |
 |--------|---------|--------------|
@@ -81,9 +77,9 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 | `variant/mini-lite-type.md` | 轻量任务（≤2 文件 ∧ ≤15min ∧ 单模块，Rule 38.2） | 单 Phase / 仪式区块白名单 38.3 |
 | `variant/l0-lite-type.md` | L0-T 极简 stub/零 attest/哨兵解除专用（中重任务禁用，不替代 mini-lite） | ≤12 行 stub / plan_tier: mini |
 | `variant/video-type.md` | 视频创作（母图/分镜/镜头生产/成片质检） | 人工门 32.2 / QC 8 类 |
-| `variant/video-fix-type.md` (v3, task-v093 收录) | 视频修正/局部重生成/QC FAIL 处置 | disposition_ref 必填 / full-regen 仅 d 级显式批准 |
-| `variant/memory-hygiene-type.md` (v4, task-v109 收录) | 记忆体系盘点/整理/治理 | M1 盘点表 / M2 四维校验 / M3 四态处置 / M4 修正版抽验 / M5 写入三要素 |
-| `variant/project-cleanup-type.md` (v1, task-project-cleanup-20261211 收录) | 项目临时文件/临时文档/冗余垃圾盘点与清理整理 | C1 盘点表 / C2 留存价值四问 / C3 四态处置 / C4 回滚登记 / C5 门复用；执行引擎=Skill(sync-cleanup) |
+| `variant/video-fix-type.md` (v3) | 视频修正/局部重生成/QC FAIL 处置 | disposition_ref 必填 / full-regen 仅 d 级显式批准 |
+| `variant/memory-hygiene-type.md` (v4) | 记忆体系盘点/整理/治理 | M1 盘点表 / M2 四维校验 / M3 四态处置 / M4 修正版抽验 / M5 写入三要素 |
+| `variant/project-cleanup-type.md` (v1) | 项目临时文件/临时文档/冗余垃圾盘点与清理整理 | C1 盘点表 / C2 留存价值四问 / C3 四态处置 / C4 回滚登记 / C5 门复用；执行引擎=Skill(sync-cleanup) |
 | `variant/image-type.md` (v1, task-videop1-planimage-001 收录) | 图像生成（母图/关键帧批/修词重抽；静默自动） | 三检闭环 / 预算账本 / 静默纪律 |
 | `variant/script-dev-type.md` (videotpl) | 剧本工序 M0-M3+合规审查（零生成） | 原子六相 / 八红线 / M0 放行门 |
 | `variant/character-design-type.md` (videotpl) | 角色设计+一致性锁定 | 根图先行 / G1 终审 / MCD 锁 |
@@ -108,27 +104,27 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 | `decision-point.md` + `json/decision-point.template.json` | 辅助过程模板：决策四分类（用户决策/自动/停止/手动衔接），template_checks 驱动（DP-01..04）；非 plan-type variant |
 | `dirty-worktree.md` + `json/dirty-worktree.template.json` | 辅助过程模板：dirty worktree 三分类归因闸门，template_checks 驱动（DW-01..04）；非 plan-type variant |
 
-> 注：`cost_log.md`（原 v2.1 入清单第 3 辅助，Rule 17 配套）已随后续版本移除——templates/ 现存 `ls` 无此文件（2026-10-13 同步员核销），入清单辅助计数由 3 减为 2。2026-11-29 task-skill-templates-p4：新增 2 个 JSON 辅助过程模板（decision-point/dirty-worktree，template_checks 驱动，非 plan-type variant），辅助计数 2→4。
+> 注：`cost_log.md` 不入模板清单（Rule 17 配套，templates/ 无此文件），入清单辅助计数=2。
 
-> 注（JSON-only 项目适配模板，2026-12-08 task-kit-align-spec2 S1 补录）：`json/rule-clause-cascade.template.json`（**template_type=`rule-clause-cascade`**，spec_version=2）——**简介**=规则/条款级联修订的计划模板（规则增款、条款修订时的级联同步）；**场景**=`规则增款` / `条款修订` / `纪律域级联同步` / `Rule 编号增补·子条插段` / `卫星路由与计数联动`。本仓项目适配、**仅 JSON 形态**（`templates/variant/` 无对应 `rule-clause-cascade-type.md`，故不计入 31 variant 与 40 入清单口径），选型经 `template-catalog.sh list --json --scope all`（source=json）取用。
+> 注（JSON-only 项目适配模板）：`json/rule-clause-cascade.template.json`（**template_type=`rule-clause-cascade`**，spec_version=2）——**简介**=规则/条款级联修订的计划模板（规则增款、条款修订时的级联同步）；**场景**=`规则增款` / `条款修订` / `纪律域级联同步` / `Rule 编号增补·子条插段` / `卫星路由与计数联动`。本仓项目适配、**仅 JSON 形态**（`templates/variant/` 无对应 `rule-clause-cascade-type.md`，故不计入 32 variant 与 41 入清单口径），选型经 `template-catalog.sh list --json --scope all`（source=json）取用。
 
-**总文件数**:5 核心 + 4 辅助 + 31 variant = **40 个入清单模板**；另有 6 个现存顶层文件不入此口径——knowledge-brief.md（第 6 计划文件）/user-session-log.md（第 7 计划文件）/shared-tracker.md（Rule 30 区块模板）/delivery-summary.md（交付总结模板）/deprecated.md（Rule 73.5 废弃内容隔离区）/session-handoff.md（Rule 67.4 会话交接文档）。templates/ 实际 **46 个 .md**（2026-11-29 +decision-point.md/+dirty-worktree.md；2026-11-03 task-l0lite-exempt +l0-lite-type 极简豁免档；+longform-continuity-type；历史实测口径沿用并补登记）。
+**总文件数**:5 核心 + 4 辅助 + 32 variant = **41 个入清单模板**；另有 6 个现存顶层文件不入此口径——knowledge-brief.md（第 6 计划文件）/user-session-log.md（第 7 计划文件）/shared-tracker.md（Rule 30 区块模板）/delivery-summary.md（交付总结模板）/deprecated.md（Rule 73.5 废弃内容隔离区）/session-handoff.md（Rule 67.4 会话交接文档）。templates/ 顶层实际 **47 个 .md**（15 顶层 + 32 variant），另 `parts/` 3 个分段件不入清单。计数以 `ls templates/*.md templates/variant/*.md | wc -l` 实跑为准。
 
-### 2.4 标准章节：「📚 必要知识储备」（35/46 个模板文件统一含 — 11 个例外：variant/mini-lite-type、variant/l0-lite-type、variant/longform-continuity-type、knowledge-brief、shared-tracker、delivery-summary、deprecated、session-handoff、user-session-log、decision-point、dirty-worktree；v2.3 新增，v093 +video-fix，planimage +image，videotpl +11，task-l0lite-exempt +l0-lite-type）
+### 2.4 标准章节：「📚 必要知识储备」（plan-type 模板统一含；实测 40/50 个 .md 含该章节；10 个例外：variant/mini-lite-type、variant/l0-lite-type、knowledge-brief、shared-tracker、delivery-summary、session-handoff、user-session-log、decision-point、dirty-worktree、parts/task_plan-closeout.md）
 
 **目的**：任务知识库对齐——计划创建时列出本任务依赖的知识源（规范/标准、官方文档、项目内部文档/知识库、文献/论文、图书/教程），Phase 1 开工前逐项确认「必读」项可获取；缺失 → STOP 记入 Errors，禁止凭记忆硬写。
 
-- **统一标题**：`## 📚 必要知识储备`（副标题按模板适配）——全库唯一 grep 锚，可用 `grep -rl --include='*.md' "## 📚 必要知识储备" templates/ | wc -l` 验收（应为 35；例外 11 个：knowledge-brief、shared-tracker、variant/mini-lite-type、variant/l0-lite-type、variant/longform-continuity-type、delivery-summary、deprecated、session-handoff、user-session-log、decision-point、dirty-worktree——deprecated/session-handoff 经 2026-10-13 审计修复已移除非统一形式锚、改独立编号标题不计入；task-v115 videop1 回流 12 类全含锚，task-l0lite-exempt +l0-lite-type；实测 35）
-- **task_plan 系（主模板 + 31 variant，含锚 28——mini-lite/l0-lite/longform-continuity 除外）**：完整五类知识源表 + 填写规则，插入于「⚠️ 执行范围限制」之后；variant 另含 1 行类型示例行（如 bugfix=官方 Issue/changelog、schema-migration=DB 官方 DDL 文档）；Phase 1 追加确认 checkbox
+- **统一标题**：`## 📚 必要知识储备`（副标题按模板适配）——全库唯一 grep 锚，可用 `grep -rl --include='*.md' "## 📚 必要知识储备" templates/ | wc -l` 验收（实测 36；例外为非 plan-type/极简档文件：knowledge-brief、shared-tracker、variant/mini-lite-type、variant/l0-lite-type、variant/longform-continuity-type、delivery-summary、session-handoff、user-session-log、decision-point、dirty-worktree 及 `parts/` 分段件——判定以该 grep 实跑为准）
+- **task_plan 系（主模板 + 32 variant，含锚 29——mini-lite/l0-lite/longform-continuity 除外）**：完整五类知识源表 + 填写规则，插入于「⚠️ 执行范围限制」之后；variant 另含 1 行类型示例行（如 bugfix=官方 Issue/changelog、schema-migration=DB 官方 DDL 文档）；Phase 1 追加确认 checkbox
 - **辅助模板**：轻量适配版——findings=对齐记录、progress=使用记录、verification=符合性核验、batch_report=知识依据、notepad-learnings=储备备注、subagent_dispatch=知识上下文包（随 prompt 注入子代理）
 - **契约安全**：该章节属可定制结构区（见 §四）。内容不含 `### Phase N:`、`- **Status:**`、行首 `---`，标题避开 `Batch Report` 字样（防误触 Rule 18.6 正则）；插入位置必须在「⚠️ 执行范围限制」区块**完整结束之后**——该区块被 check-conflicts.sh / check-drift.sh 经统一库 scripts/lib/plan-parse.sh 的 `plan_parse_scope` 提取（check-conflicts 默认形态、check-drift 列限形态，语义权威源见库头注），任何 `##` 级标题插入区块中间都会截断 scope 提取
 
-### 2.5 knowledge-brief.md（第 6 计划文件 — task-v067 新增）
+### 2.5 knowledge-brief.md（第 6 计划文件）
 
 - 定位：五段结构（任务速览/已验证事实/关键文件锚点表/易错点清单/S-unit 材料包索引）；计划期由 plan-writer 产出，执行期各 S-unit 完成后回填 §2/§3
-- 差异：本模板不含 2.4 所述「📚 必要知识储备」章节（头部注释已声明），故 §2.4「统一标题」条的 grep 锚计数 `grep -rl --include='*.md' "## 📚 必要知识储备" templates/ | wc -l` 现为 35（31 variant 中 28 含锚+顶层 7 含锚=35；= 46 总 − 11 无锚例外：knowledge-brief/shared-tracker/variant/mini-lite-type/variant/l0-lite-type/variant/longform-continuity-type/delivery-summary/deprecated/session-handoff/user-session-log/decision-point/dirty-worktree）；由 init-session.sh 建档并计入白名单（模板白名单 5→6，见 template-mapping.md §七）
+- 差异：本模板不含 2.4 所述「📚 必要知识储备」章节（头部注释已声明），故 §2.4「统一标题」条的 grep 锚计数 `grep -rl --include='*.md' "## 📚 必要知识储备" templates/ | wc -l` 现为 36（variant 29 含锚 + 顶层 6 含锚 + parts 1 = 36；= 50 总 − 14 无锚例外：knowledge-brief/shared-tracker/variant/mini-lite-type/variant/l0-lite-type/variant/longform-continuity-type/delivery-summary/session-handoff/user-session-log/decision-point/dirty-worktree/parts/task_plan-closeout 等）；由 init-session.sh 建档并计入白名单（模板白名单 5→6，见 template-mapping.md §七）
 
-### 2.6 新模板调研需求判定条目（Rule 75.6 — task-v163）
+### 2.6 新模板调研需求判定条目（Rule 75.6）
 
 新 variant 模板生成时必须判定是否需调研触点（三态：必需/可选/不需要），判定依据=该模板类型的任务是否典型需要网络调研：
 
@@ -141,15 +137,14 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 
 判定结果必须写入模板（调研触点行或"不需要调研"声明），无判定=模板不完整。
 
-### 2.7 JSON 模板结构与 checklist/block 约定（task-json-template-20261125）
+### 2.7 JSON 模板结构与 checklist/block 约定
 
-<!-- [2026-11-25 task-json-template-docs] What: 增量补写 JSON 权威源的结构、block 与勾选约定；Why: §2.1-2.6 全以 MD 为对象，JSON 落地后勾选/表格的表达位置与「手改 MD 无效」的判定口径缺文本承载。 -->
 
-**权威源**：`templates/json/<type>.template.json`（35 个）；variant MD 为教学视图。**结构**：`{schema_version:1, meta:{template_type,name,summary,scenarios,features,lineage{level,parent,base,spec_version,pruned,pruned_reason}}, sections:[{id,anchor,level,kind:ref|blocks,required,ref?:{path,renderer},blocks?:[]}]}`；`kind=ref` 由 planctl 核心渲染器填值，`kind=blocks` 按 `anchor` 在核心段之后按序追加。
+**权威源**：`templates/json/<type>.template.json`（36 个）；variant MD 为教学视图。**结构**：`{schema_version:1, meta:{template_type,name,summary,scenarios,features,lineage{level,parent,base,spec_version,pruned,pruned_reason}}, sections:[{id,anchor,level,kind:ref|blocks,required,ref?:{path,renderer},blocks?:[]}]}`；`kind=ref` 由 planctl 核心渲染器填值，`kind=blocks` 按 `anchor` 在核心段之后按序追加。
 
 **block 约定**：`markdown{text}` / `table{header,rows}` / `checklist{items:[{id,text,checked:false,note,tags?}]}` / `raw`。checklist item 的 `id` 全模板唯一（init 扁平化遇重复即拒绝），`checked` 严格 bool，`text` 即渲染文案；init 落 `template_checks`，渲染的 `- [x]/[ ]` 只读该数组——**手改 MD 勾态会被下一次 render 覆盖**；`check-state-consistency.sh` 按 JSON 做负控制（JSON 不可读/解析异常=FAIL，禁回退 MD）。
 
-**转换工具**：`bash ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/template-catalog.sh to-json --dry-run` 先看 33 条源→目标与字段计数，`--write` 才落盘；旧 `--template-body-from` 仅供无 JSON 的存量计划兼容（deprecated）。
+**转换工具**：`bash ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/template-catalog.sh to-json --dry-run` 先看 34 条源→目标与字段计数，`--write` 才落盘；旧 `--template-body-from` 仅供无 JSON 的存量计划兼容（deprecated）。
 
 ---
 
@@ -214,7 +209,7 @@ cp ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/templates/task_plan.md \
 - 范围限制表内容（根据 skill 实际操作文件定制）
 - 注释段（`<!-- ... -->`）
 - Key Questions / Decisions / Notes 等结构区
-- 模板契约补充指针（task-tpl-verify-fix-20261113 落地）：验证区块契约（VC 必含行首 `**Verify command**:`，判据源 attest-plan.sh:244-285）与 S-unit 10 列序契约（ID/目标/执行体/输入/验收/预估时长/粒度/伴飞/前置/状态，check-plan-dispatch.sh:246-278）详见 `references/template-mapping.md` §7.1（模板契约与字段映射）；触发：编写/校验计划模板 VC 或 S-unit 字段契约时；关键词：template-mapping, VC契约, S-unit, attest-plan。
+- 模板契约补充指针：验证区块契约（VC 必含行首 `**Verify command**:`，判据源 attest-plan.sh:244-285）与 S-unit 10 列序契约（ID/目标/执行体/输入/验收/预估时长/粒度/伴飞/前置/状态，check-plan-dispatch.sh:246-278）详见 `references/template-mapping.md` §7.1（模板契约与字段映射）；触发：编写/校验计划模板 VC 或 S-unit 字段契约时；关键词：template-mapping, VC契约, S-unit, attest-plan。
 
 ---
 
@@ -296,7 +291,7 @@ Phase 对齐管线 Phase 0→6，范围限制表列 `data/{site}/{id}/`：
 | 计划文件 | plans/task-{id}/* | 其他 plan 目录 |
 ```
 
-### 场景 5: 「🧰 工具选择与编排」区块定制（Rule 40 — task-v097）
+### 场景 5: 「🧰 工具选择与编排」区块定制（Rule 40）
 
 **何时填**: plan-writer 撰写 standard/full 档计划时随计划产出;执行期工具变更时回填。mini 档豁免（Rule 38.3,mini-lite-type.md 头部有豁免声明行）。
 

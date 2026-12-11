@@ -11,7 +11,7 @@ user-invocable: true
 
 ## P0 铁律（命中即 STOP）
 
-1. **唯一写入口**：`python3 skills/authority-ledger/scripts/authorityctl.py <subcommand>`。禁止直接 Write/Edit `authority/**`；MD/INDEX 是派生视图，手改会被 `check` 判 FAIL。
+1. **唯一写入口**：`python3 "<SKILL_DIR>/scripts/authorityctl.py" <subcommand>`（`SKILL_DIR`=本技能安装目录：本仓 `skills/authority-ledger`，宿主部署位 `~/.zcode/skills/authority-ledger`）。禁止直接 Write/Edit `authority/**`；MD/INDEX 是派生视图，手改会被 `check` 判 FAIL。
 2. **只收 explicit**：每条必须有用户逐字引文 + provenance；无引文/引文不命中来源文件 → CLI 拒写（exit 3），不得绕过。
 3. **采集主源 = user-session-log.md**（Rule 80 逐字原话专档）；`authority/inbox.md` 为用户手写入口；不另造可改写原话副本。
 4. **写前授权**：`add/collect --apply/supersede/revoke` 必须带 `--confirm-user`；该 flag 只代表“用户当次明确授权”，不是 agent 自签。
@@ -41,7 +41,7 @@ authority/
 | 历史回填 | `authorityctl.py collect --scan plans/`（只列候选） |
 | 用户手写 | 编辑 `authority/inbox.md` 的 `>` 引用块 → `collect --from-inbox` |
 | 检索 | `authorityctl.py search --query <kw>` / `authorityctl.py brief` |
-| 删除/替换 | `supersede --old ID --new ID --confirm-user` / `revoke --id ... --confirm-user` |
+| 删除/替换 | `supersede --old ID --new ID --confirm-user` / `revoke --id ID --quote "<用户原话>" --source-file <路径> --confirm-user` |
 | 自检 | `authorityctl.py check --strict`（手改/悬空/超限/引文漂移） |
 
 ## 消费四时点（接入 task-planner）
@@ -62,6 +62,18 @@ authority/
 3. 一致性/对齐核查：JSONL↔MD↔INDEX 三面对齐；关联面（task-planner/drift-guard/文档）无漏改。
 4. 验证实跑：`tests/smoke.sh` + `authorityctl check --strict`，失败即修禁 skip。
 5. 收口登记：progress 证据行 + 索引/登记同步。
+
+## 宿主机械面（迁移实现，核心转发壳消费）
+
+本技能目录同时承载三条核心门控的实现（`skills/task-planner/scripts/` 保留同名转发壳）：
+
+| 脚本 | 消费方 | 触发 |
+|---|---|---|
+| `scripts/check-authority-inversion.sh` | `skills/task-planner/scripts/lib/cc-main-gates.sh` 终验门 | 判「用户授权反演」类违规时 |
+| `scripts/check-decision-evidence.sh` | `skills/task-planner/scripts/lib/cc-hook-gates.sh` | 判决策证据缺失时 |
+| `scripts/check-locked-decisions.sh` | check-complete 同款终验（`references/plan-workflow-part04.md` 流程） | 判既定项被篡改时 |
+
+以上均为只读检查器；写入仍只走 `authorityctl.py`（见 P0 第 1 条）。自测：`scripts/selftest-*.sh` + `tests/smoke.sh`。
 
 ## References
 

@@ -30,24 +30,30 @@ description: 长文/连续创作连续性治理技能（小说/剧集长篇/长�
 | 连续性台账（增量） | 计划声明路径或项目既有（如 `<plan-dir>/continuity-ledger.md`） | 单元增量事实、状态变化、伏笔埋设/回收、产出路径流水（不替代上述资产） |
 
 ## 标准执行流程
-### A. 立项/开写前（大纲先行门）
+
+> 标记：[M]=机械子动作（确定性 Read/回写，逐条实跑，禁跳）；[A]=智能子动作（判断/裁决/取舍）。
+
+### A. 立项/开写前（大纲先行门）[A]
 1. 定位或创建项目级资产包；校验总纲与分单元拆解是否完整到当前目标范围。
 2. 在 task_plan 中登记资产路径、当前目标单元与对应大纲段；资产缺失先补最小可用版本再动笔。
+3. **补齐失败**（用户无法提供且历史产出无法反抽）→ STOP 呈报，禁带缺口动笔；恢复路径=先从已有单元产出与历史记录反向抽取重建，再续写，禁凭记忆重建（Rule 107.5③）。
 
-### B. 单元写作前（全局检索）
+### B. 单元写作前（全局检索）[M]
 1. Read 总纲中本单元段 + 相关依赖段。
 2. 检索/Read setting-bible、knowledge-base 中与本单元相关条目（人物/时间/术语/论点/设定）。
 3. Read continuity 台账 + 紧邻前序单元 + 台账/大纲指向的相关历史单元。
 4. 输出简短“一致性检查清单”（本单元必须遵守的设定/接口/禁改项）后再写。
+5. **验证**：检查清单每行须附被检索资产的 `file:line`（如 `setting-bible.md:88 时间线=…`）；无 `file:line` = 检索未做，禁动笔。
 
-### C. 单元写作中（分段与受控上下文）
+### C. 单元写作中（分段与受控上下文）[A]
 - 按章/节/集自然单元推进；复杂单元再拆子步骤，但保持对总纲接口的对齐。
 - 需要新设定/新论点时，先判定是否与既有资产冲突；冲突走裁决流程后再落笔。
 
-### D. 单元完成后（沉淀回写）
+### D. 单元完成后（沉淀回写）[M]
 1. 更新 continuity 台账（增量事实、状态变化、伏笔/接口变更）。
 2. 回写总纲进度与接口、setting-bible、knowledge-base、structure-map 受影响节点。
 3. 对照资产做本单元一致性自检；记录遗留风险。
+4. **验证**：Read 回写后的台账与受影响资产条目并贴关键行（台账未增行 / 资产条目未变 = 未沉淀，禁声明单元完成）；自检不通过项按冲突裁决流程处理，禁静默放过。
 
 ### E. 里程碑复审
 - 每完成一组单元/一卷/关键转折点，执行全局一致性审查（设定、时间线、术语、伏笔/论证链）；发现漂移立即修复并回写资产。
@@ -64,8 +70,8 @@ description: 长文/连续创作连续性治理技能（小说/剧集长篇/长�
 - 子代理首动作：加载本技能并完成全局检索与一致性检查；未完成不得动笔。
 
 ## 参考
-- 详细方法论：`skills/task-planner/references/longform-continuity-methodology.md`
-- 规则锚点：Rule 107、task-dispatch 22.4d、subagent_dispatch 模板序列/长文输入行、`skills/task-planner/templates/variant/longform-continuity-type.md`
+- 详细方法论：`../task-planner/references/longform-continuity-methodology.md`（触发：需查 A/B/D 段操作细节、资产表字段定义或冲突裁决示例时）
+- 规则锚点：task-discipline Rule 107（全文 `../task-discipline/references/critical-rules-discipline-part12.md`）、task-dispatch 22.4d、`../task-planner/templates/subagent_dispatch.md` §2 序列/长文行、`../task-planner/templates/variant/longform-continuity-type.md`（触发：需核对派发契约字段或模板必填段时）
 
 ## 交付前必要步骤（P0，Rule 120）
 

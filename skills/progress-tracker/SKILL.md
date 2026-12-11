@@ -6,13 +6,13 @@ model: haiku
 
 # Progress Tracker
 
-项目级任务进度追踪账本。在当前项目根目录的 `.zcode/ledger/` 下按主题维护结构化进度记录，跨会话累积。
+项目级任务进度追踪账本。在当前项目根的平台配置目录（`.zcode/` 或 `.claude/`，跟随既有；皆无默认 `.zcode/`）下的 `ledger/` 中按主题维护结构化进度记录，跨会话累积。
 
 ## 核心原则
 
 1. **先查后写**：追加条目前，先读该主题 ledger 文件，防止重复记录相同进度
 2. **一事一条**：每次有意义的进度变更追加一条记录，不覆盖历史
-3. **项目级优先**：数据存当前项目（`.zcode/ledger/`），不写入用户级目录；项目专属内容归项目所有，保持项目仓库可移植
+3. **项目级优先**：数据存当前项目的平台配置目录（`.zcode/ledger/` 或 `.claude/ledger/`，不写用户级）；项目专属内容归项目所有，保持项目仓库可移植
 4. **机器可查 + 人可读**：JSONL 行格式，一行一事件，可用 `grep`/`jq` 快速定位
 5. **效果可评估**：条目包含"做了什么"和"预期效果/验证信号"，供后续回查
 
@@ -20,7 +20,7 @@ model: haiku
 
 **项目级优先**：数据写入**当前项目根目录**（CWD 或其 git 根）的 `ledger/` 目录（位于平台配置目录内，多平台通用命名）。
 
-**平台配置目录选取规则（2026-09-14 多平台通用化）**：项目根已存在 `.zcode/` 或 `.claude/` 任一目录时，账本 ledger/ 跟随**已存在的那个**（`.zcode/ledger/` 或 `.claude/ledger/`）——跟随既有平台目录，禁止另造第二套；两者皆无时默认 `.zcode/ledger/`（ZCode 平台）；平台配置目录若被项目 gitignore 忽略 → 账本随仓库可移植性受损，记项目 progress/notes 一行「账本未入库」提醒，不阻塞写入。
+**平台配置目录选取规则（多平台通用化）**：项目根已存在 `.zcode/` 或 `.claude/` 任一目录时，账本 ledger/ 跟随**已存在的那个**（`.zcode/ledger/` 或 `.claude/ledger/`）——跟随既有平台目录，禁止另造第二套；两者皆无时默认 `.zcode/ledger/`（ZCode 平台）；平台配置目录若被项目 gitignore 忽略 → 账本随仓库可移植性受损，记项目 progress/notes 一行「账本未入库」提醒，不阻塞写入。
 
 ```
 <project-root>/<平台配置目录>/ledger/
@@ -89,7 +89,7 @@ mkdir -p "$LEDGER_DIR/<topic>"
 ### Step 1：识别或创建主题 [A]
 
 根据任务性质选主题名（kebab-case）。不确定时问用户。
-若 `$LEDGER_DIR/INDEX.md` 不存在，创建它（格式见 references/ledger-format.md`；触发：需要确认 INDEX.md 格式或初始化索引时；关键词：ledger-format INDEX 格式）。
+若 `$LEDGER_DIR/INDEX.md` 不存在，按 `references/ledger-format.md` §INDEX.md 格式创建（触发：初始化索引或确认 INDEX 格式时）。
 
 ### Step 2：先查后写 [M]
 
@@ -103,40 +103,37 @@ grep -F "<target>" "$LEDGER_FILE" 2>/dev/null | tail -5
 
 ### Step 3：追加条目 [M]
 
-**含 `changed` 数组的条目必须用 `jq -n`（推荐，安全可靠）：**
+**唯一写入口 = `bash scripts/ledger-append.sh <topic> ...`**（脚本内统一做字段校验 + `jq --arg` 构造 + 锁内追加 + 落盘复核；禁手写 JSON/禁 `echo >>`）。
 
 ```bash
-jq -cn \
-  --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  --arg topic "<topic>" \
-  --arg target "<target>" \
-  --arg action "<action>" \
-  --arg status "done" \
-  --arg effect "<effect>" \
-  --argjson changed '["/path/to/file1.html","/path/to/file2.html"]' \
-  '{ts:$ts, topic:$topic, target:$target, action:$action, status:$status, effect:$effect, changed:$changed}' \
-  >> "$LEDGER_FILE"
+# 含 changed（受影响文件/资源，逗号分隔）
+bash scripts/ledger-append.sh <topic> \
+  --target "<target>" --action "<action>" --status done \
+  --effect "<预期效果/验证信号>" --changed "src/a.html,src/b.html"
+
+# 无 changed 的简单条目
+bash scripts/ledger-append.sh <topic> --target "<target>" --action "<action>" --status done
+
+# 预演（不写盘，先看将追加的行）
+bash scripts/ledger-append.sh <topic> --target "<target>" --action "<action>" --dry-run
 ```
 
-**简单条目（无 `changed` 数组）可用 shell 直接写：**
+- 退出码：0=已追加 / 1=输入错误（topic 非 kebab-case、status 非法、缺 target/action）/ 2=环境错误（缺 jq）。非 0 即按报错修参重跑，禁改用手写 JSON 绕过。
+- 脚本按项目根自动解析平台配置目录（既有 `.zcode/` → 既有 `.claude/` → 默认 `.zcode/`）；需覆盖时传 `--ledger-dir <dir>`（用户级回退，`LEDGER_DIR_NOT_SET` 语义由调用方保证）或 `--project-root <root>`。
+- 并发安全：有 `flock` 时锁内追加，无 flock 环境退回单写。
+- 写入后复核：脚本尾部 `jq -e` 校验末行并打印「共 N 行」；再 `tail -3 "$LEDGER_FILE"` 人工确认。
 
-```bash
-TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-echo '{"ts":"'"$TS"'","topic":"<topic>","target":"<target>","action":"<action>","status":"done","effect":"<effect>"}' \
-  >> "$LEDGER_FILE"
-```
-
-> `changed` 字段是 JSON 数组，直接 shell 拼接容易出错（嵌套双引号）。含 `changed` 字段时一律用 `jq -n --argjson`，这是唯一正确方式。
-
-写入后 Read 该文件最后 3 行，确认写入成功。
+> 字段定义与查询场景见 `references/ledger-format.md`；其中 `jq -cn` 片段仅作脚本内部行为的实现参考，**不是执行路径**。
 
 ### Step 4：更新 INDEX.md [M]
 
-若该主题在 INDEX.md 中无条目，追加一行；若已有条目，更新记录数：
+若该主题在 INDEX.md 中无条目，追加一行（只写主题 + 一句话描述；**不维护记录数**——记录数由 `grep -c ''` 现算，禁把派生值落库）：
 
 ```
-- **<topic>** — <一句话描述>（N 条记录）
+- **<topic>** — <一句话描述>
 ```
+
+需要记录数时现算：`grep -c '' "$LEDGER_DIR/<topic>/<topic>.jsonl"`。
 
 ## 查询接口
 
@@ -165,7 +162,7 @@ grep -F "<action关键词>" "$LEDGER_DIR/<topic>/<topic>.jsonl" | grep -F '"stat
 
 ### 执行步骤
 
-**Step A：追加账本条目**（status=`in_progress`，effect 字段写"完成后需更新为 done + 实际效果"） [M]
+**Step A：追加账本条目**（`bash scripts/ledger-append.sh <topic> --target … --action … --status in_progress`，effect 字段写"完成后需更新为 done + 实际效果"） [M]
 
 **Step B：创建 Todo**（同一轮内完成，不可跳过） [M]
 
@@ -183,11 +180,17 @@ TodoWrite 或 TaskCreate：
 
 > 若任务已完成才追加（status 直接 = `done`），则无需创建 Todo，直接完成 Step 4 即可。
 
+## 脚本
+
+| 脚本 | 用途 |
+|------|------|
+| `scripts/ledger-append.sh <topic> --target … --action … [--status/--effect/--changed/--note/--dry-run]` | 账本 JSONL 唯一写入口：字段校验 + `jq --arg` 构造 + 锁内追加 + 落盘复核；rc 0/1/2 |
+
 ## 与其他 skill 的边界
 
 | skill | 职责 | 与 progress-tracker 的区别 |
 |-------|------|--------------------------|
-| `session-kv` | 会话级临时 KV（/tmp，重启即焚） | progress-tracker 是项目级长期账本（`.zcode/ledger/`，跨会话持久） |
+| `session-kv` | 会话级临时 KV（/tmp，重启即焚） | progress-tracker 是项目级长期账本（`.zcode/ledger/` 或 `.claude/ledger/`，跨会话持久） |
 | `task-planner` | 单次任务计划（plans/task-xxx/progress.md） | progress-tracker 跨任务累积，按主题归类 |
 | ~~plan-bookkeeper~~（已移除，task-v116 v107 C-P5 清账：仓内无此技能）→ task-planner 主进程簿记职能（ledger-append.sh+plan-bookkeeper 职责并入三文件回填） | task-planner 三文件机械回填 | progress-tracker 独立于 task-planner，直接追加 JSONL |
 | `todo-skill` | 单任务步骤拆解 + TaskCreate 推进 | progress-tracker 记录历史进度，不管当前任务拆解 |
@@ -204,7 +207,7 @@ TodoWrite 或 TaskCreate：
 1. [M] 读输入实物：Read 目标文件/数据当前全文，禁凭记忆/旧副本作业。
 2. [M] 产出回读：Read 本次产出实物，逐条比对预期结果。
 3. [M] 一致性/对齐核查：关联面四族（字面/引用/部署镜像/断言面）+ 引用面 + 多副本 diff 零差异。
-4. [M] 验证实跑：`grep -qF '卫星路由' SKILL.md`，贴关键输出；失败即修禁 skip。
+4. [M] 验证实跑：`bash scripts/ledger-append.sh <topic> --target <本次 target> --action <本次 action> --dry-run`（构造合法即 rc=0）→ 实跑追加后 `jq -e . "$LEDGER_DIR/<topic>/<topic>.jsonl"` rc=0 且 `grep -c ''` 行数 +1；贴命令与输出，非 0 即修禁 skip。
 5. [M] 收口登记：证据行 + 遗留项 + 索引/登记同步落盘，禁只执行不记录。
 
 ## 执行完成总结（S58 强制）

@@ -5,13 +5,13 @@ description: 专业技能协同路由知识库——comet（跨会话 5 阶段�
 
 # Plan Collab Router
 
-卫星技能：为 task-planner 承接「专业技能协同路由」——把复杂任务按信号移交/嵌入到 comet、OpenSpec、superpowers 三族专业技能的判定矩阵、合约与反模式全文。完整正文在 references/skill-collaboration.md（task-v095 P5-S1 迁移已完成，本卫星为该知识库唯一正文），主技能 SKILL.md 仅保留协同触发条件与指针行。UI 提示：触发：需要查阅三族判定矩阵/移交与嵌入合约/反模式细则时 Read 该文件；关键词：skill-collaboration comet OpenSpec superpowers 协同路由 移交 嵌入。
+卫星技能：为 task-planner 承接「专业技能协同路由」——把复杂任务按信号移交/嵌入到 comet、OpenSpec、superpowers 三族专业技能的判定矩阵、合约与反模式全文。完整正文在 references/skill-collaboration.md（本卫星为该知识库唯一正文），主技能 SKILL.md 仅保留协同触发条件与指针行。UI 提示：触发：需要查阅三族判定矩阵/移交与嵌入合约/反模式细则时 Read 该文件；关键词：skill-collaboration comet OpenSpec superpowers 协同路由 移交 嵌入。
 
 ## 何时读 references/skill-collaboration.md
 
 - task-planner 计划期进入协同评估（触发条件命中）需查三族判定矩阵 / CLI 探针前置 / 移交 vs 嵌入语义时
 - 执行期进入 22.3.3 卡壳接管评估（位于 ④主进程接管 与 ⑤AskUserQuestion 之间的兜底档）需查评估 SOP 与接管/回退合约时
-- progress-tracker / research-assistant / browser-use 嵌入触发（Rule 30 / task-v080）需查合约列时
+- progress-tracker / research-assistant / browser-use 嵌入触发（Rule 30 / 嵌入合约族）需查合约列时
 - 用户问「该用 comet 吗」「这个任务要不要移交 OpenSpec」「技能协同路由怎么走」时
 
 ## 三族一句话画像与判定顺序（顺序敏感，先命中先用，重→轻）
@@ -28,16 +28,21 @@ description: 专业技能协同路由知识库——comet（跨会话 5 阶段�
 
 - 纯知识层卫星：无 config / 无 hook / 无 scripts，仅 SKILL.md + references 文档（config.json#skill_collab_enforce 三档由主技能侧流程层执行）
 - 不改变 task-planner 触发范围；被 task-planner 协同触发点与 22.3.3 评估显式调用，或用户直呼时独立触发
-- 22.3.3 条款正文（含全序图与既有条款关系）权威源 = ../task-dispatch/references/critical-rules-dispatch-part02.md（Rule 22.3.3）；本文件 = 触发矩阵/合约/反模式唯一正文，两处不可双份改写
+- 22.3.3 条款正文（含全序图与既有条款关系）权威源 = ../task-dispatch/references/critical-rules-dispatch-part02.md（Rule 22.3.3）；本卫星的触发矩阵/合约/反模式唯一正文 = `references/skill-collaboration.md`（SKILL.md 仅存画像与指针），两处不可双份改写
 
 ## 使用入口（两种）
 
 1. 主路由：task-planner 计划期协同触发点 / 22.3.3 评估处显式 `Skill(skill="plan-collab-router")`
 2. 直接触发：用户说「该用 comet 吗」「技能协同路由」「要不要移交 OpenSpec」时加载本技能
 
-## 铁律
+## 🔴 铁律（违反即终止）
 
-CLI 探针前置（禁假设已装）；移交与嵌入互斥（嵌入不得升级为移交）；接管调用计入 Rule 17 opus 节流；silent 模式处置必须登记决策行。全文 6 条反模式见 references/skill-collaboration.md §五（触发：评估协同接管/排查反模式时；关键词：skill-collaboration 反模式 接管）。
+1. **禁假设 CLI 已装**：移交/接管前必须跑 CLI 探针（`bash <task-planner>/scripts/check-spec-route.sh --probe` 等），缺失即标 `unavailable(不可接管)`。
+2. **移交与嵌入互斥**：嵌入不得升级为移交；同一任务不得并行两族托管。
+3. **接管调用计入 Rule 17 opus 节流**：超限须走 AskUserQuestion 或降级，禁静默超额。
+4. **silent 模式处置必须登记决策行**：未登记 `silent:` 行即视为越权处置。
+
+红旗清单（命中任一即终止并报告）：探针缺失未标不可接管 / 嵌入被升级为移交 / 双族并行托管 / silent 处置未登记。全文 6 条反模式见 references/skill-collaboration.md §五（触发：评估协同接管/排查反模式时；关键词：skill-collaboration 反模式 接管）。
 
 ## 卫星路由：plan-collab-router — 域=技能协同与工具面选择（Rule 39,40,91）
 

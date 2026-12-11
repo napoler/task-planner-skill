@@ -42,19 +42,19 @@
 ├─ 技能规则增强/新增 Rule/门控/selftest 守护（沉淀类）→ rule-enhancement-type.md
 ├─ 既有模板升级/转换/适配（MD→JSON、项目级模板本地化）→ **JSON 原生权威源优先**，MD 仅教学视图；先展出产出实物并按 `../../../examples/json-template-upgrade/review.md` C1–C8 审过，禁默认推荐 MD 叠加层/新建类型
 ├─ 轻量任务（≤15min ∧ ≤2 文件 ∧ 单模块 ∧ 非排除，Rule 38 自动降 mini）→ mini-lite-type.md
-├─ L0-T 极简 stub/零 attest/哨兵解除专用（l0-lite，L0-T 边界；中重任务禁用，不替代 mini-lite）→ l0-lite-type.md [2026-11-25 task-skill-deploy-fix A9]
+├─ L0-T 极简 stub/零 attest/哨兵解除专用（l0-lite，L0-T 边界；中重任务禁用，不替代 mini-lite）→ l0-lite-type.md
 └─ 不匹配上述任何一类 → templates/task_plan.md（通用）
 ```
 
-> **Rule 34 门控提示（task-v074）**：选定 template_type 后 attest 锁定会经 `check-template-type.sh` 机器门控（34.1：白名单=variant/ 动态派生+general，enforce 档缺失/非法拒绝锁定）；类型不在既有 variant 白名单（动态派生：v093 起 16 → task-v109 17 → task-videop1 期 image 及视频工序 11 类共 28 → task-v115 回流 29 → task-l0lite-exempt 期 +l0-lite 30 → 现 +longform-continuity 31 类 + general）且命中 34.3 沉淀触发条件时，按 34.4 评估沉淀新 variant 变体。完整条款见本卫星 `references/critical-rules-template.md` Rule 34（原核心 critical-rules.md 已按域迁出，历史原文 V1.0 tag 可查）。 [2026-11-25 task-skill-deploy-fix A9]
+> **Rule 34 门控提示**：选定 template_type 后 attest 锁定会经 `check-template-type.sh` 机器门控（34.1：白名单=variant/ 动态派生+general，enforce 档缺失/非法拒绝锁定）；类型不在既有 variant 白名单（现行 32 类 + general，白名单动态派生自 `templates/variant/`）且命中 34.3 沉淀触发条件时，按 34.4 评估沉淀新 variant 变体。完整条款见本卫星 `references/critical-rules-template.md` Rule 34。
 
-> **JSON 模板清单来源（task-json-template-20261125）**：选型先跑 `bash ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/template-catalog.sh list --json --scope all`；返回 `templates[]` 每项含 `file/type/name/summary/scenarios/features/path/scope/valid/source/preferred`。`source=json` = 内置 `templates/json/*.template.json` 权威源，`source=legacy` = 旧 MD 兼容；同 type 并存时以 `source=json` 优先，`preferred=true` 为选型首选。新增类型必须同步落 JSON 模板（见 §六 速查表与 template-guide §2.7），MD 仅教学视图。
+> **JSON 模板清单来源**：选型先跑 `bash ${TASK_PLANNER_ROOT:-<skills-root>/task-planner}/scripts/template-catalog.sh list --json --scope all`；返回 `templates[]` 每项含 `file/type/name/summary/scenarios/features/path/scope/valid/source/preferred`。`source=json` = 内置 `templates/json/*.template.json` 权威源，`source=legacy` = 旧 MD 兼容；同 type 并存时以 `source=json` 优先，`preferred=true` 为选型首选。新增类型必须同步落 JSON 模板（见 §六 速查表与 template-guide §2.7），MD 仅教学视图。
 
-> **升级=JSON 原生优先（示例优先铁律，2026-11-25）**：「升级/转换/适配既有模板」的推荐必须先打开 `../../../examples/json-template-upgrade/review.md` 展示**产出模板实物**（pretty-print JSON + MD 教学视图 + 逐字段对照 + 渲染片段），并实跑该文件 C1–C8（C6 负控制必须 FAIL）后才可给方案；方案首选=JSON 权威源转换（`template-catalog.sh to-json --dry-run` → 落 JSON + 同步 MD），MD 叠加层/新建独立类型只能在有明确理由且已展示实物后作为次选。判例=sess_11371d87：助手先推荐 MD 叠加层、零次提及 JSON，用户纠正后才改 JSON-first。
+> **升级=JSON 原生优先（示例优先铁律）**：「升级/转换/适配既有模板」的推荐必须先打开 `../../../examples/json-template-upgrade/review.md` 展示**产出模板实物**（pretty-print JSON + MD 教学视图 + 逐字段对照 + 渲染片段），并实跑该文件 C1–C8（C6 负控制必须 FAIL）后才可给方案；方案首选=JSON 权威源转换（`template-catalog.sh to-json --dry-run` → 落 JSON + 同步 MD），MD 叠加层/新建独立类型只能在有明确理由且已展示实物后作为次选。判例：曾出现先推荐 MD 叠加层、零次提及 JSON，经用户纠正后才改 JSON-first，故必须 JSON-first。
 
 > 选定 template_type 后，立即按 §九「机制适用性矩阵」套用该类型的机制画像（Rule 37）：Code Review Gate、执行体路由等按矩阵行取捨。
 
-> **项目级模板优先与规范基线（2026-11-26 task-spec-consumption-chain）**：项目级 `plan-templates/` 下的 `*-type.md` 与 `*.template.json` 与内置 `templates/variant/` 同权入 `check-template-type.sh` 白名单（Rule 34.1 同源派生，禁第二处硬编码）；内容类任务命中创作模板（writing / storyboard / video / longform-continuity 等）时不得被轻量档 mini-lite 吞掉——档位按场景命中单一化，禁以「省步骤」为由自动降档；选 `general` / `mini-lite` 须在计划内登记 `[template-select] <理由>`（说明为何未命中场景模板），缺理由=选型不成立（`check-tier-consistency.sh` 机器面计 FAILS）。
+> **项目级模板优先与规范基线**：项目级 `plan-templates/` 下的 `*-type.md` 与 `*.template.json` 与内置 `templates/variant/` 同权入 `check-template-type.sh` 白名单（Rule 34.1 同源派生，禁第二处硬编码）；内容类任务命中创作模板（writing / storyboard / video / longform-continuity 等）时不得被轻量档 mini-lite 吞掉——档位按场景命中单一化，禁以「省步骤」为由自动降档；选 `general` / `mini-lite` 须在计划内登记 `[template-select] <理由>`（说明为何未命中场景模板），缺理由=选型不成立（`check-tier-consistency.sh` 机器面计 FAILS）。
 
 **文件路径**（相对 `${TASK_PLANNER_ROOT:-<canonical-root>}/`）：
 - `templates/task_plan.md`(默认通用)
@@ -71,15 +71,15 @@
 - `templates/variant/performance-tuning-type.md`(v2)
 - `templates/variant/schema-migration-type.md`(v2)
 - `templates/variant/rule-enhancement-type.md`(v2,沉淀；技能规则增强/新增 Rule/门控/selftest 守护模板，§六 速查表既有落点回填)
-- `templates/variant/mini-lite-type.md`(v2，task-v086 新增；轻量档 mini 计划模板，Rule 38.3 区块白名单承载)
-- `templates/variant/l0-lite-type.md`(L0-T 极简 stub/零 attest/哨兵解除专用；中重任务禁用，不替代 mini-lite) [2026-11-25 task-skill-deploy-fix A9]
-- `templates/variant/video-type.md`(v3，task-v093 收录；视频生产任务模板，video 家族主分支)
-- `templates/variant/video-fix-type.md`(v3，task-v093 收录；视频修正/局部重生成/QC FAIL 处置，video 家族 C 修正分支展开)
-- `templates/variant/memory-hygiene-type.md`(v4，task-v109 收录；记忆体系盘点/整理/治理模板，M1-M5 记忆整理协议承载)
-- `templates/variant/project-cleanup-type.md`(v1，task-project-cleanup-20261211 收录；项目临时文件/临时文档盘点与留存价值判定模板，C1-C5 清理协议承载；执行引擎=Skill(sync-cleanup))
+- `templates/variant/mini-lite-type.md`(v2；轻量档 mini 计划模板，Rule 38.3 区块白名单承载)
+- `templates/variant/l0-lite-type.md`(L0-T 极简 stub/零 attest/哨兵解除专用；中重任务禁用，不替代 mini-lite)
+- `templates/variant/video-type.md`(v3；视频生产任务模板，video 家族主分支)
+- `templates/variant/video-fix-type.md`(v3；视频修正/局部重生成/QC FAIL 处置，video 家族 C 修正分支展开)
+- `templates/variant/memory-hygiene-type.md`(v4；记忆体系盘点/整理/治理模板，M1-M5 记忆整理协议承载)
+- `templates/variant/project-cleanup-type.md`(v1；项目临时文件/临时文档盘点与留存价值判定模板，C1-C5 清理协议承载；执行引擎=Skill(sync-cleanup))
 - `templates/variant/image-type.md`(v1，task-videop1-planimage-001 收录；图像生成九原子步骤管线——三检闭环+静默自动，video 家族姊妹模板)
 - `templates/variant/script-dev-type.md`(剧本工序 M0-M3+合规审查，零生成；task-videop1-videotpl-001 收录)
-- `templates/variant/longform-continuity-type.md`(长篇小说/连载/剧集长篇/长论文长报告连续性：项目级大纲+设定库/知识库+脑图+全局检索+冲突裁决；须加载 longform-continuity 技能；task-longform-continuity-20261117)
+- `templates/variant/longform-continuity-type.md`(长篇小说/连载/剧集长篇/长论文长报告连续性：项目级大纲+设定库/知识库+脑图+全局检索+冲突裁决；须加载 longform-continuity 技能)
 - `templates/variant/character-design-type.md`(角色设定→根图→G1→multiview→MCD 一致性锁)
 - `templates/variant/multiview-ref-type.md`(既有根锚派生 multiview/sheet/装备变体补制)
 - `templates/variant/storyboard-type.md`(分镜拆解：走位清单/geo lock/线稿关键帧页)
@@ -193,7 +193,7 @@ cp ${TASK_PLANNER_ROOT:-<canonical-root>}/templates/variant/diagnostic-type.md \
 | schema 迁移(v2) | `templates/variant/schema-migration-type.md` | 可逆 up/down / 数据零丢失 / 在线切换 |
 | 规则增强(v2,沉淀) | `templates/variant/rule-enhancement-type.md` | 新增 Rule 条款 / config 三档键 / selftest 守护 / SKILL 联动 / 锚定级联防呆 |
 | 轻量档(v2) | `templates/variant/mini-lite-type.md` | 轻量档豁免（Rule 38.3 区块白名单：≤2 文件 ∧ ≤15min ∧ 单模块） |
-| L0-T 极简(v2) | `templates/variant/l0-lite-type.md` | L0-T stub/零 attest/哨兵解除专用；中重任务禁用，不替代 mini-lite [2026-11-25 task-skill-deploy-fix A9] |
+| L0-T 极简(v2) | `templates/variant/l0-lite-type.md` | L0-T stub/零 attest/哨兵解除专用；中重任务禁用，不替代 mini-lite |
 | 视频生产(v3) | `templates/variant/video-type.md` | 内容组-视频：人工门 32.2 / QC 8 类 / video 家族主分支 |
 | 视频修正(v3) | `templates/variant/video-fix-type.md` | 内容组-视频：disposition_ref 必填 / full-regen 仅 d 级显式批准 |
 | 记忆卫生(v4) | `templates/variant/memory-hygiene-type.md` | 通用组-记忆卫生：M1 盘点表 / M2 四维校验 / M3 四态处置(删除仅建议) / M4 修正版抽验契约 / M5 写入三要素 |
@@ -239,7 +239,7 @@ cp ${TASK_PLANNER_ROOT:-<canonical-root>}/templates/variant/diagnostic-type.md \
 |---------|---------|
 | `### Phase N: {标题}` | check-complete.sh:14 / sync-todos.sh:54-56 |
 | `- **Status:** complete\|in_progress\|pending` | check-complete.sh:17-19 / sync-todos.sh:63-66 |
-| 6 个文件名白名单（task_plan/findings/progress/notepad-learnings/verification/knowledge-brief） | init-session.sh:122 / check-scope.sh:66（knowledge-brief 为 task-v067 第 6 文件，init-session.sh 建档） |
+| 6 个文件名白名单（task_plan/findings/progress/notepad-learnings/verification/knowledge-brief） | init-session.sh:122 / check-scope.sh:66（knowledge-brief 为第 6 文件，init-session.sh 建档） |
 | fallback `[complete]` inline | check-complete.sh:23-25 |
 
 **可自由定制区域**：
@@ -249,17 +249,17 @@ cp ${TASK_PLANNER_ROOT:-<canonical-root>}/templates/variant/diagnostic-type.md \
 - Key Questions / Decisions / Notes 等结构区
 - 「📚 必要知识储备」章节内容（全部模板标配,任务知识库对齐;按任务填充知识源,结构可按需增删行）
 
-### 7.1 模板契约补充（task-tpl-verify-fix-20261113 落地）
+### 7.1 模板契约补充
 
-1. **验证区块契约**：每个计划的 verification.md VC 条目必须含行首 `**Verify command**:` 纯命令行（判据源=attest-plan.sh:244-285 vc-gate）；task_plan/verification 模板必须预置该行格式——模板缺失验证区块=模板缺陷（判例 task-tpl-verify-fix-20261113）。
+1. **验证区块契约**：每个计划的 verification.md VC 条目必须含行首 `**Verify command**:` 纯命令行（判据源=attest-plan.sh:244-285 vc-gate）；task_plan/verification 模板必须预置该行格式——模板缺失验证区块=模板缺陷。
    - S2 实际形态互证：`skills/task-planner/templates/verification.md:14,18,21,24,27,30`（VC 条目模板预置 `**Verify command**:` 行；头注 :14 声明判据面）。
 2. **S-unit 10 列序契约**：模板 S-unit 表固定 10 列（ID/目标/执行体/输入/验收/预估时长/粒度/伴飞/前置/状态），与 check-plan-dispatch.sh:246-278 的 awk 定位一致；类别=目标列内（An）前缀（Rule 104.3 适配），禁「96 类别」独立列、禁单元格管道转义。
    - S1 实际形态互证：`skills/task-planner/templates/task_plan.md:340,358`（10 列表头）+ `:338`（Rule 104.3 口径：类别以目标列内（An）前缀标注，禁增列/禁单元格管道转义）。
 
 
-### 7.2 调研两块契约（Rule 130.1，2026-12-05 task-research-first-20261205 落地）
+### 7.2 调研两块契约（Rule 130.1）
 
-1. **调研两块必填**：全部计划模板（基座+变体 JSON/MD）必须含「## 🔍 本地调研」与「## 🌐 网络调研」两块，区块头 note 标注执行载体三要素（**规格**=Rule 锚/**执行体**=工具命令+skill/产出落点+轮子检查+不可用兜底）；行可 na+理由（l0-lite/mini-lite 极简档），区块本身不豁免（用户 2026-12-05 显式指令）。
+1. **调研两块必填**：全部计划模板（基座+变体 JSON/MD）必须含「## 🔍 本地调研」与「## 🌐 网络调研」两块，区块头 note 标注执行载体三要素（**规格**=Rule 锚/**执行体**=工具命令+skill/产出落点+轮子检查+不可用兜底）；行可 na+理由（l0-lite/mini-lite 极简档），区块本身不豁免（用户显式指令）。
    - S1 形态互证：`skills/task-planner/templates/json/task_plan.template.json` sec-research-local/sec-research-net + `skills/task-planner/templates/variant/writing-type.md:35-52`。
    - 守卫：`scan-template-spec.sh` 检查项（Rule 130.1a）+ `check-template-principles.sh`（principle-template-registry enforce token）。
 2. **区块不可裁剪**：variant 派生新模板时调研两块不得进 lineage `pruned` 清单（核心原则传导，Rule 130.1）；发现 pruned 含两块=模板违约。

@@ -22,10 +22,10 @@ description: 图片质量审查技能——截图/设计图/AI 生成图/配图�
 
 1. [M] 截图采集：对每个审查目标生成 1920×1080 截图，文件名 `{id}-review-{seq}.png`
 2. [M] 像素级检查：用 `identify -format '%wx%h' <file>` 确认分辨率
-3. [M] 色彩对比度：`python3 -c "from PIL import Image; ..."` 或 `ImageMagick -format '%[fx:contrast]' <file>` 提取对比度值
+3. [M] 色彩对比度：`python3 <skill>/scripts/contrast-check.py <file>`（脚本内用 PIL/ImageMagick 计算对比度与主色，禁 python 解释器单行内联式，项目 §九）或 `ImageMagick -format '%[fx:contrast]' <file>`；无 PIL/ImageMagick 时降级为 Read 图片人工判读并登记「工具缺失」
 4. [M] 品牌一致性：对照 `brand-guidelines.md`（如存在）grep 色值/字号
 5. [M] 版权检查：`grep -ri "copyright\|©\|license" <file>` 检查水印/许可证标注
-6. [M] 输出二值结论：PASS/FAIL + 逐行 `[P0|P1|P2] <file:line> — 问题 — 建议修法`
+6. [M] 输出结论：`APPROVED`/`CHANGES_REQUESTED`（覆盖不全用 `PARTIAL`）+ 逐行 `[P0|P1|P2] <file:line> — 问题 — 建议修法`
 
 ## 审查清单
 每维度可直接执行（明确检查动作+判定标准）,禁空洞套话:
@@ -85,7 +85,7 @@ description: 图片质量审查技能——截图/设计图/AI 生成图/配图�
 - 证据路径统一写 `file:line`（指图片文件路径）或「命令+关键输出」两种形式,与顶层通用质量审核技能对齐。
 
 ## 输出合约
-- 结论二值: `APPROVED`（清单全过且 P0/P1 = 0）或 `CHANGES_REQUESTED`（任一 P0/P1 命中）,结论置于审查报告首行供机械解析。
+- 结论: 主结论二值 `APPROVED`（清单全过且 P0/P1 = 0）/ `CHANGES_REQUESTED`（任一 P0/P1 命中）；覆盖不全时用 `PARTIAL` 逃逸态并单列未覆盖项+补验命令。结论置于审查报告首行供机械解析（三态词表 11 个审查技能统一）。
 - CHANGES_REQUESTED 必须附逐条问题清单,格式每行一条: `[P0|P1|P2] <图片文件路径> — 问题 — 建议修法`。
 - 修法须含目标产物形态（重新生成/局部修图/更换来源/重裁切）,可直接交给生成或修图环节执行。
 - 级别定义: P0=阻断（不可用/严重失实/版权风险）; P1=合并前必须修复; P2=建议不阻断。
@@ -101,7 +101,7 @@ description: 图片质量审查技能——截图/设计图/AI 生成图/配图�
 |---|---|---|
 | 审查结论（APPROVED/CHANGES_REQUESTED） | 结论行 + 每维度命令/输出摘要 | 缺证据 → CHANGES_REQUESTED，并标注缺失维度 |
 | P0/P1/P2 问题 | `[Pn] file:line — 问题 — 建议` 逐行 | P0 未关闭 → 禁止 APPROVED |
-| 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL |
+| 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL（逃逸态，须单列未覆盖项+补验命令） |
 
 报告骨架见 task-planner `references/review-report-template.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 

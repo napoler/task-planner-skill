@@ -1,6 +1,6 @@
 # 调研路由 SOP（WebSearch + github 双路）
 
-> 迁移自 task-planner SKILL.md §调研类操作（task-v095 P2-S2，2026-09-29）；以本文件为调研路由 SOP 唯一正文
+> 本文件为调研路由 SOP 唯一正文。
 
 **目的**：调研结果易挤压主上下文,且代码准确性需依赖上游 release/issue/源码,不允许仅靠训练知识。
 
@@ -39,4 +39,6 @@ WebSearch "<library> github issues <symptom>"
 - ❌ 引用"npm 包官网首页"作为唯一依据（应到源码/issue/release）
 - ❌ github 调研用 WebFetch 抓 HTML（应直接 `gh api` 拿 JSON）
 
-（其他调研类反模式见主技能 SKILL.md §子代理路由与模型分级 §反模式）
+违反任一条 = 调研结论判废：按路径 1/2 重做并补来源；连续 2 次仍无合规来源 → STOP 上报主进程。
+
+其他调研类反模式见 `../../task-planner/references/review-prohibitions.md` 与 `critical-rules-research.md`（Rule 58/63）；触发：需要调研反模式全集时；关键词：反模式 调研证据 反推诿。

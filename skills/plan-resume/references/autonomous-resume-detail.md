@@ -92,7 +92,7 @@ importance_score(plan) =
 
 ## 7.9 用户决策记录（摘要）
 
-改 skill 文件；重要度优先综合加权；单次≤1；circuit-break 熔断；打分 out_degree50%+git_hits30%+失败反比20%。v0.5（2026-09-05）恢复触发点默认自主；v0.6（2026-09-06）途中决策点 §7.10 自主裁决、`[awaiting-user]` 移出 skip_states、归档限已交付/垃圾脚手架逐条关账（用户原话见 SKILL.md §7.9/v0.6 决策表）。
+改 skill 文件；重要度优先综合加权；单次≤1；circuit-break 熔断；打分 out_degree50%+git_hits30%+失败反比20%。现行契约：恢复触发点默认自主；途中决策点 §7.10 自主裁决、`[awaiting-user]` 移出 skip_states、归档限已交付/垃圾脚手架逐条关账（演进过程见 `../CHANGELOG.md`）。
 
 ## 7.10 自主决策框架（v0.6，四项测试 + 裁决/记录/停点）
 

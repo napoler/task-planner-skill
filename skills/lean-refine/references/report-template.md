@@ -35,7 +35,7 @@
 
 ## 5. 回滚方式
 
-<git checkout/revert 命令；无数据/配置副作用说明>
+<git restore <paths> / git revert <commit> 命令；无数据/配置副作用说明>
 
 ## 6. 未处置（DEFER）
 

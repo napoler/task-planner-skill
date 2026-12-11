@@ -1,5 +1,5 @@
 <!-- 由 scripts/spec-contract.py sync 从 spec/format-contracts.json 渲染（禁手工编辑）；
-     加载面 digest 版嵌入 SKILL.md 与 lib/install-stub.sh（渲染分层，2026-12-07 注入瘦身批次） -->
+     加载面 digest 版嵌入 SKILL.md 与 lib/install-stub.sh（渲染分层） -->
 
 # 加载期固定格式契约·全表
 

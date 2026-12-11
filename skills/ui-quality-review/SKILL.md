@@ -25,7 +25,7 @@ description: UI/前端质量审查技能——页面/组件/交互流程等前�
 3. [M] 可访问性检查：`grep -n "aria-\|role=\|alt=" <component>` 检查语义标签
 4. [M] 文案一致性：`grep -o "placeholder\|label\|title" <component> | sort | uniq -c` 检查文案复用
 5. [M] 性能基线：`lighthouse <url> --format=json` 或 `curl -o /dev/null -w '%{time_total}' <url>` 记录加载时间
-6. [M] 输出二值结论：PASS/FAIL + 逐行 `[P0|P1|P2] <file:line> — 问题 — 建议修法`
+6. [M] 输出结论：`APPROVED`/`CHANGES_REQUESTED`（覆盖不全用 `PARTIAL`）+ 逐行 `[P0|P1|P2] <file:line> — 问题 — 建议修法`
 
 ## 审查清单
 每维度可直接执行（明确检查动作+判定标准）,禁空洞套话:
@@ -84,7 +84,7 @@ description: UI/前端质量审查技能——页面/组件/交互流程等前�
 - 证据路径统一写 `file:line` 或「命令+关键输出」两种形式,与顶层通用质量审核技能对齐。
 
 ## 输出合约
-- 结论二值: `APPROVED`（清单全过且 P0/P1 = 0）或 `CHANGES_REQUESTED`（任一 P0/P1 命中）,结论置于审查报告首行供机械解析。
+- 结论: 主结论二值 `APPROVED`（清单全过且 P0/P1 = 0）/ `CHANGES_REQUESTED`（任一 P0/P1 命中）；覆盖不全时用 `PARTIAL` 逃逸态并单列未覆盖项+补验命令。结论置于审查报告首行供机械解析（三态词表 11 个审查技能统一）。
 - CHANGES_REQUESTED 必须附逐条问题清单,格式每行一条: `[P0|P1|P2] <file:line|截图名> — 问题 — 建议修法`。
 - 修法须指认到组件/文件级（文件+行号或组件名）,可直接交给前端开发执行。
 - 级别定义: P0=阻断（主路径不可用/布局崩坏/安全可见缺陷）; P1=合并前必须修复; P2=建议不阻断。
@@ -100,7 +100,7 @@ description: UI/前端质量审查技能——页面/组件/交互流程等前�
 |---|---|---|
 | 审查结论（APPROVED/CHANGES_REQUESTED） | 结论行 + 每维度命令/输出摘要 | 缺证据 → CHANGES_REQUESTED，并标注缺失维度 |
 | P0/P1/P2 问题 | `[Pn] file:line — 问题 — 建议` 逐行 | P0 未关闭 → 禁止 APPROVED |
-| 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL |
+| 未覆盖维度 | 「未覆盖 + 原因 + 补验命令」 | 未覆盖却给 APPROVED → 改为 PARTIAL（逃逸态，须单列未覆盖项+补验命令） |
 
 报告骨架见 task-planner `references/review-report-template.md`（源仓 `../task-planner/references/`；部署位 `../task-planner/references/`）。
 

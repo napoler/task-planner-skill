@@ -226,7 +226,7 @@ L4 产出作为「声明源扫描回执」，可落 plan-state `spec_baseline`�
 目标：把「本地 / Git 历史 / 网络 / 本地语料」四层编排成一次可复现调用，降低执行门槛；**空结果也留证**（证明跑过且为空），产物直接喂 A9 / F4 / F5 / F6。
 
 ```bash
-bash scripts/research-sweep.sh --keywords "a,b" [--root DIR] [--path P] [--corpus DIR]... \
+bash <skill>/scripts/research-sweep.sh --keywords "a,b" [--root DIR] [--path P] [--corpus DIR]... \
   [--network auto|off|CMD] [--limit 20] [--timeout 30] [--plan-dir DIR] \
   [--emit-planctl] [--json FILE] [--dry-run]
 ```

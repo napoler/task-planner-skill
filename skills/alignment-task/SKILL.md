@@ -20,8 +20,12 @@ model: sonnet
 
 ### 1. 跑机械面（只做发现，不做审查）
 
+> **`<skill-dir>` 约定**：本技能安装目录——本仓 = `skills/alignment-task`，宿主部署位 = `~/.zcode/skills/alignment-task`（`~/.claude` / `~/.config/opencode` / `~/.cursor` 同构）。下文命令一律用它解析，禁写死宿主绝对路径。
+
 ```bash
-python3 <canonical>/skills/alignment-task/scripts/alignment-task.py \
+# <skill-dir> = 本技能安装目录（本仓：skills/alignment-task；部署位：~/.zcode/skills/alignment-task）
+SKILL_DIR=<skill-dir>
+PYTHONDONTWRITEBYTECODE=1 python3 "$SKILL_DIR/scripts/alignment-task.py" \
   --plan-dir <被对齐任务的 plan-dir> \
   --base <显式基线提交> \
   --output <plan-dir>/alignment-report.json
@@ -45,9 +49,15 @@ python3 <canonical>/skills/alignment-task/scripts/alignment-task.py \
 ### 4. 追缺项（放行判据）
 
 - **机器判据**：`open_count == 0` 才放行。可用
-  `python3 <script> ... --check-open 0` 或读 JSON 断言。
+  `PYTHONDONTWRITEBYTECODE=1 python3 "$SKILL_DIR/scripts/alignment-task.py" --plan-dir <plan-dir> --base <base> --output <out.json> --check-open 0` 或读 JSON 断言。
 - 存在任意 `open` 缺项 → **不得出 outcome**；先修，再重跑本流水线。
 - 证据沿用既有 `[align-final:PASS:<report-path>]` 写进 progress（不改门、不新增锚）。
+
+## 🔴 铁律（违反即终止）
+
+1. `open_count > 0` 时禁止出 outcome / 禁止标 COMPLETE——包括 `waived` 未写理由或授权来源者（无授权即按 open 计）。
+2. 禁以全量 diff 冒充基线、禁猜测基线、禁空报告冒充通过（`EMPTY_CHANGESET` 必须以非零码退出）。
+3. 机械面不得调用审查技能、不得自动修复缺项；审查判定权只在 `alignment-review`。
 
 ## 四族核对面（沿用既有定义，零写死）
 

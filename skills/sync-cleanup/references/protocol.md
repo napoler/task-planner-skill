@@ -14,11 +14,13 @@
 3. 收尾期再跑一次门①作兜底复验——执行期已处置的条目应只输出「已处置登记命中」，不得重新判 FAIL。
 
 ```bash
-python3 skills/task-planner/scripts/planctl.py add changes --plan-dir <plan-dir> \
+python3 <task-planner>/scripts/planctl.py add changes --plan-dir <plan-dir> \
   --id CHG-1 --object '<旧方案关键词>' --type switch \
   --basis '<新方案指针>' --quote '<用户切换原话>' --action 'resolved:<证据行>'
-bash skills/sync-cleanup/scripts/check-sync-cleanup.sh --plan-dir <plan-dir>
+bash <skill>/scripts/check-sync-cleanup.sh --plan-dir <plan-dir>
 ```
+
+`<skill>` = 本技能目录（仓库 `skills/sync-cleanup/`；部署位 `~/.zcode/skills/sync-cleanup/`），`<task-planner>` = task-planner 技能目录；按此拼绝对路径，禁按 cwd 相对调用。
 
 ## ② 收尾期（check-complete 门链必经）
 
@@ -39,14 +41,15 @@ bash skills/sync-cleanup/scripts/check-sync-cleanup.sh --plan-dir <plan-dir>
 | `quote` | 切换原话/理由（逐字） | `方案切换：文档管线→结构化数据管线` |
 | `action` | 处置登记，格式 `resolved:<证据行>` 或 `keep:<路径清单>`；多条处置用 `;` 分隔 | `resolved:[sync-cleanup] 2026-12-04 残留已更新;keep:docs/guide.md:12` |
 
-判据：门① 解析 `changes[]` 中 `type`=`switch` 的条目；`action` 含 `resolved:` 或 `keep:` 即视为已登记处置——命中也只输出「已处置登记命中」并列文件:行，不再 FAIL；未登记而命中即 FAIL 并给 `[next]` 行。`keep:` 后须列命中路径（可带 `:行号`），供复核「为何保留」。
+判据：门① 解析 `changes[]` 中 `type`=`switch` 的条目；`action` 含 `resolved:` 或 `keep:` 即视为已登记处置——命中也只输出「已处置登记命中」并列文件:行，不再 FAIL；未登记而命中即 FAIL 并给 `[next]` 行。`keep:` 后须列命中路径（可带 `:行号`），供复核「为何保留」。**无 switch 条目的两类结果见 ④ 输出条**：已声明（有 `changes` 键或 progress SKIP）= PASS（无声明）；未登记（无键无 SKIP）= FAIL(cause=no-declaration)。
 
 ## ④ 门① 扫描面与豁免
 
 - 扫描面 = Agent 可读面：`skills/*/SKILL.md`、`skills/*/references/**`、`skills/*/templates/**`、根目录 `README*` / `AGENTS.md` / `CONTRIBUTING*` / `CLAUDE.md`、`docs/**`。
 - 扫描根 = `--plan-dir` 所属 git 仓根（非 git 时回退计划目录的上两级）；相对路径以仓根为基准输出。
 - 豁免（不进扫描）：`trash/`、`tmp/`、`plans/`（含本任务设计稿/日志）、`examples/`（fixture 自身）、`.git/`、`node_modules/`。
-- 输出：`[sync-cleanup] FAIL (count=N)` + `  - <路径>:<行号> 命中…` + `[next] …`；无声明 = `[sync-cleanup] PASS（无声明）`；全处置 = `PASS` 并保留命中行。
+- 输出：`[sync-cleanup] FAIL (count=N)` + `  - <路径>:<行号> 命中…` + `[next] …`；**已声明无切换**（plan-state.json 存在 `changes` 键〔含空数组〕，或 progress 已写 `[sync-cleanup] SKIP:<理由>`）= `[sync-cleanup] PASS（无声明）`；**未登记**（既无 `changes` 键、progress 也无 SKIP 行）= `FAIL (cause=no-declaration)`——门①无声明可判，禁以 `PASS（无声明）` 表示"无残留"（假绿空转）；全处置 = `PASS` 并保留命中行。
+- 双态口径（现行）：`changes` 键由 `planctl.py add changes` 写入——**键不存在 = 从未登记**；`changes: []` = 已登记过且当前无 switch 条目。二者输出不同，防"没跑登记就拿 PASS"。
 - 退出码：0=PASS/SKIP/warn 降级；1=FAIL(enforce)；2=环境错误（读取失败）；3=用法错误。
 
 ## ⑤ 门② 盘点类目与判据（项目侧可声明覆盖，机制零写死）

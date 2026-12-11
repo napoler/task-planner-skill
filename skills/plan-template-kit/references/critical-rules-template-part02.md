@@ -8,7 +8,7 @@
 
 机制配置（Code Review Gate、执行体路由、修改后验证等）长期按「代码任务默认」写死在 SKILL 路由表与计划模板中，内容类任务（writing/research/publish）被迫套用不相关的代码组机制，计划内容失真、门控空转。本条建立机制画像：按 template_type 裁剪**类型组机制**的适用性，通用守卫不变。
 
-37.1 **画像表权威源**：机制适用性的单一权威源 = `template-mapping.md` §九「机制适用性矩阵」（32 行：31 variant + general × 列=类型/默认适用机制/不适用机制/执行体路由组）。本条只放判定规则与指针，**禁止在本卫星规则文件复制矩阵内容**（防双源漂移）；新增任务类型时只改矩阵，本条不改。
+37.1 **画像表权威源**：机制适用性的单一权威源 = `template-mapping.md` §九「机制适用性矩阵」（33 行：32 variant + general × 列=类型/默认适用机制/不适用机制/执行体路由组）。本条只放判定规则与指针，**禁止在本卫星规则文件复制矩阵内容**（防双源漂移）；新增任务类型时只改矩阵，本条不改。
 37.2 **判定时点**：计划创建期按 template-mapping.md §一决策树选定 template_type 后，**立即**按 §九 对应行套用机制画像：计划内容（Code Review 配置节取值、各 Phase Executor 字段建议）须与画像一致；通用兜底模板（general）的 Code Review 配置默认按画像自动判定，不再留空要求人工补。
 37.3 **三类机制组**（示例性分组，矩阵为准）：① **代码组**（code-edit/refactor/bugfix/migration/schema-migration/test-writing/deployment/performance-tuning/rule-enhancement/diagnostic）= Code Review Gate + code-assistant/debugger/code-reviewer 路由 + 修改后验证流程；② **内容组**（writing/research/publish）= content_quality 门控 + article-writer 等内容类执行体路由，**不适用 Code Review Gate 与 code-assistant/debugger/code-reviewer 路由**；③ **通用组**（general 及全类型兜底）= 画像未覆盖的机制按通用守卫执行。
 37.4 **消费侧**：① Phase 执行循环步骤 2.5 委派检查点**先查画像再定执行体**——Executor 字段须与画像路由组一致，例外须在计划登记理由；② Code Review Gate 仅当 template_type ∈ 代码组 **或** 计划显式 `code_review: required` 时触发；③ 内容组任务终验走 content_quality 门控（既有 v063 条款），不走 Code Review Gate。

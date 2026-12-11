@@ -87,8 +87,25 @@ function field(s, k,   pat, v) {
 }')"
 
 if [ -z "$DECLS" ]; then
-  printf '[sync-cleanup] PASS（无声明）\n'
-  exit 0
+  # [2026-12-12 task-skill-fix-audit] What: 区分「已声明无切换」与「从未登记」两态。
+  # Why: 原实现两条路径都输出 PASS（无声明），从未执行 protocol ① 登记的执行者拿到假绿（门空转=假 PASS）。
+  #   口径=已声明：plan-state.json 存在 changes 键（含空数组，planctl 登记过）或 progress.md 已写 `[sync-cleanup] SKIP:<理由>`（protocol ⑦）。
+  #   两者皆无 = 未登记 → 无声明可判，enforce 档 FAIL；warn 档降级放行但输出 warn-downgraded。
+  PROGRESS="$PLAN_DIR/progress.md"
+  if grep -q '"changes"[[:space:]]*:' "$STATE" \
+     || { [ -f "$PROGRESS" ] && grep -qE '\[sync-cleanup\][[:space:]]+SKIP:[[:space:]]*[^[:space:]]' "$PROGRESS"; }; then
+    printf '[sync-cleanup] PASS（无声明）\n'
+    exit 0
+  fi
+  if [ "$ENFORCE" = "warn" ]; then
+    printf '[sync-cleanup] FAIL (warn-downgraded, cause=no-declaration)\n'
+    printf '[next] 本计划既无 changes 登记也无 SKIP 声明：发生过方案切换 → planctl add changes --type switch 登记；确无切换 → progress 写 `[sync-cleanup] SKIP:<理由>` 后重跑\n'
+    exit 0
+  fi
+  printf '[sync-cleanup] FAIL (cause=no-declaration count=1)\n'
+  printf '[sync-cleanup]   - plan-state.json 无 changes 段且 progress 无 `[sync-cleanup] SKIP:<理由>`：门①无声明可判（未登记空转），不得视为无残留\n'
+  printf '[next] 发生过方案切换 → planctl add changes --type switch 登记；确无切换 → progress 写 `[sync-cleanup] SKIP:<理由>` 后重跑\n'
+  exit 1
 fi
 
 # 扫描面清单（排除 tmp/trash/plans/examples/.git/node_modules），assoc 去重。
@@ -173,7 +190,7 @@ if [ "$fail_count" -gt 0 ]; then
   fi
   for m in "${failures[@]+"${failures[@]}"}"; do printf '[sync-cleanup]   - %s\n' "$m"; done
   [ "$fail_count" -gt 20 ] && printf '[sync-cleanup]   ... and %s more\n' "$((fail_count - 20))"
-  printf '[next] planctl add changes --field action --value "resolved:<证据行>" 或 "keep:<命中路径清单>" 登记处置；重跑 bash skills/sync-cleanup/scripts/check-sync-cleanup.sh --plan-dir <计划目录>\n'
+  printf '[next] planctl add changes --field action --value "resolved:<证据行>" 或 "keep:<命中路径清单>" 登记处置；重跑 bash <skill>/scripts/check-sync-cleanup.sh --plan-dir <计划目录>（<skill>=本技能目录，仓库 skills/sync-cleanup/，部署位 ~/.zcode/skills/sync-cleanup/）\n'
   [ "$ENFORCE" = "warn" ] && exit 0
   exit 1
 fi

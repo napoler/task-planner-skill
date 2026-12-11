@@ -7,13 +7,12 @@
 触发：命中本卷小节时；关键词：plan-workflow part
 
 - 前言
-- 计划制作循环（完整细节，自 SKILL.md 迁入，2026-11-28 task-skill-fix-defs-20261128）
-- 计划制作循环（1）
+- 计划制作循环（完整细节）
 
 ## plan-workflow-part02.md（27352B）
 触发：命中本卷小节时；关键词：plan-workflow part
 
-- 计划制作循环（2）
+- 计划制作循环续段（Phase 循环与终验）
 - 📄 产出落盘映射（3-File Pattern）
 - 合规检查清单（核心域，每 Phase 开始前逐项确认）
 - 🔁 原生 Todo 同步（强制）
@@ -24,7 +23,7 @@
 
 - 🔀 冲突分析与工作树隔离（默认首选）
 
-## plan-workflow-part04.md（入口瘦身迁出内容，2026-11-29 task-skill-s87-20261129）
+## plan-workflow-part04.md（入口外迁内容）
 触发：命中本卷小节时；关键词：plan-workflow part
 
 - positioning-details（定位演进与完整论证）
@@ -38,7 +37,7 @@
 
 ## python-json-exec
 
-<!-- 2026-12-06 skill-fix 修复批 A：What=从 `SKILL.md` L66 外迁执行期数据操作默认细节原文；Why=入口 ≤20000B 硬门，入口留自足核心、细节按需加载，避免手拼 JSON 漂移。 -->
+<!-- What: 本节承载执行期数据操作默认细节原文（入口只留自足核心）；Why: 入口预算内保留核心、细节按需加载，避免手拼 JSON 漂移。 -->
 > 触发：结构化数据操作/批量 JSON/检查脚本/高频包选型；关键词：JSON Python 脚本 原子写 高频包。完整 recipe/脚本契约表见 `references/plan-workflow-part04.md` 同节。
 
 - **执行期数据操作默认（JSON+Python）**：执行中遇结构化数据的创建/存储/读取/修改/校验/批量生成/未来重跑（文章字段、检查清单、抽取结果、临时任务数据、技能改造数据资产等）→优先 **JSON 承载数据（固定字段、可校验、可 diff）+ Python 脚本承载操作**（`argparse` CLI，按需 `init/add/get/update/list/check/render`，`--dry-run`，校验失败 rc!=0，原子写 tmp+fsync+`os.replace`）；一次写脚本，后续填数据/传参复跑。Markdown 仅叙事/人读说明；禁 `python3 -c`/heredoc 手拼改 JSON。task-planner 自身 `scripts/*.py` 仍 stdlib-only（`jsonschema` 仅 optional warn/degrade）；任务脚本可按需复用高频包（先确认环境、最小安装）。

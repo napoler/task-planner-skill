@@ -73,10 +73,16 @@ function parseArgs(argv: string[]): { order?: string; dryRun: boolean; report?: 
       process.stdout.write("Usage: md-edit-ops --order <file.json> [--dry-run] [--report <path>] [--backup-dir <dir>]\n");
       process.exit(0);
     } else {
-      throw new Error(`Unknown argument: ${a}`);
+      const err: any = new Error(`Unknown argument: ${a}`);
+      err._usage = true;
+      throw err;
     }
   }
-  if (!out.order) throw new Error("Missing required --order <file.json>");
+  if (!out.order) {
+    const err: any = new Error("Missing required --order <file.json>");
+    err._usage = true;
+    throw err;
+  }
   return out;
 }
 
@@ -335,9 +341,11 @@ function main() {
   try {
     args = parseArgs(process.argv);
   } catch (e: any) {
-    const report: Report = { dry_run: false, ops: [], files: {}, summary: { total: 0, ok: 0, failed: 1, exit_code: 2 }, error: e.message };
+    // 用法错误（缺 --order/未知参数）按仓库约定 exit 1（用户错误），与 load/schema 的 exit 2 区分
+    const usageCode = e && e._usage ? 1 : 2;
+    const report: Report = { dry_run: false, ops: [], files: {}, summary: { total: 0, ok: 0, failed: 1, exit_code: usageCode }, error: e.message };
     process.stdout.write(JSON.stringify(report, null, 2) + "\n");
-    process.exit(2);
+    process.exit(usageCode);
   }
 
   const orderPath = path.resolve(args.order!);
