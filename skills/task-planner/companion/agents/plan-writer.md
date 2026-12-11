@@ -73,6 +73,7 @@ cost_estimate:
 | `mini-lite` | `templates/variant/mini-lite-type.md` | 轻量档 mini 计划（≤2 文件 ∧ ≤15min ∧ 单模块，Rule 38.3 区块白名单豁免） |
 | `l0-lite` | `templates/variant/l0-lite-type.md` | L0-T 极简 stub/零 attest/哨兵解除专用；中重任务禁用，不替代 mini-lite [2026-11-25 task-skill-deploy-fix A9] |
 | `memory-hygiene` | `templates/variant/memory-hygiene-type.md` | 记忆体系盘点/整理/治理（M1-M5 记忆整理协议；删除类处置仅建议；修正版先落计划目录抽验） |
+| `project-cleanup` | `templates/variant/project-cleanup-type.md` | 项目临时文件/临时文档/冗余垃圾盘点与清理整理规划（C1-C5 清理协议；执行引擎=Skill(sync-cleanup)；删除永不自动执行） |
 | `image` | `templates/variant/image-type.md` | 图像生成（母图/关键帧批/修词重抽；静默自动；task-videop1-planimage-001 收录） |
 | `script-dev` | `templates/variant/script-dev-type.md` | 剧本工序 M0 大纲/M1 定稿本（原子六相+八红线自检，零生成；task-videop1-videotpl-001 收录） |
 | `character-design` | `templates/variant/character-design-type.md` | 角色设计+一致性锁定（定妆根图/multiview/MCD 角色卡含音色，G1 放行） |
