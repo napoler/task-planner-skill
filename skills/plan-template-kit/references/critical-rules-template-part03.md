@@ -12,7 +12,7 @@
 
 
 ### Rule 113 输出示例契约（Output Example Contract，P0，目标：根治「计划表面专业但执行产出完全相背」——格式已声明却无示例，执行体只能脑补）
-> 适用：一切由 task-planner 产出的计划任务（含 standard / mini / L0-lite 全档，含主模板与 31 个 variant）。机制=规则文本 + 模板必选区块 + `plan-state.json.output_examples` 结构化承载 + `python3 <skill>/scripts/planctl.py render` 派生视图 + 既有守卫。Why：用户 原话「表面看着很繁荣、很专业，但实际上是一塌糊涂……说输出 JSON 格式，JSON 的格式实例完全不提供……没有一个可以让用户直接看到的结果、示例」；根因=既有 VC 契约只覆盖「可验证」（criterion/command/evidence），不覆盖「可模仿」（预期产出形态），格式声明与示例缺失不违规。
+> 适用：一切由 task-planner 产出的计划任务（含 standard / mini / L0-lite 全档，含主模板与 32 个 variant）。机制=规则文本 + 模板必选区块 + `plan-state.json.output_examples` 结构化承载 + `python3 <skill>/scripts/planctl.py render` 派生视图 + 既有守卫。Why：用户 原话「表面看着很繁荣、很专业，但实际上是一塌糊涂……说输出 JSON 格式，JSON 的格式实例完全不提供……没有一个可以让用户直接看到的结果、示例」；根因=既有 VC 契约只覆盖「可验证」（criterion/command/evidence），不覆盖「可模仿」（预期产出形态），格式声明与示例缺失不违规。
 
 113.1 **强制示例义务（P0）**：计划中任何交付物一旦声明输出格式或结构（JSON / YAML / Markdown / CSV / 表格 / API payload / 文件树 / 配置片段 / 代码签名等），必须在同一计划的 `output_examples` 段登记至少 1 条完整示例；禁止只写「输出为 JSON 格式」「按 Markdown 输出」等无样例声明。判定式：计划含格式声明词但无对应 `output_examples` 条目 = FAIL。
 
@@ -22,7 +22,7 @@
 
 113.4 **VC 对齐**：每条示例的 `vc_refs` 至少引用 1 个已存在的 VC id；VC 的 `criterion`/`command` 判据须能在 `example` 中找到对应形态（命令输出类示例须含真实可比对的输出片段）。引用不存在的 VC = FAIL。
 
-113.5 **传播面全覆盖（模板族）**：`templates/task_plan.md` 主模板 + `templates/variant/*.md` 全部 31 个变体 + `templates/verification.md` + `templates/subagent_dispatch.md` 必须包含本区块的填写指引；新增 variant 时同步补区块（Rule 34.2 四点同步扩展）。原则注册表 `principle-template-registry.md` 纳入 enforce token `🧩 输出示例与格式契约`，由既有 `check-template-principles.sh` 守护，防「主模板改了变体漏了」。
+113.5 **传播面全覆盖（模板族）**：`templates/task_plan.md` 主模板 + `templates/variant/*.md` 全部 32 个变体 + `templates/verification.md` + `templates/subagent_dispatch.md` 必须包含本区块的填写指引；新增 variant 时同步补区块（Rule 34.2 四点同步扩展）。原则注册表 `principle-template-registry.md` 纳入 enforce token `🧩 输出示例与格式契约`，由既有 `check-template-principles.sh` 守护，防「主模板改了变体漏了」。
 
 113.6 **派发与验收消费**：S-unit 有格式要求时，dispatch 契约须携带示例路径或内联示例摘要（≤10 行）；执行体返回产物须与 `example` 形态一致方可判 VC pass。验收对照中「示例与实际产出不一致」视同 VC 未通过。
 

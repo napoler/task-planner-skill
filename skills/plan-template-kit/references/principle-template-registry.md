@@ -22,7 +22,7 @@
 
 ### 备注与口径
 - **base**：`skills/task-planner/templates/task_plan.md`，以 `<!-- template-lineage: level=base` 标识。
-- **derived**：`skills/task-planner/templates/variant/*.md` 中含 `template-lineage: level=derived` 的模板（当前 29）；`mini-lite-type.md`、`l0-lite-type.md` 为豁免档模板（轻量档，自动跳过）。
+- **derived**：`skills/task-planner/templates/variant/*.md` 中含 `template-lineage: level=derived` 的模板（当前 30）；`mini-lite-type.md`、`l0-lite-type.md` 为豁免档模板（轻量档，自动跳过）。
 - **行内豁免通道**：`<!-- principle-exempt: <原则> 理由 -->`（显式豁免登记）；lineage 头 `pruned` 清单为派生裁剪的显式登记面，防止静默丢失。
 - **warn/enforce 分层（S5 落地口径）**：**base 与 lineage 列 = enforce FAIL**（base: 防倒退两区块/规范基线/用户需求原文/根源覆盖/Goal 单元/验证契约/FMEA/证据锚 + `level=base`；derived: `template-lineage` 头）。**warn 列输出计数不计 FAIL**：derived 防倒退指针行 `进度产出基线`（当前 3/29，S3 抽样）及 derived 各原则区块覆盖面（按 `pruned` 裁剪逐步补齐）。**指令理解迭代**：base 在途豁免（主仓未提交改动簇，合并后对齐 enforce），derived warn。逐步补齐后可按 registry 更新将 warn 列翻 enforce。
 - **指令理解迭代在途声明**：`## 🧭 指令理解迭代草稿` 为主仓工作树在途区块，当前 worktree HEAD 未含；本轮诚实登记「在途：主仓未提交改动簇，合并后对齐」，禁假称已在位。

@@ -1,0 +1,3 @@
+[principles][FAIL] base:skills/task-planner/templates/task_plan.md :: 缺失示例段[🧩 输出示例与格式契约]（Rule 113.10）
+[principles] summary: fail=1 warn=0
+PRINCIPLES-COVERAGE FAIL

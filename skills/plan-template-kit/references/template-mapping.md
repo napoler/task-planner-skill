@@ -24,6 +24,7 @@
 ├─ 性能瓶颈定位 / 优化 / 压测 / benchmark → performance-tuning-type.md
 ├─ DB schema 变更 / migration / 索引 / 数据回填 → schema-migration-type.md
 ├─ 记忆体系盘点/整理/治理（记忆目录 MEMORY.md+topic）→ memory-hygiene-type.md
+├─ 项目临时文件/临时文档/冗余垃圾盘点与清理整理（非记忆目录、非代码瘦身；执行引擎=Skill(sync-cleanup)）→ project-cleanup-type.md
 ├─ 图像生成工作流（母图/资产图/关键帧·线稿批/批量出图/修词重抽，Agnes 图像链路）→ image-type.md
 ├─ 剧本开发与合规审查（M0 大纲→M1→M2→M3，零生成）→ script-dev-type.md
 ├─ 角色设计与一致性锁定（设定→根图→G1→multiview→MCD 锁）→ character-design-type.md
@@ -75,6 +76,7 @@
 - `templates/variant/video-type.md`(v3，task-v093 收录；视频生产任务模板，video 家族主分支)
 - `templates/variant/video-fix-type.md`(v3，task-v093 收录；视频修正/局部重生成/QC FAIL 处置，video 家族 C 修正分支展开)
 - `templates/variant/memory-hygiene-type.md`(v4，task-v109 收录；记忆体系盘点/整理/治理模板，M1-M5 记忆整理协议承载)
+- `templates/variant/project-cleanup-type.md`(v1，task-project-cleanup-20261211 收录；项目临时文件/临时文档盘点与留存价值判定模板，C1-C5 清理协议承载；执行引擎=Skill(sync-cleanup))
 - `templates/variant/image-type.md`(v1，task-videop1-planimage-001 收录；图像生成九原子步骤管线——三检闭环+静默自动，video 家族姊妹模板)
 - `templates/variant/script-dev-type.md`(剧本工序 M0-M3+合规审查，零生成；task-videop1-videotpl-001 收录)
 - `templates/variant/longform-continuity-type.md`(长篇小说/连载/剧集长篇/长论文长报告连续性：项目级大纲+设定库/知识库+脑图+全局检索+冲突裁决；须加载 longform-continuity 技能；task-longform-continuity-20261117)
@@ -195,6 +197,7 @@ cp ${TASK_PLANNER_ROOT:-<canonical-root>}/templates/variant/diagnostic-type.md \
 | 视频生产(v3) | `templates/variant/video-type.md` | 内容组-视频：人工门 32.2 / QC 8 类 / video 家族主分支 |
 | 视频修正(v3) | `templates/variant/video-fix-type.md` | 内容组-视频：disposition_ref 必填 / full-regen 仅 d 级显式批准 |
 | 记忆卫生(v4) | `templates/variant/memory-hygiene-type.md` | 通用组-记忆卫生：M1 盘点表 / M2 四维校验 / M3 四态处置(删除仅建议) / M4 修正版抽验契约 / M5 写入三要素 |
+| 项目清理(v1) | `templates/variant/project-cleanup-type.md` | 通用组-项目清理：C1 盘点表 / C2 留存价值四问 / C3 四态处置(删除永不自动) / C4 回滚登记 / C5 门复用；执行引擎=Skill(sync-cleanup) |
 | 图像生成 | `templates/variant/image-type.md` | 九原子步骤管线 / 三检闭环 / 静默自动 / 预算账本 |
 | 剧本工序 | `templates/variant/script-dev-type.md` | M0-M3 六相 / 八红线 / M0 放行门 |
 | 角色设计 | `templates/variant/character-design-type.md` | 根图先行 / G1 终审 / MCD 一致性锁 |

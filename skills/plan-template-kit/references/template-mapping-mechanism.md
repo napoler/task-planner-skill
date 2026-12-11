@@ -28,6 +28,7 @@
 | mini-lite | 轻量档豁免 | 轻量档豁免（Rule 38.3 区块白名单：跳 FMEA/知识储备表/委派统计/Batch 区块） | standard 全量仪式（VC≥5 五条） | code-assistant 或主进程白名单 |
 | l0-lite | L0-T 极简豁免 | L0-T stub/零 attest/哨兵解除专用（中重任务禁用，不替代 mini-lite）[2026-11-25 task-skill-deploy-fix A9] | standard/mini 全量仪式（非 L0-T 禁用） | 主进程或 executor（仅 L0-T） |
 | memory-hygiene | 通用组 | 记忆整理协议 M1-M5（M1 盘点表/M2 四维机械校验/M3 四态处置删除仅建议/M4 修正版抽验契约/M5 写入三要素） | content_quality 门控；仓内无代码功能变更 | executor(fresh) 盘点 / verifier 抽验 |
+| project-cleanup | 通用组 | 清理协议 C1-C5（盘点/留存价值四问/四态处置/回滚登记/门复用；删除永不自动执行、禁 sweep --execute、不动 git） | Code Review Gate；content_quality 门控；代码类执行体路由 | executor(fresh) 盘点 / verifier 抽验；执行引擎=Skill(sync-cleanup) |
 | image | 内容组 | 成图三检 QC 门控（合规/一致性/质量——本仓 videop1-review-image 族+tools/qc.py 机检+主进程亲检） | Code Review Gate；content_quality（Q3/Q4）；code-assistant/debugger/code-reviewer 路由 | 生成/写词/QC 子代理+tools/gen.py·qc.py |
 | script-dev | 内容组 | 剧本判定层全集（script-craft P/V/E 维+八红线自检+M0 放行门） | Code Review Gate；content_quality；代码类路由 | 兜底路由=executor(sonnet-1)+script-dev variant 模板 SOP（同 :298 媒体族兜底范式；专用体缺位时） |
 | character-design | 内容组 | 成图双硬 QC+审美基线+G1 门控+MCD 锁 | Code Review Gate；content_quality；代码类路由 | 生成/QC 子代理+主进程亲检 |

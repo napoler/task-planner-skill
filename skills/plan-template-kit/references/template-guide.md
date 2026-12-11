@@ -60,7 +60,7 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 | `progress.md` | 会话日志：动作/测试/错误记录 | session-catchup.ts |
 | `notepad-learnings.md` | 经验记录：New Requests/What Worked/Files Modified | 会话结束归档 |
 
-### 2.2 Variant 模板（31 个 — 任务开启期选其一；2026-09-29 task-v095 由 13 修正，mini-lite d6a0f76 / video 51ca883 / video-fix task-v093 收编，memory-hygiene task-v109 收录；2026-10-01 task-videop1-planimage-001 +image；2026-10-01 task-videop1-videotpl-001 +视频工序 11 类；task-v115 videop1 回流收编 17→29；task-l0lite-exempt 20261103 +l0-lite 极简豁免档；后续 +longform-continuity 长篇一致性档，实态 31 类）
+### 2.2 Variant 模板（32 个 — 任务开启期选其一；2026-09-29 task-v095 由 13 修正，mini-lite d6a0f76 / video 51ca883 / video-fix task-v093 收编，memory-hygiene task-v109 收录；2026-10-01 task-videop1-planimage-001 +image；2026-10-01 task-videop1-videotpl-001 +视频工序 11 类；task-v115 videop1 回流收编 17→29；task-l0lite-exempt 20261103 +l0-lite 极简豁免档；后续 +longform-continuity 长篇一致性档，task-project-cleanup-20261211 +project-cleanup，实态 32 类）
 
 | 文件名 | 适用场景 | 关键 VC 字段 |
 |--------|---------|--------------|
@@ -83,6 +83,7 @@ task-planner 提供 **三层优先级** 的模板机制（按当前 Agent 对应
 | `variant/video-type.md` | 视频创作（母图/分镜/镜头生产/成片质检） | 人工门 32.2 / QC 8 类 |
 | `variant/video-fix-type.md` (v3, task-v093 收录) | 视频修正/局部重生成/QC FAIL 处置 | disposition_ref 必填 / full-regen 仅 d 级显式批准 |
 | `variant/memory-hygiene-type.md` (v4, task-v109 收录) | 记忆体系盘点/整理/治理 | M1 盘点表 / M2 四维校验 / M3 四态处置 / M4 修正版抽验 / M5 写入三要素 |
+| `variant/project-cleanup-type.md` (v1, task-project-cleanup-20261211 收录) | 项目临时文件/临时文档/冗余垃圾盘点与清理整理 | C1 盘点表 / C2 留存价值四问 / C3 四态处置 / C4 回滚登记 / C5 门复用；执行引擎=Skill(sync-cleanup) |
 | `variant/image-type.md` (v1, task-videop1-planimage-001 收录) | 图像生成（母图/关键帧批/修词重抽；静默自动） | 三检闭环 / 预算账本 / 静默纪律 |
 | `variant/script-dev-type.md` (videotpl) | 剧本工序 M0-M3+合规审查（零生成） | 原子六相 / 八红线 / M0 放行门 |
 | `variant/character-design-type.md` (videotpl) | 角色设计+一致性锁定 | 根图先行 / G1 终审 / MCD 锁 |
