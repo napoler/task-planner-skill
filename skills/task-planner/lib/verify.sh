@@ -154,11 +154,15 @@ verify_installation() {
       #   smart-merge-back.sh（default_deploy_slots 的 $HOME 相对默认槽位）/ selftest-smart-merge.sh（断言夹具）。
       # [2026-11-29 task-deploy-hooks-symlink-fix-20261129] 追加两处口径：① 只看「非注释行」——历史演进注释里的
       #   路径示例不构成硬编码（原实现把注释也算命中）；② 命中文件去重（cut|sort -u）。判据不变：仍抓无 env 逃生的裸硬编码。
+      # [2026-12-13 部署 verify 假 FAIL 修复] What: 白名单新增 register-hooks-cj.ts。原行为: 5 宿主位全报
+      #   「hardcoded paths in 1 files」，verify 36 pass / 5 fail。Why: 该文件 taskPlannerHookEnv/buildHooks 的
+      #   '${TASK_PLANNER_ROOT:-$HOME/.zcode/skills/task-planner}' 是安装期替换用的 env-fallback 种子串
+      #   （环境变量优先，未设才回落），与已豁免的 check-doc-sync.sh/zcode-posttooluse.sh 同类，非裸硬编码。判据不变。
       local hardcoded
       hardcoded=$(grep -rnE '\$HOME/\.zcode/skills/task-planner|\$HOME/\.claude/skills/task-planner' "$stub/scripts/" 2>/dev/null \
         | grep -vE '^[^:]+:[0-9]+:[[:space:]]*#' \
         | cut -d: -f1 | sort -u \
-        | grep -vE 'check-doc-sync\.sh$|zcode-posttooluse\.sh$|init-session\.sh$|smart-merge-back\.sh$|selftest-smart-merge\.sh$' || true)
+        | grep -vE 'check-doc-sync\.sh$|zcode-posttooluse\.sh$|init-session\.sh$|smart-merge-back\.sh$|selftest-smart-merge\.sh$|register-hooks-cj\.ts$' || true)
       if [ -z "$hardcoded" ]; then
         pass "$tool scripts: no hardcoded paths (env-fallback chains whitelisted)"
       else

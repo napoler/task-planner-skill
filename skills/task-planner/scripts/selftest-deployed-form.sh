@@ -106,11 +106,11 @@ else
   pass "DF-02" "frontmatter hooks: 块=0 行（frontmatter 行数=$(wc -l < "$TMP/frontmatter.txt" | tr -d ' ')）"
 fi
 
-# DF-03 事实源行：指向 config/hooks.zcode.json，且明确声明唯一事实源。
-if fact_line="$(grep -F 'config/hooks.zcode.json 为唯一事实源' "$STUB" | head -1)"; then
-  pass "DF-03" "事实源行在位: $fact_line"
+# DF-03 frontmatter 无 allowed-tools（2026-12-13 task-real-deploy：§2.4 用户裁决，技能用宿主默认工具集）。
+if grep -Eq '^[[:space:]]*allowed-tools:' "$TMP/frontmatter.txt"; then
+  fail "DF-03" "frontmatter 仍含 allowed-tools: $(grep -nE '^[[:space:]]*allowed-tools:' "$TMP/frontmatter.txt" | tr '\n' '|')"
 else
-  fail "DF-03" "未找到 config/hooks.zcode.json 唯一事实源行"
+  pass "DF-03" "frontmatter allowed-tools=0 行（使用宿主默认工具集）"
 fi
 
 # DF-04 负控制：仅改斜杠锚，跑同一 check_anchors 必须报 MISS（防恒真）。

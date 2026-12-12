@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # selftest-format-contract.sh — task-format-contract-spec-20261205: 格式契约三方同源自检
 # 守护:
-#   FC-01 spec-contract.py check rc=0 且输出含 "5/5"（3b 渲染分层后含 references 全表一致项）
+#   FC-01 spec-contract.py check rc=0 且输出含 "4/4"（2026-12-13 task-real-deploy：薄壳拼装项退役后 5/5→4/4）
 #   FC-02 负例-1: 临时篡改 SKILL.md 嵌入段 sha 锚（模拟手工编辑/漂移）→ check rc=3 且报 sha 不匹配；finally 恢复原文件
 #   FC-03 负例-2: 含 "| SU1 |" 的临时 task_plan 样例 → check-plan-dispatch.sh rc!=0 且输出含违规词
 #   FC-04 正例对照: 含 "| S1 |" 的临时 task_plan 样例 → 不含「缺 S-unit 表或数据行」
 #   FC-05 SKILL.md 含 "<!-- SPEC-INLINE:BEGIN" 且区块位于前 60 行内
-#   FC-06 install-stub.sh 含 SPEC_BLOCK 定义与恰 3 处拼装引用
+#   FC-06 install-stub.sh 不再携带 SPEC_BLOCK 薄壳拼装（部署入口=canonical 全文）
 # 断言全 PASS exit 0; 任一 FAIL exit 1。除负例-1 对 SKILL.md 的临时改动(try/finally 恢复)外只读。
 
 set -u
@@ -37,11 +37,11 @@ TMPDIR_ST="$(mktemp -d)"
 cleanup() { rm -rf "$TMPDIR_ST"; }
 trap cleanup EXIT
 
-# FC-01 check rc=0 且输出含 "5/5"（task-inject-slim-20261207 3b 渲染分层：4/4→5/5 新增 references 全表一致项）
+# FC-01 check rc=0 且输出含 "4/4"（2026-12-13 task-real-deploy：原 5/5 的 install-stub 拼装项已删）
 out1="$TMPDIR_ST/check.out"
 rc1=0
 python3 "$SPEC_PY" check --root "$ROOT" >"$out1" 2>&1 || rc1=$?
-check "test $rc1 -eq 0 && grep -q '5/5' \"$out1\"" "spec-contract.py check rc=0 且输出含 5/5"
+check "test $rc1 -eq 0 && grep -q '4/4' \"$out1\"" "spec-contract.py check rc=0 且输出含 4/4"
 
 # FC-02 负例-1: 临时篡改 SKILL.md 嵌入段 sha 锚（模拟手工编辑漂移）→ check rc=3 且报 sha 不匹配；finally 恢复
 # 说明：仅 bump JSON version 不会改变 render body（version 不参与 body sha，见 spec-contract.py render_block），
@@ -128,10 +128,10 @@ begin_line=$(grep -n 'SPEC-INLINE:BEGIN' "$SKILL" | head -1 | cut -d: -f1)
 begin_line=${begin_line:-99999}
 check "grep -q 'SPEC-INLINE:BEGIN' \"$SKILL\" && test \"$begin_line\" -le 60" "SKILL.md 含 SPEC-INLINE:BEGIN 且位于前 60 行内(实际第 ${begin_line} 行)"
 
-# FC-06 install-stub.sh 含 SPEC_BLOCK 定义与恰 3 处拼装引用
+# FC-06 install-stub.sh 无 SPEC_BLOCK 薄壳拼装（2026-12-13 task-real-deploy：契约只内联在 SKILL.md）
 def_count=$(grep -c "^SPEC_BLOCK='" "$STUB" || true); def_count=$((def_count+0))
 ref_count=$(grep -c '^\${SPEC_BLOCK}$' "$STUB" || true); ref_count=$((ref_count+0))
-check "test $def_count -ge 1 && test $ref_count -eq 3" "install-stub.sh 含 SPEC_BLOCK 定义(${def_count}) 且恰 3 处拼装引用(${ref_count})"
+check "test $def_count -eq 0 && test $ref_count -eq 0" "install-stub.sh 无 SPEC_BLOCK 薄壳拼装（定义=${def_count} 引用=${ref_count}）"
 
 printf 'Total: %d PASS=%d FAIL=%d\n' "$total" "$ok" "$bad"
 if [ "$bad" -gt 0 ]; then

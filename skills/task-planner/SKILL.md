@@ -147,6 +147,7 @@ model: opus
 4. [M] 验证实跑：终验门 + VC 逐条复验，失败即修禁 skip。
 5. [M] 收口登记：progress 证据行 + 遗留项 + `sync-todos.sh --index`。
 6. [M] 权威收录：收尾跑 `authorityctl.py collect`，用户确认后 `--apply --select ... --confirm-user` 入库并 `check`；无新增用户授权登记 `SKIP:无新增用户授权`。
+7. [M] **回合收尾纪律（Rule 125）**：回合不得以“接下来/下一步/我将……”文字收尾；任务未达终态时必须在本回合执行 task_plan.md 顶部 `▶ 现在做` 的命令后再收尾；计划模式完成计划必须调用 ExitPlanMode。
 
 > **收尾精简**：[M] 任务大体完成后、验证实跑前执行 `lean-refine`（降复杂度/去冗余/清死代码），产出 `<plan-dir>/lean-refine-report.md` + 三项等价证据（E1 行为输出/E2 接口面/E3 引用完整性）；纯文档/单行修复登记 `SKIP:<理由>`，禁口头跳过。
 

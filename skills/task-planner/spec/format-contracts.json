@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "version": 3,
-  "description": "格式契约唯一权威源：机器门(bash/awk 正则)、加载面(SKILL.md 源入口内联区块)、薄壳生成模板(lib/install-stub.sh SPEC_BLOCK)三方同源。修改流程：改本文件 → python3 scripts/spec-contract.py sync → check 全绿。tier=hard(拒锁级,渲染进加载面)/advisory(提示级,list 查看)。新增格式契约=JSON 登记+门消费+加载面内联+selftest 四点同步。",
+  "description": "格式契约唯一权威源：机器门(bash/awk 正则)、加载面(SKILL.md 源入口内联区块)两方同源（2026-12-13 task-real-deploy：部署位根 SKILL.md 直接复制 canonical 全文，薄壳生成模板已退役）。修改流程：改本文件 → python3 scripts/spec-contract.py sync → check 全绿。tier=hard(拒锁级,渲染进加载面)/advisory(提示级,list 查看)。新增格式契约=JSON 登记+门消费+加载面内联+selftest 四点同步。",
   "contracts": [
     {
       "id": "s-unit-row",
