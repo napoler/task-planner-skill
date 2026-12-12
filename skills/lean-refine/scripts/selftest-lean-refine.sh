@@ -82,7 +82,7 @@ chk "LR-13" "check-lean-refine.sh 存在且可解析" "test -f '$GATE' && bash -
 #   SKILL.md 已无编号规则正文，交付前步骤块（'交付前必要步骤'）仍在核心，二锚拆分断言。
 chk "LR-14" "运行时：核心 SKILL.md 含交付前必要步骤 ∧ lean-refine SKILL.md 含 Rule 124" "grep -q '交付前必要步骤' '$SKILL_MD' && grep -q 'Rule 124' '$LEAN/SKILL.md'"
 if [ -d "$REPO_ROOT/examples/lean-refine-demo" ]; then
-  chk "LR-20" "生成器含 DELIVERY_BLOCK 且三模板均注入" "grep -q '^DELIVERY_BLOCK=' '$REPO_ROOT/skills/task-planner/lib/install-stub.sh' && [ \"\$(grep -c '\\\${DELIVERY_BLOCK}' '$REPO_ROOT/skills/task-planner/lib/install-stub.sh')\" -ge 3 ]"
+  chk "LR-20" "入口含交付前步骤与 Rule 125 且生成器无薄壳拼装" "grep -q '交付前必要步骤' '$REPO_ROOT/skills/task-planner/SKILL.md' && grep -q '回合收尾纪律（Rule 125）' '$REPO_ROOT/skills/task-planner/SKILL.md' && ! grep -q '^DELIVERY_BLOCK=' '$REPO_ROOT/skills/task-planner/lib/install-stub.sh'"
 else
   sk "LR-20" "部署位无 canonical 生成器（仓库专属，跳过）"
 fi

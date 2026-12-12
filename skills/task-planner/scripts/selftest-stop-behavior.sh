@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # selftest-stop-behavior.sh — “提前停摆”机制锚点的静态守护（VC1 机器验收）
 # [2026-12-03 task-stop-causes-20261203] What: 校验 next_step 三前缀常量、四个门脚本的
-#   [next] 出口锚、薄壳生成器的回合收尾纪律、sessionstart 旧句清除、selftest 注册表登记。
+#   [next] 出口锚、入口 SKILL.md 的回合收尾纪律、sessionstart 旧句清除、selftest 注册表登记。
 # Why: 这些锚是运行时行为的承载点；锚被回退（门只报 FAIL 无下一步 / 薄壳删掉收尾纪律 /
 #   旧“勿自动执行”句回归 / 新 selftest 未登记）会让机制静默失效，且无运行时用例能发现。
 # 负例（可判 FAIL）：任一 grep 锚缺失即 FAIL；C4 为反向断言——若 sessionstart 重新出现
@@ -55,8 +55,8 @@ assert_file_contains "$SCRIPT_DIR/sync-todos.sh" '_st_next' "C2 sync-todos [next
 # [2026-12-03 S38/mech-split] _rsp_next 随 cc-hook-gates.sh 抽离到 lib/；锚点改查 lib（主文件 source 该 lib）
 assert_file_contains "$SCRIPT_DIR/lib/cc-hook-gates.sh" '_rsp_next' "C2 check-complete [next] 锚"
 
-# C3 薄壳生成器含回合收尾纪律（Rule 125）
-assert_file_contains "$SKILL_ROOT/lib/install-stub.sh" '回合收尾纪律（Rule 125）' "C3 install-stub 收尾纪律锚"
+# C3 入口 SKILL.md 含回合收尾纪律（Rule 125）[2026-12-13 task-real-deploy: 薄壳生成器退役，锚迁至 canonical SKILL.md]
+assert_file_contains "$SKILL_ROOT/SKILL.md" '回合收尾纪律（Rule 125）' "C3 SKILL.md 收尾纪律锚"
 
 # C4 sessionstart 已清除“未经用户确认勿自动执行”旧句（反向断言：出现即 FAIL）
 assert_file_not_contains "$SCRIPT_DIR/zcode-sessionstart.sh" '未经用户确认勿自动执行' "C4 sessionstart 无旧劝阻句"
