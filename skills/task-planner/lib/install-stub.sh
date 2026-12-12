@@ -118,7 +118,6 @@ hooks:
   command: "SD=\\"\${TASK_PLANNER_ROOT:-${FALLBACK}}/scripts\\"; powershell.exe -NoProfile -ExecutionPolicy Bypass -File \\"\$SD\\"/check-complete.ps1 2>/dev/null || sh \\"\$SD\\"/check-complete.sh"
 model: opus
 ---
-
 STUB_FM_EOF
         canonical_skill_body
       } > "$out_path"
