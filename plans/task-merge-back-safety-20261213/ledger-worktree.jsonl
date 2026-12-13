@@ -1,0 +1,2 @@
+{"ts":"2026-12-13T00:29:10Z","event":"blocked","tool":"Bash","class":"unclassified (fail-closed) /dev/null","path":"/dev/stderr","detail":"tool=Bash","sid":"sess499193ab8c324972826af8618444589a"}
+{"ts":"2026-12-13T00:29:10Z","event":"provision_failed","tool":"Bash","class":"unclassified (fail-closed) /dev/null","path":"/dev/stderr","detail":"reason=非 git 目标（无 worktree 可建） tool=Bash","sid":"sess499193ab8c324972826af8618444589a"}

@@ -1,0 +1,229 @@
+{
+  "at": "2026-12-13T00:25:26Z",
+  "project_root": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213",
+  "must": 2,
+  "ref": 26,
+  "candidates": [
+    {
+      "id": "SRC-1",
+      "path": "AGENTS.md",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "a0678f3a59c7"
+    },
+    {
+      "id": "SRC-2",
+      "path": "CLAUDE.md",
+      "cls": "must",
+      "origin": "agents",
+      "sha": "97c282c9cf4b"
+    },
+    {
+      "id": "SRC-3",
+      "path": ".zcode/plan-templates/README.md",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "7d10939ce8a3"
+    },
+    {
+      "id": "SRC-4",
+      "path": ".zcode/plan-templates/knowledge-brief.md",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "86cb6ef74206",
+      "suggest_dims": [
+        "logic"
+      ]
+    },
+    {
+      "id": "SRC-5",
+      "path": ".zcode/plan-templates/rule-clause-cascade-type.md",
+      "cls": "ref",
+      "origin": "template",
+      "sha": "c62c3a3b140c"
+    },
+    {
+      "id": "SRC-6",
+      "path": "CHANGELOG.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "f8058650689c",
+      "suggest_dims": [
+        "logic",
+        "safety"
+      ]
+    },
+    {
+      "id": "SRC-7",
+      "path": "CONTRIBUTING_zh.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6d2686cbc0e9",
+      "suggest_dims": [
+        "logic"
+      ]
+    },
+    {
+      "id": "SRC-8",
+      "path": "INSTALL_zh.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ea44710eaf95"
+    },
+    {
+      "id": "SRC-9",
+      "path": "README_zh.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "b3aea93ca01b"
+    },
+    {
+      "id": "SRC-10",
+      "path": "RETRIEVAL_EXCLUDE.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "e9692de60e9f"
+    },
+    {
+      "id": "SRC-11",
+      "path": "examples/json-template-upgrade/review.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "c14e27132eec"
+    },
+    {
+      "id": "SRC-12",
+      "path": "plans/INDEX.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "425547aaf1ab"
+    },
+    {
+      "id": "SRC-13",
+      "path": "plans/task-merge-back-safety-20261213/findings.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "6212a0b68029",
+      "suggest_dims": [
+        "naming"
+      ]
+    },
+    {
+      "id": "SRC-14",
+      "path": "plans/task-merge-back-safety-20261213/knowledge-brief.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "7eb64e52fe68",
+      "suggest_dims": [
+        "logic"
+      ]
+    },
+    {
+      "id": "SRC-15",
+      "path": "plans/task-merge-back-safety-20261213/notepad-learnings.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "4f49d355aa34"
+    },
+    {
+      "id": "SRC-16",
+      "path": "plans/task-merge-back-safety-20261213/plan-state.json",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "2a92227d5708"
+    },
+    {
+      "id": "SRC-17",
+      "path": "plans/task-merge-back-safety-20261213/task_plan.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "936c540d4ba3",
+      "suggest_dims": [
+        "continuity"
+      ]
+    },
+    {
+      "id": "SRC-18",
+      "path": "plans/task-merge-back-safety-20261213/verification.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "0e7b20a14de0"
+    },
+    {
+      "id": "SRC-19",
+      "path": "progress.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "71eed07d13de"
+    },
+    {
+      "id": "SRC-20",
+      "path": "skills/authority-ledger/scripts/authorityctl.py",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "77f19685e1b9"
+    },
+    {
+      "id": "SRC-21",
+      "path": "skills/plan-cost-guard/references/billing.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "59677c682062"
+    },
+    {
+      "id": "SRC-22",
+      "path": "skills/task-discipline/references/critical-rules-discipline-part10.md",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "ca1a0e3ef844"
+    },
+    {
+      "id": "SRC-23",
+      "path": "skills/task-planner/config.json",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "52c92eca738a"
+    },
+    {
+      "id": "SRC-24",
+      "path": "skills/task-planner/install.sh",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "47d417c72d79"
+    },
+    {
+      "id": "SRC-25",
+      "path": "skills/task-planner/lib/verify.sh",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "84ffa817856e"
+    },
+    {
+      "id": "SRC-26",
+      "path": "skills/task-planner/scripts/check-drift.sh",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "faf3fb18b947",
+      "suggest_dims": [
+        "logic"
+      ]
+    },
+    {
+      "id": "SRC-27",
+      "path": "skills/task-planner/scripts/run-selftests.sh",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "1d0fc2a167f5",
+      "suggest_dims": [
+        "naming"
+      ]
+    },
+    {
+      "id": "SRC-28",
+      "path": "skills/task-planner/scripts/session-catchup.ts",
+      "cls": "ref",
+      "origin": "agents-path",
+      "sha": "bd9473ac911a"
+    }
+  ]
+}
