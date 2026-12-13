@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-13T00:05:11Z",
-  "updated_at": "2026-12-13T02:12:12Z",
+  "updated_at": "2026-12-13T03:47:32Z",
   "requirements": [
     {
       "id": "R1",
@@ -50,25 +50,40 @@
       "id": "VC-1",
       "criterion": "新合并分析 selftest 覆盖 HR1-HR4、HR-harness、exit 9-14（含 12 外来报告路径冲突）、报告原子覆盖、过期分析、fail-closed、ALREADY_MERGED 不跑 M 且保留原 token，并全部通过 [SPEC-1][SPEC-2][SPEC-3][SPEC-4]",
       "command": "cd \"/mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213\" && bash skills/task-planner/scripts/selftest-smart-merge-analysis.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-13T03:46:19Z",
+        "sha256": "f13b4c3773b1b100a70ef7d1f0524efbe8bea243646844cbf765af414a6638a3",
+        "rc": 0
+      }
     },
     {
       "id": "VC-2",
       "criterion": "既有合并回归套件在文件级 ENFORCE=off 隔离下原断言不变且通过；新增与改动脚本语法检查通过 [SPEC-1][SPEC-2][SPEC-3][SPEC-4]",
       "command": "cd \"$(git rev-parse --show-toplevel)\" && bash skills/task-planner/scripts/selftest-smart-merge.sh && bash skills/task-planner/scripts/selftest-deploy-all-skills.sh && bash skills/task-planner/scripts/selftest-stage-advance.sh && bash -n skills/task-planner/scripts/smart-merge-back.sh && bash -n skills/task-planner/scripts/lib/cc-main-gates.sh && bash -n skills/task-planner/scripts/lib/protected-paths.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-13T03:46:53Z",
+        "sha256": "ef0c835740f2cb2868d03f7e955372998ebe6e9ee8862a30cda1e7c36f760248",
+        "rc": 0
+      }
     },
     {
       "id": "VC-3",
       "criterion": "selftest 注册表与受影响选集一致：新增 selftest 已登记，registry 自守护通过，smart-merge-back 选集包含 registry 五套件、卫星两套件与新增套件 [SPEC-1][SPEC-2][SPEC-3][SPEC-4]",
       "command": "cd \"$(git rev-parse --show-toplevel)\" && bash skills/task-planner/scripts/selftest-registry.sh && grep -q selftest-smart-merge-analysis skills/task-planner/scripts/selftest-registry.tsv && grep -qE \"^smart-merge-back.(.* )?selftest-smart-merge([^a-z-].*)?$\" skills/task-planner/scripts/run-selftests.sh && grep -qE \"^smart-merge-back.(.* )?selftest-smart-merge-analysis([^a-z-].*)?$\" skills/task-planner/scripts/run-selftests.sh && grep -qE \"^smart-merge-back.(.* )?selftest-review-library([^a-z-].*)?$\" skills/task-planner/scripts/run-selftests.sh && grep -qE \"^smart-merge-back.(.* )?selftest-pointer-lifecycle([^a-z-].*)?$\" skills/task-planner/scripts/run-selftests.sh && grep -qE \"^smart-merge-back.(.* )?selftest-deploy-all-skills([^a-z-].*)?$\" skills/task-planner/scripts/run-selftests.sh && grep -qE \"^smart-merge-back.(.* )?selftest-stage-advance([^a-z-].*)?$\" skills/task-planner/scripts/run-selftests.sh && grep -qE \"^smart-merge-back.(.* )?selftest-worktree-required([^a-z-].*)?$\" skills/task-planner/scripts/run-selftests.sh && grep -qE \"^smart-merge-back.(.* )?selftest-worktree-gate([^a-z-].*)?$\" skills/task-planner/scripts/run-selftests.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-13T03:46:55Z",
+        "sha256": "e1572f456d61d1739f7206737d4614dbc351375e1c9416c556338c954c1f9e84",
+        "rc": 0
+      }
     },
     {
       "id": "VC-4",
@@ -82,9 +97,14 @@
       "id": "VC-5",
       "criterion": "PROTECTED 专属用例：protected-paths.sh 导出值与 SHA-256 与 cc-main-gates 消费值一致；损坏 plan-state 与哈希不一致均硬失败并输出固定 token；须在 S6 合并前（worktree 仍在）置 pass [SPEC-1][SPEC-2][SPEC-3][SPEC-4]",
       "command": "cd \"/mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213\" && bash skills/task-planner/scripts/selftest-smart-merge-analysis.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-13T03:47:32Z",
+        "sha256": "f13b4c3773b1b100a70ef7d1f0524efbe8bea243646844cbf765af414a6638a3",
+        "rc": 0
+      }
     },
     {
       "id": "VC-6",
@@ -145,7 +165,7 @@
     {
       "id": "P2",
       "name": "smart-merge-back M 分析门与顺序修正",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [
         "VC-7",
@@ -157,7 +177,7 @@
     {
       "id": "P3",
       "name": "selftest 覆盖与回归",
-      "status": "pending",
+      "status": "in_progress",
       "s_units": [],
       "v_checks": [
         "VC-1",
@@ -165,7 +185,7 @@
         "VC-3"
       ],
       "tags": [],
-      "started": ""
+      "started": "2026-12-13T02:12:37Z"
     },
     {
       "id": "P4",
@@ -227,6 +247,12 @@
       "id": "FND-7",
       "text": "[audit-converge] 2026-12-13 AUDIT_CAP_2 触发后 decision-arbiter 终裁（R3 位）=REJECT-REWORK：锁前修订 P1/P2 阶段门（新增 VC-8/VC-9）、全部 VC 命令加仓库根前缀、VC-1 补 exit 12 与 ALREADY_MERGED、VC-4 拆时序、补 R2 逐字锚与真实证据锚；修后携新证据重派 decision-arbiter 增量确认，通过后登记 R3 APPROVED 再 attest。",
       "source": "plans/task-merge-back-safety-20261213/plan-audit-r2.md:1",
+      "tags": []
+    },
+    {
+      "id": "FND-8",
+      "text": "S5 回归根因：protected-paths.sh 顶部 set -euo pipefail 被 cc-main-gates.sh source 后泄漏到 check-complete.sh 宿主（原无 set -e），使 TC-02 夹具在标题门提前退出、走不到 STAGE-ADVANCE 门。修法：cc 顶部 source 前后保存并恢复宿主 shell 选项。",
+      "source": "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:11",
       "tags": []
     }
   ],
@@ -1468,7 +1494,7 @@
     }
   ],
   "template_type": "bugfix",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/plans/task-merge-back-safety-20261213 --id P2",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P3；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/plans/task-merge-back-safety-20261213 --id P3",
   "resources": [
     {
       "id": "RES1",
@@ -1675,6 +1701,12 @@
       "phase": "P2",
       "text": "开工前回顾 [recheck]：P2 服务 R1——合并前缺陷点分析；S3 产出已 Read 复核关键段，VC-7 顺序实测 deploy=1316 cleanup=2065，VC-9 off 回归 25/25 全绿；off 档清理统一后移为已接受取舍（可观察断言不变）",
       "at": "2026-12-13T02:13:00Z"
+    },
+    {
+      "id": "A6",
+      "phase": "P3",
+      "text": "开工前回顾 [recheck]：P3 服务 R1——合并分析门可证伪覆盖；S4 新套件 24/24、S5 三夹具 off 后原断言不变，set -e 泄漏已隔离修复并复跑三套件全绿",
+      "at": "2026-12-13T02:20:00Z"
     }
   ],
   "isolation": {
@@ -2157,6 +2189,17 @@
       "confirmed": "true",
       "consumed": "true",
       "landing": "S3"
+    }
+  ],
+  "test_results": [
+    {
+      "id": "TR-S4",
+      "phase": "P3",
+      "test": "bash skills/task-planner/scripts/selftest-smart-merge-analysis.sh",
+      "input": "隔离 worktree HEAD 含 S3 M 门",
+      "expected": "Total: 24 PASS=24 FAIL=0 且 registry T01-T05 全过",
+      "actual": "Total: 24 PASS=24 FAIL=0；registry Total: 5 PASS=5 FAIL=0；AFFECTED_MAP 八件对齐",
+      "status": "pass"
     }
   ]
 }

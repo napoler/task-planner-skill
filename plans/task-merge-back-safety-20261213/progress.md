@@ -2,14 +2,14 @@
 # Progress: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T02:12:12Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T03:47:32Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
-| P2 | in_progress |  |
-| P3 | pending |  |
+| P2 | complete |  |
+| P3 | in_progress |  |
 | P4 | pending |  |
 
 ## Goals（证据锚）
@@ -45,7 +45,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 2: smart-merge-back M 分析门与顺序修正
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-13T01:57:34Z
 - Actions taken:
   - 开工前回顾 [recheck]：P2 服务 R1——合并前缺陷点分析；S3 产出已 Read 复核关键段，VC-7 顺序实测 deploy=1316 cleanup=2065，VC-9 off 回归 25/25 全绿；off 档清理统一后移为已接受取舍（可观察断言不变）
@@ -57,16 +57,16 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: selftest 覆盖与回归
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-13T02:12:37Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾 [recheck]：P3 服务 R1——合并分析门可证伪覆盖；S4 新套件 24/24、S5 三夹具 off 后原断言不变，set -e 泄漏已隔离修复并复跑三套件全绿
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
-| （本任务暂无测试结果） |  |  |  |  |
+| bash skills/task-planner/scripts/selftest-smart-merge-analysis.sh | 隔离 worktree HEAD 含 S3 M 门 | Total: 24 PASS=24 FAIL=0 且 registry T01-T05 全过 | Total: 24 PASS=24 FAIL=0；registry Total: 5 PASS=5 FAIL=0；AFFECTED_MAP 八件对齐 | pass |
 
 ### Phase 4: 终验、合并回 master 与部署对账
 - **Status:** pending

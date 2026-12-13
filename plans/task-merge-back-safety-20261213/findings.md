@@ -2,7 +2,7 @@
 # Findings: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T02:12:12Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T03:47:32Z
 
 ## Requirements
 - 我发现当前项目 的工作树产出合并时候不是很谨慎  没有做好有缺陷点分析 也就是没有做是否合并给出合理分析 这是严重的风险 会导致合并会倒退 所以必须进行纠正skill中关于合并工作树的操作
@@ -19,6 +19,7 @@
 | FND-6 | [rootcause-followup:PASS] 根因=合并被当作 git 操作而非交付决策；B16 与 WORKTREE-CLOSE 只验结果字符串与清理，不验预演树、回归差集或 go/no-go 理由。 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:2526 |  |
 | F-SPEC-SCAN | [spec-scan] n=28 must=2 ref=26 at=2026-12-13T00:25:26Z | spec-scan |  |
 | FND-7 | [audit-converge] 2026-12-13 AUDIT_CAP_2 触发后 decision-arbiter 终裁（R3 位）=REJECT-REWORK：锁前修订 P1/P2 阶段门（新增 VC-8/VC-9）、全部 VC 命令加仓库根前缀、VC-1 补 exit 12 与 ALREADY_MERGED、VC-4 拆时序、补 R2 逐字锚与真实证据锚；修后携新证据重派 decision-arbiter 增量确认，通过后登记 R3 APPROVED 再 attest。 | plans/task-merge-back-safety-20261213/plan-audit-r2.md:1 |  |
+| FND-8 | S5 回归根因：protected-paths.sh 顶部 set -euo pipefail 被 cc-main-gates.sh source 后泄漏到 check-complete.sh 宿主（原无 set -e），使 TC-02 夹具在标题门提前退出、走不到 STAGE-ADVANCE 门。修法：cc 顶部 source 前后保存并恢复宿主 shell 选项。 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:11 |  |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -36,6 +37,7 @@
 - [rootcause-followup:PASS] 根因=合并被当作 git 操作而非交付决策；B16 与 WORKTREE-CLOSE 只验结果字符串与清理，不验预演树、回归差集或 go/no-go 理由。 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:2526
 - [spec-scan] n=28 must=2 ref=26 at=2026-12-13T00:25:26Z — spec-scan
 - [audit-converge] 2026-12-13 AUDIT_CAP_2 触发后 decision-arbiter 终裁（R3 位）=REJECT-REWORK：锁前修订 P1/P2 阶段门（新增 VC-8/VC-9）、全部 VC 命令加仓库根前缀、VC-1 补 exit 12 与 ALREADY_MERGED、VC-4 拆时序、补 R2 逐字锚与真实证据锚；修后携新证据重派 decision-arbiter 增量确认，通过后登记 R3 APPROVED 再 attest。 — plans/task-merge-back-safety-20261213/plan-audit-r2.md:1
+- S5 回归根因：protected-paths.sh 顶部 set -euo pipefail 被 cc-main-gates.sh source 后泄漏到 check-complete.sh 宿主（原无 set -e），使 TC-02 夹具在标题门提前退出、走不到 STAGE-ADVANCE 门。修法：cc 顶部 source 前后保存并恢复宿主 shell 选项。 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:11
 
 ## Technical Decisions
 | Decision | Rationale |
