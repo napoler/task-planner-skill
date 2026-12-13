@@ -2,7 +2,7 @@
 # Progress: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T06:20:53Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T06:22:05Z
 
 ## Phase 状态
 | id | status | tags |
@@ -81,6 +81,7 @@
 |---|---|---|---|---|
 | warn 合并 + 受影响集主仓复跑 + 六位 cmp + verify | 分支 tip 815ddfcf tree 4abcba96 | 合并树 == 受审树；受影响集零新增失败；cmp SAME；verify 47/0 | [V6] MERGE_TREE_VERIFIED tree=4abcba96；affected Total: 7 PASS=7 FAIL=0；cmp 六位 ALL3_SAME；verify summary: 47 pass / 0 fail | pass |
 | VC-4 post-merge 命令校正与 vc-gate 基线红对照 | 原命令 run-selftests.sh --fresh --affected --base master；合并后 master=HEAD，affected 回退选中 selftest-vc-gate，实跑 FAIL=6 | 零新增失败；post-merge 证据命令 rc=0；基线 ff089a65 同红不属本合并引入 | 完整基线归档 ff089a65 实跑 selftest-vc-gate 同样 Total: 11 PASS=5 FAIL=6，effectiveness-gate 均因夹具缺 plan-state.json rc=2 阻断；当前 master 同 6 失败；M 报告 tests.new_fails=[] increased_fails=[]，显式受影响集 7/7 见 TR-P4；新 VC-4 命令校验报告三锚/合并树/六位 cmp/verify，手动 rc=0 且 verify 47/0 | pass |
+| alignment-review P1 follow-up 隔离 worktree 回归（commit 7e9beefa） | wt/task-merge-back-safety-align @ 7e9beefac0e19cd385ce05b2446ef6f340dfdad0；TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off 仅用于旧 smart-merge 夹具 | analysis/smart-merge/stage-advance/registry/protected 全绿；提交不越界 plans/部署位/alignment-task.py | 主进程独立复跑：selftest-smart-merge-analysis 26/26（含 MUT-PLAN-STATE-UNPARSEABLE、MUT-HASH-MISMATCH）；selftest-smart-merge 26/26（含 SM-18 端到端 revert/保留锚、SM-23 函数级）；stage-advance 8/8；registry 5/5 rows=122 actual=122 T03 无孤儿；protected-paths --selfcheck OK；git show --check 无空白错误；10 文件均在 skills/ 与 CHANGELOG，无 plans/部署位/alignment-task.py。日志见 evidence/7e9beefa-align/。P1-1 卫星 registry 归属因 workflow-model-tiers 无 registry 机制转独立 follow-up，未恢复会破坏 T03 的孤儿行；P1-6 范围外 waiv；未合并/未部署。 | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |

@@ -1,0 +1,9 @@
+TC-01 PASS 真merge: merge_back=merged(0bb12a2) 且 stdout 含 [merge-back]
+TC-02 PASS GATE阻断: exit=1 含 [stage-advance] FAIL 与 task-x
+TC-03 PASS 有-rc计划时GATE放行 rc=1
+TC-04 PASS N/A豁免放行 rc=1
+TC-05 PASS mutation后门失效(TC-02夹具不再FAIL,门可证伪) rc=1
+TC-06 PASS SessionStart探针注入[stage2-pending]含task-x
+TC-07 PASS 无pending时完全静默
+TC-08 PASS 自测脚本无硬编码宿主绝对路径
+=== TOTAL: PASS=8 FAIL=0 ===
