@@ -104,7 +104,7 @@ git worktree remove ${PROJECT_ROOT}/tmp/worktrees/<task-id> && git branch -d wt/
 
 ## 4. 合并回合约（全部满足才可合并）
 
-> **机制化入口（task-v064）**：`bash <skill>/scripts/smart-merge-back.sh <worktree-path> [--deploy]` 自动执行本合约第 2/3 条预检 + 已合并检测（ALREADY_MERGED——另一会话已合并时跳过转簿记补全）+ --no-ff 合并；V1-V6 判定与退出码 2-8 见脚本头注释（6 = DEPLOY_DRIFT，部署位不齐时可能在合并已成功后出现）。下方人工流程保留为逃生路径（脚本退出码非 0 时按失败处理人工介入）。
+> **机制化入口（task-v064）**：`bash <skill>/scripts/smart-merge-back.sh <worktree-path> [--deploy]` 自动执行本合约第 2/3 条预检 + 已合并检测（ALREADY_MERGED——另一会话已合并时跳过转簿记补全）+ 合并前预演分析门（M 门）+ --no-ff 合并；V1-V6 判定与退出码 2-14 见脚本头注释（6 = DEPLOY_DRIFT，部署位不齐时可能在合并已成功后出现；9-14 = M 门：9 硬风险 / 10 软风险未接受 / 11 预演冲突 / 12 报告冲突 / 13 分析过期 / 14 合并树不符）。M 门新增参数 `--analyze-only`（只出 merge-analysis.json 骨架）/`--rationale-file <path>`（语义段三锚）/`--accept-risk=<file>`（软风险接受）/`--test-cmd <cmd>`，env `TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off|warn|enforce`（默认 enforce；warn 仅一次性人工授权放行，非默认静默关闭）；机制细节以脚本头注释与 `merge-analysis.json` 报告为准。下方人工流程保留为逃生路径（脚本退出码非 0 时按失败处理人工介入）。
 
 ```
 1. worktree 内全部 Phase = complete,VC 逐条复验通过

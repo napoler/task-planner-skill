@@ -13,7 +13,7 @@
 
 - [ ] [M] **终验交付 — 机械子动作**：跑终验门脚本/合并回/提交核验/Read 产出/归档
   - **3-File Gate（19.5）/GIT-BASELINE GATE（2026-11-24 task-session-regression-20261124）**：check-complete.sh 内置校验 findings/progress 非 stub（缺失/stub→exit 1→STOP 回填禁交付），终验自动跑全量 Git 差异分析并核 sidecar（B9/B10 缺证或 B11 unresolved>0→exit 1→STOP 禁出 outcome）
-  - **隔离任务合并回**：worktree 内全 VC 复验且无未提交变更→`bash <skill>/scripts/smart-merge-back.sh <worktree-path> [--deploy]`→清理 worktree/分支→主仓 Read 复验（合约见 `references/worktree-isolation.md`）；触发：worktree 任务终验合并回主仓、清理分支或复验合并结果时；关键词：合并回 worktree merge 清理 复验
+  - **隔离任务合并回**：worktree 内全 VC 复验且无未提交变更→`bash <skill>/scripts/smart-merge-back.sh <worktree-path> [--deploy]`（M 合并前预演分析门默认 enforce：退出码 9-14 与 `--analyze-only`/`--rationale-file`/`--accept-risk`/`--test-cmd`、env `TASK_PLANNER_MERGE_ANALYSIS_ENFORCE` 见脚本头注释）→清理 worktree/分支→主仓 Read 复验（合约见 `references/worktree-isolation.md`）；触发：worktree 任务终验合并回主仓、清理分支或复验合并结果时；关键词：合并回 worktree merge 清理 复验
   → 终验机械子动作细则（按需加载）→ 详见 references/plan-workflow-details.md §final-verification-mechanical；触发：终验交付跑门脚本、合并回、归档或防倒退终检时；关键词：终验 机械门 合并 归档 防倒退
   - **防倒退终检（Rule 111/106.8）**：交付/合并前执行 `🛡 防倒退终检`，对照 `📦 进度产出基线` 逐项判定净效果≥0，禁拆东墙补西墙
   - **检索排除清单（Rule 112）**：检索前先读 `RETRIEVAL_EXCLUDE.md` 按条件排除，避免临时/资料文件淹没会话
