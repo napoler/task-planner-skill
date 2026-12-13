@@ -115,7 +115,7 @@ format[-_]contract|selftest-format-contract
 selftest-format-contract|selftest-format-contract
 check-worktree|selftest-worktree-required selftest-worktree-gate
 worktree-gate|selftest-worktree-required selftest-worktree-gate
-smart-merge-back|selftest-worktree-required selftest-worktree-gate
+smart-merge-back|selftest-smart-merge selftest-smart-merge-analysis selftest-review-library selftest-pointer-lifecycle selftest-deploy-all-skills selftest-stage-advance selftest-worktree-required selftest-worktree-gate
 waiver-log|selftest-waiver-log
 run-selftests|selftest-registry selftest-assertion-guard selftest-todo-plan-integration
 selftest-registry|selftest-registry selftest-assertion-guard selftest-todo-plan-integration

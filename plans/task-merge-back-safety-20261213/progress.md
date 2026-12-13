@@ -2,15 +2,15 @@
 # Progress: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T03:47:32Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T03:47:36Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
 | P1 | complete |  |
 | P2 | complete |  |
-| P3 | in_progress |  |
-| P4 | pending |  |
+| P3 | complete |  |
+| P4 | in_progress |  |
 
 ## Goals（证据锚）
 - [goal:G1] selftest-smart-merge-analysis.sh 全绿
@@ -57,7 +57,7 @@
 | （本任务暂无测试结果） |  |  |  |  |
 
 ### Phase 3: selftest 覆盖与回归
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-13T02:12:37Z
 - Actions taken:
   - 开工前回顾 [recheck]：P3 服务 R1——合并分析门可证伪覆盖；S4 新套件 24/24、S5 三夹具 off 后原断言不变，set -e 泄漏已隔离修复并复跑三套件全绿
@@ -69,8 +69,8 @@
 | bash skills/task-planner/scripts/selftest-smart-merge-analysis.sh | 隔离 worktree HEAD 含 S3 M 门 | Total: 24 PASS=24 FAIL=0 且 registry T01-T05 全过 | Total: 24 PASS=24 FAIL=0；registry Total: 5 PASS=5 FAIL=0；AFFECTED_MAP 八件对齐 | pass |
 
 ### Phase 4: 终验、合并回 master 与部署对账
-- **Status:** pending
-- **Started:** 
+- **Status:** in_progress
+- **Started:** 2026-12-13T03:47:36Z
 - Actions taken:
   - 同步清理：变更集无残留旧引用扫描；登记 [sync-cleanup] 与 [sweep] 证据行
 - Files created/modified:

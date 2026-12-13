@@ -22,3 +22,11 @@
 - 来源: plans/task-sp-core-step-20261208/user-session-log.md:7
 - 会话: sess_857d9dde · 2026-12-08T02:33:20+08:00
 
+## AUTH-20261213-001 · explicit · active
+> 批准实施（Recommended）
+
+- 范围: global
+- 来源: plans/task-merge-back-safety-20261213/user-session-log.md:50
+- 会话: 2026-12-13T08:12:20+08:00
+- 标签: merge-back-safety, worktree-merge
+

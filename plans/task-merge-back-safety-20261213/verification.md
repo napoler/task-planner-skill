@@ -2,7 +2,7 @@
 # Verification: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T03:47:32Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T03:47:36Z
 
 ## Goal (1 sentence)
 - smart-merge-back.sh 在实际合并前审查预演合并树，产生结构化缺陷分析与 go/no-go 依据，硬风险默认拒绝且不得由报告自填结论绕过

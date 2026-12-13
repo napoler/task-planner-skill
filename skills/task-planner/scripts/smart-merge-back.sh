@@ -46,6 +46,17 @@
 #   --legacy         仅 --deploy 相关: 走 F5 之前旧直写路径(cp→rm→mv 改名换位 + 两级对账 L1/L2);
 #                    2026-10-10 task-v159 保留为 fallback(新路径默认启用; 旧路径失败语义 exit 6 不变)
 #   --force          V5 MASTER_AHEAD 时强制继续(默认中止;  merge 冲突仍 exit 7 STOP)
+#   —— 合并前预演分析门 (2026-12-13 task-merge-back-safety; 顺序: M分析 → merge → stage-advance → deploy → cleanup) ——
+#   M 阶段在 V6 实际合并前用 git merge-tree --write-tree 预演合并树并做缺陷分析(HR1-4/HR-harness/SR-*),
+#   产出 merge-analysis.json; 默认 enforce: 硬风险 exit 9、软风险缺理由 exit 10。env 开关:
+#   TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off|warn|enforce (默认 enforce; off 跳过 M 且行为与改造前一致)
+#   --analyze-only        只产出 merge-analysis.json 骨架并 exit 0, 不合并; 注意: 退出码 rc 不代表 verdict,
+#                         硬/软风险须读报告 hard_risks[]/soft_risks[]/semantic
+#   --rationale-file <p>  语义段入参(JSON: base_head/branch_tip/tree_oid 三锚 + semantic{defects,verdict});
+#                         三锚与重算不一致 = 分析过期 → exit 13 要求重跑 --analyze-only
+#   --accept-risk=<file>  软风险接受文件(JSON: {"soft_risks":[{"id","failure_mode","verify_cmd","out_summary"}]}),
+#                         与 --force 的 V5 语义分离; 每条软风险须提供具体失败模式+验证命令+输出摘要
+#   --test-cmd <cmd>      显式测试命令通道(替代 run-selftests 受影响选集; 两侧同一命令对比 rc)
 #   --no-cleanup     merge 成功后保留 worktree+分支现场(默认主动清理); 仅显式传入才生效
 #   --allow-home-slot  仅 --deploy 相关: $HOME 内部任意子路径放行(默认关; 生产三默认位均在白名单内, 无需要)
 #   TASK_PLANNER_DEPLOY_CACHE_ROOT  仅 --deploy 相关: stage/backup 落盘根目录(默认 ${HOME}/.cache/task-planner-deploy);
@@ -124,7 +135,14 @@
 #   7 = MERGE_CONFLICT        (merge 冲突状态报告 — 冲突=调用方收口义务(2026-11-04 Rule 101.2: LLM 侧走 41.1 消解链解决所有冲突+复验后重跑本脚本; 仅消解配额耗尽才真门 STOP 报告用户); 主仓残留 mid-merge, 恢复: git -C <主仓> merge --abort)
 #   8 = MERGE_IN_PROGRESS     (V1 检测主仓存在未完成合并 MERGE_HEAD — 恢复: git -C <主仓> merge --abort 后重跑)
 #   2 = ARG_INVALID           (参数错误: 未知选项/缺参/多余位置参数 — 与文档对齐, 原 exit 1 矛盾已修)
-#   1 = 环境错误(缺参数已归 2; git 命令失败等未归类项)
+#   —— M 合并前预演分析门 (merge-analysis; TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off|warn|enforce, 默认 enforce) ——
+#   9  = MERGE_ANALYSIS_HARD_RISK  (预演分析命中硬风险 HR1-HR4/HR-harness 且未命中 authority 豁免 — enforce 拒绝合并)
+#   10 = MERGE_ANALYSIS_SOFT_RISK  (软风险 SR-* 未经 --accept-risk/rationale 提供失败模式+验证命令+输出摘要; 或 FAST_FALLBACK 未接受)
+#   11 = MERGE_CONFLICT_PREVIEW    (git merge-tree --write-tree 预演冲突 — 不写报告、不产生 mid-merge 态; 先在 worktree 消解)
+#   12 = MERGE_ANALYSIS_REPORT_CONFLICT (目标 merge-analysis.json 为外来 task_id 或损坏 JSON — 拒绝覆盖)
+#   13 = MERGE_ANALYSIS_STALE      (rationale/accept-risk 三锚与重算不一致, 或分析窗口内 refs 前进 — 要求重跑 --analyze-only)
+#   14 = MERGE_TREE_MISMATCH       (实际合入 HEAD^{tree} ≠ 受审 tree_oid — 打印 git revert -m 1 <merge-sha> 回滚锚, 不自动 reset)
+#   1 = 环境错误(缺参数已归 2; git 命令失败/合并分析物化失败等未归类项)
 #
 # 已知偏差(记录在案): 目录名双校验为 "basename = task-id 或 *-$TASK_ID 后缀匹配" —
 #   兼容 task-id 尾缀变体命名(2026-11-04 Rule 100 = <project-root>/tmp/worktrees/<task-id>; 旧集中目录 <repo>-worktrees/<task-id> / 旧式 <repo>-wt-<task-id>);
@@ -137,12 +155,20 @@ set -u
 usage() {
     cat <<'EOF'
 Usage: smart-merge-back.sh <worktree-path> [--base master] [--deploy] [--force] [--no-cleanup] [--allow-home-slot] [--legacy]
+                           [--analyze-only] [--rationale-file <path>] [--accept-risk=<file>] [--test-cmd <cmd>]
 退出码: 0 成功(含 merge 后主动清理) | 1 环境错误/清理失败(CLEANUP-FAIL)/未归类项
         2 PRECHECK_INVALID/ARG_INVALID | 3 PRECHECK_DIRTY | 4 SCOPE_OVERLAP
         5 MASTER_AHEAD | 6 DEPLOY_DRIFT | 7 MERGE_CONFLICT | 8 MERGE_IN_PROGRESS
+        9 MERGE_ANALYSIS_HARD_RISK | 10 MERGE_ANALYSIS_SOFT_RISK | 11 MERGE_CONFLICT_PREVIEW
+        12 MERGE_ANALYSIS_REPORT_CONFLICT | 13 MERGE_ANALYSIS_STALE | 14 MERGE_TREE_MISMATCH
 --no-cleanup       merge 成功后保留 worktree+分支现场(显式 flag 才生效, 默认主动清理)
 --allow-home-slot  $HOME 内部任意 slot 放行(默认关, 风险自担)
 --legacy          --deploy 走 F5 前旧直写路径(fallback; 新路径默认)
+--analyze-only    只产出 merge-analysis.json 骨架并 exit 0(不合并; rc 不代表 verdict, 须读报告)
+--rationale-file <path>  语义段入参(JSON: base_head/branch_tip/tree_oid + semantic{defects,verdict})
+--accept-risk=<file>     软风险接受文件(JSON: {"soft_risks":[{"id","failure_mode","verify_cmd","out_summary"}]})
+--test-cmd <cmd>  显式测试命令通道(替代 run-selftests 受影响选集)
+env TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off|warn|enforce (默认 enforce; off 跳过 M 且行为与改造前一致)
 EOF
 }
 
@@ -153,6 +179,10 @@ DO_FORCE=0
 ALLOW_HOME_SLOT=0
 DO_LEGACY=0
 DO_CLEANUP=1
+ANALYZE_ONLY=0
+RATIONALE_FILE=""
+ACCEPT_RISK=""
+TEST_CMD=""
 
 while [ $# -gt 0 ]; do
     case "$1" in
@@ -167,6 +197,28 @@ while [ $# -gt 0 ]; do
     --allow-home-slot) ALLOW_HOME_SLOT=1; shift ;;
     --legacy) DO_LEGACY=1; shift ;;
     --no-cleanup) DO_CLEANUP=0; shift ;;
+    --analyze-only) ANALYZE_ONLY=1; shift ;;
+    --rationale-file)
+        shift
+        if [ $# -lt 1 ]; then
+            echo "[V1] ARG_INVALID: --rationale-file 缺参数" >&2; usage; exit 2
+        fi
+        RATIONALE_FILE="$1"; shift ;;
+    --rationale-file=*) RATIONALE_FILE="${1#--rationale-file=}"; shift ;;
+    --accept-risk)
+        shift
+        if [ $# -lt 1 ]; then
+            echo "[V1] ARG_INVALID: --accept-risk 缺参数" >&2; usage; exit 2
+        fi
+        ACCEPT_RISK="$1"; shift ;;
+    --accept-risk=*) ACCEPT_RISK="${1#--accept-risk=}"; shift ;;
+    --test-cmd)
+        shift
+        if [ $# -lt 1 ]; then
+            echo "[V1] ARG_INVALID: --test-cmd 缺参数" >&2; usage; exit 2
+        fi
+        TEST_CMD="$1"; shift ;;
+    --test-cmd=*) TEST_CMD="${1#--test-cmd=}"; shift ;;
     -h|--help) usage; exit 0 ;;
     -*)
         echo "[V1] ARG_INVALID: 未知选项 $1" >&2; usage; exit 2 ;;
@@ -181,6 +233,16 @@ done
 if [ -z "$WT_PATH" ]; then
     echo "[V1] ARG_INVALID: 缺 <worktree-path>" >&2; usage; exit 2
 fi
+
+# 合并分析门开关 (2026-12-13 task-merge-back-safety): 默认 enforce; 未知值按 enforce 处理并 WARN。
+# Why: off 用于既有夹具隔离(VC-9)与回退; warn 用于观察期(跑 M 写报告但不拦截)。
+MERGE_ANALYSIS_ENFORCE="${TASK_PLANNER_MERGE_ANALYSIS_ENFORCE:-enforce}"
+case "$MERGE_ANALYSIS_ENFORCE" in
+    off|warn|enforce) ;;
+    *)
+        echo "[merge-analysis] WARN: 未知 TASK_PLANNER_MERGE_ANALYSIS_ENFORCE='$MERGE_ANALYSIS_ENFORCE', 按 enforce 处理" >&2
+        MERGE_ANALYSIS_ENFORCE=enforce ;;
+esac
 
 # ---------- V1 前提检查 ----------
 # worktree 目录存在
@@ -348,7 +410,12 @@ CLEANUP_LINE=""
 ALREADY=0
 MERGE_COMMIT=""
 if git -C "$MAIN_REPO" merge-base --is-ancestor "$BRANCH" "$BASE" 2>/dev/null; then
-    echo "[V4] ALREADY_MERGED: $BRANCH 已在 $BASE(merge-base $MB) — 跳过合并(另一窗口可能已合并)"
+    echo "[V4] ALREADY_MERGED: $BRANCH 已在 $BASE(merge-base $MB) — 跳过合并(另一窗口可能已合并) (nothing enters base)"
+    # [2026-12-13 task-merge-back-safety] ALREADY_MERGED 不跑 M 分析(无增量进入 base); --analyze-only 亦无内容可分析。
+    if [ "$ANALYZE_ONLY" -eq 1 ]; then
+        echo "[merge-analysis] ALREADY_MERGED: --analyze-only 但分支已合入, 无增量可分析, exit 0"
+        exit 0
+    fi
     ALREADY=1
     # ALREADY_MERGED: merge commit = branch tip 已在 base 祖先链上; 取 branch tip 作为可追溯 SHA
     MERGE_COMMIT="$(git -C "$MAIN_REPO" rev-parse --verify "$BRANCH" 2>/dev/null || echo unknown)"
@@ -367,6 +434,686 @@ else
         echo "[V5] OK: $BASE 未前进(HEAD == merge-base)"
     fi
 
+    # ---------- M: 预演合并分析门 (merge-analysis, TASK_PLANNER_MERGE_ANALYSIS_ENFORCE) ----------
+    # What: 在 --no-ff 实际合并之前，用预演合并树(merge-tree --write-tree)做缺陷分析：
+    #   HR1=合并树相对 base_head 新增测试失败；HR2=保护区删除/重命名/移出或机械截断；
+    #   HR3=结构 selftest 在物化树失败；HR4=git-baseline mustkeep LOST；HR-harness=runner/guard 与
+    #   merge-base 版本不一致；SR-*=软风险。产出 merge-analysis.json 并据此给出 go/no-go。
+    # Why: 原实现把合并当纯 git 操作，V6 前无预演树、无回归对比、无决策记录与回滚锚，合并可能倒退
+    #   (FND-1/FND-6)。本阶段把"是否合并"变成有证据的交付决策；硬风险默认拒绝(exit 9)，软风险须
+    #   具体理由(exit 10)。off 档整体跳过(行为与改造前一致)。
+    # 报告放行语义: 脚本每次重算全部硬风险，绝不采信报告内 verdict/HR 结论作为放行依据。
+    if [ "$MERGE_ANALYSIS_ENFORCE" != "off" ]; then
+        MA_SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
+        MA_LIB="$MA_SCRIPT_DIR/lib/protected-paths.sh"
+        if [ ! -f "$MA_LIB" ]; then
+            echo "[merge-analysis] MISSING_LIB $MA_LIB" >&2
+            echo "[merge-analysis] 受管路径单源缺失; enforce/warn 档 fail-closed exit 2 (off 档不检查)" >&2
+            exit 2
+        fi
+        # 惰性 source 单源正则; 读完立即恢复选项: 主脚本只 set -u，而 lib 顶部 set -euo pipefail，
+        # 若不恢复会让后续整脚本继承 -e/pipefail → 既有失败容忍逻辑(|| true 等)语义漂移。
+        # shellcheck disable=SC1090
+        . "$MA_LIB"
+        set +e
+        set +o pipefail
+        if [ -z "${TASK_PLANNER_PROTECTED_REGEX:-}" ]; then
+            echo "[merge-analysis] MISSING_LIB $MA_LIB (未导出 TASK_PLANNER_PROTECTED_REGEX)" >&2
+            exit 2
+        fi
+
+        MA_BASE_HEAD="$BASE_HEAD"
+        MA_BRANCH_TIP="$(git -C "$MAIN_REPO" rev-parse --verify "$BRANCH" 2>/dev/null)"
+        if [ -z "$MA_BRANCH_TIP" ]; then
+            echo "[merge-analysis] MERGE_CONFLICT_PREVIEW: 无法解析 branch tip '$BRANCH'" >&2
+            exit 11
+        fi
+        MA_MB="$MB"
+
+        # --- (1) 预演合并树: git merge-tree --write-tree 第一行即 tree oid，冲突 rc≠0 ---
+        if ! MA_MT_OUT="$(git -C "$MAIN_REPO" merge-tree --write-tree "$MA_BASE_HEAD" "$MA_BRANCH_TIP" 2>&1)"; then
+            echo "[merge-analysis] MERGE_CONFLICT_PREVIEW: 预演合并冲突 base=$MA_BASE_HEAD branch=$MA_BRANCH_TIP"
+            printf '%s\n' "$MA_MT_OUT" | head -n 40 >&2
+            echo "[merge-analysis] MERGE_CONFLICT_PREVIEW — 预演冲突不写报告、不产生 mid-merge 态; 先在 worktree 内 git merge $BASE 消解冲突后重跑本脚本" >&2
+            exit 11
+        fi
+        MA_TREE_OID="$(printf '%s\n' "$MA_MT_OUT" | head -n1 | tr -d '[:space:]')"
+        if [ -z "$MA_TREE_OID" ] || ! git -C "$MAIN_REPO" cat-file -e "${MA_TREE_OID}^{tree}" 2>/dev/null; then
+            echo "[merge-analysis] MERGE_CONFLICT_PREVIEW: merge-tree 未返回合法 tree oid('$MA_TREE_OID')" >&2
+            exit 11
+        fi
+
+        # --- 物化工作区: 临时提交 + detached worktree（合并树 / 基线各一）；失败即 force remove + prune ---
+        MA_WORK="$(mktemp -d "${TMPDIR:-/tmp}/merge-analysis.XXXXXX")" || {
+            echo "[merge-analysis] WARN: mktemp 失败, 无法物化预演树" >&2; exit 1
+        }
+        MA_MERGED_WT="$MA_WORK/merged"
+        MA_BASE_WT="$MA_WORK/base"
+        MA_ADDED_WTS=""
+        ma_cleanup() {
+            local _w
+            for _w in $MA_ADDED_WTS; do
+                [ -n "$_w" ] || continue
+                git -C "$MAIN_REPO" worktree remove --force "$_w" >/dev/null 2>&1 || true
+            done
+            git -C "$MAIN_REPO" worktree prune >/dev/null 2>&1 || true
+            rm -rf "$MA_WORK" 2>/dev/null || true
+        }
+        trap 'ma_cleanup' EXIT
+        MA_TMP_COMMIT="$(GIT_AUTHOR_NAME="tp-analysis" GIT_AUTHOR_EMAIL="tp-analysis@local" \
+            GIT_COMMITTER_NAME="tp-analysis" GIT_COMMITTER_EMAIL="tp-analysis@local" \
+            GIT_AUTHOR_DATE="2000-01-01T00:00:00 +0000" GIT_COMMITTER_DATE="2000-01-01T00:00:00 +0000" \
+            git -C "$MAIN_REPO" commit-tree "$MA_TREE_OID" -p "$MA_BASE_HEAD" -p "$MA_BRANCH_TIP" \
+            -m "merge-analysis preview (ephemeral, not pushed)")" || {
+            echo "[merge-analysis] WARN: commit-tree 失败, 无法物化预演树" >&2; exit 1
+        }
+        if git -C "$MAIN_REPO" worktree add --detach "$MA_MERGED_WT" "$MA_TMP_COMMIT" >/dev/null 2>&1; then
+            MA_ADDED_WTS="$MA_ADDED_WTS $MA_MERGED_WT"
+        else
+            echo "[merge-analysis] WARN: 物化合并树 worktree 失败: $MA_MERGED_WT" >&2; exit 1
+        fi
+        if git -C "$MAIN_REPO" worktree add --detach "$MA_BASE_WT" "$MA_BASE_HEAD" >/dev/null 2>&1; then
+            MA_ADDED_WTS="$MA_ADDED_WTS $MA_BASE_WT"
+        else
+            echo "[merge-analysis] WARN: 物化基线 worktree 失败: $MA_BASE_WT" >&2; exit 1
+        fi
+
+        MA_HARD="$MA_WORK/hard.tsv"; MA_SOFT="$MA_WORK/soft.tsv"
+        : > "$MA_HARD"; : > "$MA_SOFT"
+        MA_HARDIDS=""
+
+        # --- (7) HR-harness: runner/guard 相对 merge-base 是否被改（先于选集生成比对）---
+        # 自指例外: 仅当被比对脚本在两棵树内容一致(sha 相同)时不触发；两次测量复用同一脚本 → 同一 harness。
+        for _hf in "skills/task-planner/scripts/run-selftests.sh" "skills/task-planner/scripts/selftest-assertion-guard.sh"; do
+            _b_blob="$(git -C "$MAIN_REPO" rev-parse "$MA_BRANCH_TIP:$_hf" 2>/dev/null || true)"
+            _m_blob="$(git -C "$MAIN_REPO" rev-parse "$MA_MB:$_hf" 2>/dev/null || true)"
+            if [ -z "$_b_blob" ] || [ -z "$_m_blob" ]; then
+                printf 'HR-harness\t%s 缺失(merge-base 或分支缺该文件, 无法比对 harness 版本)\n' "$_hf" >> "$MA_HARD"
+                MA_HARDIDS="$MA_HARDIDS HR-harness"
+            elif [ "$_b_blob" != "$_m_blob" ]; then
+                printf 'HR-harness\t%s 相对 merge-base 已变更(%s→%s) — 合并前后测试 harness 不同源, 回归对比不可信\n' "$_hf" "$_m_blob" "$_b_blob" >> "$MA_HARD"
+                MA_HARDIDS="$MA_HARDIDS HR-harness"
+            fi
+        done
+
+        # --- (3) HR1: 受影响选集在物化树内生成, 两侧显式 --only 跑同一选集对比 ---
+        MA_FAST_ONLY='worktree-required|worktree-gate|format-contract|waiver-log|hook-latency|todo-plan-integration'
+        MA_RUNNER_REL="skills/task-planner/scripts/run-selftests.sh"
+        MA_TESTS_MODE=""
+        MA_ONLY=""
+        MA_FAST_UNACCEPTED=0
+        if [ -n "${TEST_CMD:-}" ]; then
+            MA_TESTS_MODE="TEST_CMD"
+        elif [ -f "$MA_MERGED_WT/$MA_RUNNER_REL" ]; then
+            MA_AFF_OUT="$(cd "$MA_MERGED_WT" && bash "$MA_RUNNER_REL" --affected --base "$MA_BASE_HEAD" --status 2>&1 || true)"
+            if printf '%s\n' "$MA_AFF_OUT" | grep -q '跑 fast 集'; then
+                MA_TESTS_MODE="FAST_FALLBACK"; MA_ONLY="$MA_FAST_ONLY"; MA_FAST_UNACCEPTED=1
+            else
+                MA_ONLY="$(printf '%s\n' "$MA_AFF_OUT" | sed -n 's/.*子集模式: //p' | tail -n1)"
+                if [ -n "$MA_ONLY" ]; then
+                    MA_TESTS_MODE="AFFECTED"
+                else
+                    MA_TESTS_MODE="FAST_FALLBACK"; MA_ONLY="$MA_FAST_ONLY"; MA_FAST_UNACCEPTED=1
+                fi
+            fi
+        else
+            MA_TESTS_MODE="SKIP_NO_RUNNER"
+        fi
+        MA_TESTS_JSON="$MA_WORK/tests.json"
+        if [ "$MA_TESTS_MODE" = "SKIP_NO_RUNNER" ]; then
+            printf '{"mode":"SKIP_NO_RUNNER","new_fails":[],"increased_fails":[]}\n' > "$MA_TESTS_JSON"
+            echo "[merge-analysis] tests: SKIP_NO_RUNNER (物化树无 run-selftests.sh 且未提供 --test-cmd — 显式披露, 不宣称无失败)"
+            printf 'SR-no-tests\t无 runner 且未提供 --test-cmd; 合并前未实跑受影响集\t可能合入未验证的回归; 无法宣称无失败\trun-selftests.sh --fresh\tTotal: 0 PASS=0 FAIL=0 (未运行)\n' >> "$MA_SOFT"
+        else
+            ma_run_tests() {  # $1=worktree $2=outfile
+                local _wt="$1" _out="$2" _rc=0
+                if [ "$MA_TESTS_MODE" = "TEST_CMD" ]; then
+                    ( cd "$_wt" && eval "$TEST_CMD" ) > "$_out" 2>&1 || _rc=$?
+                else
+                    ( cd "$_wt" && bash "$MA_RUNNER_REL" --only "$MA_ONLY" ) > "$_out" 2>&1 || _rc=$?
+                fi
+                printf 'rc=%s\n' "$_rc" >> "$_out"
+            }
+            ma_run_tests "$MA_MERGED_WT" "$MA_WORK/merged.tests"
+            ma_run_tests "$MA_BASE_WT" "$MA_WORK/base.tests"
+            python3 - "$MA_WORK/merged.tests" "$MA_WORK/base.tests" "$MA_TESTS_MODE" "$MA_TESTS_JSON" <<'PYMA'
+import sys, re, json
+merged_p, base_p, mode, outp = sys.argv[1:5]
+
+def parse(p):
+    res = {}; failed = set(); guard = []; last_rc = None
+    try:
+        txt = open(p, encoding='utf-8', errors='replace').read()
+    except Exception:
+        txt = ''
+    for line in txt.splitlines():
+        m = re.match(r'^\[(run|FAIL)\]\s+(\S+)\s+\(rc=(\d+)(?:\s+PASS=(\d+))?\s+FAIL=(\d+)\)', line)
+        if m:
+            res[m.group(2)] = (int(m.group(3)), int(m.group(5)))
+            continue
+        if line.startswith('Failed:'):
+            for n in line[len('Failed:'):].split():
+                failed.add(n)
+            continue
+        if '[ASSERTION-GUARD-FAIL]' in line:
+            mm = re.search(r'\[ASSERTION-GUARD-FAIL\]\s*(\S+)?', line)
+            guard.append(mm.group(1) if (mm and mm.group(1)) else 'assertion-guard')
+            continue
+        mr = re.match(r'^rc=(\d+)$', line)
+        if mr:
+            last_rc = int(mr.group(1))
+    return res, failed, guard, last_rc
+
+mr, mf, mg, mrc = parse(merged_p)
+br, bf, bg, brc = parse(base_p)
+new_fails = set(mf - bf)
+increased = []
+if mode == 'TEST_CMD':
+    if mrc not in (0, None) and (brc == 0 or brc is None):
+        new_fails.add('TEST_CMD')
+else:
+    for name, (rc, fc) in mr.items():
+        if name in br:
+            brc2, bfc2 = br[name]
+            if fc > bfc2 or (brc2 == 0 and rc != 0):
+                increased.append(name)
+        else:
+            if rc != 0 or fc > 0:
+                new_fails.add(name)
+    for g in mg:
+        if g not in bg:
+            new_fails.add('ASSERTION-GUARD:' + g)
+doc = {'mode': mode, 'new_fails': sorted(new_fails), 'increased_fails': sorted(set(increased))}
+open(outp, 'w', encoding='utf-8').write(json.dumps(doc, ensure_ascii=False))
+PYMA
+            # HR1 判定: 新增失败/失败计数上升 → 硬风险
+            MA_T_NEW="$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get("new_fails",[])))' "$MA_TESTS_JSON" 2>/dev/null || echo 0)"
+            MA_T_INC="$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get("increased_fails",[])))' "$MA_TESTS_JSON" 2>/dev/null || echo 0)"
+            if [ "${MA_T_NEW:-0}" -gt 0 ] || [ "${MA_T_INC:-0}" -gt 0 ]; then
+                printf 'HR1\t合并树相对 base_head 新增测试失败 new=%s increased=%s (mode=%s)\n' "$MA_T_NEW" "$MA_T_INC" "$MA_TESTS_MODE" >> "$MA_HARD"
+                MA_HARDIDS="$MA_HARDIDS HR1"
+            fi
+        fi
+        if [ "$MA_FAST_UNACCEPTED" -eq 1 ] && [ "$MERGE_ANALYSIS_ENFORCE" = "enforce" ]; then
+            printf 'SR-fast-fallback\t受影响集回退为 fast 集(mode=FAST_FALLBACK), enforce 下须全量否则须显式接受\tfast 集不是受影响集, 可能漏跑本次改动域的回归\trun-selftests.sh --fresh (全量)\tTotal: fast-only\n' >> "$MA_SOFT"
+        fi
+
+        # --- (4) HR2 + 结构 SR: net diff(base_head→合并树) 经单源正则与结构阈值判定 ---
+        MA_MAX_FILES="${TASK_PLANNER_MA_SR_MAX_FILES:-40}"
+        MA_MAX_LINES="${TASK_PLANNER_MA_SR_MAX_LINES:-2000}"
+        MA_AUTH="$MAIN_REPO/authority"
+        python3 - "$MAIN_REPO" "$MA_BASE_HEAD" "$MA_TREE_OID" "$MA_HARD" "$MA_SOFT" "$MA_AUTH" "$MA_MAX_FILES" "$MA_MAX_LINES" "$TASK_PLANNER_PROTECTED_REGEX" <<'PYHR2'
+import sys, os, re, subprocess, json
+
+repo, base, tree, hard_p, soft_p, auth_dir, max_files, max_lines, prot_re = sys.argv[1:10]
+max_files = int(max_files); max_lines = int(max_lines)
+
+def git(*a):
+    p = subprocess.run(['git', '-C', repo, '-c', 'core.quotePath=false'] + list(a),
+                       stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    return p.returncode, p.stdout
+
+rc, out = git('diff', '--name-status', '-z', base, tree)
+recs = []
+if rc == 0:
+    parts = out.split(b'\x00')
+    i = 0
+    while i < len(parts):
+        st = parts[i].decode('utf-8', 'replace')
+        if not st:
+            i += 1; continue
+        if st[0] in ('R', 'C'):
+            old = parts[i+1].decode('utf-8', 'replace'); new = parts[i+2].decode('utf-8', 'replace')
+            recs.append((st[0], old, new)); i += 3
+        else:
+            path = parts[i+1].decode('utf-8', 'replace')
+            recs.append((st[0], path, path)); i += 2
+
+rc_ns, ns_out = git('diff', '--numstat', '-z', base, tree)
+numstat = {}
+if rc_ns == 0:
+    for chunk in ns_out.split(b'\x00'):
+        if not chunk: continue
+        s = chunk.decode('utf-8', 'replace')
+        m = re.match(r'^(\d+|-)\t(\d+|-)\t(.*)$', s, re.S)
+        if m:
+            a = 0 if m.group(1) == '-' else int(m.group(1))
+            d = 0 if m.group(2) == '-' else int(m.group(2))
+            numstat[m.group(3)] = (a, d)
+
+def is_prot(path):
+    try:
+        return re.search(prot_re, path) is not None
+    except re.error:
+        return False
+
+def new_line_count(path):
+    rc, out = git('show', f'{tree}:{path}')
+    if rc != 0:
+        return 0
+    return out.count(b'\n') + (0 if out.endswith(b'\n') or not out else 1)
+
+# 读取 authority merge-exempt 条目
+exempts = []  # list of (entry_id, glob)
+def glob_to_re(g):
+    if g.strip() in ('*', '**', ''):
+        return None
+    out = ['^']
+    i = 0
+    while i < len(g):
+        c = g[i]
+        if c == '*':
+            if i + 1 < len(g) and g[i+1] == '*':
+                out.append('.*'); i += 2; continue
+            out.append('[^/]*'); i += 1; continue
+        if c == '?':
+            out.append('[^/]'); i += 1; continue
+        out.append(re.escape(c)); i += 1
+    out.append('$')
+    try:
+        return re.compile(''.join(out))
+    except re.error:
+        return None
+for fn in ('auth-decision.jsonl', 'auth-explicit.jsonl'):
+    p = os.path.join(auth_dir, fn)
+    if not os.path.isfile(p):
+        continue
+    try:
+        for line in open(p, encoding='utf-8'):
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                e = json.loads(line)
+            except Exception:
+                continue
+            if e.get('status') != 'active' or e.get('superseded_by'):
+                continue
+            src = e.get('source') or {}
+            sfile = str(src.get('file', '')) if isinstance(src, dict) else ''
+            if not sfile.endswith('authority/inbox.md'):
+                continue
+            quote = str(e.get('quote', ''))
+            for t in (e.get('tags') or []):
+                if isinstance(t, str) and t.startswith('merge-exempt:'):
+                    g = t[len('merge-exempt:'):]
+                    if g and g in quote:  # 引文逐字含同一 glob
+                        exempts.append((str(e.get('id', '')), g))
+    except Exception:
+        pass
+
+def exempted(path):
+    for eid, g in exempts:
+        rx = glob_to_re(g)
+        if rx and rx.match(path):
+            return eid
+    return None
+
+hard = []; soft = []
+changed = set()
+for st, old, new in recs:
+    changed.add(new)
+    if st == 'D' and is_prot(old):
+        eid = exempted(old)
+        if eid:
+            soft.append(('SR-protected', old, f'保护区删除已由 authority {eid} 豁免', 'run-selftests.sh --fresh', 'n/a'))
+        else:
+            hard.append(('HR2', f'保护区文件被删除: {old}'))
+    elif st == 'R' and is_prot(old):
+        eid = exempted(old)
+        if eid:
+            soft.append(('SR-protected', f'{old}->{new}', f'保护区重命名已由 authority {eid} 豁免', 'run-selftests.sh --fresh', 'n/a'))
+        else:
+            extra = '(移出保护区)' if not is_prot(new) else ''
+            hard.append(('HR2', f'保护区文件被重命名/移出{extra}: {old} -> {new}'))
+    elif st in ('M', 'A') and is_prot(new):
+        soft.append(('SR-protected', new, '保护区修改/新增; 失败模式=既有合并/结构回归',
+                     'bash skills/task-planner/scripts/run-selftests.sh --fresh', '见 tests 汇总'))
+
+# 机械截断: 删除行>50% 且结果<20 行
+for st, old, new in recs:
+    if st not in ('M', 'D'):
+        continue
+    a, d = numstat.get(new, (0, 0))
+    if d <= 0:
+        continue
+    if d > (a + d) / 2.0:
+        nlc = 0 if st == 'D' else new_line_count(new)
+        if nlc < 20:
+            hard.append(('HR2', f'机械截断(删除{d}行>50% 且结果{nlc}行<20): {new}'))
+
+# 结构软风险
+nfiles = len(changed)
+tot_lines = sum(a + d for (a, d) in numstat.values())
+if nfiles > max_files:
+    soft.append(('SR-size-files', f'{nfiles} 文件 > {max_files}', '改动面过大易引入回归', 'run-selftests.sh --fresh', 'n/a'))
+if tot_lines > max_lines:
+    soft.append(('SR-size-lines', f'{tot_lines} 行 > {max_lines}', '改动行数过大', 'run-selftests.sh --fresh', 'n/a'))
+skills = set()
+for c in changed:
+    m = re.match(r'^skills/([^/]+)/', c)
+    if m:
+        skills.add(m.group(1))
+if len(skills) > 1:
+    soft.append(('SR-cross-skill', f'跨 {len(skills)} 个 skill: {",".join(sorted(skills))}', '跨 skill 改动耦合面大', 'run-selftests.sh --fresh', 'n/a'))
+if any('references/critical-rules' in c for c in changed):
+    soft.append(('SR-rules-volume', '改动 references/critical-rules 规则卷', '规则卷改动影响所有计划判定', 'selftest-registry.sh + 相关套件', 'n/a'))
+if any(c.startswith('skills/task-planner/templates/') for c in changed):
+    soft.append(('SR-template', '改动计划模板', '模板改动影响渲染契约', 'selftest-format-contract', 'n/a'))
+scripts_changed = [c for c in changed if re.search(r'/scripts/.*\.(sh|py|ts)$', c)]
+selftest_changed = [c for c in changed if re.search(r'selftest-.*\.sh$', c)]
+if scripts_changed and not selftest_changed:
+    soft.append(('SR-no-selftest', f'{len(scripts_changed)} 个脚本改动但无 selftest 改动', '脚本改动缺少回归覆盖', 'run-selftests.sh --fresh', 'n/a'))
+
+# diff 删除注释行 / 惰性指针消失
+rc_d, d_out = git('diff', '-U0', base, tree)
+removed_comments = 0; removed_ptr = 0
+if rc_d == 0:
+    for line in d_out.split(b'\n'):
+        if not line.startswith(b'-') or line.startswith(b'---'):
+            continue
+        body = line[1:].decode('utf-8', 'replace')
+        if re.match(r'^\s*(#|//)', body):
+            removed_comments += 1
+        if re.search(r'\]\(references/', body) or re.search(r'references/[^\s)]*\.md', body):
+            removed_ptr += 1
+if removed_comments > 0:
+    soft.append(('SR-comment-removed', f'删除 {removed_comments} 行注释', '删除注释可能丢失 Why/根因说明', 'git diff 复核', 'n/a'))
+if removed_ptr > 0:
+    soft.append(('SR-lazy-pointer', f'删除 {removed_ptr} 处惰性指针', '惰性引用消失导致规范链断裂', 'check-lazy-refs.sh', 'n/a'))
+
+with open(hard_p, 'a', encoding='utf-8') as f:
+    for hid, ev in hard:
+        f.write(f'{hid}\t{ev}\n')
+with open(soft_p, 'a', encoding='utf-8') as f:
+    for sid, ev, fm, vc, os_ in soft:
+        f.write(f'{sid}\t{ev}\t{fm}\t{vc}\t{os_}\n')
+PYHR2
+
+        # --- (5) HR3: 相关文件真实变更时, 物化树内跑既有结构 selftest (DF-03/check-lazy-refs/BP-08) ---
+        MA_CHANGED_N="$(git -C "$MAIN_REPO" diff --name-only "$MA_BASE_HEAD" "$MA_TREE_OID" 2>/dev/null | wc -l | tr -d ' ')"
+        if [ "${MA_CHANGED_N:-0}" -gt 0 ]; then
+            for _hr3 in "skills/task-planner/scripts/selftest-deployed-form.sh" "skills/task-planner/scripts/check-lazy-refs.sh" "skills/task-planner/scripts/selftest-batch-pilot.sh"; do
+                _hr3_path="$MA_MERGED_WT/$_hr3"
+                if [ ! -f "$_hr3_path" ]; then
+                    echo "[merge-analysis] HR3 SKIP: 物化树无 $_hr3 (不执行缺失脚本)"
+                    continue
+                fi
+                if ! ( cd "$MA_MERGED_WT" && bash "$_hr3" ) > "$MA_WORK/hr3.out" 2>&1; then
+                    printf 'HR3\t物化树结构 selftest 失败: %s (见报告/复跑 %s)\n' "$_hr3" "$_hr3" >> "$MA_HARD"
+                    MA_HARDIDS="$MA_HARDIDS HR3"
+                fi
+            done
+        fi
+
+        # --- (6) HR4: git-baseline mustkeep LOST 判定 (只读) ---
+        MA_PLAN_DIR="$MAIN_REPO/plans/$TASK_ID"
+        MA_SIDECAR="$MA_PLAN_DIR/.git-baseline.json"
+        MA_HR4_STATE=""
+        if [ ! -d "$MA_PLAN_DIR" ]; then
+            MA_HR4_STATE="SKIP_NO_PLAN"
+            echo "[merge-analysis] hr4=SKIP_NO_PLAN (无计划目录 $MA_PLAN_DIR)"
+        elif [ ! -f "$MA_SIDECAR" ]; then
+            MA_HR4_STATE="SKIP_NO_SIDECAR"
+            echo "[merge-analysis] hr4=SKIP_NO_SIDECAR (计划目录存在但无 .git-baseline.json)"
+        else
+            MA_MK_COUNT="$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));mk=d.get("mustkeep") or {};print(mk.get("count",0) if isinstance(mk,dict) else 0)' "$MA_SIDECAR" 2>/dev/null || echo ERR)"
+            if [ "$MA_MK_COUNT" = "ERR" ]; then
+                MA_HR4_STATE="SKIP_NO_SIDECAR"
+                echo "[merge-analysis] hr4=SKIP_NO_SIDECAR (.git-baseline.json 不可解析, 不静默当作通过)" >&2
+            elif [ "${MA_MK_COUNT:-0}" -le 0 ]; then
+                MA_HR4_STATE="OK"
+            else
+                # 枚举 mustkeep (id/verbatim/target/anchor) 并对物化树逐条查证 verbatim 仍存在
+                MA_RECOVERY="$MA_SCRIPT_DIR/lib/plan-recovery.sh"
+                if [ -f "$MA_RECOVERY" ]; then
+                    MA_MK_TSV="$(bash "$MA_RECOVERY" mustkeep "$MA_PLAN_DIR" 2>/dev/null || true)"
+                    MA_LOST=0
+                    while IFS=$'\t' read -r _mkid _mkverb _mktgt _mkanchor; do
+                        [ -n "$_mktgt" ] || continue
+                        _mktree_file="$MA_MERGED_WT/$_mktgt"
+                        if [ ! -f "$_mktree_file" ] || ! grep -qF -- "$_mkverb" "$_mktree_file" 2>/dev/null; then
+                            printf 'HR4\tmustkeep LOST %s: %s (verbatim 在物化树中消失)\n' "$_mkid" "$_mktgt" >> "$MA_HARD"
+                            MA_HARDIDS="$MA_HARDIDS HR4"
+                            MA_LOST=$((MA_LOST+1))
+                        fi
+                    done <<< "$MA_MK_TSV"
+                    [ "$MA_LOST" -eq 0 ] && MA_HR4_STATE="OK"
+                else
+                    MA_HR4_STATE="SKIP_NO_SIDECAR"
+                    echo "[merge-analysis] hr4=SKIP_NO_SIDECAR (缺 plan-recovery.sh, 无法枚举 mustkeep)" >&2
+                fi
+            fi
+        fi
+
+        # --- 语义段 + 软风险接受: 解析 --rationale-file / --accept-risk, 比对三锚判过期 ---
+        MA_STALE=0
+        python3 - "$MA_WORK" "$MA_BASE_HEAD" "$MA_BRANCH_TIP" "$MA_TREE_OID" "${RATIONALE_FILE:-}" "${ACCEPT_RISK:-}" <<'PYSEM'
+import sys, os, json
+work, base, branch, tree, rationale, accept = sys.argv[1:7]
+
+def load(p):
+    if not p or not os.path.isfile(p):
+        return None
+    try:
+        with open(p, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return 'ERR'
+
+rat = load(rationale)
+acc = load(accept)
+stale = 0
+semantic = {'defects': [], 'verdict': 'pending'}
+accepted = set()
+
+def absorb_soft(obj):
+    if not isinstance(obj, dict):
+        return
+    for sr in (obj.get('soft_risks') or []):
+        if isinstance(sr, dict):
+            sid = str(sr.get('id', ''))
+            if sid and sr.get('failure_mode') and sr.get('verify_cmd') and sr.get('out_summary'):
+                accepted.add(sid)
+
+if isinstance(rat, dict):
+    if any(k in rat for k in ('base_head', 'branch_tip', 'tree_oid')):
+        if (str(rat.get('base_head', '')) != base or str(rat.get('branch_tip', '')) != branch
+                or str(rat.get('tree_oid', '')) != tree):
+            stale = 1
+    sem = rat.get('semantic')
+    if isinstance(sem, dict):
+        semantic = {'defects': sem.get('defects', []), 'verdict': str(sem.get('verdict', 'pending'))}
+    absorb_soft(rat)
+if isinstance(acc, dict):
+    absorb_soft(acc)
+elif isinstance(acc, list):
+    for sr in acc:
+        if isinstance(sr, dict):
+            sid = str(sr.get('id', ''))
+            if sid and sr.get('failure_mode') and sr.get('verify_cmd') and sr.get('out_summary'):
+                accepted.add(sid)
+
+if rat == 'ERR' or acc == 'ERR':
+    # 损坏的入参: 视为过期/不可用, 强制重跑 --analyze-only
+    stale = 1
+open(os.path.join(work, 'stale.flag'), 'w').write('1' if stale else '0')
+open(os.path.join(work, 'accepted.json'), 'w', encoding='utf-8').write(json.dumps(sorted(accepted), ensure_ascii=False))
+open(os.path.join(work, 'semantic.json'), 'w', encoding='utf-8').write(json.dumps(semantic, ensure_ascii=False))
+PYSEM
+
+        # 决策: 先判过期(exit 13)，再写报告，再判硬/软风险
+        MA_STALE="$(cat "$MA_WORK/stale.flag" 2>/dev/null || echo 0)"
+        if [ "$MA_STALE" = "1" ]; then
+            echo "[merge-analysis] STALE: rationale/accept-risk 三锚(base_head/branch_tip/tree_oid)与重算不一致或文件损坏 — exit 13, 先重跑 --analyze-only 刷新分析" >&2
+            exit 13
+        fi
+
+        # --- 汇总计数 ---
+        MA_HARD_N="$(wc -l < "$MA_HARD" | tr -d ' ')"
+        MA_SOFT_N="$(wc -l < "$MA_SOFT" | tr -d ' ')"
+        MA_NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        MA_ACCEPTED="$(cat "$MA_WORK/accepted.json" 2>/dev/null || echo '[]')"
+
+        # 计算未被接受的软风险 id 列表 (含 SR-no-tests/SR-fast-fallback)
+        MA_UNACCEPTED="$(python3 - "$MA_SOFT" "$MA_ACCEPTED" <<'PYUN'
+import sys, json
+soft_p, acc_json = sys.argv[1:3]
+try:
+    accepted = set(json.loads(acc_json))
+except Exception:
+    accepted = set()
+un = []
+try:
+    for line in open(soft_p, encoding='utf-8'):
+        cols = line.rstrip('\n').split('\t')
+        if not cols or not cols[0]:
+            continue
+        if cols[0] not in accepted:
+            un.append(cols[0])
+except Exception:
+    pass
+print('\t'.join(sorted(set(un))))
+PYUN
+)"
+
+        # --- 写 merge-analysis.json (先 TMPDIR 暂存 → 原子落盘; 外来/损坏同名文件 exit 12) ---
+        MA_REPORT_DEST="$MA_PLAN_DIR/merge-analysis.json"
+        MA_REPORT_TMP="$MA_WORK/report.json"
+        MA_ENV_MODE="$MERGE_ANALYSIS_ENFORCE"
+        python3 - "$MA_WORK" "$TASK_ID" "$BASE" "$MA_BASE_HEAD" "$MA_BRANCH_TIP" "$MA_TREE_OID" \
+            "$MA_HARD" "$MA_SOFT" "$MA_TESTS_JSON" "$MA_NOW" "$MA_ENV_MODE" "$MA_REPORT_TMP" <<'PYREP'
+import sys, json
+(work, task_id, base, base_head, branch_tip, tree_oid, hard_p, soft_p,
+ tests_p, now, env_mode, outp) = sys.argv[1:13]
+hard = []
+try:
+    for line in open(hard_p, encoding='utf-8'):
+        cols = line.rstrip('\n').split('\t')
+        if not cols or not cols[0].strip():
+            continue
+        hard.append({'id': cols[0], 'evidence': cols[1] if len(cols) > 1 else ''})
+except Exception:
+    pass
+soft = []
+try:
+    for line in open(soft_p, encoding='utf-8'):
+        cols = line.rstrip('\n').split('\t')
+        if not cols or not cols[0].strip():
+            continue
+        soft.append({'id': cols[0], 'evidence': cols[1] if len(cols) > 1 else '',
+                     'failure_mode': cols[2] if len(cols) > 2 else '',
+                     'verify_cmd': cols[3] if len(cols) > 3 else '',
+                     'out_summary': cols[4] if len(cols) > 4 else ''})
+except Exception:
+    pass
+try:
+    tests = json.load(open(tests_p, encoding='utf-8'))
+except Exception:
+    tests = {'mode': 'UNKNOWN', 'new_fails': [], 'increased_fails': []}
+try:
+    semantic = json.load(open(work + '/semantic.json', encoding='utf-8'))
+except Exception:
+    semantic = {'defects': [], 'verdict': 'pending'}
+doc = {
+    'task_id': task_id, 'base': base, 'base_head': base_head, 'branch_tip': branch_tip,
+    'tree_oid': tree_oid, 'analysis_generated_at': now, 'tests': tests,
+    'hard_risks': hard, 'soft_risks': soft, 'semantic': semantic,
+    'rollback': {'base_head': base_head, 'revert_cmd': 'git revert -m 1 <merge-sha>'},
+    'env_mode': env_mode, 'generated_at': now,
+}
+with open(outp, 'w', encoding='utf-8') as f:
+    json.dump(doc, f, ensure_ascii=False, indent=2)
+    f.write('\n')
+PYREP
+
+        # 落盘目标: 有主仓计划目录 → <plan-dir>/merge-analysis.json (同 task 原子覆盖+留 .prev);
+        #           无计划目录 → $TMPDIR/merge-analysis-<task>-<pid>.json
+        ma_place_report() {  # $1 = tmp report path; echo 实际落点
+            local _tmp="$1" _dest _prev
+            if [ -d "$MA_PLAN_DIR" ]; then
+                _dest="$MA_REPORT_DEST"
+                if [ -f "$_dest" ]; then
+                    # 外来/损坏同名文件 → exit 12 (不覆盖他人报告)
+                    local _tid _ok=0
+                    _tid="$(python3 -c 'import json,sys
+try:
+    d=json.load(open(sys.argv[1]))
+    print(str(d.get("task_id","")))
+except Exception:
+    print("__ERR__")' "$_dest" 2>/dev/null || echo __ERR__)"
+                    if [ "$_tid" = "__ERR__" ]; then
+                        echo "[merge-analysis] REPORT_CONFLICT: 既有 $_dest 不可解析(损坏) — exit 12" >&2
+                        return 12
+                    elif [ "$_tid" != "$TASK_ID" ]; then
+                        echo "[merge-analysis] REPORT_CONFLICT: 既有 $_dest 属外来 task_id='$_tid'(≠$TASK_ID) — exit 12, 拒绝覆盖" >&2
+                        return 12
+                    fi
+                    _prev="$_dest.prev"
+                    cp -f "$_dest" "$_prev" 2>/dev/null || true
+                fi
+                local _dirtmp="$_dest.tmp.$$"
+                cp -f "$_tmp" "$_dirtmp" 2>/dev/null || { echo "[merge-analysis] WARN: 无法写 $_dirtmp" >&2; return 1; }
+                mv -f "$_dirtmp" "$_dest" 2>/dev/null || { rm -f "$_dirtmp" 2>/dev/null; return 1; }
+                printf '%s\n' "$_dest"
+            else
+                _dest="${TMPDIR:-/tmp}/merge-analysis-${TASK_ID}-$$.json"
+                cp -f "$_tmp" "$_dest" 2>/dev/null || return 1
+                printf '%s\n' "$_dest"
+            fi
+        }
+
+        MA_PLACED="$(ma_place_report "$MA_REPORT_TMP")"; MA_PLACE_RC=$?
+        if [ "${MA_PLACE_RC:-1}" -ne 0 ]; then
+            exit "$MA_PLACE_RC"
+        fi
+        echo "[merge-analysis] report: $MA_PLACED"
+        echo "[merge-analysis] hard_risks=$MA_HARD_N soft_risks=$MA_SOFT_N tests_mode=$MA_TESTS_MODE env_mode=$MA_ENV_MODE"
+        [ "$MA_HARD_N" -gt 0 ] && sed 's/^/  [HARD] /' "$MA_HARD"
+        [ "$MA_SOFT_N" -gt 0 ] && sed 's/^/  [SOFT] /' "$MA_SOFT"
+
+        # --- --analyze-only: 只产报告并 exit 0 (rc 不代表 verdict; 见 usage) ---
+        if [ "$ANALYZE_ONLY" -eq 1 ]; then
+            ma_cleanup
+            trap - EXIT
+            echo "[merge-analysis] --analyze-only: 已产出报告, 不合并, exit 0 (rc≠verdict: 请阅读报告 hard/soft/semantic)"
+            exit 0
+        fi
+
+        # --- 决策 ---
+        if [ "$MA_HARD_N" -gt 0 ]; then
+            if [ "$MA_ENV_MODE" = "enforce" ]; then
+                echo "[merge-analysis] BLOCKED: 硬风险 $MA_HARD_N 项, enforce 档拒绝合并 (exit 9); 消解后重跑 --analyze-only 复验" >&2
+                ma_cleanup; trap - EXIT
+                exit 9
+            else
+                echo "[merge-analysis] WARN: 硬风险 $MA_HARD_N 项, warn 档不拦截, 继续合并" >&2
+            fi
+        fi
+        if [ -n "${MA_UNACCEPTED:-}" ]; then
+            if [ "$MA_ENV_MODE" = "enforce" ]; then
+                echo "[merge-analysis] BLOCKED: 软风险未接受: $(printf '%s' "$MA_UNACCEPTED" | tr '\t' ' ') — enforce 档要求每条软风险经 --accept-risk 或 rationale 提供失败模式+验证命令+输出摘要 (exit 10)" >&2
+                ma_cleanup; trap - EXIT
+                exit 10
+            else
+                echo "[merge-analysis] WARN: 软风险未接受: $(printf '%s' "$MA_UNACCEPTED" | tr '\t' ' ') — warn 档不拦截" >&2
+            fi
+        fi
+
+        # 预演分析通过: 清理物化 worktree, 释放 trap, 继续 V6 实际合并
+        ma_cleanup
+        trap - EXIT
+        echo "[merge-analysis] OK: 预演分析通过 (hard=$MA_HARD_N soft=$MA_SOFT_N mode=$MA_TESTS_MODE); 继续实际合并"
+
+        # merge 前复核 refs 未变 (分析窗口内 refs 前进 → exit 13)
+        MA_BASE_NOW="$(git -C "$MAIN_REPO" rev-parse --verify "$BASE" 2>/dev/null)"
+        MA_BRANCH_NOW="$(git -C "$MAIN_REPO" rev-parse --verify "$BRANCH" 2>/dev/null)"
+        if [ "$MA_BASE_NOW" != "$MA_BASE_HEAD" ] || [ "$MA_BRANCH_NOW" != "$MA_BRANCH_TIP" ]; then
+            echo "[merge-analysis] STALE: 分析后 refs 已变化(base $MA_BASE_HEAD→$MA_BASE_NOW / branch $MA_BRANCH_TIP→$MA_BRANCH_NOW) — exit 13, 重跑 --analyze-only" >&2
+            exit 13
+        fi
+    fi
+
     # ---------- V6 合并执行 ----------
     if ! merge_out="$(git -C "$MAIN_REPO" merge --no-ff "$BRANCH" 2>&1)"; then
         echo "[V6] MERGE_CONFLICT: merge --no-ff $BRANCH 失败:"
@@ -379,32 +1126,23 @@ else
     fi
     MERGE_COMMIT="$(git -C "$MAIN_REPO" rev-parse --verify HEAD 2>/dev/null)"
     echo "[V6] MERGED: $MERGE_COMMIT"
+    # [2026-12-13 task-merge-back-safety] 合入后断言受审树 == 实际合入树; 不一致 exit 14 并打印回滚锚(不自动 reset)。
+    # Why: FMEA P2 — 分析窗口内 refs 若已变化, 仓库可能把未经审查的内容合入基线; 必须用 HEAD^{tree} 对账。
+    if [ -n "${MA_TREE_OID:-}" ]; then
+        MA_HEAD_TREE="$(git -C "$MAIN_REPO" rev-parse "HEAD^{tree}" 2>/dev/null)"
+        if [ "$MA_HEAD_TREE" != "$MA_TREE_OID" ]; then
+            echo "[V6] MERGE_TREE_MISMATCH: 实际合入 HEAD^{tree}=$MA_HEAD_TREE ≠ 受审 tree_oid=$MA_TREE_OID — exit 14" >&2
+            echo "[V6] 回滚锚: git -C $MAIN_REPO revert -m 1 $MERGE_COMMIT (未自动 reset; 请人工确认后执行)" >&2
+            exit 14
+        fi
+        echo "[V6] MERGE_TREE_VERIFIED: HEAD^{tree} == 受审树 $MA_TREE_OID"
+    fi
     CLEANUP_LINE="git worktree remove $WT_PATH && git branch -d $BRANCH"
 fi
 
-# ---------- 清理: 默认主动执行(2026-11-27 缺陷②根治) ----------
-# merge 成功(V6 MERGED)或 ALREADY_MERGED 才进入本段; 冲突/未 merge 成功已 exit, 绝不清理。
-# --no-cleanup: 显式保留现场并 WARN; 默认: worktree remove + branch -d, 任一步失败 exit 1, 禁止 || true。
-if [ -n "$CLEANUP_LINE" ]; then
-    if [ "$DO_CLEANUP" -ne 1 ]; then
-        echo "[CLEANUP-SKIP] WARN: 保留 worktree=$WT_PATH branch=$BRANCH merge_commit=${MERGE_COMMIT:-unknown} (--no-cleanup 显式传入)"
-    else
-        cleanup_err=""
-        if ! cleanup_err="$(git -C "$MAIN_REPO" worktree remove "$WT_PATH" 2>&1)"; then
-            echo "[CLEANUP-FAIL] worktree remove 失败: $WT_PATH" >&2
-            printf '%s\n' "$cleanup_err" >&2
-            echo "[CLEANUP-FAIL] merge_commit=${MERGE_COMMIT:-unknown} branch=$BRANCH — worktree/分支保留供人工核对" >&2
-            exit 1
-        fi
-        if ! cleanup_err="$(git -C "$MAIN_REPO" branch -d "$BRANCH" 2>&1)"; then
-            echo "[CLEANUP-FAIL] branch -d 失败: $BRANCH (worktree 已移除: $WT_PATH)" >&2
-            printf '%s\n' "$cleanup_err" >&2
-            echo "[CLEANUP-FAIL] merge_commit=${MERGE_COMMIT:-unknown} — 分支保留供人工核对" >&2
-            exit 1
-        fi
-        echo "[CLEANUP-DONE] worktree_removed=$WT_PATH branch_deleted=$BRANCH merge_commit=${MERGE_COMMIT:-unknown}"
-    fi
-fi
+# (2026-12-13 task-merge-back-safety) 清理段已移至 --deploy 之后(新顺序: M分析→merge→stage-advance→deploy→cleanup)。
+# 现场保留语义: 任一后续步骤(stage-advance/deploy)失败均不清理 worktree/分支, 便于核对与回滚。
+# 清理块本体(含 [CLEANUP-DONE] 字面量与头注释, SM-21 mutation 锚)见本文件末尾 exit 0 之前。
 
 # ---------- [stage-advance] merge_back 证据写入 + stage2 pending 登记 (Rule 119) ----------
 # 2026-11-27 task-boundary-advance-20261127: 成功路径(merge --no-ff 成功且 cleanup 完成后、
@@ -1312,6 +2050,30 @@ if [ "$DO_DEPLOY" -eq 1 ]; then
             exit 6
         fi
         echo "[DEPLOY-ALL] OK: all skills synced"
+    fi
+fi
+
+# ---------- 清理: 默认主动执行(2026-11-27 缺陷②根治) ----------
+# merge 成功(V6 MERGED)或 ALREADY_MERGED 才进入本段; 冲突/未 merge 成功已 exit, 绝不清理。
+# --no-cleanup: 显式保留现场并 WARN; 默认: worktree remove + branch -d, 任一步失败 exit 1, 禁止 || true。
+if [ -n "$CLEANUP_LINE" ]; then
+    if [ "$DO_CLEANUP" -ne 1 ]; then
+        echo "[CLEANUP-SKIP] WARN: 保留 worktree=$WT_PATH branch=$BRANCH merge_commit=${MERGE_COMMIT:-unknown} (--no-cleanup 显式传入)"
+    else
+        cleanup_err=""
+        if ! cleanup_err="$(git -C "$MAIN_REPO" worktree remove "$WT_PATH" 2>&1)"; then
+            echo "[CLEANUP-FAIL] worktree remove 失败: $WT_PATH" >&2
+            printf '%s\n' "$cleanup_err" >&2
+            echo "[CLEANUP-FAIL] merge_commit=${MERGE_COMMIT:-unknown} branch=$BRANCH — worktree/分支保留供人工核对" >&2
+            exit 1
+        fi
+        if ! cleanup_err="$(git -C "$MAIN_REPO" branch -d "$BRANCH" 2>&1)"; then
+            echo "[CLEANUP-FAIL] branch -d 失败: $BRANCH (worktree 已移除: $WT_PATH)" >&2
+            printf '%s\n' "$cleanup_err" >&2
+            echo "[CLEANUP-FAIL] merge_commit=${MERGE_COMMIT:-unknown} — 分支保留供人工核对" >&2
+            exit 1
+        fi
+        echo "[CLEANUP-DONE] worktree_removed=$WT_PATH branch_deleted=$BRANCH merge_commit=${MERGE_COMMIT:-unknown}"
     fi
 fi
 
