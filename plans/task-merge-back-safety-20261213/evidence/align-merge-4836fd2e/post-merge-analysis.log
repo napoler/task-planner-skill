@@ -1,0 +1,27 @@
+EXIT-11-preview-conflict PASS rc=11(期望11) MERGE_CONFLICT_PREVIEW=在 无mid-merge态=是
+EXIT-12-report-conflict PASS rc=12(期望12) REPORT_CONFLICT=在 外来报告未覆盖=是
+EXIT-13-stale-anchors PASS rc=13(期望13) STALE=在
+EXIT-14-tree-mismatch PASS rc=14(期望14) MERGE_TREE_MISMATCH=在 回滚锚=在
+HR1-new-selftest-fail PASS rc=9(期望9) report=有 HR1=在
+HR1-fail-increase PASS rc=9(期望9) report=有 HR1=在
+HR1-merged-new-fail PASS rc=9(期望9) report=有 HR1=在
+HR1-clean-refactor-green PASS rc=0(期望0) MERGED=在 无HR1/HR-harness=是
+DEFAULT-ENFORCE PASS rc=9(期望9) HR1=在 报告env_mode=enforce=是
+HR2-del-protected PASS rc=9(期望9) report=有 HR2=在
+HR2-rename-protected PASS rc=9(期望9) report=有 HR2=在
+PHASE-SOFT10-no-rationale PASS rc=10(期望10) 软风险未接受=在
+HR2-mod-protected-accept PASS rc=0(期望0) 分析通过=在 MERGED=在
+HR3-structural-fail PASS rc=9(期望9) report=有 HR3=在
+HR3-skip-disclosure PASS rc=0(期望0) HR3-SKIP披露=在 hard_risks空=是
+HR4-lost PASS rc=9(期望9) report=有 HR4=在
+HR4-skip-no-plan PASS rc=0(期望0) hr4=SKIP_NO_PLAN=在
+HR4-skip-no-sidecar PASS rc=0(期望0) hr4=SKIP_NO_SIDECAR=在
+HRH-harness-changed PASS rc=9(期望9) report=有 HR-harness=在
+PHASE-ANALYZE-ONLY PASS rc=0(期望0) report=有 未合并=是 worktree保留=是 分支保留=是 master未动=是
+PHASE-ALREADY-MERGED PASS rc=0(期望0) ALREADY_MERGED=在 未跑M(无report行)=是 已清理=是
+PHASE-REPORT-PREV PASS rc=0(期望0) report=有 .prev=在 task_id对=是
+FAILCLOSED-missing-lib PASS rc=2(期望2) MISSING_LIB=在
+FAILCLOSED-off-unaffected PASS rc=0(期望0) MERGED=在
+MUT-PLAN-STATE-UNPARSEABLE PASS 真实入口rc=2(期望非0,fail-closed rc2)=是 段抽取PLAN_STATE_UNPARSEABLE=在 坏JSON段rc=3(期望3) token=在 正例rc=0(期望0) 命中skills/x.md=是
+MUT-HASH-MISMATCH PASS mutation应用=0 篡改副本rc=1(期望非0) HASH_MISMATCH=在 生产原文件rc=0(期望0)
+Total: 26 PASS=26 FAIL=0

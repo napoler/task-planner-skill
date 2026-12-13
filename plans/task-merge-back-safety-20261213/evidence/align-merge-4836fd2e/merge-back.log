@@ -1,0 +1,28 @@
+[V1] OK: worktree /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-align 在册, branch=wt/task-merge-back-safety-align, main=/mnt/data/dev/task-planner-skill, base=master
+[V2] OK: worktree 干净
+[V3] OK: 主仓无 scope 重叠(merge-base 2cdc3db7d610d7f37aaec509f789c5238a7dce18)
+[V5] OK: master 未前进(HEAD == merge-base)
+[merge-analysis] hr4=SKIP_NO_PLAN (无计划目录 /mnt/data/dev/task-planner-skill/plans/task-merge-back-safety-align)
+[merge-analysis] report: /tmp/merge-analysis-task-merge-back-safety-align-3526169.json
+[merge-analysis] hard_risks=2 soft_risks=13 tests_mode=AFFECTED env_mode=warn
+  [HARD] HR3	物化树结构 selftest 失败: skills/task-planner/scripts/selftest-deployed-form.sh (见报告/复跑 skills/task-planner/scripts/selftest-deployed-form.sh)
+  [HARD] HR3	物化树结构 selftest 失败: skills/task-planner/scripts/check-lazy-refs.sh (见报告/复跑 skills/task-planner/scripts/check-lazy-refs.sh)
+  [SOFT] SR-protected	skills/task-discipline/references/critical-rules-discipline-part11.md	保护区修改/新增; 失败模式=既有合并/结构回归	bash skills/task-planner/scripts/run-selftests.sh --fresh	见 tests 汇总
+  [SOFT] SR-protected	skills/task-discipline/references/critical-rules-discipline-part13.md	保护区修改/新增; 失败模式=既有合并/结构回归	bash skills/task-planner/scripts/run-selftests.sh --fresh	见 tests 汇总
+  [SOFT] SR-protected	skills/task-planner/references/plan-workflow-part02.md	保护区修改/新增; 失败模式=既有合并/结构回归	bash skills/task-planner/scripts/run-selftests.sh --fresh	见 tests 汇总
+  [SOFT] SR-protected	skills/task-planner/references/plan-workflow-part03.md	保护区修改/新增; 失败模式=既有合并/结构回归	bash skills/task-planner/scripts/run-selftests.sh --fresh	见 tests 汇总
+  [SOFT] SR-protected	skills/task-planner/references/worktree-isolation.md	保护区修改/新增; 失败模式=既有合并/结构回归	bash skills/task-planner/scripts/run-selftests.sh --fresh	见 tests 汇总
+  [SOFT] SR-protected	skills/task-planner/scripts/lib/protected-paths.sh	保护区修改/新增; 失败模式=既有合并/结构回归	bash skills/task-planner/scripts/run-selftests.sh --fresh	见 tests 汇总
+  [SOFT] SR-protected	skills/task-planner/scripts/selftest-smart-merge-analysis.sh	保护区修改/新增; 失败模式=既有合并/结构回归	bash skills/task-planner/scripts/run-selftests.sh --fresh	见 tests 汇总
+  [SOFT] SR-protected	skills/task-planner/scripts/selftest-smart-merge.sh	保护区修改/新增; 失败模式=既有合并/结构回归	bash skills/task-planner/scripts/run-selftests.sh --fresh	见 tests 汇总
+  [SOFT] SR-protected	skills/task-planner/scripts/smart-merge-back.sh	保护区修改/新增; 失败模式=既有合并/结构回归	bash skills/task-planner/scripts/run-selftests.sh --fresh	见 tests 汇总
+  [SOFT] SR-cross-skill	跨 2 个 skill: task-discipline,task-planner	跨 skill 改动耦合面大	run-selftests.sh --fresh	n/a
+  [SOFT] SR-rules-volume	改动 references/critical-rules 规则卷	规则卷改动影响所有计划判定	selftest-registry.sh + 相关套件	n/a
+  [SOFT] SR-comment-removed	删除 3 行注释	删除注释可能丢失 Why/根因说明	git diff 复核	n/a
+  [SOFT] SR-lazy-pointer	删除 3 处惰性指针	惰性引用消失导致规范链断裂	check-lazy-refs.sh	n/a
+[merge-analysis] WARN: 硬风险 2 项, warn 档不拦截, 继续合并
+[merge-analysis] OK: 预演分析通过 (hard=2 soft=13 mode=AFFECTED); 继续实际合并
+[V6] MERGED: 4836fd2efb3d9354704f43a763c2bcd7baf3d1fc
+[V6] MERGE_TREE_VERIFIED: HEAD^{tree} == 受审树 9eb4e690b62495e468e1872389d76eff744e88cd
+[merge-back] WARN: plan-state.json 不存在, 跳过登记: /mnt/data/dev/task-planner-skill/plans/task-merge-back-safety-align/plan-state.json
+[CLEANUP-DONE] worktree_removed=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-align branch_deleted=wt/task-merge-back-safety-align merge_commit=4836fd2efb3d9354704f43a763c2bcd7baf3d1fc

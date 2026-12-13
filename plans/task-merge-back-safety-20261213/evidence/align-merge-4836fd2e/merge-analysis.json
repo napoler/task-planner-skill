@@ -1,0 +1,132 @@
+{
+  "task_id": "task-merge-back-safety-align",
+  "base": "master",
+  "base_head": "2cdc3db7d610d7f37aaec509f789c5238a7dce18",
+  "branch_tip": "b1a9f979d666420b935a131cd707ca9a233b3deb",
+  "tree_oid": "9eb4e690b62495e468e1872389d76eff744e88cd",
+  "analysis_generated_at": "2026-12-13T17:28:19Z",
+  "tests": {
+    "mode": "AFFECTED",
+    "new_fails": [],
+    "increased_fails": []
+  },
+  "hard_risks": [
+    {
+      "id": "HR3",
+      "evidence": "物化树结构 selftest 失败: skills/task-planner/scripts/selftest-deployed-form.sh (见报告/复跑 skills/task-planner/scripts/selftest-deployed-form.sh)"
+    },
+    {
+      "id": "HR3",
+      "evidence": "物化树结构 selftest 失败: skills/task-planner/scripts/check-lazy-refs.sh (见报告/复跑 skills/task-planner/scripts/check-lazy-refs.sh)"
+    }
+  ],
+  "soft_risks": [
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-discipline/references/critical-rules-discipline-part11.md",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-discipline/references/critical-rules-discipline-part13.md",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/references/plan-workflow-part02.md",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/references/plan-workflow-part03.md",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/references/worktree-isolation.md",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/lib/protected-paths.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/selftest-smart-merge-analysis.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/selftest-smart-merge.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/smart-merge-back.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-cross-skill",
+      "evidence": "跨 2 个 skill: task-discipline,task-planner",
+      "failure_mode": "跨 skill 改动耦合面大",
+      "verify_cmd": "run-selftests.sh --fresh",
+      "out_summary": "n/a"
+    },
+    {
+      "id": "SR-rules-volume",
+      "evidence": "改动 references/critical-rules 规则卷",
+      "failure_mode": "规则卷改动影响所有计划判定",
+      "verify_cmd": "selftest-registry.sh + 相关套件",
+      "out_summary": "n/a"
+    },
+    {
+      "id": "SR-comment-removed",
+      "evidence": "删除 3 行注释",
+      "failure_mode": "删除注释可能丢失 Why/根因说明",
+      "verify_cmd": "git diff 复核",
+      "out_summary": "n/a"
+    },
+    {
+      "id": "SR-lazy-pointer",
+      "evidence": "删除 3 处惰性指针",
+      "failure_mode": "惰性引用消失导致规范链断裂",
+      "verify_cmd": "check-lazy-refs.sh",
+      "out_summary": "n/a"
+    }
+  ],
+  "semantic": {
+    "defects": [
+      "用户指令「合并分支」：将 wt/task-merge-back-safety-align（alignment-review P1 收尾，rebase 后 b1a9f979）合并回 master；用户已在前序明确拒绝直接改 master，要求 worktree 隔离与合并门留痕。",
+      "HR3 selftest-deployed-form T-rt：master 与 worktree 均 6 passed / 1 failed，失败为 fixture 自身 sync-cleanup 未声明（no-declaration），日志除临时路径外逐字一致，属基线既有红，非本次引入。",
+      "HR3 check-lazy-refs：master 与 worktree 均 114 pass / 18 fail，diff 日志完全一致；本次 references 指针化未新增死指针，属基线既有红。",
+      "M 门 tests.mode=AFFECTED new_fails=[] increased_fails=[]；analysis 26/26、smart-merge 26/26、stage-advance 8/8、registry 5/5、protected selfcheck 均绿；13 条 soft risk 逐条 accept-risk 留痕。",
+      "合并后主仓复跑受影响集并核对失败清单；本次不做部署（用户仅指令合并分支，部署另需授权）。"
+    ],
+    "verdict": "go-warn-user-merge-command-baseline-identical"
+  },
+  "rollback": {
+    "base_head": "2cdc3db7d610d7f37aaec509f789c5238a7dce18",
+    "revert_cmd": "git revert -m 1 <merge-sha>"
+  },
+  "env_mode": "warn",
+  "generated_at": "2026-12-13T17:28:19Z"
+}

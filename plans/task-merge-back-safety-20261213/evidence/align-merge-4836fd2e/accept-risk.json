@@ -1,0 +1,82 @@
+{
+  "soft_risks": [
+    {
+      "id": "SR-protected",
+      "failure_mode": "skills/task-discipline/references/critical-rules-discipline-part11.md；保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "对应套件 26/26、26/26、stage 8/8、registry 5/5；部署位不变；合并后复跑"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "skills/task-discipline/references/critical-rules-discipline-part13.md；保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "对应套件 26/26、26/26、stage 8/8、registry 5/5；部署位不变；合并后复跑"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "skills/task-planner/references/plan-workflow-part02.md；保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "对应套件 26/26、26/26、stage 8/8、registry 5/5；部署位不变；合并后复跑"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "skills/task-planner/references/plan-workflow-part03.md；保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "对应套件 26/26、26/26、stage 8/8、registry 5/5；部署位不变；合并后复跑"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "skills/task-planner/references/worktree-isolation.md；保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "对应套件 26/26、26/26、stage 8/8、registry 5/5；部署位不变；合并后复跑"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "skills/task-planner/scripts/lib/protected-paths.sh；保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "对应套件 26/26、26/26、stage 8/8、registry 5/5；部署位不变；合并后复跑"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "skills/task-planner/scripts/selftest-smart-merge-analysis.sh；保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "对应套件 26/26、26/26、stage 8/8、registry 5/5；部署位不变；合并后复跑"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "skills/task-planner/scripts/selftest-smart-merge.sh；保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "对应套件 26/26、26/26、stage 8/8、registry 5/5；部署位不变；合并后复跑"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "skills/task-planner/scripts/smart-merge-back.sh；保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "对应套件 26/26、26/26、stage 8/8、registry 5/5；部署位不变；合并后复跑"
+    },
+    {
+      "id": "SR-cross-skill",
+      "failure_mode": "跨 2 个 skill: task-discipline,task-planner；跨 skill 改动耦合面大",
+      "verify_cmd": "run-selftests.sh --fresh",
+      "out_summary": "跨 task-planner/task-discipline 文档与脚本；analysis 26/26、smart 26/26"
+    },
+    {
+      "id": "SR-rules-volume",
+      "failure_mode": "改动 references/critical-rules 规则卷；规则卷改动影响所有计划判定",
+      "verify_cmd": "selftest-registry.sh + 相关套件",
+      "out_summary": "仅 references 规则卷；check-lazy-refs 18 fail 与 master 一致；registry 5/5"
+    },
+    {
+      "id": "SR-comment-removed",
+      "failure_mode": "删除 3 行注释；删除注释可能丢失 Why/根因说明",
+      "verify_cmd": "git diff 复核",
+      "out_summary": "仅文档删除3行；git diff复核；analysis 26/26、smart 26/26"
+    },
+    {
+      "id": "SR-lazy-pointer",
+      "failure_mode": "删除 3 处惰性指针；惰性引用消失导致规范链断裂",
+      "verify_cmd": "check-lazy-refs.sh",
+      "out_summary": "check-lazy-refs master/worktree 均 114 pass/18 fail，日志逐字一致；未新增死指针"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+SM-01 PASS rc=3(期望3) PRECHECK_DIRTY=在
+SM-02 PASS rc=0(期望0) MERGED=在
+SM-03 PASS rc=0(期望0) ALREADY=在 master无新commit=是 无MERGE_HEAD残留(绝对路径 /tmp/tmp.RrIGV1zxGn/main/.git/MERGE_HEAD)=是
+SM-04a PASS rc=5(期望5) MASTER_AHEAD=在
+SM-04b PASS --force rc=0(期望0) MERGED=在
+SM-05 PASS rc=4(期望4) SCOPE_OVERLAP=在 交集含base.txt=在
+SM-06 PASS rc=1(期望非0,staging/swap-fail语义) s2-FAIL信号(STAGE-FAIL|SWAP-FAIL)=在 s1未被swap-目录存活=是 s1-marker不变=是
+SM-07 PASS rc=0(期望0) CLEANUP-DONE=在 worktree已删=是 分支已删=是 merge_sha_on_master=是
+SM-07b PASS rc=0(期望0) CLEANUP-SKIP=在 WARN=在 worktree保留=是 分支保留=是
+SM-08 PASS rc=6(期望6) REJECTED行数=3(期望≥3) wt-md5不变=是 main未被部署替换=是
+SM-09 PASS rc=6(期望6) REJECTED含空格=在
+Deleted branch wt/task-test (was 45a72ee).
+SM-10 PASS rc=6(期望6) 真实wt注入=是 REJECTED祖先=在 slot=/tmp/tmp.r2vjoP9Mes/ancestor/task-planner(guard=/tmp/tmp.r2vjoP9Mes/ancestor/task-planner/task-test) 零改动=是
+SM-11 PASS rc=8(期望8) MERGE_IN_PROGRESS=在
+SM-12 PASS rc=6(期望6) REJECTED=在 拒绝原因(slot-identity或白名单外)=在 zcode存活+清单md5不变=是
+SM-13 PASS rc=6(期望6) 部署根内主仓exact-REJECTED(= 受保护路径)=在 .git存活=是 主仓根清单md5不变=是
+SM-14 PASS rc=0(期望0) 终行OK-串=在 slotB-SWAPPED=在 slotB-SKILL_MARKER=canonical-v077(期望canonical-v077非stale-content)
+SM-15a PASS P15基线(抽取含deploy_reconcile定义+LC_ALL=C comm钉)=在 zh-locale rc=1(期望1) DRIFT-L2=在 B.md入DRIFT明细=在
+SM-15b PASS C-locale rc=1(期望1) 与15a-zh逐字节一致=是
+SM-16 PASS rc=0(期望0) legacy-IDENTICAL旧格式=在
+SM-17 PASS rc=6(期望6) [slot-identity]=在 skills清单md5不变=是
+SM-18 PASS rc=1(期望非0) slot回位md5不变=是 scan根内.bak/.stage残留=0(期望0) cache物理backup(task-planner.backup.*)=1(期望>=1) 端到端回滚锚(revert -m 1/worktree保留/merge-sha)=全在 worktree保留=是 分支保留=是
+SM-19 PASS rc=6(期望非0) identity-reject([slot-identity]|IDENTITY-MISMATCH)=在 假绿IDENTICAL=无
+SM-20 PASS A(rc=1 [deploy-cache]=在 md5不变=是) B(rc=1 [deploy-cache]=在 md5不变=是)
+SM-21 PASS mutation_applied=1 rc=0 CLEANUP-DONE=缺 worktree仍在=是 分支仍在=是 (期望:捕获=至少一项异常)
+SM-22 PASS rc=1(期望非0) CLEANUP-FAIL=在 MERGED=在 worktree仍在=是
+SM-23 PASS 抽取含函数定义=在 rc=0 revert锚=在 worktree/分支保留行=在 备份行=在
+Total: 26 PASS=26 FAIL=0

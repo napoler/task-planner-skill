@@ -1,0 +1,15 @@
+{
+  "base_head": "2cdc3db7d610d7f37aaec509f789c5238a7dce18",
+  "branch_tip": "b1a9f979d666420b935a131cd707ca9a233b3deb",
+  "tree_oid": "9eb4e690b62495e468e1872389d76eff744e88cd",
+  "semantic": {
+    "defects": [
+      "用户指令「合并分支」：将 wt/task-merge-back-safety-align（alignment-review P1 收尾，rebase 后 b1a9f979）合并回 master；用户已在前序明确拒绝直接改 master，要求 worktree 隔离与合并门留痕。",
+      "HR3 selftest-deployed-form T-rt：master 与 worktree 均 6 passed / 1 failed，失败为 fixture 自身 sync-cleanup 未声明（no-declaration），日志除临时路径外逐字一致，属基线既有红，非本次引入。",
+      "HR3 check-lazy-refs：master 与 worktree 均 114 pass / 18 fail，diff 日志完全一致；本次 references 指针化未新增死指针，属基线既有红。",
+      "M 门 tests.mode=AFFECTED new_fails=[] increased_fails=[]；analysis 26/26、smart-merge 26/26、stage-advance 8/8、registry 5/5、protected selfcheck 均绿；13 条 soft risk 逐条 accept-risk 留痕。",
+      "合并后主仓复跑受影响集并核对失败清单；本次不做部署（用户仅指令合并分支，部署另需授权）。"
+    ],
+    "verdict": "go-warn-user-merge-command-baseline-identical"
+  }
+}
