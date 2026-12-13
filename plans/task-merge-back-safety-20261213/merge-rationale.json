@@ -1,7 +1,7 @@
 {
   "base_head": "ff089a65efc886e17775440b4b7951f149087ac3",
-  "branch_tip": "53ef3343a4e0ff14766b40a4d671cb46eb4a7441",
-  "tree_oid": "29c1c85bdb71365626baa789f77b7a6c541089ad",
+  "branch_tip": "2b96c8c0da220e209bca1dae11071349f69afa23",
+  "tree_oid": "47ff1f633732c3ebb34a3c38181a07aa7f3de829",
   "semantic": {
     "defects": [
       "HR-harness: 本任务按已批准计划修改 run-selftests.sh 的 AFFECTED_MAP 一行（smart-merge-back 选集对齐），触发 harness 与 merge-base 不同源；用户已授权 warn 放行并要求留痕（plans/task-merge-back-safety-20261213/user-session-log.md）",
