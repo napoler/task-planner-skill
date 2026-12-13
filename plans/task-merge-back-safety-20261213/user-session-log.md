@@ -59,3 +59,7 @@
 ## 2026-12-13T06:00:14Z 用户新指令
 - 原话：「1 解决」
 - 主进程理解：解决 alignment-review CHANGES_REQUESTED 的遗留 P1（上轮遗留问题第 1 项）；新 worktree 隔离实现，修到测试+提交，不自行二次 warn 合并/部署；P1-1 不恢复破坏 T03 的孤儿行，P1-6 不碰其他任务未提交的 alignment-task.py 脏改。
+
+## 2026-12-13T17:04:05Z 用户新指令
+- 原话：「合并分支」
+- 主进程理解：把 wt/task-merge-back-safety-align 合并回 master；先 rebase 最新 master（仅计划台账提交），复跑受影响集，再走 smart-merge-back 预演/合并；M 门若因既有 HR3 基线红硬拦截则停手报告，不自行改 warn。
