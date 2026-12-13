@@ -1,9 +1,10 @@
 #!/usr/bin/env bash
 # selftest-smart-merge.sh — task-v064-smart-merge-back S1: smart-merge-back.sh 智能门 hermetic 自测
-# 用例 SM-01..SM-22: 必跑断言行 24 条(基线 SM-01..03/04a/04b/05..06 共 7 条 + SM-07默认清理+SM-07b --no-cleanup + SM-08..09 共 4 条
+# 用例 SM-01..SM-23: 必跑断言行 25 条(基线 SM-01..03/04a/04b/05..06 共 7 条 + SM-07默认清理+SM-07b --no-cleanup + SM-08..09 共 4 条
 #   + SM-11..SM-14 共 4 条 + SM-15a/SM-15b locale 回归 2 条 + SM-16 legacy 回归 1 条
-#   + SM-17..SM-20 安全负例 4 条 + SM-21 mutation 判别 1 条 + SM-22 cleanup-fail 1 条;
-#   另 SM-10 注入时 +1 → Total 动态 24/25):脏 worktree exit3 / 干净合并 exit0+merge commit /
+#   + SM-17..SM-20 安全负例 4 条 + SM-21 mutation 判别 1 条 + SM-22 cleanup-fail 1 条
+#   + SM-23 (2026-12-13 P1-4) 回滚锚提示函数级抽取 1 条;
+#   另 SM-10 注入时 +1 → Total 动态 25/26):脏 worktree exit3 / 干净合并 exit0+merge commit /
 #   master 前进 exit5(--force 后 exit0) / scope 重叠 exit4 / --deploy slot 判定 /
 #   SM-07 merge 成功后默认主动清理(worktree 目录删除+分支删除+[CLEANUP-DONE]+merge commit) /
 #   SM-07b --no-cleanup 显式保留现场+[CLEANUP-SKIP] WARN / env slot 传 worktree自身·主仓·相对路径 → REJECTED exit6 且目标 md5 前后一致 /
@@ -659,12 +660,23 @@ SM18_STAGE_IN_SCAN="$(find "$T18/skills-root" -maxdepth 3 \( -name '*.stage.*' -
 # 物理 backup 目录证据: 必须在 cache 根内按 task-planner.backup.* glob 定位到目录(非文件)。
 SM18_CACHE_BAK_DIRS="$(find "$T18_CACHE" -maxdepth 3 -type d -name 'task-planner.backup.*' 2>/dev/null | wc -l | tr -d ' ')"
 SM18_CACHE_BAK_LIST="$(find "$T18_CACHE" -maxdepth 3 -type d -name 'task-planner.backup.*' 2>/dev/null | head -3 | tr '\n' ',' | sed 's/,$//')"
+# [2026-12-13 task-merge-back-safety-align P1-4] 端到端回滚锚: 本夹具走真实 V6 merge 后 post-verify 失败,
+# 清理段未执行 → worktree/分支现场保留, 且 stderr(含 P1-4 新增 print_post_merge_recovery_hint)必含
+# merge-sha 的 `git revert -m 1` 锚与保留提示。Why: 审查指出 deploy 失败输出无统一 revert 锚。
+SM18_MERGE_SHA="$(git -C "$T18/main" rev-parse HEAD 2>/dev/null)"
+SM18_WT_KEPT=0; [ -d "$T18/task-test" ] && SM18_WT_KEPT=1
+SM18_BR_KEPT=0; git -C "$T18/main" show-ref --verify --quiet refs/heads/wt/task-test 2>/dev/null && SM18_BR_KEPT=1
+SM18_HINT_REVERT=0; printf '%s' "$R3" | grep -qF 'revert -m 1' && SM18_HINT_REVERT=1
+SM18_HINT_KEPT=0; printf '%s' "$R3" | grep -qF 'worktree 保留' && SM18_HINT_KEPT=1
+SM18_HINT_SHA=0; [ -n "$SM18_MERGE_SHA" ] && printf '%s' "$R3" | grep -qF "$SM18_MERGE_SHA" && SM18_HINT_SHA=1
 SMOK=0
 [ "$R1" -ne 0 ] && \
   [ "$SM18_BEFORE" = "$SM18_AFTER" ] && \
   [ "$SM18_STAGE_IN_SCAN" = "0" ] && \
-  [ "$SM18_CACHE_BAK_DIRS" -ge 1 ] && SMOK=1
-report SM-18 "$SMOK" "rc=$R1(期望非0) slot回位md5不变=$([ "$SM18_BEFORE" = "$SM18_AFTER" ] && echo 是 || echo 否) scan根内.bak/.stage残留=$SM18_STAGE_IN_SCAN(期望0) cache物理backup(task-planner.backup.*)=$SM18_CACHE_BAK_DIRS(期望>=1) 例=$SM18_CACHE_BAK_LIST"
+  [ "$SM18_CACHE_BAK_DIRS" -ge 1 ] && \
+  [ "$SM18_WT_KEPT" = 1 ] && [ "$SM18_BR_KEPT" = 1 ] && \
+  [ "$SM18_HINT_REVERT" = 1 ] && [ "$SM18_HINT_KEPT" = 1 ] && [ "$SM18_HINT_SHA" = 1 ] && SMOK=1
+report SM-18 "$SMOK" "rc=$R1(期望非0) slot回位md5不变=$([ "$SM18_BEFORE" = "$SM18_AFTER" ] && echo 是 || echo 否) scan根内.bak/.stage残留=$SM18_STAGE_IN_SCAN(期望0) cache物理backup(task-planner.backup.*)=$SM18_CACHE_BAK_DIRS(期望>=1) 端到端回滚锚(revert -m 1/worktree保留/merge-sha)=$([ "$SM18_HINT_REVERT$SM18_HINT_KEPT$SM18_HINT_SHA" = 111 ] && echo 全在 || echo 缺) worktree保留=$([ "$SM18_WT_KEPT" = 1 ] && echo 是 || echo 否) 分支保留=$([ "$SM18_BR_KEPT" = 1 ] && echo 是 || echo 否)"
 
 # ---------- SM-19 (2026-11-26 task-deploy-slot-safety-20261126) postverify_identity ----------
 # 负例: 构造 basename 不符的 slot(非 task-planner), 断言 IDENTITY-MISMATCH 且不出现假绿 IDENTICAL、非 0 rc。
@@ -817,6 +829,26 @@ WT_EXISTS=0; [ -d "$T22/task-test" ] && WT_EXISTS=1
 [ "$R1" -ne 0 ] && [ "$HAS_FAIL" = 1 ] && [ "$HAS_MERGED" = 1 ] && SMOK=1
 report SM-22 "$SMOK" "rc=$R1(期望非0) CLEANUP-FAIL=$([ "$HAS_FAIL" = 1 ] && echo 在 || echo 缺) MERGED=$([ "$HAS_MERGED" = 1 ] && echo 在 || echo 缺) worktree仍在=$([ "$WT_EXISTS" = 1 ] && echo 是 || echo 否)"
 
+# ---------- SM-23 (2026-12-13 task-merge-back-safety-align P1-4) 回滚锚提示函数级抽取测试 ----------
+# Why: deploy 失败出口依赖的 print_post_merge_recovery_hint 设计为可抽取纯函数。除 SM-18 端到端断例外,
+# 再从 TARGET 逐字抽取该函数、以假 sha/主仓/worktree/分支/backup 直调, 钉死输出契约(merge sha 的
+# `git revert -m 1` 命令 + worktree/分支保留 + 备份路径), 防后续重构丢失字段(SM-15a 抽取范式同源)。
+T23="$(mktemp -d)"; record_dir "$T23"
+FN23="$T23/fn.sh"
+awk '/^print_post_merge_recovery_hint\(\) \{/,/^\}$/' "$TARGET" > "$FN23"
+P23=0
+grep -q 'print_post_merge_recovery_hint() {' "$FN23" && P23=1
+ERRF="$T23/err"
+run bash -c '. "$1"; print_post_merge_recovery_hint "deadbeefdeadbeef" "/repo/main" "/repo/tmp/wt/task-x" "wt/task-x" "/cache/task-planner.backup.123"' _ "$FN23"
+SMOK=0
+[ "$P23" = 1 ] && [ "$R1" = 0 ] && \
+  printf '%s' "$R3" | grep -qF 'revert -m 1 deadbeefdeadbeef' && \
+  printf '%s' "$R3" | grep -qF '/repo/main' && \
+  printf '%s' "$R3" | grep -qF 'worktree 保留: /repo/tmp/wt/task-x' && \
+  printf '%s' "$R3" | grep -qF '分支保留: wt/task-x' && \
+  printf '%s' "$R3" | grep -qF '部署备份保留: /cache/task-planner.backup.123' && SMOK=1
+report SM-23 "$SMOK" "抽取含函数定义=$([ "$P23" = 1 ] && echo 在 || echo 缺) rc=$R1 revert锚=$(printf '%s' "$R3" | grep -qF 'revert -m 1 deadbeefdeadbeef' && echo 在 || echo 缺) worktree/分支保留行=$(printf '%s' "$R3" | grep -qF 'worktree 保留: /repo/tmp/wt/task-x' && echo 在 || echo 缺) 备份行=$(printf '%s' "$R3" | grep -qF '部署备份保留:' && echo 在 || echo 缺)"
+
 # ---------- 全量清理: 统一走 EXIT trap(cleanup_all); 上方显式段仅做断言兜底防 trap 失守 ----------
 :
 
@@ -824,9 +856,11 @@ report SM-22 "$SMOK" "rc=$R1(期望非0) CLEANUP-FAIL=$([ "$HAS_FAIL" = 1 ] && e
 #   必跑断言行 24 条(SM-01..SM-03、SM-04a、SM-04b、SM-05..SM-09、SM-07b、SM-11..SM-22),
 #   SM-10 注入真实 wt 时多 1 条 → TOTAL_CASES = 24 + (SM10_INJECTED ? 1 : 0) 动态计算:
 #   SKIP(SM-10 未注入) → 24; 注入 → 25。
+#   [2026-12-13 task-merge-back-safety-align P1-4] 新增 SM-23(回滚锚提示函数级抽取) → TOTAL_BASE 24→25:
+#   SKIP → 25; 注入 SM-10 → 26。
 #   PASS/FAIL 为 report() 真实累计值; 框架断言 PASS+FAIL == TOTAL_CASES(动态), 不一致打印
 #   FRAMEWORK_BROKEN 并 exit 97(记账框架自身损坏, 非用例失败); SKIP 单列, 不计入断言行总数。
-TOTAL_BASE=24
+TOTAL_BASE=25
 TOTAL_CASES=$(( TOTAL_BASE + ( SM10_INJECTED ? 1 : 0 ) ))
 SKIPPED=$(( SM10_INJECTED ? 0 : 1 ))
 PASS_TOTAL=$((PASS + FAIL))

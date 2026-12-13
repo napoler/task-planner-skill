@@ -453,10 +453,14 @@ else
         fi
         # 惰性 source 单源正则; 读完立即恢复选项: 主脚本只 set -u，而 lib 顶部 set -euo pipefail，
         # 若不恢复会让后续整脚本继承 -e/pipefail → 既有失败容忍逻辑(|| true 等)语义漂移。
+        # [2026-12-13 task-merge-back-safety-align P2] 改为「保存 set +o → source → eval 恢复」范式
+        # (与 cc-main-gates.sh:8-19 同源): 精确还原宿主进入本段前的全部 shell 选项，而非硬编码 set +e/
+        # set +o pipefail(可能静默关闭调用方已启用的其他选项，如 -E/-T)。
+        _ma_saved_opts="$(set +o)"
         # shellcheck disable=SC1090
         . "$MA_LIB"
-        set +e
-        set +o pipefail
+        eval "$_ma_saved_opts" >/dev/null 2>&1 || true
+        unset _ma_saved_opts
         if [ -z "${TASK_PLANNER_PROTECTED_REGEX:-}" ]; then
             echo "[merge-analysis] MISSING_LIB $MA_LIB (未导出 TASK_PLANNER_PROTECTED_REGEX)" >&2
             exit 2
@@ -627,8 +631,18 @@ doc = {'mode': mode, 'new_fails': sorted(new_fails), 'increased_fails': sorted(s
 open(outp, 'w', encoding='utf-8').write(json.dumps(doc, ensure_ascii=False))
 PYMA
             # HR1 判定: 新增失败/失败计数上升 → 硬风险
-            MA_T_NEW="$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get("new_fails",[])))' "$MA_TESTS_JSON" 2>/dev/null || echo 0)"
-            MA_T_INC="$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get("increased_fails",[])))' "$MA_TESTS_JSON" 2>/dev/null || echo 0)"
+            # [2026-12-13 task-merge-back-safety-align P2] 原 `|| echo 0` 会把 tests.json 损坏/不可解析
+            # （PYMA 刚写入，正常路径不会发生）静默当成 0 → HR1 fail-open 假绿。此处仅本处消费该 JSON，
+            # 损坏即环境/脚本缺陷，改为显式 TESTS_JSON_PARSE_FAIL + fail-closed exit 1（SKIP_NO_RUNNER
+            # 走合法 JSON 空数组，不受影响）。
+            if ! MA_T_NEW="$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get("new_fails",[])))' "$MA_TESTS_JSON" 2>/dev/null)"; then
+                echo "[merge-analysis] TESTS_JSON_PARSE_FAIL: $MA_TESTS_JSON 不可解析 — fail-closed exit 1 (HR1 判定不可信)" >&2
+                exit 1
+            fi
+            if ! MA_T_INC="$(python3 -c 'import json,sys;d=json.load(open(sys.argv[1]));print(len(d.get("increased_fails",[])))' "$MA_TESTS_JSON" 2>/dev/null)"; then
+                echo "[merge-analysis] TESTS_JSON_PARSE_FAIL: $MA_TESTS_JSON 不可解析 — fail-closed exit 1 (HR1 判定不可信)" >&2
+                exit 1
+            fi
             if [ "${MA_T_NEW:-0}" -gt 0 ] || [ "${MA_T_INC:-0}" -gt 0 ]; then
                 printf 'HR1\t合并树相对 base_head 新增测试失败 new=%s increased=%s (mode=%s)\n' "$MA_T_NEW" "$MA_T_INC" "$MA_TESTS_MODE" >> "$MA_HARD"
                 MA_HARDIDS="$MA_HARDIDS HR1"
@@ -1313,6 +1327,28 @@ PYSA
     fi
 fi
 
+# [2026-12-13 task-merge-back-safety-align P1-4] 合并成功后部署阶段失败的回滚锚提示。
+# What: 向 stderr 打印 merge sha、`git revert -m 1 <merge-sha>` 回滚命令、worktree/分支保留状态与备份路径。
+# Why: V6 合并已成功后 --deploy 失败(exit 6/1)时清理段尚未执行 → worktree/分支/backup 实际保留，
+#   但原输出没有统一 merge-sha revert 锚，用户难以快速回退。清理只在 deploy/stage-advance 成功后才跑，
+#   因此失败出口必须显式告知现场仍保留。设计为纯函数(只依赖入参/全局兜底)，可被 selftest 抽取直测，
+#   避免在每个失败分支重复大段输出；不改任何既有 exit code 与 [DEPLOY] token。
+print_post_merge_recovery_hint() {
+    local merge_sha="${1:-${MERGE_COMMIT:-unknown}}"
+    local main_repo="${2:-${MAIN_REPO:-<main-repo>}}"
+    local wt="${3:-${WT_PATH:-<worktree>}}"
+    local br="${4:-${BRANCH:-<branch>}}"
+    local backup="${5:-}"
+    {
+        echo "[MERGE-RECOVERY] merge 已成功(sha=$merge_sha)但后续部署阶段失败 — 现场保留, 未执行清理"
+        echo "[MERGE-RECOVERY] 回滚锚: git -C $main_repo revert -m 1 $merge_sha"
+        echo "[MERGE-RECOVERY] worktree 保留: $wt ; 分支保留: $br (失败路径不清理)"
+        if [ -n "$backup" ]; then
+            echo "[MERGE-RECOVERY] 部署备份保留: $backup"
+        fi
+    } >&2
+}
+
 # ---------- --deploy 逐位重部署对账 ----------
 # [2026-09-12 S2 P0+P1 重写: 原实现"rm 先于 cp 验证 + 空格分词"可摧毁受保护路径(worktree/主仓/HOME)
 #  且 exit 0 假绿。现: slot IFS 安全解析 + validate_slot 前缀守卫 + cp→rm→mv 原子替换(tmp 建同目录保 mv 原子)。]
@@ -1845,6 +1881,7 @@ if [ "$DO_DEPLOY" -eq 1 ]; then
                 SLOTDIRS=()
                 SLOTNORMS=()
                 echo "[DEPLOY] DEPLOY_DRIFT: staging 阶段失败" >&2
+                print_post_merge_recovery_hint "$MERGE_COMMIT" "$MAIN_REPO" "$WT_PATH" "$BRANCH"
                 exit 1
             fi
             SLOTDIRS+=("$slotdir")
@@ -1897,6 +1934,7 @@ if [ "$DO_DEPLOY" -eq 1 ]; then
         done
         if [ "$SWAP_FAIL" -eq 1 ]; then
             echo "[DEPLOY] DEPLOY_DRIFT: swap 阶段失败(失败位已尝试恢复, backup 保留供人工核对)" >&2
+            print_post_merge_recovery_hint "$MERGE_COMMIT" "$MAIN_REPO" "$WT_PATH" "$BRANCH" "${SLOTBACKUPS[*]:-}"
             exit 1
         fi
         # ---------- post-verify: 身份断言 + 存在性 + diff -r 零差异 ----------
@@ -1992,6 +2030,7 @@ if [ "$DO_DEPLOY" -eq 1 ]; then
         done
         if [ "$VERIFY_FAIL" -eq 1 ]; then
             echo "[DEPLOY] DEPLOY_DRIFT: post-verify 阶段失败(身份/存在性/diff 零差异未过, backup 已尽量保留)" >&2
+            print_post_merge_recovery_hint "$MERGE_COMMIT" "$MAIN_REPO" "$WT_PATH" "$BRANCH" "${SLOTBACKUPS[*]:-}"
             exit 1
         fi
         # [2026-11-26 事故修复] post-verify PASS 后才删除 backup; 删除失败报错但不伪造成功后回滚已验证 slot。
@@ -2034,6 +2073,7 @@ if [ "$DO_DEPLOY" -eq 1 ]; then
     fi
     if [ "$DRIFT" -eq 1 ]; then
         echo "[DEPLOY] DEPLOY_DRIFT: 至少一位部署位 DRIFT/REJECTED(详见上)" >&2
+        print_post_merge_recovery_hint "$MERGE_COMMIT" "$MAIN_REPO" "$WT_PATH" "$BRANCH"
         exit 6
     fi
     echo "[DEPLOY] OK: 全部部署位 IDENTICAL(基准=主仓 skills/task-planner)"
@@ -2047,6 +2087,7 @@ if [ "$DO_DEPLOY" -eq 1 ]; then
         if ! TASK_PLANNER_ROOT="$MAIN_REPO/skills/task-planner" \
              bash "$MAIN_REPO/skills/task-planner/lib/install-companion.sh"; then
             echo "[DEPLOY-ALL] DEPLOY_DRIFT: 全量 skill 同步失败(canonical=$MAIN_REPO/skills)" >&2
+            print_post_merge_recovery_hint "$MERGE_COMMIT" "$MAIN_REPO" "$WT_PATH" "$BRANCH"
             exit 6
         fi
         echo "[DEPLOY-ALL] OK: all skills synced"

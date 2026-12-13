@@ -16,6 +16,9 @@
 #     - 阶段行为: 软风险无理由 exit 10、补 accept-risk 放行；--analyze-only 只产报告 exit 0 不合并；
 #                 ALREADY_MERGED 不跑 M 且保留 token；报告同 task 原子覆盖留 .prev。
 #     - fail-closed: 缺 lib/protected-paths.sh 时 enforce 打印 MISSING_LIB 且 exit 2；off 档不受影响。
+#     - [2026-12-13 task-merge-back-safety-align P1-5] 变异: 坏 plan-state.json 真实 check-complete fail-closed
+#       (rc2) + 逐字抽取 worktree-close PYISONEED 段断言 PLAN_STATE_UNPARSEABLE；篡改 protected-paths 写死
+#       sha256 的副本 --selfcheck 必红(HASH_MISMATCH)，生产原文件仍绿。Total 24→26。
 # Why:
 #   task-merge-back-safety-20261213 把 smart-merge-back 的"合并"从纯 git 操作升级为有证据的
 #   go/no-go 决策(M 阶段: 硬风险 exit 9/软风险 exit 10/预演冲突 11/报告冲突 12/过期 13/树不等 14)。
@@ -42,6 +45,9 @@ set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TARGET="$SCRIPT_DIR/smart-merge-back.sh"
+# [2026-12-13 task-merge-back-safety-align P1-5] 变异测试用真实门入口与单源正则实现位置
+CHECK_COMPLETE="$SCRIPT_DIR/check-complete.sh"
+CC_GATES="$SCRIPT_DIR/lib/cc-main-gates.sh"
 
 PASS=0; FAIL=0
 R1=0; R2=""; R3=""
@@ -449,8 +455,75 @@ run env TMPDIR="$T/work" TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off \
 OK=0; [ "$R1" = 0 ] && has '[V6] MERGED' && OK=1
 report FAILCLOSED-off-unaffected "$OK" "rc=$R1(期望0) MERGED=$(has '[V6] MERGED' && echo 在 || echo 缺)"
 
+# ---------- MUT-PLAN-STATE-UNPARSEABLE (2026-12-13 task-merge-back-safety-align P1-5) 坏 plan-state 变异 ----------
+# 设计: (a) 真实门入口 check-complete.sh 对损坏 plan-state.json 必须 fail-closed(rc≠0 + 曝光 rc2 消息)；
+#       (b) 从 lib/cc-main-gates.sh 逐字抽取 worktree-close 的 PYISONEED python 段，喂坏 JSON → rc=3 +
+#           [protected-paths] PLAN_STATE_UNPARSEABLE；正例(合法 JSON + 保护区 include)命中并 rc=0。
+# Why: 审查指 PRM_STATE_UNPARSEABLE 实现分支无触发用例、goals evidence 过称。真实 check-complete 在更早的
+#   user-gate 即对坏 JSON fail-closed，故 PLAN_STATE_UNPARSEABLE token 走不到；不伪造端到端 token 断言，
+#   改为「端到端 fail-closed(真实入口) + 段级 token(逐字抽取生产代码)」双证据，两者均对本仓真实实现判别。
+T="$(mktemp -d)"; record_dir "$T"; mkdir -p "$T/plans/t-bad" "$T/work"
+git -C "$T" init -q -b master 2>/dev/null
+git -C "$T" config user.email selftest@local 2>/dev/null; git -C "$T" config user.name selftest 2>/dev/null
+git -C "$T" config core.hooksPath /dev/null 2>/dev/null
+echo init > "$T/README.txt"; git -C "$T" add README.txt >/dev/null 2>&1; git -C "$T" commit -qm init >/dev/null 2>&1
+printf '{bad json\n' > "$T/plans/t-bad/plan-state.json"
+printf '# Task Plan: t-bad\n- **Status:** in_progress\n' > "$T/plans/t-bad/task_plan.md"
+printf '# findings\n' > "$T/plans/t-bad/findings.md"
+printf '# progress\n' > "$T/plans/t-bad/progress.md"
+printf '# verification\n' > "$T/plans/t-bad/verification.md"
+run env TMPDIR="$T/work" bash "$CHECK_COMPLETE" "$T/plans/t-bad/task_plan.md"
+RC_REAL="$R1"; OUT_REAL="$R3"
+REAL_FAILCLOSED=0
+[ "$RC_REAL" -ne 0 ] && printf '%s' "$OUT_REAL" | grep -qF 'rc2' && \
+  printf '%s' "$OUT_REAL" | grep -qF 'plan-state.json' && REAL_FAILCLOSED=1
+# 逐字抽取 worktree-close 的 PYISONEED python 段(生产代码，非副本重写)
+PYIE="$T/pyisoneed.py"
+awk "/<<'PYISONEED'/{f=1;next} f&&/^PYISONEED\$/{exit} f{print}" "$CC_GATES" > "$PYIE"
+PYIE_EXTRACTED=0; grep -q 'PLAN_STATE_UNPARSEABLE' "$PYIE" && PYIE_EXTRACTED=1
+ERRF="$T/err"
+run env TASK_PLANNER_PROTECTED_REGEX='(^|/)skills/' python3 "$PYIE" "$T/plans/t-bad/plan-state.json"
+BAD_RC="$R1"; BAD_ERR="$R3"
+printf '{"scope_boundary":{"include":["skills/x.md","docs/y.md"]}}\n' > "$T/ok.json"
+run env TASK_PLANNER_PROTECTED_REGEX='(^|/)skills/' python3 "$PYIE" "$T/ok.json"
+GOOD_RC="$R1"; GOOD_OUT="$R2"
+OK=0
+[ "$REAL_FAILCLOSED" = 1 ] && [ "$PYIE_EXTRACTED" = 1 ] && \
+  [ "$BAD_RC" = 3 ] && printf '%s' "$BAD_ERR" | grep -qF 'PLAN_STATE_UNPARSEABLE' && \
+  [ "$GOOD_RC" = 0 ] && printf '%s' "$GOOD_OUT" | grep -qF 'skills/x.md' && OK=1
+report MUT-PLAN-STATE-UNPARSEABLE "$OK" "真实入口rc=$RC_REAL(期望非0,fail-closed rc2)=$( [ "$REAL_FAILCLOSED" = 1 ] && echo 是 || echo 否) 段抽取PLAN_STATE_UNPARSEABLE=$( [ "$PYIE_EXTRACTED" = 1 ] && echo 在 || echo 缺) 坏JSON段rc=$BAD_RC(期望3) token=$(printf '%s' "$BAD_ERR" | grep -qF 'PLAN_STATE_UNPARSEABLE' && echo 在 || echo 缺) 正例rc=$GOOD_RC(期望0) 命中skills/x.md=$(printf '%s' "$GOOD_OUT" | grep -qF 'skills/x.md' && echo 是 || echo 否)"
+
+# ---------- MUT-HASH-MISMATCH (2026-12-13 task-merge-back-safety-align P1-5) 正则哈希篡改变异 ----------
+# 设计: 复制 lib/protected-paths.sh 到临时文件，把写死的 TASK_PLANNER_PROTECTED_REGEX_SHA256 篡改为全 0
+#   (不改生产文件)，bash 副本 --selfcheck → rc≠0 + [protected-paths] HASH_MISMATCH；生产原文件 --selfcheck 仍 rc=0。
+# Why: 单源正则被静默篡改时 --selfcheck 必须红；审查指该分支无负例断言。副本自包含、临时目录清理。
+T="$(mktemp -d)"; record_dir "$T"
+MUTPP="$T/protected-paths.mut.sh"
+cp "$SCRIPT_DIR/lib/protected-paths.sh" "$MUTPP"
+python3 - "$MUTPP" <<'PYMUT'
+import sys, re
+p = sys.argv[1]
+s = open(p, encoding='utf-8').read()
+s2, n = re.subn(r"(TASK_PLANNER_PROTECTED_REGEX_SHA256=')[0-9a-f]{64}(')",
+                lambda m: m.group(1) + '0' * 64 + m.group(2), s, count=1)
+if n != 1:
+    sys.stderr.write('MUTATION_APPLY_FAILED\n')
+    raise SystemExit(2)
+open(p, 'w', encoding='utf-8').write(s2)
+PYMUT
+MUT_APPLIED=$?
+ERRF="$T/err"
+run bash "$MUTPP" --selfcheck
+MUT_RC="$R1"; MUT_ERR="$R3"
+run bash "$SCRIPT_DIR/lib/protected-paths.sh" --selfcheck
+BASE_RC="$R1"
+OK=0
+[ "$MUT_APPLIED" = 0 ] && [ "$MUT_RC" -ne 0 ] && printf '%s' "$MUT_ERR" | grep -qF 'HASH_MISMATCH' && \
+  [ "$BASE_RC" = 0 ] && OK=1
+report MUT-HASH-MISMATCH "$OK" "mutation应用=$MUT_APPLIED 篡改副本rc=$MUT_RC(期望非0) HASH_MISMATCH=$(printf '%s' "$MUT_ERR" | grep -qF 'HASH_MISMATCH' && echo 在 || echo 缺) 生产原文件rc=$BASE_RC(期望0)"
+
 # ---------- 记账收尾(与 run-selftests.sh 口径一致) ----------
-TOTAL_CASES=24
+TOTAL_CASES=26
 PASS_TOTAL=$((PASS + FAIL))
 if [ "$PASS_TOTAL" -ne "$TOTAL_CASES" ]; then
   printf 'FRAMEWORK_BROKEN: 断言行 %d 与声明用例数 %d 不一致(PASS=%d FAIL=%d)\n' \
