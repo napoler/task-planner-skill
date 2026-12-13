@@ -2,7 +2,7 @@
 # Task Plan: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T01:58:00Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T02:12:12Z
 template_type: bugfix
 template_ref: skills/task-planner/templates/json/bugfix.template.json
 plan_tier: standard
@@ -11,7 +11,7 @@ schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
 - scope_boundary: enabled include=skills/task-planner/scripts/**,skills/task-planner/references/worktree-isolation.md,skills/task-discipline/references/critical-rules-discipline-part16.md,plans/task-merge-back-safety-20261213/**,plans/INDEX.md,authority/** exclude=tmp/**
-> ▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/plans/task-merge-back-safety-20261213 --id P1
+> ▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/plans/task-merge-back-safety-20261213 --id P2
 
 
 ## 🎯 用户需求原文
@@ -80,7 +80,7 @@ schema_version: 1
 ## Phases（阶段状态）
 | id | status | s_units | v_checks | name | started | tags |
 |---|---|---|---|---|---|---|
-| P1 | in_progress |  | VC-6, VC-8 | PROTECTED 单源与 cc fail-closed | 2026-12-13T01:48:40Z |  |
+| P1 | complete |  | VC-6, VC-8 | PROTECTED 单源与 cc fail-closed | 2026-12-13T01:48:40Z |  |
 | P2 | in_progress |  | VC-7, VC-9 | smart-merge-back M 分析门与顺序修正 | 2026-12-13T01:57:34Z |  |
 | P3 | pending |  | VC-1, VC-2, VC-3 | selftest 覆盖与回归 |  |  |
 | P4 | pending |  | VC-4, VC-5 | 终验、合并回 master 与部署对账 |  |  |
@@ -133,7 +133,7 @@ schema_version: 1
 ## Phase 锚点明细（3file-gate/plan-dispatch 解析面）
 
 ### Phase 1: PROTECTED 单源与 cc fail-closed
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-13T01:48:40Z
 - **Executor:** code-assistant(haiku-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -149,8 +149,8 @@ schema_version: 1
 - **Started:** 2026-12-13T01:57:34Z
 - **Executor:** general-coder(sonnet-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-2.1: VC-7（Phase 2 验证契约映射）
-- [ ] V-2.2: VC-9（Phase 2 验证契约映射）
+- [x] V-2.1: VC-7（Phase 2 验证契约映射）
+- [x] V-2.2: VC-9（Phase 2 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
 | S3 | [P2] smart-merge-back 插入 M 阶段与顺序修正（V4 后 V6 前执行预演树分析；顺序改为分析→merge→stage-advance→deploy→cleanup；新增 exit 9/10/11/12/13/14；实现 TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off 路径（VC-9 依赖）；保持清理段头注释与 [CLEANUP-DONE] 字面量不变（SM-21 mutation 锚）） | general-coder(sonnet-1) | skills/task-planner/scripts/smart-merge-back.sh | bash -n skills/task-planner/scripts/smart-merge-back.sh | 15min | 1f/100l/15min | task-dispatch | - [parallel-group:serial] | pending |
@@ -230,10 +230,10 @@ schema_version: 1
 | workflow | smart-merge-back 既有 V1-V6 与清理顺序 | skills/task-planner/scripts/smart-merge-back.sh:185 | must | true |
 
 ## Current Phase
-Phase 1
+Phase 2
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/plans/task-merge-back-safety-20261213 --id P1
+▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/plans/task-merge-back-safety-20261213 --id P2
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |

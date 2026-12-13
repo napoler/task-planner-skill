@@ -2,12 +2,12 @@
 # Progress: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T01:58:00Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T02:12:12Z
 
 ## Phase 状态
 | id | status | tags |
 |---|---|---|
-| P1 | in_progress |  |
+| P1 | complete |  |
 | P2 | in_progress |  |
 | P3 | pending |  |
 | P4 | pending |  |
@@ -31,7 +31,7 @@
 
 ## Phase 执行明细
 ### Phase 1: PROTECTED 单源与 cc fail-closed
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-13T01:48:40Z
 - Actions taken:
   - [sp-activate:brainstorming] artifact=plans/task-merge-back-safety-20261213/plan-state.json; [sp-os-receipt] brainstorming -> plans/task-merge-back-safety-20261213/plan-state.json; [plan-mode:approved] artifact=plans/task-merge-back-safety-20261213/task_plan.md
@@ -48,7 +48,7 @@
 - **Status:** in_progress
 - **Started:** 2026-12-13T01:57:34Z
 - Actions taken:
-  - （本任务暂无动作记录）
+  - 开工前回顾 [recheck]：P2 服务 R1——合并前缺陷点分析；S3 产出已 Read 复核关键段，VC-7 顺序实测 deploy=1316 cleanup=2065，VC-9 off 回归 25/25 全绿；off 档清理统一后移为已接受取舍（可观察断言不变）
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:

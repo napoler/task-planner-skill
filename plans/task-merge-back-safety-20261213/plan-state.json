@@ -4,7 +4,7 @@
   "plan_tier": "standard",
   "execution_lane": "L1",
   "created_at": "2026-12-13T00:05:11Z",
-  "updated_at": "2026-12-13T01:58:00Z",
+  "updated_at": "2026-12-13T02:12:12Z",
   "requirements": [
     {
       "id": "R1",
@@ -98,9 +98,14 @@
       "id": "VC-7",
       "criterion": "P2 阶段内静态验收：smart-merge-back.sh 语法通过且含 exit 9-14 与 M 分析入口，清理段晚于 deploy 段 [SPEC-1][SPEC-2][SPEC-3][SPEC-4]",
       "command": "cd \"$(git rev-parse --show-toplevel)\" && bash -n skills/task-planner/scripts/smart-merge-back.sh && grep -q merge-analysis skills/task-planner/scripts/smart-merge-back.sh && grep -q MERGE_ANALYSIS skills/task-planner/scripts/smart-merge-back.sh && { d=0; c=0; n=0; while IFS= read -r l; do n=$((n+1)); case \"$l\" in *\"---------- --deploy\"*) d=$n;; *\"worktree remove\"*) c=$n;; esac; done < skills/task-planner/scripts/smart-merge-back.sh; } && test \"$d\" -gt 0 && test \"$c\" -gt \"$d\"",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-13T02:11:45Z",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "rc": 0
+      }
     },
     {
       "id": "VC-8",
@@ -114,16 +119,21 @@
       "id": "VC-9",
       "criterion": "P2 阶段内可实跑：ENFORCE=off 下既有 smart-merge 套件原断言通过 [SPEC-1][SPEC-2][SPEC-3][SPEC-4]",
       "command": "cd \"$(git rev-parse --show-toplevel)\" && TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off bash skills/task-planner/scripts/selftest-smart-merge.sh",
-      "status": "pending",
+      "status": "pass",
       "evidence": "",
-      "tags": []
+      "tags": [],
+      "verified": {
+        "at": "2026-12-13T02:12:04Z",
+        "sha256": "2382c0fa0b7a1d16555d67b33da732a2d6f908bf90c2c2cceb6cb647e0d82c2c",
+        "rc": 0
+      }
     }
   ],
   "phases": [
     {
       "id": "P1",
       "name": "PROTECTED 单源与 cc fail-closed",
-      "status": "in_progress",
+      "status": "complete",
       "s_units": [],
       "v_checks": [
         "VC-6",
@@ -1458,7 +1468,7 @@
     }
   ],
   "template_type": "bugfix",
-  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P1；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/plans/task-merge-back-safety-20261213 --id P1",
+  "next_step": "▶ 现在做（未执行不得结束回合）：完成 P2；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/plans/task-merge-back-safety-20261213 --id P2",
   "resources": [
     {
       "id": "RES1",
@@ -1659,6 +1669,12 @@
       "phase": "P1",
       "text": "开工前回顾 [recheck]：本 Phase 服务 R1 原话——合并前缺陷点分析与防倒退；S1/S2 产出已 Read 复核，VC-6 与 VC-8 卫星套件实跑通过（19/19、15/15）",
       "at": "2026-12-13T01:57:00Z"
+    },
+    {
+      "id": "A5",
+      "phase": "P2",
+      "text": "开工前回顾 [recheck]：P2 服务 R1——合并前缺陷点分析；S3 产出已 Read 复核关键段，VC-7 顺序实测 deploy=1316 cleanup=2065，VC-9 off 回归 25/25 全绿；off 档清理统一后移为已接受取舍（可观察断言不变）",
+      "at": "2026-12-13T02:13:00Z"
     }
   ],
   "isolation": {
