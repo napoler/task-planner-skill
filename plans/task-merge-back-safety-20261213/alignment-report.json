@@ -1,0 +1,33 @@
+{
+  "task_id": "task-merge-back-safety-20261213",
+  "base": "ff089a65efc8",
+  "changed_files": [
+    "authority/.authority-log.jsonl",
+    "authority/.render-manifest.json",
+    "authority/INDEX.md",
+    "authority/auth-decision.jsonl",
+    "authority/auth-decision.md",
+    "skills/alignment-task/scripts/alignment-task.py",
+    "skills/task-planner/scripts/lib/cc-main-gates.sh",
+    "skills/task-planner/scripts/lib/protected-paths.sh",
+    "skills/task-planner/scripts/run-selftests.sh",
+    "skills/task-planner/scripts/selftest-deploy-all-skills.sh",
+    "skills/task-planner/scripts/selftest-registry.tsv",
+    "skills/task-planner/scripts/selftest-smart-merge-analysis.sh",
+    "skills/task-planner/scripts/selftest-smart-merge.sh",
+    "skills/task-planner/scripts/selftest-stage-advance.sh",
+    "skills/task-planner/scripts/smart-merge-back.sh"
+  ],
+  "changed_count": 15,
+  "open_count": 0,
+  "pending_count": 1,
+  "issues": [
+    {
+      "id": "O1",
+      "file": "skills/alignment-task/scripts/alignment-task.py",
+      "family": "mirror",
+      "evidence": "部署位尚无此文件（待部署）: /home/terry/.continue/skills/alignment-task/scripts/alignment-task.py",
+      "status": "pending"
+    }
+  ]
+}

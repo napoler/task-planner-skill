@@ -2,7 +2,7 @@
 # Task Plan: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T05:26:13Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T05:28:08Z
 template_type: bugfix
 template_ref: skills/task-planner/templates/json/bugfix.template.json
 plan_tier: standard
@@ -11,7 +11,7 @@ schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
 - scope_boundary: enabled include=skills/task-planner/scripts/**,skills/task-planner/references/worktree-isolation.md,skills/task-discipline/references/critical-rules-discipline-part16.md,plans/task-merge-back-safety-20261213/**,plans/INDEX.md,authority/** exclude=tmp/**
-> ▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-merge-back-safety-20261213 --id P4
+> ▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
 
 
 ## 🎯 用户需求原文
@@ -83,7 +83,7 @@ schema_version: 1
 | P1 | complete |  | VC-6, VC-8 | PROTECTED 单源与 cc fail-closed | 2026-12-13T01:48:40Z |  |
 | P2 | complete |  | VC-7, VC-9 | smart-merge-back M 分析门与顺序修正 | 2026-12-13T01:57:34Z |  |
 | P3 | complete |  | VC-1, VC-2, VC-3 | selftest 覆盖与回归 | 2026-12-13T02:12:37Z |  |
-| P4 | in_progress |  | VC-4, VC-5 | 终验、合并回 master 与部署对账 | 2026-12-13T03:47:36Z |  |
+| P4 | complete |  | VC-4, VC-5 | 终验、合并回 master 与部署对账 | 2026-12-13T03:47:36Z |  |
 
 ## R→VC 映射
 | requirement | vcs |
@@ -169,7 +169,7 @@ schema_version: 1
 | S5 | [P3] 旧三夹具文件级 ENFORCE=off 并登记（各文件顶部新增 export TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off，原断言不变） | code-assistant(haiku-1) | skills/task-planner/scripts/selftest-smart-merge.sh;skills/task-planner/scripts/selftest-deploy-all-skills.sh;skills/task-planner/scripts/selftest-stage-advance.sh | bash skills/task-planner/scripts/selftest-smart-merge.sh | 15min | 2f/20l/15min | 无 | - [parallel-group:serial] | pending |
 
 ### Phase 4: 终验、合并回 master 与部署对账
-- **Status:** in_progress
+- **Status:** complete
 - **Started:** 2026-12-13T03:47:36Z
 - **Executor:** executor(sonnet-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
@@ -229,11 +229,8 @@ schema_version: 1
 | workflow | worktree-isolation 合并合约 | skills/task-planner/references/worktree-isolation.md:105 | must | true |
 | workflow | smart-merge-back 既有 V1-V6 与清理顺序 | skills/task-planner/scripts/smart-merge-back.sh:185 | must | true |
 
-## Current Phase
-Phase 4
-
 ## Next Step
-▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-merge-back-safety-20261213 --id P4
+▶ 现在做（未执行不得结束回合）：补齐终验 B4「收尾回读对账」（按计划内 note 留痕）
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
