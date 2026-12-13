@@ -1,0 +1,13 @@
+{
+  "base_head": "ff089a65efc886e17775440b4b7951f149087ac3",
+  "branch_tip": "2b96c8c0da220e209bca1dae11071349f69afa23",
+  "tree_oid": "47ff1f633732c3ebb34a3c38181a07aa7f3de829",
+  "semantic": {
+    "defects": [
+      "HR-harness: 本任务按已批准计划修改 run-selftests.sh 的 AFFECTED_MAP 一行（smart-merge-back 选集对齐），触发 harness 与 merge-base 不同源；用户已授权 warn 放行并要求留痕（plans/task-merge-back-safety-20261213/user-session-log.md）",
+      "HR3 selftest-deployed-form T-rt: 基线 ff089a65 与当前 worktree 同为 FAIL=1，失败在该套件自建 fixture 的 sync-cleanup 未声明，非本次引入的结构破坏",
+      "HR3 check-lazy-refs: 基线与当前同为 114 pass / 18 fail，失败项逐字一致且本次 diff 未触碰其指向文件，属基线既有红"
+    ],
+    "verdict": "go-warn-authorized"
+  }
+}

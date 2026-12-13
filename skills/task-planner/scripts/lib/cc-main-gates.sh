@@ -1,5 +1,27 @@
 # cc-main-gates.sh — check-complete.sh 抽出的主流程线性门控段
 # What: 被 check-complete.sh source，承载原 99-2694 行顶层门控流程；Why: 按功能拆文件降低单文件体积，命令行用法不变（brief 条15）
+# [protected-paths] 单源受管路径正则：source 同目录 protected-paths.sh（BASH_SOURCE 定位，禁止 $0）。
+# What: 从本文件所在 lib/ 目录定位 protected-paths.sh 并 source，导出 TASK_PLANNER_PROTECTED_REGEX；
+# Why: 保证 cc-main-gates 与 smart-merge-back 共用同一份正则，避免漂移；source 后校验常量非空，缺失即 fail-closed。
+_protected_paths_lib="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/protected-paths.sh"
+if [ ! -f "$_protected_paths_lib" ]; then
+    printf '[protected-paths] MISSING_LIB %s\n' "$_protected_paths_lib" >&2
+    exit 1
+fi
+# [2026-12-13 task-merge-back-safety S5修复] What: source 前保存宿主 shell 选项、source 后恢复；
+# Why: protected-paths.sh 顶部 set -euo pipefail 被 source 时会泄漏到 check-complete.sh 宿主
+# （其原设计无 set -e，靠后续门控的显式 rc 处理），导致 TC-02 夹具在标题门提前退出、走不到
+# STAGE-ADVANCE 门。只隔离选项侧效应，不改变常量导出语义。
+_pp_saved_opts="$(set +o)"
+# shellcheck source=protected-paths.sh
+. "$_protected_paths_lib"
+eval "$_pp_saved_opts" >/dev/null 2>&1 || true
+unset _pp_saved_opts
+if [ -z "${TASK_PLANNER_PROTECTED_REGEX:-}" ] || [ -z "${TASK_PLANNER_PROTECTED_REGEX_SHA256:-}" ]; then
+    printf '[protected-paths] MISSING_LIB %s\n' "$_protected_paths_lib" >&2
+    exit 1
+fi
+
 check_scope_porcelain "$PLAN_FILE" || {
     rc=$?
     if [ "$rc" -eq 1 ]; then
@@ -2587,19 +2609,27 @@ PYWTC
         # 边界：只用 PROTECTED 模式（不用 IMPL），避免把 todo.json 等高频共享文件误判成必须隔离。
         _wtc_need_iso=""
         if [ -f "$_wtc_plan_state" ] && command -v python3 >/dev/null 2>&1; then
+            _wtc_need_iso_rc=0
             _wtc_need_iso="$(python3 - "$_wtc_plan_state" <<'PYISONEED'
-import json, sys, re
+import json, sys, re, os
 p = sys.argv[1]
 try:
-    d = json.load(open(p, encoding='utf-8'))
+    with open(p, encoding='utf-8') as f:
+        d = json.load(f)
 except Exception:
-    print('')
-    raise SystemExit(0)
+    sys.stderr.write('[protected-paths] PLAN_STATE_UNPARSEABLE\n')
+    raise SystemExit(3)
 sb = d.get('scope_boundary') or {}
 inc = sb.get('include') or []
 if not isinstance(inc, list):
     inc = []
-pat_protected = re.compile(r'(^|/)skills/|(^|/)AGENTS\.md$|(^|/)CLAUDE\.md$|(^|/)agents/|(^|/)\.mcp\.json$|(^|/)settings(\.local)?\.json$')
+# 正则单源：从 TASK_PLANNER_PROTECTED_REGEX 环境值读取（protected-paths.sh 导出）；
+# 禁 os.environ.get(...,'') 空回退与裸 os.environ[...]；缺失/为空即 fail-closed。
+_regex = os.environ.get('TASK_PLANNER_PROTECTED_REGEX')
+if not _regex:
+    sys.stderr.write('[protected-paths] MISSING_REGEX\n')
+    raise SystemExit(3)
+pat_protected = re.compile(_regex)
 hit = ''
 for x in inc:
     s = str(x)
@@ -2608,7 +2638,11 @@ for x in inc:
         break
 print(hit)
 PYISONEED
-)" || _wtc_need_iso=""
+)" || _wtc_need_iso_rc=$?
+            if [ "${_wtc_need_iso_rc:-0}" -ne 0 ]; then
+                printf '[protected-paths] FAIL_CLOSED rc=%s\n' "$_wtc_need_iso_rc" >&2
+                exit 1
+            fi
         fi
         if [ -n "$_wtc_need_iso" ]; then
             _wtc_iso_exempt=0

@@ -11,6 +11,8 @@
 #   (若仅建 .zcode, 另 4 个 slot 的 cp 会 ENOTDIR → staging exit 1, 根本走不到 F6。)
 # 风格沿用 selftest-smart-merge.sh: bare origin + clone master + worktree add wt/*, trap EXIT 全量清理。
 # 退出码: 0 = 全部断言 PASS; 1 = 任一 FAIL。
+# 本夹具为既有 hermetic 回归：M 门 enforce 路径由新套件 selftest-smart-merge-analysis.sh 覆盖
+export TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

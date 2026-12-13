@@ -11,6 +11,8 @@
 # 输出: TC-N PASS|FAIL <说明>；末行 === TOTAL: PASS=N FAIL=M ===
 # 退出码: 0=全过 / 1=任一FAIL
 
+# 本夹具为既有 hermetic 回归：M 门 enforce 路径由新套件 selftest-smart-merge-analysis.sh 覆盖
+export TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"

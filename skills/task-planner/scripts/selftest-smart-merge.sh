@@ -57,6 +57,8 @@
 #   匹配 DEPLOY_SRC 换源后的主仓 canonical 基准(防 deploy 位全 skip 假绿);
 #   ② SM-06 预置源 $SCRIPT_DIR/.. → $T6/main/skills/task-planner(fixture 主仓 canonical, 与脚本对账基准同物);
 #   ③ 新增 SM-14(陈旧副本回归钉子); TOTAL_BASE 13→14(Total 注入 SM-10 时 =15)。
+# 本夹具为既有 hermetic 回归：M 门 enforce 路径由新套件 selftest-smart-merge-analysis.sh 覆盖
+export TASK_PLANNER_MERGE_ANALYSIS_ENFORCE=off
 set -u
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

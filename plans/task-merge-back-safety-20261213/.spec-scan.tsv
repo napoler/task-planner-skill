@@ -1,0 +1,8 @@
+.zcode/plan-templates/knowledge-brief.md	logic
+CHANGELOG.md	logic|safety
+CONTRIBUTING_zh.md	logic
+plans/task-merge-back-safety-20261213/findings.md	naming
+plans/task-merge-back-safety-20261213/knowledge-brief.md	logic
+plans/task-merge-back-safety-20261213/task_plan.md	continuity
+skills/task-planner/scripts/check-drift.sh	logic
+skills/task-planner/scripts/run-selftests.sh	naming

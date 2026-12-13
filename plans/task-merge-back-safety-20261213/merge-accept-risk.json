@@ -1,0 +1,70 @@
+{
+  "soft_risks": [
+    {
+      "id": "SR-protected",
+      "failure_mode": "保护区文件既有合并/结构回归: skills/task-planner/scripts/lib/cc-main-gates.sh；失败模式=合并后受影响 selftest 新增失败或结构检查新增失败；cmp 部署位不一致",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh --affected --base master",
+      "out_summary": "合并前预演 tests.mode=AFFECTED new_fails=[] increased_fails=[]；合并后主仓复跑受影响集并与基线 FAIL 清单 diff"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "保护区文件既有合并/结构回归: skills/task-planner/scripts/lib/protected-paths.sh；失败模式=合并后受影响 selftest 新增失败或结构检查新增失败；cmp 部署位不一致",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh --affected --base master",
+      "out_summary": "合并前预演 tests.mode=AFFECTED new_fails=[] increased_fails=[]；合并后主仓复跑受影响集并与基线 FAIL 清单 diff"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "保护区文件既有合并/结构回归: skills/task-planner/scripts/run-selftests.sh；失败模式=合并后受影响 selftest 新增失败或结构检查新增失败；cmp 部署位不一致",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh --affected --base master",
+      "out_summary": "合并前预演 tests.mode=AFFECTED new_fails=[] increased_fails=[]；合并后主仓复跑受影响集并与基线 FAIL 清单 diff"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "保护区文件既有合并/结构回归: skills/task-planner/scripts/selftest-deploy-all-skills.sh；失败模式=合并后受影响 selftest 新增失败或结构检查新增失败；cmp 部署位不一致",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh --affected --base master",
+      "out_summary": "合并前预演 tests.mode=AFFECTED new_fails=[] increased_fails=[]；合并后主仓复跑受影响集并与基线 FAIL 清单 diff"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "保护区文件既有合并/结构回归: skills/task-planner/scripts/selftest-registry.tsv；失败模式=合并后受影响 selftest 新增失败或结构检查新增失败；cmp 部署位不一致",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh --affected --base master",
+      "out_summary": "合并前预演 tests.mode=AFFECTED new_fails=[] increased_fails=[]；合并后主仓复跑受影响集并与基线 FAIL 清单 diff"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "保护区文件既有合并/结构回归: skills/task-planner/scripts/selftest-smart-merge-analysis.sh；失败模式=合并后受影响 selftest 新增失败或结构检查新增失败；cmp 部署位不一致",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh --affected --base master",
+      "out_summary": "合并前预演 tests.mode=AFFECTED new_fails=[] increased_fails=[]；合并后主仓复跑受影响集并与基线 FAIL 清单 diff"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "保护区文件既有合并/结构回归: skills/task-planner/scripts/selftest-smart-merge.sh；失败模式=合并后受影响 selftest 新增失败或结构检查新增失败；cmp 部署位不一致",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh --affected --base master",
+      "out_summary": "合并前预演 tests.mode=AFFECTED new_fails=[] increased_fails=[]；合并后主仓复跑受影响集并与基线 FAIL 清单 diff"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "保护区文件既有合并/结构回归: skills/task-planner/scripts/selftest-stage-advance.sh；失败模式=合并后受影响 selftest 新增失败或结构检查新增失败；cmp 部署位不一致",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh --affected --base master",
+      "out_summary": "合并前预演 tests.mode=AFFECTED new_fails=[] increased_fails=[]；合并后主仓复跑受影响集并与基线 FAIL 清单 diff"
+    },
+    {
+      "id": "SR-protected",
+      "failure_mode": "保护区文件既有合并/结构回归: skills/task-planner/scripts/smart-merge-back.sh；失败模式=合并后受影响 selftest 新增失败或结构检查新增失败；cmp 部署位不一致",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh --affected --base master",
+      "out_summary": "合并前预演 tests.mode=AFFECTED new_fails=[] increased_fails=[]；合并后主仓复跑受影响集并与基线 FAIL 清单 diff"
+    },
+    {
+      "id": "SR-size-lines",
+      "failure_mode": "改动行数过大可能夹带无关变更或语义漂移",
+      "verify_cmd": "git diff ff089a65..HEAD --stat",
+      "out_summary": "38 files changed, 4712 insertions(+), 39 deletions(-)；实现文件集中于 smart-merge-back/cc-main-gates/protected-paths 与对应 selftest"
+    },
+    {
+      "id": "SR-comment-removed",
+      "failure_mode": "删除注释可能丢失 Why/根因说明",
+      "verify_cmd": "git diff ff089a65..HEAD -- skills/task-planner/scripts/lib/cc-main-gates.sh skills/task-planner/scripts/smart-merge-back.sh",
+      "out_summary": "删除 4 行注释已在 P1/P2 diff 复核中确认：原正则字面行与旧清理时序注释由单源与新顺序注释替代，[CLEANUP-DONE] 与清理段头保留"
+    }
+  ]
+}
