@@ -2,7 +2,7 @@
 # Findings: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T03:47:36Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T05:26:13Z
 
 ## Requirements
 - 我发现当前项目 的工作树产出合并时候不是很谨慎  没有做好有缺陷点分析 也就是没有做是否合并给出合理分析 这是严重的风险 会导致合并会倒退 所以必须进行纠正skill中关于合并工作树的操作
@@ -16,7 +16,7 @@
 | FND-3 | HR1=合并树相对 base_head 新增失败（含 FAIL 计数增加、rc 0→非0、guard 降级），共同脚本比较，新脚本须 rc=0 且 FAIL=0；HR2=保护区删除/重命名/移出或截断>50%且<20行；HR3=既有结构 selftest 在物化树失败；HR4=git-baseline mustkeep LOST；HR-harness=runner 或 guard 与 merge-base 版本不一致。报告含 analysis_generated_at/tree_oid/base_head/branch_tip。 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/run-selftests.sh:118 |  |
 | FND-4 | ALREADY_MERGED 不跑 M，保留原 token 并追加 nothing enters base；报告固定落 plans/<task>/merge-analysis.json，无计划目录时落 TMPDIR 且 exit 9-14 不豁免。AFFECTED_MAP=registry 5 项+卫星 2 项+新增分析套件。 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/smart-merge-back.sh:351 |  |
 | FND-5 | exit 语义：9 硬风险拒绝，10 软风险缺理由/分析过期重跑，11 预演冲突，12 外来报告路径冲突，13 refs 已变化要求重跑 --analyze-only，14 实际合入树与受审树不一致；报告落点固定主仓 plans/<task>/merge-analysis.json，无计划目录落 TMPDIR；ALREADY_MERGED 不跑 M 且保留 token。 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/smart-merge-back.sh:351 |  |
-| FND-6 | [rootcause-followup:PASS] 根因=合并被当作 git 操作而非交付决策；B16 与 WORKTREE-CLOSE 只验结果字符串与清理，不验预演树、回归差集或 go/no-go 理由。 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:2526 |  |
+| FND-6 | [rootcause-followup:N/A] 独立 -rc 阶段2深挖不适用：根因=合并被当作 git 操作而非交付决策；B16 与 WORKTREE-CLOSE 只验结果字符串与清理，不验预演树、回归差集或 go/no-go 理由。本任务已在同一 worktree 落地通用 M 门，并经用户 warn 授权完成合并；合并后主仓显式受影响集 7/7、六位 cmp ALL3_SAME、verify 47/0；deployed-form、lazy-refs 与合并后新判定的 vc-gate 基线红均为合并前既有红，另立任务不扩大范围。原 PASS 前缀是 B14 恢复标记误用，按 Rule 119 N/A 豁免更正。 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:2526 |  |
 | F-SPEC-SCAN | [spec-scan] n=28 must=2 ref=26 at=2026-12-13T00:25:26Z | spec-scan |  |
 | FND-7 | [audit-converge] 2026-12-13 AUDIT_CAP_2 触发后 decision-arbiter 终裁（R3 位）=REJECT-REWORK：锁前修订 P1/P2 阶段门（新增 VC-8/VC-9）、全部 VC 命令加仓库根前缀、VC-1 补 exit 12 与 ALREADY_MERGED、VC-4 拆时序、补 R2 逐字锚与真实证据锚；修后携新证据重派 decision-arbiter 增量确认，通过后登记 R3 APPROVED 再 attest。 | plans/task-merge-back-safety-20261213/plan-audit-r2.md:1 |  |
 | FND-8 | S5 回归根因：protected-paths.sh 顶部 set -euo pipefail 被 cc-main-gates.sh source 后泄漏到 check-complete.sh 宿主（原无 set -e），使 TC-02 夹具在标题门提前退出、走不到 STAGE-ADVANCE 门。修法：cc 顶部 source 前后保存并恢复宿主 shell 选项。 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:11 |  |
@@ -34,7 +34,7 @@
 - HR1=合并树相对 base_head 新增失败（含 FAIL 计数增加、rc 0→非0、guard 降级），共同脚本比较，新脚本须 rc=0 且 FAIL=0；HR2=保护区删除/重命名/移出或截断>50%且<20行；HR3=既有结构 selftest 在物化树失败；HR4=git-baseline mustkeep LOST；HR-harness=runner 或 guard 与 merge-base 版本不一致。报告含 analysis_generated_at/tree_oid/base_head/branch_tip。 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/run-selftests.sh:118
 - ALREADY_MERGED 不跑 M，保留原 token 并追加 nothing enters base；报告固定落 plans/<task>/merge-analysis.json，无计划目录时落 TMPDIR 且 exit 9-14 不豁免。AFFECTED_MAP=registry 5 项+卫星 2 项+新增分析套件。 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/smart-merge-back.sh:351
 - exit 语义：9 硬风险拒绝，10 软风险缺理由/分析过期重跑，11 预演冲突，12 外来报告路径冲突，13 refs 已变化要求重跑 --analyze-only，14 实际合入树与受审树不一致；报告落点固定主仓 plans/<task>/merge-analysis.json，无计划目录落 TMPDIR；ALREADY_MERGED 不跑 M 且保留 token。 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/smart-merge-back.sh:351
-- [rootcause-followup:PASS] 根因=合并被当作 git 操作而非交付决策；B16 与 WORKTREE-CLOSE 只验结果字符串与清理，不验预演树、回归差集或 go/no-go 理由。 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:2526
+- [rootcause-followup:N/A] 独立 -rc 阶段2深挖不适用：根因=合并被当作 git 操作而非交付决策；B16 与 WORKTREE-CLOSE 只验结果字符串与清理，不验预演树、回归差集或 go/no-go 理由。本任务已在同一 worktree 落地通用 M 门，并经用户 warn 授权完成合并；合并后主仓显式受影响集 7/7、六位 cmp ALL3_SAME、verify 47/0；deployed-form、lazy-refs 与合并后新判定的 vc-gate 基线红均为合并前既有红，另立任务不扩大范围。原 PASS 前缀是 B14 恢复标记误用，按 Rule 119 N/A 豁免更正。 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:2526
 - [spec-scan] n=28 must=2 ref=26 at=2026-12-13T00:25:26Z — spec-scan
 - [audit-converge] 2026-12-13 AUDIT_CAP_2 触发后 decision-arbiter 终裁（R3 位）=REJECT-REWORK：锁前修订 P1/P2 阶段门（新增 VC-8/VC-9）、全部 VC 命令加仓库根前缀、VC-1 补 exit 12 与 ALREADY_MERGED、VC-4 拆时序、补 R2 逐字锚与真实证据锚；修后携新证据重派 decision-arbiter 增量确认，通过后登记 R3 APPROVED 再 attest。 — plans/task-merge-back-safety-20261213/plan-audit-r2.md:1
 - S5 回归根因：protected-paths.sh 顶部 set -euo pipefail 被 cc-main-gates.sh source 后泄漏到 check-complete.sh 宿主（原无 set -e），使 TC-02 夹具在标题门提前退出、走不到 STAGE-ADVANCE 门。修法：cc 顶部 source 前后保存并恢复宿主 shell 选项。 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:11

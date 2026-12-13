@@ -1,6 +1,6 @@
-plan_sha256=c1d85c36236c57bd376521ad261ffdf7e8494334a1bf5627c2353ddbe5731e42
-plan_file=/mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/plans/task-merge-back-safety-20261213/task_plan.md
-attested_at=2026-12-13T09:57:19+08:00
+plan_sha256=6c1ede517b0b18685edf8538b69b48bffa746be01ad9596c2d4e86fef556d60f
+plan_file=/mnt/data/dev/task-planner-skill/plans/task-merge-back-safety-20261213/task_plan.md
+attested_at=2026-12-13T13:26:24+08:00
 attested_by_sid=sess_499193ab-8c32-4972-826a-f8618444589a
-state_sha256=5aadf9d9eed549383c3d87687465594697d64a0597ba7c10c1315925e15f3284
-semantic_sha256=c8c168cff0003799773bfe7b315132c54f8bc6b6cba10ce201e4fbfa827db98c
+state_sha256=ea2b774a83883f5fca4b41db1fbfb8ec1fce6a816d0033043791c6c82ad42b17
+semantic_sha256=0dff2a70f6fb98b3373431f875279224b89290864b15cb6766365bf6a19f699b

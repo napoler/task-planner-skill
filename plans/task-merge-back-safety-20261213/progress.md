@@ -2,7 +2,7 @@
 # Progress: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T03:47:36Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T05:26:13Z
 
 ## Phase 状态
 | id | status | tags |
@@ -73,12 +73,14 @@
 - **Started:** 2026-12-13T03:47:36Z
 - Actions taken:
   - 同步清理：变更集无残留旧引用扫描；登记 [sync-cleanup] 与 [sweep] 证据行
+  - 开工前回顾 [recheck]：P4 服务用户原话——合并前缺陷点分析、是否合并书面理由与防倒退；warn 授权合并 34e98651，受审树 4abcba96 合并后校验一致，VC-4/VC-5 均 vc-pass --run 实跑 pass，六位部署位 cmp ALL3_SAME、verify 47/0；selftest-vc-gate/deployed-form/lazy-refs 经 ff089a65 完整基线对照为合并前既有红，另立任务不扩大范围。[sync-cleanup] smart-merge-back 已输出 [CLEANUP-DONE] 并移除 wt/task-merge-back-safety-20261213 worktree 与分支，git worktree list/branch 无本任务残留；tmp/ 回放日志与基线归档为 gitignore 证据，不进受管路径。[sweep] 未消费 stage2 followup 已按 Rule 119 N/A 豁免并移除自动 followup-of 状态/索引标签；审计产物路径在合并后回写主仓计划目录，sha256 与审计记录一致。
 - Files created/modified:
   - （本任务暂无文件记录）
 - Test Results:
 | Test | Input | Expected | Actual | Status |
 |---|---|---|---|---|
-| （本任务暂无测试结果） |  |  |  |  |
+| warn 合并 + 受影响集主仓复跑 + 六位 cmp + verify | 分支 tip 815ddfcf tree 4abcba96 | 合并树 == 受审树；受影响集零新增失败；cmp SAME；verify 47/0 | [V6] MERGE_TREE_VERIFIED tree=4abcba96；affected Total: 7 PASS=7 FAIL=0；cmp 六位 ALL3_SAME；verify summary: 47 pass / 0 fail | pass |
+| VC-4 post-merge 命令校正与 vc-gate 基线红对照 | 原命令 run-selftests.sh --fresh --affected --base master；合并后 master=HEAD，affected 回退选中 selftest-vc-gate，实跑 FAIL=6 | 零新增失败；post-merge 证据命令 rc=0；基线 ff089a65 同红不属本合并引入 | 完整基线归档 ff089a65 实跑 selftest-vc-gate 同样 Total: 11 PASS=5 FAIL=6，effectiveness-gate 均因夹具缺 plan-state.json rc=2 阻断；当前 master 同 6 失败；M 报告 tests.new_fails=[] increased_fails=[]，显式受影响集 7/7 见 TR-P4；新 VC-4 命令校验报告三锚/合并树/六位 cmp/verify，手动 rc=0 且 verify 47/0 | pass |
 
 ## 📚 必要知识储备使用记录
 | Phase | 引用知识源 | 用途(决策/实现/验证) |

@@ -1,0 +1,120 @@
+{
+  "task_id": "task-merge-back-safety-20261213",
+  "base": "master",
+  "base_head": "ff089a65efc886e17775440b4b7951f149087ac3",
+  "branch_tip": "815ddfcf3faab26a8a38d64677d7e96502e9cee3",
+  "tree_oid": "4abcba96ec7e9040c355ac429ab0c8f3f1822396",
+  "analysis_generated_at": "2026-12-13T04:43:29Z",
+  "tests": {
+    "mode": "AFFECTED",
+    "new_fails": [],
+    "increased_fails": []
+  },
+  "hard_risks": [
+    {
+      "id": "HR-harness",
+      "evidence": "skills/task-planner/scripts/run-selftests.sh 相对 merge-base 已变更(595ab8065b919230ab2c25139be01baa9e018aac→43e4384be507089588be19793f9224ae5893628d) — 合并前后测试 harness 不同源, 回归对比不可信"
+    },
+    {
+      "id": "HR3",
+      "evidence": "物化树结构 selftest 失败: skills/task-planner/scripts/selftest-deployed-form.sh (见报告/复跑 skills/task-planner/scripts/selftest-deployed-form.sh)"
+    },
+    {
+      "id": "HR3",
+      "evidence": "物化树结构 selftest 失败: skills/task-planner/scripts/check-lazy-refs.sh (见报告/复跑 skills/task-planner/scripts/check-lazy-refs.sh)"
+    }
+  ],
+  "soft_risks": [
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/lib/cc-main-gates.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/lib/protected-paths.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/run-selftests.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/selftest-deploy-all-skills.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/selftest-registry.tsv",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/selftest-smart-merge-analysis.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/selftest-smart-merge.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/selftest-stage-advance.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-protected",
+      "evidence": "skills/task-planner/scripts/smart-merge-back.sh",
+      "failure_mode": "保护区修改/新增; 失败模式=既有合并/结构回归",
+      "verify_cmd": "bash skills/task-planner/scripts/run-selftests.sh --fresh",
+      "out_summary": "见 tests 汇总"
+    },
+    {
+      "id": "SR-size-lines",
+      "evidence": "4834 行 > 2000",
+      "failure_mode": "改动行数过大",
+      "verify_cmd": "run-selftests.sh --fresh",
+      "out_summary": "n/a"
+    },
+    {
+      "id": "SR-comment-removed",
+      "evidence": "删除 4 行注释",
+      "failure_mode": "删除注释可能丢失 Why/根因说明",
+      "verify_cmd": "git diff 复核",
+      "out_summary": "n/a"
+    }
+  ],
+  "semantic": {
+    "defects": [
+      "HR-harness: 本任务按已批准计划修改 run-selftests.sh 的 AFFECTED_MAP 一行（smart-merge-back 选集对齐），触发 harness 与 merge-base 不同源；用户已授权 warn 放行并要求留痕（plans/task-merge-back-safety-20261213/user-session-log.md）",
+      "HR3 selftest-deployed-form T-rt: 基线 ff089a65 与当前 worktree 同为 FAIL=1，失败在该套件自建 fixture 的 sync-cleanup 未声明，非本次引入的结构破坏",
+      "HR3 check-lazy-refs: 基线与当前同为 114 pass / 18 fail，失败项逐字一致且本次 diff 未触碰其指向文件，属基线既有红"
+    ],
+    "verdict": "go-warn-authorized"
+  },
+  "rollback": {
+    "base_head": "ff089a65efc886e17775440b4b7951f149087ac3",
+    "revert_cmd": "git revert -m 1 <merge-sha>"
+  },
+  "env_mode": "warn",
+  "generated_at": "2026-12-13T04:43:29Z"
+}

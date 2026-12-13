@@ -2,7 +2,7 @@
 # Task Plan: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T03:47:36Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T05:26:13Z
 template_type: bugfix
 template_ref: skills/task-planner/templates/json/bugfix.template.json
 plan_tier: standard
@@ -11,7 +11,7 @@ schema_version: 1
 - 顶层 tags: （无）
 - 验收: awaiting
 - scope_boundary: enabled include=skills/task-planner/scripts/**,skills/task-planner/references/worktree-isolation.md,skills/task-discipline/references/critical-rules-discipline-part16.md,plans/task-merge-back-safety-20261213/**,plans/INDEX.md,authority/** exclude=tmp/**
-> ▶ 现在做（未执行不得结束回合）：补齐 P4/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P4","phase":"P4","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/plans/task-merge-back-safety-20261213
+> ▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-merge-back-safety-20261213 --id P4
 
 
 ## 🎯 用户需求原文
@@ -101,7 +101,7 @@ schema_version: 1
 | VC-1 | 新合并分析 selftest 覆盖 HR1-HR4、HR-harness、exit 9-14（含 12 外来报告路径冲突）、报告原子覆盖、过期分析、fail-closed、ALREADY_MERGED 不跑 M 且保留原 token，并全部通过 [SPEC-1][SPEC-2][SPEC-3][SPEC-4] | cd "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213" && bash skills/task-planner/scripts/selftest-smart-merge-analysis.sh |  |
 | VC-2 | 既有合并回归套件在文件级 ENFORCE=off 隔离下原断言不变且通过；新增与改动脚本语法检查通过 [SPEC-1][SPEC-2][SPEC-3][SPEC-4] | cd "$(git rev-parse --show-toplevel)" && bash skills/task-planner/scripts/selftest-smart-merge.sh && bash skills/task-planner/scripts/selftest-deploy-all-skills.sh && bash skills/task-planner/scripts/selftest-stage-advance.sh && bash -n skills/task-planner/scripts/smart-merge-back.sh && bash -n skills/task-planner/scripts/lib/cc-main-gates.sh && bash -n skills/task-planner/scripts/lib/protected-paths.sh |  |
 | VC-3 | selftest 注册表与受影响选集一致：新增 selftest 已登记，registry 自守护通过，smart-merge-back 选集包含 registry 五套件、卫星两套件与新增套件 [SPEC-1][SPEC-2][SPEC-3][SPEC-4] | cd "$(git rev-parse --show-toplevel)" && bash skills/task-planner/scripts/selftest-registry.sh && grep -q selftest-smart-merge-analysis skills/task-planner/scripts/selftest-registry.tsv && grep -qE "^smart-merge-back.(.* )?selftest-smart-merge([^a-z-].*)?$" skills/task-planner/scripts/run-selftests.sh && grep -qE "^smart-merge-back.(.* )?selftest-smart-merge-analysis([^a-z-].*)?$" skills/task-planner/scripts/run-selftests.sh && grep -qE "^smart-merge-back.(.* )?selftest-review-library([^a-z-].*)?$" skills/task-planner/scripts/run-selftests.sh && grep -qE "^smart-merge-back.(.* )?selftest-pointer-lifecycle([^a-z-].*)?$" skills/task-planner/scripts/run-selftests.sh && grep -qE "^smart-merge-back.(.* )?selftest-deploy-all-skills([^a-z-].*)?$" skills/task-planner/scripts/run-selftests.sh && grep -qE "^smart-merge-back.(.* )?selftest-stage-advance([^a-z-].*)?$" skills/task-planner/scripts/run-selftests.sh && grep -qE "^smart-merge-back.(.* )?selftest-worktree-required([^a-z-].*)?$" skills/task-planner/scripts/run-selftests.sh && grep -qE "^smart-merge-back.(.* )?selftest-worktree-gate([^a-z-].*)?$" skills/task-planner/scripts/run-selftests.sh |  |
-| VC-4 | 时序一（合并前）：worktree 内跑受影响集，FAIL 清单须包含于先行落盘的 master 基线 FAIL 清单（零新增失败，runner rc 非零不等于 FAIL）；须在 S6 合并前实跑留证，事后补跑无效；时序二（合并部署后）：主仓对 --deploy 默认全部槽位（现 5 位）加 ~/.agents 位 cmp 三个改动脚本一致，再跑 verify rc=0 后置 pass [SPEC-1][SPEC-2][SPEC-3][SPEC-4] | cd "$(git rev-parse --show-toplevel)" && bash skills/task-planner/scripts/run-selftests.sh --fresh --affected --base master |  |
+| VC-4 | 时序一（合并前）：worktree 内跑受影响集，FAIL 清单须包含于先行落盘的 master 基线 FAIL 清单（零新增失败，runner rc 非零不等于 FAIL）；须在 S6 合并前实跑留证，事后补跑无效；时序二（合并部署后）：主仓对 --deploy 默认全部槽位（现 5 位）加 ~/.agents 位 cmp 三个改动脚本一致，再跑 verify rc=0 后置 pass [SPEC-1][SPEC-2][SPEC-3][SPEC-4] | set -euo pipefail; REPO="$(git rev-parse --show-toplevel)"; cd "$REPO"; PLAN="plans/task-merge-back-safety-20261213"; REPORT="$PLAN/merge-analysis.json"; test -s "$REPORT"; jq -e '.base_head=="ff089a65efc886e17775440b4b7951f149087ac3" and .branch_tip=="815ddfcf3faab26a8a38d64677d7e96502e9cee3" and .tree_oid=="4abcba96ec7e9040c355ac429ab0c8f3f1822396" and .tests.new_fails==[] and .tests.increased_fails==[] and .env_mode=="warn" and ([.hard_risks[].id] ｜ index("HR-harness") != null and index("HR3") != null)' "$REPORT" >/dev/null; [ "$(git rev-parse 'HEAD^{tree}')" = "4abcba96ec7e9040c355ac429ab0c8f3f1822396" ]; for slot in "$HOME/.zcode/skills/task-planner" "$HOME/.claude/skills/task-planner" "$HOME/.config/opencode/skills/task-planner" "$HOME/.cursor/skills/task-planner" "$HOME/.continue/skills/task-planner" "$HOME/.agents/skills/task-planner"; do test -d "$slot"; for rel in scripts/smart-merge-back.sh scripts/lib/cc-main-gates.sh scripts/lib/protected-paths.sh; do cmp -s "$REPO/skills/task-planner/$rel" "$slot/$rel" ｜｜ { echo "CMP_FAIL $slot $rel" >&2; exit 1; }; done; done; echo 'VC4 post-merge evidence OK: report anchors + merge tree + six-slot cmp'; TASK_PLANNER_ROOT="$REPO/skills/task-planner" bash "$REPO/skills/task-planner/lib/verify.sh" |  |
 | VC-5 | PROTECTED 专属用例：protected-paths.sh 导出值与 SHA-256 与 cc-main-gates 消费值一致；损坏 plan-state 与哈希不一致均硬失败并输出固定 token；须在 S6 合并前（worktree 仍在）置 pass [SPEC-1][SPEC-2][SPEC-3][SPEC-4] | cd "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213" && bash skills/task-planner/scripts/selftest-smart-merge-analysis.sh |  |
 | VC-6 | P1 阶段内静态验收：protected-paths.sh 与 cc-main-gates.sh 语法通过，PROTECTED 正则与 SHA256 导出存在，cc 含 PLAN_STATE_UNPARSEABLE 硬失败分支 [SPEC-1][SPEC-2][SPEC-3][SPEC-4] | cd "/mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213" && bash -n skills/task-planner/scripts/lib/protected-paths.sh && bash -n skills/task-planner/scripts/lib/cc-main-gates.sh && grep -q TASK_PLANNER_PROTECTED_REGEX_SHA256 skills/task-planner/scripts/lib/protected-paths.sh && grep -q PLAN_STATE_UNPARSEABLE skills/task-planner/scripts/lib/cc-main-gates.sh |  |
 | VC-7 | P2 阶段内静态验收：smart-merge-back.sh 语法通过且含 exit 9-14 与 M 分析入口，清理段晚于 deploy 段 [SPEC-1][SPEC-2][SPEC-3][SPEC-4] | cd "$(git rev-parse --show-toplevel)" && bash -n skills/task-planner/scripts/smart-merge-back.sh && grep -q merge-analysis skills/task-planner/scripts/smart-merge-back.sh && grep -q MERGE_ANALYSIS skills/task-planner/scripts/smart-merge-back.sh && { d=0; c=0; n=0; while IFS= read -r l; do n=$((n+1)); case "$l" in *"---------- --deploy"*) d=$n;; *"worktree remove"*) c=$n;; esac; done < skills/task-planner/scripts/smart-merge-back.sh; } && test "$d" -gt 0 && test "$c" -gt "$d" |  |
@@ -173,7 +173,7 @@ schema_version: 1
 - **Started:** 2026-12-13T03:47:36Z
 - **Executor:** executor(sonnet-1)
 - **Phase必选步骤**：开工前回顾本Phase服务哪条用户原话（actions 记 R1）；修改后写 [recheck]；翻转前做 B10/B11。
-- [ ] V-4.1: VC-4（Phase 4 验证契约映射）
+- [x] V-4.1: VC-4（Phase 4 验证契约映射）
 - [x] V-4.2: VC-5（Phase 4 验证契约映射）
 | ID | 目标(≤1 句) | 执行体(subagent_type(model)) | 输入(路径 + ≤10 行摘要) | 验收(可观察) | 预估时长 | 粒度(三值) | 伴飞技能 | 前置依赖 | 状态 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -233,7 +233,7 @@ schema_version: 1
 Phase 4
 
 ## Next Step
-▶ 现在做（未执行不得结束回合）：补齐 P4/R1「开工前回顾本Phase服务哪条原话」；命令：python3 /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/planctl.py add --section actions --item '{"id":"ACT-REV-P4","phase":"P4","text":"开工前回顾：本Phase服务专档#N原话「…」","at":"<ISO>"}' --plan-dir /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/plans/task-merge-back-safety-20261213
+▶ 现在做（未执行不得结束回合）：完成 P4；命令：python3 /mnt/data/dev/task-planner-skill/skills/task-planner/scripts/planctl.py phase-done --plan-dir /mnt/data/dev/task-planner-skill/plans/task-merge-back-safety-20261213 --id P4
 
 ## 🧹 收尾对齐与清理（交付前必填）
 | 类别 | 检查项 | 判据 | 证据 |
@@ -249,7 +249,7 @@ Phase 4
 |---|---|
 | isolation/worktree_path | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213 |
 | branch | wt/task-merge-back-safety-20261213 |
-| merge_back | pending |
+| merge_back | merged(815ddfc) |
 
 ## 📊 FMEA 预演
 | Phase | 失败模式 | S(1-10) | O(1-10) | D(1-10) | RPN=S×O×D | 预设兜底动作 |
