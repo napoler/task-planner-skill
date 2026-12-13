@@ -2,7 +2,7 @@
 # Findings: task-merge-back-safety-20261213
 
 - task_id: `task-merge-back-safety-20261213`
-- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T05:28:08Z
+- 时间: created_at=2026-12-13T00:05:11Z / updated_at=2026-12-13T06:20:53Z
 
 ## Requirements
 - 我发现当前项目 的工作树产出合并时候不是很谨慎  没有做好有缺陷点分析 也就是没有做是否合并给出合理分析 这是严重的风险 会导致合并会倒退 所以必须进行纠正skill中关于合并工作树的操作
@@ -20,6 +20,7 @@
 | F-SPEC-SCAN | [spec-scan] n=28 must=2 ref=26 at=2026-12-13T00:25:26Z | spec-scan |  |
 | FND-7 | [audit-converge] 2026-12-13 AUDIT_CAP_2 触发后 decision-arbiter 终裁（R3 位）=REJECT-REWORK：锁前修订 P1/P2 阶段门（新增 VC-8/VC-9）、全部 VC 命令加仓库根前缀、VC-1 补 exit 12 与 ALREADY_MERGED、VC-4 拆时序、补 R2 逐字锚与真实证据锚；修后携新证据重派 decision-arbiter 增量确认，通过后登记 R3 APPROVED 再 attest。 | plans/task-merge-back-safety-20261213/plan-audit-r2.md:1 |  |
 | FND-8 | S5 回归根因：protected-paths.sh 顶部 set -euo pipefail 被 cc-main-gates.sh source 后泄漏到 check-complete.sh 宿主（原无 set -e），使 TC-02 夹具在标题门提前退出、走不到 STAGE-ADVANCE 门。修法：cc 顶部 source 前后保存并恢复宿主 shell 选项。 | /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:11 |  |
+| FND-9 | [history-anchor] alignment-review P1-7 统一标注：FND-1..FND-6/FND-8 source 中的 tmp/worktrees/task-merge-back-safety-20261213 路径是合并前隔离 worktree 历史锚；该 worktree/分支已由 [CLEANUP-DONE] 清理。权威合并提交=34e98651594c7b2036ddf034f82999bde19c0daa、受审树=4abcba96ec7e9040c355ac429ab0c8f3f1822396，合并后 canonical 文件在主仓 skills/... 对应路径，历史行号以 34e98651 为准；本条统一标注，不逐条重写历史 source。P1-6 范围外 skills/alignment-task/scripts/alignment-task.py 未提交脏改与 .continue 卫星缺失属其他任务/既有部署状态，已在 alignment-review-verdict 记 waiv/out-of-scope，未纳入 follow-up 7e9beefa。 | plans/task-merge-back-safety-20261213/alignment-review-verdict.md | history-anchor, alignment-p1 |
 
 ## 📚 必要知识储备对齐记录（Knowledge Base Alignment）
 | 知识源 | 定位(路径/URL) | 是否已消费 | 结论落点(本文件段落) |
@@ -38,6 +39,7 @@
 - [spec-scan] n=28 must=2 ref=26 at=2026-12-13T00:25:26Z — spec-scan
 - [audit-converge] 2026-12-13 AUDIT_CAP_2 触发后 decision-arbiter 终裁（R3 位）=REJECT-REWORK：锁前修订 P1/P2 阶段门（新增 VC-8/VC-9）、全部 VC 命令加仓库根前缀、VC-1 补 exit 12 与 ALREADY_MERGED、VC-4 拆时序、补 R2 逐字锚与真实证据锚；修后携新证据重派 decision-arbiter 增量确认，通过后登记 R3 APPROVED 再 attest。 — plans/task-merge-back-safety-20261213/plan-audit-r2.md:1
 - S5 回归根因：protected-paths.sh 顶部 set -euo pipefail 被 cc-main-gates.sh source 后泄漏到 check-complete.sh 宿主（原无 set -e），使 TC-02 夹具在标题门提前退出、走不到 STAGE-ADVANCE 门。修法：cc 顶部 source 前后保存并恢复宿主 shell 选项。 — /mnt/data/dev/task-planner-skill/tmp/worktrees/task-merge-back-safety-20261213/skills/task-planner/scripts/lib/cc-main-gates.sh:11
+- [history-anchor] alignment-review P1-7 统一标注：FND-1..FND-6/FND-8 source 中的 tmp/worktrees/task-merge-back-safety-20261213 路径是合并前隔离 worktree 历史锚；该 worktree/分支已由 [CLEANUP-DONE] 清理。权威合并提交=34e98651594c7b2036ddf034f82999bde19c0daa、受审树=4abcba96ec7e9040c355ac429ab0c8f3f1822396，合并后 canonical 文件在主仓 skills/... 对应路径，历史行号以 34e98651 为准；本条统一标注，不逐条重写历史 source。P1-6 范围外 skills/alignment-task/scripts/alignment-task.py 未提交脏改与 .continue 卫星缺失属其他任务/既有部署状态，已在 alignment-review-verdict 记 waiv/out-of-scope，未纳入 follow-up 7e9beefa。 — plans/task-merge-back-safety-20261213/alignment-review-verdict.md
 
 ## Technical Decisions
 | Decision | Rationale |
